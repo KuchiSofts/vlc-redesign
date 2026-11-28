@@ -55,6 +55,7 @@ power cut. The light theme's lists are readable again and the start-up busy curs
 - **Samsung TV: a video opening when you press Home** no longer plays behind the TV's menu.
 - **Samsung TV: the queue** keeps the page you played from when you sort it or remove a song.
 - **Samsung TV: a subtitle linked in Add subtitles** is used again when the video opens.
+- **Samsung TV: a smoother start**: the first presses no longer wait for the Live TV guide.
 
 ### Technical
 

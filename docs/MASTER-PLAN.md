@@ -153,6 +153,12 @@ What is being worked on, updated as it changes (2026-11-10):
   it needs real input, i.e. Windows Sandbox, which was busy. Checked later the same day in Windows Sandbox (real
   mouse and keys inside it only: qa\sandbox\d124.wsb): a Home card dragged into the empty queue is added, Space
   plays the queue, S stops, Ctrl+1 plays the media played last.
+- 🟡 **0.9.1** (started 2026-11-29): VideoLAN's vlc-android master merged up to `17fbcc953` (44 commits, 0
+  behind): their PlaylistManager split into a queue, a navigator, a loader, the persistence, the A-B repeat, the
+  expander, the event handler and the playback controller, each of our 16 changes moved into the part it touches;
+  then their Kotlin DSL build (our app id, version, media library, minSdk 21 in both convention plugins, signing,
+  build host). 232 JVM tests pass (Robolectric/PowerMock ones can't start here, as before); the update check's
+  test followed 0.9.0's releases-page rule. Desktop: 0 behind VideoLAN.
 - ✅ **0.9.0** (2026-11-28, a full release of every app: desktop, Android, Samsung TV): fixes as the issues
   brought them. A bug hunt of
   11-27 (three read-only reviews: desktop Live TV, Android, Samsung; every finding checked by hand): a provider's

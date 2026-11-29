@@ -15,6 +15,12 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Technical
+
+- Android: VideoLAN's vlc-android master merged up to `17fbcc953` (2026-11-26, 44 commits): their playlist code
+  split into smaller parts, with fixes for shuffle, repeat and queue edge cases, and the build moved to Kotlin
+  scripts. Our playback, casting, Live TV and history changes moved with the code they touch.
+
 ## [0.9.0] · 2026-11-28
 
 A release of every app (desktop, Android, Samsung TV) after a long bug hunt: Live TV, casting, online subtitles and

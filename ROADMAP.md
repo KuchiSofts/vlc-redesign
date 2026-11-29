@@ -10,7 +10,7 @@ Issues with a 👍 from many people move up this list.
 
 Status: ✅ done · 🔨 in progress · 📋 to do · 💡 idea
 
-**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-091-and-after) ·
+**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-092-and-after) ·
 [Each platform](#each-platform) · [Released versions](#released-versions) · [Staying close to VLC](#staying-close-to-vlc)
 
 The full plan, with every Figma frame, its status and the design tokens, is the
@@ -18,26 +18,24 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-11-29, the Android app in step with VideoLAN's again).
+Updated as the work moves (last: 2026-11-29, 0.9.1 published, 0.9.2 started).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
-| **Windows x64** | ✅ released 0.9.0 | ██████████ 100 % | — fixes as the issues bring them |
-| **Windows on ARM64** | ✅ released 0.9.0 | ██████████ 100 % | a run by hand on a real ARM64 PC |
-| **Linux** (x86_64, ARM64) | ✅ released 0.9.0 | ██████████ 100 % | the Flatpak on Flathub |
-| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.0 | ██████████ 100 % | tests on a Mac by hand |
-| **Android** (phones) | ✅ released 0.9.0 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
-| **Android** (tablets) | ✅ released 0.9.0 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
-| **Android TV** | ✅ released 0.9.0 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
+| **Windows x64** | ✅ released 0.9.1 | ██████████ 100 % | — fixes as the issues bring them |
+| **Windows on ARM64** | ✅ released 0.9.1 | ██████████ 100 % | a run by hand on a real ARM64 PC |
+| **Linux** (x86_64, ARM64) | ✅ released 0.9.1 | ██████████ 100 % | the Flatpak on Flathub |
+| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.1 | ██████████ 100 % | tests on a Mac by hand |
+| **Android** (phones) | ✅ released 0.9.1 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
+| **Android** (tablets) | ✅ released 0.9.1 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
+| **Android TV** | ✅ released 0.9.1 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
 | **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.0 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
 | **iPhone, iPad** | 💡 later | ░░░░░░░░░░ 0 % | after Android |
 
-## Next: 0.9.1 and after
+## Next: 0.9.2 and after
 
-**0.9.1** is an update release of fixes, made as the issues bring them, and of the next contributions,
+**0.9.2** is an update release of fixes, made as the issues bring them, and of the next contributions,
 each reviewed before it is taken.
-
-- ✅ VideoLAN's new Android playlist code and build scripts, merged with ours (their master of 2026-11-26)
 
 And as the issues bring them:
 
@@ -116,6 +114,16 @@ Android and Swift files made from them and a check on every pull request that th
 ## Released versions
 
 Newest first. Every change is in the [changelog](CHANGELOG.md).
+
+### 0.9.1 (2026-11-29)
+
+**An update release** (the Samsung TV app stays 0.9.0):
+
+- ✅ The Live TV catalog's language, country and category picked from a list, yours first (discussion #269)
+- ✅ VideoLAN's own fix for pause, seek and play in place of ours (their master of 2026-11-29)
+- ✅ Android: in step with VideoLAN's latest VLC for Android (their master of 2026-11-26): their new playlist
+  code with ours moved into it, shuffle that can no longer freeze the app, the repeat mode kept, the build in
+  Kotlin scripts
 
 ### 0.9.0 (2026-11-28)
 

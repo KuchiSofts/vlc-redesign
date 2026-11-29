@@ -953,6 +953,16 @@ QString IptvAddon::errorText(const QString& reason, bool sentence) const
     return text;
 }
 
+QString IptvAddon::countryName(const QString& code) const
+{
+    // (in English: Qt names a country in another language only where that
+    // language is spoken, and a list half in one language, half in another,
+    // can't be read in order)
+    const QString upper = code.trimmed().toUpper();
+    const QLocale::Territory territory = QLocale::codeToTerritory(upper);
+    return territory == QLocale::AnyTerritory ? upper : QLocale::territoryToString(territory);
+}
+
 QString IptvAddon::suggestionUrl() const
 {
     // as "Suggest an idea" (RedesignFeedback): a new discussion of the

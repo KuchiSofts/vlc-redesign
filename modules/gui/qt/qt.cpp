@@ -105,6 +105,7 @@ extern "C" char **environ;
 #include "dialogs/preferences/interface_language.hpp"
 #include "network/networkmediamodel.hpp"
 #include "network/devicesourceprovider.hpp"
+#include "dialogs/preferences/config_model.hpp"
 #include "playlist/playlist_common.hpp"
 #include "playlist/playlist_item.hpp"
 #include "dialogs/dialogs/dialogmodel.hpp"
@@ -1975,6 +1976,8 @@ static void *ThreadCleanup( qt_intf_t *p_intf, CleanupReason cleanupReason )
     VLCDialogModel::killInstance();
     DialogErrorModel::killInstance();
     MediaSourceCache::killInstance();
+    // (the choices of Settings still asked of the options' plugins)
+    ConfigModel::waitForPluginChoices();
 
     //destroy MainCtx, Compositor shouldn't not use MainCtx after `unloadGUI`
     if (p_intf->p_mi) {

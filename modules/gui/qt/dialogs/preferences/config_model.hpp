@@ -19,6 +19,10 @@
 #include <QUrl>
 #include <QVariantList>
 #include <QVector>
+#include <QHash>
+#include <QPair>
+#include <atomic>
+#include <memory>
 
 class MainCtx;
 class AudioEffects;
@@ -55,6 +59,10 @@ public:
     Q_ENUM(Role)
 
     explicit ConfigModel(QObject *parent = nullptr);
+    ~ConfigModel() override;
+    // The choices still being asked of the options' plugins, waited for as
+    // the interface ends (before VLC goes): qt.cpp
+    static void waitForPluginChoices();
     MainCtx *ctx() const;
     void setCtx(MainCtx *ctx);
     QString category() const { return m_category; }
@@ -129,6 +137,9 @@ private:
         QVariant current, staged, original, minimum, maximum;
         mutable QVariantList choices;
         mutable bool choicesLoaded = true;
+        // The choices come from the option's plugin (VLC loads it to ask):
+        // asked on a worker, filled in when they come (fetchPluginChoices)
+        bool pluginChoices = false;
         bool bounded = false;
         // Kept in the settings of the interface (QSettings), not by VLC
         bool qtSetting = false;
@@ -184,6 +195,9 @@ private:
     void rebuildRows();
     // m_entries from VLC and the settings of the interface (reload())
     void buildEntries();
+    // The choices of m_pluginKeys asked on a worker; then given to the rows
+    void fetchPluginChoices();
+    void applyPluginChoices(const QHash<QString, QVariantList> &found);
     // The texts of the rows in the language of the interface
     void retranslate();
     void setError(const QString &error);
@@ -204,6 +218,10 @@ private:
     QString m_category, m_search, m_error;
     QVector<Entry> m_entries;
     QVector<int> m_rows;
+    // (the option's name and whether it is an integer)
+    QVector<QPair<QByteArray, bool>> m_pluginKeys;
+    // false once this model is gone (read by the answers of the worker)
+    std::shared_ptr<std::atomic<bool>> m_alive = std::make_shared<std::atomic<bool>>(true);
     int m_revision = 0;
     bool m_rescanningPlugins = false;
     QElapsedTimer m_loaded;

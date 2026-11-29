@@ -24,6 +24,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   (a race in VLC's TLS code when a connection had just been opened).
 - **Leaving the Network page no longer holds the window**: up to a second while the network discovery stopped;
   it now stops in the background.
+- **Settings opens at once**: the lists some options get from VLC's plugins (each loaded to be asked) held the
+  window a second and a half the first time; they now come in the background.
 
 ### Technical
 

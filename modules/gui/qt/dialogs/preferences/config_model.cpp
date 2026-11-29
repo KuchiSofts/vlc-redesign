@@ -33,6 +33,8 @@
 #include <QDir>
 #include <QFontDatabase>
 #include <QGuiApplication>
+#include <QMutex>
+#include <QThreadPool>
 #include <QLocale>
 #include <QScreen>
 #include <QVariantMap>
@@ -42,8 +44,130 @@
 #include <cstring>
 #include <iterator>
 #include <limits>
+#include <utility>
 
 ConfigModel::ConfigModel(QObject *parent) : QAbstractListModel(parent) {}
+
+namespace {
+
+// The choices VLC gives for an option: a list of its own, the modules of a
+// kind, or what its plugin answers. An option with no list of its own makes
+// VLC load its plugin to ask it (each a library to load: opening Settings
+// held the window a second and a half): those are asked on a worker
+// (ConfigModel::fetchPluginChoices) and kept for the run, the lists asked
+// again each time Settings opens, in the background
+QMutex pluginChoicesLock;
+QHash<QString, QVariantList> pluginChoicesKept;
+QThreadPool &pluginChoicesPool()
+{
+    static QThreadPool pool;
+    return pool;
+}
+
+bool choicesNeedPlugin(const char *name)
+{
+    const module_config_t *config = config_FindConfig(name);
+    return config && config->list_count == 0 && config->i_type != CONFIG_ITEM_MODULE;
+}
+
+QVariantList vlcChoices(const char *name, bool integer)
+{
+    QVariantList choices;
+    if (integer) {
+        int64_t *values = nullptr;
+        char **texts = nullptr;
+        const ssize_t count = config_GetIntChoices(name, &values, &texts);
+        for (ssize_t j = 0; j < count; ++j) {
+            const QString label = texts && texts[j] ? qfut(texts[j]) : QString::number(values[j]);
+            choices.append(QVariantMap{{QStringLiteral("value"), QVariant::fromValue(values[j])},
+                                       {QStringLiteral("label"), label}});
+            if (texts) free(texts[j]);
+        }
+        free(texts);
+        free(values);
+        return choices;
+    }
+    char **values = nullptr;
+    char **texts = nullptr;
+    const ssize_t count = config_GetPszChoices(name, &values, &texts);
+    // the encoder of the conversions: "none" lets VLC pick one
+    const bool encoder = qstrcmp(name, "sout-transcode-venc") == 0;
+    for (ssize_t j = 0; j < count; ++j) {
+        const QString value = QString::fromUtf8(values[j] ? values[j] : "");
+        QString label = texts && texts[j] ? qfut(texts[j]) : value;
+        if (encoder && value == QLatin1String("any")) {
+            free(values[j]);
+            if (texts) free(texts[j]);
+            continue;
+        }
+        if (encoder && value == QLatin1String("none"))
+            label = qtr("Automatic");
+        choices.append(QVariantMap{{QStringLiteral("value"), value},
+                                   {QStringLiteral("label"), label}});
+        free(values[j]);
+        if (texts) free(texts[j]);
+    }
+    // Automatic first
+    if (encoder && !choices.isEmpty())
+        choices.move(choices.size() - 1, 0);
+    free(texts);
+    free(values);
+    return choices;
+}
+
+} // namespace
+
+ConfigModel::~ConfigModel()
+{
+    // (a worker's answer coming later finds nobody)
+    m_alive->store(false);
+}
+
+void ConfigModel::waitForPluginChoices()
+{
+    pluginChoicesPool().waitForDone();
+}
+
+void ConfigModel::fetchPluginChoices()
+{
+    if (m_pluginKeys.isEmpty())
+        return;
+    const QVector<QPair<QByteArray, bool>> keys = std::exchange(m_pluginKeys, {});
+    const std::shared_ptr<std::atomic<bool>> alive = m_alive;
+    ConfigModel *self = this;
+    pluginChoicesPool().start([keys, alive, self]() {
+        QHash<QString, QVariantList> found;
+        for (const auto &key : keys)
+            found.insert(QString::fromLatin1(key.first), vlcChoices(key.first.constData(), key.second));
+        {
+            QMutexLocker lock(&pluginChoicesLock);
+            for (auto it = found.cbegin(); it != found.cend(); ++it)
+                pluginChoicesKept.insert(it.key(), it.value());
+        }
+        QMetaObject::invokeMethod(qApp, [alive, self, found]() {
+            if (alive->load())
+                self->applyPluginChoices(found);
+        }, Qt::QueuedConnection);
+    });
+}
+
+void ConfigModel::applyPluginChoices(const QHash<QString, QVariantList> &found)
+{
+    for (int i = 0; i < m_entries.size(); ++i) {
+        Entry &entry = m_entries[i];
+        if (!entry.pluginChoices)
+            continue;
+        const auto it = found.constFind(entry.key);
+        if (it == found.cend() || it.value() == entry.choices)
+            continue;
+        entry.choices = it.value();
+        const int row = m_rows.indexOf(i);
+        if (row >= 0)
+            emit dataChanged(index(row), index(row), {ChoicesRole, ValueRole});
+    }
+    ++m_revision;
+    emit revisionChanged();
+}
 
 namespace {
 
@@ -1386,6 +1510,7 @@ void ConfigModel::reload()
     if (wasDirty)
         emit dirtyChanged();
     setError({});
+    fetchPluginChoices();
 }
 
 // The rows of the catalog with their values, their texts in the language of
@@ -1576,49 +1701,23 @@ void ConfigModel::buildEntries()
         }
         entry.current = readValue(entry);
         entry.staged = entry.current;
-        if (entry.type == QLatin1String("integer")) {
-            int64_t *values = nullptr;
-            char **texts = nullptr;
-            const ssize_t count = config_GetIntChoices(option.name, &values, &texts);
-            for (ssize_t j = 0; j < count; ++j) {
-                const QString label = texts && texts[j] ? qfut(texts[j]) : QString::number(values[j]);
-                entry.choices.append(QVariantMap{{QStringLiteral("value"), QVariant::fromValue(values[j])},
-                                                 {QStringLiteral("label"), label}});
-                if (texts) free(texts[j]);
+        // the choices of VLC; those its plugin gives: the ones kept, else none
+        // for now, asked on a worker (fetchPluginChoices, after the entries)
+        bool askPlugin = false;
+        const bool integer = entry.type == QLatin1String("integer");
+        if (integer || (entry.type == QLatin1String("string")
+                        && entry.key != QLatin1String("extraintf")
+                        && entry.key != QLatin1String("control")
+                        && entry.key != QLatin1String("audio-filter")
+                        && entry.key != QLatin1String("freetype-font")
+                        && entry.key != QLatin1String("freetype-monofont"))) {
+            if (choicesNeedPlugin(option.name)) {
+                askPlugin = true;
+                QMutexLocker lock(&pluginChoicesLock);
+                entry.choices = pluginChoicesKept.value(entry.key);
+            } else {
+                entry.choices = vlcChoices(option.name, integer);
             }
-            free(texts);
-            free(values);
-        } else if (entry.type == QLatin1String("string")
-                   && entry.key != QLatin1String("extraintf")
-                   && entry.key != QLatin1String("control")
-                   && entry.key != QLatin1String("audio-filter")
-                   && entry.key != QLatin1String("freetype-font")
-                   && entry.key != QLatin1String("freetype-monofont")) {
-            char **values = nullptr;
-            char **texts = nullptr;
-            const ssize_t count = config_GetPszChoices(option.name, &values, &texts);
-            // the encoder of the conversions: "none" lets VLC pick one
-            const bool encoder = entry.key == QLatin1String("sout-transcode-venc");
-            for (ssize_t j = 0; j < count; ++j) {
-                const QString value = QString::fromUtf8(values[j] ? values[j] : "");
-                QString label = texts && texts[j] ? qfut(texts[j]) : value;
-                if (encoder && value == QLatin1String("any")) {
-                    free(values[j]);
-                    if (texts) free(texts[j]);
-                    continue;
-                }
-                if (encoder && value == QLatin1String("none"))
-                    label = qtr("Automatic");
-                entry.choices.append(QVariantMap{{QStringLiteral("value"), value},
-                                                 {QStringLiteral("label"), label}});
-                free(values[j]);
-                if (texts) free(texts[j]);
-            }
-            // Automatic first
-            if (encoder && !entry.choices.isEmpty())
-                entry.choices.move(entry.choices.size() - 1, 0);
-            free(texts);
-            free(values);
         }
         if (entry.key == QLatin1String("aout") && entry.choices.isEmpty())
             continue;
@@ -1671,6 +1770,13 @@ void ConfigModel::buildEntries()
                 entry.choices.append(QVariantMap{{QStringLiteral("value"), QVariant::fromValue(level)},
                                                  {QStringLiteral("label"), labels[level]}});
         }
+        // (asked of the plugin unless a list of the design took its place
+        // above; the subtitle colors are any color: no list)
+        else if (askPlugin && entry.choicesLoaded
+                 && !(entry.key.startsWith(QLatin1String("freetype-")) && entry.key.endsWith(QLatin1String("color")))) {
+            entry.pluginChoices = true;
+            m_pluginKeys.append({ QByteArray(option.name), integer });
+        }
         m_entries.append(entry);
     }
     addCombinedEntries();
@@ -1718,6 +1824,7 @@ void ConfigModel::retranslate()
         entry.help = fresh.help;
         entry.choices = fresh.choices;
         entry.choicesLoaded = fresh.choicesLoaded;
+        entry.pluginChoices = fresh.pluginChoices;
     }
     m_entries.swap(entries);
     m_rows = rows;
@@ -1726,4 +1833,6 @@ void ConfigModel::retranslate()
     // for the bindings reading labelAt() and helpAt()
     ++m_revision;
     emit revisionChanged();
+    // (the plugins' choices in the new language)
+    fetchPluginChoices();
 }

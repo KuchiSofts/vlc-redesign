@@ -153,12 +153,18 @@ What is being worked on, updated as it changes (2026-11-10):
   it needs real input, i.e. Windows Sandbox, which was busy. Checked later the same day in Windows Sandbox (real
   mouse and keys inside it only: qa\sandbox\d124.wsb): a Home card dragged into the empty queue is added, Space
   plays the queue, S stops, Ctrl+1 plays the media played last.
-- 🟡 **0.9.2** (started 2026-11-29): the owner's "make sure nothing freezes the app": a probe pings the window
+- ✅ **0.9.2** (2026-11-30, an update release of the desktop apps, PR #271): the owner's "make sure nothing freezes the app": a probe pings the window
   every 50 ms (SendMessageTimeout) and takes the interface thread's stack in a stall. 0.9.1 with iptv-org's
   United States (1517 channels, 7 guides) and Pluto TV: an Update held the window 2.2 s (+0.4 + 0.4), the first
   add 1.6 s: QML JavaScript, every guide row making its cells again at each of the guides, all rows in one
   callback. Now: the rows' answers handed out about a frame at a time, the cells kept and changed in place, the
-  rows wait 400 ms for the guides to settle; a download's progress shown four times a second at most.
+  rows wait 400 ms for the guides to settle; a download's progress shown four times a second at most. (The first
+  build showed no shows at all: a repeating QML Timer of 0 ms never fires; the guide test now forbids one.)
+  Update All closed the app, in 0.9.1 too: a crash in nettle_memxor3 on "vlc-h2-send" right after a TLS handshake
+  (cdb), the TLS False Start race; gnutls.c without it, then 3 Update All under cdb and 2 without: no crash, no
+  stall. Settings opened in 1.56 s (each option's plugin loaded to ask its list): the lists now come from a worker
+  (0.39 s left, the dialog itself). Leaving the Network page: its media sources let go on a worker. Left for
+  0.9.3: the first visit to the Subtitles (0.57 s) and Audio (0.28 s) pages of Settings.
 - ✅ **0.9.1** (2026-11-29, published 19:45 local, PR #270 merged as e453e3fe42, tag v0.9.1 = 83d744bcea; the
   in-app update 0.9.0 -> 0.9.1 checked on a Windows test copy: 4.5 MB, restart, What's new 0.9.1; Android update
   checked on the emulator; Android PR #31 merged as 4cf1455997, tag v0.9.1; an update release, desktop PR #268

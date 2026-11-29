@@ -153,7 +153,10 @@ What is being worked on, updated as it changes (2026-11-10):
   it needs real input, i.e. Windows Sandbox, which was busy. Checked later the same day in Windows Sandbox (real
   mouse and keys inside it only: qa\sandbox\d124.wsb): a Home card dragged into the empty queue is added, Space
   plays the queue, S stops, Ctrl+1 plays the media played last.
-- 🟡 **0.9.1** (started 2026-11-29): VideoLAN's vlc-android master merged up to `17fbcc953` (44 commits, 0
+- ✅ **0.9.1** (2026-11-29, an update release; Android PR #31, desktop PR #268 and the release PR): the Live TV catalog's
+  filters as the design's dropdown (discussion #269: All, the user's own first, names in place of codes);
+  VideoLAN's desktop master merged up to `c5d6cdb85e` (32 commits: their clock fix across pause, seek and play
+  in place of our vlc_clock_main_now(), our rate points kept); VideoLAN's vlc-android master merged up to `17fbcc953` (44 commits, 0
   behind): their PlaylistManager split into a queue, a navigator, a loader, the persistence, the A-B repeat, the
   expander, the event handler and the playback controller, each of our 16 changes moved into the part it touches;
   then their Kotlin DSL build (our app id, version, media library, minSdk 21 in both convention plugins, signing,

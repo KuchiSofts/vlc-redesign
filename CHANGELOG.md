@@ -15,6 +15,13 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Technical
+
+- Version 0.9.1 started (VLC_REDESIGN_VERSION).
+- Android: VideoLAN's vlc-android master merged up to `17fbcc953` (2026-11-26, 44 commits): their playlist code
+  split into smaller parts, with fixes for shuffle, repeat and queue edge cases, and the build moved to Kotlin
+  scripts. Our playback, casting, Live TV and history changes moved with the code they touch.
+
 ## [0.9.0] · 2026-11-28
 
 A release of every app (desktop, Android, Samsung TV) after a long bug hunt: Live TV, casting, online subtitles and
@@ -55,6 +62,7 @@ power cut. The light theme's lists are readable again and the start-up busy curs
 - **Samsung TV: a video opening when you press Home** no longer plays behind the TV's menu.
 - **Samsung TV: the queue** keeps the page you played from when you sort it or remove a song.
 - **Samsung TV: a subtitle linked in Add subtitles** is used again when the video opens.
+- **Samsung TV: a smoother start**: the first presses no longer wait for the Live TV guide.
 
 ### Technical
 

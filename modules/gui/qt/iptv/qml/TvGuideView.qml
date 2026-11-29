@@ -103,10 +103,11 @@ FocusScope {
             // handed to the rows a few at a time (each row makes its cells:
             // every row at once held the interface for seconds after a
             // guide came)
+            const queue = root._toDeliver
             for (const key of keys) {
                 const list = result[key] || []
                 for (const r of asked[key])
-                    _toDeliver.push({ done: r.done, list: list.filter(p => p.stop > r.from && p.start < r.to) })
+                    queue.push({ done: r.done, list: list.filter(p => p.stop > r.from && p.start < r.to) })
             }
             if (!deliver.running)
                 deliver.start()
@@ -115,16 +116,18 @@ FocusScope {
     property var _toDeliver: []
     Timer {
         id: deliver
-        interval: 0
+        // (1, not 0: a repeating Timer of 0 ms never fires)
+        interval: 1
         repeat: true
         onTriggered: {
             // (about a frame's worth: a row of a day of shows takes a few ms)
+            const queue = root._toDeliver
             const until = Date.now() + 12
-            while (root._toDeliver.length > 0 && Date.now() < until) {
-                const d = root._toDeliver.shift()
+            while (queue.length > 0 && Date.now() < until) {
+                const d = queue.shift()
                 d.done(d.list)
             }
-            if (root._toDeliver.length === 0)
+            if (queue.length === 0)
                 stop()
         }
     }
@@ -380,6 +383,9 @@ FocusScope {
             Component.onDestruction: if (counted) root.rowsWithCells -= 1
 
             function load() {
+                // (a row gone before its delayed load: its context is too)
+                if (!root)
+                    return
                 const wanted = []
                 for (let b = root.firstBlock; b <= root.lastBlock; ++b)
                     if (!_blocks[b])

@@ -86,7 +86,8 @@ public:
 
 private:
     MediaSourceCache() = default;
-    ~MediaSourceCache() = default;
+    // (waits for the sources let go on a worker: devicesourceprovider.cpp)
+    ~MediaSourceCache();
     friend class Singleton<MediaSourceCache>;
 
 private:

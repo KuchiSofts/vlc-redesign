@@ -21,6 +21,27 @@
 #include "maininterface/mainctx.hpp"
 #include "medialibrary/mlthreadpool.hpp"
 
+#include <QThreadPool>
+#include <atomic>
+#include <memory>
+
+namespace {
+
+// VLC Redesign: the media sources let go on a worker. The last reference to
+// a source ends its discovery, which joins the discovery's thread (UPnP or
+// SAP waiting on the network): on the interface's thread, leaving the
+// Network page held the window up to a second. They are created on a worker
+// too (DeviceSourceProvider::init). MediaSourceCache's end waits for them,
+// before VLC itself goes.
+QThreadPool& sourceReleases()
+{
+    static QThreadPool pool;
+    return pool;
+}
+std::atomic<bool> sourceReleasesOpen { true };
+
+}
+
 //handle discovery events from the media source provider
 struct MediaSourceModel::ListenerCb : public MediaTreeListener::MediaTreeListenerCb {
     ListenerCb(MediaSourceModel* model, MediaSourcePtr& mediaSource)
@@ -100,7 +121,20 @@ MediaSourceModel::~MediaSourceModel()
         emit mediaRemoved(media);
     m_medias.clear();
 
+    // (no listener anymore: nothing of the source reaches this object again)
+    if (m_mediaSource && sourceReleasesOpen.load())
+    {
+        auto source = std::make_shared<MediaSourcePtr>(std::move(m_mediaSource));
+        sourceReleases().start([source]() { source->reset(); });
+    }
     m_mediaSource.reset();
+}
+
+MediaSourceCache::~MediaSourceCache()
+{
+    // (the interface ends: the sources let go meanwhile are gone before VLC)
+    sourceReleasesOpen = false;
+    sourceReleases().waitForDone();
 }
 
 void MediaSourceModel::init()

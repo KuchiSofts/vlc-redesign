@@ -22,6 +22,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   change.
 - **Update All in Live TV no longer closes the app**: many secure downloads starting at once could crash it
   (a race in VLC's TLS code when a connection had just been opened).
+- **Leaving the Network page no longer holds the window**: up to a second while the network discovery stopped;
+  it now stops in the background.
 
 ### Technical
 

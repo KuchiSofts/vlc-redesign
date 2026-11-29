@@ -368,6 +368,8 @@ private:
     QHash<QString, QVariantMap> m_nowNext;
     QSet<QString> m_nowNextWanted;
     QTimer m_nowNextTimer;
+    // a download's progress: sourcesChanged gathered (onEvent)
+    QTimer m_sourcesSoon;
     QTimer m_clock;
     qint64 m_now = 0;
     int m_guideRevision = 0;

@@ -15,6 +15,19 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Live TV no longer freezes the app when a guide comes**: adding or updating a source with a large guide held
+  the window for up to two seconds; the guide's rows now take their shows a few at a time and keep what didn't
+  change.
+
+### Technical
+
+- Version 0.9.2 started (VLC_REDESIGN_VERSION).
+- Live TV: a download's progress reaches the interface four times a second at most (each update made every view of
+  the sources be worked out again); the guide's rows wait for an update's guides to settle (one after the other,
+  seven for a large playlist) before they ask for their shows again.
+
 ## [0.9.1] · 2026-11-29
 
 An update release: the Live TV catalog's language, country and category are picked from a list, VideoLAN's own

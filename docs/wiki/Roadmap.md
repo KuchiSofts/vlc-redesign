@@ -29,6 +29,9 @@ Updated as the work moves (last: 2026-11-29, 0.9.1 published, 0.9.2 started).
 **0.9.2** is an update release of fixes, made as the issues bring them, and of the next contributions,
 each reviewed before it is taken.
 
+- 🟡 Nothing freezes the app: Live TV's guide taken in a few at a time (an update held the window for up to two
+  seconds), then every page and flow measured for the time the window doesn't answer
+
 And as the issues bring them:
 
 - 📋 Hardening still to do, from the reviews of 11-27: the Windows update helper resumes or rolls back after a

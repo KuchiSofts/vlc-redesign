@@ -327,6 +327,10 @@ IptvAddon::IptvAddon(qt_intf_t* intf, QObject* parent)
     m_nowNextTimer.setSingleShot(true);
     m_nowNextTimer.setInterval(40);
     connect(&m_nowNextTimer, &QTimer::timeout, this, &IptvAddon::fetchNowNext);
+    // how much of a download came, shown four times a second at most
+    m_sourcesSoon.setSingleShot(true);
+    m_sourcesSoon.setInterval(250);
+    connect(&m_sourcesSoon, &QTimer::timeout, this, &IptvAddon::sourcesChanged);
     // the progress of the programmes, their ends, the reminders
     m_clock.setInterval(30000);
     connect(&m_clock, &QTimer::timeout, this, [this]() {
@@ -524,20 +528,33 @@ void IptvAddon::onEvent(const QJsonObject& event)
     {
         // the status of the source (its stage and how much came)
         const QString id = event.value(QLatin1String("id")).toString();
+        const QString stage = event.value(QLatin1String("stage")).toString();
+        bool stageChanged = false;
         for (QVariant& v : m_sources)
         {
             QVariantMap s = v.toMap();
             if (s.value(QStringLiteral("id")).toString() != id)
                 continue;
-            s.insert(QStringLiteral("stage"), event.value(QLatin1String("stage")).toString());
+            stageChanged = stageChanged || s.value(QStringLiteral("stage")).toString() != stage;
+            s.insert(QStringLiteral("stage"), stage);
             s.insert(QStringLiteral("received"), event.value(QLatin1String("received")).toDouble());
             s.insert(QStringLiteral("total"), event.value(QLatin1String("total")).toDouble());
-            s.insert(QStringLiteral("busy"), !event.value(QLatin1String("stage")).toString().isEmpty());
+            s.insert(QStringLiteral("busy"), !stage.isEmpty());
             v = s;
         }
         m_busy = std::any_of(m_sources.cbegin(), m_sources.cend(),
                              [](const QVariant& v) { return v.toMap().value(QStringLiteral("busy")).toBool(); });
-        emit sourcesChanged();
+        // A download tells how much came many times a second, and each
+        // sourcesChanged makes every binding on the sources (the dialog, its
+        // catalog, the TV page) be evaluated again: the bytes are shown four
+        // times a second at most, a stage that starts or ends at once
+        if (stageChanged)
+        {
+            m_sourcesSoon.stop();
+            emit sourcesChanged();
+        }
+        else if (!m_sourcesSoon.isActive())
+            m_sourcesSoon.start();
         return;
     }
     if (kind == QLatin1String("guideFound"))

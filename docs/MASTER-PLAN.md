@@ -153,7 +153,16 @@ What is being worked on, updated as it changes (2026-11-10):
   it needs real input, i.e. Windows Sandbox, which was busy. Checked later the same day in Windows Sandbox (real
   mouse and keys inside it only: qa\sandbox\d124.wsb): a Home card dragged into the empty queue is added, Space
   plays the queue, S stops, Ctrl+1 plays the media played last.
-- ✅ **0.9.1** (2026-11-29, an update release; Android PR #31, desktop PR #268 and the release PR): the Live TV catalog's
+- 🟡 **0.9.2** (started 2026-11-29): the owner's "make sure nothing freezes the app": a probe pings the window
+  every 50 ms (SendMessageTimeout) and takes the interface thread's stack in a stall. 0.9.1 with iptv-org's
+  United States (1517 channels, 7 guides) and Pluto TV: an Update held the window 2.2 s (+0.4 + 0.4), the first
+  add 1.6 s: QML JavaScript, every guide row making its cells again at each of the guides, all rows in one
+  callback. Now: the rows' answers handed out about a frame at a time, the cells kept and changed in place, the
+  rows wait 400 ms for the guides to settle; a download's progress shown four times a second at most.
+- ✅ **0.9.1** (2026-11-29, published 19:45 local, PR #270 merged as e453e3fe42, tag v0.9.1 = 83d744bcea; the
+  in-app update 0.9.0 -> 0.9.1 checked on a Windows test copy: 4.5 MB, restart, What's new 0.9.1; Android update
+  checked on the emulator; Android PR #31 merged as 4cf1455997, tag v0.9.1; an update release, desktop PR #268
+  before it): the Live TV catalog's
   filters as the design's dropdown (discussion #269: All, the user's own first, names in place of codes);
   VideoLAN's desktop master merged up to `c5d6cdb85e` (32 commits: their clock fix across pause, seek and play
   in place of our vlc_clock_main_now(), our rate points kept); VideoLAN's vlc-android master merged up to `17fbcc953` (44 commits, 0

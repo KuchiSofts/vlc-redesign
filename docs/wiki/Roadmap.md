@@ -10,7 +10,7 @@ Status: ✅ done · 🔨 in progress · 📋 to do · 💡 idea
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-11-28, 0.9.0 published, 0.9.1 started).
+Updated as the work moves (last: 2026-11-29, the Android app in step with VideoLAN's again).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -29,7 +29,7 @@ Updated as the work moves (last: 2026-11-28, 0.9.0 published, 0.9.1 started).
 **0.9.1** is an update release of fixes, made as the issues bring them, and of the next contributions,
 each reviewed before it is taken.
 
-- 🟡 VideoLAN's new Android playlist code and build scripts, merged with ours
+- ✅ VideoLAN's new Android playlist code and build scripts, merged with ours (their master of 2026-11-26)
 
 And as the issues bring them:
 

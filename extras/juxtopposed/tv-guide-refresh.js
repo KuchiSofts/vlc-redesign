@@ -32,7 +32,8 @@ const row = {
 // Exercise the row's callbacks without starting the guide or its workers.
 row.row = row
 const methods = ["load", "reload"].map(name => {
-    const match = qml.match(new RegExp(`^ {12}(function ${name}\\(\\) \\{[\\s\\S]*?^ {12}\\})\\r?$`, "m"))
+    // (its parameters too: reload(keep))
+    const match = qml.match(new RegExp(`^ {12}(function ${name}\\([^)]*\\) \\{[\\s\\S]*?^ {12}\\})\\r?$`, "m"))
     assert.ok(match, `TV guide row method ${name} is missing`)
     return match[1]
 })
@@ -56,3 +57,22 @@ assert.equal(row.programmes.length, 2)
 assert.equal(row.programmes[0].title, "Corrected title")
 assert.equal(row.programmes[1].title, "Later programme")
 assert.equal(programmesAfterOldReply, 0)
+
+// A guide read again keeps the row's cells until its shows come; another channel in the row starts empty.
+let cleared = 0
+row.shown = { clear() { cleared++ } }
+row.reload(true)
+assert.equal(cleared, 0, "reload(true) kept the cells")
+row.reload(false)
+assert.equal(cleared, 1, "reload(false) emptied the row")
+
+// A repeating Timer of 0 ms never fires (the shows never reached the rows): none in the guide.
+// (its properties: the lines before its handler or its end)
+let timers = 0
+for (let at = qml.indexOf("Timer {"); at >= 0; at = qml.indexOf("Timer {", at + 1)) {
+    const header = qml.slice(at + 7).split(/onTriggered|\n\s*\}/)[0]
+    timers++
+    assert.ok(!(/interval:\s*0\b/.test(header) && /repeat:\s*true/.test(header)),
+              "a repeating Timer of 0 ms in " + path + ":\n" + header)
+}
+assert.ok(timers >= 3, "the guide's timers were found")

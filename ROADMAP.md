@@ -38,7 +38,8 @@ Updated as the work moves (last: 2026-11-29, 0.9.1 published, 0.9.2 started).
 each reviewed before it is taken.
 
 - 🟡 Nothing freezes the app: Live TV's guide taken in a few at a time (an update held the window for up to two
-  seconds), then every page and flow measured for the time the window doesn't answer
+  seconds), Update All no longer crashes (VLC's TLS False Start race), then every page and flow measured for
+  the time the window doesn't answer
 
 And as the issues bring them:
 

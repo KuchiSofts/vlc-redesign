@@ -20,6 +20,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Live TV no longer freezes the app when a guide comes**: adding or updating a source with a large guide held
   the window for up to two seconds; the guide's rows now take their shows a few at a time and keep what didn't
   change.
+- **Update All in Live TV no longer closes the app**: many secure downloads starting at once could crash it
+  (a race in VLC's TLS code when a connection had just been opened).
 
 ### Technical
 
@@ -3508,6 +3510,7 @@ the ones to watch when merging upstream, and the candidates to propose to VideoL
 | `src/preparser/preparser.c` | Falls back to the in-process preparser when the external one can't start |
 | `bin/Makefile.am`, `bin/meson.build` | Build the `vlc-waveform` helper |
 | `extras/package/win32/package.mak` | Credits, changelog and font licenses in the package |
+| `modules/misc/gnutls.c` | No TLS False Start: HTTP/2's sending thread encrypted with a cipher state its receiving thread had just replaced (crash) |
 
 [Unreleased]: https://github.com/KuchiSofts/vlc-redesign/compare/v0.5.7...main
 [0.4.1]: https://github.com/KuchiSofts/vlc-redesign/releases/tag/v0.4.1

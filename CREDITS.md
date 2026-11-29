@@ -105,6 +105,8 @@ Thank you to everyone who tested, reported and translated:
   - [@Sagarsantra1](https://github.com/Sagarsantra1): episodes grouped by their show and played in order
     ([#108](https://github.com/KuchiSofts/vlc-redesign/issues/108)), and the page the library opens on
     ([#258](https://github.com/KuchiSofts/vlc-redesign/issues/258)).
+  - [@Dipen425](https://github.com/Dipen425): the Live TV catalog's language and country picked from a list
+    ([#269](https://github.com/KuchiSofts/vlc-redesign/discussions/269)).
 - **Translations:**
   - [@Kinglucas962](https://github.com/Kinglucas962): Brazilian Portuguese
     ([#6](https://github.com/KuchiSofts/vlc-redesign/pull/6)).

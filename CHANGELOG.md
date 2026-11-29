@@ -15,6 +15,12 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Changed
+
+- **Live TV catalog: Language, Country and Category are lists**: one click picks a value, with names in place of
+  codes and yours at the top; before, each click moved one value on, with no way back
+  ([#269](https://github.com/KuchiSofts/vlc-redesign/discussions/269), thanks @Dipen425).
+
 ### Technical
 
 - Version 0.9.1 started (VLC_REDESIGN_VERSION).

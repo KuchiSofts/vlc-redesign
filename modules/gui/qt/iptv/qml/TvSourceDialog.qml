@@ -1097,17 +1097,38 @@ Widgets.RedesignDialog {
                                        : String(a.name).localeCompare(String(b.name)))
         }
 
-        // the filters: a search, and choices that cycle through the values
-        component FilterButton: Widgets.RedesignButton {
+        // the filters: a search, and lists chosen in one press (one value after another took long, and a value
+        // passed could not be gone back to: discussion #269), as on Android and the Samsung TV app: All, the user's
+        // own (their languages, their country), then the others by their names
+        function languageName(code) {
+            const name = SubtitlePreferences.name(code)
+            const own = SubtitlePreferences.nativeName(code)
+            return own !== "" && own !== name ? name + " · " + own : name
+        }
+        component FilterDropdown: SettingsDropdown {
             property string label
             property var values: []
+            property var mine: []
+            property var nameOf: (value) => value
             property string current: ""
             signal picked(string value)
-            text: current === "" ? label : label + ": " + current.toUpperCase()
-            onClicked: {
-                const i = values.indexOf(current)
-                picked(i + 1 < values.length ? values[i + 1] : "")
+            readonly property var choices: {
+                const own = mine.filter((v, i) => values.indexOf(v) >= 0 && mine.indexOf(v) === i)
+                const named = (v) => ({ value: v, label: nameOf(v) })
+                const rest = values.filter(v => own.indexOf(v) < 0).map(named)
+                                   .sort((a, b) => a.label.localeCompare(b.label))
+                return [{ value: "", label: qsTr("All") }].concat(own.map(named), rest)
             }
+            Layout.preferredWidth: root.px(200)
+            Layout.fillWidth: false
+            // (the list wider than its box: "Nepali · नेपाली", "Bosnia and Herzegovina")
+            popup.width: Math.max(width, root.px(280))
+            model: choices
+            textRole: "label"
+            currentIndex: choices.findIndex(c => c.value === current)
+            displayText: current === "" ? label : label + ": " + (currentIndex >= 0 ? choices[currentIndex].label : current)
+            Accessible.name: label
+            onActivated: (index) => picked(choices[index].value)
         }
 
         RowLayout {
@@ -1121,23 +1142,28 @@ Widgets.RedesignDialog {
                 placeholderText: qsTr("Search the catalog")
                 Accessible.name: qsTr("Search the catalog")
             }
-            FilterButton {
+            FilterDropdown {
                 label: qsTr("Language")
                 values: catalogPage.languages
+                mine: catalogPage.myLanguages
+                nameOf: (code) => catalogPage.languageName(code)
                 current: catalogPage.language
                 onPicked: (v) => catalogPage.language = v
             }
-            FilterButton {
+            FilterDropdown {
                 label: qsTr("Country")
                 values: catalogPage.countries
+                mine: [catalogPage.myCountry]
+                nameOf: (code) => Iptv.countryName(code)
                 current: catalogPage.country
                 onPicked: (v) => catalogPage.country = v
             }
-            FilterButton {
+            FilterDropdown {
                 label: qsTr("Category")
                 values: catalogPage.categories
+                // (a category's name is its word: "news", "sports"...)
+                nameOf: (name) => name.length ? name[0].toUpperCase() + name.slice(1) : name
                 current: catalogPage.category
-                text: current === "" ? label : label + ": " + current
                 onPicked: (v) => catalogPage.category = v
             }
             Item { Layout.fillWidth: true }

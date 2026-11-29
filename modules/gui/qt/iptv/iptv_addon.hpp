@@ -262,6 +262,8 @@ public:
     Q_INVOKABLE void setChannelGuide(const QString& key, const QString& guideId);
     // the page of the project's discussions to suggest a source
     Q_INVOKABLE QString suggestionUrl() const;
+    // a country of the catalog (its two letters) by its English name
+    Q_INVOKABLE QString countryName(const QString& code) const;
     // why a source or a guide could not be loaded (the module's short
     // reason: "no answer", "no channels"...) in the interface's language;
     // sentence: its first letter a capital (a line of its own)

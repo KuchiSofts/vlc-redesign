@@ -33,6 +33,10 @@ fp="$out/flatpak"
 # (librsvg: appstream compose reads the SVG icon through gdk-pixbuf)
 if ! command -v flatpak-builder > /dev/null; then
     if command -v apt-get > /dev/null; then
+        # (the archive from a mirror, when one is given: linux.Dockerfile)
+        if [ -n "${UBUNTU_MIRROR:-}" ] && [ -f /etc/apt/sources.list.d/ubuntu.sources ]; then
+            sed -i "s|http://archive.ubuntu.com/ubuntu|$UBUNTU_MIRROR|g; s|http://security.ubuntu.com/ubuntu|$UBUNTU_MIRROR|g" /etc/apt/sources.list.d/ubuntu.sources
+        fi
         apt-get update -qq
         DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
             flatpak flatpak-builder ca-certificates xz-utils librsvg2-common > /dev/null

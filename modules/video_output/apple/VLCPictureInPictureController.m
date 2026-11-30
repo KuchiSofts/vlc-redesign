@@ -55,12 +55,27 @@ API_AVAILABLE(ios(15.0), tvos(15.0), macosx(12.0))
 @end
 
 @implementation VLCPictureInPictureController
+{
+    vlc_mutex_t _displayCallbacksMutex;
+    const struct pip_controller_display_callbacks *_displayCallbacks;
+    void *_displayOpaque;
+}
+
+- (void)notifyDisplayStateChanged:(BOOL)isActive {
+    vlc_mutex_lock(&_displayCallbacksMutex);
+    if (_displayCallbacks && _displayCallbacks->state_changed)
+        _displayCallbacks->state_changed(_displayOpaque, isActive);
+    vlc_mutex_unlock(&_displayCallbacksMutex);
+}
 
 - (instancetype)initWithPipController:(pip_controller_t *)pipcontroller {
     self = [super init];
     if (!self)
         return nil;
+    vlc_mutex_init(&_displayCallbacksMutex);
     _pipcontroller = pipcontroller;
+    _displayCallbacks = pipcontroller->display_cbs;
+    _displayOpaque = pipcontroller->display_opaque;
 
     id drawable = (__bridge id)var_InheritAddress (pipcontroller, "drawable-nsobject");
     
@@ -116,12 +131,20 @@ API_AVAILABLE(ios(15.0), tvos(15.0), macosx(12.0))
 }
 
 - (void)close {
+    vlc_mutex_lock(&_displayCallbacksMutex);
+    _displayCallbacks = NULL;
+    _displayOpaque = NULL;
+    vlc_mutex_unlock(&_displayCallbacksMutex);
+
     AVPictureInPictureController *avPipController =
         (AVPictureInPictureController *)_avPipController;
     NSObject *observer = self;
     dispatch_async(dispatch_get_main_queue(),^{
+        BOOL wasPictureInPictureActive = avPipController.isPictureInPictureActive;
         avPipController.contentSource = nil;
         [avPipController removeObserver:observer forKeyPath:@"isPictureInPicturePossible"];
+        if (wasPictureInPictureActive && self.stateChangeEventHandler)
+            self.stateChangeEventHandler(NO);
     });
     _avPipController = nil;
 }
@@ -205,6 +228,8 @@ API_AVAILABLE(ios(15.0), tvos(15.0), macosx(12.0))
      * called each time PiP is activated
      */
     [self invalidatePlaybackState];
+
+    [self notifyDisplayStateChanged:YES];
 }
 
 - (void)pictureInPictureControllerDidStartPictureInPicture:(AVPictureInPictureController *)pictureInPictureController {
@@ -213,8 +238,18 @@ API_AVAILABLE(ios(15.0), tvos(15.0), macosx(12.0))
 }
 
 - (void)pictureInPictureControllerDidStopPictureInPicture:(AVPictureInPictureController *)pictureInPictureController {
+    [self notifyDisplayStateChanged:NO];
+
     if(_stateChangeEventHandler)
         _stateChangeEventHandler(NO);
+}
+
+- (void)pictureInPictureController:(AVPictureInPictureController *)pictureInPictureController
+    failedToStartPictureInPictureWithError:(NSError *)error {
+    [self notifyDisplayStateChanged:NO];
+
+    msg_Warn(_pipcontroller, "Picture in picture failed to start: %s",
+             error.localizedDescription.UTF8String);
 }
 
 #pragma mark - VLCDisplayPictureInPictureControlling

@@ -502,7 +502,7 @@ static int AppendFilter(vlc_object_t *obj, const char *type, const char *name,
 static int AppendRemapFilter(vlc_object_t *obj, aout_filters_t *restrict filters,
                              audio_sample_format_t *restrict infmt,
                              const audio_sample_format_t *restrict outfmt,
-                             const int *wg4_remap)
+                             const int wg4_remap[AOUT_CHANIDX_MAX])
 {
     char *name;
     config_chain_t *cfg;
@@ -511,11 +511,11 @@ static int AppendRemapFilter(vlc_object_t *obj, aout_filters_t *restrict filters
     static const uint8_t wg4_to_remap[] = { 0, 2, 6, 7, 3, 5, 4, 1, 8 };
     int remap[AOUT_CHAN_MAX];
     bool needed = false;
-    for (int i = 0; i < AOUT_CHAN_MAX; ++i)
+    for (int i = 0; i < AOUT_CHANIDX_MAX; ++i)
     {
         if (wg4_remap[i] != i)
             needed = true;
-        remap[i] = wg4_remap[i] >= 0 ? wg4_to_remap[wg4_remap[i]] : -1;
+        remap[i] = (wg4_remap[i] >= 0 && (size_t)wg4_remap[i] < ARRAY_SIZE(wg4_to_remap)) ? wg4_to_remap[wg4_remap[i]] : -1;
     }
     if (!needed)
         return 0;

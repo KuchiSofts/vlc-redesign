@@ -122,6 +122,7 @@ Newest first. Every change is in the [changelog](CHANGELOG.md).
 - ✅ The TV catalog's Language and Country lists: a search field (discussion #269)
 - ✅ Long drop-down lists scroll by a bar you can drag, with a touchpad too (discussion #269)
 - ✅ Settings pages open without a pause (the first visit to Subtitles held the window half a second)
+- ✅ No grey line at the left of the video in a maximized window, at a display scale of 125 % or 175 % (#277)
 - ✅ VideoLAN's master merged up to `e5aa327883`
 
 ### 0.9.2 (2026-11-30)

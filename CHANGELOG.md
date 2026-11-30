@@ -19,7 +19,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 An update release of the desktop apps (Android stays 0.9.1, the Samsung TV app 0.9.0): the TV catalog's
 Language and Country lists have a search field, long drop-down lists scroll by a bar you can drag (with a
-touchpad too), and Settings pages open without a pause. With VideoLAN's latest fixes.
+touchpad too), Settings pages open without a pause, and no thin line at the video's left in a maximized
+window. With VideoLAN's latest fixes.
 
 ### Added
 
@@ -28,6 +29,10 @@ touchpad too), and Settings pages open without a pause. With VideoLAN's latest f
 
 ### Fixed
 
+- **No grey line at the left of the video in a maximized window** (#277): at a display scale of 125 % or 175 %
+  the video started half a pixel into the screen; once Windows showed it on a hardware plane (a maximized
+  window) that half pixel was rounded away and a 1 px line of the window showed beside it (never in a
+  screenshot). The video is now placed on whole pixels, over every pixel of its area.
 - **Long drop-down lists scroll by their bar** (discussion #269): the bar only showed where the list was, so a
   touchpad without a wheel could not drag it. It is now a bar to hold and drag, wider under the pointer.
 - **Settings pages open without a pause**: the first visit to a long page (Subtitles) held the window half a

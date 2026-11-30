@@ -369,25 +369,34 @@ void VideoSurface::synchronize()
     const QSizeF size = renderSize();
     const QPointF position = renderPosition();
 
+    // VLC Redesign: the video on whole pixels, over every pixel the item
+    // touches (its corner down, its far corner up). The player's 10 px
+    // around the video are 12.5 or 17.5 pixels at a scale of 125 % or 175 %:
+    // once the system moved the video to a hardware plane (a maximized
+    // window), the half pixel was rounded away and a 1 px line of the window
+    // showed at its left, never in a screenshot (issue #277).
+    // (render position is relative to scene/viewport)
+    const QRect pixels = QRectF(position * m_dpr, size * m_dpr).toAlignedRect();
+
     std::optional<QSizeF> newSize;
     std::optional<QPointF> newPosition;
     std::optional<qreal> newScale;
 
-    if (m_allDirty || m_dprDirty || m_oldRenderSize != size)
+    if (m_allDirty || m_dprDirty || m_oldRenderSize != QSizeF(pixels.size()))
     {
         if (!size.isEmpty())
         {
-            newSize = size * m_dpr;
-            m_oldRenderSize = size;
+            newSize = QSizeF(pixels.size());
+            m_oldRenderSize = QSizeF(pixels.size());
         }
     }
 
-    if (m_allDirty || m_dprDirty || m_oldRenderPosition != position)
+    if (m_allDirty || m_dprDirty || m_oldRenderPosition != QPointF(pixels.topLeft()))
     {
         if (position.x() >= 0.0 && position.y() >= 0.0)
         {
-            newPosition = position * m_dpr; // render position is relative to scene/viewport
-            m_oldRenderPosition = position;
+            newPosition = QPointF(pixels.topLeft());
+            m_oldRenderPosition = QPointF(pixels.topLeft());
         }
     }
 

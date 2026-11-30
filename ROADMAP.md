@@ -37,7 +37,7 @@ Updated as the work moves (last: 2026-11-30, 0.9.2 published, 0.9.3 started).
 **0.9.3** is an update release of fixes, made as the issues bring them, and of the next contributions,
 each reviewed before it is taken.
 
-- 📋 Settings: a page's rows made only as they are needed (the first visit to Subtitles still holds the
+- 🟡 Settings: a page's rows made only as they are needed (the first visit to Subtitles still holds the
   window about half a second, Audio a quarter)
 
 And as the issues bring them:

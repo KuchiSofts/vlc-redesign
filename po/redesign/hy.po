@@ -420,12 +420,24 @@ msgstr ""
 "ցանկացած չափի դեպքում։"
 
 #: src/libvlc-module.c:834
-msgid "Display sub-pictures on full window"
-msgstr "Ցուցադրել ենթանկարները ամբողջ պատուհանում"
+msgid "Sub-pictures display area"
+msgstr ""
 
 #: src/libvlc-module.c:836
-msgid "It allows showing subtitles in black bars."
-msgstr "Թույլ է տալիս ենթագրերը ցուցադրել սև շերտերում։"
+msgid "Area to use to position and scale sub-pictures."
+msgstr ""
+
+#: src/libvlc-module.c:841
+msgid "Inside Video"
+msgstr ""
+
+#: src/libvlc-module.c:841
+msgid "In Full Window"
+msgstr ""
+
+#: src/libvlc-module.c:841
+msgid "Inside Cropped Video"
+msgstr ""
 
 #: src/libvlc-module.c:838
 msgid "Position of secondary subtitles"

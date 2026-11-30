@@ -425,12 +425,24 @@ msgstr ""
 "ಗಾತ್ರದಲ್ಲಿ ಒಂದೇ ರೀತಿ ಇರುತ್ತದೆ."
 
 #: src/libvlc-module.c:834
-msgid "Display sub-pictures on full window"
-msgstr "ಉಪಚಿತ್ರಗಳನ್ನು ಪೂರ್ಣ ಕಿಟಕಿಯಲ್ಲಿ ತೋರಿಸಿ"
+msgid "Sub-pictures display area"
+msgstr ""
 
 #: src/libvlc-module.c:836
-msgid "It allows showing subtitles in black bars."
-msgstr "ಇದು ಉಪಶೀರ್ಷಿಕೆಗಳನ್ನು ಕಪ್ಪು ಪಟ್ಟಿಗಳಲ್ಲಿ ತೋರಿಸಲು ಅನುಮತಿಸುತ್ತದೆ."
+msgid "Area to use to position and scale sub-pictures."
+msgstr ""
+
+#: src/libvlc-module.c:841
+msgid "Inside Video"
+msgstr ""
+
+#: src/libvlc-module.c:841
+msgid "In Full Window"
+msgstr ""
+
+#: src/libvlc-module.c:841
+msgid "Inside Cropped Video"
+msgstr ""
 
 #: src/libvlc-module.c:838
 msgid "Position of secondary subtitles"

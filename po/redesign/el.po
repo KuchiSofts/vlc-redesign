@@ -427,12 +427,24 @@ msgstr ""
 "κάθε οθόνη και σε κάθε μέγεθος παραθύρου."
 
 #: src/libvlc-module.c:834
-msgid "Display sub-pictures on full window"
-msgstr "Εμφάνιση υπο-εικόνων σε ολόκληρο το παράθυρο"
+msgid "Sub-pictures display area"
+msgstr ""
 
 #: src/libvlc-module.c:836
-msgid "It allows showing subtitles in black bars."
-msgstr "Επιτρέπει την εμφάνιση υποτίτλων στις μαύρες λωρίδες."
+msgid "Area to use to position and scale sub-pictures."
+msgstr ""
+
+#: src/libvlc-module.c:841
+msgid "Inside Video"
+msgstr ""
+
+#: src/libvlc-module.c:841
+msgid "In Full Window"
+msgstr ""
+
+#: src/libvlc-module.c:841
+msgid "Inside Cropped Video"
+msgstr ""
 
 #: src/libvlc-module.c:838
 msgid "Position of secondary subtitles"

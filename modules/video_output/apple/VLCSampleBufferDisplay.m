@@ -26,6 +26,8 @@
 # include "config.h"
 #endif
 
+#include <stdatomic.h>
+
 #include <vlc_common.h>
 #include <vlc_filter.h>
 #include <vlc_plugin.h>
@@ -36,6 +38,7 @@
 
 #import <AVFoundation/AVFoundation.h>
 #import <AVKit/AVKit.h>
+#import <CoreImage/CoreImage.h>
 
 #include "../../codec/vt_utils.h"
 #include "vlc_pip_controller.h"
@@ -65,36 +68,30 @@ typedef NS_ENUM(NSUInteger, VLCSampleBufferPixelFlip) {
     kVLCSampleBufferPixelFlip_V = 1 << 1,
 };
 
-#pragma mark - VLCRotatedPixelBufferProvider
+#pragma mark - VLCPixelBufferProvider
 
-@interface VLCRotatedPixelBufferProvider : NSObject
+@interface VLCPixelBufferProvider : NSObject
 - (CVPixelBufferRef)provideFromBuffer:(CVPixelBufferRef)pixelBuffer
-                             rotation:(VLCSampleBufferPixelRotation)rotation;
+                                width:(uint32_t)width
+                               height:(uint32_t)height;
 @end
 
-@implementation VLCRotatedPixelBufferProvider
+@implementation VLCPixelBufferProvider
 {
-    CVPixelBufferPoolRef _rotationPool;
+    CVPixelBufferPoolRef _pool;
 }
 
-- (BOOL)_validateRotationPoolWithBuffer:(CVPixelBufferRef)pixelBuffer
-                               rotation:(VLCSampleBufferPixelRotation)rotation
+- (BOOL)_validatePoolWithBuffer:(CVPixelBufferRef)pixelBuffer
+                          width:(uint32_t)width
+                         height:(uint32_t)height
 {
-    if (!_rotationPool)
+    if (!_pool)
         return NO;
 
-    uint32_t poolWidth, poolHeigth, bufferWidth, bufferHeight;
+    uint32_t poolWidth, poolHeight, poolPixelFormat;
+    uint32_t bufferPixelFormat = (uint32_t)CVPixelBufferGetPixelFormatType(pixelBuffer);
 
-    bufferWidth = (uint32_t)CVPixelBufferGetWidth(pixelBuffer);
-    bufferHeight = (uint32_t)CVPixelBufferGetHeight(pixelBuffer);
-    if (rotation == kVLCSampleBufferPixelRotation_90CW || rotation == kVLCSampleBufferPixelRotation_90CCW)
-    {
-        uint32_t swap = bufferWidth;
-        bufferWidth = bufferHeight;
-        bufferHeight = swap;
-    }
-
-    CFDictionaryRef poolAttr = CVPixelBufferPoolGetPixelBufferAttributes(_rotationPool);
+    CFDictionaryRef poolAttr = CVPixelBufferPoolGetPixelBufferAttributes(_pool);
     if (!poolAttr) {
         return NO;
     }
@@ -102,24 +99,23 @@ typedef NS_ENUM(NSUInteger, VLCSampleBufferPixelFlip) {
     value = CFDictionaryGetValue(poolAttr, kCVPixelBufferWidthKey);
     if (!value || CFGetTypeID(value) != CFNumberGetTypeID()
         || !CFNumberGetValue(value, kCFNumberIntType, &poolWidth)
-        || poolWidth != bufferWidth)
+        || poolWidth != width)
     {
         return NO;
     }
 
     value = CFDictionaryGetValue(poolAttr, kCVPixelBufferHeightKey);
     if (!value || CFGetTypeID(value) != CFNumberGetTypeID()
-        || !CFNumberGetValue(value, kCFNumberIntType, &poolHeigth)
-        || poolHeigth != bufferHeight)
+        || !CFNumberGetValue(value, kCFNumberIntType, &poolHeight)
+        || poolHeight != height)
     {
         return NO;
     }
 
-    OSType poolFormat;
     value = CFDictionaryGetValue(poolAttr, kCVPixelBufferPixelFormatTypeKey);
     if (!value || CFGetTypeID(value) != CFNumberGetTypeID()
-        || !CFNumberGetValue(value, kCFNumberIntType, &poolFormat)
-        || poolFormat != CVPixelBufferGetPixelFormatType(pixelBuffer))
+        || !CFNumberGetValue(value, kCFNumberIntType, &poolPixelFormat)
+        || poolPixelFormat != bufferPixelFormat)
     {
         return NO;
     }
@@ -128,20 +124,15 @@ typedef NS_ENUM(NSUInteger, VLCSampleBufferPixelFlip) {
 }
 
 - (CVPixelBufferRef)provideFromBuffer:(CVPixelBufferRef)pixelBuffer
-                             rotation:(VLCSampleBufferPixelRotation)rotation
+                                width:(uint32_t)width
+                               height:(uint32_t)height
 {
-    if (![self _validateRotationPoolWithBuffer:pixelBuffer rotation:rotation]) {
-        CVPixelBufferPoolRelease(_rotationPool);
-        _rotationPool = NULL;
+    if (![self _validatePoolWithBuffer:pixelBuffer width:width height:height]) {
+        CVPixelBufferPoolRelease(_pool);
+        _pool = NULL;
     }
 
-    if (!_rotationPool) {
-        bool rotated = rotation == kVLCSampleBufferPixelRotation_90CW || rotation == kVLCSampleBufferPixelRotation_90CCW;
-        uint32_t srcWidth = CVPixelBufferGetWidth(pixelBuffer);
-        uint32_t srcHeight = CVPixelBufferGetHeight(pixelBuffer);
-        uint32_t dstWidth = rotated ? srcHeight : srcWidth;
-        uint32_t dstHeight = rotated ? srcWidth : srcHeight;
-
+    if (!_pool) {
         CFTypeRef keys[] = {
             kCVPixelBufferPixelFormatTypeKey,
             kCVPixelBufferWidthKey,
@@ -157,8 +148,8 @@ typedef NS_ENUM(NSUInteger, VLCSampleBufferPixelFlip) {
 
         CFTypeRef values[] = {
             (__bridge CFNumberRef)(@(CVPixelBufferGetPixelFormatType(pixelBuffer))),
-            (__bridge CFNumberRef)(@(dstWidth)),
-            (__bridge CFNumberRef)(@(dstHeight)),
+            (__bridge CFNumberRef)(@(width)),
+            (__bridge CFNumberRef)(@(height)),
             (__bridge CFDictionaryRef)@{},
             kCFBooleanTrue,
 #if !defined(TARGET_OS_VISION) || !TARGET_OS_VISION
@@ -170,14 +161,16 @@ typedef NS_ENUM(NSUInteger, VLCSampleBufferPixelFlip) {
 
         CFDictionaryRef poolAttr = CFDictionaryCreate(NULL, keys, values, ARRAY_SIZE(keys), &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
 
-        OSStatus status = CVPixelBufferPoolCreate(NULL, NULL, poolAttr, &_rotationPool);
+        OSStatus status = CVPixelBufferPoolCreate(NULL, NULL, poolAttr, &_pool);
         CFRelease(poolAttr);
-        if (status != noErr)
+        if (status != noErr) {
+            _pool = NULL;
             return NULL;
+        }
     }
 
-    CVPixelBufferRef rotated;
-    OSStatus status = CVPixelBufferPoolCreatePixelBuffer(NULL, _rotationPool, &rotated);
+    CVPixelBufferRef providedBuffer;
+    OSStatus status = CVPixelBufferPoolCreatePixelBuffer(NULL, _pool, &providedBuffer);
     if (status != noErr) {
         return NULL;
     }
@@ -187,16 +180,18 @@ typedef NS_ENUM(NSUInteger, VLCSampleBufferPixelFlip) {
     } else {
         attachments = CVBufferGetAttachments(pixelBuffer, kCVAttachmentMode_ShouldPropagate);
     }
-    CVBufferSetAttachments(rotated, attachments, kCVAttachmentMode_ShouldPropagate);
-    if (@available(iOS 15.0, tvOS 15.0, macOS 12.0, *)) {
-        CFRelease(attachments);
+    if (attachments) {
+        CVBufferSetAttachments(providedBuffer, attachments, kCVAttachmentMode_ShouldPropagate);
+        if (@available(iOS 15.0, tvOS 15.0, macOS 12.0, *)) {
+            CFRelease(attachments);
+        }
     }
-    return rotated;
+    return providedBuffer;
 }
 
 - (void)dealloc
 {
-    CVPixelBufferPoolRelease(_rotationPool);
+    CVPixelBufferPoolRelease(_pool);
 }
 @end
 
@@ -218,7 +213,7 @@ API_AVAILABLE(ios(16.0), tvos(16.0), macosx(13.0))
 
 @implementation VLCPixelBufferRotationContextVT
 {
-    VLCRotatedPixelBufferProvider *_bufferProvider;
+    VLCPixelBufferProvider *_bufferProvider;
     VTPixelRotationSessionRef _rotationSession;
 }
 
@@ -270,10 +265,16 @@ API_AVAILABLE(ios(16.0), tvos(16.0), macosx(13.0))
 
 - (CVPixelBufferRef)rotate:(CVPixelBufferRef)pixelBuffer {
     if (!_bufferProvider)
-        _bufferProvider = [VLCRotatedPixelBufferProvider new];
+        _bufferProvider = [VLCPixelBufferProvider new];
+
+    bool swapsDimensions = _rotation == kVLCSampleBufferPixelRotation_90CW || _rotation == kVLCSampleBufferPixelRotation_90CCW;
+    uint32_t sourceWidth = (uint32_t)CVPixelBufferGetWidth(pixelBuffer);
+    uint32_t sourceHeight = (uint32_t)CVPixelBufferGetHeight(pixelBuffer);
 
     CVPixelBufferRef rotated;
-    rotated = [_bufferProvider provideFromBuffer:pixelBuffer rotation:_rotation];
+    rotated = [_bufferProvider provideFromBuffer:pixelBuffer
+                                           width:swapsDimensions ? sourceHeight : sourceWidth
+                                          height:swapsDimensions ? sourceWidth : sourceHeight];
     if (!rotated)
         return NULL;
 
@@ -306,7 +307,7 @@ API_AVAILABLE(ios(16.0), tvos(16.0), macosx(13.0))
 
 @implementation VLCPixelBufferRotationContextCI
 {
-    VLCRotatedPixelBufferProvider *_bufferProvider;
+    VLCPixelBufferProvider *_bufferProvider;
     CIContext *_rotationContext;
     CGImagePropertyOrientation _orientation;
 }
@@ -394,10 +395,16 @@ API_AVAILABLE(ios(16.0), tvos(16.0), macosx(13.0))
 
 - (CVPixelBufferRef)rotate:(CVPixelBufferRef)pixelBuffer {
     if (!_bufferProvider)
-        _bufferProvider = [VLCRotatedPixelBufferProvider new];
+        _bufferProvider = [VLCPixelBufferProvider new];
+
+    bool swapsDimensions = _rotation == kVLCSampleBufferPixelRotation_90CW || _rotation == kVLCSampleBufferPixelRotation_90CCW;
+    uint32_t sourceWidth = (uint32_t)CVPixelBufferGetWidth(pixelBuffer);
+    uint32_t sourceHeight = (uint32_t)CVPixelBufferGetHeight(pixelBuffer);
 
     CVPixelBufferRef rotated;
-    rotated = [_bufferProvider provideFromBuffer:pixelBuffer rotation:_rotation];
+    rotated = [_bufferProvider provideFromBuffer:pixelBuffer
+                                           width:swapsDimensions ? sourceHeight : sourceWidth
+                                          height:swapsDimensions ? sourceWidth : sourceHeight];
     if (!rotated)
         return NULL;
 
@@ -501,6 +508,263 @@ static void DeletePipController( pip_controller_t * pipcontroller );
 @end
 
 @implementation VLCSampleBufferSubpicture
+
+@end
+
+#pragma mark - VLCSubpictureCompositor
+
+static CGRect ClampRectIntoSize(CGRect rect, CGSize size)
+{
+    if (CGRectGetMaxX(rect) > size.width)
+        rect.origin.x = size.width - CGRectGetWidth(rect);
+    if (CGRectGetMinX(rect) < 0.f)
+        rect.origin.x = 0.f;
+    if (CGRectGetMaxY(rect) > size.height)
+        rect.origin.y = size.height - CGRectGetHeight(rect);
+    if (CGRectGetMinY(rect) < 0.f)
+        rect.origin.y = 0.f;
+    return rect;
+}
+
+static bool IsPixelFormatCompositable(OSType pixelFormat)
+{
+    switch (pixelFormat) {
+        case kCVPixelFormatType_32BGRA:
+        case kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange:
+        case kCVPixelFormatType_420YpCbCr8BiPlanarFullRange:
+        case kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange:
+        case kCVPixelFormatType_420YpCbCr10BiPlanarFullRange:
+            return true;
+        default:
+            return false;
+    }
+}
+
+static CGRect AlignRectToChromaBlocks(CGRect rect, CGSize size)
+{
+    CGFloat minX = MAX(floor(CGRectGetMinX(rect) / 2.f) * 2.f, 0.f);
+    CGFloat minY = MAX(floor(CGRectGetMinY(rect) / 2.f) * 2.f, 0.f);
+    CGFloat maxX = MIN(ceil(CGRectGetMaxX(rect) / 2.f) * 2.f, size.width);
+    CGFloat maxY = MIN(ceil(CGRectGetMaxY(rect) / 2.f) * 2.f, size.height);
+    return CGRectMake(minX, minY, maxX - minX, maxY - minY);
+}
+
+static void CopyPlaneRows(const uint8_t *source, size_t sourceBytesPerRow,
+                          uint8_t *destination, size_t destinationBytesPerRow,
+                          size_t height)
+{
+    size_t rowLength = MIN(sourceBytesPerRow, destinationBytesPerRow);
+    for (size_t row = 0; row < height; row++)
+        memcpy(destination + row * destinationBytesPerRow,
+               source + row * sourceBytesPerRow, rowLength);
+}
+
+static bool CopyPixelBufferContents(CVPixelBufferRef source, CVPixelBufferRef destination)
+{
+    if (CVPixelBufferLockBaseAddress(source, kCVPixelBufferLock_ReadOnly) != kCVReturnSuccess)
+        return false;
+    if (CVPixelBufferLockBaseAddress(destination, 0) != kCVReturnSuccess) {
+        CVPixelBufferUnlockBaseAddress(source, kCVPixelBufferLock_ReadOnly);
+        return false;
+    }
+
+    size_t planeCount = CVPixelBufferGetPlaneCount(source);
+    if (planeCount == 0) {
+        CopyPlaneRows(CVPixelBufferGetBaseAddress(source),
+                      CVPixelBufferGetBytesPerRow(source),
+                      CVPixelBufferGetBaseAddress(destination),
+                      CVPixelBufferGetBytesPerRow(destination),
+                      CVPixelBufferGetHeight(source));
+    } else {
+        for (size_t planeIndex = 0; planeIndex < planeCount; planeIndex++)
+            CopyPlaneRows(CVPixelBufferGetBaseAddressOfPlane(source, planeIndex),
+                          CVPixelBufferGetBytesPerRowOfPlane(source, planeIndex),
+                          CVPixelBufferGetBaseAddressOfPlane(destination, planeIndex),
+                          CVPixelBufferGetBytesPerRowOfPlane(destination, planeIndex),
+                          CVPixelBufferGetHeightOfPlane(source, planeIndex));
+    }
+
+    CVPixelBufferUnlockBaseAddress(destination, 0);
+    CVPixelBufferUnlockBaseAddress(source, kCVPixelBufferLock_ReadOnly);
+    return true;
+}
+
+static CGFloat ReferenceWhiteSignalForBuffer(CVPixelBufferRef pixelBuffer)
+{
+    CFTypeRef transferFunction;
+    if (@available(iOS 15.0, tvOS 15.0, macOS 12.0, *)) {
+        transferFunction = CVBufferCopyAttachment(pixelBuffer, kCVImageBufferTransferFunctionKey, NULL);
+    } else {
+        transferFunction = CVBufferGetAttachment(pixelBuffer, kCVImageBufferTransferFunctionKey, NULL);
+    }
+    if (transferFunction == NULL)
+        return 1.f;
+
+    CGFloat referenceWhiteSignal = 1.f;
+    if (@available(iOS 11.0, tvOS 11.0, macOS 10.13, *)) {
+        if (CFEqual(transferFunction, kCVImageBufferTransferFunction_SMPTE_ST_2084_PQ))
+            referenceWhiteSignal = 0.58f;
+        else if (CFEqual(transferFunction, kCVImageBufferTransferFunction_ITU_R_2100_HLG))
+            referenceWhiteSignal = 0.75f;
+    }
+
+    if (@available(iOS 15.0, tvOS 15.0, macOS 12.0, *)) {
+        CFRelease(transferFunction);
+    }
+    return referenceWhiteSignal;
+}
+
+@interface VLCSubpictureCompositor : NSObject
+- (CVPixelBufferRef)compositeSubpicture:(VLCSampleBufferSubpicture *)subpicture
+                             ontoBuffer:(CVPixelBufferRef)pixelBuffer
+                                  place:(const vout_display_place_t *)place
+                            displaySize:(CGSize)displaySize;
+@end
+
+@implementation VLCSubpictureCompositor
+{
+    VLCPixelBufferProvider *_bufferProvider;
+    CIContext *_compositingContext;
+}
+
+- (instancetype)init
+{
+    self = [super init];
+    if (self) {
+        _compositingContext = [[CIContext alloc] initWithOptions:@{
+            kCIContextWorkingColorSpace: [NSNull null]
+        }];
+        if (!_compositingContext)
+            return nil;
+    }
+    return self;
+}
+
+- (CIImage *)_imageForRegion:(VLCSampleBufferSubpictureRegion *)region
+                 destination:(CGRect)destination
+        referenceWhiteSignal:(CGFloat)referenceWhiteSignal
+{
+    CIImage *image = [CIImage imageWithCGImage:region.image];
+    if (!image)
+        return nil;
+
+    CGRect extent = image.extent;
+    if (CGRectIsEmpty(extent) || CGRectIsInfinite(extent))
+        return nil;
+
+    if (region.alpha < 1.f || referenceWhiteSignal < 1.f) {
+        CIFilter *colorMatrixFilter = [CIFilter filterWithName:@"CIColorMatrix"];
+        if (!colorMatrixFilter)
+            return nil;
+        [colorMatrixFilter setValue:image forKey:kCIInputImageKey];
+        [colorMatrixFilter setValue:[CIVector vectorWithX:referenceWhiteSignal Y:0.f Z:0.f W:0.f]
+                             forKey:@"inputRVector"];
+        [colorMatrixFilter setValue:[CIVector vectorWithX:0.f Y:referenceWhiteSignal Z:0.f W:0.f]
+                             forKey:@"inputGVector"];
+        [colorMatrixFilter setValue:[CIVector vectorWithX:0.f Y:0.f Z:referenceWhiteSignal W:0.f]
+                             forKey:@"inputBVector"];
+        [colorMatrixFilter setValue:[CIVector vectorWithX:0.f Y:0.f Z:0.f W:region.alpha]
+                             forKey:@"inputAVector"];
+        image = colorMatrixFilter.outputImage;
+        if (!image)
+            return nil;
+    }
+
+    CGAffineTransform transform =
+        CGAffineTransformMakeTranslation(CGRectGetMinX(destination),
+                                         CGRectGetMinY(destination));
+    transform = CGAffineTransformScale(
+        transform,
+        CGRectGetWidth(destination) / CGRectGetWidth(extent),
+        CGRectGetHeight(destination) / CGRectGetHeight(extent)
+    );
+    transform = CGAffineTransformTranslate(transform,
+                                           -CGRectGetMinX(extent),
+                                           -CGRectGetMinY(extent));
+
+    return [image imageByApplyingTransform:transform];
+}
+
+- (CVPixelBufferRef)compositeSubpicture:(VLCSampleBufferSubpicture *)subpicture
+                             ontoBuffer:(CVPixelBufferRef)pixelBuffer
+                                  place:(const vout_display_place_t *)place
+                            displaySize:(CGSize)displaySize
+{
+    if (pixelBuffer == NULL || subpicture.regions.count == 0)
+        return NULL;
+
+    if (!IsPixelFormatCompositable(CVPixelBufferGetPixelFormatType(pixelBuffer)))
+        return NULL;
+
+    if (place->width == 0 || place->height == 0)
+        return NULL;
+
+    CGSize bufferSize = CGSizeMake(CVPixelBufferGetWidth(pixelBuffer),
+                                   CVPixelBufferGetHeight(pixelBuffer));
+    if (bufferSize.width == 0.f || bufferSize.height == 0.f)
+        return NULL;
+
+    CIImage *composition = [CIImage imageWithCVPixelBuffer:pixelBuffer];
+    if (!composition)
+        return NULL;
+
+    const CGFloat horizontalScale = bufferSize.width / place->width;
+    const CGFloat verticalScale = bufferSize.height / place->height;
+    const CGFloat placeBottom = displaySize.height - place->y - place->height;
+    const CGFloat referenceWhiteSignal = ReferenceWhiteSignalForBuffer(pixelBuffer);
+
+    NSMutableArray<CIVector *> *renderBounds = [NSMutableArray array];
+    VLCSampleBufferSubpictureRegion *region;
+    for (region in subpicture.regions) {
+        CGRect backingFrame = region.backingFrame;
+        CGRect destination = CGRectMake(
+            (CGRectGetMinX(backingFrame) - place->x) * horizontalScale,
+            (CGRectGetMinY(backingFrame) - placeBottom) * verticalScale,
+            CGRectGetWidth(backingFrame) * horizontalScale,
+            CGRectGetHeight(backingFrame) * verticalScale
+        );
+        if (CGRectIsEmpty(destination))
+            continue;
+
+        destination = ClampRectIntoSize(destination, bufferSize);
+
+        CIImage *regionImage = [self _imageForRegion:region
+                                         destination:destination
+                                referenceWhiteSignal:referenceWhiteSignal];
+        if (!regionImage)
+            continue;
+
+        composition = [regionImage imageByCompositingOverImage:composition];
+        CGRect regionBounds = AlignRectToChromaBlocks(regionImage.extent, bufferSize);
+        [renderBounds addObject:[CIVector vectorWithCGRect:regionBounds]];
+    }
+
+    if (renderBounds.count == 0)
+        return NULL;
+
+    if (!_bufferProvider)
+        _bufferProvider = [VLCPixelBufferProvider new];
+
+    CVPixelBufferRef composited =
+        [_bufferProvider provideFromBuffer:pixelBuffer
+                                     width:(uint32_t)CVPixelBufferGetWidth(pixelBuffer)
+                                    height:(uint32_t)CVPixelBufferGetHeight(pixelBuffer)];
+    if (!composited)
+        return NULL;
+
+    if (!CopyPixelBufferContents(pixelBuffer, composited)) {
+        CVPixelBufferRelease(composited);
+        return NULL;
+    }
+
+    for (CIVector *bounds in renderBounds)
+        [_compositingContext render:composition
+                    toCVPixelBuffer:composited
+                             bounds:bounds.CGRectValue
+                         colorSpace:NULL];
+
+    return composited;
+}
 
 @end
 
@@ -883,6 +1147,8 @@ API_AVAILABLE(tvos(17.0), visionos(1.0))
 {
     @public
     filter_t *converter;
+    atomic_bool isPictureInPictureActive;
+    atomic_bool hasLoggedCompositingFailure;
 }
     @property (nonatomic, readonly, weak) VLCView *window;
     @property (nonatomic, readonly) vout_display_t *vd;
@@ -891,6 +1157,7 @@ API_AVAILABLE(tvos(17.0), visionos(1.0))
     @property (nonatomic) VLCSampleBufferSubpictureView *spuView;
     @property (nonatomic) VLCSampleBufferSubpicture *subpicture;
     @property (nonatomic) id<VLCPixelBufferRotationContext> rotationContext;
+    @property (nonatomic) VLCSubpictureCompositor *subpictureCompositor;
     @property (nonatomic) VLCDisplayCriteriaMatcher *displayModeMatcher;
 
     @property (nonatomic, readonly) pip_controller_t *pipcontroller;
@@ -902,6 +1169,7 @@ API_AVAILABLE(tvos(17.0), visionos(1.0))
     - (void)attachHDRMetadataFromFormat:(const video_format_t *)format
                           toPixelBuffer:(CVPixelBufferRef)pixelBuffer
                           API_AVAILABLE(ios(11.0));
+    - (void)pictureInPictureStateChanged:(BOOL)isActive;
 @end
 
 @implementation VLCSampleBufferDisplay
@@ -919,6 +1187,12 @@ API_AVAILABLE(tvos(17.0), visionos(1.0))
     return _rotationContext;
 }
 
+- (VLCSubpictureCompositor *)subpictureCompositor
+{
+    if (!_subpictureCompositor)
+        _subpictureCompositor = [VLCSubpictureCompositor new];
+    return _subpictureCompositor;
+}
 
 - (instancetype)initWithVoutDisplay:(vout_display_t *)vd
 {
@@ -1109,6 +1383,19 @@ API_AVAILABLE(tvos(17.0), visionos(1.0))
     }
 }
 
+- (void)pictureInPictureStateChanged:(BOOL)isActive {
+    if (isActive)
+        atomic_store(&hasLoggedCompositingFailure, false);
+    atomic_store(&isPictureInPictureActive, isActive);
+
+    self.spuView.hidden = isActive;
+    if (!isActive)
+        [self.spuView drawSubpicture:self.subpicture];
+
+    msg_Dbg(_vd, "picture in picture %s",
+            isActive ? "started" : "stopped");
+}
+
 - (void)close {
     [[NSNotificationCenter defaultCenter] removeObserver:self];
     [self.displayModeMatcher close];
@@ -1204,6 +1491,33 @@ static void RenderPicture(vout_display_t *vd, picture_t *pic, vlc_tick_t date) {
         if (rotated) {
             CVPixelBufferRelease(pixelBuffer);
             pixelBuffer = rotated;
+        }
+    }
+
+    if (atomic_load(&sys->isPictureInPictureActive)) {
+        @autoreleasepool {
+            CGSize displaySize = CGSizeMake(vd->cfg->display.width,
+                                            vd->cfg->display.height);
+            CVPixelBufferRef composited =
+                [sys.subpictureCompositor compositeSubpicture:sys.subpicture
+                                                   ontoBuffer:pixelBuffer
+                                                        place:vd->place
+                                                  displaySize:displaySize];
+            if (composited) {
+                CVPixelBufferRelease(pixelBuffer);
+                pixelBuffer = composited;
+            } else if (sys.subpicture.regions.count > 0
+                       && !atomic_load(&sys->hasLoggedCompositingFailure)) {
+                OSType pixelFormat = CVPixelBufferGetPixelFormatType(pixelBuffer);
+                if (!IsPixelFormatCompositable(pixelFormat)) {
+                    OSType pixelFormatCode = CFSwapInt32HostToBig(pixelFormat);
+                    msg_Warn(vd, "Subpictures not drawn in picture in picture: unsupported pixel format %4.4s",
+                             (const char *)&pixelFormatCode);
+                } else {
+                    msg_Warn(vd, "Subpicture compositing failed, rendering without subpictures");
+                }
+                atomic_store(&sys->hasLoggedCompositingFailure, true);
+            }
         }
     }
 
@@ -1407,11 +1721,11 @@ static void Prepare (vout_display_t *vd, picture_t *pic,
                      const vlc_render_subpicture *subpicture, vlc_tick_t date)
 {
     PrepareDisplay(vd);
+    RenderSubpicture(vd, subpicture);
+
     if (pic) {
         RenderPicture(vd, pic, date);
     }
-
-    RenderSubpicture(vd, subpicture);
 }
 
 static void Display(vout_display_t *vd, picture_t *pic)
@@ -1432,9 +1746,23 @@ static int PlacementChanged(vout_display_t *vd, const vout_display_place_t *plac
     return VLC_SUCCESS;
 }
 
+static void PipControllerStateChanged( void *opaque, bool is_active )
+{
+    VLCSampleBufferDisplay *sys = (__bridge VLCSampleBufferDisplay *)opaque;
+
+    [sys pictureInPictureStateChanged:is_active];
+}
+
 static pip_controller_t * CreatePipController( vout_display_t *vd, void *cbs_opaque )
 {
     pip_controller_t *pip_controller = vlc_object_create(vd, sizeof(pip_controller_t));
+
+    static const struct pip_controller_display_callbacks display_cbs = {
+        PipControllerStateChanged
+    };
+
+    pip_controller->display_cbs = &display_cbs;
+    pip_controller->display_opaque = cbs_opaque;
 
     module_t **mods;
     ssize_t total = vlc_module_match("pictureinpicture", NULL, false, &mods, NULL);

@@ -44,7 +44,7 @@ static int  OpenFilter( vlc_object_t * );
 
 #define REMAP_CFG "aout-remap-"
 
-/* wg4 channel indices in the order of channel_name */
+/* pi_vlc_chan_order_wg4 channel indices in the order of channel_name */
 static const uint8_t channel_wg4idx[] = { 0, 7, 1, 4, 6, 5, 2, 3, 8 };
 
 static const int channel_idx[]    = { 0, 1, 2, 3, 4, 5, 6, 7, 8 };
@@ -71,6 +71,9 @@ static const int channel_flag[] =
     AOUT_CHAN_REARLEFT, AOUT_CHAN_REARCENTER, AOUT_CHAN_REARRIGHT,
     AOUT_CHAN_MIDDLELEFT, AOUT_CHAN_MIDDLERIGHT, AOUT_CHAN_LFE
 };
+
+static_assert(ARRAY_SIZE(channel_flag) == ARRAY_SIZE(channel_wg4idx),
+    "Channel index count doesn't match mapped channel count");
 
 vlc_module_begin ()
     set_description( N_("Audio channel remapper") )
@@ -295,14 +298,23 @@ static int OpenFilter( vlc_object_t *p_this )
         while( ( audio_in->i_physical_channels & pi_vlc_chan_order_wg4[ wg4_i ] ) == 0 )
         {
             wg4_i++;
-            assert( wg4_i < sizeof( pi_vlc_chan_order_wg4 )/sizeof( pi_vlc_chan_order_wg4[0] ) );
         }
-        unsigned channel_wg4idx_len = sizeof( channel_wg4idx )/sizeof( channel_wg4idx[0] );
+        if ( wg4_i == ARRAY_SIZE( pi_vlc_chan_order_wg4 ) )
+        {
+            msg_Err( p_filter, "unsupported channel mask" );
+            return VLC_EGENERIC;
+        }
+        const size_t channel_wg4idx_len = ARRAY_SIZE( channel_wg4idx );
+        if ( wg4_i >= channel_wg4idx_len )
+        {
+            msg_Err( p_filter, "Channel mask cannot be remapped %" PRIx16, audio_in->i_physical_channels );
+            return VLC_EGENERIC;
+        }
         const uint8_t *pi_chnidx = memchr( channel_wg4idx, wg4_i, channel_wg4idx_len );
         assert( pi_chnidx != NULL );
         uint8_t chnidx = pi_chnidx - channel_wg4idx;
         int64_t val = var_InheritInteger( p_this, channel_name[chnidx] );
-        if (val >= AOUT_CHAN_MAX)
+        if (val >= 0 && (size_t)val >= ARRAY_SIZE(channel_wg4idx))
         {
             msg_Err( p_filter, "invalid channel index" );
             return VLC_EGENERIC;
@@ -312,7 +324,7 @@ static int OpenFilter( vlc_object_t *p_this )
             pi_map_ch[in_ch] = -1;
             continue;
         }
-        uint8_t out_idx = val;
+        size_t out_idx = val;
         pi_map_ch[in_ch] = channel_wg4idx[ out_idx ];
 
         i_output_physical |= channel_flag[ out_idx ];

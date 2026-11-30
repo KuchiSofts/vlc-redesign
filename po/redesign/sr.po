@@ -4186,6 +4186,10 @@ msgstr "Свако подешавање %1 медија плејера враћ�
 msgid "Discard changes"
 msgstr "Одбаци измене"
 
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
+msgid "No results"
+msgstr "Нема резултата"
+
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizer.qml:124
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizerPanel.qml:118
 msgid "Close Equalizer"
@@ -6907,10 +6911,6 @@ msgstr "Увећај"
 #: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
 msgid "Exit Fullscreen"
 msgstr "Изађи из пуног екрана"
-
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
-msgid "No results"
-msgstr "Нема резултата"
 
 #: modules/gui/qt/widgets/qml/EmptyLabel.qml:55
 msgid "Empty view"

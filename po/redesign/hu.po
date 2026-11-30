@@ -4225,6 +4225,10 @@ msgstr "A %1 médialejátszó minden beállítása visszaáll az alapértékére
 msgid "Discard changes"
 msgstr "Módosítások elvetése"
 
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
+msgid "No results"
+msgstr "Nincs találat"
+
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizer.qml:124
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizerPanel.qml:118
 msgid "Close Equalizer"
@@ -6945,10 +6949,6 @@ msgstr "Teljes méret"
 #: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
 msgid "Exit Fullscreen"
 msgstr "Kilépés a teljes képernyőből"
-
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
-msgid "No results"
-msgstr "Nincs találat"
 
 #: modules/gui/qt/widgets/qml/EmptyLabel.qml:55
 msgid "Empty view"

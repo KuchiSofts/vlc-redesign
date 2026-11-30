@@ -4183,6 +4183,10 @@ msgstr "%1 ஊடக இயக்கியின் ஒவ்வொரு அம
 msgid "Discard changes"
 msgstr "மாற்றங்களைக் கைவிடு"
 
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
+msgid "No results"
+msgstr "முடிவுகள் இல்லை"
+
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizer.qml:124
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizerPanel.qml:118
 msgid "Close Equalizer"
@@ -6892,10 +6896,6 @@ msgstr "பெரிதாக்கு"
 #: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
 msgid "Exit Fullscreen"
 msgstr "முழுத்திரையிலிருந்து வெளியேறு"
-
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
-msgid "No results"
-msgstr "முடிவுகள் இல்லை"
 
 #: modules/gui/qt/widgets/qml/EmptyLabel.qml:55
 msgid "Empty view"

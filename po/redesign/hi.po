@@ -4132,6 +4132,10 @@ msgstr "%1 मीडिया प्लेयर की हर सेटिं�
 msgid "Discard changes"
 msgstr "परिवर्तन त्यागें"
 
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
+msgid "No results"
+msgstr "कोई परिणाम नहीं"
+
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizer.qml:124
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizerPanel.qml:118
 msgid "Close Equalizer"
@@ -6823,10 +6827,6 @@ msgstr "अधिकतम करें"
 #: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
 msgid "Exit Fullscreen"
 msgstr "पूर्ण स्क्रीन से बाहर निकलें"
-
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
-msgid "No results"
-msgstr "कोई परिणाम नहीं"
 
 #: modules/gui/qt/widgets/qml/EmptyLabel.qml:55
 msgid "Empty view"

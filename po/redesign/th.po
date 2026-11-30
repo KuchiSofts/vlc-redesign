@@ -4082,6 +4082,10 @@ msgstr "ทุกค่าตั้งของโปรแกรมเล่น
 msgid "Discard changes"
 msgstr "ละทิ้งการเปลี่ยนแปลง"
 
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
+msgid "No results"
+msgstr "ไม่มีผลลัพธ์"
+
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizer.qml:124
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizerPanel.qml:118
 msgid "Close Equalizer"
@@ -6753,10 +6757,6 @@ msgstr "ขยายใหญ่สุด"
 #: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
 msgid "Exit Fullscreen"
 msgstr "ออกจากเต็มจอ"
-
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
-msgid "No results"
-msgstr "ไม่มีผลลัพธ์"
 
 #: modules/gui/qt/widgets/qml/EmptyLabel.qml:55
 msgid "Empty view"

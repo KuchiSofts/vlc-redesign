@@ -4102,6 +4102,10 @@ msgstr "%1 మాధ్యమ ప్రదర్శకం యొక్క ప్
 msgid "Discard changes"
 msgstr "మార్పులను విస్మరించు"
 
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
+msgid "No results"
+msgstr "ఫలితాలు లేవు"
+
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizer.qml:124
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizerPanel.qml:118
 msgid "Close Equalizer"
@@ -6787,10 +6791,6 @@ msgstr "గరిష్ఠీకరించు"
 #: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
 msgid "Exit Fullscreen"
 msgstr "పూర్తితెర నుండి నిష్క్రమించు"
-
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
-msgid "No results"
-msgstr "ఫలితాలు లేవు"
 
 #: modules/gui/qt/widgets/qml/EmptyLabel.qml:55
 msgid "Empty view"

@@ -153,7 +153,7 @@ What is being worked on, updated as it changes (2026-11-10):
   it needs real input, i.e. Windows Sandbox, which was busy. Checked later the same day in Windows Sandbox (real
   mouse and keys inside it only: qa\sandbox\d124.wsb): a Home card dragged into the empty queue is added, Space
   plays the queue, S stops, Ctrl+1 plays the media played last.
-- 🟡 **0.9.3** (started 2026-11-30): ✅ the rows of a Settings page below the first screen made by an
+- ✅ **0.9.3** (2026-11-30, an update release of the desktop apps, PR #276): ✅ the rows of a Settings page below the first screen made by an
   asynchronous Loader (PR #273: Subtitles 0.57 s -> 0.18 s, Audio 0.28 s -> none). ✅ Discussion #269 again:
   SettingsDropdown's bar is a ScrollBar to drag (a touchpad could not), and a `searchable` box (the TV
   catalog's filters over 12 choices) has a search field above its list. VideoLAN's master merged up to

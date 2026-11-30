@@ -10,7 +10,7 @@ Issues with a 👍 from many people move up this list.
 
 Status: ✅ done · 🔨 in progress · 📋 to do · 💡 idea
 
-**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-093-and-after) ·
+**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-094-and-after) ·
 [Each platform](#each-platform) · [Released versions](#released-versions) · [Staying close to VLC](#staying-close-to-vlc)
 
 The full plan, with every Figma frame, its status and the design tokens, is the
@@ -18,29 +18,24 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-11-30, 0.9.2 published, 0.9.3 started).
+Updated as the work moves (last: 2026-11-30, 0.9.3 published, 0.9.4 started).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
-| **Windows x64** | ✅ released 0.9.2 | ██████████ 100 % | — fixes as the issues bring them |
-| **Windows on ARM64** | ✅ released 0.9.2 | ██████████ 100 % | a run by hand on a real ARM64 PC |
-| **Linux** (x86_64, ARM64) | ✅ released 0.9.2 | ██████████ 100 % | the Flatpak on Flathub |
-| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.2 | ██████████ 100 % | tests on a Mac by hand |
+| **Windows x64** | ✅ released 0.9.3 | ██████████ 100 % | — fixes as the issues bring them |
+| **Windows on ARM64** | ✅ released 0.9.3 | ██████████ 100 % | a run by hand on a real ARM64 PC |
+| **Linux** (x86_64, ARM64) | ✅ released 0.9.3 | ██████████ 100 % | the Flatpak on Flathub |
+| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.3 | ██████████ 100 % | tests on a Mac by hand |
 | **Android** (phones) | ✅ released 0.9.1 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
 | **Android** (tablets) | ✅ released 0.9.1 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
 | **Android TV** | ✅ released 0.9.1 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
 | **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.0 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
 | **iPhone, iPad** | 💡 later | ░░░░░░░░░░ 0 % | after Android |
 
-## Next: 0.9.3 and after
+## Next: 0.9.4 and after
 
-**0.9.3** is an update release of fixes, made as the issues bring them, and of the next contributions,
+**0.9.4** is an update release of fixes, made as the issues bring them, and of the next contributions,
 each reviewed before it is taken.
-
-- ✅ Settings: a page's rows below the first screen made a moment later (the first visit to Subtitles
-  held the window about half a second, now 0.18 s; Audio a quarter, now none)
-- ✅ The TV catalog's Language and Country lists: a search field, and a scroll bar to drag with a touchpad
-  (discussion #269)
 
 And as the issues bring them:
 
@@ -119,6 +114,15 @@ Android and Swift files made from them and a check on every pull request that th
 ## Released versions
 
 Newest first. Every change is in the [changelog](CHANGELOG.md).
+
+### 0.9.3 (2026-11-30)
+
+**An update release** of the desktop apps (Android stays 0.9.1, the Samsung TV app 0.9.0):
+
+- ✅ The TV catalog's Language and Country lists: a search field (discussion #269)
+- ✅ Long drop-down lists scroll by a bar you can drag, with a touchpad too (discussion #269)
+- ✅ Settings pages open without a pause (the first visit to Subtitles held the window half a second)
+- ✅ VideoLAN's master merged up to `e5aa327883`
 
 ### 0.9.2 (2026-11-30)
 

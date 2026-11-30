@@ -1123,6 +1123,8 @@ Widgets.RedesignDialog {
             Layout.fillWidth: false
             // (the list wider than its box: "Nepali · नेपाली", "Bosnia and Herzegovina")
             popup.width: Math.max(width, root.px(280))
+            // (the languages and the countries: about 200, a field to type in)
+            searchable: choices.length > 12
             model: choices
             textRole: "label"
             currentIndex: choices.findIndex(c => c.value === current)

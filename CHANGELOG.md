@@ -15,8 +15,15 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Added
+
+- **Search in the TV catalog's Language and Country lists** (discussion #269): type part of a name, the list keeps
+  the ones that hold it; Enter takes the first, the arrows go down the list.
+
 ### Fixed
 
+- **Long drop-down lists scroll by their bar** (discussion #269): the bar only showed where the list was, so a
+  touchpad without a wheel could not drag it. It is now a bar to hold and drag, wider under the pointer.
 - **Settings pages open without a pause**: the first visit to a long page (Subtitles) held the window half a
   second while all its rows were made; the rows below the first screen now come a moment later.
 

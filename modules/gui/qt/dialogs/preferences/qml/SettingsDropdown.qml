@@ -36,6 +36,65 @@ T.ComboBox {
     font.family: VLCStyle.redesign.fontFamily
     font.pixelSize: px(14)
 
+    // A long list (the TV catalog's languages and countries, about 200): a
+    // field above it to type in, the list then showing the choices whose
+    // name holds the text, those starting with it first. (A row found
+    // emits activated() without setting the box's current index, which
+    // would undo its binding: the box follows its choice from onActivated.)
+    property bool searchable: false
+    readonly property string _query: searchable ? searchBox.text.trim().toLowerCase() : ""
+    readonly property bool _searching: _query.length > 0
+    readonly property var _found: {
+        void root.model
+        if (!_searching)
+            return []
+        const starting = []
+        const holding = []
+        for (let i = 0; i < count; ++i) {
+            const text = String(textAt(i))
+            const lower = text.toLowerCase()
+            if (!lower.includes(_query))
+                continue
+            const entry = { __choiceIndex: i }
+            entry[textRole || "label"] = text
+            if (lower.startsWith(_query))
+                starting.push(entry)
+            else
+                holding.push(entry)
+        }
+        return starting.concat(holding)
+    }
+    function _chooseFound(index) {
+        popup.close()
+        activated(index)
+    }
+
+    // The scroll bar of the list: the 3 px bar of the design, a strip 12 px
+    // wide to take hold of (it only showed the place: a touchpad, without a
+    // wheel, could not drag it, discussion #269), wider under the pointer
+    component DragBar: T.ScrollBar {
+        id: bar
+        readonly property real handleWidth: root.px(bar.hovered || bar.pressed ? 6 : 3)
+        readonly property real edgeGap: root.px(2)
+        implicitWidth: root.px(12)
+        implicitHeight: implicitContentHeight + topPadding + bottomPadding
+        topPadding: edgeGap
+        bottomPadding: edgeGap
+        // (the bar at the list's edge: on the left, right to left)
+        leftPadding: bar.mirrored ? edgeGap : implicitWidth - edgeGap - handleWidth
+        rightPadding: bar.mirrored ? implicitWidth - edgeGap - handleWidth : edgeGap
+        // (two hundred rows: still a handle to take)
+        minimumSize: height > 0 ? Math.min(1, root.px(40) / height) : 0
+        hoverEnabled: true
+        visible: bar.size < 1.0
+        contentItem: Rectangle {
+            implicitWidth: bar.handleWidth
+            implicitHeight: root.px(40)
+            radius: width / 2
+            color: bar.pressed ? root.c("#8F8F8F") : root.c("#6B6B6B")
+        }
+    }
+
     background: Rectangle {
         radius: root.px(6)
         color: root.c("#090909")
@@ -83,7 +142,11 @@ T.ComboBox {
         required property var modelData
         required property int index
 
-        readonly property bool chosen: index === root.currentIndex
+        // a row of the search's list: the choice it found, its index in the
+        // box's list with it
+        readonly property bool found: !!(ListView.view && ListView.view.searchResults)
+        readonly property int choiceIndex: found ? modelData.__choiceIndex : index
+        readonly property bool chosen: choiceIndex === root.currentIndex
 
         // (not drawn, the row has its own text: the name an assistive tool
         // reads, with the one chosen)
@@ -92,7 +155,9 @@ T.ComboBox {
 
         width: ListView.view ? ListView.view.width : root.width
         implicitHeight: root.px(44)
-        highlighted: root.highlightedIndex === index
+        highlighted: found ? ListView.isCurrentItem && ListView.view.activeFocus : root.highlightedIndex === index
+        // (the box takes the clicks of its own list's rows only)
+        onClicked: if (found) root._chooseFound(choiceIndex)
 
         // a choice with an icon (the curves of the equalizer presets): the
         // icon 14 in, the text 10 after it (from the right, right to left)
@@ -174,20 +239,52 @@ T.ComboBox {
         // drop shadow of the menus
         y: root.height + root.px(20)
         width: root.width
-        implicitHeight: Math.min(contentItem.implicitHeight + topPadding + bottomPadding, root.px(46 * 8 + 2))
+        // (with its search field: as tall while the field finds fewer)
+        implicitHeight: Math.min(contentItem.implicitHeight + topPadding + bottomPadding,
+                                 root.px(46 * 8 + 2) + listTop)
+        readonly property real listTop: root.searchable ? searchBox.implicitHeight + root.px(4) : 0
         padding: root.px(2)
         margins: root.px(8)
+        // the search field takes the keys (a list without one: the box)
+        focus: root.searchable
+        onAboutToShow: searchBox.text = ""
+        onOpened: if (root.searchable) searchBox.forceActiveFocus()
 
         contentItem: Item {
             // the list is a popup (not under the mirrored interface): right
             // to left as the box
             LayoutMirroring.enabled: root.mirrored
             LayoutMirroring.childrenInherit: true
-            implicitHeight: popupList.implicitHeight
+            implicitHeight: root.popup.listTop + popupList.implicitHeight
+
+            Widgets.RedesignTextArea {
+                id: searchBox
+                visible: root.searchable
+                width: parent.width
+                placeholderText: qsTr("Search")
+                Accessible.name: qsTr("Search")
+                // down: the rows found, or the box's list (its keys)
+                Keys.onDownPressed: (event) => {
+                    event.accepted = true
+                    if (root._searching) {
+                        if (foundList.count > 0) {
+                            foundList.currentIndex = 0
+                            foundList.forceActiveFocus()
+                        }
+                    } else {
+                        root.forceActiveFocus()
+                        root.incrementCurrentIndex()
+                    }
+                }
+                onAccepted: if (root._found.length > 0) root._chooseFound(root._found[0].__choiceIndex)
+            }
 
             ListView {
                 id: popupList
-                anchors.fill: parent
+                y: root.popup.listTop
+                width: parent.width
+                height: parent.height - y
+                visible: !root._searching
                 clip: true
                 spacing: root.px(2)
                 implicitHeight: contentHeight
@@ -198,26 +295,54 @@ T.ComboBox {
                 // More than its 8 rows (the equalizer presets, the
                 // languages): it scrolls, the rows after the 8th cut off
                 // where a row ends; show it, as the menus do
-                T.ScrollIndicator.vertical: T.ScrollIndicator {
-                    id: scrollIndicator
-                    // (a template has no size of its own)
-                    implicitWidth: implicitContentWidth + leftPadding + rightPadding
-                    implicitHeight: implicitContentHeight + topPadding + bottomPadding
-                    padding: root.px(2)
-                    visible: scrollIndicator.size < 1.0
-                    contentItem: Rectangle {
-                        implicitWidth: root.px(3)
-                        implicitHeight: root.px(3)
-                        radius: width / 2
-                        color: root.c("#6B6B6B")
-                    }
-                }
+                T.ScrollBar.vertical: DragBar { }
             }
 
             // the wheel moves it by whole rows
             Widgets.RowSnapWheel {
                 anchors.fill: popupList
                 view: popupList
+                visible: popupList.visible
+            }
+
+            // the rows the search found (as the box's, the same delegate)
+            ListView {
+                id: foundList
+                readonly property bool searchResults: true
+                y: root.popup.listTop
+                width: parent.width
+                height: parent.height - y
+                visible: root._searching
+                clip: true
+                spacing: root.px(2)
+                model: root._found
+                delegate: root.delegate
+                boundsBehavior: Flickable.StopAtBounds
+                keyNavigationEnabled: true
+                // up from the first row: back to the field
+                Keys.onUpPressed: (event) => {
+                    event.accepted = currentIndex <= 0
+                    if (event.accepted)
+                        searchBox.forceActiveFocus()
+                }
+                Keys.onReturnPressed: if (currentIndex >= 0) root._chooseFound(root._found[currentIndex].__choiceIndex)
+                Keys.onEnterPressed: if (currentIndex >= 0) root._chooseFound(root._found[currentIndex].__choiceIndex)
+                T.ScrollBar.vertical: DragBar { }
+            }
+            Widgets.RowSnapWheel {
+                anchors.fill: foundList
+                view: foundList
+                visible: foundList.visible
+            }
+            Text {
+                y: root.popup.listTop + root.px(12)
+                width: parent.width
+                visible: root._searching && root._found.length === 0
+                textFormat: Text.PlainText
+                text: qsTr("No results")
+                color: root.c("#6B6B6B")
+                font: root.font
+                horizontalAlignment: Text.AlignHCenter
             }
         }
         background: Rectangle {

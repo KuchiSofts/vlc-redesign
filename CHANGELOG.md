@@ -15,6 +15,12 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Added
+
+- **Android: long lists scroll by a thumb you can drag** (discussion #269): on a touch screen, a list of more
+  than 12 rows (the TV catalog's 200 countries) gets the fast-scroll thumb, as the desktop's lists got a bar
+  to drag in 0.9.3. With a remote, it moves row by row as before. (Android repository, PR #32.)
+
 ### Technical
 
 - Version 0.9.4 started (VLC_REDESIGN_VERSION).

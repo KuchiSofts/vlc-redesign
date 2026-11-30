@@ -37,6 +37,9 @@ Updated as the work moves (last: 2026-11-30, 0.9.3 published and its in-app upda
 **0.9.4** is an update release of fixes, made as the issues bring them, and of the next contributions,
 each reviewed before it is taken.
 
+- ✅ Android: long lists (the TV catalog's countries) scroll by a thumb you can drag on a touch screen, as the
+  desktop's lists in 0.9.3 (discussion #269)
+
 And as the issues bring them:
 
 - 📋 Hardening still to do, from the reviews of 11-27: the Windows update helper resumes or rolls back after a

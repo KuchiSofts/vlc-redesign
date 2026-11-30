@@ -4083,6 +4083,10 @@ msgstr "%1 的所有設定都會還原為預設值。"
 msgid "Discard changes"
 msgstr "捨棄變更"
 
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
+msgid "No results"
+msgstr "沒有結果"
+
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizer.qml:124
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizerPanel.qml:118
 msgid "Close Equalizer"
@@ -6740,10 +6744,6 @@ msgstr "最大化"
 #: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
 msgid "Exit Fullscreen"
 msgstr "離開全螢幕"
-
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
-msgid "No results"
-msgstr "沒有結果"
 
 #: modules/gui/qt/widgets/qml/EmptyLabel.qml:55
 msgid "Empty view"

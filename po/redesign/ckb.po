@@ -4180,6 +4180,10 @@ msgstr "هەموو ڕێکخستنێکی لێدەری ڕەنگاڵەی %1 دەگ�
 msgid "Discard changes"
 msgstr "فڕێدانی گۆڕانکارییەکان"
 
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
+msgid "No results"
+msgstr "هیچ ئەنجامێک نییە"
+
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizer.qml:124
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizerPanel.qml:118
 msgid "Close Equalizer"
@@ -6888,10 +6892,6 @@ msgstr "گەورەکردن"
 #: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
 msgid "Exit Fullscreen"
 msgstr "دەرچوون لە پڕشاشە"
-
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
-msgid "No results"
-msgstr "هیچ ئەنجامێک نییە"
 
 #: modules/gui/qt/widgets/qml/EmptyLabel.qml:55
 msgid "Empty view"

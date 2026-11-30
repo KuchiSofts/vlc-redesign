@@ -4250,6 +4250,10 @@ msgstr "Fillfidh gach socrú de sheinnteoir meán %1 ar a réamhshocrú."
 msgid "Discard changes"
 msgstr "Séan na hathruithe"
 
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
+msgid "No results"
+msgstr "Gan torthaí"
+
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizer.qml:124
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizerPanel.qml:118
 msgid "Close Equalizer"
@@ -7012,10 +7016,6 @@ msgstr "Uasmhéadaigh"
 #: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
 msgid "Exit Fullscreen"
 msgstr "Fág an lánscáileán"
-
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
-msgid "No results"
-msgstr "Gan torthaí"
 
 #: modules/gui/qt/widgets/qml/EmptyLabel.qml:55
 msgid "Empty view"

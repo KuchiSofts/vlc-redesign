@@ -4167,6 +4167,10 @@ msgstr "میڈیا پلیئر %1 کی ہر ترتیب اپنی طے شدہ قد�
 msgid "Discard changes"
 msgstr "تبدیلیاں رد کریں"
 
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
+msgid "No results"
+msgstr "کوئی نتیجہ نہیں"
+
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizer.qml:124
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizerPanel.qml:118
 msgid "Close Equalizer"
@@ -6876,10 +6880,6 @@ msgstr "بڑا کریں"
 #: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
 msgid "Exit Fullscreen"
 msgstr "پوری اسکرین سے باہر نکلیں"
-
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
-msgid "No results"
-msgstr "کوئی نتیجہ نہیں"
 
 #: modules/gui/qt/widgets/qml/EmptyLabel.qml:55
 msgid "Empty view"

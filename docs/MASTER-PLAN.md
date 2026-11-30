@@ -153,7 +153,11 @@ What is being worked on, updated as it changes (2026-11-10):
   it needs real input, i.e. Windows Sandbox, which was busy. Checked later the same day in Windows Sandbox (real
   mouse and keys inside it only: qa\sandbox\d124.wsb): a Home card dragged into the empty queue is added, Space
   plays the queue, S stops, Ctrl+1 plays the media played last.
-- ✅ **0.9.3** (2026-11-30, an update release of the desktop apps, PR #276): ✅ #277 (1 px grey line left of the
+- 🟡 **0.9.4** (started 2026-11-30): fixes as the issues bring them.
+- ✅ **0.9.3** (2026-11-30, published 20:48 local, tag v0.9.3 = 78fdb76f09, PR #276 merged as 673d28f7ef, 17
+  files; the in-app update 0.9.2 -> 0.9.3 checked on a Windows test copy: the banner "Update now · 2.6 MB",
+  Restart now, vlc.exe 0.9.3; replies on #277 (closed) and discussion #269; Dependabot #274 and #275 closed by
+  the merge; an update release of the desktop apps): ✅ #277 (1 px grey line left of the
   video, maximized, not in screenshots): VideoSurface::synchronize hands the compositors the item's rectangle
   on whole pixels (QRectF::toAlignedRect); the 10 px video inset was 12.5/17.5 px at 125/175 %, and the
   DirectComposition video visual on a hardware (MPO) plane lost the half pixel. ✅ the rows of a Settings page below the first screen made by an

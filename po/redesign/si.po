@@ -4110,6 +4110,10 @@ msgstr "%1 මාධ්‍ය ධාවකයේ සෑම සැකසුමක
 msgid "Discard changes"
 msgstr "වෙනස්කම් බැහැර කරන්න"
 
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
+msgid "No results"
+msgstr "ප්‍රතිඵල නැත"
+
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizer.qml:124
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizerPanel.qml:118
 msgid "Close Equalizer"
@@ -6800,10 +6804,6 @@ msgstr "උපරිම කරන්න"
 #: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
 msgid "Exit Fullscreen"
 msgstr "පුන් තිරයෙන් ඉවත් වන්න"
-
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
-msgid "No results"
-msgstr "ප්‍රතිඵල නැත"
 
 #: modules/gui/qt/widgets/qml/EmptyLabel.qml:55
 msgid "Empty view"

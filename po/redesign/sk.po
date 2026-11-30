@@ -4199,6 +4199,10 @@ msgstr "Všetky nastavenia prehrávača %1 sa vrátia na predvolené hodnoty."
 msgid "Discard changes"
 msgstr "Zahodiť zmeny"
 
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
+msgid "No results"
+msgstr "Žiadne výsledky"
+
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizer.qml:124
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizerPanel.qml:118
 msgid "Close Equalizer"
@@ -6925,10 +6929,6 @@ msgstr "Maximalizovať"
 #: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
 msgid "Exit Fullscreen"
 msgstr "Ukončiť celú obrazovku"
-
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
-msgid "No results"
-msgstr "Žiadne výsledky"
 
 #: modules/gui/qt/widgets/qml/EmptyLabel.qml:55
 msgid "Empty view"

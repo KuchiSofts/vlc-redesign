@@ -4142,6 +4142,10 @@ msgstr "%1 মিডিয়া প্লেয়ার-এর প্রতি
 msgid "Discard changes"
 msgstr "পরিবর্তনগুলো বাতিল করুন"
 
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
+msgid "No results"
+msgstr "কোনো ফলাফল নেই"
+
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizer.qml:124
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizerPanel.qml:118
 msgid "Close Equalizer"
@@ -6839,10 +6843,6 @@ msgstr "বড় করুন"
 #: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
 msgid "Exit Fullscreen"
 msgstr "পূর্ণ স্ক্রিন থেকে বেরোন"
-
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:634
-msgid "No results"
-msgstr "কোনো ফলাফল নেই"
 
 #: modules/gui/qt/widgets/qml/EmptyLabel.qml:55
 msgid "Empty view"

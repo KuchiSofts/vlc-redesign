@@ -33,6 +33,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - VideoLAN's master merged up to `e5aa327883` (2026-11-30, 29 commits): the audio channel mixers and filters
   refuse channel layouts they cannot map (reads past their tables), Android's MediaCodec gets AV1 and a
   hardware-only decoder, and the Apple video output draws subtitles in picture in picture.
+- CI: bsdiff4 1.4.4 (its 136 hashes are PyPI's) and SignPath's signing action 3.2 (the commit of its tag), from
+  Dependabot #274 and #275.
 - Weblate: the catalogs exported against VideoLAN's master merged in 0.9.1 (`c5d6cdb85e`): its new texts of the
   subtitle area take the place of the old ones.
 

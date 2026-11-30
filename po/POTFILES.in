@@ -782,6 +782,7 @@ modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml
 modules/gui/qt/dialogs/preferences/qml/SettingsAudioOutput.qml
 modules/gui/qt/dialogs/preferences/qml/SettingsDeveloperMode.qml
 modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml
+modules/gui/qt/dialogs/preferences/qml/SettingsDropdown.qml
 modules/gui/qt/dialogs/preferences/qml/SettingsEqualizer.qml
 modules/gui/qt/dialogs/preferences/qml/SettingsEqualizerPanel.qml
 modules/gui/qt/dialogs/preferences/qml/SettingsExtensions.qml

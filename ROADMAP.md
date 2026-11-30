@@ -37,8 +37,10 @@ Updated as the work moves (last: 2026-11-30, 0.9.2 published, 0.9.3 started).
 **0.9.3** is an update release of fixes, made as the issues bring them, and of the next contributions,
 each reviewed before it is taken.
 
-- 🟡 Settings: a page's rows made only as they are needed (the first visit to Subtitles still holds the
-  window about half a second, Audio a quarter)
+- ✅ Settings: a page's rows below the first screen made a moment later (the first visit to Subtitles
+  held the window about half a second, now 0.18 s; Audio a quarter, now none)
+- ✅ The TV catalog's Language and Country lists: a search field, and a scroll bar to drag with a touchpad
+  (discussion #269)
 
 And as the issues bring them:
 

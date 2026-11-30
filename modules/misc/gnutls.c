@@ -233,7 +233,14 @@ static vlc_tls_gnutls_t *gnutls_SessionOpen(vlc_object_t *obj, int type,
     const char *errp;
     int val;
 
-    type |= GNUTLS_NONBLOCK | GNUTLS_ENABLE_FALSE_START;
+    /* No False Start (RFC 7918): HTTP/2 sends and receives on two threads,
+     * and with it the handshake is still ending when the first request goes
+     * out: the receiving thread finished it and replaced the cipher state
+     * while the sending one encrypted with the old one (an access violation
+     * in nettle_memxor3 on "vlc-h2-send", right after the handshake, when
+     * Live TV opened many HTTPS connections at once). The data waits one
+     * round trip more for a new connection. */
+    type |= GNUTLS_NONBLOCK;
 
     val = gnutls_init(&session, type);
     if (val != 0)

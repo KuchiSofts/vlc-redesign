@@ -100,12 +100,49 @@ FocusScope {
             }
         Iptv.programmes(keys, from, to, (result) => {
             settle.restart()
+            // handed to the rows a few at a time (each row makes its cells:
+            // every row at once held the interface for seconds after a
+            // guide came)
+            const queue = root._toDeliver
             for (const key of keys) {
                 const list = result[key] || []
                 for (const r of asked[key])
-                    r.done(list.filter(p => p.stop > r.from && p.start < r.to))
+                    queue.push({ done: r.done, list: list.filter(p => p.stop > r.from && p.start < r.to) })
             }
+            if (!deliver.running)
+                deliver.start()
         })
+    }
+    property var _toDeliver: []
+    Timer {
+        id: deliver
+        // (1, not 0: a repeating Timer of 0 ms never fires)
+        interval: 1
+        repeat: true
+        onTriggered: {
+            // (about a frame's worth: a row of a day of shows takes a few ms)
+            const queue = root._toDeliver
+            const until = Date.now() + 12
+            while (queue.length > 0 && Date.now() < until) {
+                const d = queue.shift()
+                d.done(d.list)
+            }
+            if (queue.length === 0)
+                stop()
+        }
+    }
+
+    // A guide that came reaches the rows once it has settled: an update
+    // brings one guide after another (seven for a large playlist), and each
+    // made every row ask for its shows and make its cells again
+    Timer {
+        id: guideSettled
+        interval: 400
+    }
+    Connections {
+        target: Iptv
+        // (guideRevision's NOTIFY signal is guideChanged)
+        function onGuideChanged() { guideSettled.restart() }
     }
 
     function scrollTo(time, animate) {
@@ -346,6 +383,9 @@ FocusScope {
             Component.onDestruction: if (counted) root.rowsWithCells -= 1
 
             function load() {
+                // (a row gone before its delayed load: its context is too)
+                if (!root)
+                    return
                 const wanted = []
                 for (let b = root.firstBlock; b <= root.lastBlock; ++b)
                     if (!_blocks[b])
@@ -397,6 +437,16 @@ FocusScope {
                 }
                 if (kept === 0)
                     at = 0
+                // a cell kept whose show changed (a guide read again): its
+                // words in place, the cell itself stays
+                for (let i = 0; i < kept; ++i) {
+                    const cell = cellOf(wanted[at + i])
+                    const old = shown.get(i)
+                    if (old.stop !== cell.stop || old.title !== cell.title || old.subtitle !== cell.subtitle
+                            || old.category !== cell.category || old.episode !== cell.episode
+                            || old.hasDescription !== cell.hasDescription || old.archived !== cell.archived)
+                        shown.set(i, cell)
+                }
                 for (let i = 0; i < at; ++i)
                     shown.insert(i, cellOf(wanted[i]))
                 for (let i = at + kept; i < wanted.length; ++i)
@@ -407,19 +457,23 @@ FocusScope {
                          category: p.category || "", episode: p.episode || "",
                          hasDescription: !!p.hasDescription, archived: !!p.archived }
             }
-            onKeyChanged: reload()
+            onKeyChanged: reload(false)
             // A guide that came (Update, the automatic one) reaches the rows
             // twice: guideChanged at once, and the channel list read again on
             // a worker, its "has a guide" flags after it. Both start the row
             // again, so a row whose flag turns on only then gets its shows
             // (the grid stayed on "No guide" until the tab was left).
             readonly property bool hasGuide: model.hasGuide
-            onHasGuideChanged: reload()
-            function reload() {
+            onHasGuideChanged: reload(true)
+            // keep: the same channel's guide read again: the cells shown stay
+            // until its shows come (most are the same ones: kept, not made
+            // again); another channel in this row starts empty
+            function reload(keep) {
                 ++_loadGeneration
                 programmes = []
                 _blocks = {}
-                shown.clear()
+                if (!keep || !hasGuide)
+                    shown.clear()
                 if (hasGuide)
                     Qt.callLater(load)
             }
@@ -437,9 +491,8 @@ FocusScope {
                 function onLastBlockChanged() { if (row.model.hasGuide) row.load() }
             }
             Connections {
-                target: Iptv
-                // (guideRevision's NOTIFY signal is guideChanged)
-                function onGuideChanged() { row.reload() }
+                target: guideSettled
+                function onTriggered() { row.reload(true) }
             }
 
             // the channel: its number, its logo, its name (a click plays it)

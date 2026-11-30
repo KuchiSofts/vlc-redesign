@@ -32,6 +32,12 @@ concurrency:
 permissions:
   contents: read
 
+# the Ubuntu archive from Azure's mirror, the cloud of the runners (archive.ubuntu.com and
+# security.ubuntu.com were out of reach on 2026-11-30: three x86_64 builds failed at apt-get update);
+# the images, the Flatpak's container and the runner's own apt
+env:
+  UBUNTU_MIRROR: http://azure.archive.ubuntu.com/ubuntu
+
 jobs:
   build:
     strategy:
@@ -62,7 +68,7 @@ jobs:
 
       - name: Build images
         run: |
-          docker build -t vlc-redesign-linux:dev -f extras/juxtopposed/linux.Dockerfile extras/juxtopposed
+          docker build --build-arg UBUNTU_MIRROR -t vlc-redesign-linux:dev -f extras/juxtopposed/linux.Dockerfile extras/juxtopposed
           docker build -t vlc-redesign-linux:qt68 -f extras/juxtopposed/linux-qt68.Dockerfile extras/juxtopposed
 
       - name: Revision
@@ -97,7 +103,7 @@ jobs:
       - name: Flatpak
         run: |
           sudo chown -R "$(id -u):$(id -g)" build-qt68/packages
-          docker run --rm --privileged -v "$PWD:/work" -v vlc-redesign-flatpak:/root/.local/share/flatpak \
+          docker run --rm --privileged -e UBUNTU_MIRROR -v "$PWD:/work" -v vlc-redesign-flatpak:/root/.local/share/flatpak \
             ubuntu:24.04 sh /work/extras/juxtopposed/linux-flatpak.sh --arch ${{ matrix.arch }}
           sudo chown -R "$(id -u):$(id -g)" build-qt68/packages
           ls -l build-qt68/packages/*.flatpak
@@ -176,6 +182,11 @@ jobs:
       # the distribution's VLC first: the package must install next to it
       - name: Install the .deb with apt (next to the distribution's VLC)
         run: |
+          for f in /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list; do
+            if [ -f "$f" ]; then
+              sudo sed -i "s|http://archive.ubuntu.com/ubuntu|$UBUNTU_MIRROR|g; s|http://security.ubuntu.com/ubuntu|$UBUNTU_MIRROR|g" "$f"
+            fi
+          done
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends vlc-bin vlc-plugin-base
           sudo apt-get install -y ./packages/vlc-redesign_*_${{ matrix.deb }}.deb ./packages/vlc-redesign-livetv_*_${{ matrix.deb }}.deb

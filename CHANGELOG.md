@@ -5,9 +5,9 @@ Changes of **VLC Redesign**, an unofficial VLC 4 build with the interface design
 For changes to VLC itself, see [NEWS](NEWS).
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each section groups changes by
-what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `c5d6cdb85e` (2026-11-29).
+what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `e5aa327883` (2026-11-30).
 
-**Contents:** [Unreleased](#unreleased) · [0.9.2](#092--2026-11-30) · [0.9.1](#091--2026-11-29) · [0.9.0](#090--2026-11-28) · [0.8.9](#089--2026-11-27) · [0.8.8](#088--2026-11-26) · [0.8.7](#087--2026-11-26) · [0.8.6](#086--2026-11-26) · [0.8.5](#085--2026-11-26) · [0.8.4](#084--2026-11-26) · [0.8.3](#083--2026-11-25) · [0.8.2](#082--2026-11-23) · [0.8.1](#081--2026-11-23) · [0.8.0](#080--2026-11-23) · [0.7.8](#078--2026-11-22) · [0.7.7](#077--2026-11-22) · [0.7.6](#076--2026-11-22) · [0.7.5](#075--2026-11-18) · [0.7.4](#074--2026-11-17) · [0.7.3](#073--2026-11-17) · [0.7.2](#072--2026-11-16) · [0.7.1](#071--2026-11-16) · [0.7.0](#070--2026-11-16) · [0.6.9](#069--2026-11-15) · [0.6.8](#068--2026-11-15) · [0.6.7](#067--2026-11-15) · [0.6.6](#066--2026-11-14) · [0.6.5](#065--2026-11-14) · [0.6.4](#064--2026-11-14) · [0.6.3](#063--2026-11-13) · [0.6.2](#062--2026-11-12) · [0.6.1](#061--2026-11-12) · [0.6.0](#060--2026-11-11) · [0.5.8](#058--2026-11-08) · [0.5.7](#057--2026-11-08) · [0.5.6](#056--2026-11-07) · [0.5.5](#055--2026-11-07) · [0.5.4](#054--2026-11-06) · [0.5.3](#053--2026-11-06) · [0.5.2](#052--2026-11-02) · [0.5.1](#051--2026-11-01) · [0.5.0](#050--2026-10-31) · [0.4.1](#041--2026-10-30) · [0.4.0](#040--2026-10-30) · [0.3.1](#031--2026-10-25) · [0.3.0](#030--2026-10-25) · [0.2.6](#026--2026-10-22) · [0.2.5](#025--2026-10-22) · [0.2.4](#024--2026-10-22) · [0.2.3](#023--2026-10-20) · [0.2.2](#022--2026-10-20) · [0.2.1](#021--2026-10-20) · [0.2.0](#020--2026-10-20) · [0.1.0](#010--2026-10-20) · [M3](#m3--dialogs-settings-and-playback-tools--2026-10-13) ·
+**Contents:** [Unreleased](#unreleased) · [0.9.3](#093--2026-11-30) · [0.9.2](#092--2026-11-30) · [0.9.1](#091--2026-11-29) · [0.9.0](#090--2026-11-28) · [0.8.9](#089--2026-11-27) · [0.8.8](#088--2026-11-26) · [0.8.7](#087--2026-11-26) · [0.8.6](#086--2026-11-26) · [0.8.5](#085--2026-11-26) · [0.8.4](#084--2026-11-26) · [0.8.3](#083--2026-11-25) · [0.8.2](#082--2026-11-23) · [0.8.1](#081--2026-11-23) · [0.8.0](#080--2026-11-23) · [0.7.8](#078--2026-11-22) · [0.7.7](#077--2026-11-22) · [0.7.6](#076--2026-11-22) · [0.7.5](#075--2026-11-18) · [0.7.4](#074--2026-11-17) · [0.7.3](#073--2026-11-17) · [0.7.2](#072--2026-11-16) · [0.7.1](#071--2026-11-16) · [0.7.0](#070--2026-11-16) · [0.6.9](#069--2026-11-15) · [0.6.8](#068--2026-11-15) · [0.6.7](#067--2026-11-15) · [0.6.6](#066--2026-11-14) · [0.6.5](#065--2026-11-14) · [0.6.4](#064--2026-11-14) · [0.6.3](#063--2026-11-13) · [0.6.2](#062--2026-11-12) · [0.6.1](#061--2026-11-12) · [0.6.0](#060--2026-11-11) · [0.5.8](#058--2026-11-08) · [0.5.7](#057--2026-11-08) · [0.5.6](#056--2026-11-07) · [0.5.5](#055--2026-11-07) · [0.5.4](#054--2026-11-06) · [0.5.3](#053--2026-11-06) · [0.5.2](#052--2026-11-02) · [0.5.1](#051--2026-11-01) · [0.5.0](#050--2026-10-31) · [0.4.1](#041--2026-10-30) · [0.4.0](#040--2026-10-30) · [0.3.1](#031--2026-10-25) · [0.3.0](#030--2026-10-25) · [0.2.6](#026--2026-10-22) · [0.2.5](#025--2026-10-22) · [0.2.4](#024--2026-10-22) · [0.2.3](#023--2026-10-20) · [0.2.2](#022--2026-10-20) · [0.2.1](#021--2026-10-20) · [0.2.0](#020--2026-10-20) · [0.1.0](#010--2026-10-20) · [M3](#m3--dialogs-settings-and-playback-tools--2026-10-13) ·
 [M2](#m2--library-playlists-and-subtitles--2026-10-13) · [M1](#m1--first-native-shell-and-player--2026-10-12) ·
 [M0](#m0--baseline-and-build--2026-10-12) · [Differences from upstream VLC](#differences-from-upstream-vlc)
 
@@ -15,14 +15,40 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+## [0.9.3] · 2026-11-30
+
+An update release of the desktop apps (Android stays 0.9.1, the Samsung TV app 0.9.0): the TV catalog's
+Language and Country lists have a search field, long drop-down lists scroll by a bar you can drag (with a
+touchpad too), Settings pages open without a pause, and no thin line at the video's left in a maximized
+window. With VideoLAN's latest fixes.
+
+### Added
+
+- **Search in the TV catalog's Language and Country lists** (discussion #269): type part of a name, the list keeps
+  the ones that hold it; Enter takes the first, the arrows go down the list.
+
 ### Fixed
 
+- **No grey line at the left of the video in a maximized window** (#277): at a display scale of 125 % or 175 %
+  the video started half a pixel into the screen; once Windows showed it on a hardware plane (a maximized
+  window) that half pixel was rounded away and a 1 px line of the window showed beside it (never in a
+  screenshot). The video is now placed on whole pixels, over every pixel of its area.
+- **Long drop-down lists scroll by their bar** (discussion #269): the bar only showed where the list was, so a
+  touchpad without a wheel could not drag it. It is now a bar to hold and drag, wider under the pointer.
 - **Settings pages open without a pause**: the first visit to a long page (Subtitles) held the window half a
   second while all its rows were made; the rows below the first screen now come a moment later.
 
 ### Technical
 
 - Version 0.9.3 started (VLC_REDESIGN_VERSION).
+- VideoLAN's master merged up to `e5aa327883` (2026-11-30, 29 commits): the audio channel mixers and filters
+  refuse channel layouts they cannot map (reads past their tables), Android's MediaCodec gets AV1 and a
+  hardware-only decoder, and the Apple video output draws subtitles in picture in picture.
+- CI: bsdiff4 1.4.4 (its 136 hashes are PyPI's) and SignPath's signing action 3.2 (the commit of its tag), from
+  Dependabot #274 and #275.
+- CI: the Linux builds read the Ubuntu archive from Azure's mirror, the cloud of the runners: archive.ubuntu.com and
+  security.ubuntu.com were out of reach on 2026-11-30 and three x86_64 builds stopped at `apt-get update` (the
+  images, the Flatpak's container and the runner's own apt; arm64 reads ports.ubuntu.com, as before).
 - Weblate: the catalogs exported against VideoLAN's master merged in 0.9.1 (`c5d6cdb85e`): its new texts of the
   subtitle area take the place of the old ones.
 

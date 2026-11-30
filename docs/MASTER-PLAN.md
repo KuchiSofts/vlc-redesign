@@ -153,8 +153,15 @@ What is being worked on, updated as it changes (2026-11-10):
   it needs real input, i.e. Windows Sandbox, which was busy. Checked later the same day in Windows Sandbox (real
   mouse and keys inside it only: qa\sandbox\d124.wsb): a Home card dragged into the empty queue is added, Space
   plays the queue, S stops, Ctrl+1 plays the media played last.
-- 🟡 **0.9.3** (started 2026-11-30): the rows of a Settings page made only as needed (the first visit to
-  Subtitles holds the window 0.3-0.6 s, Audio 0.3 s: Qt items, scratchpad uifreeze3.py samples them).
+- ✅ **0.9.3** (2026-11-30, an update release of the desktop apps, PR #276): ✅ #277 (1 px grey line left of the
+  video, maximized, not in screenshots): VideoSurface::synchronize hands the compositors the item's rectangle
+  on whole pixels (QRectF::toAlignedRect); the 10 px video inset was 12.5/17.5 px at 125/175 %, and the
+  DirectComposition video visual on a hardware (MPO) plane lost the half pixel. ✅ the rows of a Settings page below the first screen made by an
+  asynchronous Loader (PR #273: Subtitles 0.57 s -> 0.18 s, Audio 0.28 s -> none). ✅ Discussion #269 again:
+  SettingsDropdown's bar is a ScrollBar to drag (a touchpad could not), and a `searchable` box (the TV
+  catalog's filters over 12 choices) has a search field above its list. VideoLAN's master merged up to
+  `e5aa327883` (29 commits, no conflict: channel mixer and aout filter bounds, MediaCodec AV1, Apple vout
+  subpictures in PiP; our `waveform` visualizer entry in src/audio_output/filters.c kept).
 - ✅ **0.9.2** (2026-11-30, published 03:29 local, tag v0.9.2 = eb5edafc7c, PR #271 merged as fafee7fc25, 17
   files; the in-app update 0.9.1 -> 0.9.2 checked on a Windows test copy: Check for updates, 3.1 MB, Restart
   now, 0.9.2 running; an update release of the desktop apps): the owner's "make sure nothing freezes the app": a probe pings the window

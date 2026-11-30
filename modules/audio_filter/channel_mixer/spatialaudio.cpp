@@ -390,6 +390,7 @@ static int OpenBinauralizer(vlc_object_t *p_this)
         return VLC_ENOMEM;
     }
 
+    assert ((infmt->i_physical_channels & AOUT_CHANS_FRONT) == AOUT_CHANS_FRONT);
     p_sys->speakers[s++].SetPosition({DegreesToRadians(30), 0.f, 1.f});
     p_sys->speakers[s++].SetPosition({DegreesToRadians(-30), 0.f, 1.f});
 
@@ -412,6 +413,14 @@ static int OpenBinauralizer(vlc_object_t *p_this)
 
     if ((infmt->i_physical_channels & AOUT_CHAN_LFE) == AOUT_CHAN_LFE)
         p_sys->speakers[s++].SetPosition({DegreesToRadians(0), 0.f, 0.5f});
+
+    if (s != infmt->i_channels)
+    {
+        // TODO handle more channels
+        msg_Err(p_filter, "Unsupported input channel mask %hx", infmt->i_physical_channels);
+        delete p_sys;
+        return VLC_EGENERIC;
+    }
 
     std::string HRTFPath = getHRTFPath(p_filter);
     msg_Dbg(p_filter, "Using the HRTF file: %s", HRTFPath.c_str());
@@ -536,6 +545,7 @@ static int Open(vlc_object_t *p_this)
          * The position must follow the order of pi_vlc_chan_order_wg4 */
         unsigned s = 0;
 
+        assert ((outfmt->i_physical_channels & AOUT_CHANS_FRONT) == AOUT_CHANS_FRONT);
         p_sys->speakerDecoder.SetPosition(s++, {DegreesToRadians(30), 0.f, 1.f});
         p_sys->speakerDecoder.SetPosition(s++, {DegreesToRadians(-30), 0.f, 1.f});
         p_sys->i_lr_channels = 1;
@@ -561,7 +571,13 @@ static int Open(vlc_object_t *p_this)
             p_sys->speakerDecoder.SetPosition(s++, {DegreesToRadians(0), 0.f, 0.5f});
 
         /* Check we have setup the right number of speaker. */
-        assert(s == i_nbChannels);
+        if (s != i_nbChannels)
+        {
+            // TODO handle more channels
+            msg_Err(p_filter, "Unsupported output channel mask %hx", outfmt->i_physical_channels);
+            delete p_sys;
+            return VLC_EGENERIC;
+        }
 
         p_sys->speakerDecoder.Refresh();
     }

@@ -19,6 +19,10 @@ Column {
     // closed: hidden, they took 9 ms to make at each opening); not the
     // visible of the list, which changes as the dialog is made and opens
     property bool active: true
+    // The rows made at once when a page opens (the first screen); those
+    // after it are made over the next frames (the page of the subtitles
+    // held the window half a second making all its rows at once)
+    property int immediateRows: 12
     property var settingsModel
     property string category: ""
     property string search: ""
@@ -190,6 +194,9 @@ Column {
             Loader {
                 width: parent.width
                 active: parent.visible && presentation.editor !== "equalizer"
+                // (below the first screen and not in a search: made a few at
+                // a frame, the page first, its end a moment later)
+                asynchronous: index >= root.immediateRows && !root.search.length
                 // the roles of a row read undefined for a moment while the
                 // list is rebuilt: fall back to empty values
                 sourceComponent: SettingsOptionRow {

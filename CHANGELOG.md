@@ -15,6 +15,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Settings pages open without a pause**: the first visit to a long page (Subtitles) held the window half a
+  second while all its rows were made; the rows below the first screen now come a moment later.
+
 ### Technical
 
 - Version 0.9.3 started (VLC_REDESIGN_VERSION).

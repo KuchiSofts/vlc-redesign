@@ -416,12 +416,24 @@ msgstr ""
 "다(음수이면 아래로). 어떤 화면이나 창 크기에서도 같습니다."
 
 #: src/libvlc-module.c:834
-msgid "Display sub-pictures on full window"
-msgstr "창 전체에 서브픽처 표시"
+msgid "Sub-pictures display area"
+msgstr ""
 
 #: src/libvlc-module.c:836
-msgid "It allows showing subtitles in black bars."
-msgstr "검은 여백에도 자막을 표시할 수 있게 합니다."
+msgid "Area to use to position and scale sub-pictures."
+msgstr ""
+
+#: src/libvlc-module.c:841
+msgid "Inside Video"
+msgstr ""
+
+#: src/libvlc-module.c:841
+msgid "In Full Window"
+msgstr ""
+
+#: src/libvlc-module.c:841
+msgid "Inside Cropped Video"
+msgstr ""
 
 #: src/libvlc-module.c:838
 msgid "Position of secondary subtitles"

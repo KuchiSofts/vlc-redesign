@@ -419,12 +419,24 @@ msgstr ""
 "tos les waitroûles et po totes les grandeus d' finiesse."
 
 #: src/libvlc-module.c:834
-msgid "Display sub-pictures on full window"
-msgstr "Mostrer les dzo-imådjes so tote li finiesse"
+msgid "Sub-pictures display area"
+msgstr ""
 
 #: src/libvlc-module.c:836
-msgid "It allows showing subtitles in black bars."
-msgstr "Çoula permete di mostrer les sortites dins les bårs noeres."
+msgid "Area to use to position and scale sub-pictures."
+msgstr ""
+
+#: src/libvlc-module.c:841
+msgid "Inside Video"
+msgstr ""
+
+#: src/libvlc-module.c:841
+msgid "In Full Window"
+msgstr ""
+
+#: src/libvlc-module.c:841
+msgid "Inside Cropped Video"
+msgstr ""
 
 #: src/libvlc-module.c:838
 msgid "Position of secondary subtitles"

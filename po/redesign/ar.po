@@ -430,12 +430,24 @@ msgstr ""
 "عندما تكون القيمة سالبة). القيمة نفسها على أي شاشة وبأي حجم للنافذة."
 
 #: src/libvlc-module.c:834
-msgid "Display sub-pictures on full window"
-msgstr "عرض الصور الفرعية على كامل النافذة"
+msgid "Sub-pictures display area"
+msgstr ""
 
 #: src/libvlc-module.c:836
-msgid "It allows showing subtitles in black bars."
-msgstr "يسمح بعرض الترجمات في الأشرطة السوداء."
+msgid "Area to use to position and scale sub-pictures."
+msgstr ""
+
+#: src/libvlc-module.c:841
+msgid "Inside Video"
+msgstr ""
+
+#: src/libvlc-module.c:841
+msgid "In Full Window"
+msgstr ""
+
+#: src/libvlc-module.c:841
+msgid "Inside Cropped Video"
+msgstr ""
 
 #: src/libvlc-module.c:838
 msgid "Position of secondary subtitles"

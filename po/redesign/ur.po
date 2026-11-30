@@ -416,12 +416,24 @@ msgstr ""
 "(منفی ہونے پر نیچے)۔ ہر اسکرین اور ہر ونڈو سائز میں یکساں۔"
 
 #: src/libvlc-module.c:834
-msgid "Display sub-pictures on full window"
-msgstr "ذیلی تصاویر پوری ونڈو پر دکھائیں"
+msgid "Sub-pictures display area"
+msgstr ""
 
 #: src/libvlc-module.c:836
-msgid "It allows showing subtitles in black bars."
-msgstr "اس سے سب ٹائٹلز کو سیاہ پٹیوں میں دکھانا ممکن ہوتا ہے۔"
+msgid "Area to use to position and scale sub-pictures."
+msgstr ""
+
+#: src/libvlc-module.c:841
+msgid "Inside Video"
+msgstr ""
+
+#: src/libvlc-module.c:841
+msgid "In Full Window"
+msgstr ""
+
+#: src/libvlc-module.c:841
+msgid "Inside Cropped Video"
+msgstr ""
 
 #: src/libvlc-module.c:838
 msgid "Position of secondary subtitles"

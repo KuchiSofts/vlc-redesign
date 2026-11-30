@@ -153,7 +153,11 @@ What is being worked on, updated as it changes (2026-11-10):
   it needs real input, i.e. Windows Sandbox, which was busy. Checked later the same day in Windows Sandbox (real
   mouse and keys inside it only: qa\sandbox\d124.wsb): a Home card dragged into the empty queue is added, Space
   plays the queue, S stops, Ctrl+1 plays the media played last.
-- ✅ **0.9.2** (2026-11-30, an update release of the desktop apps, PR #271): the owner's "make sure nothing freezes the app": a probe pings the window
+- 🟡 **0.9.3** (started 2026-11-30): the rows of a Settings page made only as needed (the first visit to
+  Subtitles holds the window 0.3-0.6 s, Audio 0.3 s: Qt items, scratchpad uifreeze3.py samples them).
+- ✅ **0.9.2** (2026-11-30, published 03:29 local, tag v0.9.2 = eb5edafc7c, PR #271 merged as fafee7fc25, 17
+  files; the in-app update 0.9.1 -> 0.9.2 checked on a Windows test copy: Check for updates, 3.1 MB, Restart
+  now, 0.9.2 running; an update release of the desktop apps): the owner's "make sure nothing freezes the app": a probe pings the window
   every 50 ms (SendMessageTimeout) and takes the interface thread's stack in a stall. 0.9.1 with iptv-org's
   United States (1517 channels, 7 guides) and Pluto TV: an Update held the window 2.2 s (+0.4 + 0.4), the first
   add 1.6 s: QML JavaScript, every guide row making its cells again at each of the guides, all rows in one

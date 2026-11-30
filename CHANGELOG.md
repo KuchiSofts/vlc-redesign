@@ -15,6 +15,12 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Technical
+
+- Version 0.9.3 started (VLC_REDESIGN_VERSION).
+- Weblate: the catalogs exported against VideoLAN's master merged in 0.9.1 (`c5d6cdb85e`): its new texts of the
+  subtitle area take the place of the old ones.
+
 ## [0.9.2] · 2026-11-30
 
 An update release of the desktop apps (Android stays 0.9.1, the Samsung TV app 0.9.0): Update All in Live TV

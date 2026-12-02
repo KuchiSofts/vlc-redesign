@@ -161,7 +161,7 @@ What is being worked on, updated as it changes (2026-11-10):
   vout_macosx) CompositorPlatform::keepInterfaceAboveVideo + mac_platform::keepViewAbove (subviews sorted in
   place, logged when it acts). Discussion #285 (glass theme, speed control, auto-hide): answered with what
   exists (Auto-hide the controls: Always; Playback Speed in Customize Player); a glass theme only as a
-  Settings option off by default, not built blind (owner 12-02). Discussion #280 awaits its author. VideoLAN merged up to `34d8d9e634` (13 commits; conflict in
+  Settings option off by default, not built blind (owner 12-02). Discussion #280 awaits its author. VideoLAN merged up to `7021b625f9` (14 commits; conflict in
   channel_mixer/simple.c: ours kept, vlc_channel_mask adopted). po: "New Window" + "Ctrl + Shift + N"
   appended to the 72 catalogs (scratchpad po094.py), potgen, export: 2169 texts, 158,337 Weblate strings
   (limit 160,000: close). D#285: Settings > Interface > Window > Translucent sidebar

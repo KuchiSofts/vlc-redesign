@@ -1810,6 +1810,17 @@ void RedesignUpdater::restartNow()
 {
     if (m_state != Ready)
         return;
+#if defined(_WIN32) || defined(__APPLE__)
+    // Other windows of this program are open (New Window; each shows this
+    // button once the update is ready): the helper would wait for them,
+    // give up and open nothing again. Said here, and the update stays ready:
+    // it is also put in place when the last window closes.
+    if (m_intf->p_mi && m_intf->p_mi->otherWindowsOpen()) {
+        msg_Dbg(m_intf, "update: other windows of the program are open, not restarted");
+        setState(Ready, qtr("Close the other VLC windows first, then update."));
+        return;
+    }
+#endif
     if (!launchHelper(true)) {
         setState(Failed, qtr("The update couldn't be started. It will be tried again next time."));
         return;

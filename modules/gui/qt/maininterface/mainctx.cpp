@@ -163,14 +163,30 @@ QString windowSlotFile(int slot)
     QString folder = QDir::tempPath();
     QString installation = QCoreApplication::applicationDirPath();
 #if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
-    const QString runtime = QFile::decodeName(qgetenv("XDG_RUNTIME_DIR"));
-    if (!runtime.isEmpty() && QFileInfo(runtime).isDir())
+    // (under Flatpak the runtime folder's root is each instance's own; its
+    // app/<id> part is shared by the instances of the application. A folder
+    // that cannot be written, the one of another user kept by "su": /tmp)
+    QString runtime = QFile::decodeName(qgetenv("XDG_RUNTIME_DIR"));
+    const QString flatpak = QFile::decodeName(qgetenv("FLATPAK_ID"));
+    if (!runtime.isEmpty() && !flatpak.isEmpty()
+        && QFileInfo(runtime + QStringLiteral("/app/") + flatpak).isDir())
+        runtime += QStringLiteral("/app/") + flatpak;
+    const QFileInfo runtimeInfo(runtime);
+    if (!runtime.isEmpty() && runtimeInfo.isDir() && runtimeInfo.isWritable())
         folder = runtime;
     const QString appImage = QFile::decodeName(qgetenv("APPIMAGE"));
     const QString appDir = QFileInfo(QFile::decodeName(qgetenv("APPDIR"))).canonicalFilePath();
     if (!appImage.isEmpty() && !appDir.isEmpty()
         && QFileInfo(QCoreApplication::applicationFilePath()).canonicalFilePath().startsWith(appDir + QLatin1Char('/')))
         installation = appImage;
+#endif
+    // (one folder, whatever it was called to start the program: a link, a
+    // drive letter of another case)
+    const QString canonical = QFileInfo(installation).canonicalFilePath();
+    if (!canonical.isEmpty())
+        installation = canonical;
+#ifdef _WIN32
+    installation = installation.toLower();
 #endif
     const QString id = QString::fromLatin1(QCryptographicHash::hash(installation.toUtf8(), QCryptographicHash::Sha1)
                                                .toHex().left(10));
@@ -555,14 +571,30 @@ bool MainCtx::otherWindowsOpen() const
     {
         if (slot == m_windowSlot)
             continue;
-        // (taken and given back at once when it is free; a copy that runs
-        // keeps its own)
-        QLockFile probe(windowSlotFile(slot));
+        // (no file: no copy there. A file: taken and given back at once
+        // when no copy that runs holds it)
+        const QString file = windowSlotFile(slot);
+        if (!QFileInfo::exists(file))
+            continue;
+        QLockFile probe(file);
         probe.setStaleLockTime(0);
         if (probe.tryLock())
+        {
             probe.unlock();
-        else if (probe.error() == QLockFile::LockFailedError)
-            return true;
+            continue;
+        }
+        if (probe.error() != QLockFile::LockFailedError)
+            continue;
+        // (the file of a copy that crashed, whose process number this very
+        // process has now: not another window)
+        qint64 pid = 0;
+        QString host, program;
+        if (probe.getLockInfo(&pid, &host, &program) && pid == QCoreApplication::applicationPid())
+        {
+            probe.removeStaleLockFile();
+            continue;
+        }
+        return true;
     }
     return false;
 }

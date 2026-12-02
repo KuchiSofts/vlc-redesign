@@ -312,7 +312,11 @@ T.Popup {
                                 case RedesignUpdater.Downloading:
                                     return qsTr("Downloading the update… %1%").arg(Math.round(RedesignUpdater.progress * 100))
                                 case RedesignUpdater.Preparing: return qsTr("Preparing the update…")
-                                case RedesignUpdater.Ready: return qsTr("Version %1 is ready: restart to finish").arg(RedesignUpdater.latestVersion)
+                                // (or what kept "Restart now" from restarting: other windows are open)
+                                case RedesignUpdater.Ready:
+                                    return RedesignUpdater.errorText.length > 0
+                                           ? RedesignUpdater.errorText
+                                           : qsTr("Version %1 is ready: restart to finish").arg(RedesignUpdater.latestVersion)
                                 // (the daily check's own failure is not news: offline at
                                 // the start, or GitHub asked too often from this network,
                                 // showed here in red to someone who asked for nothing.

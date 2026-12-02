@@ -656,7 +656,9 @@ if [ -x "$odd/sleep" ]; then
     "$odd/sleep" 20 &
     odd_pid=$!
     sleep 1
-    if LC_ALL=en_US.UTF-8 ps -axww -o command= 2>/dev/null | grep -qF -- "$odd/sleep 20"; then
+    if ! kill -0 "$odd_pid" 2>/dev/null; then
+        note "note: the copy of /bin/sleep did not run from the folder named in another alphabet: ps not checked"
+    elif LC_ALL=en_US.UTF-8 ps -axww -o command= 2>/dev/null | grep -qF -- "$odd/sleep 20"; then
         note "ok: ps shows a program in a folder named in another alphabet (the update's check for a running copy)"
     else
         fail "ps does not show the letters of a folder named in another alphabet: $(LC_ALL=en_US.UTF-8 ps -ww -o command= -p $odd_pid 2>&1 | head -n 1)"

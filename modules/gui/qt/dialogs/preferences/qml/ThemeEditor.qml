@@ -589,6 +589,7 @@ Popup {
                                 spacing: root.px(1)
                                 Text {
                                     width: parent.width
+                                    textFormat: Text.PlainText
                                     text: root.roleNames[roleRow.modelData]
                                     color: root.c("#eaeaea")
                                     font.family: VLCStyle.redesign.fontFamily
@@ -598,6 +599,7 @@ Popup {
                                 }
                                 Text {
                                     width: parent.width
+                                    textFormat: Text.PlainText
                                     text: "--" + roleRow.modelData
                                     color: root.c("#6b6b6b")
                                     font.family: VLCStyle.redesign.monoFontFamily
@@ -777,6 +779,7 @@ Popup {
                         }
                         contentItem: Text {
                             id: issueText
+                            textFormat: Text.PlainText
                             text: qsTr("Line %1").arg(issueRow.modelData.line) + "  ·  "
                                   + (issueRow.modelData.kind === "color" ? qsTr("Not a color")
                                      : issueRow.modelData.kind === "property" ? qsTr("Unknown property")

@@ -105,6 +105,7 @@ Popup {
 
             Label {
                 width: parent.width
+                textFormat: Text.PlainText
                 text: root.title
                 elide: Text.ElideRight
                 horizontalAlignment: Text.AlignLeft

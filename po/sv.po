@@ -40560,3 +40560,23 @@ msgstr "Visar det som finns bakom fönstret, suddigt genom sidofältet."
 #: modules/gui/qt/util/redesign_updater.cpp
 msgid "Close the other VLC windows first, then update."
 msgstr "Stäng först de andra VLC-fönstren och uppdatera sedan."
+
+#: src/libvlc-module.c:834
+msgid "Sub-pictures display area"
+msgstr "Visningsområde för underbilder"
+
+#: src/libvlc-module.c:836
+msgid "Area to use to position and scale sub-pictures."
+msgstr "Yta som används för att placera och skala delbilder."
+
+#: src/libvlc-module.c:841
+msgid "Inside Video"
+msgstr "Inuti Video"
+
+#: src/libvlc-module.c:841
+msgid "In Full Window"
+msgstr "I helskärm"
+
+#: src/libvlc-module.c:841
+msgid "Inside Cropped Video"
+msgstr "Inuti beskuren video"

@@ -195,7 +195,12 @@ What is being worked on, updated as it changes (2026-11-10):
   has the system's blurred backdrop; each further window takes its own step (a numbered lock file);
   an unpacked AppImage starts its unpacked program; the macOS update compares the running programs as
   files (-ef). TV (the living room set, the owner's leave): Country list opened with OK, 16 rows down with
-  the remote, no thumb, OK picks; the debug app removed after. ✅ Android PR #32 (work/0.9.4, f51547b83):
+  the remote, no thumb, OK picks; the debug app removed after. ROOT CAUSE of #283's crash (launch test's
+  throw-and-catch on arm64: exit 134): configure turns -mbranch-protection=standard on for aarch64, every
+  function's unwind info then carries DW_CFA_AARCH64_negate_ra_state (27,929 of 27,930 entries of the Qt
+  plugin, read from the built dylib), which the unwinder of macOS refuses: no catch ever ran on Apple
+  silicon. macos-build.sh now configures with --disable-branch-protection; the check is counted in the
+  launch tests of all four platforms. ✅ Android PR #32 (work/0.9.4, f51547b83):
   RdDropdown lists over 12 rows get ListView fast scroll in touch mode (D#269 parity; no search field on
   Android: the device's own language/country lead the list, a keyboard in a popup is clumsy with a remote);
   checked on Pixel 3a API 34. SignPath (12-01): production signing needs approval by hand in SignPath; after

@@ -34,6 +34,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **macOS: a second copy of the app opens** (#283): it ended at once, with a crash report, because the play
   queue's recovery file is held by the first copy and the error that says so was not caught there. A second
   copy now simply runs without a queue to recover, as on Windows and Linux.
+- **Apple silicon: an error inside the app no longer ends it** (found with #283): no C++ exception was caught
+  anywhere in the app on M-series Macs, so every error reported that way closed the player with a crash
+  report (the second copy above; a damaged file in a module that reads with exceptions). The build signed
+  its return addresses (AArch64 branch protection), which the unwinder of macOS does not follow; it no longer
+  does.
 - **Open Media no longer squeezes its rows** (#284): with "Show more options", ticking "Play another media
   synchronously" added a row to a dialog that kept its height, and everything above was pressed together.
   The dialog now takes the height its content needs each time a part of it is shown or hidden, and gives it
@@ -60,6 +65,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   `open -n -a` as New Window starts it), and an update is not swapped in under a copy that still runs.
 - macOS update: not swapped in while one more window of the app still runs from the bundle (taken the next
   time).
+- Launch tests on Windows (x64 and ARM64), Linux and macOS: the interface throws an exception at its start
+  and must catch it.
 - Each of these changes was reviewed on its own before it went in; what the reviews found is fixed here: the
   Open Media dialog grew twice and never shrank back, New Window did nothing on Linux with "one instance" on
   and started a copy at every key repeat, the sidebar option changed a corner of the default look, the macOS

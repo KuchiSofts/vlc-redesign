@@ -187,10 +187,22 @@ try {
     Remove-Item Env:VLC_REDESIGN_TEST_SLOW_WARMUP -ErrorAction SilentlyContinue
 }
 
-# 2. Playback: the clip to its end
-$process = Start-Vlc 'playback' @('--play-and-exit', "`"$clip`"")
-Wait-Exit $process 60 'playback of the clip' 'playback'
+# 2. Playback: the clip to its end. The interface also throws an exception and
+# catches it at its start (on Apple silicon none was caught: the same check
+# on every platform)
+$env:VLC_REDESIGN_TEST_EXCEPTIONS = '1'
+try {
+    $process = Start-Vlc 'playback' @('--play-and-exit', "`"$clip`"")
+    Wait-Exit $process 60 'playback of the clip' 'playback'
+} finally {
+    Remove-Item Env:VLC_REDESIGN_TEST_EXCEPTIONS -ErrorAction SilentlyContinue
+}
 $log = Join-Path $work 'playback.log'
+if ((Test-Path $log) -and (Select-String -Path $log -Pattern 'exceptions: a throw in the interface is caught' -SimpleMatch -Quiet)) {
+    Note 'ok: an exception thrown in the interface is caught'
+} else {
+    Fail 'an exception thrown in the interface was not caught (playback.log)'
+}
 foreach ($line in 'Received first picture', 'EOF reached') {
     if ((Test-Path $log) -and (Select-String -Path $log -Pattern $line -SimpleMatch -Quiet)) { Note "ok: $line" }
     else { Fail "the clip did not play: no `"$line`" in the log" }

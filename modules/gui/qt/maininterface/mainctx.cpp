@@ -464,9 +464,10 @@ MainCtx::MainCtx(qt_intf_t *_p_intf)
 
     m_liveSettings = std::make_unique<LiveSettings>(p_intf);
 
-    // VLC Redesign: for the launch test only (issue #283). An exception thrown
-    // from here ended the program on macOS although it is caught just below;
-    // asked to, the interface throws one and says in the log that its catch
+    // VLC Redesign: for the launch tests only (issue #283). On Apple silicon
+    // an exception thrown from here ended the program although it is caught
+    // just below (the build's AArch64 branch protection: macos-build.sh).
+    // Asked to, the interface throws one and says in the log that its catch
     // got it.
     if (qEnvironmentVariableIsSet("VLC_REDESIGN_TEST_EXCEPTIONS"))
     {

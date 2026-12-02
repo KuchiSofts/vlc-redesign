@@ -621,20 +621,20 @@ else
     note "ok: no crash report"
 fi
 
-# Not counted, after the crash reports were looked at: whether an exception thrown in the interface is caught in
-# this build at all (issue #283: the one of the play queue's recovery ended the second copy; the reason is not
-# known). The interface throws and catches one at its start when asked to.
+# After the crash reports were looked at (a throw that is not caught leaves one): an exception thrown in the
+# interface is caught. On Apple silicon none was, with AArch64 branch protection on (issue #283: the one of the
+# play queue's recovery ended the second copy). The interface throws and catches one at its start when asked to.
 VLC_REDESIGN_TEST_EXCEPTIONS=1 "$exe" --verbose=2 --file-logging --logfile="$work/exceptions.log" --no-qt-privacy-ask \
     --aout=dummy --no-media-library > "$work/exceptions.out" 2>&1 &
 canary=$!
 sleep 12
 if has exceptions 'exceptions: a throw in the interface is caught'; then
-    note "note: exceptions: a throw in the interface is caught in this build"
+    note "ok: an exception thrown in the interface is caught"
 elif kill -0 "$canary" 2>/dev/null; then
-    note "note: exceptions: the test line is not in the log (exceptions.log)"
+    fail "exceptions: the test line is not in the log (exceptions.log)"
 else
     wait "$canary"
-    note "note: exceptions: a throw in the interface ENDS the program in this build (exit $?): $(tail -n 2 "$work/exceptions.out" | tr '\n' ' ')"
+    fail "an exception thrown in the interface ends the program (exit $?): $(tail -n 2 "$work/exceptions.out" | tr '\n' ' ')"
 fi
 kill "$canary" 2>/dev/null
 sleep 2

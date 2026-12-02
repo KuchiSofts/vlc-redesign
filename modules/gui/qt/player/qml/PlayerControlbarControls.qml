@@ -99,6 +99,8 @@ QtObject {
         { id: ControlListModel.CHAPTERS_BUTTON, file: "ChaptersButton.qml", label: VLCIcons.bookmark, icon: "qrc:///redesign/icons/chapters/default.svg", text: qsTr("Chapters") },
         { id: ControlListModel.BOOKMARKS_BUTTON, file: "BookmarksButton.qml", label: VLCIcons.bookmark, icon: "qrc:///redesign/icons/bookmarks/default.svg", text: qsTr("Bookmarks") },
         { id: ControlListModel.PLAYLISTS_BUTTON, file: "PlaylistsButton.qml", label: VLCIcons.playlist, icon: "qrc:///redesign/icons/playlist/default.svg", text: qsTr("Playlists") },
+        // the file playing to the Recycle Bin (discussion #288)
+        { id: ControlListModel.TRASH_BUTTON, file: "TrashButton.qml", label: VLCIcons.clear, icon: "qrc:///redesign/icons/trash/default.svg", text: qsTr("Delete file") },
         // Live TV: offered while its add-on is on (paletteList)
         { id: ControlListModel.TV_BUTTON, file: "TvButton.qml", label: VLCIcons.tv, icon: "qrc:///redesign/icons/tv/default.svg", text: qsTr("TV") }
     ]
@@ -126,7 +128,7 @@ QtObject {
         ControlListModel.FAVORITE_BUTTON, ControlListModel.BOOKMARK_BUTTON, ControlListModel.BOOKMARKS_BUTTON,
         ControlListModel.PLAYLISTS_BUTTON,
         // not in the design's palette: after its 31 items (Figma 2107:5604)
-        ControlListModel.RENDERER_BUTTON,
+        ControlListModel.RENDERER_BUTTON, ControlListModel.TRASH_BUTTON,
         // the bar's own controls, which the design's palette leaves out
         // (they are on every bar): a button removed can come back
         ControlListModel.PLAY_BUTTON, ControlListModel.PREVIOUS_BUTTON, ControlListModel.NEXT_BUTTON,

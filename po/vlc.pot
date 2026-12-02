@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: vlc 4.0.0-dev\n"
 "Report-Msgid-Bugs-To: vlc-devel@videolan.org\n"
-"POT-Creation-Date: 2026-12-02 16:17+0000\n"
+"POT-Creation-Date: 2026-12-02 23:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5435,6 +5435,8 @@ msgstr ""
 #: modules/gui/qt/medialibrary/qml/MLContextMenu.qml:275
 #: modules/gui/qt/medialibrary/qml/MLContextMenu.qml:282
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:1340
+#: modules/gui/qt/player/qml/controlbarcontrols/TrashButton.qml:32
+#: modules/gui/qt/player/qml/controlbarcontrols/TrashButton.qml:36
 #: modules/gui/qt/widgets/native/redesign_message_box.cpp:303
 #: modules/gui/qt/widgets/qml/RedesignDialog.qml:29
 #: modules/stream_out/chromecast/cast.cpp:1212
@@ -8453,7 +8455,7 @@ msgstr ""
 #: modules/gui/qt/iptv/qml/TvDisplay.qml:42
 #: modules/gui/qt/maininterface/qml/SideNavigationPane.qml:47
 #: modules/gui/qt/maininterface/qml/SidebarItems.qml:40
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:103
+#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:105
 #: modules/gui/qt/player/qml/CompactLibrary.qml:107
 #: modules/gui/qt/player/qml/CompactLibrary.qml:319
 #: modules/gui/qt/player/qml/controlbarcontrols/TvButton.qml:35
@@ -18576,6 +18578,8 @@ msgstr ""
 #: modules/gui/qt/medialibrary/qml/MLContextMenu.qml:282
 #: modules/gui/qt/medialibrary/qml/MLPlaylistContextMenu.qml:95
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:946
+#: modules/gui/qt/player/qml/controlbarcontrols/TrashButton.qml:32
+#: modules/gui/qt/player/qml/controlbarcontrols/TrashButton.qml:36
 msgid "Delete"
 msgstr ""
 
@@ -28641,23 +28645,31 @@ msgid "Delete File From System"
 msgstr ""
 
 #: modules/gui/qt/medialibrary/qml/MLContextMenu.qml:273
+#: modules/gui/qt/player/qml/controlbarcontrols/TrashButton.qml:30
 msgid "Move this file to the Recycle Bin?"
 msgstr ""
 
 #: modules/gui/qt/medialibrary/qml/MLContextMenu.qml:274
+#: modules/gui/qt/player/qml/controlbarcontrols/TrashButton.qml:31
 msgid "Move this file to the Trash?"
 msgstr ""
 
 #: modules/gui/qt/medialibrary/qml/MLContextMenu.qml:275
 #: modules/gui/qt/medialibrary/qml/MLContextMenu.qml:282
+#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:103
+#: modules/gui/qt/player/qml/controlbarcontrols/TrashButton.qml:24
+#: modules/gui/qt/player/qml/controlbarcontrols/TrashButton.qml:32
+#: modules/gui/qt/player/qml/controlbarcontrols/TrashButton.qml:36
 msgid "Delete file"
 msgstr ""
 
 #: modules/gui/qt/medialibrary/qml/MLContextMenu.qml:280
+#: modules/gui/qt/player/qml/controlbarcontrols/TrashButton.qml:34
 msgid "This file can't be moved to the Recycle Bin. Delete it permanently?"
 msgstr ""
 
 #: modules/gui/qt/medialibrary/qml/MLContextMenu.qml:281
+#: modules/gui/qt/player/qml/controlbarcontrols/TrashButton.qml:35
 msgid "This file can't be moved to the Trash. Delete it permanently?"
 msgstr ""
 
@@ -29603,6 +29615,10 @@ msgstr ""
 msgid "Could not update this favorite."
 msgstr ""
 
+#: modules/gui/qt/player/trash_state.cpp:140
+msgid "The file could not be deleted."
+msgstr ""
+
 #: modules/gui/qt/player/hdr_output.cpp:40
 msgid "Windows offers no way for a player to send this format to a display."
 msgstr ""
@@ -29928,25 +29944,25 @@ msgstr ""
 msgid "Replay"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:109
+#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:111
 msgid ""
 "Forward\n"
 "10s"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:110
+#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:112
 msgid ""
 "Backward\n"
 "10s"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:111
+#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:113
 msgid ""
 "Forward\n"
 "15s"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:112
+#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:114
 msgid ""
 "Backward\n"
 "15s"

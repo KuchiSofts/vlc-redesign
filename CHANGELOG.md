@@ -15,6 +15,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Added
+
+- **Delete file on the play bar** (discussion #288): a button you can add in Customize interface. It asks,
+  plays the next item and moves the file to the Recycle Bin (the Trash on macOS and Linux).
+
 ### Technical
 
 - Version 0.9.5 started (VLC_REDESIGN_VERSION).

@@ -10,6 +10,7 @@
 #include "dialogs/toolbar/controlbar_profile.hpp"
 #include "player/media_details.hpp"
 #include "player/favorite_state.hpp"
+#include "player/trash_state.hpp"
 
 void MainUI::registerPlayerControlTypes()
 {
@@ -20,6 +21,7 @@ void MainUI::registerPlayerControlTypes()
 
         qmlRegisterType<PlayerMediaDetails>(uri, versionMajor, versionMinor, "PlayerMediaDetails");
         qmlRegisterType<FavoriteState>(uri, versionMajor, versionMinor, "FavoriteState");
+        qmlRegisterType<TrashState>(uri, versionMajor, versionMinor, "TrashState");
         // @uri VLC.PlayerControls
         qmlRegisterUncreatableType<ControlbarProfileModel>(uri, versionMajor, versionMinor, "ControlbarProfileModel", "");
         qmlRegisterUncreatableType<ControlbarProfile>(uri, versionMajor, versionMinor, "ControlbarProfile", "");

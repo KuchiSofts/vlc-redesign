@@ -953,6 +953,7 @@ modules/gui/qt/network/qml/ServicesManage.qml
 modules/gui/qt/player/control_list_filter.cpp
 modules/gui/qt/player/control_list_filter.hpp
 modules/gui/qt/player/favorite_state.cpp
+modules/gui/qt/player/trash_state.cpp
 modules/gui/qt/player/hdr_output.cpp
 modules/gui/qt/player/input_models.cpp
 modules/gui/qt/player/local_folder_model.cpp
@@ -1010,6 +1011,7 @@ modules/gui/qt/player/qml/controlbarcontrols/ExtendedSettingsButton.qml
 modules/gui/qt/player/qml/controlbarcontrols/Fallback.qml
 modules/gui/qt/player/qml/controlbarcontrols/FasterButton.qml
 modules/gui/qt/player/qml/controlbarcontrols/FavoriteButton.qml
+modules/gui/qt/player/qml/controlbarcontrols/TrashButton.qml
 modules/gui/qt/player/qml/controlbarcontrols/FileNameWidget.qml
 modules/gui/qt/player/qml/controlbarcontrols/FolderNameWidget.qml
 modules/gui/qt/player/qml/controlbarcontrols/FrameNextButton.qml

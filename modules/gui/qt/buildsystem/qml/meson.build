@@ -288,6 +288,7 @@ qml_modules += {
         '../../player/qml/controlbarcontrols/ResolutionWidget.qml',
         '../../player/qml/controlbarcontrols/ZoomWidget.qml',
         '../../player/qml/controlbarcontrols/FavoriteButton.qml',
+        '../../player/qml/controlbarcontrols/TrashButton.qml',
         '../../player/qml/controlbarcontrols/DividerWidget.qml',
         '../../player/qml/controlbarcontrols/SkipForward10Button.qml',
         '../../player/qml/controlbarcontrols/SkipBack10Button.qml',

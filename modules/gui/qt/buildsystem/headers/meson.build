@@ -4,6 +4,7 @@ moc_headers = files(
     '../../player/hdr_output.hpp',
     '../../player/media_details.hpp',
     '../../player/favorite_state.hpp',
+    '../../player/trash_state.hpp',
     '../../medialibrary/mlopensubtitles.hpp',
     '../../medialibrary/mlsubtitlebatch.hpp',
 

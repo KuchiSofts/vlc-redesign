@@ -10,7 +10,13 @@ page) and the release notes. Last updated: 2026-10-25, build 195 of the `redesig
 
 ## Now
 
-What is being worked on, updated as it changes (2026-11-10):
+What is being worked on, updated as it changes (2026-12-03):
+
+- 🟢 **Delete file on the play bar** (discussion #288, 0.9.5): `TRASH_BUTTON` (id 0x52), off until added in
+  Customize interface. It asks with the library's texts, plays the next item (or stops on the last one), takes
+  the file out of the queue and moves it to the Recycle Bin, trying again for ten seconds while Windows still has
+  it open; a drive without a Recycle Bin deletes it only after a second yes. The library's Recycle Bin check is
+  shared (`util/file_trash.*`), the helper is `player/trash_state.*`.
 
 - 🟢 **Screenshot pass of the desktop, second round** (10 Nov): Artists/Albums/Genres/Recent on the redesign's cards,
   lists in the design's type (max 1200 wide), the TV guide's Update + empty state (D08), TV header at 1024, Settings

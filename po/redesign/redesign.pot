@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: vlc 4.0.0-dev\n"
 "Report-Msgid-Bugs-To: vlc-devel@videolan.org\n"
-"POT-Creation-Date: 2026-12-02 11:37+0000\n"
+"POT-Creation-Date: 2026-12-02 16:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4012,7 +4012,7 @@ msgid "All VLC options"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:864
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:397
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:400
 msgid "Reset all settings"
 msgstr ""
 
@@ -4167,79 +4167,79 @@ msgstr ""
 msgid "The address the played tracks are sent to."
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:243
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:246
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:313
 msgid "Nothing"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:244
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:247
 msgid "Seek"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:323
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:326
 msgid ""
 "Set a web remote password in the Advanced Options: the remote stays locked "
 "without one."
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:328
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:331
 msgid "Applies the next time VLC starts"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:331
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:334
 msgid "Moving the mouse or pressing Tab still shows the controls."
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:343
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:346
 msgid "Choose a snapshot folder"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:344
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:347
 msgid "Choose a time-shift buffer folder"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:345
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:348
 msgid "Choose a recording folder"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:347
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:350
 msgid "Choose a folder"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:351
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:354
 msgid "Choose a skin"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:352
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:355
 msgid "Skin files (*.vlt *.wsz *.xml)"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:355
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:358
 msgid "Choose a log file"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:389
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:392
 msgid "Open configurations folder"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:390
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:393
 msgid "Shows the folder of the settings of VLC."
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:398
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:401
 msgid "Puts every setting of VLC back to its default."
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:416
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:419
 msgid "Rescan plugins"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:418
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:421
 #: modules/gui/qt/menus/custom_menus.cpp:141
 msgid "Scanning..."
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:418
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:421
 msgid "Rescan"
 msgstr ""
 
@@ -6508,20 +6508,20 @@ msgstr ""
 
 #. xgettext: The step of a jump in seconds shown in full screen
 #. * ("+10 s"); a minute and more are written 1:10
-#: modules/gui/qt/maininterface/mainctx.cpp:1206
+#: modules/gui/qt/maininterface/mainctx.cpp:1239
 #, no-c-format
 msgid "%1 s"
 msgstr ""
 
-#: modules/gui/qt/maininterface/mainctx.cpp:1750
+#: modules/gui/qt/maininterface/mainctx.cpp:1783
 msgid "Paste from clipboard"
 msgstr ""
 
-#: modules/gui/qt/maininterface/mainctx.cpp:1751
+#: modules/gui/qt/maininterface/mainctx.cpp:1784
 msgid "Do you want to enqueue the following URLs into the play queue?"
 msgstr ""
 
-#: modules/gui/qt/maininterface/mainctx.cpp:1752
+#: modules/gui/qt/maininterface/mainctx.cpp:1785
 #: modules/gui/qt/medialibrary/qml/MusicAlbumsGridExpandDelegate.qml:184
 #: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:156
 #: modules/gui/qt/medialibrary/qml/MusicAlbumSectionDelegate.qml:223
@@ -6535,7 +6535,7 @@ msgstr ""
 #. * right to left (Arabic, Hebrew, Persian, Urdu...), else "LTR". Choosing
 #. * the language lays the interface out in that direction (the user can
 #. * change it under the language).
-#: modules/gui/qt/maininterface/mainctx.cpp:2171
+#: modules/gui/qt/maininterface/mainctx.cpp:2204
 msgctxt "layout direction"
 msgid "LTR"
 msgstr ""
@@ -9562,7 +9562,7 @@ msgstr ""
 #: modules/gui/qt/util/redesign_updater.cpp:1616
 #: modules/gui/qt/util/redesign_updater.cpp:1618
 #: modules/gui/qt/util/redesign_updater.cpp:1623
-#: modules/gui/qt/util/redesign_updater.cpp:1954
+#: modules/gui/qt/util/redesign_updater.cpp:1997
 msgid "The update can't be written in %1."
 msgstr ""
 
@@ -9574,12 +9574,12 @@ msgstr ""
 #: modules/gui/qt/util/redesign_updater.cpp:1542
 #: modules/gui/qt/util/redesign_updater.cpp:1557
 #: modules/gui/qt/util/redesign_updater.cpp:1563
-#: modules/gui/qt/util/redesign_updater.cpp:1959
+#: modules/gui/qt/util/redesign_updater.cpp:2002
 msgid "The update is damaged."
 msgstr ""
 
 #: modules/gui/qt/util/redesign_updater.cpp:1526
-#: modules/gui/qt/util/redesign_updater.cpp:1962
+#: modules/gui/qt/util/redesign_updater.cpp:2005
 msgid "The update isn't for this version."
 msgstr ""
 
@@ -9593,33 +9593,33 @@ msgstr ""
 msgid "The update is damaged: a file doesn't match its checksum."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1825
-#: modules/gui/qt/util/redesign_updater.cpp:2045
+#: modules/gui/qt/util/redesign_updater.cpp:1829
+#: modules/gui/qt/util/redesign_updater.cpp:2088
 msgid "The update couldn't be started. It will be tried again next time."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1852
+#: modules/gui/qt/util/redesign_updater.cpp:1895
 msgid "The download failed. Try again, or download it from the release page."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1869
-#: modules/gui/qt/util/redesign_updater.cpp:1916
+#: modules/gui/qt/util/redesign_updater.cpp:1912
+#: modules/gui/qt/util/redesign_updater.cpp:1959
 msgid "The downloaded installer doesn't match its checksum, so it wasn't run."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1881
-#: modules/gui/qt/util/redesign_updater.cpp:1895
+#: modules/gui/qt/util/redesign_updater.cpp:1924
+#: modules/gui/qt/util/redesign_updater.cpp:1938
 msgid "The installer couldn't be saved to %1."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1969
+#: modules/gui/qt/util/redesign_updater.cpp:2012
 msgid ""
 "The update couldn't be prepared on this Mac. Download it from the release "
 "page."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:2025
-#: modules/gui/qt/util/redesign_updater.cpp:2063
+#: modules/gui/qt/util/redesign_updater.cpp:2068
+#: modules/gui/qt/util/redesign_updater.cpp:2106
 msgid "The installer couldn't be started."
 msgstr ""
 

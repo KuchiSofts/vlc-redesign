@@ -153,7 +153,7 @@ What is being worked on, updated as it changes (2026-11-10):
   it needs real input, i.e. Windows Sandbox, which was busy. Checked later the same day in Windows Sandbox (real
   mouse and keys inside it only: qa\sandbox\d124.wsb): a Home card dragged into the empty queue is added, Space
   plays the queue, S stops, Ctrl+1 plays the media played last.
-- 🟡 **0.9.4** (started 2026-11-30): fixes as the issues bring them. 12-02 (owner: fix all, then one upload):
+- ✅ **0.9.4** (2026-12-02, an update release of the desktop apps, PR #281): fixes as the issues bring them. 12-02 (owner: fix all, then one upload):
   #284 OpenDialog::fitHeight (the dialog resized by the change of its sizeHint when the advanced panel or the
   extra-media row shows; reproduced on Windows); #283 DialogsProvider::newWindow (startDetached of the program
   with --no-one-instance; macOS `open -n -a` the bundle; AppImage $APPIMAGE), ⋯ menu + Media menu +

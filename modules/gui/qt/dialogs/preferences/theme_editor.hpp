@@ -81,7 +81,8 @@ public:
     // "light", or "" for :root)
     Q_INVOKABLE QString withProperty(const QString &text, const QString &property, const QString &value,
                                     const QString &scheme) const;
-    // The colors a scheme of the text gives: { role name: "#rrggbb", accent }
+    // The colors a scheme of the text gives: { role name: "#rrggbb" (or
+    // "#rrggbbaa"), accent }
     // (a role it leaves out is not there)
     Q_INVOKABLE QVariantMap values(const QString &text, bool dark) const;
     // The roles' names, in the editor's order
@@ -90,8 +91,10 @@ public:
     // draws it as, MainCtx.paletteColor)
     Q_INVOKABLE QColor roleGrey(const QString &role, bool dark) const;
 
-    // A theme file read (empty and false on an error), and written
+    // A theme file read (empty and false on an error), and written; where
+    // Export offers to save it (Documents)
     Q_INVOKABLE QString readFile(const QString &path) const;
+    Q_INVOKABLE QString exportPath() const;
     Q_INVOKABLE bool writeFile(const QString &path, const QString &text) const;
 
 signals:

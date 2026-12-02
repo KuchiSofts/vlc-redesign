@@ -18,6 +18,7 @@
 #include <QQuickTextDocument>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QStandardPaths>
 #include <QTextCharFormat>
 #include <QTextDocument>
 #include <QTextLayout>
@@ -29,9 +30,11 @@ namespace
 // (a theme file is small: a larger one is not one)
 constexpr qint64 maxThemeSize = 256 * 1024;
 
+// #rrggbb, or #rrggbbaa as CSS writes it
 QString hexOf(const QColor &color)
 {
-    return color.alpha() < 255 ? color.name(QColor::HexArgb) : color.name();
+    return color.alpha() < 255 ? color.name() + QStringLiteral("%1").arg(color.alpha(), 2, 16, QLatin1Char('0'))
+                               : color.name();
 }
 }
 
@@ -283,6 +286,12 @@ QString ThemeEditorController::readFile(const QString &path) const
     if (path.isEmpty() || file.size() > maxThemeSize || !file.open(QIODevice::ReadOnly))
         return {};
     return QString::fromUtf8(file.readAll());
+}
+
+QString ThemeEditorController::exportPath() const
+{
+    const QString folder = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    return folder.isEmpty() ? QStringLiteral("vlc-theme.css") : folder + QStringLiteral("/vlc-theme.css");
 }
 
 bool ThemeEditorController::writeFile(const QString &path, const QString &text) const

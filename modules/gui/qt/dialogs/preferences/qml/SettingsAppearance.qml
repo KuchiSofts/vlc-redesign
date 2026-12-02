@@ -142,7 +142,10 @@ SettingsSectionTitle {
         selectedPalette = "custom"
         _slateAccent = false
         MainCtx.previewPalette("custom", text)
-        chooseAccent(accent)
+        // (none: the accent it opened with, Follow the Windows accent color
+        // included)
+        if (accent.length > 0)
+            chooseAccent(accent)
     }
 
     // The interface in a scheme while the theme editor edits it, and back
@@ -177,6 +180,8 @@ SettingsSectionTitle {
     }
 
     function save() {
+        // (the theme editor may show the other scheme: the one chosen is kept)
+        themeBridge.previewTheme(selectedTheme)
         themeBridge.acceptTheme()
         if (accentDirty)
             MainCtx.setSettingValue("redesign/accent", selectedAccent)
@@ -346,7 +351,7 @@ SettingsSectionTitle {
                         required property int index
                         required property var modelData
                         readonly property bool chosen: root.selectedAccent.toLowerCase() === modelData.toLowerCase()
-                        width: (parent.width - root.px(4) * root.accentChoices.length) / (root.accentChoices.length + 1)
+                        width: (parent.width - root.px(4) * (root.accentChoices.length - 1)) / root.accentChoices.length
                         height: parent.height
                         padding: root.px(6)
                         // (Basic adds 2 px each side otherwise: 16 wide, not 20)
@@ -376,56 +381,67 @@ SettingsSectionTitle {
                         }
                     }
                 }
-                // any color: the chosen one when it is not of the nine,
-                // else the hues
-                Button {
-                    id: customAccentCell
-                    objectName: "settingsCustomAccent"
-                    readonly property bool chosen: root.customAccent
-                    width: (parent.width - root.px(4) * root.accentChoices.length) / (root.accentChoices.length + 1)
-                    height: parent.height
-                    padding: root.px(6)
-                    horizontalPadding: root.px(6)
-                    onClicked: {
-                        accentPicker.accentBefore = root.selectedAccent
-                        accentPicker.openWith(root.customAccent ? root.selectedAccent : VLCStyle.redesign.accent)
+            }
+        }
+        // any color: the chosen one when it is not of the nine, else the
+        // hues; a well of its own before the design's (its nine keep their
+        // size)
+        Rectangle {
+            id: customAccentWell
+            anchors.right: accentWell.left
+            anchors.rightMargin: root.px(8)
+            anchors.verticalCenter: parent.verticalCenter
+            width: root.px(36)
+            height: root.px(36)
+            radius: root.px(6)
+            color: root.c("#090909")
+            Button {
+                id: customAccentCell
+                objectName: "settingsCustomAccent"
+                readonly property bool chosen: root.customAccent
+                anchors.fill: parent
+                anchors.margins: root.px(2)
+                padding: root.px(6)
+                horizontalPadding: root.px(6)
+                onClicked: {
+                    accentPicker.accentBefore = root.selectedAccent
+                    accentPicker.openWith(root.customAccent ? root.selectedAccent : VLCStyle.redesign.accent)
+                }
+                Accessible.name: qsTr("Choose a color")
+                Accessible.checkable: true
+                Accessible.checked: chosen
+                background: Rectangle {
+                    radius: root.px(4)
+                    readonly property color chosenColor: Qt.color(root.selectedAccent.startsWith("#") ? root.selectedAccent : "#000000")
+                    color: customAccentCell.chosen ? Qt.rgba(chosenColor.r * 0.26, chosenColor.g * 0.26, chosenColor.b * 0.26, 1)
+                                                   : "transparent"
+                    border.width: customAccentCell.visualFocus ? 1 : 0
+                    border.color: VLCStyle.redesign.accent
+                }
+                contentItem: Item {
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: parent.width
+                        height: root.px(20)
+                        radius: root.px(1)
+                        visible: customAccentCell.chosen
+                        color: customAccentCell.chosen ? root.selectedAccent : "transparent"
                     }
-                    Accessible.name: qsTr("Choose a color")
-                    Accessible.checkable: true
-                    Accessible.checked: chosen
-                    background: Rectangle {
-                        radius: root.px(4)
-                        readonly property color chosenColor: Qt.color(root.selectedAccent.startsWith("#") ? root.selectedAccent : "#000000")
-                        color: customAccentCell.chosen ? Qt.rgba(chosenColor.r * 0.26, chosenColor.g * 0.26, chosenColor.b * 0.26, 1)
-                                                       : "transparent"
-                        border.width: customAccentCell.visualFocus ? 1 : 0
-                        border.color: VLCStyle.redesign.accent
-                    }
-                    contentItem: Item {
-                        Rectangle {
-                            anchors.centerIn: parent
-                            width: parent.width
-                            height: root.px(20)
-                            radius: root.px(1)
-                            visible: customAccentCell.chosen
-                            color: customAccentCell.chosen ? root.selectedAccent : "transparent"
-                        }
-                        Rectangle {
-                            anchors.centerIn: parent
-                            width: parent.width
-                            height: root.px(20)
-                            radius: root.px(1)
-                            visible: !customAccentCell.chosen
-                            opacity: customAccentCell.hovered ? 1.0 : 0.7
-                            gradient: Gradient {
-                                orientation: Gradient.Horizontal
-                                GradientStop { position: 0.0; color: "#ff4d4d" }
-                                GradientStop { position: 0.2; color: "#ffd24d" }
-                                GradientStop { position: 0.4; color: "#4dff88" }
-                                GradientStop { position: 0.6; color: "#4dd2ff" }
-                                GradientStop { position: 0.8; color: "#8a4dff" }
-                                GradientStop { position: 1.0; color: "#ff4dc4" }
-                            }
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: parent.width
+                        height: root.px(20)
+                        radius: root.px(1)
+                        visible: !customAccentCell.chosen
+                        opacity: customAccentCell.hovered ? 1.0 : 0.7
+                        gradient: Gradient {
+                            orientation: Gradient.Horizontal
+                            GradientStop { position: 0.0; color: "#ff4d4d" }
+                            GradientStop { position: 0.2; color: "#ffd24d" }
+                            GradientStop { position: 0.4; color: "#4dff88" }
+                            GradientStop { position: 0.6; color: "#4dd2ff" }
+                            GradientStop { position: 0.8; color: "#8a4dff" }
+                            GradientStop { position: 1.0; color: "#ff4dc4" }
                         }
                     }
                 }

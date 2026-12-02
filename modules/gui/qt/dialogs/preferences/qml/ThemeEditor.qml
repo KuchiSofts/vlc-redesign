@@ -42,11 +42,14 @@ Popup {
 
     readonly property var values: controller.values(text, editingDark)
     readonly property string scheme: editingDark ? "dark" : "light"
-    readonly property bool mirrored: MainCtx.rightToLeft
+    readonly property bool rightToLeft: MainCtx.rightToLeft
 
     property string _startPalette
     property string _startTheme
     property string _startAccent
+    // the accent shown when it opened, as a color (_startAccent may be
+    // "system": Follow the Windows accent color)
+    property string _startAccentColor
     property bool _applied: false
 
     function px(v) { return VLCStyle.dp(v, VLCStyle.scale) }
@@ -55,6 +58,12 @@ Popup {
         const s = Qt.color(color).toString()
         return (s.length === 9 ? "#" + s.slice(3) : s).toLowerCase()
     }
+    // a color of the theme's text ("#rrggbbaa" puts the alpha last, Qt
+    // first) as Qt reads it
+    function qtColor(css) {
+        const s = String(css)
+        return s.length === 9 && s[0] === "#" ? "#" + s.slice(7, 9) + s.slice(1, 7) : s
+    }
 
     // Opens on the palette Settings shows: its theme (or one that draws the
     // interface as the palette does), its accent in it
@@ -62,6 +71,7 @@ Popup {
         _startPalette = MainCtx.paletteChoice
         _startTheme = MainCtx.paletteTheme
         _startAccent = VLCStyle.redesign.accentChoice
+        _startAccentColor = hexOf(accent)
         _applied = false
         message = ""
         editingDark = VLCStyle.palette.isDark
@@ -91,7 +101,7 @@ Popup {
             return given
         if (role === "accent")
             return hexOf(VLCStyle.redesign.accent)
-        return hexOf(MainCtx.paletteSample("custom", text, controller.roleGrey(role, editingDark)))
+        return hexOf(MainCtx.paletteSample("custom", text, controller.roleGrey(role, editingDark), editingDark))
     }
 
     // WCAG contrast of two colors
@@ -108,16 +118,25 @@ Popup {
 
     function preview() {
         MainCtx.previewPalette("custom", text)
+        // (compared as colors: the choice may be "system")
         const accent = values["accent"]
-        if (accent !== undefined && hexOf(accent) !== hexOf(VLCStyle.redesign.accentChoice))
-            VLCStyle.redesign.accentChoice = hexOf(accent)
+        if (accent === undefined)
+            return
+        const wanted = hexOf(qtColor(accent))
+        if (wanted === _startAccentColor)
+            VLCStyle.redesign.accentChoice = _startAccent
+        else if (wanted !== hexOf(VLCStyle.redesign.accent))
+            VLCStyle.redesign.accentChoice = wanted
     }
 
     function apply() {
         previewTimer.stop()
         preview()
         _applied = true
-        applied(text, hexOf(roleColor("accent")))
+        // the accent it opened with: no new choice (Follow the Windows
+        // accent color stays on)
+        const accent = hexOf(qtColor(roleColor("accent")))
+        applied(text, accent === _startAccentColor ? "" : accent)
         close()
     }
 
@@ -139,7 +158,7 @@ Popup {
     }
 
     function exportTheme() {
-        const file = filePicker.chooseSaveFile(qsTr("Export…"), "vlc-theme.css")
+        const file = filePicker.chooseSaveFile(qsTr("Export…"), controller.exportPath())
         if (!file)
             return
         message = controller.writeFile(file, text) ? "" : qsTr("The file could not be saved.")
@@ -200,7 +219,9 @@ Popup {
         property string role
         parent: Overlay.overlay
         centered: false
-        x: root.mirrored ? root.width + root.px(12) : root.x - width - root.px(12)
+        // beside the editor, inside the window
+        x: root.rightToLeft ? Math.min(root.width + root.px(12), (parent ? parent.width : root.width) - width - root.px(8))
+                            : Math.max(root.px(8), root.x - width - root.px(12))
         y: Math.max(root.px(16), Math.round((root.height - height) / 2))
         accent: role === "accent"
         title: root.roleNames[role] || qsTr("Choose a color")
@@ -223,7 +244,7 @@ Popup {
     padding: 0
     width: Math.min(px(440), parent ? parent.width * 0.6 : px(440))
     height: parent ? parent.height : px(800)
-    x: mirrored ? 0 : (parent ? parent.width - width : 0)
+    x: rightToLeft ? 0 : (parent ? parent.width - width : 0)
     y: 0
 
     onClosed: {
@@ -244,14 +265,14 @@ Popup {
             // the line on the side of the interface
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            x: root.mirrored ? parent.width - width : 0
+            x: root.rightToLeft ? parent.width - width : 0
             width: 1
             color: VLCStyle.redesign.color(VLCStyle.redesign.windowBorder)
         }
     }
 
     contentItem: FocusScope {
-        LayoutMirroring.enabled: root.mirrored
+        LayoutMirroring.enabled: root.rightToLeft
         LayoutMirroring.childrenInherit: true
 
         // the title, the scheme, the close button
@@ -553,7 +574,7 @@ Popup {
                             required property string modelData
                             readonly property string value: root.roleColor(modelData)
                             readonly property real needed: root.textRoles[modelData] || 0
-                            readonly property real ratio: needed > 0 ? root.contrast(value, root.roleColor("background")) : 0
+                            readonly property real ratio: needed > 0 ? root.contrast(root.qtColor(value), root.qtColor(root.roleColor("background"))) : 0
                             width: parent.width
                             height: root.px(44)
                             radius: root.px(4)
@@ -571,11 +592,11 @@ Popup {
                                 Accessible.description: roleRow.value
                                 onClicked: {
                                     picker.role = roleRow.modelData
-                                    picker.openWith(roleRow.value)
+                                    picker.openWith(root.qtColor(roleRow.value))
                                 }
                                 background: Rectangle {
                                     radius: root.px(4)
-                                    color: roleRow.value
+                                    color: root.qtColor(roleRow.value)
                                     border.width: swatchButton.visualFocus ? root.px(2) : 1
                                     border.color: swatchButton.visualFocus ? VLCStyle.redesign.accent : root.c("#4c4c4c")
                                 }
@@ -638,17 +659,26 @@ Popup {
                                 width: root.px(96)
                                 font.family: VLCStyle.redesign.monoFontFamily
                                 maximumLength: 9
-                                text: roleRow.value
                                 Accessible.name: root.roleNames[roleRow.modelData]
                                 inputMethodHints: Qt.ImhNoPredictiveText
-                                onTextEdited: {
+                                // the theme's value, while it isn't being typed
+                                Binding on text {
+                                    value: roleRow.value
+                                    when: !hexInput.activeFocus
+                                    restoreMode: Binding.RestoreNone
+                                }
+                                function commit(threeDigits) {
                                     const t = text.trim()
-                                    if (/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(t))
+                                    const digits = threeDigits ? /^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/
+                                                         : /^#?([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/
+                                    if (digits.test(t))
                                         root.setText(controller.withProperty(root.text, roleRow.modelData,
                                                                              t.startsWith("#") ? t : "#" + t,
                                                                              roleRow.modelData === "accent" ? "" : root.scheme))
                                 }
-                                onEditingFinished: text = Qt.binding(() => roleRow.value)
+                                // (#rgb only when done: typing #123456 passes by #123)
+                                onTextEdited: commit(false)
+                                onEditingFinished: commit(true)
                             }
                         }
                     }

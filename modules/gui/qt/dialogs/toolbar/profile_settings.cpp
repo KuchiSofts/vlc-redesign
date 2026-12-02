@@ -294,6 +294,8 @@ bool ProfileSettings::apply(MainCtx *ctx, QSettings *settings,
         applyLive(ctx, before);
         config_SaveConfigFile(ctx->getIntf());
         settings->setValue("redesign/accent", oldAccent);
+        settings->setValue("redesign/palette", oldPalette);
+        settings->setValue("redesign/theme", oldPaletteTheme);
         settings->setValue("redesign/developer-mode", oldDeveloperMode);
         settings->setValue("MainWindow/color-scheme-index", oldTheme);
         settings->sync();

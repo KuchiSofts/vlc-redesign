@@ -117,7 +117,9 @@ QColor apply(const QColor &color, const Scheme &scheme);
 Theme parse(const QString &text, QList<Issue> *issues = nullptr);
 
 // A theme's text that draws every role as the tint (the design's greys for a
-// neutral one) does, in both schemes, with the accent given
+// neutral one) does, in both schemes, with the accent given (one for both:
+// a theme's --accent of :root; an --accent of a scheme is read, but the
+// interface shows the accent of the scheme the theme was applied in)
 QString themeText(const Tint &tint, const QColor &accent);
 
 // The text with a property set in the block of a scheme (dark, light, or

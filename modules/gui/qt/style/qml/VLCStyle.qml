@@ -129,13 +129,25 @@ QtObject {
         // does it for what it gives. Anything that is not a grey of the
         // design comes out as it is.
         function tinted(value) {
-            return MainCtx.paletteTinted ? MainCtx.paletteColor(value) : value
+            return MainCtx.paletteTinted && !highContrast ? MainCtx.paletteColor(value) : value
+        }
+        // in the dark or the light scheme
+        function _tint(value, isDark) {
+            return MainCtx.paletteTinted && !highContrast ? MainCtx.paletteColorFor(value, isDark) : value
+        }
+        // the tokens below: greys of the dark design, drawn in the dark scheme
+        // (where color() tells them back to their grey)
+        function _token(value) {
+            return _tint(value, true)
         }
         // (a grey already drawn in the palette, a token passed to color():
         // its grey of the design, for the maps of the light theme and of
         // "Increase text contrast")
         function _designGrey(value) {
-            return MainCtx.paletteTinted && value !== undefined ? MainCtx.paletteDesignColor(value) : value
+            // (a literal is a grey of the design already: only a token, a
+            // color, is told back)
+            return MainCtx.paletteTinted && !highContrast && value !== undefined && typeof value !== "string"
+                   ? MainCtx.paletteDesignColor(value) : value
         }
         readonly property Connections accentSettingsSync: Connections {
             target: MainCtx
@@ -166,19 +178,19 @@ QtObject {
         // it, a ColorImage tints them with the others (transparent: no tint)
         readonly property bool defaultAccent: !highContrast && Qt.colorEqual(accent, "#D37918")
         readonly property color accentTint: defaultAccent ? "transparent" : accent
-        readonly property color windowBackground: highContrast ? _contrastView.bg.primary : tinted("#0E0E0E")
-        readonly property color sidebarBackground: highContrast ? windowBackground : tinted("#191919")
-        readonly property color controlBackground: highContrast ? buttonBackground : tinted("#191919")
-        readonly property color playerControlBackground: highContrast ? windowBackground : tinted("#1B1B1B")
-        readonly property color playerTopbarBackground: highContrast ? windowBackground : tinted("#1B1B1B")
-        readonly property color controlHoverBackground: highContrast ? buttonBackground : tinted("#222222")
+        readonly property color windowBackground: highContrast ? _contrastView.bg.primary : _token("#0E0E0E")
+        readonly property color sidebarBackground: highContrast ? windowBackground : _token("#191919")
+        readonly property color controlBackground: highContrast ? buttonBackground : _token("#191919")
+        readonly property color playerControlBackground: highContrast ? windowBackground : _token("#1B1B1B")
+        readonly property color playerTopbarBackground: highContrast ? windowBackground : _token("#1B1B1B")
+        readonly property color controlHoverBackground: highContrast ? buttonBackground : _token("#222222")
         readonly property color selectionBackground: highContrast ? _contrastView.bg.highlight : accentBackground
-        readonly property color textPrimary: highContrast ? _contrastView.fg.primary : tinted("#EAEAEA")
-        readonly property color textSecondary: highContrast ? _contrastView.fg.secondary : tinted("#969696")
-        readonly property color textMuted: highContrast ? textSecondary : tinted("#8F8F8F")
-        readonly property color textDisabled: highContrast ? _contrastDisabled.fg.primary : tinted("#404040")
-        readonly property color separator: highContrast ? _contrastView.separator : tinted("#222222")
-        readonly property color border: highContrast ? _contrastView.border : tinted("#373737")
+        readonly property color textPrimary: highContrast ? _contrastView.fg.primary : _token("#EAEAEA")
+        readonly property color textSecondary: highContrast ? _contrastView.fg.secondary : _token("#969696")
+        readonly property color textMuted: highContrast ? textSecondary : _token("#8F8F8F")
+        readonly property color textDisabled: highContrast ? _contrastDisabled.fg.primary : _token("#404040")
+        readonly property color separator: highContrast ? _contrastView.separator : _token("#222222")
+        readonly property color border: highContrast ? _contrastView.border : _token("#373737")
         // The 1 px frame of a window (the main window's, which the system
         // draws: RedesignMenuStyle::windowBorder), around every dialog, menu
         // and card opened over the interface (Widgets.RedesignWindowBorder)
@@ -202,7 +214,7 @@ QtObject {
         readonly property int seekHeight: MainCtx.dp(28, vlc_style.scale)
         readonly property int seekHandleWidth: MainCtx.dp(8, vlc_style.scale)
         readonly property int seekInset: MainCtx.dp(2, vlc_style.scale)
-        readonly property color seekBackground: highContrast ? _contrastView.bg.secondary : tinted("#090909")
+        readonly property color seekBackground: highContrast ? _contrastView.bg.secondary : _token("#090909")
         readonly property color seekFill: highContrast ? accent : accentBackground
         readonly property int volumeWidth: MainCtx.dp(88, vlc_style.scale)
         readonly property int volumeHeight: MainCtx.dp(28, vlc_style.scale)
@@ -309,8 +321,8 @@ QtObject {
             }
             const value = _themed(_designGrey(darkValue), _designGrey(lightValue), isDark)
             if (!increaseContrast)
-                return tinted(value)
-            return tinted((isDark ? _contrastDark : _contrastLight)[value.toString().toLowerCase()] ?? value)
+                return _tint(value, isDark)
+            return _tint((isDark ? _contrastDark : _contrastLight)[value.toString().toLowerCase()] ?? value, isDark)
         }
         function _themed(darkValue, lightValue, isDark) {
             if (isDark) return darkValue
@@ -319,7 +331,7 @@ QtObject {
             if (Qt.colorEqual(darkValue, accent)) return accent
             if (Qt.colorEqual(darkValue, accentDim)) return accentDim
             if (Qt.colorEqual(darkValue, accentBackground))
-                return Qt.tint(tinted("#dedede"), Qt.rgba(accent.r, accent.g, accent.b, 0.35))
+                return Qt.tint(_tint("#dedede", false), Qt.rgba(accent.r, accent.g, accent.b, 0.35))
             if (lightValue !== undefined) return lightValue
             return _lightColors[darkValue.toString().toLowerCase()] || darkValue
         }

@@ -376,7 +376,7 @@ public:
     // changes with every palette shown (the native dialogs key on it)
     unsigned paletteRevision() const { return m_paletteRevision; }
     // a color as the palette shown draws it in the dark or the light scheme
-    QColor paletteColorFor(const QColor &color, bool dark) const;
+    Q_INVOKABLE QColor paletteColorFor(const QColor &color, bool dark) const;
     bool hasVLM() const;
     bool useClientSideDecoration() const;
     bool hasFirstrun() const;
@@ -639,7 +639,7 @@ public:
     // previewed (not saved), saved, or the saved one shown again
     Q_INVOKABLE QColor paletteColor(const QColor &color) const;
     Q_INVOKABLE QColor paletteDesignColor(const QColor &color) const;
-    Q_INVOKABLE QColor paletteSample(const QString &choice, const QString &theme, const QColor &grey) const;
+    Q_INVOKABLE QColor paletteSample(const QString &choice, const QString &theme, const QColor &grey, bool dark) const;
     Q_INVOKABLE void previewPalette(const QString &choice, const QString &theme);
     Q_INVOKABLE void savePalette(const QString &choice, const QString &theme);
     Q_INVOKABLE void restorePalette();

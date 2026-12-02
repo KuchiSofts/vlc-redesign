@@ -2280,18 +2280,21 @@ QColor MainCtx::paletteDesignColor(const QColor &color) const
 {
     if (!color.isValid() || !paletteTinted())
         return color;
-    const auto it = m_paletteGreys.constFind((quint64(paletteDark()) << 32) | color.rgba());
+    // (the tokens of VLCStyle are greys of the dark design, drawn in the dark
+    // scheme: told back there, where a theme's light scheme, darker greys
+    // all made black, can't mix them up)
+    const auto it = m_paletteGreys.constFind((quint64(1) << 32) | color.rgba());
     return it != m_paletteGreys.constEnd() ? QColor::fromRgba(*it) : color;
 }
 
-QColor MainCtx::paletteSample(const QString &choice, const QString &theme, const QColor &grey) const
+QColor MainCtx::paletteSample(const QString &choice, const QString &theme, const QColor &grey, bool dark) const
 {
     if (choice == RedesignPalette::slateChoice())
         return RedesignPalette::apply(grey, RedesignPalette::slateTint());
     if (choice == RedesignPalette::customChoice())
     {
         const RedesignPalette::Theme parsed = RedesignPalette::parse(theme);
-        return RedesignPalette::apply(grey, paletteDark() ? parsed.dark : parsed.light);
+        return RedesignPalette::apply(grey, dark ? parsed.dark : parsed.light);
     }
     return grey;
 }

@@ -3213,6 +3213,15 @@ msgstr ""
 "Patur atskaņotāja joslu bibliotēkas apakšā arī tad, kad nekas netiek "
 "atskaņots: Atskaņot sāk atskaņošanas rindu vai atver datnes, ja tā ir tukša."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Caurspīdīga sānjosla"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "Caur sānjoslu izplūdušā veidā rāda to, kas atrodas aiz loga."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"
@@ -7952,6 +7961,10 @@ msgstr "Šajā mapē nav subtitru datņu: augstāk izvēlieties citu."
 msgid "Search for cast devices"
 msgstr "Meklēt apraides ierīces"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "Jauns logs"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "Iziet atskaņošanas rindas beigās"
@@ -8067,6 +8080,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"
@@ -9847,6 +9864,10 @@ msgstr "No šī tīkla GitHub tika vaicāts pārāk bieži. Mēģiniet vēlreiz 
 #: modules/gui/qt/util/redesign_updater.cpp:784
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHub nosūtīja negaidītu atbildi (%1)."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Vispirms aizveriet pārējos VLC logus, tad atjauniniet."
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

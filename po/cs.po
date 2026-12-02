@@ -40021,3 +40021,24 @@ msgstr "Služba je vytížená: zkuste to později"
 #: modules/gui/qt/player/qml/ControlBar.qml
 msgid "This time is not in the media"
 msgstr "Tento čas v médiu není"
+
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "Nové okno"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Průsvitný postranní panel"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "Zobrazuje přes postranní panel rozmazaně to, co je za oknem."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Nejprve zavřete ostatní okna VLC, potom aktualizujte."

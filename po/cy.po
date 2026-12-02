@@ -40165,3 +40165,24 @@ msgstr "Prysur: ceisiwch eto yn nes ymlaen"
 #: modules/gui/qt/player/qml/ControlBar.qml
 msgid "This time is not in the media"
 msgstr "Nid yw'r amser hwn yn y cyfryngau"
+
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "Ffenestr Newydd"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Bar ochr tryleu"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "Yn dangos yr hyn sydd y tu ôl i'r ffenestr drwy'r bar ochr, yn aneglur."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Caewch ffenestri eraill VLC yn gyntaf, yna diweddarwch."

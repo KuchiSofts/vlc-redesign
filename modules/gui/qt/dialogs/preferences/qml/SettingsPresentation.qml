@@ -82,6 +82,8 @@ readonly property var items: ({
         "redesign/always-show-player-bar": [qsTr("Player Bar"), qsTr("Always show the player bar"), "", null,
                                             { info: true }],
         "redesign/increase-contrast": [qsTr("Accessibility"), qsTr("Increase text contrast"), "", null, { info: true }],
+        // not in the design (discussion #285): off unless chosen
+        "redesign/glass-sidebar": [qsTr("Window"), qsTr("Translucent sidebar"), "", null, { info: true }],
         "qt-opacity": [qsTr("Window"), qsTr("Window opacity"), "opacity10", null,
                        { advanced: true, info: false, labelsBaseline: 44, rowHeight: 57, controlTop: 1 }],
         "qt-pause-minimized": [qsTr("Window"), qsTr("Pause video when window is minimized"), "", null,

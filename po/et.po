@@ -40375,3 +40375,24 @@ msgstr "Hõivatud: proovi hiljem uuesti"
 #: modules/gui/qt/player/qml/ControlBar.qml
 msgid "This time is not in the media"
 msgstr "Seda aega meedias pole"
+
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "Uus aken"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Poolläbipaistev külgriba"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "Näitab läbi külgriba hägusalt seda, mis on akna taga."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Sulge esmalt teised VLC aknad, seejärel värskenda."

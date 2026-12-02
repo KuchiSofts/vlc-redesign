@@ -3217,6 +3217,15 @@ msgstr ""
 "Hiçbir şey oynatılmazken oynatıcı çubuğunu kitaplığın altında tutar: Oynat, "
 "oynatma kuyruğunu başlatır ya da kuyruk boşsa dosya açar."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Yarı saydam kenar çubuğu"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "Pencerenin arkasındakini kenar çubuğunun içinden bulanık olarak gösterir."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"
@@ -7918,6 +7927,10 @@ msgstr "Bu klasörde altyazı dosyası yok: yukarıdan başka bir klasör seçin
 msgid "Search for cast devices"
 msgstr "Yayın aygıtlarını ara"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "Yeni Pencere"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "Oynatma kuyruğunun sonunda çık"
@@ -8033,6 +8046,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"
@@ -9814,6 +9831,10 @@ msgstr "GitHub bu ağdan çok fazla istek aldı. Daha sonra yeniden deneyin."
 #: modules/gui/qt/util/redesign_updater.cpp:784
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHub beklenmeyen bir yanıt gönderdi (%1)."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Önce diğer VLC pencerelerini kapatın, sonra güncelleyin."
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

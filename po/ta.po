@@ -39726,3 +39726,24 @@ msgstr "பிஸியாக உள்ளது: பின்னர் மீ�
 #: modules/gui/qt/player/qml/ControlBar.qml
 msgid "This time is not in the media"
 msgstr "இந்த நேரம் ஊடகத்தில் இல்லை"
+
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "புதிய சாளரம்"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "ஒளிஊடுருவும் பக்கப்பட்டி"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "சாளரத்தின் பின்னால் இருப்பதை பக்கப்பட்டி வழியாக மங்கலாகக் காட்டுகிறது."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "முதலில் VLC-இன் மற்ற சாளரங்களை மூடி, பிறகு புதுப்பிக்கவும்."

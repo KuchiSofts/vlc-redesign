@@ -3273,6 +3273,15 @@ msgstr ""
 "nulla: Riproduci avvia la coda di riproduzione, oppure apre dei file se è "
 "vuota."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Barra laterale traslucida"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "Mostra sfocato, attraverso la barra laterale, ciò che si trova dietro la finestra."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"
@@ -8008,6 +8017,10 @@ msgstr ""
 msgid "Search for cast devices"
 msgstr "Cerca dispositivi di trasmissione"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "Nuova finestra"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "Esci alla fine della coda di riproduzione"
@@ -8123,6 +8136,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Maiusc + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"
@@ -9925,6 +9942,10 @@ msgstr "GitHub ha ricevuto troppe richieste da questa rete. Riprova più tardi."
 #: modules/gui/qt/util/redesign_updater.cpp:784
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHub ha inviato una risposta inattesa (%1)."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Chiudi prima le altre finestre di VLC, poi aggiorna."
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

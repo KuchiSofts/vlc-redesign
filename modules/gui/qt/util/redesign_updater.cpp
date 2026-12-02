@@ -1298,6 +1298,17 @@ void RedesignUpdater::install()
     // after an automatic check or a dismissed banner
     m_manual = true;
     m_dismissed = false;
+#if defined(_WIN32) || defined(__APPLE__)
+    // Other windows of this program are open (New Window): its files cannot
+    // be replaced under them. Said now: the update would close this window,
+    // find the others and change nothing. (An AppImage is one file, replaced
+    // whole: the copies that run keep the old one.)
+    if (m_intf->p_mi && m_intf->p_mi->otherWindowsOpen()) {
+        msg_Dbg(m_intf, "update: other windows of the program are open, nothing started");
+        setState(Failed, qtr("Close the other VLC windows first, then update."));
+        return;
+    }
+#endif
     setState(Downloading);
     // Nothing is used unless it matches the checksum published with it
     if (smallUpdate()) {
@@ -1799,6 +1810,21 @@ void RedesignUpdater::restartNow()
 {
     if (m_state != Ready)
         return;
+#if defined(_WIN32) || defined(__APPLE__)
+    // Other windows of this program are open (New Window; each shows this
+    // button once the update is ready): the helper would wait for them,
+    // give up and open nothing again. Said here, and the update stays ready:
+    // it is also put in place when the last window closes.
+    if (m_intf->p_mi && m_intf->p_mi->otherWindowsOpen()) {
+        msg_Dbg(m_intf, "update: other windows of the program are open, not restarted");
+        setState(Ready, qtr("Close the other VLC windows first, then update."));
+        waitForOtherWindows();
+        return;
+    }
+#endif
+    // (the line of an earlier press goes: the restart begins)
+    if (!m_error.isEmpty())
+        setState(Ready);
     if (!launchHelper(true)) {
         setState(Failed, qtr("The update couldn't be started. It will be tried again next time."));
         return;
@@ -1806,10 +1832,49 @@ void RedesignUpdater::restartNow()
     QTimer::singleShot(200, this, []() { THEDP->quit(); });
 }
 
+// The line "Close the other VLC windows first" goes once they are closed:
+// looked at every two seconds while it shows.
+void RedesignUpdater::waitForOtherWindows()
+{
+    // (one chain of looks, however often the button is pressed)
+    if (m_waitingForWindows)
+        return;
+    m_waitingForWindows = true;
+    QTimer::singleShot(2000, this, [this]() {
+        m_waitingForWindows = false;
+        if (m_state != Ready || m_error.isEmpty())
+            return;
+        if (m_intf->p_mi && m_intf->p_mi->otherWindowsOpen())
+            waitForOtherWindows();
+        else
+            setState(Ready);
+    });
+}
+
 void RedesignUpdater::applyOnExit()
 {
-    if (m_state == Ready)
-        launchHelper(false);
+#if defined(_WIN32) || defined(__APPLE__)
+    // (this copy's place is given back as it quits, whatever its own state:
+    // a copy that has no update ready must not look open to one that has)
+    if (m_intf->p_mi)
+        m_intf->p_mi->leaveWindowSlot();
+#endif
+    if (m_state != Ready)
+        return;
+#if defined(_WIN32) || defined(__APPLE__)
+    // Other windows of this program are still open: the helper would wait
+    // for them, holding its lock, and the helper of "Restart now" pressed in
+    // the last window would then give up at once; the update was put in
+    // place with nothing opened again. The last window to close starts it:
+    // this copy gave its own place back above, so that of two windows
+    // closing together the second to look sees none (both starting the
+    // helper is settled by the helper's own lock).
+    if (m_intf->p_mi && m_intf->p_mi->otherWindowsOpen()) {
+        msg_Dbg(m_intf, "update: other windows of the program are open, left for the last one to close");
+        return;
+    }
+#endif
+    launchHelper(false);
 }
 
 void RedesignUpdater::downloadInstaller(const QString &expectedSha256)

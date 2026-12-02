@@ -53,6 +53,13 @@ protected:
     bool canDoCombinedSurfaceUpdates() const override { return true; };
     void commitSurface() override;
 
+    // the interface kept above the video, and looked at when the application
+    // comes back (macOS: issue #282)
+    void keepInterfaceAboveVideo();
+    void probeInterfaceDrawing();
+    void finishProbe(bool hasLock, bool lockEverFree);
+    bool interfaceOnScreen() const;
+
 private:
     int windowEnable(const vlc_window_cfg_t *) override;
     void windowDisable() override;
@@ -65,6 +72,23 @@ private:
     std::unique_ptr<QWindow> m_rootWindow;
     QPointer<QWindow> m_videoWindow;
     QPointer<QQuickView> m_quickWindow;
+
+    // the probe of the interface's drawing (macOS, issue #282): the update
+    // requests and exposes the interface's window got, their count and the
+    // displays of its layer on the main thread when the probe asked for one,
+    // a probe under way; the seconds in a row its display lock was found held
+    // with nothing displayed, the levels given back, a line already written
+    quint64 m_updateRequests = 0;
+    quint64 m_probeBase = 0;
+    quint64 m_probeDisplays = 0;
+    qint64 m_probeStart = 0;
+    bool m_probing = false;
+    int m_lockHeldSeconds = 0;
+    int m_lockReleases = 0;
+    bool m_probeReported = false;
+    // whether a level of the lock may be given back: where the displays are
+    // counted (the wrapper in place), or in the launch test's run without it
+    bool m_lockRelease = false;
 
     std::optional<QSize> m_pendingSize;
     std::optional<QPoint> m_pendingPosition;

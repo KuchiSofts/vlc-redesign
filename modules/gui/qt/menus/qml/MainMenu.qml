@@ -85,6 +85,14 @@ Widgets.RedesignMenu {
         shortcutText: qsTr("Ctrl + R")
         onTriggered: DialogsProvider.openAndTranscodingDialogs()
     }
+    // one more window, another copy of the program (issue #283: an ambient
+    // sound beside the music)
+    Widgets.RedesignMenuItem {
+        text: qsTr("New Window")
+        iconName: "window"
+        shortcutText: qsTr("Ctrl + Shift + N")
+        onTriggered: DialogsProvider.newWindow()
+    }
 
     Widgets.RedesignMenu {
         id: recentMenu

@@ -153,7 +153,94 @@ What is being worked on, updated as it changes (2026-11-10):
   it needs real input, i.e. Windows Sandbox, which was busy. Checked later the same day in Windows Sandbox (real
   mouse and keys inside it only: qa\sandbox\d124.wsb): a Home card dragged into the empty queue is added, Space
   plays the queue, S stops, Ctrl+1 plays the media played last.
-- 🟡 **0.9.4** (started 2026-11-30): fixes as the issues bring them.
+- ✅ **0.9.4** (2026-12-02, an update release of the desktop apps, PR #281): fixes as the issues bring them. 12-02 (owner: fix all, then one upload):
+  #284 OpenDialog::fitHeight (the dialog resized by the change of its sizeHint when the advanced panel or the
+  extra-media row shows; reproduced on Windows); #283 DialogsProvider::newWindow (startDetached of the program
+  with --no-one-instance; macOS `open -n -a` the bundle; AppImage $APPIMAGE), ⋯ menu + Media menu +
+  Ctrl+Shift+N, macos-smoke.sh 6b; #282 (macOS, not reproducible here: reporter chose the OpenGL output
+  vout_macosx) CompositorPlatform::keepInterfaceAboveVideo + mac_platform::keepViewAbove (subviews sorted in
+  place, logged when it acts). Discussion #285 (glass theme, speed control, auto-hide): answered with what
+  exists (Auto-hide the controls: Always; Playback Speed in Customize Player); a glass theme only as a
+  Settings option off by default, not built blind (owner 12-02). Discussion #280 awaits its author. VideoLAN merged up to `725c70cd13` (33 commits; conflict in
+  channel_mixer/simple.c: ours kept, vlc_channel_mask adopted). po: "New Window" + "Ctrl + Shift + N"
+  appended to the 72 catalogs (scratchpad po094.py), potgen, export: 2169 texts, 158,337 Weblate strings
+  (limit 160,000: close). D#285: Settings > Interface > Window > Translucent sidebar
+  (redesign/glass-sidebar, off; MainCtx.glassSidebar; SideNavigationPane background = AcrylicBackground when
+  on and MainCtx.hasAcrylicSurface); its 2 texts in 72 languages (po094b.py): 2171 texts, 158,483 Weblate
+  strings (1,517 left: about 21 more texts). REVIEWS (owner 12-02: every change reviewed on its own before
+  it goes in): #284 fitHeight added the change twice (setMinimumSize resizes at
+  once) and never shrank (the dialog's layout kept its hint: currentHint() calls advancedFrame->updateGeometry),
+  destructor now subtracts the hint change, height bounded to the screen; #283 HAVE_DBUS is not defined for
+  the Qt plugin (config_GetType("one-instance") instead), autoRepeat spawned copies (1.5 s guard + autoRepeat
+  false), $APPIMAGE only under $APPDIR, working folder, the new window 32 px beside the first and its place
+  not saved (MainCtx::otherCopyRuns from the recovery lock), macOS update refuses while another copy runs;
+  #282 the z-order hypothesis is NOT reachable in Qt 6.8.3 and activeChanged does not fire on return:
+  applicationStateChanged + checkInterfaceAfterReturn (debug line; info + requestUpdate when shown but not
+  exposed 1 s later), likelier cause = vout "macosx" (NSOpenGLContext on the vout thread vs QMetalLayer's
+  display lock): ASK the reporter (Automatic output; Space when stuck; QT_MTL_NO_TRANSACTION=1 --qt-verbose
+  -vv; `sample <pid>`), issue stays open; glass: MainDisplay.qml reads sidebar.background.color (the Item
+  now has it), useAcrylic honoured, row moved into Window and hidden on macOS, hint without "Needs Windows 11".
+  macOS launch test 6b (first run): the second copy ended with 134, "uncaught exception of type
+  std::exception": ModelRecoveryAgent threw (recovery file held by the first copy) and MainCtx's catch did not
+  get it on macOS -> a State instead of the throw (the real cause of #283 there). Second reviews: the macOS
+  update check had a literal backslash-n in place of a line continuation and could never fire (fixed, and the
+  launch test now starts a copy from the app and expects apply to exit 6); #282 probe counts the update
+  requests the interface gets after it was asked for one (exposed stays true in the suspected state); the new
+  window placed with ScreenFit::fitted; Open Media: never lowered by the screen limit, moved up when it grows
+  past the bottom; a launch-test note says whether a throw in the interface is caught in the macOS build.
+  Windows build d6da8602aa8 checked: Open Media 497 -> 725 -> 760 -> 725 -> 497 px through the toggles,
+  New Window 32 px beside the first, no QML warning, the row in Window, off. Third round (the reviews of the
+  translations, the sidebar option and Android): 35 corrections in 21 catalogs (each catalog's own words,
+  checked by count before written), the hint says "sidebar"; the option's row shows only where the window
+  has the system's blurred backdrop; each further window takes its own step (a numbered lock file);
+  an unpacked AppImage starts its unpacked program; the macOS update compares the running programs as
+  files (-ef). TV (the living room set, the owner's leave): Country list opened with OK, 16 rows down with
+  the remote, no thumb, OK picks; the debug app removed after. ROOT CAUSE of #283's crash (launch test's
+  throw-and-catch on arm64: exit 134): configure turns -mbranch-protection=standard on for aarch64, every
+  function's unwind info then carries DW_CFA_AARCH64_negate_ra_state (27,929 of 27,930 entries of the Qt
+  plugin, read from the built dylib), which the unwinder of macOS refuses: no catch ever ran on Apple
+  silicon. macos-build.sh now configures with --disable-branch-protection; the check is counted in the
+  launch tests of all four platforms (Windows x64/ARM64 and Linux x86_64/aarch64 passed it on f1dcc1ba284).
+  Round 4 (the reviews of the probe, the exceptions fix and the New Window follow-ups). #282 HAS A CAUSE
+  CANDIDATE read in Qt 6.8.3's source: -[QNSView displayLayer:] returns early outside the main thread without
+  giving back QMetalLayer.displayLock (taken in setNeedsDisplayInRect:); the Metal present handler then skips
+  every frame (qrhimetal.mm) while input works. Upstream: qtbase ba6380cc446 (QTBUG-147933, 6.11/6.12 only).
+  The report's vout (macosx.m) flushes its NSOpenGLContext on its own thread. Done here: the method wrapped
+  (mac_integration.mm, Qt < 6.11) to give the lock back on the main thread; the probe now samples the lock
+  from another thread and gives a stuck level back (two seconds held, nothing displayed, four times at most).
+  The update: asked while other windows are open, it says "Close the other VLC windows first, then update."
+  (it closed the window and changed nothing); the macOS script gives the closed window back when it finds a
+  copy. Places per copy moved to MainCtx (per user, per installation; XDG_RUNTIME_DIR on Linux); the step
+  per axis. Translucent sidebar SEEN in Windows Sandbox with the GPU on (light theme): active = the wallpaper
+  blurred through the sidebar, inactive = the default look; the dark theme seen the same way. CONFIRMED on CI
+  (f1dcc1ba284): "ok: an exception thrown in the interface is caught" on macOS arm64 and x86_64, Windows
+  x64/ARM64 and Linux. Round 5: "Restart now" had no guard for other windows (it keeps the update ready and
+  says so); the places' probe tries only files that exist. ANDROID stays 0.9.1 in this release: its tree is
+  587 commits behind VideoLAN's (merge base 17fbcc953 of 11-26, a large batch landed since): PR #32 (the
+  thumb, now asking the platform's own isFastScrollEnabled) waits for the next Android release, which
+  starts with that merge. Round 6. #282 SECOND CAUSE, seen on CI (3676e3ad577, the run with --vout=macosx):
+  the log stops at "looking for vout display module matching macosx" then "resized to 905x446" and nothing
+  more: vout_Start holds display_lock across the output's Open (video_output.c), macosx.m and caopengllayer.m
+  do dispatch_sync(main) there, and the Qt main thread was in vlc_window_ReportSize -> vout_ChangeDisplaySize
+  waiting for that lock. VideoSurfaceProvider now tells the size from a one-thread pool on macOS (the main
+  thread only notes the newest size; enable/disable take the mutex the report holds). The launch test's note
+  samples the threads when the output does not open. The display lock fix compiled and ran on a Mac (wrap in
+  place, lock found free, ps shows a folder named in Hebrew). Sidebar row: Windows 11 22H2+ has the backdrop
+  whatever "Transparency effects" says, so the row and the look also ask for them and for the contrast theme.
+  Update: a window that closes while others are open no longer starts the helper (it held the helper's lock
+  and the last window's "Restart now" then reopened nothing); the "close the other windows" line clears by
+  itself. PROVEN ON CI (86848c35cb8, arm64): with --vout=macosx the output's Open now returns every time (23 of
+  23; it fails there for lack of OpenGL and the default output takes over) and the interface goes on: the
+  deadlock is gone. NOT exercised on CI: the display lock's give-back. The made-up display outside the main
+  thread ([layer displayIfNeeded] on a queue, the main thread held meanwhile) returns without -[QNSView
+  displayLayer:] being called there (arm64 and x86_64: Qt's own warning 0, our count 0), so the two lock runs
+  are notes; the wrapper is in place, harmless in every run, and equal to Qt 6.11.3's own change by reading.
+  GitHub trouble met: "Failed to CreateArtifact: ENOTFOUND" (run cancelled and restarted) and macOS arm64 jobs
+  "not acquired" (re-run the failed jobs once the run has ended). ✅ Android PR #32 (work/0.9.4, f51547b83):
+  RdDropdown lists over 12 rows get ListView fast scroll in touch mode (D#269 parity; no search field on
+  Android: the device's own language/country lead the list, a keyboard in a popup is clumsy with a remote);
+  checked on Pixel 3a API 34. SignPath (12-01): production signing needs approval by hand in SignPath; after
+  their review, submit without waiting and fetch later, one request for both architectures.
 - ✅ **0.9.3** (2026-11-30, published 20:48 local, tag v0.9.3 = 78fdb76f09, PR #276 merged as 673d28f7ef, 17
   files; the in-app update 0.9.2 -> 0.9.3 checked on a Windows test copy: the banner "Update now · 2.6 MB",
   Restart now, vlc.exe 0.9.3; replies on #277 (closed) and discussion #269; Dependabot #274 and #275 closed by

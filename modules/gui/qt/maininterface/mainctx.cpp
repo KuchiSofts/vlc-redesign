@@ -28,6 +28,10 @@
 
 #include "qt.hpp"
 
+#include <exception>
+
+#include <QCryptographicHash>
+#include <QLockFile>
 #include <QQmlEngine>
 #include <QJSEngine>
 
@@ -144,6 +148,67 @@ const QEvent::Type MainCtx::ToolbarsNeedRebuild =
 
 namespace
 {
+
+// The places of the copies of this installation that this user runs (New
+// Window): 0 for the first copy, then one per window beside it. A lock file
+// each, held until the copy ends (QLockFile frees one a crashed copy left).
+// Per user: the runtime folder on Linux when there is one (/tmp is
+// everyone's: another user's file could be neither told from ours nor
+// removed). Per installation: the folder of the program, or the AppImage
+// itself (each copy of one runs from a mount of its own).
+constexpr int windowSlots = 9;
+
+QString windowSlotPrefix()
+{
+    QString folder = QDir::tempPath();
+    QString installation = QCoreApplication::applicationDirPath();
+#if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
+    // (under Flatpak the runtime folder's root is each instance's own; its
+    // app/<id> part is shared by the instances of the application. A folder
+    // that cannot be written, the one of another user kept by "su": /tmp)
+    QString runtime = QFile::decodeName(qgetenv("XDG_RUNTIME_DIR"));
+    const QString flatpak = QFile::decodeName(qgetenv("FLATPAK_ID"));
+    if (!runtime.isEmpty() && !flatpak.isEmpty()
+        && QFileInfo(runtime + QStringLiteral("/app/") + flatpak).isDir())
+        runtime += QStringLiteral("/app/") + flatpak;
+    const QFileInfo runtimeInfo(runtime);
+    if (!runtime.isEmpty() && runtimeInfo.isDir() && runtimeInfo.isWritable())
+        folder = runtime;
+    const QString appImage = QFile::decodeName(qgetenv("APPIMAGE"));
+    const QString appDir = QFileInfo(QFile::decodeName(qgetenv("APPDIR"))).canonicalFilePath();
+    if (!appImage.isEmpty() && !appDir.isEmpty()
+        && QFileInfo(QCoreApplication::applicationFilePath()).canonicalFilePath().startsWith(appDir + QLatin1Char('/')))
+        installation = appImage;
+#endif
+    // (one folder, whatever it was called to start the program: a link, a
+    // drive letter of another case)
+    const QString canonical = QFileInfo(installation).canonicalFilePath();
+    if (!canonical.isEmpty())
+        installation = canonical;
+#ifdef _WIN32
+    installation = installation.toLower();
+#endif
+    const QString id = QString::fromLatin1(QCryptographicHash::hash(installation.toUtf8(), QCryptographicHash::Sha1)
+                                               .toHex().left(10));
+    return QDir(folder).filePath(QStringLiteral("vlc-redesign-window-") + id + QLatin1Char('-'));
+}
+
+QString windowSlotFile(int slot)
+{
+    // (worked out once: the same names at the start and at every look)
+    static const QString prefix = windowSlotPrefix();
+    return prefix + QString::number(slot) + QStringLiteral(".lock");
+}
+
+// (for the launch test: thrown from a function of its own, as the play
+// queue's recovery threw from its constructor)
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((noinline))
+#endif
+void throwForTheLaunchTest()
+{
+    throw std::exception();
+}
 
 constexpr auto historyFilterKey = "redesign/recentplay-filter";
 
@@ -452,16 +517,128 @@ MainCtx::MainCtx(qt_intf_t *_p_intf)
 
     m_liveSettings = std::make_unique<LiveSettings>(p_intf);
 
+#ifdef Q_OS_MACOS
+    // VLC Redesign (issue #282): the display lock Qt older than 6.11.3 keeps
+    // after a display asked outside the main thread is given back
+    // (mac_integration.hpp). Here: before any window, whatever the
+    // compositor. (The launch test runs once without it.)
+    if (qgetenv("VLC_REDESIGN_TEST_DISPLAY_LOCK") != "nofix")
+        mac_platform::installDisplayLockFix();
+#endif
+
+    // VLC Redesign: for the launch tests only (issue #283). On Apple silicon
+    // an exception thrown from here ended the program although it is caught
+    // just below (the build's AArch64 branch protection: macos-build.sh).
+    // Asked to, the interface throws one and says in the log that its catch
+    // got it.
+    if (qEnvironmentVariableIsSet("VLC_REDESIGN_TEST_EXCEPTIONS"))
+    {
+        try {
+            throwForTheLaunchTest();
+        } catch (...) {
+            msg_Info(p_intf, "exceptions: a throw in the interface is caught");
+        }
+    }
+
     try {
         m_playlistRecoveryAgent = std::make_unique<ModelRecoveryAgent>(settings,
                                                                        QStringLiteral("Playlist"),
                                                                        p_intf->p_mainPlaylistController);
-        QMetaObject::invokeMethod(this, [this]() {
-            m_playlistRecoveryAgent->prompt(p_intf);
-        }, Qt::QueuedConnection);
+        if (m_playlistRecoveryAgent->state() == ModelRecoveryAgent::State::Usable)
+        {
+            QMetaObject::invokeMethod(this, [this]() {
+                if (m_playlistRecoveryAgent)
+                    m_playlistRecoveryAgent->prompt(p_intf);
+            }, Qt::QueuedConnection);
+        }
+        else
+        {
+            // (the copy that runs holds the recovery file: this is one more
+            // window, without a play queue to recover; issue #283)
+            m_otherCopyRuns = m_playlistRecoveryAgent->state() == ModelRecoveryAgent::State::HeldByAnotherCopy;
+            msg_Dbg(p_intf, "play queue recovery: %s", m_otherCopyRuns ? "kept by the copy that already runs"
+                                                                         : "not available");
+            m_playlistRecoveryAgent.reset();
+        }
     } catch (...) { }
 
+    // VLC Redesign: this copy's place among the copies that run (the first
+    // free one; a window beside the first never takes the first's)
+    for (int slot = m_otherCopyRuns ? 1 : 0; slot < windowSlots; ++slot)
+    {
+        auto lock = std::make_unique<QLockFile>(windowSlotFile(slot));
+        lock->setStaleLockTime(0);
+        if (lock->tryLock())
+        {
+            m_windowSlotLock = std::move(lock);
+            m_windowSlot = slot;
+            break;
+        }
+    }
+    msg_Dbg(p_intf, "place among the copies of this program that run: %d", m_windowSlot);
+
     m_initialEffectiveMainInterfaceMode = getEffectiveMainInterfaceMode();
+}
+
+bool MainCtx::systemTransparency() const
+{
+#ifdef _WIN32
+    // Below Windows 11 22H2 the window's backdrop itself follows the system's
+    // transparency effects, as they change (hasAcrylicSurface): nothing to add.
+    if (QOperatingSystemVersion::current()
+        < QOperatingSystemVersion(QOperatingSystemVersion::Windows, 10, 0, 22621))
+        return true;
+    // From 22H2 on the window has the system's backdrop whatever they say:
+    // Settings > Personalization > Colors of Windows, read when first asked
+    // and kept (the look that asks follows the next start).
+    static const bool on = QSettings(QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\"
+                                                    "CurrentVersion\\Themes\\Personalize"),
+                                     QSettings::NativeFormat)
+                               .value(QStringLiteral("EnableTransparency"), 1).toInt() != 0;
+    return on;
+#else
+    return true;
+#endif
+}
+
+void MainCtx::leaveWindowSlot()
+{
+    m_windowSlotLock.reset();
+    m_windowSlot = -1;
+}
+
+bool MainCtx::otherWindowsOpen() const
+{
+    for (int slot = 0; slot < windowSlots; ++slot)
+    {
+        if (slot == m_windowSlot)
+            continue;
+        // (no file: no copy there. A file: taken and given back at once
+        // when no copy that runs holds it)
+        const QString file = windowSlotFile(slot);
+        if (!QFileInfo::exists(file))
+            continue;
+        QLockFile probe(file);
+        probe.setStaleLockTime(0);
+        if (probe.tryLock())
+        {
+            probe.unlock();
+            continue;
+        }
+        if (probe.error() != QLockFile::LockFailedError)
+            continue;
+        // (the file of a copy that crashed, whose process number this very
+        // process has now: not another window)
+        qint64 pid = 0;
+        QString host, program;
+        // (and only when it could be removed: a copy in another sandbox may
+        // run under the same number, and holds its file)
+        if (probe.getLockInfo(&pid, &host, &program) && pid == QCoreApplication::applicationPid()
+            && probe.removeStaleLockFile())
+            continue;
+        return true;
+    }
+    return false;
 }
 
 MainCtx::~MainCtx()
@@ -757,6 +934,15 @@ void MainCtx::loadPrefs(const bool callSignals)
         m_alwaysShowPlayerBar = alwaysShowPlayerBar;
         if( callSignals )
             emit alwaysShowPlayerBarChanged();
+    }
+
+    /* "Translucent sidebar" of the settings (discussion #285) */
+    const bool glassSidebar = getSettings()->value( "redesign/glass-sidebar", false ).toBool();
+    if( glassSidebar != m_glassSidebar )
+    {
+        m_glassSidebar = glassSidebar;
+        if( callSignals )
+            emit glassSidebarChanged();
     }
 
     /* "Increase text contrast" of the settings */

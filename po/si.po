@@ -39654,3 +39654,24 @@ msgstr "කාර්යබහුලයි: පසුව නැවත උත්�
 #: modules/gui/qt/player/qml/ControlBar.qml
 msgid "This time is not in the media"
 msgstr "මෙම වේලාව මාධ්‍යයේ නැත"
+
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "නව කවුළුව"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "අර්ධ පාරදෘශ්‍ය පැති තීරුව"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "කවුළුවට පිටුපස ඇති දේ පැති තීරුව හරහා බොඳ ලෙස පෙන්වයි."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "පළමුව VLC හි අනෙක් කවුළු වසන්න, ඉන්පසු යාවත්කාලීන කරන්න."

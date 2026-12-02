@@ -3192,6 +3192,15 @@ msgstr ""
 "Юу ч тоглуулахгүй байхад тоглуулагчийн самбарыг сангийн доор байлгана: "
 "Тоглуулах товч тоглуулах дарааллыг эхлүүлнэ, хоосон бол файл нээнэ."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Хагас тунгалаг хажуугийн самбар"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "Цонхны ард байгаа зүйлийг хажуугийн самбараар бүдгэрүүлэн харуулна."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"
@@ -7896,6 +7905,10 @@ msgstr "Энэ хавтаст дэд бичвэрийн файл алга: дэ�
 msgid "Search for cast devices"
 msgstr "Дамжуулах төхөөрөмж хайх"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "Шинэ цонх"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "Тоглуулах дарааллын төгсгөлд гарах"
@@ -8011,6 +8024,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"
@@ -9788,6 +9805,10 @@ msgstr "Энэ сүлжээнээс GitHub-аас хэт олон удаа ас�
 #: modules/gui/qt/util/redesign_updater.cpp:784
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHub гэнэтийн хариу илгээлээ (%1)."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Эхлээд VLC-ийн бусад цонхыг хаагаад, дараа нь шинэчилнэ үү."
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

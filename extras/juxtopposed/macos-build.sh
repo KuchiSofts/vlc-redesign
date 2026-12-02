@@ -208,11 +208,17 @@ if [ ! -f Makefile ] || [ "$root/configure" -nt Makefile ]; then
     # (the SDK has its headers but no pkg-config file)
     # No ncurses (the terminal interface): the app has none, and the
     # prebuilt ncurses names the SDK of VideoLAN's build machine
+    # No AArch64 branch protection (-mbranch-protection=standard, configure's
+    # default on arm64): the return addresses it signs are described to the
+    # unwinder as "signed", a state the unwinder of macOS refuses, so on Apple
+    # silicon no C++ exception was caught anywhere in the app: every throw
+    # ended the program (issue #283's second copy; a damaged file in a module
+    # that reads with exceptions). The launch test throws and catches one.
     run configure "$root/extras/package/macosx/configure.sh" \
         --build="$BUILD_TRIPLET" --host="$HOST_TRIPLET" \
         --with-contrib="$contrib/$HOST_TRIPLET" \
         --with-macosx-sdk="$SDKROOT" --with-macosx-version-min="$MIN_MACOS" \
-        --disable-debug \
+        --disable-debug --disable-branch-protection \
         --disable-macosx --disable-sparkle --disable-skins2 --disable-ncurses \
         --enable-qt --enable-nls $( [ -n "$iptv" ] || echo --disable-iptv ) \
         QMAKE6="$qtdir/bin/qmake6" \
@@ -224,6 +230,11 @@ if grep -q "^ENABLE_MACOSX_UI_TRUE=''" config.log; then
     die "the macosx interface is still enabled: it would win over Qt"
 fi
 grep -q "^HAVE_QT_LIBCURL_TRUE=''" config.log || echo "warning: no libcurl: no online subtitles, artwork or update check"
+# (a build folder configured before --disable-branch-protection keeps the
+# flag: configure is not run again while its Makefile is there)
+if grep -q "^CPPFLAGS=.*-mbranch-protection" config.log; then
+    die "this build folder was configured with AArch64 branch protection (no C++ exception is caught on Apple silicon): a fresh one is needed (-b)"
+fi
 # (the configure of an earlier run may have had the other choice)
 if [ -n "$iptv" ]; then
     grep -q "^HAVE_IPTV_TRUE=''" config.log || die "configure left the Live TV add-on out (see $logs/configure.log; -t builds without it)"

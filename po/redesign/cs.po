@@ -3220,6 +3220,15 @@ msgstr ""
 "Ponechá panel přehrávače dole v knihovně, i když se nic nepřehrává: Přehrát "
 "spustí frontu přehrávání, nebo otevře soubory, když je prázdná."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Průsvitný postranní panel"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "Zobrazuje přes postranní panel rozmazaně to, co je za oknem."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"
@@ -7944,6 +7953,10 @@ msgstr "V této složce není žádný soubor titulků: výše vyberte jinou."
 msgid "Search for cast devices"
 msgstr "Hledat zařízení pro přenos"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "Nové okno"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "Ukončit na konci fronty přehrávání"
@@ -8059,6 +8072,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"
@@ -9844,6 +9861,10 @@ msgstr "GitHub dostal z této sítě příliš mnoho požadavků. Zkuste to znov
 #: modules/gui/qt/util/redesign_updater.cpp:784
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHub odeslal neočekávanou odpověď (%1)."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Nejprve zavřete ostatní okna VLC, potom aktualizujte."
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

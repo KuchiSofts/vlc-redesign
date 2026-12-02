@@ -3127,6 +3127,15 @@ msgstr ""
 "未播放任何內容時，將播放列保留在媒體櫃底部：按「播放」會開始播放佇列，佇列為"
 "空時則開啟檔案。"
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "半透明側邊欄"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "透過側邊欄以模糊效果顯示視窗後方的內容。"
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"
@@ -7727,6 +7736,10 @@ msgstr "此資料夾中沒有字幕檔案：請在上方選擇其他資料夾。
 msgid "Search for cast devices"
 msgstr "搜尋投放裝置"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "新視窗"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "播放佇列結束時離開"
@@ -7842,6 +7855,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"
@@ -9580,6 +9597,10 @@ msgstr "此網路向 GitHub 發出的要求過多。請稍後重試。"
 #: modules/gui/qt/util/redesign_updater.cpp:784
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHub 傳回非預期的回應 (%1)。"
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "請先關閉其他 VLC 視窗，然後再更新。"
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

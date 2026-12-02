@@ -221,13 +221,45 @@ T.Pane {
             root.itemClicked(entry.uri, item)
     }
 
-    background: Rectangle {
-        color: VLCStyle.redesign.color(VLCStyle.redesign.windowBackground, "#c2c2c1")
+    // "Translucent sidebar" of the settings (discussion #285; off: the design
+    // as it is): what is behind the window shows through the side bar,
+    // blurred by the system, where it can and while the window is the active
+    // one (AcrylicBackground, as VLC's own side bar: drawn without blending,
+    // it cuts through the page's background that lies under the side bar).
+    // Not while the side bar lies over the page (useAcrylic, a small window:
+    // VLC's 694d51a7), where the desktop would show through in place of the
+    // page it covers.
+    readonly property bool _glass: MainCtx.glassSidebar && MainCtx.hasAcrylicSurface && MainCtx.systemTransparency
+                                   && root.useAcrylic && !VLCStyle.redesign.highContrast
+    readonly property color _edgeColor: VLCStyle.redesign.color(VLCStyle.redesign.windowBackground, "#c2c2c1")
+    readonly property color _panelColor: VLCStyle.redesign.color(VLCStyle.redesign.sidebarBackground, "#ababaa")
+
+    background: Item {
+        // (MainDisplay paints the corner between the side bar, the top bar and
+        // the page with the colour of this background: the edge's, as before)
+        readonly property color color: glassLoader.item ? glassLoader.item.color : root._edgeColor
+
+        Rectangle {
+            anchors.fill: parent
+            visible: !root._glass
+            color: root._edgeColor
+        }
+        Loader {
+            id: glassLoader
+            anchors.fill: parent
+            active: root._glass
+            sourceComponent: Widgets.AcrylicBackground {
+                tintColor: root._edgeColor
+                alternativeColor: root._edgeColor
+            }
+        }
         Rectangle {
             anchors.fill: parent
             anchors.margins: VLCStyle.margin_xsmall
             radius: VLCStyle.redesign.controlRadius
-            color: VLCStyle.redesign.color(VLCStyle.redesign.sidebarBackground, "#ababaa")
+            // (its own colour over the glass, lighter while the glass shows)
+            color: root._glass ? Qt.alpha(root._panelColor, 1 - 0.7 * AcrylicController.uiTransluency)
+                               : root._panelColor
         }
     }
 

@@ -3199,6 +3199,15 @@ msgstr ""
 "Mempertahankan bilah pemutar di bagian bawah pustaka saat tidak ada yang "
 "diputar: Putar memulai antrean putar, atau membuka file bila antrean kosong."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Bilah sisi tembus pandang"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "Menampilkan apa yang ada di belakang jendela melalui bilah sisi, secara buram."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"
@@ -7894,6 +7903,10 @@ msgstr "Tidak ada file subtitle di folder ini: pilih folder lain di atas."
 msgid "Search for cast devices"
 msgstr "Cari perangkat transmisi"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "Jendela Baru"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "Keluar di akhir antrean putar"
@@ -8009,6 +8022,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"
@@ -9786,6 +9803,10 @@ msgstr "GitHub terlalu sering dihubungi dari jaringan ini. Coba lagi nanti."
 #: modules/gui/qt/util/redesign_updater.cpp:784
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHub mengirim respons yang tidak terduga (%1)."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Tutup dulu jendela VLC lainnya, lalu perbarui."
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

@@ -3138,6 +3138,15 @@ msgstr ""
 "ఏదీ ఆడనప్పుడు కూడా ప్రదర్శకం పట్టీని లైబ్రరీ కింద ఉంచుతుంది: ఆడించు ప్రదర్శన వరుసను "
 "ప్రారంభిస్తుంది, లేదా అది ఖాళీగా ఉంటే దస్త్రాలను తెరుస్తుంది."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "అర్ధపారదర్శక పక్కపట్టీ"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "కిటికీ వెనుక ఉన్నదాన్ని పక్కపట్టీ ద్వారా మసకగా చూపిస్తుంది."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"
@@ -7786,6 +7795,10 @@ msgstr "ఈ సంచయంలో ఉపశీర్షిక దస్త్ర
 msgid "Search for cast devices"
 msgstr "ప్రసార పరికరాల కోసం వెతుకు"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "కొత్త కిటికీ"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "ప్రదర్శన వరుస చివరలో నిష్క్రమించు"
@@ -7901,6 +7914,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"
@@ -9654,6 +9671,10 @@ msgstr "ఈ నెట్‌వర్క్ నుండి GitHub‌ను చ�
 #: modules/gui/qt/util/redesign_updater.cpp:784
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHub అనూహ్య స్పందనను పంపింది (%1)."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "ముందుగా VLC యొక్క ఇతర కిటికీలను మూసివేసి, తర్వాత నవీకరించండి."
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

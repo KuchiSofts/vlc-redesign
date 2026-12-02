@@ -385,7 +385,8 @@ static int ChunkParseFmt( demux_t *p_demux, uint32_t i_size )
 
     wf_tag_to_fourcc( GetWLE( &p_wf->wFormatTag ), &p_sys->fmt.i_codec,
                       &psz_name );
-    p_sys->fmt.audio.i_channels      = GetWLE ( &p_wf->nChannels );
+    const unsigned i_channels        = GetWLE ( &p_wf->nChannels );
+    p_sys->fmt.audio.i_channels      = i_channels;
     p_sys->fmt.audio.i_rate          = GetDWLE( &p_wf->nSamplesPerSec );
     p_sys->fmt.audio.i_blockalign    = GetWLE( &p_wf->nBlockAlign );
     p_sys->fmt.i_bitrate             = GetDWLE( &p_wf->nAvgBytesPerSec ) * 8;
@@ -394,7 +395,7 @@ static int ChunkParseFmt( demux_t *p_demux, uint32_t i_size )
         p_sys->fmt.i_extra = __MIN( GetWLE( &p_wf->cbSize ), i_size - sizeof(WAVEFORMATEX) );
     i_extended = 0;
 
-    unsigned i_channel_mask = 0;
+    vlc_channel_mask i_channel_mask = 0;
     /* Handle new WAVE_FORMAT_EXTENSIBLE wav files */
     /* see the following link for more information:
      * http://www.microsoft.com/whdc/device/audio/multichaud.mspx#EFAA */
@@ -421,16 +422,16 @@ static int ChunkParseFmt( demux_t *p_demux, uint32_t i_size )
         dwChannelMask = GetDWLE( &p_wf_ext->dwChannelMask );
         if( dwChannelMask )
         {
-            int i_match = 0;
-            i_channel_mask = getChannelMask( &dwChannelMask, p_sys->fmt.audio.i_channels, &i_match );
+            unsigned i_match = 0;
+            i_channel_mask = getChannelMask( &dwChannelMask, i_channels, &i_match );
             if( dwChannelMask )
                 msg_Warn( p_demux, "Some channels are unrecognized or uselessly specified (0x%x)", dwChannelMask );
-            if( i_match < p_sys->fmt.audio.i_channels )
+            if( i_match < i_channels )
             {
-                int i_missing = p_sys->fmt.audio.i_channels - i_match;
-                msg_Warn( p_demux, "Trying to fill up unspecified position for %d channels", p_sys->fmt.audio.i_channels - i_match );
+                unsigned i_missing = i_channels - i_match;
+                msg_Warn( p_demux, "Trying to fill up unspecified position for %u channels", i_missing );
 
-                static const uint32_t pi_pair[] = { AOUT_CHAN_REARLEFT|AOUT_CHAN_REARRIGHT,
+                static const vlc_channel_mask pi_pair[] = { AOUT_CHAN_REARLEFT|AOUT_CHAN_REARRIGHT,
                                                     AOUT_CHAN_MIDDLELEFT|AOUT_CHAN_MIDDLERIGHT,
                                                     AOUT_CHAN_LEFT|AOUT_CHAN_RIGHT };
                 /* FIXME: Unused yet
@@ -448,7 +449,7 @@ static int ChunkParseFmt( demux_t *p_demux, uint32_t i_size )
                     }
                 }
                 /* Well fill up with what we can */
-                for( unsigned i = 0; pi_channels_aout[i] && i_missing > 0; i++ )
+                for( unsigned i = 0; pi_channels_aout[i] && i_missing != 0; i++ )
                 {
                     if( !( i_channel_mask & pi_channels_aout[i] ) )
                     {
@@ -457,7 +458,7 @@ static int ChunkParseFmt( demux_t *p_demux, uint32_t i_size )
                     }
                 }
 
-                if( i_missing > 0 )
+                if( i_missing != 0 )
                 {
                     msg_Err( p_demux, "Invalid/unsupported channel mask" );
                     i_channel_mask = 0;
@@ -465,8 +466,7 @@ static int ChunkParseFmt( demux_t *p_demux, uint32_t i_size )
             }
         }
     }
-    if( i_channel_mask == 0 && p_sys->fmt.audio.i_channels > 2
-     && p_sys->fmt.audio.i_channels <= AOUT_CHAN_MAX )
+    if( i_channel_mask == 0 && i_channels != 0 && i_channels <= AOUT_CHAN_MAX )
     {
         /* A dwChannelMask of 0 tells the audio device to render the first
          * channel to the first port on the device, the second channel to the
@@ -475,12 +475,18 @@ static int ChunkParseFmt( demux_t *p_demux, uint32_t i_size )
          * SL/SR in that case. See "Default Channel Ordering" and "Details
          * about dwChannelMask" from msdn */
 
-        static const uint32_t pi_default_channels[] = {
+        static const vlc_channel_mask pi_default_channels[] = {
             AOUT_CHAN_LEFT, AOUT_CHAN_RIGHT, AOUT_CHAN_CENTER,
             AOUT_CHAN_LFE, AOUT_CHAN_REARLEFT, AOUT_CHAN_REARRIGHT,
             AOUT_CHAN_MIDDLELEFT, AOUT_CHAN_MIDDLERIGHT, AOUT_CHAN_REARCENTER };
 
-        for( unsigned i = 0; i < p_sys->fmt.audio.i_channels &&
+        if( i_channels == 1 )
+            // the channel may not be mapped according to
+            // https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ksmedia/ns-ksmedia-waveformatextensible#remarks
+            // but we map it as a mono track for backward compatibility
+            i_channel_mask = AOUT_CHAN_CENTER;
+        else
+        for( unsigned i = 0; i < i_channels &&
              i < ARRAY_SIZE(pi_default_channels);
              i++ )
             i_channel_mask |= pi_default_channels[i];
@@ -517,7 +523,7 @@ static int ChunkParseFmt( demux_t *p_demux, uint32_t i_size )
              "freq: %u Hz, bitrate: %uKo/s, blockalign: %d, bits/samples: %d, "
              "extra size: %zu",
              GetWLE( &p_wf->wFormatTag ), (char *)&p_sys->fmt.i_codec,
-             p_sys->fmt.audio.i_channels, p_sys->fmt.audio.i_rate,
+             i_channels, p_sys->fmt.audio.i_rate,
              p_sys->fmt.i_bitrate / 8 / 1024, p_sys->fmt.audio.i_blockalign,
              p_sys->fmt.audio.i_bitspersample, p_sys->fmt.i_extra );
 

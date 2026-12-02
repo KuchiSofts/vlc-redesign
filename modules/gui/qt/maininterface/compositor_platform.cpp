@@ -28,6 +28,11 @@
 #ifdef __APPLE__
 #include <objc/runtime.h>
 #endif
+#ifdef Q_OS_MACOS
+#include <QDateTime>
+#include <QTimer>
+#include "mac_integration.hpp"
+#endif
 
 using namespace vlc;
 
@@ -115,6 +120,51 @@ bool CompositorPlatform::makeMainInterface(MainCtx *mainCtx, std::function<void 
 
     m_quickWindow->raise(); // Make sure quick window is above the video window.
 
+#ifdef Q_OS_MACOS
+    // VLC Redesign: and looked at when the application comes back from
+    // another one (issue #282). The application's own signal: the root
+    // window is told it is active only while its own view has the
+    // keyboard, which ends with the first click in the interface.
+    connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
+        if (state == Qt::ApplicationActive)
+            probeInterfaceDrawing();
+    });
+    // (the update requests the interface gets are counted: eventFilter)
+    m_quickWindow->installEventFilter(this);
+    // The lock Qt 6.8 keeps after a display asked outside the main thread is
+    // given back, as Qt does from 6.11.3 (mac_integration.hpp; installed by
+    // MainCtx for every compositor, asked here for the log)
+    const bool lockTest = qEnvironmentVariableIsSet("VLC_REDESIGN_TEST_DISPLAY_LOCK");
+    const bool lockFix = qgetenv("VLC_REDESIGN_TEST_DISPLAY_LOCK") != "nofix" && mac_platform::installDisplayLockFix();
+    msg_Dbg(m_intf, "display lock of the interface's layer: %s",
+            lockFix ? "given back after a display outside the main thread"
+                    : "left to Qt (6.11.3 or later, no such view, or the launch test's run without the fix)");
+    // (without the wrapper the displays are not counted, and "held with
+    // nothing displayed" cannot be told from a long resize: only said then)
+    m_lockRelease = lockFix || lockTest;
+    // For the launch test: four seconds after the start, and when no probe
+    // is under way (one that already saw the lock free would say so and no
+    // other would follow), macOS is made to display the interface's layer
+    // outside the main thread; then the probe looks (with the fix: the lock
+    // free; without it: found held, given back)
+    if (lockTest)
+    {
+        auto *test = new QTimer(this);
+        connect(test, &QTimer::timeout, this, [this, test]() {
+            if (m_probing || !m_quickWindow)
+                return;
+            test->stop();
+            test->deleteLater();
+            const bool made = mac_platform::displayOutsideMainThreadForTest(m_quickWindow.data());
+            msg_Dbg(m_intf, "launch test: the interface's layer %s outside the main thread",
+                    made ? "was displayed" : "was NOT displayed (no layer, or not within two seconds)");
+            probeInterfaceDrawing();
+        });
+        QTimer::singleShot(4000, test, [test]() { test->start(250); });
+    }
+    connect(m_rootWindow.get(), &QWindow::visibilityChanged, this, &CompositorPlatform::keepInterfaceAboveVideo);
+#endif
+
     return ret;
 }
 
@@ -126,6 +176,14 @@ void CompositorPlatform::destroyMainInterface()
 void CompositorPlatform::unloadGUI()
 {
     m_rootWindow->removeEventFilter(this);
+#ifdef Q_OS_MACOS
+    if (m_quickWindow)
+        m_quickWindow->removeEventFilter(this);
+    // (the window tells its visibility once more as it is destroyed, after
+    // the two windows this object looks at are gone)
+    disconnect(m_rootWindow.get(), &QWindow::visibilityChanged, this, &CompositorPlatform::keepInterfaceAboveVideo);
+    disconnect(qGuiApp, &QGuiApplication::applicationStateChanged, this, nullptr);
+#endif
     m_interfaceWindowHandler.reset();
     m_quickWindow->setSource(QUrl());
     commonGUIDestroy();
@@ -178,6 +236,21 @@ QQuickItem *CompositorPlatform::activeFocusItem() const
 
 bool CompositorPlatform::eventFilter(QObject *watched, QEvent *event)
 {
+#ifdef Q_OS_MACOS
+    // VLC Redesign (issue #282): the interface's turns to draw are counted
+    // (an update request or an expose), and its drawing is probed at every
+    // Expose of the root window while it is exposed: the start of a video, a
+    // resize, and its return from another Space, from under a window or
+    // after the display slept
+    if (m_quickWindow && watched == m_quickWindow.data())
+    {
+        if (event->type() == QEvent::UpdateRequest || event->type() == QEvent::Expose)
+            ++m_updateRequests;
+        return false;
+    }
+    if (watched == m_rootWindow.get() && event->type() == QEvent::Expose && m_rootWindow->isExposed())
+        probeInterfaceDrawing();
+#endif
     // Forward drag events to the child quick window,
     // as it is not done automatically by Qt with
     // nested windows:
@@ -198,10 +271,184 @@ bool CompositorPlatform::eventFilter(QObject *watched, QEvent *event)
     return false;
 }
 
+// VLC Redesign: on macOS the video and the interface are two views of the one
+// window, the interface the upper one: every click of the mouse goes to the
+// view on top. Issue #282 (the player no longer answers the mouse after
+// another application was used) is NOT explained: nothing in Qt 6.8 or here
+// is known to change the order of the two views. This is a guard that costs
+// two look-ups (the order put right and written to the log if it ever is
+// wrong), checked when the window is shown, when the video is placed and
+// when the application comes back.
+void CompositorPlatform::keepInterfaceAboveVideo()
+{
+#ifdef Q_OS_MACOS
+    if (!m_quickWindow || !m_videoWindow)
+        return;
+    if (mac_platform::keepViewAbove(m_quickWindow.data(), m_videoWindow.data()))
+        msg_Info(m_intf, "the interface was under the video: put back above it");
+#endif
+}
+
+// Whether the interface is on the screen: its window exposed, itself shown
+// (not on another Space, covered, minimized or closing)
+bool CompositorPlatform::interfaceOnScreen() const
+{
+    return m_quickWindow && m_videoWindow && m_rootWindow && m_rootWindow->isExposed() && m_quickWindow->isVisible();
+}
+
+// A probe of the interface's drawing (issue #282), a second after the
+// application or its window came back. The interface is asked to draw once
+// (one frame more when all is well), and for a second its display lock is
+// looked at from another thread (mac_integration.hpp). The debug log gets
+// what was seen each time. The plain log gets a line when
+//  - the lock was held for two measured seconds in a row with no display of
+//    that layer on the main thread: no display is under way that would give
+//    it back, and while it is held the interface gets no update request (no
+//    turn to draw with the lock held is the mark of this state). One level
+//    is then given back, four times at most (the fix installed at the start
+//    gives back the one case known; this is for a path it does not see);
+//  - no update request reached the interface, or it is not exposed although
+//    its window is (once, until a probe finds it drawing again).
+// One probe a time; while the lock is found held, the probe goes on.
+void CompositorPlatform::probeInterfaceDrawing()
+{
+#ifdef Q_OS_MACOS
+    if (m_probing || !m_quickWindow || !m_videoWindow || !m_rootWindow)
+        return;
+    m_probing = true;
+    QTimer::singleShot(1000, this, [this]() {
+        if (!interfaceOnScreen())
+        {
+            m_probing = false;
+            m_lockHeldSeconds = 0;
+            return;
+        }
+        keepInterfaceAboveVideo();
+        m_probeBase = m_updateRequests;
+        m_probeStart = QDateTime::currentMSecsSinceEpoch();
+        m_quickWindow->requestUpdate();
+        // (the layer's own displays are counted from the sampling on)
+        const bool sampled = mac_platform::sampleDisplayLock(m_quickWindow.data(), 1000, this,
+                                                             [this](bool everFree) { finishProbe(true, everFree); });
+        m_probeDisplays = mac_platform::displayCounts().watchedOnMain;
+        if (!sampled)
+            QTimer::singleShot(1000, this, [this]() { finishProbe(false, true); });
+    });
+#endif
+}
+
+void CompositorPlatform::finishProbe(bool hasLock, bool lockEverFree)
+{
+#ifdef Q_OS_MACOS
+    m_probing = false;
+    if (!interfaceOnScreen())
+    {
+        m_lockHeldSeconds = 0;
+        return;
+    }
+    const mac_platform::DisplayCounts displays = mac_platform::displayCounts();
+    const quint64 turns = m_updateRequests - m_probeBase;
+    const quint64 displayed = displays.watchedOnMain - m_probeDisplays;
+    const bool exposed = m_quickWindow->isExposed();
+    msg_Dbg(m_intf, "interface drawing probed for %lld ms: %llu turns to draw, exposed %d, display lock %s, "
+                    "displays of its layer on the main thread %llu, displays outside it %llu in all, %s",
+            static_cast<long long>(QDateTime::currentMSecsSinceEpoch() - m_probeStart),
+            static_cast<unsigned long long>(turns), exposed ? 1 : 0,
+            !hasLock ? "none" : lockEverFree ? "free" : "held", static_cast<unsigned long long>(displayed),
+            static_cast<unsigned long long>(displays.offMain),
+            qtu(mac_platform::describeViews(m_quickWindow.data(), m_videoWindow.data())));
+
+    if (hasLock && !lockEverFree && displayed > 0)
+    {
+        // (held, and displayed meanwhile: a display may still be on its way
+        // to give it back. Looked at again, counted from the start)
+        m_lockHeldSeconds = 0;
+        probeInterfaceDrawing();
+        return;
+    }
+    if (hasLock && !lockEverFree)
+    {
+        // (one second could be a display the main thread had no time for yet:
+        // this probe ran on it just now, so the next second tells; and a
+        // second that came back late was measured while the main thread was
+        // busy: looked at again)
+        const bool late = QDateTime::currentMSecsSinceEpoch() - m_probeStart > 1500;
+        if (late || ++m_lockHeldSeconds < 2)
+        {
+            probeInterfaceDrawing();
+            return;
+        }
+        if (!m_lockRelease)
+        {
+            if (!m_probeReported)
+            {
+                m_probeReported = true;
+                msg_Info(m_intf, "the display lock of the interface's layer stayed held for two seconds (displays are "
+                                 "not counted here: nothing is given back)");
+            }
+            return;
+        }
+        if (m_lockReleases < 4)
+        {
+            ++m_lockReleases;
+            msg_Info(m_intf, "the display lock of the interface's layer stayed held with nothing displayed: one level "
+                             "given back (%d of 4 at most; displays outside the main thread so far: %llu)",
+                     m_lockReleases, static_cast<unsigned long long>(displays.offMain));
+            mac_platform::releaseDisplayLock(m_quickWindow.data());
+            // (the next level, if any, after two measured seconds again)
+            m_lockHeldSeconds = 0;
+            m_quickWindow->requestUpdate();
+            probeInterfaceDrawing();
+        }
+        else if (!m_probeReported)
+        {
+            m_probeReported = true;
+            msg_Info(m_intf, "the display lock of the interface's layer is still held after four levels were given "
+                             "back: another thread holds it, or more levels are held");
+        }
+        return;
+    }
+    if (m_lockReleases > 0 && lockEverFree)
+        msg_Info(m_intf, "the display lock of the interface's layer is free again");
+    m_lockHeldSeconds = 0;
+    m_lockReleases = 0;
+
+    if (turns > 0 && exposed)
+    {
+        m_probeReported = false;
+        return;
+    }
+    // (looked at once more before a line is written: a turn may be a moment late)
+    const quint64 base = m_probeBase;
+    QTimer::singleShot(500, this, [this, base]() {
+        if (!interfaceOnScreen())
+            return;
+        const bool exposedNow = m_quickWindow->isExposed();
+        if (m_updateRequests != base && exposedNow)
+        {
+            m_probeReported = false;
+            return;
+        }
+        if (m_probeReported)
+            return;
+        m_probeReported = true;
+        msg_Info(m_intf, "the interface %s in %lld ms, its window on the screen (%s)",
+                 !exposedNow ? "is not exposed" : "was asked to draw and got no turn",
+                 static_cast<long long>(QDateTime::currentMSecsSinceEpoch() - m_probeStart),
+                 qtu(mac_platform::describeViews(m_quickWindow.data(), m_videoWindow.data())));
+    });
+#else
+    Q_UNUSED(hasLock);
+    Q_UNUSED(lockEverFree);
+#endif
+}
+
 void CompositorPlatform::commitSurface()
 {
     if (!m_videoWindow)
         return;
+
+    keepInterfaceAboveVideo();
 
     if (m_pendingPosition && m_pendingSize)
     {

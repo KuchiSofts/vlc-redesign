@@ -3241,6 +3241,15 @@ msgstr ""
 "Garda la barra del lector en bas de la bibliotèca quand res se legís pas : "
 "Legir avia la fila de lectura, o dobrís de fichièrs quand es voida."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Barra laterala translucida"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "Mòstra en fosc, a travèrs la barra laterala, çò qu'es darrièr la fenèstra."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"
@@ -7994,6 +8003,10 @@ msgstr ""
 msgid "Search for cast devices"
 msgstr "Cercar d'aparelhs de difusion"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "Fenèstra novèla"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "Quitar a la fin de la fila de lectura"
@@ -8109,6 +8122,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"
@@ -9916,6 +9933,10 @@ msgstr "GitHub es estat interrogat tròp sovent dempuèi aqueste ret. Tornatz en
 #: modules/gui/qt/util/redesign_updater.cpp:784
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHub a mandat una responsa inesperada (%1)."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Tampatz d'en primièr las autras fenèstras de VLC, puèi metètz a jorn."
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

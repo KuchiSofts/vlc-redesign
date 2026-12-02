@@ -3194,6 +3194,15 @@ msgstr ""
 "დამკვრელის ზოლს ბიბლიოთეკის ქვედა ნაწილში ტოვებს, როცა არაფერი იკვრება: "
 "„დაკვრა“ იწყებს დაკვრის რიგს, ან, თუ ის ცარიელია, ხსნის ფაილებს."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "ნახევრად გამჭვირვალე გვერდითი ზოლი"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "გვერდითი ზოლიდან ბუნდოვნად აჩვენებს იმას, რაც ფანჯრის უკანაა."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"
@@ -7874,6 +7883,10 @@ msgstr "ამ საქაღალდეში ტიტრების ფა
 msgid "Search for cast devices"
 msgstr "ტრანსლირების მოწყობილობების ძებნა"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "ახალი ფანჯარა"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "გასვლა დაკვრის რიგის ბოლოს"
@@ -7989,6 +8002,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"
@@ -9771,6 +9788,10 @@ msgstr "ამ ქსელიდან GitHub-ს ზედმეტად ხ�
 #: modules/gui/qt/util/redesign_updater.cpp:784
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHub-მა მოულოდნელი პასუხი გამოგზავნა (%1)."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "ჯერ დახურეთ VLC-ის სხვა ფანჯრები, შემდეგ განაახლეთ."
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

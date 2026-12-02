@@ -3191,6 +3191,15 @@ msgstr ""
 "எதுவும் இயங்காதபோதும் இயக்கிப் பட்டியை நூலகத்தின் கீழே வைத்திருக்கிறது: இயக்கு பொத்தான் "
 "இயக்க வரிசையைத் தொடங்குகிறது, அது காலியாக இருந்தால் கோப்புகளைத் திறக்கிறது."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "ஒளிஊடுருவும் பக்கப்பட்டி"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "சாளரத்தின் பின்னால் இருப்பதை பக்கப்பட்டி வழியாக மங்கலாகக் காட்டுகிறது."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"
@@ -7901,6 +7910,10 @@ msgstr "இந்தக் கோப்புறையில் வசனக் 
 msgid "Search for cast devices"
 msgstr "காஸ்ட் சாதனங்களைத் தேடு"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "புதிய சாளரம்"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "இயக்க வரிசையின் முடிவில் வெளியேறு"
@@ -8016,6 +8029,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"
@@ -9789,6 +9806,10 @@ msgstr "இந்தப் பிணையத்திலிருந்து G
 #: modules/gui/qt/util/redesign_updater.cpp:784
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHub எதிர்பாராத பதிலை அனுப்பியது (%1)."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "முதலில் VLC-இன் மற்ற சாளரங்களை மூடி, பிறகு புதுப்பிக்கவும்."
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

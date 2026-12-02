@@ -40858,3 +40858,24 @@ msgstr "തിരക്കിലാണ്: പിന്നീട് വീണ്
 #: modules/gui/qt/player/qml/ControlBar.qml
 msgid "This time is not in the media"
 msgstr "ഈ സമയം മീഡിയയിൽ ഇല്ല"
+
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "പുതിയ വിൻഡോ"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "അർദ്ധസുതാര്യ സൈഡ്ബാർ"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "വിൻഡോയ്ക്ക് പിന്നിലുള്ളത് സൈഡ്ബാറിലൂടെ മങ്ങിയ രീതിയിൽ കാണിക്കുന്നു."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "ആദ്യം VLC-യുടെ മറ്റ് വിൻഡോകൾ അടയ്ക്കുക, എന്നിട്ട് അപ്ഡേറ്റ് ചെയ്യുക."

@@ -40677,3 +40677,24 @@ msgstr "व्यस्त: नंतर पुन्हा प्रयत्�
 #: modules/gui/qt/player/qml/ControlBar.qml
 msgid "This time is not in the media"
 msgstr "ही वेळ मीडियामध्ये नाही"
+
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "नवीन खिडकी"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "अर्धपारदर्शक बाजूपट्टी"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "खिडकीच्या मागे जे आहे ते बाजूपट्टीतून धूसर दाखवते."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "आधी VLC च्या इतर खिडक्या बंद करा, मग अपडेट करा."

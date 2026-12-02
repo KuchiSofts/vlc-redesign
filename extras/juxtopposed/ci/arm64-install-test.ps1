@@ -131,6 +131,8 @@ function Save-Screen([string]$name) {
 }
 $vlc = Join-Path $InstallDir 'vlc.exe'
 $port = 4213
+# (the interface throws an exception and catches it at its start: looked for in the log below)
+$env:VLC_REDESIGN_TEST_EXCEPTIONS = '1'
 $process = Start-Process -FilePath $vlc -PassThru -ArgumentList @(
     # (--rc-quiet: no console of the remote-control interface, which stood in front of VLC's window in the
     # screenshots; it is asked over its port only)
@@ -163,6 +165,13 @@ try {
     $client.Close()
 } catch { }
 if (-not $process.WaitForExit(20000)) { try { $process.Kill() } catch { } }
+Remove-Item Env:VLC_REDESIGN_TEST_EXCEPTIONS -ErrorAction SilentlyContinue
+$aboutLog = Join-Path $work 'about.log'
+if ((Test-Path $aboutLog) -and (Select-String -Path $aboutLog -Pattern 'exceptions: a throw in the interface is caught' -SimpleMatch -Quiet)) {
+    Note 'ok: an exception thrown in the interface is caught'
+} else {
+    Fail 'an exception thrown in the interface was not caught (about.log)'
+}
 
 # 5. Uninstall
 $uninstaller = Join-Path $InstallDir 'unins000.exe'

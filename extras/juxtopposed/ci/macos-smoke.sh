@@ -29,6 +29,8 @@
 #      the .app.zip beside the image (the updater's first choice, #117);
 #   6. a playlist opened as Finder opens it (open -a: an Apple event, #84),
 #      its clip opened;
+#   6b. one more window (#283): a second copy started while the first runs
+#      stays open beside it (the executable, and open -n -a as New Window);
 #   7. memory: the Qt interface changing media every 0.6 s for SOAK_SECS
 #      (240), its RSS and threads sampled; the trend after the warm-up is
 #      reported, a growth of more than 64 MB fails it (a leak).
@@ -139,6 +141,26 @@ update_with() {
     if [ $? = 0 ] && [ -d "$staged" ] && codesign --verify --deep --strict "$staged" 2>/dev/null; then
         note "ok: the update from the $2 is staged next to the app, its signature intact"
         true & gone=$!; wait $gone
+        # (issue #283) one more copy still running from the app: nothing is swapped under it (exit 6, the
+        # staged update and the app left as they are); once, with the disk image
+        if [ "$2" = "disk image" ]; then
+            "$installed/Contents/MacOS/$(basename "$exe")" -I dummy --aout=dummy --no-media-library vlc://pause:120 \
+                > "$work/update-busy.out" 2>&1 &
+            busy=$!
+            sleep 4
+            VLC_REDESIGN_UPDATE_NO_OPEN=1 /bin/sh "$updater" apply "$gone" "$staged" "$installed" 2> "$work/update-busy.log"
+            busy_code=$?
+            if kill -0 "$busy" 2>/dev/null && [ "$busy_code" = 6 ] && [ -d "$staged" ] && [ -d "$installed" ] \
+                && grep -q 'another window' "$work/update-busy.log"; then
+                note "ok: the update is not swapped in while another copy runs from the app (exit 6)"
+            else
+                fail "the update did not wait for a copy running from the app (exit $busy_code, the copy $(kill -0 "$busy" 2>/dev/null && echo running || echo gone): $(head -n 2 "$work/update-busy.log" | tr '\n' ' '))"
+            fi
+            kill "$busy" 2>/dev/null
+            sleep 1
+            kill -9 "$busy" 2>/dev/null
+            wait "$busy" 2>/dev/null
+        fi
         if VLC_REDESIGN_UPDATE_NO_OPEN=1 /bin/sh "$updater" apply "$gone" "$staged" "$installed" 2> "$work/update-apply-$2.log"                 && [ ! -e "$staged" ] && [ ! -e "$work/update/.vlc-redesign-old.app" ]                 && codesign --verify --deep --strict "$installed" 2>/dev/null; then
             note "ok: the update from the $2 is swapped in (the old app removed, the new one's signature intact)"
         else
@@ -479,6 +501,52 @@ if [ -n "$finder_pid" ]; then
 fi
 if [ -n "$rc_saved" ]; then cp "$work/vlcrc.saved" "$rc_dir/vlcrc"; else rm -f "$rc_dir/vlcrc"; fi
 
+# 6b. One more window (issue #283): a second copy of the program started while
+# the first runs stays open beside it, started as a command (the executable)
+# and as New Window starts it (open -n -a: Launch Services). What the second
+# one wrote when it does not stay.
+start first --aout=dummy
+first_pid=$pid
+sleep 8
+start second --aout=dummy
+second_pid=$pid
+sleep 10
+ended() { if kill -0 "$1" 2>/dev/null; then echo running; else wait "$1"; echo "ended with $?"; fi; }
+if kill -0 "$first_pid" 2>/dev/null && kill -0 "$second_pid" 2>/dev/null; then
+    note "ok: a second copy started as a command stays open beside the first"
+    if has second 'play queue recovery: kept by the copy that already runs'; then
+        note "ok: the second copy leaves the play queue's recovery to the first (no exception)"
+    else
+        fail "the second copy did not say the play queue's recovery is kept by the first (second.log)"
+    fi
+else
+    fail "a second copy started as a command did not stay (first $(ended "$first_pid"), second $(ended "$second_pid"))"
+    for one in first second; do
+        grep -iE ' error:| warning:|quit|exit|instance|lock' "$work/$one.log" 2>/dev/null | tail -n 25 \
+            | while IFS= read -r line; do note "note: $one.log: $line"; done
+        tail -n 12 "$work/$one.out" 2>/dev/null | while IFS= read -r line; do note "note: $one.out: $line"; done
+    done
+fi
+# (the copy open starts is the one whose pid was not there before; its own log,
+# given as arguments: the settings file is as it was again)
+pgrep -f "$exe" | sort > "$work/copies-before.txt"
+open -n -a "$app" --args --verbose=2 --file-logging --logfile="$work/third.log" --no-qt-privacy-ask --aout=dummy \
+    > "$work/new-window.out" 2>&1 || note "note: open -n -a: $(head -n 1 "$work/new-window.out")"
+sleep 10
+pgrep -f "$exe" | sort > "$work/copies-after.txt"
+third_pid=$(comm -13 "$work/copies-before.txt" "$work/copies-after.txt" | head -n 1)
+if [ -n "$third_pid" ] && kill -0 "$third_pid" 2>/dev/null; then
+    note "ok: New Window's way (open -n -a) starts one more copy that stays open"
+else
+    fail "open -n -a did not leave one more copy running"
+    grep -iE ' error:| warning:|quit|exit|instance|lock' "$work/third.log" 2>/dev/null | tail -n 25 \
+        | while IFS= read -r line; do note "note: third.log: $line"; done
+fi
+pkill -f "$exe" 2>/dev/null || true
+sleep 2
+pkill -9 -f "$exe" 2>/dev/null || true
+wait "$first_pid" "$second_pid" 2>/dev/null
+
 # 7. Memory: the Qt interface going from one copy of the clip to the next every
 # 0.6 s (each a new input, its decoder and video output), as the Windows and
 # Linux soaks (memsoak.py, linsoak.sh); the RSS after the first minute (the
@@ -552,6 +620,154 @@ if [ -n "$crashes" ]; then
 else
     note "ok: no crash report"
 fi
+
+# After the crash reports were looked at (a throw that is not caught leaves one): an exception thrown in the
+# interface is caught. On Apple silicon none was, with AArch64 branch protection on (issue #283: the one of the
+# play queue's recovery ended the second copy). The interface throws and catches one at its start when asked to.
+VLC_REDESIGN_TEST_EXCEPTIONS=1 "$exe" --verbose=2 --file-logging --logfile="$work/exceptions.log" --no-qt-privacy-ask \
+    --aout=dummy --no-media-library > "$work/exceptions.out" 2>&1 &
+canary=$!
+sleep 12
+if has exceptions 'exceptions: a throw in the interface is caught'; then
+    note "ok: an exception thrown in the interface is caught"
+elif kill -0 "$canary" 2>/dev/null; then
+    fail "exceptions: the test line is not in the log (exceptions.log)"
+else
+    wait "$canary"
+    fail "an exception thrown in the interface ends the program (exit $?): $(tail -n 2 "$work/exceptions.out" | tr '\n' ' ')"
+    # (its crash report, written a moment later: where the search for the handler stopped)
+    sleep 6
+    mkdir -p "$work/crashes"
+    comm -13 <(echo "$reports_after") <(ls ~/Library/Logs/DiagnosticReports 2>/dev/null | sort) | grep -iE 'VLC|vlc-' \
+        | while IFS= read -r c; do cp ~/Library/Logs/DiagnosticReports/"$c" "$work/crashes/" 2>/dev/null; done
+fi
+kill "$canary" 2>/dev/null
+sleep 2
+kill -9 "$canary" 2>/dev/null
+wait "$canary" 2>/dev/null
+
+# The update's check for another copy that runs reads the command lines of ps: a program in a folder named in
+# another alphabet must be shown with its letters (in the C locale ps writes them as codes), or the check would
+# not see a copy that runs from such a folder.
+odd="$work/$(printf 'caf\303\251 \327\227')"
+mkdir -p "$odd"
+cp /bin/sleep "$odd/sleep" 2>/dev/null
+if [ -x "$odd/sleep" ]; then
+    "$odd/sleep" 20 &
+    odd_pid=$!
+    sleep 1
+    if ! kill -0 "$odd_pid" 2>/dev/null; then
+        note "note: the copy of /bin/sleep did not run from the folder named in another alphabet: ps not checked"
+    elif procs=$(LC_ALL=en_US.UTF-8 ps -axww -o command= 2>/dev/null); grep -qF -- "$odd/sleep 20" <<< "$procs"; then
+        note "ok: ps shows a program in a folder named in another alphabet (the update's check for a running copy)"
+    else
+        fail "ps does not show the letters of a folder named in another alphabet: $(LC_ALL=en_US.UTF-8 ps -ww -o command= -p $odd_pid 2>&1 | head -n 1)"
+    fi
+    kill "$odd_pid" 2>/dev/null
+    wait "$odd_pid" 2>/dev/null
+else
+    note "note: no copy of /bin/sleep could be made for the ps check"
+fi
+
+# Issue #282. The lock around the drawing of the interface's layer is given back after a display asked outside
+# the main thread (Qt 6.8 keeps it; mac_integration.hpp), and no run above found it stuck.
+if has first "display lock of the interface's layer: given back"; then
+    note "ok: the display lock fix is in place (Qt older than 6.11.3)"
+else
+    fail "the display lock fix is not in place (first.log)"
+fi
+stuck=$(grep -lF 'stayed held' "$work"/*.log 2>/dev/null | wc -l | tr -d ' ')
+[ "$stuck" = 0 ] && note "ok: no run found the interface's display lock stuck" \
+    || fail "the interface's display lock was found stuck in $stuck run(s): $(grep -lF 'stayed held' "$work"/*.log | xargs -n 1 basename | tr '\n' ' ')"
+# The fix and the probe at work, as notes: the interface is asked to display its layer outside the main thread
+# four seconds after its start (VLC_REDESIGN_TEST_DISPLAY_LOCK), which is what leaves the lock held in Qt 6.8.
+# With the fix the lock should be found free; in a run without it the probe should find it held, give it back
+# and find it free. Not counted: on the runners that display does not reach Qt's view (its own warning stays
+# at 0), so there is nothing to give back; the lines say what was seen.
+VLC_REDESIGN_TEST_DISPLAY_LOCK=1 "$exe" --verbose=2 --file-logging --logfile="$work/lock-fix.log" --no-qt-privacy-ask \
+    --aout=dummy --no-media-library > "$work/lock-fix.out" 2>&1 &
+lock_pid=$!
+# (the line is waited for, 40 s at most: the start takes what the runner gives it)
+for i in $(seq 1 40); do
+    grep -qE 'interface drawing probed.*displays outside it [1-9]' "$work/lock-fix.log" 2>/dev/null && break
+    kill -0 "$lock_pid" 2>/dev/null || break
+    sleep 1
+done
+alive=$(kill -0 "$lock_pid" 2>/dev/null && echo yes || echo no)
+kill "$lock_pid" 2>/dev/null; sleep 2; kill -9 "$lock_pid" 2>/dev/null; wait "$lock_pid" 2>/dev/null
+last=$(grep -E 'interface drawing probed.*displays outside it [1-9]' "$work/lock-fix.log" | tail -n 1)
+warned=$(grep -cF 'Display non non-main thread' "$work/lock-fix.out")
+if [ "$alive" = yes ] && [ -n "$last" ] && grep -qF 'display lock free' <<< "$last" \
+    && ! grep -qF 'stayed held' "$work/lock-fix.log"; then
+    note "ok: after a display asked outside the main thread the interface's display lock is free (Qt's own warning: $warned)"
+else
+    note "note: display lock, with the fix: no display outside the main thread reached the view, or the lock was not simply free (the app alive: $alive; Qt's own warning: $warned; the test's display: $(grep -cF 'layer was displayed outside' "$work/lock-fix.log")): $(grep -F 'interface drawing probed' "$work/lock-fix.log" | tail -n 1 | cut -c1-200)"
+fi
+VLC_REDESIGN_TEST_DISPLAY_LOCK=nofix "$exe" --verbose=2 --file-logging --logfile="$work/lock-nofix.log" \
+    --no-qt-privacy-ask --aout=dummy --no-media-library > "$work/lock-nofix.out" 2>&1 &
+lock_pid=$!
+for i in $(seq 1 60); do
+    grep -qF "the display lock of the interface's layer is free again" "$work/lock-nofix.log" 2>/dev/null && break
+    kill -0 "$lock_pid" 2>/dev/null || break
+    sleep 1
+done
+alive=$(kill -0 "$lock_pid" 2>/dev/null && echo yes || echo no)
+kill "$lock_pid" 2>/dev/null; sleep 2; kill -9 "$lock_pid" 2>/dev/null; wait "$lock_pid" 2>/dev/null
+warned=$(grep -cF 'Display non non-main thread' "$work/lock-nofix.out")
+if [ "$alive" = yes ] && grep -qF 'one level given back' "$work/lock-nofix.log" \
+    && grep -qF "the display lock of the interface's layer is free again" "$work/lock-nofix.log"; then
+    note "ok: without the fix the probe finds the lock held, gives it back and finds it free again (Qt's own warning: $warned)"
+else
+    note "note: display lock, without the fix: nothing was held to give back (the app alive: $alive; Qt's own warning: $warned; the test's display: $(grep -cF 'layer was displayed outside' "$work/lock-nofix.log")): $(grep -F 'interface drawing probed' "$work/lock-nofix.log" | tail -n 1 | cut -c1-200)"
+fi
+
+# A note, not counted: the report's own setting, the OpenGL video output, with the application hidden and shown a
+# few times (the runner may not let a script hide an application). What the probe saw: displays asked outside the
+# main thread are what leaves the lock held in Qt 6.8.
+"$exe" --verbose=2 --file-logging --logfile="$work/opengl.log" --no-qt-privacy-ask --vout=macosx --aout=dummy \
+    --no-media-library --loop "$clip" > "$work/opengl.out" 2>&1 &
+opengl_pid=$!
+sleep 10
+hidden=0
+for i in 1 2 3 4 5 6; do
+    kill -0 "$opengl_pid" 2>/dev/null || break
+    if perl -e 'alarm 15; exec @ARGV' osascript -e "tell application \"System Events\" to set visible of (first process whose unix id is $opengl_pid) to false" >> "$work/opengl-script.log" 2>&1; then
+        hidden=$((hidden + 1))
+    else
+        # (the runner does not let a script hide an application: no more tries)
+        break
+    fi
+    sleep 2
+    perl -e 'alarm 15; exec @ARGV' osascript -e "tell application \"System Events\" to set frontmost of (first process whose unix id is $opengl_pid) to true" >> "$work/opengl-script.log" 2>&1
+    sleep 3
+done
+sleep 4
+# (an output began to open and did not finish, the first time or at a later turn of the loop: what every thread
+# waits for, kept with the logs)
+opening=$(grep -cF 'Opening vout display wrapper' "$work/opengl.log" 2>/dev/null)
+opened=$(grep -cF 'using vout display module' "$work/opengl.log" 2>/dev/null)
+opening=${opening:-0}
+opened=${opened:-0}
+# (none opened at all counts too: a block before the opening leaves no "Opening" line either)
+if kill -0 "$opengl_pid" 2>/dev/null && { [ "$opened" -eq 0 ] || [ "$opened" -lt "$opening" ]; }; then
+    perl -e 'alarm 40; exec @ARGV' sample "$opengl_pid" 3 -file "$work/opengl-sample.txt" > /dev/null 2>&1
+    if [ -s "$work/opengl-sample.txt" ]; then
+        note "note: OpenGL output: an output did not finish opening ($opened of $opening; the threads: opengl-sample.txt)"
+    else
+        note "note: OpenGL output: an output did not finish opening ($opened of $opening; the threads could not be sampled)"
+    fi
+fi
+if kill -0 "$opengl_pid" 2>/dev/null; then
+    outside=$(grep -F 'interface drawing probed' "$work/opengl.log" | sed -n 's/.*outside it \([0-9]*\) in all.*/\1/p' | tail -n 1)
+    note "note: OpenGL output, hidden and shown $hidden of 6 times: $(grep -cF 'interface drawing probed' "$work/opengl.log") probes, displays asked outside the main thread: ${outside:-none seen}, lock found held: $(grep -cF 'display lock held' "$work/opengl.log"), levels given back by the probe: $(grep -cF 'one level given back' "$work/opengl.log"), outputs opened: $opened of $opening, Qt's own warning of a display outside the main thread: $(grep -cF 'Display non non-main thread' "$work/opengl.out"), $(grep -oE 'using vout display module "[^"]*"' "$work/opengl.log" | tail -n 1)"
+else
+    wait "$opengl_pid"
+    note "note: OpenGL output: the application ended (exit $?): $(tail -n 2 "$work/opengl.out" | tr '\n' ' ')"
+fi
+kill "$opengl_pid" 2>/dev/null
+sleep 2
+kill -9 "$opengl_pid" 2>/dev/null
+wait "$opengl_pid" 2>/dev/null
 
 note "$failures failure(s)"
 [ $failures = 0 ]

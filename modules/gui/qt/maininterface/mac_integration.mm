@@ -34,9 +34,14 @@
 #import <AppKit/AppKit.h>
 #import <MediaPlayer/MediaPlayer.h>
 #import <Metal/Metal.h>
+#import <QuartzCore/QuartzCore.h>
+#import <objc/message.h>
+#import <objc/runtime.h>
 
 #include <sys/resource.h>
 #include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <cmath>
 
 #include "mac_integration.hpp"
@@ -45,8 +50,12 @@
 #include <QElapsedTimer>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QLibraryInfo>
 #include <QMenu>
+#include <QPointer>
+#include <QReadWriteLock>
 #include <QUrl>
+#include <QVersionNumber>
 #include <QWindow>
 
 #include "maininterface/mainctx.hpp"
@@ -504,6 +513,223 @@ QStringList mac_platform::graphicsAdapters()
             names.append(name);
     }
     return names;
+}
+
+// (sorted in place: a view taken out and added again may lose the keyboard;
+// the other views keep the order they had, whatever the sort does with equals)
+namespace {
+struct ViewOrder
+{
+    NSArray<NSView *> * __unsafe_unretained before;
+    NSView * __unsafe_unretained last;
+};
+}
+
+static NSComparisonResult viewLast(__kindof NSView *a, __kindof NSView *b, void *context)
+{
+    const ViewOrder *order = static_cast<const ViewOrder *>(context);
+    if (a == order->last)
+        return NSOrderedDescending;
+    if (b == order->last)
+        return NSOrderedAscending;
+    const NSUInteger first = [order->before indexOfObjectIdenticalTo:a];
+    const NSUInteger second = [order->before indexOfObjectIdenticalTo:b];
+    return first < second ? NSOrderedAscending : (first > second ? NSOrderedDescending : NSOrderedSame);
+}
+
+bool mac_platform::keepViewAbove(QWindow *top, QWindow *below)
+{
+    if (!top || !below || !top->handle() || !below->handle())
+        return false;
+    NSView *topView = (__bridge NSView *)reinterpret_cast<void *>(top->winId());
+    NSView *belowView = (__bridge NSView *)reinterpret_cast<void *>(below->winId());
+    NSView *parent = topView.superview;
+    if (!parent || belowView.superview != parent)
+        return false;
+    NSArray<NSView *> *views = parent.subviews;
+    const NSUInteger topIndex = [views indexOfObjectIdenticalTo:topView];
+    const NSUInteger belowIndex = [views indexOfObjectIdenticalTo:belowView];
+    if (topIndex == NSNotFound || belowIndex == NSNotFound || topIndex > belowIndex)
+        return false;
+    ViewOrder order = { views, topView };
+    [parent sortSubviewsUsingFunction:viewLast context:&order];
+    return true;
+}
+
+QString mac_platform::describeViews(QWindow *top, QWindow *below)
+{
+    if (!top || !below || !top->handle() || !below->handle())
+        return QStringLiteral("no native views");
+    NSView *topView = (__bridge NSView *)reinterpret_cast<void *>(top->winId());
+    NSView *belowView = (__bridge NSView *)reinterpret_cast<void *>(below->winId());
+    NSArray<NSView *> *views = topView.superview.subviews;
+    const NSUInteger topIndex = views ? [views indexOfObjectIdenticalTo:topView] : NSNotFound;
+    const NSUInteger belowIndex = views ? [views indexOfObjectIdenticalTo:belowView] : NSNotFound;
+    NSWindow *window = topView.window;
+    NSResponder *responder = window.firstResponder;
+    return QStringLiteral("interface view %1 of %2, video view %3, window key %4 on screen %5, keyboard on %6")
+        .arg(topIndex == NSNotFound ? -1 : int(topIndex)).arg(int(views.count))
+        .arg(belowIndex == NSNotFound ? -1 : int(belowIndex))
+        .arg(window.keyWindow ? 1 : 0)
+        .arg((window.occlusionState & NSWindowOcclusionStateVisible) ? 1 : 0)
+        .arg(responder ? QString::fromNSString(NSStringFromClass([responder class])) : QStringLiteral("nothing"));
+}
+
+namespace {
+std::atomic<quint64> displaysOffMain { 0 };
+// (the layer sampleDisplayLock() looked at last, and its displays on the main
+// thread: any other view's display says nothing of this layer's lock)
+std::atomic<void *> watchedLayer { nullptr };
+std::atomic<quint64> watchedDisplaysOnMain { 0 };
+IMP qtDisplayLayer = nullptr;
+
+// The display lock of a Metal layer of Qt (-[QMetalLayer displayLock], a
+// QReadWriteLock &: a pointer for the caller); null for any other layer
+QReadWriteLock *displayLockOf(CALayer *layer)
+{
+    static const SEL selector = NSSelectorFromString(@"displayLock");
+    if (!layer || ![layer respondsToSelector:selector])
+        return nullptr;
+    return ((QReadWriteLock *(*)(id, SEL))objc_msgSend)(layer, selector);
+}
+
+// -[QNSView displayLayer:] of Qt, then what Qt 6.11.3 adds to it: asked
+// outside the main thread, Qt 6.8 only asks for another display on the main
+// thread and returns, with the lock that marking the layer took still held.
+// One level is given back on the main thread once this turn is over (the lock
+// is recursive: the display asked for takes and gives back its own).
+void displayLayerGivingTheLockBack(id self, SEL command, CALayer *layer)
+{
+    const bool onMain = NSThread.isMainThread;
+    ((void (*)(id, SEL, CALayer *))qtDisplayLayer)(self, command, layer);
+    if (onMain) {
+        if ((__bridge void *)layer == watchedLayer.load())
+            ++watchedDisplaysOnMain;
+        return;
+    }
+    ++displaysOffMain;
+    if (!displayLockOf(layer))
+        return;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (QReadWriteLock *lock = displayLockOf(layer))
+            lock->unlock();
+    });
+}
+
+CALayer *layerOf(QWindow *window)
+{
+    if (!window || !window->handle())
+        return nil;
+    NSView *view = (__bridge NSView *)reinterpret_cast<void *>(window->winId());
+    return view.layer;
+}
+}
+
+bool mac_platform::installDisplayLockFix()
+{
+    static bool tried = false;
+    static bool installed = false;
+    if (tried)
+        return installed;
+    tried = true;
+    // (Qt gives the lock back itself from 6.11.3: twice would be wrong)
+    if (QLibraryInfo::version() >= QVersionNumber(6, 11, 3))
+        return false;
+    Class view = NSClassFromString(@"QNSView");
+    if (!view)
+        return false;
+    // (the method of QNSView itself, not one it inherits: only Qt's is wrapped)
+    const SEL selector = @selector(displayLayer:);
+    unsigned int count = 0;
+    Method *methods = class_copyMethodList(view, &count);
+    Method found = nullptr;
+    // (the first of that name, as a message finds it)
+    for (unsigned int i = 0; methods && i < count && !found; ++i)
+        if (sel_isEqual(method_getName(methods[i]), selector))
+            found = methods[i];
+    free(methods);
+    if (!found)
+        return false;
+    qtDisplayLayer = method_getImplementation(found);
+    if (!qtDisplayLayer)
+        return false;
+    method_setImplementation(found, (IMP)displayLayerGivingTheLockBack);
+    installed = true;
+    return true;
+}
+
+mac_platform::DisplayCounts mac_platform::displayCounts()
+{
+    DisplayCounts counts;
+    counts.offMain = displaysOffMain.load();
+    counts.watchedOnMain = watchedDisplaysOnMain.load();
+    return counts;
+}
+
+bool mac_platform::sampleDisplayLock(QWindow *window, int ms, QObject *context, std::function<void(bool)> done)
+{
+    CALayer *layer = layerOf(window);
+    if (!displayLockOf(layer))
+        return false;
+    const QPointer<QObject> alive(context);
+    watchedLayer.store((__bridge void *)layer);
+    // (the layer is kept by the blocks, and its lock with it. The whole time
+    // asked for, up to a deadline: the caller counts what the interface got
+    // meanwhile, and a slow thread must not make the measurement longer)
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        bool everFree = false;
+        // (a clock that only goes forward: a step of the wall clock must not
+        // lengthen the measurement. The C++ one: CACurrentMediaTime would
+        // need QuartzCore linked, which this plugin is not)
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(ms);
+        do {
+            QReadWriteLock *lock = displayLockOf(layer);
+            if (lock && lock->tryLockForRead()) {
+                lock->unlock();
+                everFree = true;
+            }
+            [NSThread sleepForTimeInterval:0.05];
+        } while (std::chrono::steady_clock::now() < deadline);
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (alive)
+                done(everFree);
+        });
+    });
+    return true;
+}
+
+bool mac_platform::releaseDisplayLock(QWindow *window)
+{
+    QReadWriteLock *lock = displayLockOf(layerOf(window));
+    if (!lock)
+        return false;
+    lock->unlock();
+    return true;
+}
+
+bool mac_platform::displayOutsideMainThreadForTest(QWindow *window)
+{
+    CALayer *layer = layerOf(window);
+    if (!layer)
+        return false;
+    [layer setNeedsDisplay];
+    // (the main thread waits here, two seconds at most: back in its run loop
+    // it would display the layer itself, perhaps first, and nothing would be
+    // displayed outside it. Not dispatch_sync, which may run the block on
+    // this thread. Qt's own path outside the main thread only writes a
+    // warning and queues to the main thread: nothing there waits for it.)
+    dispatch_semaphore_t displayed = dispatch_semaphore_create(0);
+    const quint64 before = displaysOffMain.load();
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        [layer displayIfNeeded];
+        // (on the launch test's machines that did not reach the view: the
+        // layer is then asked to display outright. Without the wrapper
+        // nothing is counted, and it is asked both ways.)
+        if (displaysOffMain.load() == before)
+            [layer display];
+        dispatch_semaphore_signal(displayed);
+    });
+    return dispatch_semaphore_wait(displayed, dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC)) == 0;
 }
 
 QList<QPair<QPoint, bool>> mac_platform::screensHdr()

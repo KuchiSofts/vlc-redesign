@@ -3163,6 +3163,15 @@ msgstr ""
 "कुछ न चलने पर भी प्लेयर बार को लाइब्रेरी के नीचे रखता है: चलाएँ दबाने पर प्ले कतार शुरू "
 "होती है, या खाली होने पर फ़ाइलें खुलती हैं।"
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "पारभासी साइडबार"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "विंडो के पीछे जो है उसे साइडबार के आर-पार धुंधला दिखाता है।"
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"
@@ -7822,6 +7831,10 @@ msgstr "इस फ़ोल्डर में कोई उपशीर्ष�
 msgid "Search for cast devices"
 msgstr "कास्ट डिवाइस खोजें"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "नई विंडो"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "प्ले कतार के अंत में बाहर निकलें"
@@ -7937,6 +7950,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"
@@ -9695,6 +9712,10 @@ msgstr "इस नेटवर्क से GitHub से बहुत बार
 #: modules/gui/qt/util/redesign_updater.cpp:784
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHub ने अनपेक्षित उत्तर भेजा (%1)।"
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "पहले VLC की अन्य विंडो बंद करें, फिर अपडेट करें।"
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

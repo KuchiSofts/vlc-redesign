@@ -178,6 +178,42 @@ apply)
         waited=$((waited + 1))
     done
     kill -0 "$pid" 2>/dev/null && die 6 "VLC is still running"
+    # (one more window of the application, New Window: its files are not
+    # replaced under it; the update is taken the next time)
+    # (a command that starts with a path to the program of this bundle: not
+    # this script, not a helper of the copy that just quit; a helper whose
+    # name were the program's own followed by a word would count as a copy.
+    # The whole command lines, -ww, in a UTF-8 locale: in the C locale the
+    # application gives this script, ps writes the letters of a folder named
+    # in another alphabet as codes. The two paths are compared as files, -ef,
+    # so a copy started through a link to the folder counts too)
+    program=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$target/Contents/Info.plist" 2>/dev/null)
+    if [ -n "$program" ]; then
+        inside="/Contents/MacOS/$program"
+        busy=
+        while IFS= read -r line; do
+            case "$line" in
+                /*"$inside"|/*"$inside "*)
+                    started="${line%%"$inside"*}$inside"
+                    [ "$started" -ef "$target$inside" ] && busy=1 ;;
+            esac
+        done <<RUNNING
+$(LC_ALL=en_US.UTF-8 ps -axww -o command= 2>/dev/null)
+RUNNING
+        if [ -n "$busy" ]; then
+            # (the application asks before it closes for an update, "Close
+            # the other VLC windows first": this is a window opened since.
+            # The window that closed is given back as it was)
+            if [ "${VLC_REDESIGN_UPDATE_NO_OPEN:-}" != 1 ]; then
+                if [ $# -gt 0 ]; then
+                    open -n "$target" --args "$@"
+                else
+                    open -n "$target"
+                fi
+            fi
+            die 6 "another window of VLC is still running"
+        fi
+    fi
     [ -d "$staged" ] || die 4 "no staged update"
     old="$(dirname "$target")/.vlc-redesign-old.app"
     rm -rf "$old"

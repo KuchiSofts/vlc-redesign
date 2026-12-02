@@ -213,7 +213,9 @@ jobs:
           sudo apt-get install -y --no-install-recommends xvfb dbus-x11
           Xvfb :99 -screen 0 1280x800x24 -nolisten tcp &
           sleep 2
-          env -u DBUS_SESSION_BUS_ADDRESS DISPLAY=:99 QT_QPA_PLATFORM=xcb timeout 60 \
+          # (VLC_REDESIGN_TEST_EXCEPTIONS: the interface throws an exception and
+          # catches it at its start, looked for below)
+          env -u DBUS_SESSION_BUS_ADDRESS DISPLAY=:99 QT_QPA_PLATFORM=xcb VLC_REDESIGN_TEST_EXCEPTIONS=1 timeout 60 \
             vlc-redesign --aout dummy --no-qt-privacy-ask -vv --play-and-exit clip/clip.mp4 2> play-gui.log &
           vp=$!
           for i in $(seq 40); do pid=$(pgrep -n -f '^/opt/vlc-redesign/bin/vlc') && break; sleep 0.5; done
@@ -232,6 +234,7 @@ jobs:
           kill "$(sed -n 's/^DBUS_SESSION_BUS_PID=\([0-9]*\).*/\1/p' dbus-launch.log)"
           wait $vp
           if grep -E "$LIBERR" play-gui.log | grep -vE "$LIBOK"; then exit 1; fi
+          grep -q 'exceptions: a throw in the interface is caught' play-gui.log
           ! grep -E '\.qml:[0-9]+|QML|qml:' play-gui.log | grep -v 'debug:'
 
       - name: AppImage version and playback

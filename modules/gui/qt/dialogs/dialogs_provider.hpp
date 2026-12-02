@@ -343,6 +343,7 @@ public slots:
     void openUrlDialog();
     void openNetDialog();
     void openCaptureDialog();
+    void newWindow();
 
     void PLOpenDir();
     void PLAppendDir();

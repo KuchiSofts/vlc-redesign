@@ -149,7 +149,10 @@ Rectangle {
                            ? qsTr("Only what changed: keep watching, it's checked in the background.")
                            : qsTr("VLC Redesign will close, update and open again where you were.")
                 case RedesignUpdater.Ready:
-                    return qsTr("It takes a few seconds: restart now, or it's done when you close VLC Redesign.")
+                    // (what kept "Restart now" from restarting: other windows are open)
+                    return RedesignUpdater.errorText.length > 0
+                           ? RedesignUpdater.errorText
+                           : qsTr("It takes a few seconds: restart now, or it's done when you close VLC Redesign.")
                 case RedesignUpdater.Failed:
                     return RedesignUpdater.errorText
                 default:

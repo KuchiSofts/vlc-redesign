@@ -53,6 +53,15 @@ Column {
                                root.settingsModel.valueFor("redesign/subtitle-size-mode"))) === 1
         return (key === "freetype-fontsize") !== pixels
     }
+    // "Translucent sidebar" shows only where it can do something: the window
+    // has the system's blurred backdrop (not on GNOME), the system's
+    // transparency effects are on (Windows 11 22H2 and later give the window
+    // its backdrop whatever they say) and no contrast theme is in use.
+    // Elsewhere the switch would change nothing
+    function backdropHidden(key) {
+        return key === "redesign/glass-sidebar"
+               && (!MainCtx.hasAcrylicSurface || !MainCtx.systemTransparency || VLCStyle.redesign.highContrast)
+    }
     // A search shows the rows whose label, section or help (the text of
     // their (i)) holds the text: what the page shows, not the keys of VLC
     // ("Shuffle" is "random"; every key of the interface starts with "qt").
@@ -77,7 +86,7 @@ Column {
     function entryVisible(i) {
         const key = root.settingsModel.keyAt(i)
         const entry = presentationData.entry(key, root.settingsModel.labelAt(i))
-        return !entry.hidden && (!entry.expert || root.showExpert) && !sizeModeHidden(key)
+        return !entry.hidden && (!entry.expert || root.showExpert) && !sizeModeHidden(key) && !backdropHidden(key)
                && (filterMode === "all" || (filterMode === "advanced") === entry.advanced)
                && (!sectionFilter || entry.section === sectionFilter)
                && (!excludedSection || entry.section !== excludedSection)

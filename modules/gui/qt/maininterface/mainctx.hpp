@@ -26,6 +26,7 @@
 
 #include "qt.hpp"
 
+#include <QLockFile>
 #include <QtQuick/QQuickView>
 #include <QApplication>
 #include <QQuickItem>
@@ -204,6 +205,12 @@ class MainCtx : public QObject
     // stays while nothing plays
     Q_PROPERTY(bool alwaysShowPlayerBar READ alwaysShowPlayerBar NOTIFY alwaysShowPlayerBarChanged FINAL)
     Q_PROPERTY(bool increaseContrast READ increaseContrast NOTIFY increaseContrastChanged FINAL)
+    // "Translucent sidebar" of the settings (discussion #285; off: the design)
+    Q_PROPERTY(bool glassSidebar READ glassSidebar NOTIFY glassSidebarChanged FINAL)
+    // "Transparency effects" of Windows, as they were at the start (true on
+    // the other systems): without them the system draws a plain colour
+    // where the blur behind the window would be
+    Q_PROPERTY(bool systemTransparency READ systemTransparency CONSTANT FINAL)
     Q_PROPERTY(bool albumSections READ albumSections WRITE setAlbumSections NOTIFY albumSectionsChanged FINAL)
     Q_PROPERTY(bool lyricsMode READ lyricsMode WRITE setLyricsMode NOTIFY lyricsModeChanged FINAL)
     Q_PROPERTY(bool usingTouch READ usingTouch NOTIFY usingTouchChanged FINAL)
@@ -416,6 +423,21 @@ public:
     bool clickPauses() const { return m_clickPauses; }
     bool showErrorDialogs() const { return m_showErrorDialogs; }
     bool alwaysShowPlayerBar() const { return m_alwaysShowPlayerBar; }
+    bool glassSidebar() const { return m_glassSidebar; }
+    // another copy of the program was running when this one started (it
+    // holds the play queue's recovery file): this is one more window
+    bool otherCopyRuns() const { return m_otherCopyRuns; }
+    bool systemTransparency() const;
+    // VLC Redesign: the place of this copy among the copies of this
+    // installation that this user runs (New Window, issue #283): 0 for the
+    // first, 1 for the second window, 2 for the third...; -1 when none could
+    // be taken. Held until the copy ends.
+    int windowSlot() const { return m_windowSlot; }
+    // Whether another copy of this installation holds a place now
+    bool otherWindowsOpen() const;
+    // This copy's place given back, as it quits: before it looks whether it
+    // is the last one (two copies closing together would each see the other)
+    void leaveWindowSlot();
     bool increaseContrast() const;
     // "Show the file name in the title bar", "Window opacity" of the settings
     bool nameInTitle() const { return m_nameInTitle; }
@@ -761,6 +783,10 @@ protected:
     bool m_clickPauses = true;
     bool m_showErrorDialogs = true;
     bool m_alwaysShowPlayerBar = true;
+    bool m_glassSidebar = false;
+    bool m_otherCopyRuns = false;
+    int m_windowSlot = -1;
+    std::unique_ptr<QLockFile> m_windowSlotLock;
     bool m_increaseContrast = false;
     bool m_nameInTitle = true;
     float m_windowOpacity = 1.f;
@@ -948,6 +974,7 @@ signals:
     void clickPausesChanged();
     void showErrorDialogsChanged();
     void alwaysShowPlayerBarChanged();
+    void glassSidebarChanged();
     void increaseContrastChanged();
     void contrastPaletteChanged();
     void nameInTitleChanged();

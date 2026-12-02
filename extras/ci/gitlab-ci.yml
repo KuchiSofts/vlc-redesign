@@ -29,7 +29,7 @@ variables:
     VLC_ANDROID_IMAGE: registry.videolan.org/vlc-debian-android:20260611225331
     VLC_SNAP_IMAGE: registry.videolan.org/vlc-ubuntu-snap:20260715210239
     VLC_UBUNTU_RASPBERRY_IMAGE: registry.videolan.org/vlc-ubuntu-raspberry:20260820132854
-    VLC_WASM_EMSCRIPTEN: registry.videolan.org/vlc-debian-wasm-emscripten:20261118055329
+    VLC_WASM_EMSCRIPTEN: registry.videolan.org/vlc-debian-wasm-emscripten:20261130081544
 
 .variables-debian: &variables-debian
         HOST_ARCH: x86_64
@@ -505,7 +505,7 @@ raspbian-arm:
         if [ -n "$BUILD_NIGHTLY" ]; then
             NIGHTLY_EXTRA_BUILD_FLAGS="-i n"
         else
-            EXTRA_BUILD_FLAGS="-i z"
+            EXTRA_BUILD_FLAGS="-i c"
         fi
         if [ -n "$VLC_PREBUILT_CONTRIBS_URL" ]; then
             echo "Building using prebuilt contribs at $VLC_PREBUILT_CONTRIBS_URL"

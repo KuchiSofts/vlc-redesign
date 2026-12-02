@@ -5,9 +5,9 @@ Changes of **VLC Redesign**, an unofficial VLC 4 build with the interface design
 For changes to VLC itself, see [NEWS](NEWS).
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each section groups changes by
-what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `e5aa327883` (2026-11-30).
+what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `725c70cd13` (2026-12-02).
 
-**Contents:** [Unreleased](#unreleased) · [0.9.3](#093--2026-11-30) · [0.9.2](#092--2026-11-30) · [0.9.1](#091--2026-11-29) · [0.9.0](#090--2026-11-28) · [0.8.9](#089--2026-11-27) · [0.8.8](#088--2026-11-26) · [0.8.7](#087--2026-11-26) · [0.8.6](#086--2026-11-26) · [0.8.5](#085--2026-11-26) · [0.8.4](#084--2026-11-26) · [0.8.3](#083--2026-11-25) · [0.8.2](#082--2026-11-23) · [0.8.1](#081--2026-11-23) · [0.8.0](#080--2026-11-23) · [0.7.8](#078--2026-11-22) · [0.7.7](#077--2026-11-22) · [0.7.6](#076--2026-11-22) · [0.7.5](#075--2026-11-18) · [0.7.4](#074--2026-11-17) · [0.7.3](#073--2026-11-17) · [0.7.2](#072--2026-11-16) · [0.7.1](#071--2026-11-16) · [0.7.0](#070--2026-11-16) · [0.6.9](#069--2026-11-15) · [0.6.8](#068--2026-11-15) · [0.6.7](#067--2026-11-15) · [0.6.6](#066--2026-11-14) · [0.6.5](#065--2026-11-14) · [0.6.4](#064--2026-11-14) · [0.6.3](#063--2026-11-13) · [0.6.2](#062--2026-11-12) · [0.6.1](#061--2026-11-12) · [0.6.0](#060--2026-11-11) · [0.5.8](#058--2026-11-08) · [0.5.7](#057--2026-11-08) · [0.5.6](#056--2026-11-07) · [0.5.5](#055--2026-11-07) · [0.5.4](#054--2026-11-06) · [0.5.3](#053--2026-11-06) · [0.5.2](#052--2026-11-02) · [0.5.1](#051--2026-11-01) · [0.5.0](#050--2026-10-31) · [0.4.1](#041--2026-10-30) · [0.4.0](#040--2026-10-30) · [0.3.1](#031--2026-10-25) · [0.3.0](#030--2026-10-25) · [0.2.6](#026--2026-10-22) · [0.2.5](#025--2026-10-22) · [0.2.4](#024--2026-10-22) · [0.2.3](#023--2026-10-20) · [0.2.2](#022--2026-10-20) · [0.2.1](#021--2026-10-20) · [0.2.0](#020--2026-10-20) · [0.1.0](#010--2026-10-20) · [M3](#m3--dialogs-settings-and-playback-tools--2026-10-13) ·
+**Contents:** [Unreleased](#unreleased) · [0.9.4](#094--2026-12-02) · [0.9.3](#093--2026-11-30) · [0.9.2](#092--2026-11-30) · [0.9.1](#091--2026-11-29) · [0.9.0](#090--2026-11-28) · [0.8.9](#089--2026-11-27) · [0.8.8](#088--2026-11-26) · [0.8.7](#087--2026-11-26) · [0.8.6](#086--2026-11-26) · [0.8.5](#085--2026-11-26) · [0.8.4](#084--2026-11-26) · [0.8.3](#083--2026-11-25) · [0.8.2](#082--2026-11-23) · [0.8.1](#081--2026-11-23) · [0.8.0](#080--2026-11-23) · [0.7.8](#078--2026-11-22) · [0.7.7](#077--2026-11-22) · [0.7.6](#076--2026-11-22) · [0.7.5](#075--2026-11-18) · [0.7.4](#074--2026-11-17) · [0.7.3](#073--2026-11-17) · [0.7.2](#072--2026-11-16) · [0.7.1](#071--2026-11-16) · [0.7.0](#070--2026-11-16) · [0.6.9](#069--2026-11-15) · [0.6.8](#068--2026-11-15) · [0.6.7](#067--2026-11-15) · [0.6.6](#066--2026-11-14) · [0.6.5](#065--2026-11-14) · [0.6.4](#064--2026-11-14) · [0.6.3](#063--2026-11-13) · [0.6.2](#062--2026-11-12) · [0.6.1](#061--2026-11-12) · [0.6.0](#060--2026-11-11) · [0.5.8](#058--2026-11-08) · [0.5.7](#057--2026-11-08) · [0.5.6](#056--2026-11-07) · [0.5.5](#055--2026-11-07) · [0.5.4](#054--2026-11-06) · [0.5.3](#053--2026-11-06) · [0.5.2](#052--2026-11-02) · [0.5.1](#051--2026-11-01) · [0.5.0](#050--2026-10-31) · [0.4.1](#041--2026-10-30) · [0.4.0](#040--2026-10-30) · [0.3.1](#031--2026-10-25) · [0.3.0](#030--2026-10-25) · [0.2.6](#026--2026-10-22) · [0.2.5](#025--2026-10-22) · [0.2.4](#024--2026-10-22) · [0.2.3](#023--2026-10-20) · [0.2.2](#022--2026-10-20) · [0.2.1](#021--2026-10-20) · [0.2.0](#020--2026-10-20) · [0.1.0](#010--2026-10-20) · [M3](#m3--dialogs-settings-and-playback-tools--2026-10-13) ·
 [M2](#m2--library-playlists-and-subtitles--2026-10-13) · [M1](#m1--first-native-shell-and-player--2026-10-12) ·
 [M0](#m0--baseline-and-build--2026-10-12) · [Differences from upstream VLC](#differences-from-upstream-vlc)
 
@@ -15,10 +15,84 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+## [0.9.4] · 2026-12-02
+
+An update release of the desktop apps (Android stays 0.9.1, the Samsung TV app 0.9.0): New Window opens
+one more window of the player; on macOS a second copy of the app opens, an error inside the app no longer
+ends it on Apple silicon, and the player no longer stops answering with the OpenGL video outputs; the
+Open Media dialog no longer squeezes its rows; and a translucent sidebar comes as an option. With
+VideoLAN's latest fixes.
+
+### Added
+
+- **New Window** (#283): the ⋯ menu (Media on macOS) opens one more window of the player, Ctrl+Shift+N, to play
+  a second thing beside the first (an ambient sound with the music). It opens beside the first window, each
+  further one a step further, and shares the settings; the library stays with the first window. An update
+  asks you to close the other windows first.
+- **Android, in its next release: long lists scroll by a thumb you can drag** (discussion #269): on a touch
+  screen, a list the system counts as long (the TV catalog's 200 countries) shows a fast-scroll thumb, as the
+  desktop's lists got a bar to drag in 0.9.3. With a remote, it moves row by row as before. Ready in the
+  Android repository (PR #32); the Android app itself stays 0.9.1 for now.
+- **A translucent sidebar, as an option** (discussion #285): Settings > Interface > Window > Translucent
+  sidebar, off unless you turn it on. What is behind the window shows through the sidebar, blurred by the
+  system, while the window is the active one. The option shows where the system can blur what is behind a
+  window (Windows 10 and 11 with transparency effects on and no contrast theme, KDE Plasma).
+
+### Fixed
+
+- **macOS: a second copy of the app opens** (#283): it ended at once, with a crash report, because the play
+  queue's recovery file is held by the first copy and the error that says so was not caught there. A second
+  copy now simply runs without a queue to recover, as on Windows and Linux.
+- **Apple silicon: an error inside the app no longer ends it** (found with #283): on M-series Macs an error
+  that the player's own code reports as a C++ exception was not caught, so it closed the player with a crash
+  report (the second copy above; a damaged MKV file). The build marked its return addresses as signed
+  (AArch64 branch protection), and the search for the code that handles the error stopped there; it no
+  longer does.
+- **macOS: the player no longer stops answering with the OpenGL video outputs** (#282, to be confirmed by
+  its reporter). Two causes were found for the output chosen in the report:
+  - The interface told the player's core the size of the video from the main thread, and waited there while
+    a video output was opening. The two OpenGL outputs of macOS wait for the main thread while they open, so
+    each waited for the other and the window answered nothing any more (seen in the launch test, with the
+    report's setting). On macOS the size is now told from a thread of its own.
+  - Qt 6.8 keeps a lock around the drawing of a window when macOS asks for a display outside the main
+    thread, which an OpenGL output can bring about; from then on the interface is given no turn to draw,
+    while it still takes clicks. The lock is now given back, as Qt does from 6.11.3. Each time the window
+    comes back the player also looks at that lock, gives it back if it is stuck, and says so in the log.
+- **Open Media no longer squeezes its rows** (#284): with "Show more options", ticking "Play another media
+  synchronously" added a row to a dialog that kept its height, and everything above was pressed together.
+  The dialog now takes the height its content needs each time a part of it is shown or hidden, and gives it
+  back; never taller than the screen.
+
 ### Technical
 
 - Version 0.9.4 started (VLC_REDESIGN_VERSION).
-- Weblate: the catalogs exported against VideoLAN's master merged in 0.9.3 (`e5aa327883`).
+- VideoLAN's master merged up to `725c70cd13` (2026-12-02, 33 commits): bearer tokens for HTTP (the keystore,
+  libvlc), an endless loop on an unterminated quoted string in an HTTP header fixed, a type for the audio
+  channel masks, FreeType 2.15.0, iconv 1.19.1, FriBidi 1.0.18. Our channel mixer (its matrix) kept, with
+  their type.
+- Translations: "New Window", its shortcut and the two texts of the translucent sidebar in the 72 languages,
+  with each catalog's own words for window and sidebar; the template.
+- macOS launch test: a second copy started while the first runs must stay open beside it (the executable, and
+  `open -n -a` as New Window starts it), and an update is not swapped in under a copy that still runs.
+- macOS update: not swapped in while one more window of the app still runs from the bundle (taken the next
+  time).
+- Launch tests on Windows (x64 and ARM64), Linux and macOS: the interface throws an exception at its start
+  and must catch it.
+- macOS launch test: the display lock fix is in place and no run finds the lock stuck; notes of what happens
+  when the interface is asked to display outside the main thread and of what the OpenGL output does when the
+  app is hidden and shown (the test machines have no OpenGL, and the made-up display does not reach Qt's view
+  there: the lock's give-back itself is not exercised by the tests); `ps` shows a program in a folder named in
+  another alphabet (the update's check for a running copy reads it). The macOS build refuses a build folder
+  that was configured with branch protection.
+- Every copy of the program holds a place (a lock file per user and per installation): the step of a window
+  opened beside the first, and what tells an update that other windows are open.
+- Translation: "Close the other VLC windows first, then update." in the 72 languages.
+- Each of these changes was reviewed on its own before it went in; what the reviews found is fixed here: the
+  Open Media dialog grew twice and never shrank back, New Window did nothing on Linux with "one instance" on
+  and started a copy at every key repeat, the sidebar option changed a corner of the default look, the macOS
+  update's check for a running copy never fired, a third window opened exactly over the second, an update
+  with a second window open closed the first and changed nothing.
+- Weblate: the catalogs exported against VideoLAN's master as merged here (`725c70cd13`).
 
 ## [0.9.3] · 2026-11-30
 

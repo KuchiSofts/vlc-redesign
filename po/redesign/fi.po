@@ -3215,6 +3215,15 @@ msgstr ""
 "Pitää soitinpalkin kirjaston alareunassa, vaikka mitään ei toisteta: Toista "
 "käynnistää toistojonon tai avaa tiedostoja, kun jono on tyhjä."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Läpikuultava sivupalkki"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "Näyttää sivupalkin läpi sumennettuna sen, mitä ikkunan takana on."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"
@@ -7931,6 +7940,10 @@ msgstr ""
 msgid "Search for cast devices"
 msgstr "Etsi suoratoistolaitteita"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "Uusi ikkuna"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "Lopeta toistojonon lopussa"
@@ -8046,6 +8059,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"
@@ -9822,6 +9839,10 @@ msgstr "GitHubilta on kysytty liian usein tästä verkosta. Yritä myöhemmin uu
 #: modules/gui/qt/util/redesign_updater.cpp:784
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHub lähetti odottamattoman vastauksen (%1)."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Sulje ensin muut VLC-ikkunat ja päivitä sitten."
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

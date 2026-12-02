@@ -39792,3 +39792,24 @@ msgstr "مشغول است: بعداً دوباره تلاش کنید"
 #: modules/gui/qt/player/qml/ControlBar.qml
 msgid "This time is not in the media"
 msgstr "این زمان در رسانه وجود ندارد"
+
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "پنجرهٔ جدید"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "نوار کناری نیمه‌شفاف"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "آنچه پشت پنجره است را به‌صورت محو از میان نوار کناری نشان می‌دهد."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "ابتدا پنجره‌های دیگر VLC را ببندید، سپس به‌روزرسانی کنید."

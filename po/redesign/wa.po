@@ -3228,6 +3228,15 @@ msgstr ""
 "Wåde li bår do djouweu al valêye del livreye cwand rén n' djowe: Djouwer "
 "cmince li rote a djouwer, ou drovaxhe des fitchîs cwand ele est vude."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Bår di costé translucide"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "Mostere çou k' i gn a padrî l' finiesse åd triviè del bår di costé, tot flou."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"
@@ -7975,6 +7984,10 @@ msgstr ""
 msgid "Search for cast devices"
 msgstr "Cweri des éndjins di difuzaedje"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "Novele finiesse"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "Cwiter al fén del rote a djouwer"
@@ -8090,6 +8103,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"
@@ -9890,6 +9907,10 @@ msgstr "GitHub a stî dmandé trop sovint di ç' rantoele ci. Rissayîz pus tår
 #: modules/gui/qt/util/redesign_updater.cpp:784
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHub a evoyî ene response ki n' esteut nén ratindowe (%1)."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Cloyoz d' åbôrd les ôtès finiesses di VLC, et metoz a djoû après."
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

@@ -56,6 +56,7 @@ enum vlc_keystore_key {
     KEY_PORT,
     KEY_REALM,
     KEY_AUTHTYPE,
+    KEY_SCOPE,
     KEY_MAX,
 };
 #define VLC_KEYSTORE_VALUES_INIT(ppsz_values) memset(ppsz_values, 0, sizeof(const char *) * KEY_MAX)
@@ -177,6 +178,11 @@ struct vlc_credential
     const char *psz_username;
     /** valid only if vlc_credential_get() returned true */
     const char *psz_password;
+    /** valid only if vlc_credential_get_bearer() returned 0 */
+    const char *psz_token;
+    /** scopes the bearer token must be stored with */
+    const char *const *ppsz_scopes;
+    size_t i_scopes;
 
     /* internal */
     enum {
@@ -190,6 +196,8 @@ struct vlc_credential
     vlc_keystore *p_keystore;
     vlc_keystore_entry *p_entries;
     unsigned int i_entries_count;
+    vlc_keystore_entry *p_bearer_entries;
+    unsigned int i_bearer_entries_count;
 
     char *psz_split_domain;
     char *psz_var_username;
@@ -263,6 +271,33 @@ VLC_API bool
 vlc_credential_store(vlc_credential *p_credential, vlc_object_t *p_parent);
 #define vlc_credential_store(a, b) \
     vlc_credential_store(a, VLC_OBJECT(b))
+
+/**
+ * Look up a bearer token for the URL, realm and scopes set on p_credential.
+ *
+ * @return 0 if p_credential->psz_token is valid, or a negative errno code.
+ */
+VLC_API int
+vlc_credential_get_bearer(vlc_credential *p_credential, vlc_object_t *p_parent);
+#define vlc_credential_get_bearer(a, b) \
+    vlc_credential_get_bearer(a, VLC_OBJECT(b))
+
+/**
+ * Store a bearer token for an HTTPS origin URL in the per-libvlc memory
+ * keystore.
+ *
+ * The token replaces, scope by scope, any token previously stored for the
+ * same origin and realm. A NULL realm matches any realm and an empty scope
+ * list matches any scope, so a token stored with neither replaces all tokens
+ * of the origin.
+ *
+ * If psz_token is NULL, the matching tokens are removed.
+ */
+VLC_API int
+libvlc_InternalHttpBearerStore(libvlc_int_t *p_libvlc, const char *psz_origin,
+                               const char *psz_realm,
+                               const char *const *ppsz_scopes, size_t i_scopes,
+                               const char *psz_token);
 
 /**
  * @}

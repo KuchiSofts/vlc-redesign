@@ -3238,6 +3238,15 @@ msgstr ""
 "възпроизвежда: „Възпроизвеждане“ стартира опашката или отваря файлове, "
 "когато тя е празна."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Полупрозрачна странична лента"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "Показва размазано през страничната лента това, което е зад прозореца."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"
@@ -7955,6 +7964,10 @@ msgstr "В тази папка няма файл със субтитри: изб
 msgid "Search for cast devices"
 msgstr "Търсене на устройства за предаване"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "Нов прозорец"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "Изход в края на опашката"
@@ -8070,6 +8083,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"
@@ -9865,6 +9882,10 @@ msgstr "GitHub беше запитван твърде често от тази �
 #: modules/gui/qt/util/redesign_updater.cpp:784
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHub изпрати неочакван отговор (%1)."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Първо затворете другите прозорци на VLC, после актуализирайте."
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

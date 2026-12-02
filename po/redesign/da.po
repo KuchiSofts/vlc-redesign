@@ -3224,6 +3224,15 @@ msgstr ""
 "Beholder afspillerlinjen nederst i biblioteket, mens intet afspilles: Afspil "
 "starter afspilningskøen eller åbner filer, når den er tom."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Gennemskinneligt sidepanel"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "Viser det, der er bag vinduet, sløret gennem sidepanelet."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"
@@ -7933,6 +7942,10 @@ msgstr "Ingen undertekstfil i denne mappe: vælg en anden ovenfor."
 msgid "Search for cast devices"
 msgstr "Søg efter cast-enheder"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "Nyt vindue"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "Afslut ved slutningen af afspilningskøen"
@@ -8048,6 +8061,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"
@@ -9829,6 +9846,10 @@ msgstr "GitHub er blevet spurgt for ofte fra dette netværk. Prøv igen senere."
 #: modules/gui/qt/util/redesign_updater.cpp:784
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHub sendte et uventet svar (%1)."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Luk først de andre VLC-vinduer, og opdatér derefter."
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

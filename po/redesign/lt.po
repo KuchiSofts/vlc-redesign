@@ -3205,6 +3205,15 @@ msgstr ""
 "Grotuvo juosta lieka fonotekos apačioje, net kai niekas negroja: „Groti“ "
 "paleidžia grojimo eilę arba, jei ji tuščia, atveria failus."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Permatoma šoninė juosta"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "Per šoninę juostą neryškiai rodo tai, kas yra už lango."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"
@@ -7939,6 +7948,10 @@ msgstr "Šiame aplanke nėra subtitrų failų: aukščiau pasirinkite kitą."
 msgid "Search for cast devices"
 msgstr "Ieškoti perdavimo įrenginių"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "Naujas langas"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "Baigti grojimo eilės pabaigoje"
@@ -8054,6 +8067,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"
@@ -9828,6 +9845,10 @@ msgstr "Iš šio tinklo per dažnai kreiptasi į GitHub. Bandykite vėliau."
 #: modules/gui/qt/util/redesign_updater.cpp:784
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHub atsiuntė netikėtą atsakymą (%1)."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Pirmiausia užverkite kitus VLC langus, tada atnaujinkite."
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

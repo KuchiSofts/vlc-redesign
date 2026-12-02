@@ -99,6 +99,23 @@ const Qt::Key InterfaceWindowHandler::kc[10] =
         Qt::Key_B, Qt::Key_A
 };
 
+/* VLC Redesign: how far a window opened beside the first moves on one axis
+ * (New Window, issue #283). `slot` steps toward the far edge while they fit
+ * in the room there, else the steps left over toward the near edge when they
+ * fit there, else not at all. */
+static const int besideStep = 32;
+
+static int besideShift( int slot, int roomAfter, int roomBefore )
+{
+    const int after = qMax( 0, roomAfter ) / besideStep;
+    if( slot <= after )
+        return besideStep * slot;
+    const int before = qMax( 0, roomBefore ) / besideStep;
+    if( slot - after <= before )
+        return -besideStep * ( slot - after );
+    return 0;
+}
+
 InterfaceWindowHandler::InterfaceWindowHandler(qt_intf_t *_p_intf, MainCtx* mainCtx, QWindow* window, QObject *parent)
     : QObject(parent)
     , p_intf(_p_intf)
@@ -142,6 +159,32 @@ InterfaceWindowHandler::InterfaceWindowHandler(qt_intf_t *_p_intf, MainCtx* main
         m_window->setGeometry( QRect( available.center() - QPoint( defaultSize.width() / 2,
                                                                    defaultSize.height() / 2 ),
                                       defaultSize ) );
+
+    /* VLC Redesign: one more window of the program (New Window, issue #283)
+     * opens a step down and right of where the first one was saved: exactly
+     * over it, nothing would seem to have opened. Its own place is not saved:
+     * the first window's is the one to come back to. */
+    if( m_mainCtx->otherCopyRuns() )
+    {
+        m_besideFirstWindow = true;
+        if( !( m_window->windowStates() & ( Qt::WindowMaximized | Qt::WindowFullScreen ) ) )
+        {
+            /* (a step for the second window, two for the third...: toward the
+             * bottom right while there is room on the screen, then toward the
+             * top left. With room on neither side of an axis, a window as
+             * wide or tall as the screen, it stays where it is on that axis.
+             * A step is left free above: a system title bar stands there) */
+            const int slot = qMax( 1, m_mainCtx->windowSlot() );
+            const QRect saved = m_window->geometry();
+            const QRect screen = m_window->screen()->availableGeometry();
+            const int dx = besideShift( slot, screen.right() - saved.right(), saved.left() - screen.left() );
+            const int dy = besideShift( slot, screen.bottom() - saved.bottom(),
+                                        saved.top() - screen.top() - besideStep );
+            if( dx != 0 || dy != 0 )
+                m_window->setGeometry( saved.translated( dx, dy ) );
+            msg_Dbg( p_intf, "window beside the first: place %d, moved by %d,%d", slot, dx, dy );
+        }
+    }
 
     // The native CSD handler is constructed next and can recalculate the
     // client area before the window is visible. Seed its fullscreen hold
@@ -369,7 +412,7 @@ InterfaceWindowHandler::~InterfaceWindowHandler()
     cancelSpaceHold();
     m_window->removeEventFilter(this);
     /* Save this size */
-    if (getSettings()->value("redesign/remember-window-geometry", true).toBool())
+    if (!m_besideFirstWindow && getSettings()->value("redesign/remember-window-geometry", true).toBool())
     {
         // maximized (or full screen, minimized): the geometry it had before,
         // to get back to once restored maximized

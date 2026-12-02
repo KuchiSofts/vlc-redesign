@@ -3229,6 +3229,15 @@ msgstr ""
 "A lejátszósávot akkor is a médiatár alján tartja, ha semmi sem szól: a "
 "Lejátszás elindítja a lejátszási sort, vagy fájlokat nyit meg, ha a sor üres."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Áttetsző oldalsáv"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "Elmosva megjeleníti az oldalsávon át azt, ami az ablak mögött van."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"
@@ -7957,6 +7966,10 @@ msgstr "Ebben a mappában nincs feliratfájl: válasszon fent egy másikat."
 msgid "Search for cast devices"
 msgstr "Átküldési eszközök keresése"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "Új ablak"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "Kilépés a lejátszási sor végén"
@@ -8072,6 +8085,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"
@@ -9856,6 +9873,10 @@ msgstr "Erről a hálózatról túl gyakran kérdezték a GitHubot. Próbálja �
 #: modules/gui/qt/util/redesign_updater.cpp:784
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "A GitHub váratlan választ küldött (%1)."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Először zárja be a többi VLC-ablakot, majd frissítsen."
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

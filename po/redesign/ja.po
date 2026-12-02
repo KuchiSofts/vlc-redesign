@@ -3178,6 +3178,15 @@ msgstr ""
 "何も再生していないときも、ライブラリの下部にプレイヤーバーを表示します: 再生"
 "ボタンで再生キューを開始し、キューが空の場合はファイルを開きます。"
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "半透明のサイドバー"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "ウィンドウの背後にあるものを、サイドバー越しにぼかして表示します。"
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"
@@ -7861,6 +7870,10 @@ msgstr ""
 msgid "Search for cast devices"
 msgstr "キャストデバイスを検索"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "新しいウィンドウ"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "再生キューの最後で終了"
@@ -7976,6 +7989,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"
@@ -9753,6 +9770,10 @@ msgstr "このネットワークから GitHub への問い合わせが多すぎ�
 #: modules/gui/qt/util/redesign_updater.cpp:784
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHubから予期しない応答がありました (%1)。"
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "先に他の VLC ウィンドウを閉じてから、アップデートしてください。"
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

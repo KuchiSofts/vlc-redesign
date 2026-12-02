@@ -3199,6 +3199,15 @@ msgstr ""
 "Hou die spelerbalk onderaan die biblioteek terwyl niks speel nie: Speel "
 "begin die speeltou, of maak lêers oop wanneer dit leeg is."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Deurskynende kantbalk"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "Wys wat agter die venster is deur die kantbalk, vervaag."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"
@@ -7917,6 +7926,10 @@ msgstr "Geen onderskriflêer in hierdie vouer nie: kies hierbo ’n ander een."
 msgid "Search for cast devices"
 msgstr "Soek na uitsaaitoestelle"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "Nuwe venster"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "Sluit af aan die einde van die speeltou"
@@ -8032,6 +8045,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"
@@ -9818,6 +9835,10 @@ msgstr "GitHub is te dikwels vanaf hierdie netwerk gevra. Probeer later weer."
 #: modules/gui/qt/util/redesign_updater.cpp:784
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHub het ’n onverwagte antwoord gestuur (%1)."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Maak eers die ander VLC-vensters toe en werk dan by."
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

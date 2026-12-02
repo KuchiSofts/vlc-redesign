@@ -39584,3 +39584,24 @@ msgstr "బిజీగా ఉంది: తర్వాత మళ్ళీ ప�
 #: modules/gui/qt/player/qml/ControlBar.qml
 msgid "This time is not in the media"
 msgstr "ఈ సమయం మీడియాలో లేదు"
+
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "కొత్త కిటికీ"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "అర్ధపారదర్శక పక్కపట్టీ"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "కిటికీ వెనుక ఉన్నదాన్ని పక్కపట్టీ ద్వారా మసకగా చూపిస్తుంది."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "ముందుగా VLC యొక్క ఇతర కిటికీలను మూసివేసి, తర్వాత నవీకరించండి."

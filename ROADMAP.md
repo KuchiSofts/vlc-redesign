@@ -10,7 +10,7 @@ Issues with a 👍 from many people move up this list.
 
 Status: ✅ done · 🔨 in progress · 📋 to do · 💡 idea
 
-**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-094-and-after) ·
+**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-095-and-after) ·
 [Each platform](#each-platform) · [Released versions](#released-versions) · [Staying close to VLC](#staying-close-to-vlc)
 
 The full plan, with every Figma frame, its status and the design tokens, is the
@@ -18,24 +18,29 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-11-30, 0.9.3 published and its in-app update checked, 0.9.4 started).
+Updated as the work moves (last: 2026-12-02, 0.9.4 published, 0.9.5 started).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
-| **Windows x64** | ✅ released 0.9.3 | ██████████ 100 % | — fixes as the issues bring them |
-| **Windows on ARM64** | ✅ released 0.9.3 | ██████████ 100 % | a run by hand on a real ARM64 PC |
-| **Linux** (x86_64, ARM64) | ✅ released 0.9.3 | ██████████ 100 % | the Flatpak on Flathub |
-| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.3 | ██████████ 100 % | tests on a Mac by hand |
+| **Windows x64** | ✅ released 0.9.4 | ██████████ 100 % | — fixes as the issues bring them |
+| **Windows on ARM64** | ✅ released 0.9.4 | ██████████ 100 % | a run by hand on a real ARM64 PC |
+| **Linux** (x86_64, ARM64) | ✅ released 0.9.4 | ██████████ 100 % | the Flatpak on Flathub |
+| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.4 | ██████████ 100 % | tests on a Mac by hand |
 | **Android** (phones) | ✅ released 0.9.1 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
 | **Android** (tablets) | ✅ released 0.9.1 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
 | **Android TV** | ✅ released 0.9.1 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
 | **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.0 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
 | **iPhone, iPad** | 💡 later | ░░░░░░░░░░ 0 % | after Android |
 
-## Next: 0.9.4 and after
+## Next: 0.9.5 and after
 
-**0.9.4** is an update release of fixes, made as the issues bring them, and of the next contributions,
+**0.9.5** is an update release of fixes, made as the issues bring them, and of the next contributions,
 each reviewed before it is taken.
+
+- 🟡 macOS: the player stops answering with the OpenGL video outputs (#282): two causes fixed in 0.9.4,
+  the reporter's confirmation is awaited
+- 📋 Android: the next release starts with VideoLAN's latest work merged, and brings the thumb that
+  scrolls long lists (discussion #269; ready in the Android repository)
 
 And as the issues bring them:
 
@@ -114,6 +119,18 @@ Android and Swift files made from them and a check on every pull request that th
 ## Released versions
 
 Newest first. Every change is in the [changelog](CHANGELOG.md).
+
+### 0.9.4 (2026-12-02)
+
+**An update release** of the desktop apps (Android stays 0.9.1, the Samsung TV app 0.9.0):
+
+- ✅ New Window: one more window of the player, to play a second thing beside the first (#283)
+- ✅ macOS: a second copy of the app opens, and an error inside the app no longer ends it on Apple silicon (#283)
+- ✅ macOS: the player no longer stops answering with the OpenGL video outputs (#282, to be confirmed by its
+  reporter)
+- ✅ Open Media no longer squeezes its rows when "Play another media synchronously" is ticked (#284)
+- ✅ A translucent sidebar as an option in Settings, off by default (discussion #285)
+- ✅ VideoLAN's master merged up to `725c70cd13`
 
 ### 0.9.3 (2026-11-30)
 

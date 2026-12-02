@@ -19,6 +19,11 @@
 #define VIDEOSURFACE_HPP
 
 #include "widgets/native/viewblockingrectangle.hpp"
+#include <QThreadPool>
+
+#include <atomic>
+#include <memory>
+
 #include <QMutex>
 #include <QRunnable>
 #include <QPointer>
@@ -85,6 +90,29 @@ protected:
     vlc_window_t* m_voutWindow = nullptr;
     bool m_videoEmbed = false;
     bool m_threadedSurfaceUpdates = false;
+
+    /* VLC Redesign (macOS, issue #282): the size of the video is told to the
+     * core from a thread of its own. Told from the main thread, the call
+     * waits for the video output's display lock; the OpenGL outputs of macOS
+     * (macosx, caopengllayer) hold that lock while they open, and wait there
+     * for the main thread (dispatch_sync): each waited for the other, and the
+     * interface answered nothing any more. The main thread only notes the
+     * newest size; the window is shared with the thread under `call`, which
+     * enable() and disable() take (no output is opening at those moments).
+     * VLC's own macOS interface tells the size the same way (VLCVoutView.m).
+     * Only the size is covered: an aspect ratio, crop or zoom chosen in the
+     * few milliseconds an OpenGL output opens still waits on the main
+     * thread, as in VLC's own interface. */
+    struct SizeTarget
+    {
+        QMutex call;
+        vlc_window_t *window = nullptr;
+        std::atomic<quint64> newest { 0 };
+        std::atomic<bool> waiting { false };
+    };
+    std::shared_ptr<SizeTarget> m_sizeTarget;
+    QThreadPool m_sizeReports;
+    void reportSizeFromItsThread(unsigned width, unsigned height);
 };
 
 

@@ -39,6 +39,11 @@ static const Option entries[] = {
     {"interface", "video-on-top"},
     {"interface", "qt-titlebar"}, {"interface", "qt-name-in-title"},
     {"interface", "qt-fullscreen-screennumber"},
+#if !defined(__APPLE__)
+    // a glass side bar (discussion #285): an option, off (SideNavigationPane.qml);
+    // where a window can have a blurred backdrop (not on macOS: no provider)
+    {"interface", "qt:redesign/glass-sidebar"},
+#endif
     {"interface", "qt-minimal-view"}, {"interface", "qt-pin-controls"},
     {"interface", "mouse-hide-timeout"},
     // the mouse shows the controls in fullscreen (Player.qml), the skins

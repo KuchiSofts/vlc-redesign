@@ -106,6 +106,8 @@ protected:
     QRect m_interfaceGeometry;
     // the geometry out of maximized / full screen / minimized: saved instead
     QRect m_normalGeometry;
+    // one more window of the program: placed beside the first, its place not saved
+    bool m_besideFirstWindow = false;
     // the borders of the window Qt does not count (the resize borders of the
     // client side decoration on Windows): saved with the geometry, as Qt
     // restores it before the window exists, without them

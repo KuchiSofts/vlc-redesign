@@ -3125,6 +3125,15 @@ msgid ""
 msgstr ""
 "คงแถบตัวเล่นไว้ที่ด้านล่างของคลังขณะที่ไม่มีอะไรเล่นอยู่: ปุ่มเล่นจะเริ่มคิวเล่น หรือเปิดแฟ้มเมื่อคิวว่าง"
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "แถบด้านข้างแบบโปร่งแสง"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "แสดงสิ่งที่อยู่หลังหน้าต่างผ่านแถบด้านข้างแบบเบลอ"
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"
@@ -7742,6 +7751,10 @@ msgstr "ไม่มีแฟ้มบทบรรยายในโฟลเด
 msgid "Search for cast devices"
 msgstr "ค้นหาอุปกรณ์แคสต์"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "หน้าต่างใหม่"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "ออกเมื่อเล่นจบคิวเล่น"
@@ -7857,6 +7870,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"
@@ -9599,6 +9616,10 @@ msgstr "มีการเรียก GitHub จากเครือข่า�
 #: modules/gui/qt/util/redesign_updater.cpp:784
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHub ส่งคำตอบที่ไม่คาดคิดกลับมา (%1)"
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "ปิดหน้าต่าง VLC อื่นๆ ก่อน แล้วจึงปรับปรุง"
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

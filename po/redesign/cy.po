@@ -3206,6 +3206,15 @@ msgstr ""
 "Yn cadw'r bar chwarae ar waelod y llyfrgell tra nad oes dim yn chwarae: mae "
 "Chwarae yn dechrau'r ciw chwarae, neu'n agor ffeiliau pan fydd yn wag."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Bar ochr tryleu"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "Yn dangos yr hyn sydd y tu ôl i'r ffenestr drwy'r bar ochr, yn aneglur."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"
@@ -7980,6 +7989,10 @@ msgstr "Dim ffeil isdeitlau yn y ffolder hon: dewiswch un arall uchod."
 msgid "Search for cast devices"
 msgstr "Chwilio am ddyfeisiau castio"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "Ffenestr Newydd"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "Cau ar ddiwedd y ciw chwarae"
@@ -8095,6 +8108,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"
@@ -9886,6 +9903,10 @@ msgstr "Gofynnwyd i GitHub yn rhy aml o'r rhwydwaith hwn. Rhowch gynnig arall yn
 #: modules/gui/qt/util/redesign_updater.cpp:784
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "Anfonodd GitHub ateb annisgwyl (%1)."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Caewch ffenestri eraill VLC yn gyntaf, yna diweddarwch."
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

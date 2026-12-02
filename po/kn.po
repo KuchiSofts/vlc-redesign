@@ -40885,3 +40885,24 @@ msgstr "ಕಾರ್ಯನಿರತವಾಗಿದೆ: ನಂತರ ಮತ್ತ
 #: modules/gui/qt/player/qml/ControlBar.qml
 msgid "This time is not in the media"
 msgstr "ಈ ಸಮಯ ಮಾಧ್ಯಮದಲ್ಲಿ ಇಲ್ಲ"
+
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "ಹೊಸ ಕಿಟಕಿ"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "ಅರೆಪಾರದರ್ಶಕ ಪಕ್ಕಪಟ್ಟಿ"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "ಕಿಟಕಿಯ ಹಿಂದಿರುವುದನ್ನು ಪಕ್ಕಪಟ್ಟಿಯ ಮೂಲಕ ಮಸುಕಾಗಿ ತೋರಿಸುತ್ತದೆ."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "ಮೊದಲು VLC ಯ ಇತರ ಕಿಟಕಿಗಳನ್ನು ಮುಚ್ಚಿ, ನಂತರ ನವೀಕರಿಸಿ."

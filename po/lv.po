@@ -41110,3 +41110,11 @@ msgstr "Aizņemts: mēģiniet vēlreiz vēlāk"
 #: modules/gui/qt/player/qml/ControlBar.qml
 msgid "This time is not in the media"
 msgstr "Šī laika multividē nav"
+
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "Jauns logs"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"

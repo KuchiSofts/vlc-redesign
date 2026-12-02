@@ -39940,3 +39940,11 @@ msgstr "服务繁忙：请稍后重试"
 #: modules/gui/qt/player/qml/ControlBar.qml
 msgid "This time is not in the media"
 msgstr "媒体中没有这个时间"
+
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "新建窗口"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"

@@ -40328,3 +40328,11 @@ msgstr "រវល់៖ សូមព្យាយាមម្ដងទៀតន�
 #: modules/gui/qt/player/qml/ControlBar.qml
 msgid "This time is not in the media"
 msgstr "ពេលវេលានេះមិនមាននៅក្នុងមេឌៀទេ"
+
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "បង្អួចថ្មី"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"

@@ -7933,6 +7933,10 @@ msgstr "Nuk ka skedar titrash në këtë dosje: zgjidhni një tjetër më sipër
 msgid "Search for cast devices"
 msgstr "Kërko pajisje transmetimi"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "Dritare e re"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "Dil në fund të radhës së luajtjes"
@@ -8048,6 +8052,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"

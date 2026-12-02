@@ -7786,6 +7786,10 @@ msgstr "ఈ సంచయంలో ఉపశీర్షిక దస్త్ర
 msgid "Search for cast devices"
 msgstr "ప్రసార పరికరాల కోసం వెతుకు"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "కొత్త విండో"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "ప్రదర్శన వరుస చివరలో నిష్క్రమించు"
@@ -7901,6 +7905,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"

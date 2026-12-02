@@ -7762,6 +7762,10 @@ msgstr "គ្មានឯកសារចំណងជើងរងនៅក្ន
 msgid "Search for cast devices"
 msgstr "ស្វែងរកឧបករណ៍បញ្ជូន"
 
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "បង្អួចថ្មី"
+
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"
 msgstr "ចេញនៅចុងបញ្ចប់នៃជួរចាក់"
@@ -7877,6 +7881,10 @@ msgstr "Ctrl + C"
 #: modules/gui/qt/menus/qml/MainMenu.qml:85
 msgid "Ctrl + R"
 msgstr "Ctrl + R"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml:168
 msgid "Ctrl + P"

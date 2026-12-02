@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: vlc 4.0.0-dev\n"
 "Report-Msgid-Bugs-To: vlc-devel@videolan.org\n"
-"POT-Creation-Date: 2026-11-30 12:18+0000\n"
+"POT-Creation-Date: 2026-12-02 07:02+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -34,7 +34,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/preferences/shortcuts_model.cpp:223
 #: modules/gui/qt/dialogs/preferences/shortcuts_model.cpp:249
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSidebar.qml:20
-#: modules/gui/qt/menus/menus.cpp:1058 modules/gui/qt/menus/menus.cpp:1076
+#: modules/gui/qt/menus/menus.cpp:1062 modules/gui/qt/menus/menus.cpp:1080
 msgid "Interface"
 msgstr ""
 
@@ -53,7 +53,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/preferences/shortcuts_model.cpp:246
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:90
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSidebar.qml:26
-#: modules/gui/qt/menus/menus.cpp:861
+#: modules/gui/qt/menus/menus.cpp:865
 #: modules/gui/qt/player/qml/TracksMenu.qml:38
 #: modules/gui/qt/player/qml/TracksListPage.qml:90 modules/gui/qt/qt.cpp:430
 #: modules/stream_out/es.c:388 modules/stream_out/transcode/transcode.c:190
@@ -78,7 +78,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:90
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSidebar.qml:25
 #: modules/gui/qt/maininterface/navigationmodel.cpp:274
-#: modules/gui/qt/menus/menus.cpp:857
+#: modules/gui/qt/menus/menus.cpp:861
 #: modules/gui/qt/player/qml/TracksMenu.qml:37 modules/gui/qt/qt.cpp:430
 #: modules/services_discovery/upnp.cpp:70 modules/stream_out/es.c:395
 #: modules/stream_out/transcode/transcode.c:163
@@ -97,7 +97,7 @@ msgid "Stream output"
 msgstr ""
 
 #: include/vlc_config_cat.h:43 src/libvlc-module.c:2190
-#: modules/gui/qt/menus/menus.cpp:908
+#: modules/gui/qt/menus/menus.cpp:912
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:43
 #: modules/gui/qt/player/qml/controlbarcontrols/PlaylistButton.qml:36
 #: modules/gui/qt/player/qml/controlbarcontrols/PlaylistNameWidget.qml:26
@@ -780,7 +780,7 @@ msgid "decoder"
 msgstr ""
 
 #: src/input/decoder.c:2517 src/input/decoder.c:2987
-#: modules/codec/avcodec/encoder.c:401 modules/codec/avcodec/encoder.c:955
+#: modules/codec/avcodec/encoder.c:404 modules/codec/avcodec/encoder.c:958
 #: modules/stream_out/es.c:201 modules/stream_out/es.c:224
 msgid "Streaming / Transcoding failed"
 msgstr ""
@@ -832,8 +832,8 @@ msgstr ""
 msgid "Scrambled"
 msgstr ""
 
-#: src/input/es_out.c:2253 modules/gui/qt/dialogs/dialogs_provider.cpp:524
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:551
+#: src/input/es_out.c:2253 modules/gui/qt/dialogs/dialogs_provider.cpp:527
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:554
 #: modules/keystore/keychain.m:46 modules/lua/extension.c:1108
 msgid "Yes"
 msgstr ""
@@ -1197,7 +1197,7 @@ msgstr ""
 
 #: src/input/es_out.c:5029 modules/access/imem.c:63
 #: modules/gui/macosx/library/VLCLibraryDataTypes.m:216
-#: modules/gui/qt/menus/menus.cpp:865
+#: modules/gui/qt/menus/menus.cpp:869
 #: modules/gui/qt/player/qml/TracksListPage.qml:80
 msgid "Subtitle"
 msgstr ""
@@ -1654,7 +1654,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:217
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:239
 #: modules/gui/qt/iptv/qml/TvSourceDialog.qml:979
-#: modules/gui/qt/menus/menus.cpp:921 modules/gui/qt/player/hdr_output.cpp:33
+#: modules/gui/qt/menus/menus.cpp:925 modules/gui/qt/player/hdr_output.cpp:33
 #: modules/gui/qt/player/qml/SubtitleTracksPanel.qml:449
 #: modules/gui/qt/player/qml/controlbarcontrols/LibraryButton.qml:27
 #: modules/gui/qt/player/qml/controlbarcontrols/PlaylistButton.qml:40
@@ -1742,7 +1742,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:222
 #: modules/gui/qt/dialogs/toolbar/qml/PersonalizationActions.qml:41
 #: modules/gui/qt/iptv/qml/TvProgrammeDialog.qml:115
-#: modules/gui/qt/menus/qml/MainMenu.qml:118
+#: modules/gui/qt/menus/qml/MainMenu.qml:126
 #: modules/gui/qt/player/qml/TracksMenu.qml:212
 #: modules/gui/qt/player/qml/TracksMenu.qml:310
 #: modules/gui/qt/widgets/qml/LanguagePicker.qml:27
@@ -2015,7 +2015,7 @@ msgstr ""
 msgid "Deinterlace method to use for video processing."
 msgstr ""
 
-#: src/libvlc-module.c:386 modules/gui/qt/dialogs/dialogs_provider.cpp:559
+#: src/libvlc-module.c:386 modules/gui/qt/dialogs/dialogs_provider.cpp:562
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:1340
 #: modules/video_filter/deinterlace/deinterlace.h:57
 msgid "Discard"
@@ -3794,7 +3794,7 @@ msgid "These settings are the global VLC key bindings, known as \"hotkeys\"."
 msgstr ""
 
 #: src/libvlc-module.c:1356 modules/gui/macosx/main/VLCMain+OldPrefs.m:117
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:554
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:557
 #: modules/misc/medialibrary/medialibrary.cpp:471
 msgid "Ignore"
 msgstr ""
@@ -3908,11 +3908,11 @@ msgstr ""
 msgid "Select the hotkey to set the playback rate back to normal."
 msgstr ""
 
-#: src/libvlc-module.c:1384 modules/gui/qt/menus/menus.cpp:641
+#: src/libvlc-module.c:1384 modules/gui/qt/menus/menus.cpp:645
 msgid "Faster (fine)"
 msgstr ""
 
-#: src/libvlc-module.c:1386 modules/gui/qt/menus/menus.cpp:647
+#: src/libvlc-module.c:1386 modules/gui/qt/menus/menus.cpp:651
 msgid "Slower (fine)"
 msgstr ""
 
@@ -3964,7 +3964,7 @@ msgstr ""
 #: modules/gui/macosx/windows/controlsbar/VLCMainWindowControlsBar.m:104
 #: modules/gui/macosx/windows/controlsbar/VLCMainWindowControlsBar.m:115
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:1299
-#: modules/gui/qt/dialogs/vlm/vlm.cpp:519 modules/gui/qt/menus/menus.cpp:824
+#: modules/gui/qt/dialogs/vlm/vlm.cpp:519 modules/gui/qt/menus/menus.cpp:828
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:34
 #: modules/gui/qt/player/qml/controlbarcontrols/StopButton.qml:29
 msgid "Stop"
@@ -4102,7 +4102,7 @@ msgstr ""
 
 #: src/libvlc-module.c:1438 modules/gui/macosx/main/VLCApplication.m:123
 #: modules/gui/macosx/menus/VLCStatusBarIcon.m:121
-#: modules/gui/qt/menus/menus.cpp:700 modules/gui/qt/menus/menus.cpp:1112
+#: modules/gui/qt/menus/menus.cpp:704 modules/gui/qt/menus/menus.cpp:1116
 #: modules/gui/skins2/commands/cmd_quit.cpp:40
 msgid "Quit"
 msgstr ""
@@ -4585,7 +4585,7 @@ msgid "Takes a video snapshot and writes it to disk."
 msgstr ""
 
 #: src/libvlc-module.c:1559 modules/gui/macosx/menus/VLCMainMenu.m:390
-#: modules/gui/qt/menus/menus.cpp:618 modules/gui/qt/menus/menus.cpp:836
+#: modules/gui/qt/menus/menus.cpp:622 modules/gui/qt/menus/menus.cpp:840
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:45
 #: modules/gui/qt/player/qml/controlbarcontrols/RecordButton.qml:29
 #: modules/stream_out/record.c:60
@@ -5418,7 +5418,7 @@ msgstr ""
 #: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:355
 #: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:502
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignMessageDialog.qml:77
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:558
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:561
 #: modules/gui/qt/dialogs/extended/qml/EffectsDialog.qml:333
 #: modules/gui/qt/dialogs/firstrun/qml/OnboardingDialog.qml:305
 #: modules/gui/qt/dialogs/open/open_panels.cpp:1473
@@ -7841,8 +7841,8 @@ msgstr ""
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignFolderInfoDialog.qml:27
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignPluginsDialog.qml:30
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignStatisticsDialog.qml:26
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:555
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:560
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:558
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:563
 #: modules/gui/qt/dialogs/extended/qml/EffectsDialog.qml:153
 #: modules/gui/qt/dialogs/firstrun/qml/WhatsNewDialog.qml:39
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:337
@@ -7868,7 +7868,7 @@ msgstr ""
 msgid "Either the command line options were invalid or no plugins were found."
 msgstr ""
 
-#: lib/core.c:72
+#: lib/core.c:73
 msgid "Generic VLC error"
 msgstr ""
 
@@ -9400,54 +9400,54 @@ msgstr ""
 msgid "HTTP(S)"
 msgstr ""
 
-#: modules/access/http.c:259 modules/access/http/access.c:214
+#: modules/access/http.c:259 modules/access/http/access.c:264
 #: modules/access/webdav.c:569
 msgid "HTTP authentication"
 msgstr ""
 
-#: modules/access/http.c:260 modules/access/http/access.c:215
+#: modules/access/http.c:260 modules/access/http/access.c:265
 #: modules/access/webdav.c:570
 #, c-format
 msgid "Please enter a valid login name and a password for realm %s."
 msgstr ""
 
-#: modules/access/http/access.c:288
+#: modules/access/http/access.c:345
 msgid "HTTPS input"
 msgstr ""
 
-#: modules/access/http/access.c:289
+#: modules/access/http/access.c:346
 msgid "HTTPS"
 msgstr ""
 
-#: modules/access/http/access.c:295
+#: modules/access/http/access.c:352
 msgid "Continuous stream"
 msgstr ""
 
-#: modules/access/http/access.c:296
+#: modules/access/http/access.c:353
 msgid "Keep reading a resource that keeps being updated."
 msgstr ""
 
-#: modules/access/http/access.c:298
+#: modules/access/http/access.c:355
 msgid "Cookies forwarding"
 msgstr ""
 
-#: modules/access/http/access.c:299
+#: modules/access/http/access.c:356
 msgid "Forward cookies across HTTP redirections."
 msgstr ""
 
-#: modules/access/http/access.c:300
+#: modules/access/http/access.c:357
 msgid "Referrer"
 msgstr ""
 
-#: modules/access/http/access.c:301
+#: modules/access/http/access.c:358
 msgid "Provide the referral URL, i.e. HTTP \"Referer\" (sic)."
 msgstr ""
 
-#: modules/access/http/access.c:304
+#: modules/access/http/access.c:361
 msgid "User agent"
 msgstr ""
 
-#: modules/access/http/access.c:305
+#: modules/access/http/access.c:362
 msgid ""
 "Override the name and version of the application as provided to the HTTP "
 "server, i.e. the HTTP \"User-Agent\". Name and version must be separated by "
@@ -11710,7 +11710,7 @@ msgstr ""
 msgid "Stereo to mono downmixer"
 msgstr ""
 
-#: modules/audio_filter/channel_mixer/remap.c:76
+#: modules/audio_filter/channel_mixer/remap.c:79
 msgid "Audio channel remapper"
 msgstr ""
 
@@ -12815,7 +12815,7 @@ msgid "FFmpeg audio/video decoder"
 msgstr ""
 
 #: modules/codec/avcodec/avcodec.c:86 modules/codec/gstreamer/gstdecode.c:108
-#: modules/codec/omxil/mediacodec.c:206 modules/codec/omxil/omxil.c:88
+#: modules/codec/omxil/mediacodec.c:208 modules/codec/omxil/omxil.c:88
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:355
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:357
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:358
@@ -13130,7 +13130,7 @@ msgstr ""
 msgid "DirectX Video Acceleration (DXVA) 2.0"
 msgstr ""
 
-#: modules/codec/avcodec/encoder.c:406
+#: modules/codec/avcodec/encoder.c:409
 #, c-format
 msgid ""
 "It seems your Libav/FFmpeg (libavcodec) installation lacks the following "
@@ -13142,24 +13142,24 @@ msgid ""
 "Do not contact the VideoLAN project about this issue.\n"
 msgstr ""
 
-#: modules/codec/avcodec/encoder.c:942
+#: modules/codec/avcodec/encoder.c:945
 #: modules/gui/qt/dialogs/preferences/expert_model.cpp:222
 msgid "unknown"
 msgstr ""
 
-#: modules/codec/avcodec/encoder.c:942
+#: modules/codec/avcodec/encoder.c:945
 msgid "video"
 msgstr ""
 
-#: modules/codec/avcodec/encoder.c:943
+#: modules/codec/avcodec/encoder.c:946
 msgid "audio"
 msgstr ""
 
-#: modules/codec/avcodec/encoder.c:943
+#: modules/codec/avcodec/encoder.c:946
 msgid "subpicture"
 msgstr ""
 
-#: modules/codec/avcodec/encoder.c:956
+#: modules/codec/avcodec/encoder.c:959
 #, c-format
 msgid "VLC could not open the %4.4s %s encoder."
 msgstr ""
@@ -13431,11 +13431,11 @@ msgstr ""
 msgid "FDK-AAC Audio encoder"
 msgstr ""
 
-#: modules/codec/flac.c:157
+#: modules/codec/flac.c:160
 msgid "Flac audio decoder"
 msgstr ""
 
-#: modules/codec/flac.c:164
+#: modules/codec/flac.c:167
 msgid "Flac audio encoder"
 msgstr ""
 
@@ -13823,7 +13823,7 @@ msgstr ""
 msgid "OggSpots video packetizer"
 msgstr ""
 
-#: modules/codec/omxil/mediacodec.c:190
+#: modules/codec/omxil/mediacodec.c:192
 #: modules/gui/macosx/preferences/VLCSimplePrefsController.m:374
 msgid "Enable hardware acceleration"
 msgstr ""
@@ -17029,7 +17029,7 @@ msgstr ""
 #: modules/gui/macosx/library/media-source/VLCMediaSourceCollectionViewItem.m:87
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:80
 #: modules/gui/qt/medialibrary/mlsubtitleassociations_targets.cpp:27
-#: modules/gui/qt/menus/menus.cpp:905 modules/gui/skins2/vars/playtree.cpp:210
+#: modules/gui/qt/menus/menus.cpp:909 modules/gui/skins2/vars/playtree.cpp:210
 msgid "Playlist"
 msgstr ""
 
@@ -17414,8 +17414,8 @@ msgstr ""
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:62
 #: modules/gui/qt/dialogs/dialogs/qml/CustomDialog.qml:39
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignMessageDialog.qml:76
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:551
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:588
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:554
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:591
 #: modules/gui/qt/dialogs/native_dialogs.cpp:35
 #: modules/gui/qt/dialogs/open/open_panels.cpp:1472
 #: modules/gui/qt/widgets/native/redesign_message_box.cpp:308
@@ -17608,7 +17608,7 @@ msgstr ""
 #: modules/gui/qt/medialibrary/qml/MLContextMenu.qml:75
 #: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:193
 #: modules/gui/qt/medialibrary/qml/MLPlaylistContextMenu.qml:34
-#: modules/gui/qt/menus/menus.cpp:814
+#: modules/gui/qt/menus/menus.cpp:818
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:901
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:1162
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:33
@@ -18071,7 +18071,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/sout/sout.cpp:98
 #: modules/gui/qt/medialibrary/qml/MLContextMenu.qml:99
 #: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:206
-#: modules/gui/qt/menus/menus.cpp:973
+#: modules/gui/qt/menus/menus.cpp:977
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:1178
 msgid "Stream"
 msgstr ""
@@ -18481,7 +18481,7 @@ msgstr ""
 
 #: modules/gui/macosx/menus/VLCMainMenu.m:356
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:1299
-#: modules/gui/qt/menus/menus.cpp:977
+#: modules/gui/qt/menus/menus.cpp:981
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:52
 #: modules/gui/qt/player/qml/controlbarcontrols/QuitButton.qml:27
 msgid "Quit VLC"
@@ -18518,7 +18518,7 @@ msgid "Connect to Server..."
 msgstr ""
 
 #: modules/gui/macosx/menus/VLCMainMenu.m:369
-#: modules/gui/qt/menus/qml/MainMenu.qml:92
+#: modules/gui/qt/menus/qml/MainMenu.qml:100
 msgid "Open Recent"
 msgstr ""
 
@@ -18588,7 +18588,7 @@ msgid "Find"
 msgstr ""
 
 #: modules/gui/macosx/menus/VLCMainMenu.m:385
-#: modules/gui/qt/menus/menus.cpp:875 modules/gui/qt/menus/menus.cpp:895
+#: modules/gui/qt/menus/menus.cpp:879 modules/gui/qt/menus/menus.cpp:899
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1094
 msgid "View"
 msgstr ""
@@ -18597,7 +18597,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/preferences/shortcuts_model.cpp:239
 #: modules/gui/qt/dialogs/preferences/shortcuts_model.cpp:245
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSidebar.qml:24
-#: modules/gui/qt/menus/menus.cpp:854
+#: modules/gui/qt/menus/menus.cpp:858
 #: modules/gui/qt/player/qml/TracksMenu.qml:412
 msgid "Playback"
 msgstr ""
@@ -18619,7 +18619,7 @@ msgstr ""
 #: modules/gui/macosx/menus/VLCMainMenu.m:1749
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:1288
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:143
-#: modules/gui/qt/dialogs/vlm/vlm.cpp:523 modules/gui/qt/menus/menus.cpp:918
+#: modules/gui/qt/dialogs/vlm/vlm.cpp:523 modules/gui/qt/menus/menus.cpp:922
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:54
 #: modules/gui/qt/player/qml/controlbarcontrols/LoopButton.qml:35
 #: modules/gui/qt/playlist/qml/PlaylistPane.qml:300
@@ -18847,8 +18847,8 @@ msgid "Bring All to Front"
 msgstr ""
 
 #: modules/gui/macosx/menus/VLCMainMenu.m:499
-#: modules/gui/qt/dialogs/help/help.cpp:58 modules/gui/qt/menus/menus.cpp:879
-#: modules/gui/qt/menus/menus.cpp:896 modules/gui/qt/menus/menus.cpp:1108
+#: modules/gui/qt/dialogs/help/help.cpp:58 modules/gui/qt/menus/menus.cpp:883
+#: modules/gui/qt/menus/menus.cpp:900 modules/gui/qt/menus/menus.cpp:1112
 msgid "Help"
 msgstr ""
 
@@ -18905,7 +18905,7 @@ msgstr ""
 #: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:503
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:415
 #: modules/gui/qt/dialogs/dialogs/qml/NetworkStreamDialog.qml:67
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:552
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:555
 #: modules/gui/qt/dialogs/extended/qml/EffectsDialog.qml:359
 #: modules/gui/qt/dialogs/preferences/qml/ShortcutsDialog.qml:59
 #: modules/gui/qt/dialogs/sout/profile_selector.cpp:464
@@ -18941,17 +18941,17 @@ msgstr ""
 #: modules/gui/macosx/windows/controlsbar/VLCControlsBarCommon.m:170
 #: modules/gui/macosx/windows/controlsbar/VLCControlsBarCommon.m:172
 #: modules/gui/macosx/windows/controlsbar/VLCControlsBarCommon.m:586
-#: modules/gui/qt/menus/menus.cpp:597 modules/gui/qt/menus/menus.cpp:814
+#: modules/gui/qt/menus/menus.cpp:601 modules/gui/qt/menus/menus.cpp:818
 msgid "Pause"
 msgstr ""
 
 #: modules/gui/macosx/menus/VLCMainMenu.m:1737
-#: modules/gui/qt/menus/menus.cpp:923
+#: modules/gui/qt/menus/menus.cpp:927
 msgid "Repeat One"
 msgstr ""
 
 #: modules/gui/macosx/menus/VLCMainMenu.m:1743
-#: modules/gui/qt/menus/menus.cpp:922
+#: modules/gui/qt/menus/menus.cpp:926
 msgid "Repeat All"
 msgstr ""
 
@@ -18981,7 +18981,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:144
 #: modules/gui/qt/medialibrary/qml/MusicTracksDisplay.qml:69
 #: modules/gui/qt/medialibrary/qml/MLPlaylistContextMenu.qml:46
-#: modules/gui/qt/menus/menus.cpp:913
+#: modules/gui/qt/menus/menus.cpp:917
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:914
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:53
 #: modules/gui/qt/player/qml/CompactLibrary.qml:901
@@ -19729,7 +19729,7 @@ msgstr ""
 #: modules/gui/macosx/panels/dialogs/VLCCustomCropArWindowController.m:42
 #: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:191
 #: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:220
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:553
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:556
 msgid "Apply"
 msgstr ""
 
@@ -19747,22 +19747,22 @@ msgid "Playback of \"%@\" will continue at %@"
 msgstr ""
 
 #: modules/gui/macosx/playqueue/VLCPlayQueueController.m:744
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:1194
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:1233
 msgid "XSPF playlist"
 msgstr ""
 
 #: modules/gui/macosx/playqueue/VLCPlayQueueController.m:749
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:1195
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:1234
 msgid "M3U playlist"
 msgstr ""
 
 #: modules/gui/macosx/playqueue/VLCPlayQueueController.m:754
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:1196
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:1235
 msgid "M3U8 playlist"
 msgstr ""
 
 #: modules/gui/macosx/playqueue/VLCPlayQueueController.m:759
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:1197
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:1236
 msgid "HTML playlist"
 msgstr ""
 
@@ -20272,7 +20272,7 @@ msgstr ""
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:637
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:895
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:1275
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:553
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:556
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:812
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:835
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:849
@@ -20529,7 +20529,7 @@ msgstr ""
 
 #: modules/gui/macosx/windows/addons/VLCAddonsWindowController.m:109
 #: modules/gui/qt/dialogs/plugins/plugins.cpp:375
-#: modules/gui/qt/menus/menus.cpp:378
+#: modules/gui/qt/menus/menus.cpp:382
 #: modules/gui/qt/network/addonsmodel.cpp:510
 msgid "Interfaces"
 msgstr ""
@@ -21345,7 +21345,7 @@ msgstr ""
 
 #: modules/gui/qt/dialogs/dialogs/qml/NetworkStreamDialog.qml:63
 #: modules/gui/qt/maininterface/qml/OpenFileSplitButton.qml:37
-#: modules/gui/qt/menus/menus.cpp:956 modules/gui/qt/menus/qml/MainMenu.qml:65
+#: modules/gui/qt/menus/menus.cpp:960 modules/gui/qt/menus/qml/MainMenu.qml:65
 msgid "Open Network Stream"
 msgstr ""
 
@@ -21393,7 +21393,7 @@ msgid "Playlist name"
 msgstr ""
 
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:156
-#: modules/gui/qt/menus/qml/MainMenu.qml:183
+#: modules/gui/qt/menus/qml/MainMenu.qml:191
 msgid "About VLC"
 msgstr ""
 
@@ -21500,13 +21500,13 @@ msgid "Also on: %1"
 msgstr ""
 
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:428
-#: modules/gui/qt/menus/qml/MainMenu.qml:173 modules/gui/qt/qt.cpp:1906
+#: modules/gui/qt/menus/qml/MainMenu.qml:181 modules/gui/qt/qt.cpp:1906
 msgid "Suggest an idea"
 msgstr ""
 
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:430
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignReportDialog.qml:28
-#: modules/gui/qt/menus/qml/MainMenu.qml:178 modules/gui/qt/qt.cpp:1910
+#: modules/gui/qt/menus/qml/MainMenu.qml:186 modules/gui/qt/qt.cpp:1910
 msgid "Report a problem"
 msgstr ""
 
@@ -21748,109 +21748,109 @@ msgstr ""
 msgid "Played"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:88
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:91
 #: modules/gui/qt/maininterface/qml/OpenFileSplitButton.qml:35
 msgid "Open Directory"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:89
-#: modules/gui/qt/menus/menus.cpp:954 modules/gui/qt/menus/qml/MainMenu.qml:59
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:92
+#: modules/gui/qt/menus/menus.cpp:958 modules/gui/qt/menus/qml/MainMenu.qml:59
 msgid "Open Folder"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:522
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:525
 msgid "Confirm"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:525
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:558
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:528
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:561
 #: modules/keystore/keychain.m:46
 msgid "No"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:552
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:555
 #: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:218
 msgid "Retry"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:554
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:557
 msgid "Yes to All"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:559 modules/misc/gnutls.c:496
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:562 modules/misc/gnutls.c:496
 #: modules/misc/gnutls.c:517 modules/misc/securetransport.c:359
 msgid "Abort"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:560
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:563
 msgid "No to All"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:595 modules/logger/file.c:225
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:598 modules/logger/file.c:225
 msgid "Error"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:847
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:850
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:986
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:1192
 msgid "Add to playlist"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:848
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:851
 msgid "Library playlists cannot keep playback options."
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:849
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:852
 msgid "Save an M3U playlist to keep options such as start and stop times."
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:850
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:853
 msgid "Save as M3U"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:852
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:855
 msgid "Add without options"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:1265
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:1304
 msgid "Save play queue as..."
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:1274
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:1313
 msgid "The playlist could not be exported to %1."
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:1275
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:1544
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:1314
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:1583
 #: modules/gui/qt/medialibrary/medialib.cpp:655
 #: modules/gui/qt/medialibrary/qml/MLPlaylistContextMenu.qml:50
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:918
 msgid "Export Playlist"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:1510
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:1549
 msgid "Write error"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:1525
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:1564
 msgid "Export playlist as..."
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:1542
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:1581
 msgid ""
 "The playlist could not be exported to %1:\n"
 "%2"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:1673
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:1712
 msgid "Open subtitles..."
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:1678
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:1717
 msgid "Open audio..."
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs_provider.cpp:1683
+#: modules/gui/qt/dialogs/dialogs_provider.cpp:1722
 msgid "Open video..."
 msgstr ""
 
@@ -21889,8 +21889,8 @@ msgstr ""
 msgid "No EPG Data Available"
 msgstr ""
 
-#: modules/gui/qt/dialogs/epg/epg.cpp:48 modules/gui/qt/menus/menus.cpp:266
-#: modules/gui/qt/menus/menus.cpp:890
+#: modules/gui/qt/dialogs/epg/epg.cpp:48 modules/gui/qt/menus/menus.cpp:270
+#: modules/gui/qt/menus/menus.cpp:894
 msgid "Program Guide"
 msgstr ""
 
@@ -22855,7 +22855,7 @@ msgid "Full changelog"
 msgstr ""
 
 #: modules/gui/qt/dialogs/firstrun/qml/WhatsNewDialog.qml:44
-#: modules/gui/qt/menus/qml/MainMenu.qml:145
+#: modules/gui/qt/menus/qml/MainMenu.qml:153
 msgid "New"
 msgstr ""
 
@@ -22890,7 +22890,7 @@ msgid "&Go"
 msgstr ""
 
 #: modules/gui/qt/dialogs/gototime/gototime.cpp:49
-#: modules/gui/qt/dialogs/open/open.cpp:79
+#: modules/gui/qt/dialogs/open/open.cpp:80
 #: modules/gui/qt/dialogs/open/openurl.cpp:58
 #: modules/gui/qt/dialogs/podcast/podcast_configuration.cpp:38
 #: modules/gui/qt/dialogs/preferences/expert_view.cpp:237
@@ -23110,54 +23110,54 @@ msgstr ""
 msgid "Clear the errors"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open.cpp:49 modules/gui/qt/menus/menus.cpp:685
-#: modules/gui/qt/menus/menus.cpp:948 modules/gui/qt/menus/menus.cpp:1102
+#: modules/gui/qt/dialogs/open/open.cpp:50 modules/gui/qt/menus/menus.cpp:689
+#: modules/gui/qt/menus/menus.cpp:952 modules/gui/qt/menus/menus.cpp:1106
 msgid "Open Media"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open.cpp:61
+#: modules/gui/qt/dialogs/open/open.cpp:62
 msgid "&File"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open.cpp:63
+#: modules/gui/qt/dialogs/open/open.cpp:64
 msgid "&Disc"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open.cpp:65
+#: modules/gui/qt/dialogs/open/open.cpp:66
 msgid "&Network"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open.cpp:67
+#: modules/gui/qt/dialogs/open/open.cpp:68
 msgid "Capture &Device"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open.cpp:82
+#: modules/gui/qt/dialogs/open/open.cpp:83
 msgid "&Select"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open.cpp:86
-#: modules/gui/qt/dialogs/open/open.cpp:190
+#: modules/gui/qt/dialogs/open/open.cpp:87
+#: modules/gui/qt/dialogs/open/open.cpp:193
 #: modules/gui/qt/dialogs/open/openurl.cpp:55
 msgid "&Enqueue"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open.cpp:88
-#: modules/gui/qt/dialogs/open/open.cpp:194
+#: modules/gui/qt/dialogs/open/open.cpp:89
+#: modules/gui/qt/dialogs/open/open.cpp:197
 #: modules/gui/qt/dialogs/open/openurl.cpp:52
-#: modules/gui/qt/menus/menus.cpp:585
+#: modules/gui/qt/menus/menus.cpp:589
 msgid "&Play"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open.cpp:90
-#: modules/gui/qt/dialogs/open/open.cpp:184
+#: modules/gui/qt/dialogs/open/open.cpp:91
+#: modules/gui/qt/dialogs/open/open.cpp:187
 msgid "&Stream"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open.cpp:92
+#: modules/gui/qt/dialogs/open/open.cpp:93
 msgid "C&onvert"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open.cpp:187
+#: modules/gui/qt/dialogs/open/open.cpp:190
 msgid "C&onvert / Save"
 msgstr ""
 
@@ -24686,7 +24686,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:229
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:319
 #: modules/gui/qt/dialogs/sout/convert.cpp:103
-#: modules/gui/qt/menus/qml/MainMenu.qml:166
+#: modules/gui/qt/menus/qml/MainMenu.qml:174
 msgid "Settings"
 msgstr ""
 
@@ -24703,7 +24703,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:472
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:479
 #: modules/gui/qt/dialogs/preferences/qml/ShortcutsDialog.qml:54
-#: modules/gui/qt/menus/qml/MainMenu.qml:156
+#: modules/gui/qt/menus/qml/MainMenu.qml:164
 msgid "Keyboard Shortcuts"
 msgstr ""
 
@@ -26458,7 +26458,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/sout/convert.cpp:106
 #: modules/gui/qt/medialibrary/qml/MLContextMenu.qml:105
 #: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:208
-#: modules/gui/qt/menus/menus.cpp:971 modules/gui/qt/menus/qml/MainMenu.qml:83
+#: modules/gui/qt/menus/menus.cpp:975 modules/gui/qt/menus/qml/MainMenu.qml:83
 msgid "Convert"
 msgstr ""
 
@@ -26666,7 +26666,7 @@ msgid "&Open Media"
 msgstr ""
 
 #: modules/gui/qt/dialogs/systray/systray.cpp:233
-#: modules/gui/qt/menus/menus.cpp:237 modules/gui/qt/qt.cpp:1885
+#: modules/gui/qt/menus/menus.cpp:241 modules/gui/qt/qt.cpp:1885
 msgid "&Quit"
 msgstr ""
 
@@ -26739,7 +26739,7 @@ msgid "Could not apply profile settings; previous values restored."
 msgstr ""
 
 #: modules/gui/qt/dialogs/toolbar/qml/PersonalizationActions.qml:40
-#: modules/gui/qt/menus/qml/MainMenu.qml:117
+#: modules/gui/qt/menus/qml/MainMenu.qml:125
 msgid "Profile (%1)"
 msgstr ""
 
@@ -26778,7 +26778,7 @@ msgstr ""
 
 #: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:106
 #: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:195
-#: modules/gui/qt/menus/qml/MainMenu.qml:161
+#: modules/gui/qt/menus/qml/MainMenu.qml:169
 msgid "Customize Player"
 msgstr ""
 
@@ -27812,7 +27812,7 @@ msgstr ""
 
 #: modules/gui/qt/maininterface/qml/NoMedialibHome.qml:184
 #: modules/gui/qt/maininterface/qml/OpenFileSplitButton.qml:36
-#: modules/gui/qt/menus/menus.cpp:958 modules/gui/qt/menus/qml/MainMenu.qml:71
+#: modules/gui/qt/menus/menus.cpp:962 modules/gui/qt/menus/qml/MainMenu.qml:71
 msgid "Open Disc"
 msgstr ""
 
@@ -27821,7 +27821,7 @@ msgid "Open Multiple Files"
 msgstr ""
 
 #: modules/gui/qt/maininterface/qml/OpenFileSplitButton.qml:38
-#: modules/gui/qt/menus/menus.cpp:960 modules/gui/qt/menus/qml/MainMenu.qml:77
+#: modules/gui/qt/menus/menus.cpp:964 modules/gui/qt/menus/qml/MainMenu.qml:77
 msgid "Open Capture Device"
 msgstr ""
 
@@ -29004,7 +29004,7 @@ msgstr ""
 msgid "&Open Multiple Files..."
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:189 modules/gui/qt/menus/menus.cpp:690
+#: modules/gui/qt/menus/menus.cpp:189 modules/gui/qt/menus/menus.cpp:694
 msgid "Open &Disc..."
 msgstr ""
 
@@ -29012,313 +29012,317 @@ msgstr ""
 msgid "Open &Network Stream..."
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:193 modules/gui/qt/menus/menus.cpp:694
+#: modules/gui/qt/menus/menus.cpp:193 modules/gui/qt/menus/menus.cpp:698
 msgid "Open &Capture Device..."
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:196
+#: modules/gui/qt/menus/menus.cpp:197 modules/gui/qt/menus/qml/MainMenu.qml:91
+msgid "New Window"
+msgstr ""
+
+#: modules/gui/qt/menus/menus.cpp:200
 msgid "Open &Location from clipboard"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:205
+#: modules/gui/qt/menus/menus.cpp:209
 msgid "Open &Recent Media"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:215
+#: modules/gui/qt/menus/menus.cpp:219
 msgid "Conve&rt / Save..."
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:217
+#: modules/gui/qt/menus/menus.cpp:221
 msgid "&Stream..."
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
+#: modules/gui/qt/menus/menus.cpp:225 modules/gui/qt/menus/menus.cpp:943
 msgid "Quit at the end of play queue"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:233
+#: modules/gui/qt/menus/menus.cpp:237
 msgid "Close to systray"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:246 modules/gui/qt/menus/menus.cpp:885
+#: modules/gui/qt/menus/menus.cpp:250 modules/gui/qt/menus/menus.cpp:889
 msgid "&Effects and Filters"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:249 modules/gui/qt/menus/menus.cpp:886
+#: modules/gui/qt/menus/menus.cpp:253 modules/gui/qt/menus/menus.cpp:890
 msgid "&Track Synchronization"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:258
+#: modules/gui/qt/menus/menus.cpp:262
 msgid "Media &Statistics"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:272 modules/gui/qt/menus/menus.cpp:892
+#: modules/gui/qt/menus/menus.cpp:276 modules/gui/qt/menus/menus.cpp:896
 msgid "Plu&gins and extensions"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:277 modules/gui/qt/menus/menus.cpp:893
+#: modules/gui/qt/menus/menus.cpp:281 modules/gui/qt/menus/menus.cpp:897
 msgid "Customi&ze Interface..."
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:280 modules/gui/qt/menus/menus.cpp:894
+#: modules/gui/qt/menus/menus.cpp:284 modules/gui/qt/menus/menus.cpp:898
 msgid "&Preferences"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:312
+#: modules/gui/qt/menus/menus.cpp:316
 msgid "Play &Queue"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:319
+#: modules/gui/qt/menus/menus.cpp:323
 msgid "Docked Play Queue"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:326
+#: modules/gui/qt/menus/menus.cpp:330
 msgid "Always on &top"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:335
+#: modules/gui/qt/menus/menus.cpp:339
 msgid "&Big Player View"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:342
+#: modules/gui/qt/menus/menus.cpp:346
 msgid "&Fullscreen Interface"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:349
+#: modules/gui/qt/menus/menus.cpp:353
 msgid "&Minimal View"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:355
+#: modules/gui/qt/menus/menus.cpp:359
 msgid "&View Items as Grid"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:360
+#: modules/gui/qt/menus/menus.cpp:364
 msgid "&Color Scheme"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:410
+#: modules/gui/qt/menus/menus.cpp:414
 msgid "&Increase Volume"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:411
+#: modules/gui/qt/menus/menus.cpp:415
 msgid "&Decrease Volume"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:412
+#: modules/gui/qt/menus/menus.cpp:416
 msgid "&Mute"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:422
+#: modules/gui/qt/menus/menus.cpp:426
 msgid "Audio &Track"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:424
+#: modules/gui/qt/menus/menus.cpp:428
 msgid "&Audio Device"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:428
+#: modules/gui/qt/menus/menus.cpp:432
 msgid "&Stereo Mode"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:430
+#: modules/gui/qt/menus/menus.cpp:434
 msgid "&Mix Mode"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:433
+#: modules/gui/qt/menus/menus.cpp:437
 msgid "&Visualizations"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:443
+#: modules/gui/qt/menus/menus.cpp:447
 msgid "Add &Subtitle File..."
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:445
+#: modules/gui/qt/menus/menus.cpp:449
 msgid "Sub &Track"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:458
+#: modules/gui/qt/menus/menus.cpp:462
 msgid "Video &Track"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:461
+#: modules/gui/qt/menus/menus.cpp:465
 msgid "&3D Output"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:465 modules/gui/qt/menus/menus.cpp:1013
+#: modules/gui/qt/menus/menus.cpp:469 modules/gui/qt/menus/menus.cpp:1017
 msgid "&Fullscreen"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:466
+#: modules/gui/qt/menus/menus.cpp:470
 msgid "Always Fit &Window"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:470
+#: modules/gui/qt/menus/menus.cpp:474
 msgid "Set as Wall&paper"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:474
+#: modules/gui/qt/menus/menus.cpp:478
 msgid "&Zoom"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:475
+#: modules/gui/qt/menus/menus.cpp:479
 msgid "&Aspect Ratio"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:476
+#: modules/gui/qt/menus/menus.cpp:480
 msgid "&Crop"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:477
+#: modules/gui/qt/menus/menus.cpp:481
 msgid "&Fit"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:481
+#: modules/gui/qt/menus/menus.cpp:485
 msgid "&Deinterlace"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:482
+#: modules/gui/qt/menus/menus.cpp:486
 msgid "&Deinterlace mode"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:486
+#: modules/gui/qt/menus/menus.cpp:490
 msgid "Take &Snapshot"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:501
+#: modules/gui/qt/menus/menus.cpp:505
 msgid "T&itle"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:502
+#: modules/gui/qt/menus/menus.cpp:506
 msgid "&Chapter"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:505
+#: modules/gui/qt/menus/menus.cpp:509
 msgid "&Program"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:546
+#: modules/gui/qt/menus/menus.cpp:550
 msgid "Previous Title"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:547
+#: modules/gui/qt/menus/menus.cpp:551
 msgid "Next Title"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:548
+#: modules/gui/qt/menus/menus.cpp:552
 msgid "Previous Chapter"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:549
+#: modules/gui/qt/menus/menus.cpp:553
 msgid "Next Chapter"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:562
+#: modules/gui/qt/menus/menus.cpp:566
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:335
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:410 modules/gui/qt/qt.cpp:1900
 msgid "&Help"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:566
+#: modules/gui/qt/menus/menus.cpp:570
 msgid "Check for &Updates..."
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:602
+#: modules/gui/qt/menus/menus.cpp:606
 msgid "&Stop"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:609
+#: modules/gui/qt/menus/menus.cpp:613
 msgid "Pre&vious"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:614
+#: modules/gui/qt/menus/menus.cpp:618
 msgid "Ne&xt"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:628
+#: modules/gui/qt/menus/menus.cpp:632
 msgid "Sp&eed"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:634
+#: modules/gui/qt/menus/menus.cpp:638
 msgid "&Faster"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:644
+#: modules/gui/qt/menus/menus.cpp:648
 msgid "N&ormal Speed"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:652
+#: modules/gui/qt/menus/menus.cpp:656
 msgid "Slo&wer"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:665
+#: modules/gui/qt/menus/menus.cpp:669
 msgid "&Jump Forward"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:671
+#: modules/gui/qt/menus/menus.cpp:675
 msgid "Jump Bac&kward"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:692
+#: modules/gui/qt/menus/menus.cpp:696
 msgid "Open &Network..."
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:829
+#: modules/gui/qt/menus/menus.cpp:833
 msgid "Previous Item"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:832
+#: modules/gui/qt/menus/menus.cpp:836
 msgid "Next Item"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:844
+#: modules/gui/qt/menus/menus.cpp:848
 msgid "Hide UI"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:871
+#: modules/gui/qt/menus/menus.cpp:875
 msgid "More Settings"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:950 modules/gui/qt/menus/qml/MainMenu.qml:53
+#: modules/gui/qt/menus/menus.cpp:954 modules/gui/qt/menus/qml/MainMenu.qml:53
 msgid "Open File(s)"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:965 modules/gui/qt/menus/menus.cpp:968
+#: modules/gui/qt/menus/menus.cpp:969 modules/gui/qt/menus/menus.cpp:972
 msgid "Open Location from Clipboard"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:1023
+#: modules/gui/qt/menus/menus.cpp:1027
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:319
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:402 modules/gui/qt/qt.cpp:1888
 msgid "&Audio"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:1031
+#: modules/gui/qt/menus/menus.cpp:1035
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:322
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:400 modules/gui/qt/qt.cpp:1889
 msgid "&Video"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:1039
+#: modules/gui/qt/menus/menus.cpp:1043
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:325 modules/gui/qt/qt.cpp:1890
 msgid "Subti&tle"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:1045
+#: modules/gui/qt/menus/menus.cpp:1049
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:398
 msgid "&Playback"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:1067
+#: modules/gui/qt/menus/menus.cpp:1071
 #: modules/gui/skins2/src/theme_repository.cpp:115
 msgid "Open skin..."
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:1088
+#: modules/gui/qt/menus/menus.cpp:1092
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:328 modules/gui/qt/qt.cpp:1891
 msgid "Tool&s"
 msgstr ""
 
-#: modules/gui/qt/menus/menus.cpp:1092
+#: modules/gui/qt/menus/menus.cpp:1096
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:332
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:408 modules/gui/qt/qt.cpp:1892
 msgid "V&iew"
@@ -29348,11 +29352,15 @@ msgstr ""
 msgid "Ctrl + R"
 msgstr ""
 
-#: modules/gui/qt/menus/qml/MainMenu.qml:168
+#: modules/gui/qt/menus/qml/MainMenu.qml:93
+msgid "Ctrl + Shift + N"
+msgstr ""
+
+#: modules/gui/qt/menus/qml/MainMenu.qml:176
 msgid "Ctrl + P"
 msgstr ""
 
-#: modules/gui/qt/menus/qml/MainMenu.qml:185
+#: modules/gui/qt/menus/qml/MainMenu.qml:193
 msgid "Shift + F1"
 msgstr ""
 

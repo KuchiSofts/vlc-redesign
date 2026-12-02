@@ -39569,3 +39569,11 @@ msgstr "ਰੁੱਝਿਆ ਹੋਇਆ: ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕ
 #: modules/gui/qt/player/qml/ControlBar.qml
 msgid "This time is not in the media"
 msgstr "ਇਹ ਸਮਾਂ ਮੀਡੀਆ ਵਿੱਚ ਨਹੀਂ ਹੈ"
+
+#: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
+msgid "New Window"
+msgstr "ਨਵੀਂ ਵਿੰਡੋ"
+
+#: modules/gui/qt/menus/qml/MainMenu.qml
+msgid "Ctrl + Shift + N"
+msgstr "Ctrl + Shift + N"

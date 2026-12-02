@@ -45,7 +45,7 @@ Item {
         anchors.top: parent.top
         anchors.topMargin: VLCStyle.dp(14, VLCStyle.scale)
         text: qsTr("Interface language")
-        color: root.dark ? "#949494" : "#494949"
+        color: root.dark ? VLCStyle.redesign.tinted("#949494") : VLCStyle.redesign.tinted("#494949")
         font.family: VLCStyle.redesign.fontFamily
         font.pixelSize: VLCStyle.dp(14, VLCStyle.scale)
     }
@@ -57,7 +57,7 @@ Item {
         anchors.topMargin: VLCStyle.dp(14, VLCStyle.scale)
         textFormat: Text.PlainText
         text: qsTr("System language (%1)").arg(Qt.locale().name)
-        color: root.dark ? "#8c8c8c" : "#555555"
+        color: root.dark ? VLCStyle.redesign.tinted("#8c8c8c") : VLCStyle.redesign.tinted("#555555")
         font.family: VLCStyle.redesign.fontFamily
         font.pixelSize: VLCStyle.dp(14, VLCStyle.scale)
     }

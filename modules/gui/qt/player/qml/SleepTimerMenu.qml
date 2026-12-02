@@ -215,7 +215,7 @@ Controls.Popup {
             contentItem: Text {
                 textFormat: Text.PlainText
                 text: parent.text
-                color: "#161616"
+                color: VLCStyle.redesign.tinted("#161616")
                 font.family: VLCStyle.redesign.fontFamily
                 font.pixelSize: VLCStyle.dp(15, VLCStyle.scale)
                 font.weight: Font.DemiBold

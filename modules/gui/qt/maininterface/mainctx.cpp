@@ -59,6 +59,7 @@
 #include "util/color_scheme_model.hpp"
 #include "style/systempalette.hpp"
 #include "util/redesign_accent.hpp"
+#include "util/redesign_palette.hpp"
 #include "util/model_recovery_agent.hpp"
 
 #include "widgets/native/interface_widgets.hpp"     // bgWidget, videoWidget
@@ -370,12 +371,22 @@ MainCtx::MainCtx(qt_intf_t *_p_intf)
 
     /* Controlbar Profile Model Creation */
     m_controlbarProfileModel = new ControlbarProfileModel(p_intf->mainSettings, this);
+    // a profile brings its own palette (ProfileSettings::apply wrote it)
+    connect(m_controlbarProfileModel, &ControlbarProfileModel::selectedProfileChanged, this, &MainCtx::restorePalette);
 
     m_stylePalette = new SystemPalette(this);
     m_stylePalette->setObjectName(QStringLiteral("themePalette"));
     m_stylePalette->setSource(m_colorScheme->currentScheme());
     m_stylePalette->setCtx(this);
     m_stylePalette->componentComplete();
+    // a custom theme has a dark and a light scheme: drawn again when the
+    // scheme shown changes (the tokens read only the palette)
+    connect(m_stylePalette, &SystemPalette::paletteChanged, this, [this]() {
+        if (m_paletteScheme.isEmpty())
+            return;
+        ++m_paletteRevision;
+        emit paletteChanged();
+    });
     connect(m_colorScheme, &ColorSchemeModel::currentChanged, m_stylePalette, [this]() {
         m_stylePalette->setSource(m_colorScheme->currentScheme());
     });
@@ -1070,6 +1081,9 @@ void MainCtx::loadFromSettingsImpl(const bool callSignals)
 
     const auto colorSchemeIndex = getSettings()->value( "MainWindow/color-scheme-index", 0 ).toInt();
     m_colorScheme->setCurrentIndex(colorSchemeIndex);
+
+    // VLC Redesign: the palette of the surfaces and texts
+    restorePalette();
 
     // Reset clears the stored accent directly, bypassing setSettingValue().
     if (callSignals)
@@ -2215,6 +2229,123 @@ bool MainCtx::languageRightToLeft() const
             code = QLocale::system().name();
     }
     return QLocale(code).textDirection() == Qt::RightToLeft;
+}
+
+bool MainCtx::paletteDark() const
+{
+    return m_stylePalette ? m_stylePalette->isDark() : true;
+}
+
+void MainCtx::showPalette(const QString &choice, const QString &theme)
+{
+    const QString kind = RedesignPalette::isValidChoice(choice) ? choice : RedesignPalette::originalChoice();
+    if (kind == m_paletteChoice && theme == m_paletteTheme && m_paletteRevision > 0)
+        return;
+    m_paletteChoice = kind;
+    m_paletteTheme = theme;
+    m_paletteTint = kind == RedesignPalette::slateChoice() ? RedesignPalette::slateTint() : RedesignPalette::Tint();
+    m_paletteScheme = kind == RedesignPalette::customChoice() ? RedesignPalette::parse(theme) : RedesignPalette::Theme();
+    m_paletteColors.clear();
+    m_paletteGreys.clear();
+    ++m_paletteRevision;
+    emit paletteChanged();
+}
+
+QColor MainCtx::paletteColorFor(const QColor &color, bool dark) const
+{
+    if (!color.isValid() || !paletteTinted())
+        return color;
+    // (8-bit: a color drawn is told back to its grey exactly)
+    const QRgb rgba = color.rgba();
+    const quint64 key = (quint64(dark) << 32) | rgba;
+    const auto it = m_paletteColors.constFind(key);
+    if (it != m_paletteColors.constEnd())
+        return QColor::fromRgba(*it);
+    const QColor in = QColor::fromRgba(rgba);
+    const QRgb value = (!m_paletteTint.isNeutral()
+                            ? RedesignPalette::apply(in, m_paletteTint)
+                            : RedesignPalette::apply(in, dark ? m_paletteScheme.dark : m_paletteScheme.light)).rgba();
+    m_paletteColors.insert(key, value);
+    if (value != rgba)
+        m_paletteGreys.insert((quint64(dark) << 32) | value, rgba);
+    return QColor::fromRgba(value);
+}
+
+QColor MainCtx::paletteColor(const QColor &color) const
+{
+    return paletteColorFor(color, paletteDark());
+}
+
+QColor MainCtx::paletteDesignColor(const QColor &color) const
+{
+    if (!color.isValid() || !paletteTinted())
+        return color;
+    const auto it = m_paletteGreys.constFind((quint64(paletteDark()) << 32) | color.rgba());
+    return it != m_paletteGreys.constEnd() ? QColor::fromRgba(*it) : color;
+}
+
+QColor MainCtx::paletteSample(const QString &choice, const QString &theme, const QColor &grey) const
+{
+    if (choice == RedesignPalette::slateChoice())
+        return RedesignPalette::apply(grey, RedesignPalette::slateTint());
+    if (choice == RedesignPalette::customChoice())
+    {
+        const RedesignPalette::Theme parsed = RedesignPalette::parse(theme);
+        return RedesignPalette::apply(grey, paletteDark() ? parsed.dark : parsed.light);
+    }
+    return grey;
+}
+
+void MainCtx::previewPalette(const QString &choice, const QString &theme)
+{
+    showPalette(choice, theme);
+}
+
+void MainCtx::savePalette(const QString &choice, const QString &theme)
+{
+    const QString kind = RedesignPalette::isValidChoice(choice) ? choice : RedesignPalette::originalChoice();
+    setSettingValue(QStringLiteral("redesign/palette"), kind);
+    // (the custom theme is kept when another palette is chosen: choosing
+    // Custom again brings it back)
+    if (kind == RedesignPalette::customChoice())
+        setSettingValue(QStringLiteral("redesign/theme"), theme);
+    showPalette(kind, theme);
+}
+
+void MainCtx::restorePalette()
+{
+    const QString choice = getSettings()->value(QStringLiteral("redesign/palette"),
+                                                RedesignPalette::originalChoice()).toString();
+    const QString theme = getSettings()->value(QStringLiteral("redesign/theme")).toString();
+    showPalette(choice, theme);
+}
+
+QString MainCtx::paletteThemeText(const QString &choice, const QColor &accent) const
+{
+    if (choice == RedesignPalette::customChoice())
+    {
+        const QString theme = getSettings()->value(QStringLiteral("redesign/theme")).toString();
+        if (!theme.trimmed().isEmpty())
+            return theme;
+    }
+    return RedesignPalette::themeText(choice == RedesignPalette::slateChoice() ? RedesignPalette::slateTint()
+                                                                              : RedesignPalette::Tint(),
+                                      accent);
+}
+
+QString MainCtx::paletteThemeFromColor(const QColor &color, const QColor &accent) const
+{
+    return RedesignPalette::themeText(RedesignPalette::tintFrom(color), accent);
+}
+
+QColor MainCtx::readableAccent(const QColor &color) const
+{
+    return RedesignAccent::readable(color);
+}
+
+QColor MainCtx::slateAccent() const
+{
+    return RedesignPalette::slateAccent();
 }
 
 QColor MainCtx::systemAccent() const

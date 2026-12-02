@@ -180,7 +180,7 @@ Item {
                 width: 18
                 height: 18
                 radius: 9
-                color: "#eaeaea"
+                color: VLCStyle.redesign.tinted("#eaeaea")
                 Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
             }
         }

@@ -1,0 +1,234 @@
+/*****************************************************************************
+ * Copyright (C) 2026 VLC authors and VideoLAN
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *****************************************************************************/
+#ifdef HAVE_CONFIG_H
+# include "config.h"
+#endif
+
+#include "theme_editor.hpp"
+
+#include "util/redesign_palette.hpp"
+
+#include <QFile>
+#include <QQuickTextDocument>
+#include <QRegularExpression>
+#include <QSaveFile>
+#include <QTextCharFormat>
+#include <QTextDocument>
+
+namespace
+{
+// (a theme file is small: a larger one is not one)
+constexpr qint64 maxThemeSize = 256 * 1024;
+
+QString hexOf(const QColor &color)
+{
+    return color.alpha() < 255 ? color.name(QColor::HexArgb) : color.name();
+}
+}
+
+ThemeHighlighter::ThemeHighlighter(QTextDocument *document)
+    : QSyntaxHighlighter(document)
+{
+}
+
+void ThemeHighlighter::highlightBlock(const QString &text)
+{
+    // the state: inside a comment that goes on to the next line
+    const int line = currentBlock().blockNumber() + 1;
+    QTextCharFormat commentFormat;
+    commentFormat.setForeground(comment);
+    QTextCharFormat selectorFormat;
+    selectorFormat.setForeground(selector);
+    QTextCharFormat propertyFormat;
+    propertyFormat.setForeground(property);
+    QTextCharFormat valueFormat;
+    valueFormat.setForeground(value);
+
+    static const QRegularExpression selectors(QStringLiteral("(@media[^{]*|:root(\\.(dark|light))?|\\.(dark|light)|html)"));
+    static const QRegularExpression properties(QStringLiteral("--[A-Za-z0-9-]+"));
+    static const QRegularExpression values(QStringLiteral(":\\s*([^;}]+)"));
+    for (QRegularExpressionMatchIterator it = selectors.globalMatch(text); it.hasNext();)
+    {
+        const QRegularExpressionMatch m = it.next();
+        setFormat(int(m.capturedStart()), int(m.capturedLength()), selectorFormat);
+    }
+    for (QRegularExpressionMatchIterator it = properties.globalMatch(text); it.hasNext();)
+    {
+        const QRegularExpressionMatch m = it.next();
+        setFormat(int(m.capturedStart()), int(m.capturedLength()), propertyFormat);
+    }
+    if (text.contains(QLatin1String("--")))
+        for (QRegularExpressionMatchIterator it = values.globalMatch(text); it.hasNext();)
+        {
+            const QRegularExpressionMatch m = it.next();
+            // (not the colon of a selector: ":root")
+            if (m.captured(1).trimmed().startsWith(QLatin1String("root")))
+                continue;
+            setFormat(int(m.capturedStart(1)), int(m.capturedLength(1)), valueFormat);
+        }
+
+    // comments, over a line or several
+    setCurrentBlockState(0);
+    int start = previousBlockState() == 1 ? 0 : int(text.indexOf(QLatin1String("/*")));
+    while (start >= 0)
+    {
+        const int end = int(text.indexOf(QLatin1String("*/"), start + (previousBlockState() == 1 && start == 0 ? 0 : 2)));
+        int length;
+        if (end < 0)
+        {
+            setCurrentBlockState(1);
+            length = int(text.length()) - start;
+        }
+        else
+            length = end - start + 2;
+        setFormat(start, length, commentFormat);
+        start = int(text.indexOf(QLatin1String("/*"), start + length));
+    }
+
+    // a line the theme cannot read
+    if (errorLines.contains(line))
+    {
+        for (int i = 0; i < text.length(); ++i)
+        {
+            if (text.at(i).isSpace())
+                continue;
+            QTextCharFormat f = format(i);
+            f.setUnderlineStyle(QTextCharFormat::WaveUnderline);
+            f.setUnderlineColor(error);
+            setFormat(i, 1, f);
+        }
+    }
+}
+
+ThemeEditorController::ThemeEditorController(QObject *parent)
+    : QObject(parent)
+    , m_comment(0x6B, 0x6B, 0x6B)
+    , m_selector(0xD3, 0x79, 0x18)
+    , m_property(0x8F, 0xB8, 0xE8)
+    , m_value(0xEA, 0xEA, 0xEA)
+    , m_error(0xE1, 0x50, 0x33)
+{
+}
+
+void ThemeEditorController::setDocument(QQuickTextDocument *document)
+{
+    if (document == m_document)
+        return;
+    if (m_highlighter)
+        delete m_highlighter.data();
+    m_document = document;
+    if (m_document && m_document->textDocument())
+    {
+        m_highlighter = new ThemeHighlighter(m_document->textDocument());
+        restyle();
+    }
+    emit documentChanged();
+}
+
+void ThemeEditorController::restyle()
+{
+    if (!m_highlighter)
+        return;
+    m_highlighter->comment = m_comment;
+    m_highlighter->selector = m_selector;
+    m_highlighter->property = m_property;
+    m_highlighter->value = m_value;
+    m_highlighter->error = m_error;
+    m_highlighter->rehighlight();
+}
+
+void ThemeEditorController::setCommentColor(const QColor &color) { m_comment = color; restyle(); }
+void ThemeEditorController::setSelectorColor(const QColor &color) { m_selector = color; restyle(); }
+void ThemeEditorController::setPropertyColor(const QColor &color) { m_property = color; restyle(); }
+void ThemeEditorController::setValueColor(const QColor &color) { m_value = color; restyle(); }
+void ThemeEditorController::setErrorColor(const QColor &color) { m_error = color; restyle(); }
+
+QVariantList ThemeEditorController::check(const QString &text)
+{
+    QList<RedesignPalette::Issue> issues;
+    RedesignPalette::parse(text, &issues);
+    QVariantList list;
+    QSet<int> lines;
+    for (const RedesignPalette::Issue &issue : issues)
+    {
+        const char *kind = issue.kind == RedesignPalette::Issue::UnknownProperty ? "property"
+                           : issue.kind == RedesignPalette::Issue::NotAColor ? "color" : "syntax";
+        list.append(QVariantMap { { QStringLiteral("line"), issue.line },
+                                  { QStringLiteral("kind"), QString::fromLatin1(kind) },
+                                  { QStringLiteral("text"), issue.text } });
+        lines.insert(issue.line);
+    }
+    if (m_highlighter && lines != m_highlighter->errorLines)
+    {
+        m_highlighter->errorLines = lines;
+        m_highlighter->rehighlight();
+    }
+    return list;
+}
+
+QString ThemeEditorController::withProperty(const QString &text, const QString &property, const QString &value,
+                                           const QString &scheme) const
+{
+    return RedesignPalette::withProperty(text, property, value, scheme);
+}
+
+QVariantMap ThemeEditorController::values(const QString &text, bool dark) const
+{
+    const RedesignPalette::Theme theme = RedesignPalette::parse(text);
+    const RedesignPalette::Scheme &scheme = dark ? theme.dark : theme.light;
+    QVariantMap map;
+    for (const RedesignPalette::Role &role : RedesignPalette::roles())
+    {
+        const QRgb grey = dark ? role.dark : role.light;
+        if (grey && scheme.roles.contains(grey))
+            map.insert(QString::fromLatin1(role.name), hexOf(scheme.roles.value(grey)));
+    }
+    if (scheme.accent.isValid())
+        map.insert(QStringLiteral("accent"), hexOf(scheme.accent));
+    return map;
+}
+
+QStringList ThemeEditorController::roleNames() const
+{
+    QStringList names;
+    for (const RedesignPalette::Role &role : RedesignPalette::roles())
+        names.append(QString::fromLatin1(role.name));
+    return names;
+}
+
+QColor ThemeEditorController::roleGrey(const QString &role, bool dark) const
+{
+    for (const RedesignPalette::Role &r : RedesignPalette::roles())
+        if (role == QLatin1String(r.name))
+        {
+            // (in light, the muted text is the text's grey)
+            const QRgb grey = dark ? r.dark : (r.light ? r.light : 0xFF2E2E2E);
+            return QColor::fromRgb(grey);
+        }
+    return {};
+}
+
+QString ThemeEditorController::readFile(const QString &path) const
+{
+    QFile file(path);
+    if (path.isEmpty() || file.size() > maxThemeSize || !file.open(QIODevice::ReadOnly))
+        return {};
+    return QString::fromUtf8(file.readAll());
+}
+
+bool ThemeEditorController::writeFile(const QString &path, const QString &text) const
+{
+    if (path.isEmpty())
+        return false;
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly))
+        return false;
+    file.write(text.toUtf8());
+    return file.commit();
+}

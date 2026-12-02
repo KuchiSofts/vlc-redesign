@@ -43,7 +43,7 @@ Controls.Button {
             textFormat: Text.PlainText
             text: control.text
             color: !control.enabled ? VLCStyle.redesign.color("#666666", "#7c7c7b")
-                 : control.primary ? "#161616" : VLCStyle.redesign.color("#8f8f8f", "#2e2e2e")
+                 : control.primary ? VLCStyle.redesign.tinted("#161616") : VLCStyle.redesign.color("#8f8f8f", "#2e2e2e")
             font: control.font
             verticalAlignment: Text.AlignVCenter
             // the advance unrounded (Qt's are in 1/64 px): measured 16

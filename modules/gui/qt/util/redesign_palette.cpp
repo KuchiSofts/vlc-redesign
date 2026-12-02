@@ -1,0 +1,587 @@
+/*****************************************************************************
+ * Copyright (C) 2026 VLC authors and VideoLAN
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *****************************************************************************/
+#ifdef HAVE_CONFIG_H
+# include "config.h"
+#endif
+
+#include "redesign_palette.hpp"
+
+#include <QRegularExpression>
+#include <QStringList>
+#include <QtMath>
+
+#include <algorithm>
+#include <cmath>
+
+namespace
+{
+// Slate: the hue and the strength measured on cool dark interfaces (panels at
+// OKLCH chroma 0.011 to 0.013, hue 268 to 280; texts near white at 0.008)
+constexpr double slateHue = 278.0;
+constexpr double slateStrength = 0.020;
+// A color gives 0.3 of its chroma, at most this: a vivid color tints the
+// panels clearly without turning them into its color
+constexpr double colorScale = 0.30;
+constexpr double maxStrength = 0.060;
+// Below this a tint cannot be seen: the design's greys
+constexpr double minStrength = 0.004;
+// A grey of the design: its channels at most this far apart (#C2C2C1, the
+// light theme's window, is one; #4C4A48, the warm window frame, is not)
+constexpr int greySpread = 2;
+
+double toLinear(double c)
+{
+    return c <= 0.04045 ? c / 12.92 : std::pow((c + 0.055) / 1.055, 2.4);
+}
+
+double toGamma(double c)
+{
+    c = std::clamp(c, 0.0, 1.0);
+    return c <= 0.0031308 ? 12.92 * c : 1.055 * std::pow(c, 1.0 / 2.4) - 0.055;
+}
+
+struct Lab
+{
+    double L, a, b;
+};
+
+// sRGB (linear) to OKLab and back (Björn Ottosson, 2020)
+Lab toOklab(double r, double g, double b)
+{
+    const double l = std::cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const double m = std::cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const double s = std::cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return { 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+             1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+             0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s };
+}
+
+void fromOklab(const Lab &lab, double &r, double &g, double &b)
+{
+    const double l_ = lab.L + 0.3963377774 * lab.a + 0.2158037573 * lab.b;
+    const double m_ = lab.L - 0.1055613458 * lab.a - 0.0638541728 * lab.b;
+    const double s_ = lab.L - 0.0894841775 * lab.a - 1.2914855480 * lab.b;
+    const double l = l_ * l_ * l_;
+    const double m = m_ * m_ * m_;
+    const double s = s_ * s_ * s_;
+    r = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
+    g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
+    b = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
+}
+
+Lab oklabOf(const QColor &color)
+{
+    const QColor rgb = color.toRgb();
+    return toOklab(toLinear(rgb.redF()), toLinear(rgb.greenF()), toLinear(rgb.blueF()));
+}
+
+bool inGamut(double r, double g, double b)
+{
+    constexpr double e = 1e-4;
+    return r >= -e && g >= -e && b >= -e && r <= 1 + e && g <= 1 + e && b <= 1 + e;
+}
+
+// A color of OKLab in sRGB: its chroma lowered until it fits (lightness kept)
+QColor colorOf(Lab lab, double alpha)
+{
+    double r = 0, g = 0, b = 0;
+    for (int i = 0; i < 14; ++i)
+    {
+        fromOklab(lab, r, g, b);
+        if (inGamut(r, g, b))
+            break;
+        lab.a *= 0.7;
+        lab.b *= 0.7;
+    }
+    QColor color = QColor::fromRgbF(static_cast<float>(toGamma(r)), static_cast<float>(toGamma(g)),
+                                    static_cast<float>(toGamma(b)));
+    color.setAlphaF(static_cast<float>(alpha));
+    return color;
+}
+
+bool isDesignGrey(const QColor &rgb)
+{
+    const int high = std::max({ rgb.red(), rgb.green(), rgb.blue() });
+    const int low = std::min({ rgb.red(), rgb.green(), rgb.blue() });
+    return high - low <= greySpread;
+}
+
+QString hex(const QColor &color)
+{
+    return color.alpha() < 255 ? color.name(QColor::HexArgb) : color.name();
+}
+
+// A color of CSS: #rgb, #rrggbb, #rrggbbaa (CSS puts the alpha last), rgb(),
+// rgba(), hsl(), hsla(), or a name QColor knows
+QColor parseColor(QString value)
+{
+    value = value.trimmed();
+    if (value.startsWith(QLatin1Char('#')))
+    {
+        const QString digits = value.mid(1);
+        static const QRegularExpression hexDigits(QStringLiteral("^[0-9A-Fa-f]+$"));
+        if (!hexDigits.match(digits).hasMatch())
+            return {};
+        if (digits.size() == 3 || digits.size() == 6)
+            return QColor::fromString(value);
+        if (digits.size() == 8)
+        {
+            QColor color = QColor::fromString(QLatin1Char('#') + digits.left(6));
+            color.setAlpha(digits.mid(6).toInt(nullptr, 16));
+            return color;
+        }
+        return {};
+    }
+    static const QRegularExpression function(
+        QStringLiteral("^(rgba?|hsla?)\\s*\\(([^)]*)\\)$"), QRegularExpression::CaseInsensitiveOption);
+    const QRegularExpressionMatch match = function.match(value);
+    if (match.hasMatch())
+    {
+        const QString name = match.captured(1).toLower();
+        QStringList parts = match.captured(2).split(QRegularExpression(QStringLiteral("[,\\s/]+")),
+                                                    Qt::SkipEmptyParts);
+        if (parts.size() < 3 || parts.size() > 4)
+            return {};
+        const auto number = [](const QString &part, double scale, bool *ok) {
+            QString text = part.trimmed();
+            const bool percent = text.endsWith(QLatin1Char('%'));
+            if (percent)
+                text.chop(1);
+            else if (text.endsWith(QLatin1String("deg")))
+                text.chop(3);
+            const double v = text.toDouble(ok);
+            return percent ? v / 100.0 : v / scale;
+        };
+        bool ok1 = false, ok2 = false, ok3 = false, ok4 = true;
+        double alpha = 1.0;
+        if (parts.size() == 4)
+            alpha = number(parts[3], 1.0, &ok4);
+        QColor color;
+        if (name.startsWith(QLatin1String("rgb")))
+            color = QColor::fromRgbF(static_cast<float>(std::clamp(number(parts[0], 255.0, &ok1), 0.0, 1.0)),
+                                     static_cast<float>(std::clamp(number(parts[1], 255.0, &ok2), 0.0, 1.0)),
+                                     static_cast<float>(std::clamp(number(parts[2], 255.0, &ok3), 0.0, 1.0)));
+        else
+        {
+            double h = parts[0].trimmed().remove(QLatin1String("deg")).toDouble(&ok1);
+            h = std::fmod(std::fmod(h, 360.0) + 360.0, 360.0) / 360.0;
+            color = QColor::fromHslF(static_cast<float>(h),
+                                     static_cast<float>(std::clamp(number(parts[1], 100.0, &ok2), 0.0, 1.0)),
+                                     static_cast<float>(std::clamp(number(parts[2], 100.0, &ok3), 0.0, 1.0)));
+        }
+        if (!(ok1 && ok2 && ok3 && ok4))
+            return {};
+        color.setAlphaF(static_cast<float>(std::clamp(alpha, 0.0, 1.0)));
+        return color;
+    }
+    return QColor::isValidColorName(value) ? QColor::fromString(value) : QColor();
+}
+
+const RedesignPalette::Role *roleNamed(const QString &name)
+{
+    for (const RedesignPalette::Role &role : RedesignPalette::roles())
+        if (name == QLatin1String(role.name))
+            return &role;
+    return nullptr;
+}
+}
+
+namespace RedesignPalette
+{
+QString originalChoice() { return QStringLiteral("original"); }
+QString slateChoice() { return QStringLiteral("slate"); }
+QString customChoice() { return QStringLiteral("custom"); }
+
+bool isValidChoice(const QString &choice)
+{
+    return choice == originalChoice() || choice == slateChoice() || choice == customChoice();
+}
+
+const QList<Role> &roles()
+{
+    // The design's tokens (VLCStyle.redesign) and their light values (Figma
+    // "Player - Light", VLCStyle.redesign._lightColors): in light, the muted
+    // text is the text's grey
+    static const QList<Role> list = {
+        { "background",     0xFF0E0E0E, 0xFFC2C2C1 },
+        { "surface",        0xFF191919, 0xFFABABAA },
+        { "surface-hover",  0xFF222222, 0xFF9C9C9B },
+        { "field",          0xFF090909, 0xFFDEDEDE },
+        { "border",         0xFF373737, 0xFF8E8E8D },
+        { "text",           0xFFEAEAEA, 0xFF2E2E2E },
+        { "text-secondary", 0xFF969696, 0xFF4D4D4D },
+        { "text-muted",     0xFF8F8F8F, 0 },
+        { "text-disabled",  0xFF404040, 0xFF929291 },
+    };
+    return list;
+}
+
+Tint slateTint()
+{
+    return { slateHue, slateStrength };
+}
+
+Tint tintFrom(const QColor &color)
+{
+    if (!color.isValid())
+        return {};
+    const Lab lab = oklabOf(color);
+    const double strength = std::min(std::hypot(lab.a, lab.b) * colorScale, maxStrength);
+    if (strength < minStrength)
+        return {};
+    double hue = qRadiansToDegrees(std::atan2(lab.b, lab.a));
+    if (hue < 0)
+        hue += 360;
+    return { hue, strength };
+}
+
+QColor slateAccent()
+{
+    return QColor(0x63, 0x66, 0xF1);
+}
+
+QColor apply(const QColor &color, const Tint &tint)
+{
+    if (tint.isNeutral() || !color.isValid())
+        return color;
+    const QColor rgb = color.toRgb();
+    if (!isDesignGrey(rgb))
+        return color;
+    const double lightness = std::clamp(oklabOf(rgb).L, 0.0, 1.0);
+    // most at mid lightness, none at black and at white
+    const double chroma = tint.strength * std::pow(std::sin(M_PI * lightness), 0.6);
+    const double hue = qDegreesToRadians(tint.hue);
+    return colorOf({ lightness, chroma * std::cos(hue), chroma * std::sin(hue) }, rgb.alphaF());
+}
+
+QColor apply(const QColor &color, const Scheme &scheme)
+{
+    if (!color.isValid())
+        return color;
+    const QColor rgb = color.toRgb();
+    const QRgb opaque = rgb.rgb() | 0xFF000000;
+    // a color of the design the theme names
+    const auto named = scheme.colors.constFind(opaque);
+    if (named != scheme.colors.constEnd())
+    {
+        QColor result = named->toRgb();
+        result.setAlphaF(rgb.alphaF() * result.alphaF());
+        return result;
+    }
+    if (scheme.roles.isEmpty() || !isDesignGrey(rgb) || opaque == 0xFF000000 || opaque == 0xFFFFFFFF)
+        return color;
+    const auto role = scheme.roles.constFind(opaque);
+    if (role != scheme.roles.constEnd())
+    {
+        QColor result = role->toRgb();
+        result.setAlphaF(rgb.alphaF() * result.alphaF());
+        return result;
+    }
+
+    // between the roles given, by the design's lightness: the two around it,
+    // mixed in OKLab; beyond the last ones, their color, lighter or darker
+    // by as much as the design's grey is (and fading to grey toward black
+    // or white)
+    struct Anchor { double design; Lab color; };
+    QList<Anchor> anchors;
+    anchors.reserve(scheme.roles.size());
+    for (auto it = scheme.roles.constBegin(); it != scheme.roles.constEnd(); ++it)
+        anchors.append({ oklabOf(QColor::fromRgb(it.key())).L, oklabOf(it.value()) });
+    std::sort(anchors.begin(), anchors.end(), [](const Anchor &x, const Anchor &y) { return x.design < y.design; });
+    const double L = oklabOf(rgb).L;
+    Lab result;
+    if (L <= anchors.first().design)
+    {
+        const Anchor &a = anchors.first();
+        const double k = a.design > 0 ? std::clamp(L / a.design, 0.0, 1.0) : 0.0;
+        result = { std::max(0.0, a.color.L - (a.design - L)), a.color.a * k, a.color.b * k };
+    }
+    else if (L >= anchors.last().design)
+    {
+        const Anchor &a = anchors.last();
+        const double k = a.design < 1 ? std::clamp((1 - L) / (1 - a.design), 0.0, 1.0) : 0.0;
+        result = { std::min(1.0, a.color.L + (L - a.design)), a.color.a * k, a.color.b * k };
+    }
+    else
+    {
+        int i = 0;
+        while (i + 1 < anchors.size() && anchors[i + 1].design < L)
+            ++i;
+        const Anchor &lo = anchors[i];
+        const Anchor &hi = anchors[i + 1];
+        const double t = hi.design > lo.design ? (L - lo.design) / (hi.design - lo.design) : 0.0;
+        result = { lo.color.L + (hi.color.L - lo.color.L) * t, lo.color.a + (hi.color.a - lo.color.a) * t,
+                   lo.color.b + (hi.color.b - lo.color.b) * t };
+    }
+    return colorOf(result, rgb.alphaF());
+}
+
+Theme parse(const QString &text, QList<Issue> *issues)
+{
+    Theme theme;
+    const auto issue = [issues](int line, Issue::Kind kind, const QString &what) {
+        if (issues)
+            issues->append({ line, kind, what });
+    };
+
+    // Comments out (their line breaks kept: the lines stay where they are)
+    QString source = text;
+    for (qsizetype start = source.indexOf(QLatin1String("/*")); start >= 0;
+         start = source.indexOf(QLatin1String("/*"), start))
+    {
+        qsizetype end = source.indexOf(QLatin1String("*/"), start + 2);
+        end = end < 0 ? source.size() : end + 2;
+        for (qsizetype k = start; k < end; ++k)
+            if (source[k] != QLatin1Char('\n'))
+                source[k] = QLatin1Char(' ');
+        start = end;
+    }
+
+    const auto lineAt = [&source](qsizetype position) {
+        return int(source.left(position).count(QLatin1Char('\n'))) + 1;
+    };
+    // where the text of a part starts (after its blank lines and spaces)
+    const auto firstVisible = [](const QString &part) {
+        qsizetype k = 0;
+        while (k < part.size() && part.at(k).isSpace())
+            ++k;
+        return k;
+    };
+
+    // The blocks: a selector, then its declarations; an @media gives the
+    // scheme of the blocks inside it
+    QList<QString> media;
+    qsizetype i = 0;
+    const qsizetype n = source.size();
+    static const QRegularExpression braces(QStringLiteral("[{}]"));
+    while (i < n)
+    {
+        const qsizetype brace = source.indexOf(braces, i);
+        if (brace < 0)
+        {
+            const QString rest = source.mid(i);
+            if (!rest.trimmed().isEmpty())
+                issue(lineAt(i + firstVisible(rest)), Issue::Syntax, rest.trimmed().left(40));
+            break;
+        }
+        if (source[brace] == QLatin1Char('}'))
+        {
+            // the end of an @media
+            if (!media.isEmpty())
+                media.removeLast();
+            else
+                issue(lineAt(brace), Issue::Syntax, QStringLiteral("}"));
+            i = brace + 1;
+            continue;
+        }
+
+        const QString head = source.mid(i, brace - i);
+        const QString selector = head.simplified();
+        const QString lower = selector.toLower();
+        if (lower.startsWith(QLatin1String("@media")))
+        {
+            media.append(lower.contains(QLatin1String("light")) ? QStringLiteral("light")
+                         : lower.contains(QLatin1String("dark")) ? QStringLiteral("dark") : QString());
+            i = brace + 1;
+            continue;
+        }
+        // the scheme of the block: "dark", "light", "" (both); an unknown
+        // selector's block is left out
+        QString scheme;
+        bool known = true;
+        if (lower == QLatin1String(":root") || lower == QLatin1String("html"))
+            scheme = media.isEmpty() ? QString() : media.last();
+        else if (lower == QLatin1String(":root.dark") || lower == QLatin1String(".dark"))
+            scheme = QStringLiteral("dark");
+        else if (lower == QLatin1String(":root.light") || lower == QLatin1String(".light"))
+            scheme = QStringLiteral("light");
+        else
+        {
+            known = false;
+            issue(lineAt(i + firstVisible(head)), Issue::Syntax, selector.left(40));
+        }
+
+        const qsizetype open = brace + 1;
+        const qsizetype close = source.indexOf(QLatin1Char('}'), open);
+        const qsizetype end = close < 0 ? n : close;
+        qsizetype at = open;
+        for (const QString &declaration : source.mid(open, end - open).split(QLatin1Char(';')))
+        {
+            const qsizetype here = at;
+            at += declaration.size() + 1;
+            if (!known || declaration.trimmed().isEmpty())
+                continue;
+            const int line = lineAt(here + firstVisible(declaration));
+            const qsizetype colon = declaration.indexOf(QLatin1Char(':'));
+            if (colon < 0)
+            {
+                issue(line, Issue::Syntax, declaration.trimmed().left(40));
+                continue;
+            }
+            const QString property = declaration.left(colon).trimmed().toLower();
+            const QString value = declaration.mid(colon + 1).trimmed();
+            if (!property.startsWith(QLatin1String("--")))
+            {
+                issue(line, Issue::UnknownProperty, property);
+                continue;
+            }
+            const QString name = property.mid(2);
+            const QColor color = parseColor(value);
+            if (!color.isValid())
+            {
+                issue(line, Issue::NotAColor, value.left(40));
+                continue;
+            }
+            const bool dark = scheme.isEmpty() || scheme == QLatin1String("dark");
+            const bool light = scheme.isEmpty() || scheme == QLatin1String("light");
+            if (name == QLatin1String("accent"))
+            {
+                if (dark)
+                    theme.dark.accent = color;
+                if (light)
+                    theme.light.accent = color;
+                continue;
+            }
+            if (name.startsWith(QLatin1String("design-")))
+            {
+                const QColor design = name.size() == 13 ? parseColor(QLatin1Char('#') + name.mid(7)) : QColor();
+                if (!design.isValid())
+                {
+                    issue(line, Issue::UnknownProperty, property);
+                    continue;
+                }
+                const QRgb key = design.rgb() | 0xFF000000;
+                if (dark)
+                    theme.dark.colors.insert(key, color);
+                if (light)
+                    theme.light.colors.insert(key, color);
+                continue;
+            }
+            const Role *role = roleNamed(name);
+            if (!role)
+            {
+                issue(line, Issue::UnknownProperty, property);
+                continue;
+            }
+            if (dark)
+                theme.dark.roles.insert(role->dark, color);
+            if (light && role->light)
+                theme.light.roles.insert(role->light, color);
+        }
+        if (close < 0)
+            issue(lineAt(n), Issue::Syntax, QStringLiteral("{"));
+        i = close < 0 ? n : close + 1;
+    }
+    for (int k = 0; k < media.size(); ++k)
+        issue(lineAt(n), Issue::Syntax, QStringLiteral("{"));
+    return theme;
+}
+
+QString themeText(const Tint &tint, const QColor &accent)
+{
+    const auto block = [&tint](bool dark) {
+        QString out;
+        for (const Role &role : roles())
+        {
+            const QRgb grey = dark ? role.dark : role.light;
+            if (!grey)
+                continue;
+            out += QStringLiteral("    --%1: %2;\n").arg(QLatin1String(role.name),
+                                                           hex(apply(QColor::fromRgb(grey), tint)));
+        }
+        return out;
+    };
+    QString text = QStringLiteral(
+        "/* A theme of VLC Media Player Redesign.\n"
+        "   Each line gives a part of the interface a color: the backgrounds, the\n"
+        "   lines and the texts; the shades between them follow by themselves.\n"
+        "   Any single color of the design can be set too: --design-191919: #20232a;\n"
+        "   Colors: #rgb, #rrggbb, #rrggbbaa, rgb(), hsl() or a name. */\n\n");
+    text += QStringLiteral(":root {\n    --accent: %1;\n}\n\n").arg(hex(accent.isValid() ? accent : QColor(0xD3, 0x79, 0x18)));
+    text += QStringLiteral("@media (prefers-color-scheme: dark) {\n  :root {\n") + block(true)
+            + QStringLiteral("  }\n}\n\n");
+    text += QStringLiteral("@media (prefers-color-scheme: light) {\n  :root {\n") + block(false)
+            + QStringLiteral("  }\n}\n");
+    return text;
+}
+
+QString withProperty(const QString &text, const QString &property, const QString &value, const QString &scheme)
+{
+    // the block of the scheme: inside its @media, or the plain :root
+    QString source = text;
+    const QString declaration = QStringLiteral("--%1: %2;").arg(property, value);
+    qsizetype blockOpen = -1;
+    qsizetype blockClose = -1;
+    if (scheme.isEmpty())
+    {
+        // the first :root not inside an @media
+        static const QRegularExpression root(QStringLiteral(":root\\s*\\{"));
+        int depth = 0;
+        for (qsizetype i = 0; i < source.size(); ++i)
+        {
+            if (source.at(i) == QLatin1Char('{'))
+            {
+                const QRegularExpressionMatch m = root.match(source, std::max<qsizetype>(0, i - 64));
+                if (depth == 0 && m.hasMatch() && m.capturedEnd() == i + 1)
+                {
+                    blockOpen = i;
+                    blockClose = source.indexOf(QLatin1Char('}'), i);
+                    break;
+                }
+                ++depth;
+            }
+            else if (source.at(i) == QLatin1Char('}'))
+                depth = std::max(0, depth - 1);
+        }
+    }
+    else
+    {
+        const QRegularExpression media(QStringLiteral("@media\\s*\\(\\s*prefers-color-scheme\\s*:\\s*%1\\s*\\)\\s*\\{\\s*:root\\s*\\{")
+                                           .arg(QRegularExpression::escape(scheme)));
+        const QRegularExpressionMatch m = media.match(source);
+        if (m.hasMatch())
+        {
+            blockOpen = m.capturedEnd() - 1;
+            blockClose = source.indexOf(QLatin1Char('}'), blockOpen);
+        }
+    }
+    if (blockOpen < 0 || blockClose < 0)
+    {
+        // the block added at the end
+        if (!source.endsWith(QLatin1Char('\n')) && !source.isEmpty())
+            source += QLatin1Char('\n');
+        if (scheme.isEmpty())
+            source += QStringLiteral("\n:root {\n    %1\n}\n").arg(declaration);
+        else
+            source += QStringLiteral("\n@media (prefers-color-scheme: %1) {\n  :root {\n    %2\n  }\n}\n").arg(scheme, declaration);
+        return source;
+    }
+    // the property replaced where the block has it, else added at its end
+    const QString body = source.mid(blockOpen + 1, blockClose - blockOpen - 1);
+    const QRegularExpression existing(QStringLiteral("(--%1\\s*:)[^;}]*;?").arg(QRegularExpression::escape(property)));
+    const QRegularExpressionMatch found = existing.match(body);
+    if (found.hasMatch())
+    {
+        const qsizetype start = blockOpen + 1 + found.capturedStart();
+        source.replace(start, found.capturedLength(), declaration);
+        return source;
+    }
+    // indented as the block's last declaration
+    static const QRegularExpression indentOf(QStringLiteral("\\n([ \\t]*)--"));
+    QString indent = QStringLiteral("    ");
+    QRegularExpressionMatchIterator it = indentOf.globalMatch(body);
+    while (it.hasNext())
+        indent = it.next().captured(1);
+    qsizetype insertAt = blockClose;
+    while (insertAt > blockOpen + 1 && source.at(insertAt - 1) != QLatin1Char('\n') && source.at(insertAt - 1).isSpace())
+        --insertAt;
+    source.insert(insertAt, indent + declaration + QLatin1Char('\n'));
+    return source;
+}
+}

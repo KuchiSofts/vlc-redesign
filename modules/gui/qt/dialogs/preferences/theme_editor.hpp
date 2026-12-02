@@ -1,0 +1,93 @@
+/*****************************************************************************
+ * Copyright (C) 2026 VLC authors and VideoLAN
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *****************************************************************************/
+#pragma once
+
+#include <QColor>
+#include <QObject>
+#include <QPointer>
+#include <QSet>
+#include <QSyntaxHighlighter>
+#include <QVariantList>
+#include <QVariantMap>
+
+#include <QQuickTextDocument>
+
+// The colors of a theme's text in the theme editor: comments, selectors and
+// @media, property names, values, and a wavy line under a line it cannot read
+class ThemeHighlighter : public QSyntaxHighlighter
+{
+    Q_OBJECT
+
+public:
+    explicit ThemeHighlighter(QTextDocument *document);
+
+    QColor comment, selector, property, value, error;
+    QSet<int> errorLines; // from 1
+
+protected:
+    void highlightBlock(const QString &text) override;
+};
+
+// The theme editor of Settings > Appearance > Colors (ThemeEditor.qml): the
+// text of a theme checked, a property set in it (the visual side writes the
+// text), the values a scheme has, and the text read from and written to a
+// file. The palette itself is previewed and saved by MainCtx.
+class ThemeEditorController : public QObject
+{
+    Q_OBJECT
+
+    // the editor's text, colored as it is typed
+    Q_PROPERTY(QQuickTextDocument *document READ document WRITE setDocument NOTIFY documentChanged FINAL)
+    Q_PROPERTY(QColor commentColor MEMBER m_comment WRITE setCommentColor FINAL)
+    Q_PROPERTY(QColor selectorColor MEMBER m_selector WRITE setSelectorColor FINAL)
+    Q_PROPERTY(QColor propertyColor MEMBER m_property WRITE setPropertyColor FINAL)
+    Q_PROPERTY(QColor valueColor MEMBER m_value WRITE setValueColor FINAL)
+    Q_PROPERTY(QColor errorColor MEMBER m_error WRITE setErrorColor FINAL)
+
+public:
+    explicit ThemeEditorController(QObject *parent = nullptr);
+
+    QQuickTextDocument *document() const { return m_document; }
+    void setDocument(QQuickTextDocument *document);
+    void setCommentColor(const QColor &color);
+    void setSelectorColor(const QColor &color);
+    void setPropertyColor(const QColor &color);
+    void setValueColor(const QColor &color);
+    void setErrorColor(const QColor &color);
+
+    // What the text says wrong: [{ line, kind ("syntax", "property",
+    // "color"), text }], its lines underlined
+    Q_INVOKABLE QVariantList check(const QString &text);
+    // The text with --property: value; in the block of a scheme ("dark",
+    // "light", or "" for :root)
+    Q_INVOKABLE QString withProperty(const QString &text, const QString &property, const QString &value,
+                                    const QString &scheme) const;
+    // The colors a scheme of the text gives: { role name: "#rrggbb", accent }
+    // (a role it leaves out is not there)
+    Q_INVOKABLE QVariantMap values(const QString &text, bool dark) const;
+    // The roles' names, in the editor's order
+    Q_INVOKABLE QStringList roleNames() const;
+    // The design's grey of a role in a scheme (for what the palette shown
+    // draws it as, MainCtx.paletteColor)
+    Q_INVOKABLE QColor roleGrey(const QString &role, bool dark) const;
+
+    // A theme file read (empty and false on an error), and written
+    Q_INVOKABLE QString readFile(const QString &path) const;
+    Q_INVOKABLE bool writeFile(const QString &path, const QString &text) const;
+
+signals:
+    void documentChanged();
+
+private:
+    void restyle();
+
+    QPointer<QQuickTextDocument> m_document;
+    QPointer<ThemeHighlighter> m_highlighter;
+    QColor m_comment, m_selector, m_property, m_value, m_error;
+};

@@ -209,7 +209,7 @@ Item {
             highlighted: index === root.selectedIndex || handleArea.pressed
             background: Rectangle {
                 color: queueRow.hovered || queueRow.highlighted
-                       ? (root.lightTheme ? "#b0b0b0" : "#262626") : "transparent"
+                       ? (root.lightTheme ? VLCStyle.redesign.tinted("#b0b0b0") : VLCStyle.redesign.tinted("#262626")) : "transparent"
                 radius: VLCStyle.dp(4, VLCStyle.scale)
             }
             contentItem: Item {
@@ -226,7 +226,7 @@ Item {
                     sourceSize: Qt.size(width, height)
                     smooth: !VLCStyle.redesign.svgExact(width, height, Screen.devicePixelRatio)
                     fillMode: Image.Pad
-                    color: root.lightTheme ? "#2e2e2e" : "transparent"
+                    color: root.lightTheme ? VLCStyle.redesign.tinted("#2e2e2e") : "transparent"
 
                     MouseArea {
                         id: handleArea
@@ -260,7 +260,7 @@ Item {
                     height: parent.height
                     textFormat: Text.PlainText
                     text: queueRow.title
-                    color: root.lightTheme ? "#4d4d4d" : VLCStyle.redesign.textSecondary
+                    color: root.lightTheme ? VLCStyle.redesign.tinted("#4d4d4d") : VLCStyle.redesign.textSecondary
                     elide: Text.ElideRight
                     horizontalAlignment: Text.AlignLeft
                     font.family: VLCStyle.redesign.fontFamily

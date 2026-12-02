@@ -275,7 +275,7 @@ RedesignIconButton {
                         width: parent.height - 6
                         height: width
                         radius: width / 2
-                        color: "#eaeaea"
+                        color: VLCStyle.redesign.tinted("#eaeaea")
                         Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
                     }
                 }

@@ -200,7 +200,7 @@ Item {
         elide: Text.ElideRight
         horizontalAlignment: Text.AlignLeft
         text: qsTr("Find the full list in the menu.")
-        color: "#6b6b6b"
+        color: VLCStyle.redesign.tinted("#6b6b6b")
         font.weight: Font.Normal
     }
 }

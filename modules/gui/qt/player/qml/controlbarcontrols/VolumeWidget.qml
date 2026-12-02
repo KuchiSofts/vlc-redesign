@@ -246,7 +246,7 @@ T.Pane {
                     source: VLCStyle.redesign.highContrast || VLCStyle.palette.isDark
                             ? "qrc:/redesign/volume-background.svg"
                             : SVGColorImage.colorize("qrc:/redesign/volume-background.svg")
-                                           .any({ "#090909": "#888888" }).uri()
+                                           .any({ "#090909": VLCStyle.redesign.tinted("#888888") }).uri()
                     color: VLCStyle.redesign.highContrast ? VLCStyle.redesign.border : "transparent"
                     width: VLCStyle.dp(89, VLCStyle.scale)
                     height: VLCStyle.dp(27.3633, VLCStyle.scale)

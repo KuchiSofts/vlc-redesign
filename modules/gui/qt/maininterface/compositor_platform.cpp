@@ -139,16 +139,28 @@ bool CompositorPlatform::makeMainInterface(MainCtx *mainCtx, std::function<void 
     msg_Dbg(m_intf, "display lock of the interface's layer: %s",
             lockFix ? "given back after a display outside the main thread"
                     : "left to Qt (6.11.3 or later, no such view, or the launch test's run without the fix)");
-    // For the launch test: four seconds after the start macOS is made to
-    // display the interface's layer outside the main thread, then the probe
-    // looks (with the fix: the lock free; without it: found held, given back)
+    // (without the wrapper the displays are not counted, and "held with
+    // nothing displayed" cannot be told from a long resize: only said then)
+    m_lockRelease = lockFix || lockTest;
+    // For the launch test: four seconds after the start, and when no probe
+    // is under way (one that already saw the lock free would say so and no
+    // other would follow), macOS is made to display the interface's layer
+    // outside the main thread; then the probe looks (with the fix: the lock
+    // free; without it: found held, given back)
     if (lockTest)
-        QTimer::singleShot(4000, this, [this]() {
-            if (!m_quickWindow)
+    {
+        auto *test = new QTimer(this);
+        connect(test, &QTimer::timeout, this, [this, test]() {
+            if (m_probing || !m_quickWindow)
                 return;
+            test->stop();
+            test->deleteLater();
             mac_platform::displayOutsideMainThreadForTest(m_quickWindow.data());
+            msg_Dbg(m_intf, "launch test: the interface's layer was displayed outside the main thread");
             probeInterfaceDrawing();
         });
+        QTimer::singleShot(4000, test, [test]() { test->start(250); });
+    }
     connect(m_rootWindow.get(), &QWindow::visibilityChanged, this, &CompositorPlatform::keepInterfaceAboveVideo);
 #endif
 
@@ -363,6 +375,16 @@ void CompositorPlatform::finishProbe(bool hasLock, bool lockEverFree)
         if (late || ++m_lockHeldSeconds < 2)
         {
             probeInterfaceDrawing();
+            return;
+        }
+        if (!m_lockRelease)
+        {
+            if (!m_probeReported)
+            {
+                m_probeReported = true;
+                msg_Info(m_intf, "the display lock of the interface's layer stayed held for two seconds (displays are "
+                                 "not counted here: nothing is given back)");
+            }
             return;
         }
         if (m_lockReleases < 4)

@@ -677,7 +677,9 @@ bool mac_platform::sampleDisplayLock(QWindow *window, int ms, QObject *context, 
     // meanwhile, and a slow thread must not make the measurement longer)
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         bool everFree = false;
-        NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:ms / 1000.0];
+        // (a clock that only goes forward: a step of the wall clock must not
+        // lengthen the measurement)
+        const CFTimeInterval deadline = CACurrentMediaTime() + ms / 1000.0;
         do {
             QReadWriteLock *lock = displayLockOf(layer);
             if (lock && lock->tryLockForRead()) {
@@ -685,7 +687,7 @@ bool mac_platform::sampleDisplayLock(QWindow *window, int ms, QObject *context, 
                 everFree = true;
             }
             [NSThread sleepForTimeInterval:0.05];
-        } while (deadline.timeIntervalSinceNow > 0);
+        } while (CACurrentMediaTime() < deadline);
         dispatch_async(dispatch_get_main_queue(), ^{
             if (alive)
                 done(everFree);
@@ -709,9 +711,17 @@ void mac_platform::displayOutsideMainThreadForTest(QWindow *window)
     if (!layer)
         return;
     [layer setNeedsDisplay];
+    // (the main thread waits here, two seconds at most: back in its run loop
+    // it would display the layer itself, perhaps first, and nothing would be
+    // displayed outside it. Not dispatch_sync, which may run the block on
+    // this thread. Qt's own path outside the main thread only writes a
+    // warning and queues to the main thread: nothing there waits for it.)
+    dispatch_semaphore_t displayed = dispatch_semaphore_create(0);
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         [layer displayIfNeeded];
+        dispatch_semaphore_signal(displayed);
     });
+    dispatch_semaphore_wait(displayed, dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC));
 }
 
 QList<QPair<QPoint, bool>> mac_platform::screensHdr()

@@ -86,6 +86,9 @@ private:
     int m_lockHeldSeconds = 0;
     int m_lockReleases = 0;
     bool m_probeReported = false;
+    // whether a level of the lock may be given back: where the displays are
+    // counted (the wrapper in place), or in the launch test's run without it
+    bool m_lockRelease = false;
 
     std::optional<QSize> m_pendingSize;
     std::optional<QPoint> m_pendingPosition;

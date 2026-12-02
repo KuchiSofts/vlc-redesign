@@ -39795,7 +39795,7 @@ msgstr "این زمان در رسانه وجود ندارد"
 
 #: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
 msgid "New Window"
-msgstr "پنجره جدید"
+msgstr "پنجرهٔ جدید"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml
 msgid "Ctrl + Shift + N"
@@ -39807,5 +39807,5 @@ msgid "Translucent sidebar"
 msgstr "نوار کناری نیمه‌شفاف"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred."
+msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "آنچه پشت پنجره است را به‌صورت محو از میان نوار کناری نشان می‌دهد."

@@ -40952,8 +40952,8 @@ msgstr "Ctrl + Shift + N"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
 msgid "Translucent sidebar"
-msgstr "Thanh bên trong mờ"
+msgstr "Thanh bên bán trong suốt"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred."
+msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Hiển thị mờ những gì ở phía sau cửa sổ qua thanh bên."

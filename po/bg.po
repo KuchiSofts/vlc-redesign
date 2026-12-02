@@ -40904,5 +40904,5 @@ msgid "Translucent sidebar"
 msgstr "Полупрозрачна странична лента"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred."
+msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Показва размазано през страничната лента това, което е зад прозореца."

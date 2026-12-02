@@ -41414,5 +41414,5 @@ msgid "Translucent sidebar"
 msgstr "Durchscheinende Seitenleiste"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred."
+msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Zeigt unscharf durch die Seitenleiste, was hinter dem Fenster liegt."

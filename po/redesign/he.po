@@ -3154,8 +3154,8 @@ msgid "Translucent sidebar"
 msgstr "סרגל צד שקוף למחצה"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred."
-msgstr "מציג במטושטש, דרך סרגל הצד, את מה שנמצא מאחורי החלון."
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "מציג בטשטוש, דרך סרגל הצד, את מה שנמצא מאחורי החלון."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79

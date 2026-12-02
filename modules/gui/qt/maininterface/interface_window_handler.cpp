@@ -27,6 +27,7 @@
 #include "util/screen_fit.hpp"
 #include "dialogs/dialogs/dialogmodel.hpp"
 #include <QScreen>
+#include <QDir>
 #include <QQmlProperty>
 #include <QPlatformSurfaceEvent>
 #include <algorithm>
@@ -152,7 +153,9 @@ InterfaceWindowHandler::InterfaceWindowHandler(qt_intf_t *_p_intf, MainCtx* main
         m_besideFirstWindow = true;
         if( !( m_window->windowStates() & ( Qt::WindowMaximized | Qt::WindowFullScreen ) ) )
         {
-            const int step = 32;
+            /* (a step for the second window, two for the third...: a third
+             * exactly over the second would not seem to have opened either) */
+            const int step = 32 * besideSlot();
             const QRect saved = m_window->geometry();
             const QRect screen = m_window->screen()->availableGeometry();
             /* (kept on the screen: a window as tall as the screen still moves
@@ -385,6 +388,27 @@ InterfaceWindowHandler::InterfaceWindowHandler(qt_intf_t *_p_intf, MainCtx* main
     });
 
     m_window->installEventFilter(this);
+}
+
+// VLC Redesign: the place of this copy among the windows opened beside the
+// first (New Window, issue #283): 1 for the second window, 2 for the third...
+// Each copy holds the lock file of its number until it ends, so a number is
+// free again when its window closes (and QLockFile frees one left by a copy
+// that crashed). No file to write, or eight windows already: 1.
+int InterfaceWindowHandler::besideSlot()
+{
+    const QString name = QDir::temp().filePath( QStringLiteral( "vlc-redesign-window-%1.lock" ) );
+    for( int slot = 1; slot <= 8; ++slot )
+    {
+        auto lock = std::make_unique<QLockFile>( name.arg( slot ) );
+        lock->setStaleLockTime( 0 );
+        if( lock->tryLock() )
+        {
+            m_besideLock = std::move( lock );
+            return slot;
+        }
+    }
+    return 1;
 }
 
 InterfaceWindowHandler::~InterfaceWindowHandler()

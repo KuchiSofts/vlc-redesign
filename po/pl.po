@@ -41137,5 +41137,5 @@ msgid "Translucent sidebar"
 msgstr "Półprzezroczysty pasek boczny"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred."
-msgstr "Pokazuje rozmyte, przez pasek boczny, to, co jest za oknem."
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "Pokazuje przez pasek boczny rozmyty obraz tego, co jest za oknem."

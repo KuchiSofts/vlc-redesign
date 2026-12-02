@@ -3205,7 +3205,7 @@ msgid "Translucent sidebar"
 msgstr "Прозирна бочна трака"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred."
+msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Приказује замућено кроз бочну траку оно што је иза прозора."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267

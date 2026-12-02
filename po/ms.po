@@ -40978,7 +40978,7 @@ msgstr "Masa ini tiada dalam media"
 
 #: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
 msgid "New Window"
-msgstr "Tetingkap baharu"
+msgstr "Tetingkap Baharu"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml
 msgid "Ctrl + Shift + N"
@@ -40990,5 +40990,5 @@ msgid "Translucent sidebar"
 msgstr "Bar sisi lut cahaya"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred."
+msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Menunjukkan apa yang ada di belakang tetingkap melalui bar sisi, secara kabur."

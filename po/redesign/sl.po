@@ -3218,7 +3218,7 @@ msgid "Translucent sidebar"
 msgstr "Prosojna stranska vrstica"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred."
+msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Skozi stransko vrstico zamegljeno prikaže, kar je za oknom."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267

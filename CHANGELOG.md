@@ -18,16 +18,16 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 ### Added
 
 - **New Window** (#283): the ⋯ menu (Media on macOS) opens one more window of the player, Ctrl+Shift+N, to play
-  a second thing beside the first (an ambient sound with the music). It opens beside the first window and
-  shares the settings; the library stays with the first window.
+  a second thing beside the first (an ambient sound with the music). It opens beside the first window, each
+  further one a step further, and shares the settings; the library stays with the first window.
 - **Android: long lists scroll by a thumb you can drag** (discussion #269): on a touch screen, a list of more
   than 12 rows (the TV catalog's 200 countries) gets the fast-scroll thumb, as the desktop's lists got a bar
   to drag in 0.9.3. With a remote, it moves row by row as before. (Android repository, PR #32.)
 
-- **A translucent side bar, as an option** (discussion #285): Settings > Interface > Window > Translucent
-  sidebar, off unless you turn it on. What is behind the window shows through the side bar, blurred by the
-  system, while the window is the active one (where the system can blur what is behind a window: Windows 11,
-  Windows 10 with transparency effects, KDE Plasma).
+- **A translucent sidebar, as an option** (discussion #285): Settings > Interface > Window > Translucent
+  sidebar, off unless you turn it on. What is behind the window shows through the sidebar, blurred by the
+  system, while the window is the active one. The option shows where the system can blur what is behind a
+  window (Windows 11, Windows 10 with transparency effects, KDE Plasma).
 
 ### Fixed
 
@@ -42,10 +42,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 ### Being looked into
 
 - **macOS: the player stops answering the mouse after another app was used** (#282): not reproduced and not
-  explained yet. This version adds a guard (the interface kept above the video in their window) and writes
-  to the log what state the interface is in when the app comes back, asking for a redraw if it is shown but
-  not drawn. The report came with the OpenGL video output chosen in Settings; the automatic one is the one
-  to try.
+  explained yet. This version adds a guard (the interface kept above the video in their window) and a probe:
+  when the window comes back, the interface is asked to draw once, and a line goes to the log if it gets no
+  turn to draw within a second. The report came with the OpenGL video output chosen in Settings; the
+  automatic one is the one to try.
 
 ### Technical
 
@@ -54,15 +54,16 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   libvlc), an endless loop on an unterminated quoted string in an HTTP header fixed, a type for the audio
   channel masks, FreeType 2.15.0, iconv 1.19.1, FriBidi 1.0.18. Our channel mixer (its matrix) kept, with
   their type.
-- Translations: "New Window", its shortcut and the two texts of the translucent side bar in the 72 languages;
-  the template.
+- Translations: "New Window", its shortcut and the two texts of the translucent sidebar in the 72 languages,
+  with each catalog's own words for window and sidebar; the template.
 - macOS launch test: a second copy started while the first runs must stay open beside it (the executable, and
-  `open -n -a` as New Window starts it).
+  `open -n -a` as New Window starts it), and an update is not swapped in under a copy that still runs.
 - macOS update: not swapped in while one more window of the app still runs from the bundle (taken the next
   time).
 - Each of these changes was reviewed on its own before it went in; what the reviews found is fixed here: the
   Open Media dialog grew twice and never shrank back, New Window did nothing on Linux with "one instance" on
-  and started a copy at every key repeat, the side bar option changed a corner of the default look.
+  and started a copy at every key repeat, the sidebar option changed a corner of the default look, the macOS
+  update's check for a running copy never fired, a third window opened exactly over the second.
 - Weblate: the catalogs exported against VideoLAN's master as merged here (`34d8d9e634`).
 
 ## [0.9.3] · 2026-11-30

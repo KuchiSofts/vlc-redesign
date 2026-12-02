@@ -180,16 +180,24 @@ apply)
     kill -0 "$pid" 2>/dev/null && die 6 "VLC is still running"
     # (one more window of the application, New Window: its files are not
     # replaced under it; the update is taken the next time)
-    # (a command that starts with the program of this bundle: not this script,
-    # not the search itself, not a helper of the copy that just quit)
+    # (a command that starts with a path to the program of this bundle: not
+    # this script, not a helper of the copy that just quit. The whole command
+    # lines, -ww; the two paths compared as files, -ef, so a copy started
+    # through a link to the folder counts too)
     program=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$target/Contents/Info.plist" 2>/dev/null)
-    # (the whole command lines, -ww; the path given through the environment: awk
-    # would read a backslash in an assignment as an escape)
-    if [ -n "$program" ] && ps -axww -o command= 2>/dev/null | VLC_UPDATE_PROGRAM="$target/Contents/MacOS/$program" awk '
-            BEGIN { t = ENVIRON["VLC_UPDATE_PROGRAM"] }
-            index($0, t) == 1 { c = substr($0, length(t) + 1, 1); if (c == "" || c == " ") found = 1 }
-            END { exit found ? 0 : 1 }'; then
-        die 6 "another window of VLC is still running"
+    if [ -n "$program" ]; then
+        inside="/Contents/MacOS/$program"
+        busy=
+        while IFS= read -r line; do
+            case "$line" in
+                /*"$inside"|/*"$inside "*)
+                    started="${line%%"$inside"*}$inside"
+                    [ "$started" -ef "$target$inside" ] && busy=1 ;;
+            esac
+        done <<RUNNING
+$(ps -axww -o command= 2>/dev/null)
+RUNNING
+        [ -n "$busy" ] && die 6 "another window of VLC is still running"
     fi
     [ -d "$staged" ] || die 4 "no staged update"
     old="$(dirname "$target")/.vlc-redesign-old.app"

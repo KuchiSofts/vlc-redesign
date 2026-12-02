@@ -40888,7 +40888,7 @@ msgstr "ಈ ಸಮಯ ಮಾಧ್ಯಮದಲ್ಲಿ ಇಲ್ಲ"
 
 #: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
 msgid "New Window"
-msgstr "ಹೊಸ ವಿಂಡೋ"
+msgstr "ಹೊಸ ಕಿಟಕಿ"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml
 msgid "Ctrl + Shift + N"
@@ -40897,8 +40897,8 @@ msgstr "Ctrl + Shift + N"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
 msgid "Translucent sidebar"
-msgstr "ಅರೆಪಾರದರ್ಶಕ ಸೈಡ್‌ಬಾರ್"
+msgstr "ಅರೆಪಾರದರ್ಶಕ ಪಕ್ಕಪಟ್ಟಿ"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred."
-msgstr "ವಿಂಡೋದ ಹಿಂದಿರುವುದನ್ನು ಸೈಡ್‌ಬಾರ್ ಮೂಲಕ ಮಸುಕಾಗಿ ತೋರಿಸುತ್ತದೆ."
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "ಕಿಟಕಿಯ ಹಿಂದಿರುವುದನ್ನು ಪಕ್ಕಪಟ್ಟಿಯ ಮೂಲಕ ಮಸುಕಾಗಿ ತೋರಿಸುತ್ತದೆ."

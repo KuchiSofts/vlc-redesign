@@ -227,7 +227,8 @@ T.Pane {
     // one (AcrylicBackground, as VLC's own side bar: drawn without blending,
     // it cuts through the page's background that lies under the side bar).
     // Not while the side bar lies over the page (useAcrylic, a small window:
-    // VLC's 694d51a7), where the page would show through instead.
+    // VLC's 694d51a7), where the desktop would show through in place of the
+    // page it covers.
     readonly property bool _glass: MainCtx.glassSidebar && MainCtx.hasAcrylicSurface
                                    && root.useAcrylic && !VLCStyle.redesign.highContrast
     readonly property color _edgeColor: VLCStyle.redesign.color(VLCStyle.redesign.windowBackground, "#c2c2c1")

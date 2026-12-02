@@ -3234,8 +3234,8 @@ msgid "Translucent sidebar"
 msgstr "Bår di costé translucide"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred."
-msgstr "Mostere çou k' i gn a padrî l' purnea åd triviè del bår di costé, tot flou."
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "Mostere çou k' i gn a padrî l' finiesse åd triviè del bår di costé, tot flou."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
@@ -7986,7 +7986,7 @@ msgstr "Cweri des éndjins di difuzaedje"
 
 #: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
 msgid "New Window"
-msgstr "Novea purnea"
+msgstr "Novele finiesse"
 
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"

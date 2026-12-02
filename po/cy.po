@@ -40168,7 +40168,7 @@ msgstr "Nid yw'r amser hwn yn y cyfryngau"
 
 #: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
 msgid "New Window"
-msgstr "Ffenestr newydd"
+msgstr "Ffenestr Newydd"
 
 #: modules/gui/qt/menus/qml/MainMenu.qml
 msgid "Ctrl + Shift + N"
@@ -40180,5 +40180,5 @@ msgid "Translucent sidebar"
 msgstr "Bar ochr tryleu"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred."
+msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Yn dangos yr hyn sydd y tu ôl i'r ffenestr drwy'r bar ochr, yn aneglur."

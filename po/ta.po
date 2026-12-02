@@ -39741,5 +39741,5 @@ msgid "Translucent sidebar"
 msgstr "ஒளிஊடுருவும் பக்கப்பட்டி"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred."
+msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "சாளரத்தின் பின்னால் இருப்பதை பக்கப்பட்டி வழியாக மங்கலாகக் காட்டுகிறது."

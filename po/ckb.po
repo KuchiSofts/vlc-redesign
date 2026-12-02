@@ -40408,8 +40408,8 @@ msgstr "Ctrl + Shift + N"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
 msgid "Translucent sidebar"
-msgstr "لاتەنیشتی نیمچە ڕوون"
+msgstr "شریتی لاتەنیشتی نیمچە ڕوون"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred."
-msgstr "ئەوەی لە پشت پەنجەرەکەیە بە لێڵی لە ڕێگەی لاتەنیشتەوە پیشان دەدات."
+msgid "Shows what is behind the window through the sidebar, blurred."
+msgstr "ئەوەی لە پشت پەنجەرەکەیە بە لێڵی لە ڕێگەی شریتی لاتەنیشتەوە پیشان دەدات."

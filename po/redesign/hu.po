@@ -3235,7 +3235,7 @@ msgid "Translucent sidebar"
 msgstr "Áttetsző oldalsáv"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred."
+msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Elmosva megjeleníti az oldalsávon át azt, ami az ablak mögött van."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267

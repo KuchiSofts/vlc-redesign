@@ -3249,7 +3249,7 @@ msgid "Translucent sidebar"
 msgstr "Barra taoibh tréshoilseach"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred."
+msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Taispeánann sé a bhfuil taobh thiar den fhuinneog tríd an mbarra taoibh, go doiléir."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267

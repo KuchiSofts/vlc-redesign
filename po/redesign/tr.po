@@ -3223,7 +3223,7 @@ msgid "Translucent sidebar"
 msgstr "Yarı saydam kenar çubuğu"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred."
+msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Pencerenin arkasındakini kenar çubuğunun içinden bulanık olarak gösterir."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
@@ -7929,7 +7929,7 @@ msgstr "Yayın aygıtlarını ara"
 
 #: modules/gui/qt/menus/menus.cpp modules/gui/qt/menus/qml/MainMenu.qml
 msgid "New Window"
-msgstr "Yeni pencere"
+msgstr "Yeni Pencere"
 
 #: modules/gui/qt/menus/menus.cpp:221 modules/gui/qt/menus/menus.cpp:939
 msgid "Quit at the end of play queue"

@@ -189,7 +189,13 @@ What is being worked on, updated as it changes (2026-11-10):
   window placed with ScreenFit::fitted; Open Media: never lowered by the screen limit, moved up when it grows
   past the bottom; a launch-test note says whether a throw in the interface is caught in the macOS build.
   Windows build d6da8602aa8 checked: Open Media 497 -> 725 -> 760 -> 725 -> 497 px through the toggles,
-  New Window 32 px beside the first, no QML warning, the row in Window, off. ✅ Android PR #32 (work/0.9.4, f51547b83):
+  New Window 32 px beside the first, no QML warning, the row in Window, off. Third round (the reviews of the
+  translations, the sidebar option and Android): 35 corrections in 21 catalogs (each catalog's own words,
+  checked by count before written), the hint says "sidebar"; the option's row shows only where the window
+  has the system's blurred backdrop; each further window takes its own step (a numbered lock file);
+  an unpacked AppImage starts its unpacked program; the macOS update compares the running programs as
+  files (-ef). TV (the living room set, the owner's leave): Country list opened with OK, 16 rows down with
+  the remote, no thumb, OK picks; the debug app removed after. ✅ Android PR #32 (work/0.9.4, f51547b83):
   RdDropdown lists over 12 rows get ListView fast scroll in touch mode (D#269 parity; no search field on
   Android: the device's own language/country lead the list, a keyboard in a popup is clumsy with a remote);
   checked on Pixel 3a API 34. SignPath (12-01): production signing needs approval by hand in SignPath; after

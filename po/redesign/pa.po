@@ -3147,7 +3147,7 @@ msgid "Translucent sidebar"
 msgstr "ਅਰਧ-ਪਾਰਦਰਸ਼ੀ ਸਾਈਡਬਾਰ"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred."
+msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "ਵਿੰਡੋ ਦੇ ਪਿੱਛੇ ਜੋ ਹੈ, ਉਸਨੂੰ ਸਾਈਡਬਾਰ ਰਾਹੀਂ ਧੁੰਦਲਾ ਦਿਖਾਉਂਦਾ ਹੈ।"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267

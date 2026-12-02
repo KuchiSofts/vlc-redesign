@@ -1125,10 +1125,14 @@ void DialogsProvider::newWindow()
     // An AppImage: the image itself (its own mount; the program of this
     // one's mount would lose its files when this window closes). Only when
     // this program runs from that image: the variable is also inherited
-    // from a launcher that is an AppImage itself.
+    // from a launcher that is an AppImage itself. Not an image that was
+    // unpacked to run (--appimage-extract-and-run, where it cannot be
+    // mounted): started again plainly it would not open, so the unpacked
+    // program is started as it is.
     const QString appImage = QFile::decodeName( qgetenv( "APPIMAGE" ) );
     const QString appDir = QFileInfo( QFile::decodeName( qgetenv( "APPDIR" ) ) ).canonicalFilePath();
     if( !appImage.isEmpty() && !appDir.isEmpty() && QFileInfo::exists( appImage )
+     && !QFileInfo( appDir ).fileName().startsWith( QLatin1String( "appimage_extracted_" ) )
      && QFileInfo( program ).canonicalFilePath().startsWith( appDir + QLatin1Char( '/' ) ) )
     {
         program = appImage;

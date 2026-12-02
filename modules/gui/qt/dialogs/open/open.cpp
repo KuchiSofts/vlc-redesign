@@ -289,20 +289,34 @@ void OpenDialog::fitHeight( const QSize &previousHint )
     /* (the height first: a higher minimum resizes the dialog at once, and
      * the change would be added to that) */
     int target = qMax( size().height() + change, hint.height() );
-    /* never taller than the screen shows: its buttons would be out of reach */
-    if( const QScreen *where = screen() )
+    /* Never made taller than the screen shows: its buttons would be out of
+     * reach. (A dialog already taller than that is not made lower by a part
+     * shown. Where the screen stops the growth, the part hidden again takes
+     * its whole height back: the dialog ends lower than it began, never
+     * under what its content needs.) */
+    const QScreen *where = screen();
+    const QRect available = where ? where->availableGeometry() : QRect();
+    if( where )
     {
-        const int limit = where->availableGeometry().height()
-                        - ( frameGeometry().height() - geometry().height() );
-        if( limit > 0 )
-        {
-            target = qMin( target, limit );
-            hint.setHeight( qMin( hint.height(), limit ) );
-        }
+        const int limit = qMax( available.height() - ( frameGeometry().height() - geometry().height() ),
+                                size().height() );
+        target = qMin( target, limit );
+        hint.setHeight( qMin( hint.height(), limit ) );
     }
     setMinimumSize( hint.boundedTo( maximumSize() ) );
-    if( size().isValid() && !isMaximized() && !isFullScreen() )
-        resize( size().width(), target );
+    if( !size().isValid() || isMaximized() || isFullScreen() )
+        return;
+    resize( size().width(), target );
+#ifndef Q_OS_MACOS
+    /* grown past the bottom of the screen: moved up by that much (not on
+     * macOS, where the dialog is a sheet of its window) */
+    if( where && isVisible() )
+    {
+        const int overflow = frameGeometry().bottom() - available.bottom();
+        if( overflow > 0 )
+            move( x(), qMax( available.top(), y() - overflow ) );
+    }
+#endif
 }
 
 void OpenDialog::toggleAdvancedPanel()

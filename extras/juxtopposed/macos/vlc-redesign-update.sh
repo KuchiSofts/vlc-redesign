@@ -183,8 +183,12 @@ apply)
     # (a command that starts with the program of this bundle: not this script,
     # not the search itself, not a helper of the copy that just quit)
     program=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$target/Contents/Info.plist" 2>/dev/null)
-    if [ -n "$program" ] && ps -axo command= 2>/dev/null | awk -v t="$target/Contents/MacOS/$program" \n        'index($0, t) == 1 { c = substr($0, length(t) + 1, 1); if (c == "" || c == " ") found = 1 }
-         END { exit found ? 0 : 1 }'; then
+    # (the whole command lines, -ww; the path given through the environment: awk
+    # would read a backslash in an assignment as an escape)
+    if [ -n "$program" ] && ps -axww -o command= 2>/dev/null | VLC_UPDATE_PROGRAM="$target/Contents/MacOS/$program" awk '
+            BEGIN { t = ENVIRON["VLC_UPDATE_PROGRAM"] }
+            index($0, t) == 1 { c = substr($0, length(t) + 1, 1); if (c == "" || c == " ") found = 1 }
+            END { exit found ? 0 : 1 }'; then
         die 6 "another window of VLC is still running"
     fi
     [ -d "$staged" ] || die 4 "no staged update"

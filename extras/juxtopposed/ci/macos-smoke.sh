@@ -141,6 +141,26 @@ update_with() {
     if [ $? = 0 ] && [ -d "$staged" ] && codesign --verify --deep --strict "$staged" 2>/dev/null; then
         note "ok: the update from the $2 is staged next to the app, its signature intact"
         true & gone=$!; wait $gone
+        # (issue #283) one more copy still running from the app: nothing is swapped under it (exit 6, the
+        # staged update and the app left as they are); once, with the disk image
+        if [ "$2" = "disk image" ]; then
+            "$installed/Contents/MacOS/$(basename "$exe")" -I dummy --aout=dummy --no-media-library vlc://pause:120 \
+                > "$work/update-busy.out" 2>&1 &
+            busy=$!
+            sleep 4
+            VLC_REDESIGN_UPDATE_NO_OPEN=1 /bin/sh "$updater" apply "$gone" "$staged" "$installed" 2> "$work/update-busy.log"
+            busy_code=$?
+            if kill -0 "$busy" 2>/dev/null && [ "$busy_code" = 6 ] && [ -d "$staged" ] && [ -d "$installed" ] \
+                && grep -q 'another window' "$work/update-busy.log"; then
+                note "ok: the update is not swapped in while another copy runs from the app (exit 6)"
+            else
+                fail "the update did not wait for a copy running from the app (exit $busy_code, the copy $(kill -0 "$busy" 2>/dev/null && echo running || echo gone): $(head -n 2 "$work/update-busy.log" | tr '\n' ' '))"
+            fi
+            kill "$busy" 2>/dev/null
+            sleep 1
+            kill -9 "$busy" 2>/dev/null
+            wait "$busy" 2>/dev/null
+        fi
         if VLC_REDESIGN_UPDATE_NO_OPEN=1 /bin/sh "$updater" apply "$gone" "$staged" "$installed" 2> "$work/update-apply-$2.log"                 && [ ! -e "$staged" ] && [ ! -e "$work/update/.vlc-redesign-old.app" ]                 && codesign --verify --deep --strict "$installed" 2>/dev/null; then
             note "ok: the update from the $2 is swapped in (the old app removed, the new one's signature intact)"
         else
@@ -494,6 +514,11 @@ sleep 10
 ended() { if kill -0 "$1" 2>/dev/null; then echo running; else wait "$1"; echo "ended with $?"; fi; }
 if kill -0 "$first_pid" 2>/dev/null && kill -0 "$second_pid" 2>/dev/null; then
     note "ok: a second copy started as a command stays open beside the first"
+    if has second 'play queue recovery: kept by the copy that already runs'; then
+        note "ok: the second copy leaves the play queue's recovery to the first (no exception)"
+    else
+        fail "the second copy did not say the play queue's recovery is kept by the first (second.log)"
+    fi
 else
     fail "a second copy started as a command did not stay (first $(ended "$first_pid"), second $(ended "$second_pid"))"
     for one in first second; do
@@ -595,6 +620,26 @@ if [ -n "$crashes" ]; then
 else
     note "ok: no crash report"
 fi
+
+# Not counted, after the crash reports were looked at: whether an exception thrown in the interface is caught in
+# this build at all (issue #283: the one of the play queue's recovery ended the second copy; the reason is not
+# known). The interface throws and catches one at its start when asked to.
+VLC_REDESIGN_TEST_EXCEPTIONS=1 "$exe" --verbose=2 --file-logging --logfile="$work/exceptions.log" --no-qt-privacy-ask \
+    --aout=dummy --no-media-library > "$work/exceptions.out" 2>&1 &
+canary=$!
+sleep 12
+if has exceptions 'exceptions: a throw in the interface is caught'; then
+    note "note: exceptions: a throw in the interface is caught in this build"
+elif kill -0 "$canary" 2>/dev/null; then
+    note "note: exceptions: the test line is not in the log (exceptions.log)"
+else
+    wait "$canary"
+    note "note: exceptions: a throw in the interface ENDS the program in this build (exit $?): $(tail -n 2 "$work/exceptions.out" | tr '\n' ' ')"
+fi
+kill "$canary" 2>/dev/null
+sleep 2
+kill -9 "$canary" 2>/dev/null
+wait "$canary" 2>/dev/null
 
 note "$failures failure(s)"
 [ $failures = 0 ]

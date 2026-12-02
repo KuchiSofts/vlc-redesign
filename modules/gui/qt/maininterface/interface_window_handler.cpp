@@ -153,11 +153,15 @@ InterfaceWindowHandler::InterfaceWindowHandler(qt_intf_t *_p_intf, MainCtx* main
         if( !( m_window->windowStates() & ( Qt::WindowMaximized | Qt::WindowFullScreen ) ) )
         {
             const int step = 32;
-            QRect beside = m_window->geometry().translated( step, step );
+            const QRect saved = m_window->geometry();
             const QRect screen = m_window->screen()->availableGeometry();
-            if( !screen.contains( beside ) )
-                beside.moveTopLeft( screen.topLeft() + QPoint( step, step ) );
-            if( screen.contains( beside ) )
+            /* (kept on the screen: a window as tall as the screen still moves
+             * sideways; one that leaves no room on either side stays where
+             * the first is, as a maximized one does) */
+            QRect beside = ScreenFit::fitted( saved.translated( step, step ), screen );
+            if( beside.topLeft() == saved.topLeft() )
+                beside = ScreenFit::fitted( saved.translated( -step, -step ), screen );
+            if( beside.size() == saved.size() && beside.topLeft() != saved.topLeft() )
                 m_window->setGeometry( beside );
         }
     }

@@ -125,11 +125,11 @@ bool CompositorPlatform::makeMainInterface(MainCtx *mainCtx, std::function<void 
     // window is told it is active only while its own view has the
     // keyboard, which ends with the first click in the interface.
     connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
-        if (state != Qt::ApplicationActive)
-            return;
-        checkInterfaceAfterReturn(false);
-        QTimer::singleShot(1000, this, [this]() { checkInterfaceAfterReturn(true); });
+        if (state == Qt::ApplicationActive)
+            probeInterfaceDrawing();
     });
+    // (the update requests the interface gets are counted: eventFilter)
+    m_quickWindow->installEventFilter(this);
     connect(m_rootWindow.get(), &QWindow::visibilityChanged, this, &CompositorPlatform::keepInterfaceAboveVideo);
 #endif
 
@@ -145,6 +145,8 @@ void CompositorPlatform::unloadGUI()
 {
     m_rootWindow->removeEventFilter(this);
 #ifdef Q_OS_MACOS
+    if (m_quickWindow)
+        m_quickWindow->removeEventFilter(this);
     // (the window tells its visibility once more as it is destroyed, after
     // the two windows this object looks at are gone)
     disconnect(m_rootWindow.get(), &QWindow::visibilityChanged, this, &CompositorPlatform::keepInterfaceAboveVideo);
@@ -202,6 +204,19 @@ QQuickItem *CompositorPlatform::activeFocusItem() const
 
 bool CompositorPlatform::eventFilter(QObject *watched, QEvent *event)
 {
+#ifdef Q_OS_MACOS
+    // VLC Redesign (issue #282): the interface's turns to draw are counted,
+    // and its drawing is probed when the window comes back on the screen
+    // (from another Space, from under a window, after the display slept)
+    if (m_quickWindow && watched == m_quickWindow.data())
+    {
+        if (event->type() == QEvent::UpdateRequest)
+            ++m_updateRequests;
+        return false;
+    }
+    if (watched == m_rootWindow.get() && event->type() == QEvent::Expose && m_rootWindow->isExposed())
+        probeInterfaceDrawing();
+#endif
     // Forward drag events to the child quick window,
     // as it is not done automatically by Qt with
     // nested windows:
@@ -240,31 +255,46 @@ void CompositorPlatform::keepInterfaceAboveVideo()
 #endif
 }
 
-// The state of the interface as the application comes back, and a second
-// later (issue #282): in the debug log every time; in the plain log, with a
-// redraw asked for, when the interface is shown but not drawn (the likelier
-// cause: its layer not presented again after the window was covered, which
+// A probe of the interface's drawing, when the application or its window
+// comes back (issue #282, not explained; the likelier cause: the interface's
+// layer no longer given its turn to draw after the window was covered, which
 // the OpenGL video output "macosx" can bring about by drawing from its own
-// thread).
-void CompositorPlatform::checkInterfaceAfterReturn(bool later)
+// thread; the interface then still takes clicks and shows nothing of them).
+// A second after the return the interface is asked to draw once; a second
+// later, if its window is on the screen and no request reached it, a line
+// says so in the plain log, with the state of the two views. The probe only
+// looks: asking again would not free a layer that is stuck. One probe a time.
+void CompositorPlatform::probeInterfaceDrawing()
 {
 #ifdef Q_OS_MACOS
-    if (!m_quickWindow || !m_videoWindow || !m_rootWindow)
+    if (m_probing || !m_quickWindow || !m_videoWindow || !m_rootWindow)
         return;
+    m_probing = true;
     keepInterfaceAboveVideo();
-    const QString views = mac_platform::describeViews(m_quickWindow.data(), m_videoWindow.data());
-    const bool shown = m_rootWindow->isVisible() && m_rootWindow->visibility() != QWindow::Minimized
-                    && m_quickWindow->isVisible();
-    msg_Dbg(m_intf, "back in the application%s: interface exposed %d, %s", later ? " (1 s later)" : "",
-            m_quickWindow->isExposed() ? 1 : 0, qtu(views));
-    if (later && shown && !m_quickWindow->isExposed())
-    {
-        msg_Info(m_intf, "the interface is shown but not drawn a second after the application came back: "
-                         "a redraw is asked for (%s)", qtu(views));
+    QTimer::singleShot(1000, this, [this]() {
+        if (!m_quickWindow || !m_videoWindow || !m_rootWindow
+         || !m_rootWindow->isExposed() || !m_quickWindow->isVisible())
+        {
+            // (not on the screen: another Space, covered, minimized, closing)
+            m_probing = false;
+            return;
+        }
+        msg_Dbg(m_intf, "the window is back: interface exposed %d, %s", m_quickWindow->isExposed() ? 1 : 0,
+                qtu(mac_platform::describeViews(m_quickWindow.data(), m_videoWindow.data())));
+        m_probeBase = m_updateRequests;
         m_quickWindow->requestUpdate();
-    }
-#else
-    Q_UNUSED(later);
+        QTimer::singleShot(1000, this, [this]() {
+            m_probing = false;
+            if (!m_quickWindow || !m_videoWindow || !m_rootWindow
+             || !m_rootWindow->isExposed() || !m_quickWindow->isVisible())
+                return;
+            if (m_updateRequests == m_probeBase)
+                msg_Info(m_intf, "the interface was asked to draw and got no turn in a second, its window on "
+                                 "the screen: it may show nothing new until the window is covered and shown "
+                                 "again (interface exposed %d, %s)", m_quickWindow->isExposed() ? 1 : 0,
+                         qtu(mac_platform::describeViews(m_quickWindow.data(), m_videoWindow.data())));
+        });
+    });
 #endif
 }
 

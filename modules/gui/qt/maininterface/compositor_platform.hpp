@@ -56,7 +56,7 @@ protected:
     // the interface kept above the video, and looked at when the application
     // comes back (macOS: issue #282)
     void keepInterfaceAboveVideo();
-    void checkInterfaceAfterReturn(bool later);
+    void probeInterfaceDrawing();
 
 private:
     int windowEnable(const vlc_window_cfg_t *) override;
@@ -70,6 +70,13 @@ private:
     std::unique_ptr<QWindow> m_rootWindow;
     QPointer<QWindow> m_videoWindow;
     QPointer<QQuickView> m_quickWindow;
+
+    // the probe of the interface's drawing (macOS, issue #282): the update
+    // requests the interface's window got, their count when it was asked for
+    // one, a probe under way
+    quint64 m_updateRequests = 0;
+    quint64 m_probeBase = 0;
+    bool m_probing = false;
 
     std::optional<QSize> m_pendingSize;
     std::optional<QPoint> m_pendingPosition;

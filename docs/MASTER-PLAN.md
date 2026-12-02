@@ -182,7 +182,14 @@ What is being worked on, updated as it changes (2026-11-10):
   now has it), useAcrylic honoured, row moved into Window and hidden on macOS, hint without "Needs Windows 11".
   macOS launch test 6b (first run): the second copy ended with 134, "uncaught exception of type
   std::exception": ModelRecoveryAgent threw (recovery file held by the first copy) and MainCtx's catch did not
-  get it on macOS -> a State instead of the throw (the real cause of #283 there). ✅ Android PR #32 (work/0.9.4, f51547b83):
+  get it on macOS -> a State instead of the throw (the real cause of #283 there). Second reviews: the macOS
+  update check had a literal backslash-n in place of a line continuation and could never fire (fixed, and the
+  launch test now starts a copy from the app and expects apply to exit 6); #282 probe counts the update
+  requests the interface gets after it was asked for one (exposed stays true in the suspected state); the new
+  window placed with ScreenFit::fitted; Open Media: never lowered by the screen limit, moved up when it grows
+  past the bottom; a launch-test note says whether a throw in the interface is caught in the macOS build.
+  Windows build d6da8602aa8 checked: Open Media 497 -> 725 -> 760 -> 725 -> 497 px through the toggles,
+  New Window 32 px beside the first, no QML warning, the row in Window, off. ✅ Android PR #32 (work/0.9.4, f51547b83):
   RdDropdown lists over 12 rows get ListView fast scroll in touch mode (D#269 parity; no search field on
   Android: the device's own language/country lead the list, a keyboard in a popup is clumsy with a remote);
   checked on Pixel 3a API 34. SignPath (12-01): production signing needs approval by hand in SignPath; after

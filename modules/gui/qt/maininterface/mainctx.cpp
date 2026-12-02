@@ -28,6 +28,8 @@
 
 #include "qt.hpp"
 
+#include <exception>
+
 #include <QQmlEngine>
 #include <QJSEngine>
 
@@ -144,6 +146,16 @@ const QEvent::Type MainCtx::ToolbarsNeedRebuild =
 
 namespace
 {
+
+// (for the launch test: thrown from a function of its own, as the play
+// queue's recovery threw from its constructor)
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((noinline))
+#endif
+void throwForTheLaunchTest()
+{
+    throw std::exception();
+}
 
 constexpr auto historyFilterKey = "redesign/recentplay-filter";
 
@@ -451,6 +463,19 @@ MainCtx::MainCtx(qt_intf_t *_p_intf)
     m_hotkeyThread->start();
 
     m_liveSettings = std::make_unique<LiveSettings>(p_intf);
+
+    // VLC Redesign: for the launch test only (issue #283). An exception thrown
+    // from here ended the program on macOS although it is caught just below;
+    // asked to, the interface throws one and says in the log that its catch
+    // got it.
+    if (qEnvironmentVariableIsSet("VLC_REDESIGN_TEST_EXCEPTIONS"))
+    {
+        try {
+            throwForTheLaunchTest();
+        } catch (...) {
+            msg_Info(p_intf, "exceptions: a throw in the interface is caught");
+        }
+    }
 
     try {
         m_playlistRecoveryAgent = std::make_unique<ModelRecoveryAgent>(settings,

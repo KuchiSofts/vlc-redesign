@@ -89,7 +89,7 @@ static void SetupMatrix( filter_sys_t *p_sys, vlc_channel_mask input, bool mono 
 
     for( unsigned i = 0; pi_vlc_chan_order_wg4[i]; i++ )
     {
-        const uint32_t chan = pi_vlc_chan_order_wg4[i];
+        const vlc_channel_mask chan = pi_vlc_chan_order_wg4[i];
         if( !( input & chan ) )
             continue;
 
@@ -241,7 +241,10 @@ static int OpenFilter( vlc_object_t *p_this )
                           || input == AOUT_CHANS_5_0_MIDDLE;
 
     /*
-     * TODO: We don't support any 8.1 input
+     * (to mono and stereo every layout goes through the matrix above, 8.1
+     * included: VideoLAN's 9964a1bde13, the stride of their 2.x to 1.0
+     * function, has nothing to fix here)
+     * TODO: We don't support any 8.1 input to 4.0 or 5.x
      * TODO: We don't support any 6.x input to 4.0
      */
     if( p_sys->work != NULL )

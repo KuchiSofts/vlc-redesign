@@ -58,6 +58,8 @@ static const Option entries[] = {
     {"interface", "qt:redesign/always-show-player-bar"},
     // the dim texts at the contrast of WCAG AA (VLCStyle.redesign.color())
     {"interface", "qt:redesign/increase-contrast"},
+    // a glass side bar (discussion #285): an option, off (SideNavigationPane.qml)
+    {"interface", "qt:redesign/glass-sidebar"},
     {"interface", "qt-opacity"}, {"interface", "qt-pause-minimized"},
     {"interface", "qt-auto-raise"}, {"interface", "qt-bgcone"},
     {"interface", "qt-embedded-open"}, {"interface", "qt-icon-change"},

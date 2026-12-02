@@ -759,6 +759,15 @@ void MainCtx::loadPrefs(const bool callSignals)
             emit alwaysShowPlayerBarChanged();
     }
 
+    /* "Translucent sidebar" of the settings (discussion #285) */
+    const bool glassSidebar = getSettings()->value( "redesign/glass-sidebar", false ).toBool();
+    if( glassSidebar != m_glassSidebar )
+    {
+        m_glassSidebar = glassSidebar;
+        if( callSignals )
+            emit glassSidebarChanged();
+    }
+
     /* "Increase text contrast" of the settings */
     const bool increaseContrast = getSettings()->value( "redesign/increase-contrast", false ).toBool();
     if( increaseContrast != m_increaseContrast )

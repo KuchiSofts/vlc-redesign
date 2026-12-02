@@ -394,6 +394,9 @@ const QtSettingOption qtSettingOptions[] = {
     { "redesign/always-show-player-bar", 'b', 1, 0, 0, N_("Always show the player bar"),
       N_("Keeps the player bar at the bottom of the library while nothing plays: Play starts "
          "the play queue, or opens files when it is empty.") },
+    { "redesign/glass-sidebar", 'b', 0, 0, 0, N_("Translucent sidebar"),
+      N_("What is behind the window shows through the side bar, blurred, while the window is active. "
+         "Needs Windows 11.") },
     { "redesign/increase-contrast", 'b', 0, 0, 0, N_("Increase text contrast"),
       N_("Draws the dim texts of the design (hints, descriptions, watched items) brighter, to the "
          "contrast the WCAG accessibility guidelines ask for (AA).") },

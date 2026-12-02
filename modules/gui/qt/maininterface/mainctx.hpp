@@ -204,6 +204,8 @@ class MainCtx : public QObject
     // stays while nothing plays
     Q_PROPERTY(bool alwaysShowPlayerBar READ alwaysShowPlayerBar NOTIFY alwaysShowPlayerBarChanged FINAL)
     Q_PROPERTY(bool increaseContrast READ increaseContrast NOTIFY increaseContrastChanged FINAL)
+    // "Translucent sidebar" of the settings (discussion #285; off: the design)
+    Q_PROPERTY(bool glassSidebar READ glassSidebar NOTIFY glassSidebarChanged FINAL)
     Q_PROPERTY(bool albumSections READ albumSections WRITE setAlbumSections NOTIFY albumSectionsChanged FINAL)
     Q_PROPERTY(bool lyricsMode READ lyricsMode WRITE setLyricsMode NOTIFY lyricsModeChanged FINAL)
     Q_PROPERTY(bool usingTouch READ usingTouch NOTIFY usingTouchChanged FINAL)
@@ -416,6 +418,7 @@ public:
     bool clickPauses() const { return m_clickPauses; }
     bool showErrorDialogs() const { return m_showErrorDialogs; }
     bool alwaysShowPlayerBar() const { return m_alwaysShowPlayerBar; }
+    bool glassSidebar() const { return m_glassSidebar; }
     bool increaseContrast() const;
     // "Show the file name in the title bar", "Window opacity" of the settings
     bool nameInTitle() const { return m_nameInTitle; }
@@ -761,6 +764,7 @@ protected:
     bool m_clickPauses = true;
     bool m_showErrorDialogs = true;
     bool m_alwaysShowPlayerBar = true;
+    bool m_glassSidebar = false;
     bool m_increaseContrast = false;
     bool m_nameInTitle = true;
     float m_windowOpacity = 1.f;
@@ -948,6 +952,7 @@ signals:
     void clickPausesChanged();
     void showErrorDialogsChanged();
     void alwaysShowPlayerBarChanged();
+    void glassSidebarChanged();
     void increaseContrastChanged();
     void contrastPaletteChanged();
     void nameInTitleChanged();

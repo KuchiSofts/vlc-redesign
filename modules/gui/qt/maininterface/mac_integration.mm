@@ -41,6 +41,7 @@
 #include <sys/resource.h>
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cmath>
 
 #include "mac_integration.hpp"
@@ -678,8 +679,9 @@ bool mac_platform::sampleDisplayLock(QWindow *window, int ms, QObject *context, 
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         bool everFree = false;
         // (a clock that only goes forward: a step of the wall clock must not
-        // lengthen the measurement)
-        const CFTimeInterval deadline = CACurrentMediaTime() + ms / 1000.0;
+        // lengthen the measurement. The C++ one: CACurrentMediaTime would
+        // need QuartzCore linked, which this plugin is not)
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(ms);
         do {
             QReadWriteLock *lock = displayLockOf(layer);
             if (lock && lock->tryLockForRead()) {
@@ -687,7 +689,7 @@ bool mac_platform::sampleDisplayLock(QWindow *window, int ms, QObject *context, 
                 everFree = true;
             }
             [NSThread sleepForTimeInterval:0.05];
-        } while (CACurrentMediaTime() < deadline);
+        } while (std::chrono::steady_clock::now() < deadline);
         dispatch_async(dispatch_get_main_queue(), ^{
             if (alive)
                 done(everFree);

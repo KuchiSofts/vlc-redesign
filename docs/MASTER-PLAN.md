@@ -153,7 +153,14 @@ What is being worked on, updated as it changes (2026-11-10):
   it needs real input, i.e. Windows Sandbox, which was busy. Checked later the same day in Windows Sandbox (real
   mouse and keys inside it only: qa\sandbox\d124.wsb): a Home card dragged into the empty queue is added, Space
   plays the queue, S stops, Ctrl+1 plays the media played last.
-- ✅ **0.9.4** (2026-12-02, an update release of the desktop apps, PR #281): fixes as the issues bring them. 12-02 (owner: fix all, then one upload):
+- 🟡 **0.9.5** (started 2026-12-02): fixes as the issues bring them. Waiting: #282's reporter (both macOS
+  causes fixed in 0.9.4), #266 and discussion #280 for their authors; the Android release starts with
+  VideoLAN's latest work merged (587 commits behind on 12-02) and brings PR #32.
+- ✅ **0.9.4** (2026-12-02, published 19:58 local, tag v0.9.4 = 4d5bbd0fe4, PR #281 merged as 1eef4c2463, 17
+  files; the in-app update 0.9.3 -> 0.9.4 checked on a Windows test copy: "Version 0.9.4 is available",
+  Update now, 8 MB, Restart now, 502 files, reopened, About 0.9.4; replies on #282 (open, the reporter asked
+  to confirm), #283 and #284 (closed), discussion #285, thanks on #277 and discussion #269; Welcome #7
+  updated; an update release of the desktop apps): fixes as the issues bring them. 12-02 (owner: fix all, then one upload):
   #284 OpenDialog::fitHeight (the dialog resized by the change of its sizeHint when the advanced panel or the
   extra-media row shows; reproduced on Windows); #283 DialogsProvider::newWindow (startDetached of the program
   with --no-one-instance; macOS `open -n -a` the bundle; AppImage $APPIMAGE), ⋯ menu + Media menu +

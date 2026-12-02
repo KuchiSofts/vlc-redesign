@@ -97,6 +97,15 @@ runs = json.loads(gh('run', 'list', '--commit', head, '--limit', '20', '--json',
 runs = {r['name']: r['databaseId'] for r in runs if r['conclusion'] == 'success' and r['event'] == 'pull_request'}
 for name in ('Windows build', 'Linux build', 'macOS build'):
     if name not in runs:
+        # (GitHub's listing by commit has left a run out, 0.9.4: the workflow's own list is asked; the artifact's
+        # commit is compared with this tree below, as for any run)
+        own = json.loads(gh('run', 'list', '--workflow', name, '--limit', '20', '--json',
+                            'databaseId,conclusion,event,headSha'))
+        for r in own:
+            if r['headSha'] == head and r['conclusion'] == 'success' and r['event'] == 'pull_request':
+                runs[name] = r['databaseId']
+                break
+    if name not in runs:
         sys.exit('No successful "%s" of this commit' % name)
 artifacts = {}
 for name in ('Windows build', 'Linux build', 'macOS build'):

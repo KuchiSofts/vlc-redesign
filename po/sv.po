@@ -40556,3 +40556,7 @@ msgstr "Genomskinligt sidofält"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Visar det som finns bakom fönstret, suddigt genom sidofältet."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Stäng först de andra VLC-fönstren och uppdatera sedan."

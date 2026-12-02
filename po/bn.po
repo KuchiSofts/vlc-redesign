@@ -40379,3 +40379,7 @@ msgstr "অর্ধস্বচ্ছ সাইডবার"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "উইন্ডোর পিছনে যা আছে তা সাইডবারের মধ্য দিয়ে ঝাপসাভাবে দেখায়।"
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "প্রথমে VLC-এর অন্য উইন্ডোগুলো বন্ধ করুন, তারপর আপডেট করুন।"

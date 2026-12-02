@@ -39910,3 +39910,7 @@ msgstr "Жартылай мөлдір бүйірлік тақта"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Терезенің артындағыны бүйірлік тақта арқылы бұлдыр етіп көрсетеді."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Алдымен VLC-тің басқа терезелерін жабыңыз, содан кейін жаңартыңыз."

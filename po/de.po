@@ -41416,3 +41416,7 @@ msgstr "Durchscheinende Seitenleiste"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Zeigt unscharf durch die Seitenleiste, was hinter dem Fenster liegt."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Schließen Sie zuerst die anderen VLC-Fenster und aktualisieren Sie dann."

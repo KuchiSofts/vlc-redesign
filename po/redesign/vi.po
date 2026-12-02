@@ -9775,6 +9775,10 @@ msgstr "GitHub đã bị hỏi quá thường xuyên từ mạng này. Hãy th�
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHub gửi phản hồi không mong đợi (%1)."
 
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Hãy đóng các cửa sổ VLC khác trước, rồi cập nhật."
+
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""
 "This update isn't signed by VLC Redesign, so it wasn't used. Download it "

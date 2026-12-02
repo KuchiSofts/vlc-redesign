@@ -40694,3 +40694,7 @@ msgstr "अर्धपारदर्शक बाजूपट्टी"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "खिडकीच्या मागे जे आहे ते बाजूपट्टीतून धूसर दाखवते."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "आधी VLC च्या इतर खिडक्या बंद करा, मग अपडेट करा."

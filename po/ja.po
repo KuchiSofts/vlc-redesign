@@ -40901,3 +40901,7 @@ msgstr "半透明のサイドバー"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "ウィンドウの背後にあるものを、サイドバー越しにぼかして表示します。"
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "先に他の VLC ウィンドウを閉じてから、アップデートしてください。"

@@ -39601,3 +39601,7 @@ msgstr "అర్ధపారదర్శక పక్కపట్టీ"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "కిటికీ వెనుక ఉన్నదాన్ని పక్కపట్టీ ద్వారా మసకగా చూపిస్తుంది."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "ముందుగా VLC యొక్క ఇతర కిటికీలను మూసివేసి, తర్వాత నవీకరించండి."

@@ -9702,6 +9702,10 @@ msgstr "या नेटवर्कवरून GitHub ला खूप वे�
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHub ने अनपेक्षित उत्तर पाठवले (%1)."
 
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "आधी VLC च्या इतर खिडक्या बंद करा, मग अपडेट करा."
+
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""
 "This update isn't signed by VLC Redesign, so it wasn't used. Download it "

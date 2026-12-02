@@ -40902,3 +40902,7 @@ msgstr "ಅರೆಪಾರದರ್ಶಕ ಪಕ್ಕಪಟ್ಟಿ"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "ಕಿಟಕಿಯ ಹಿಂದಿರುವುದನ್ನು ಪಕ್ಕಪಟ್ಟಿಯ ಮೂಲಕ ಮಸುಕಾಗಿ ತೋರಿಸುತ್ತದೆ."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "ಮೊದಲು VLC ಯ ಇತರ ಕಿಟಕಿಗಳನ್ನು ಮುಚ್ಚಿ, ನಂತರ ನವೀಕರಿಸಿ."

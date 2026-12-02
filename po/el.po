@@ -41780,3 +41780,7 @@ msgstr "Ημιδιαφανής πλευρική γραμμή"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Εμφανίζει θολά μέσα από την πλευρική γραμμή ό,τι βρίσκεται πίσω από το παράθυρο."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Κλείστε πρώτα τα άλλα παράθυρα του VLC και μετά ενημερώστε."

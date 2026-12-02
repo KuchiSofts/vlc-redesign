@@ -40392,3 +40392,7 @@ msgstr "Poolläbipaistev külgriba"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Näitab läbi külgriba hägusalt seda, mis on akna taga."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Sulge esmalt teised VLC aknad, seejärel värskenda."

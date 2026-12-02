@@ -40183,3 +40183,7 @@ msgstr "شريط جانبي شبه شفاف"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "يُظهر ما خلف النافذة عبر الشريط الجانبي بشكل ضبابي."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "أغلق نوافذ VLC الأخرى أولًا، ثم حدّث."

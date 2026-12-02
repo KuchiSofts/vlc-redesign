@@ -40620,3 +40620,7 @@ msgstr "Bilah sisi tembus pandang"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Menampilkan apa yang ada di belakang jendela melalui bilah sisi, secara buram."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Tutup dulu jendela VLC lainnya, lalu perbarui."

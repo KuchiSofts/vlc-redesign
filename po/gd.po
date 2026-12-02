@@ -40290,3 +40290,7 @@ msgstr "Bàr-taoibh trìd-shoillseach"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Seallaidh e na tha air cùlaibh na h-uinneige tron bhàr-taoibh, gu neo-shoilleir."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Dùin uinneagan eile VLC an toiseach, agus ùraich an uair sin."

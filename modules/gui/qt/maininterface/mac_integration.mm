@@ -34,9 +34,12 @@
 #import <AppKit/AppKit.h>
 #import <MediaPlayer/MediaPlayer.h>
 #import <Metal/Metal.h>
+#import <objc/message.h>
+#import <objc/runtime.h>
 
 #include <sys/resource.h>
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 
 #include "mac_integration.hpp"
@@ -45,8 +48,12 @@
 #include <QElapsedTimer>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QLibraryInfo>
 #include <QMenu>
+#include <QPointer>
+#include <QReadWriteLock>
 #include <QUrl>
+#include <QVersionNumber>
 #include <QWindow>
 
 #include "maininterface/mainctx.hpp"
@@ -564,6 +571,128 @@ QString mac_platform::describeViews(QWindow *top, QWindow *below)
         .arg(window.keyWindow ? 1 : 0)
         .arg((window.occlusionState & NSWindowOcclusionStateVisible) ? 1 : 0)
         .arg(responder ? QString::fromNSString(NSStringFromClass([responder class])) : QStringLiteral("nothing"));
+}
+
+namespace {
+std::atomic<quint64> displaysOnMain { 0 };
+std::atomic<quint64> displaysOffMain { 0 };
+IMP qtDisplayLayer = nullptr;
+
+// The display lock of a Metal layer of Qt (-[QMetalLayer displayLock], a
+// QReadWriteLock &: a pointer for the caller); null for any other layer
+QReadWriteLock *displayLockOf(CALayer *layer)
+{
+    static const SEL selector = NSSelectorFromString(@"displayLock");
+    if (!layer || ![layer respondsToSelector:selector])
+        return nullptr;
+    return ((QReadWriteLock *(*)(id, SEL))objc_msgSend)(layer, selector);
+}
+
+// -[QNSView displayLayer:] of Qt, then what Qt 6.11 adds to it: asked outside
+// the main thread, Qt 6.8 only asks for another display on the main thread
+// and returns, with the lock that marking the layer took still held. One
+// level is given back on the main thread once this turn is over (the lock is
+// recursive: the display asked for takes and gives back its own).
+void displayLayerGivingTheLockBack(id self, SEL command, CALayer *layer)
+{
+    const bool onMain = NSThread.isMainThread;
+    ((void (*)(id, SEL, CALayer *))qtDisplayLayer)(self, command, layer);
+    if (onMain) {
+        ++displaysOnMain;
+        return;
+    }
+    ++displaysOffMain;
+    if (!displayLockOf(layer))
+        return;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (QReadWriteLock *lock = displayLockOf(layer))
+            lock->unlock();
+    });
+}
+
+CALayer *layerOf(QWindow *window)
+{
+    if (!window || !window->handle())
+        return nil;
+    NSView *view = (__bridge NSView *)reinterpret_cast<void *>(window->winId());
+    return view.layer;
+}
+}
+
+bool mac_platform::installDisplayLockFix()
+{
+    static bool tried = false;
+    static bool installed = false;
+    if (tried)
+        return installed;
+    tried = true;
+    // (Qt 6.11 and later give the lock back themselves: twice would be wrong)
+    if (QLibraryInfo::version() >= QVersionNumber(6, 11, 0))
+        return false;
+    Class view = NSClassFromString(@"QNSView");
+    if (!view)
+        return false;
+    // (the method of QNSView itself, not one it inherits: only Qt's is wrapped)
+    const SEL selector = @selector(displayLayer:);
+    unsigned int count = 0;
+    Method *methods = class_copyMethodList(view, &count);
+    Method found = nullptr;
+    for (unsigned int i = 0; methods && i < count; ++i)
+        if (sel_isEqual(method_getName(methods[i]), selector))
+            found = methods[i];
+    free(methods);
+    if (!found)
+        return false;
+    qtDisplayLayer = method_getImplementation(found);
+    if (!qtDisplayLayer)
+        return false;
+    method_setImplementation(found, (IMP)displayLayerGivingTheLockBack);
+    installed = true;
+    return true;
+}
+
+mac_platform::DisplayCounts mac_platform::displayCounts()
+{
+    DisplayCounts counts;
+    counts.onMain = displaysOnMain.load();
+    counts.offMain = displaysOffMain.load();
+    return counts;
+}
+
+bool mac_platform::sampleDisplayLock(QWindow *window, int ms, QObject *context, std::function<void(bool)> done)
+{
+    CALayer *layer = layerOf(window);
+    if (!displayLockOf(layer))
+        return false;
+    const QPointer<QObject> alive(context);
+    const int tries = qMax(1, ms / 50);
+    // (the layer is kept by the blocks, and its lock with it)
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+        bool everFree = false;
+        for (int i = 0; i < tries && !everFree; ++i) {
+            QReadWriteLock *lock = displayLockOf(layer);
+            if (lock && lock->tryLockForRead()) {
+                lock->unlock();
+                everFree = true;
+            } else {
+                [NSThread sleepForTimeInterval:0.05];
+            }
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (alive)
+                done(everFree);
+        });
+    });
+    return true;
+}
+
+bool mac_platform::releaseDisplayLock(QWindow *window)
+{
+    QReadWriteLock *lock = displayLockOf(layerOf(window));
+    if (!lock)
+        return false;
+    lock->unlock();
+    return true;
 }
 
 QList<QPair<QPoint, bool>> mac_platform::screensHdr()

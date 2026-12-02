@@ -9733,6 +9733,10 @@ msgstr "از این شبکه بیش از حد به GitHub درخواست داد�
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "پاسخ GitHub غیرمنتظره بود (%1)."
 
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "ابتدا پنجره‌های دیگر VLC را ببندید، سپس به‌روزرسانی کنید."
+
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""
 "This update isn't signed by VLC Redesign, so it wasn't used. Download it "

@@ -20,6 +20,8 @@
 #ifndef MAC_INTEGRATION_HPP
 #define MAC_INTEGRATION_HPP
 
+#include <functional>
+
 #include <QObject>
 #include <QList>
 #include <QPair>
@@ -75,6 +77,35 @@ bool keepViewAbove(QWindow *top, QWindow *below);
 // How the two views of a window stand, for the log: which is above, whether
 // the window is the key one and shown on the screen, who has the keyboard.
 QString describeViews(QWindow *top, QWindow *below);
+
+/* Issue #282. Qt takes a lock when a Metal layer is marked as needing display
+ * and gives it back after the view has displayed it. Asked to display outside
+ * the main thread (macOS does so when a video output touches its OpenGL
+ * context from its own thread), Qt 6.8 declines and keeps the lock: from then
+ * on the frames the interface renders are dropped, while it still takes
+ * clicks. Qt 6.11 gives the lock back on that path (qtbase ba6380cc446,
+ * QTBUG-147933). installDisplayLockFix() does the same for an older Qt, by
+ * wrapping -[QNSView displayLayer:]; true when it is in place. Once. */
+bool installDisplayLockFix();
+
+// How often a view was asked to display on the main thread and outside it,
+// since the fix was installed (zeros when it is not)
+struct DisplayCounts
+{
+    quint64 onMain = 0;
+    quint64 offMain = 0;
+};
+DisplayCounts displayCounts();
+
+// Looks from another thread, for `ms` milliseconds, whether the display lock
+// of the window's layer is ever free; `done` is then called on the main
+// thread (not when `context` is gone). False, and nothing called, when the
+// window has no such lock.
+bool sampleDisplayLock(QWindow *window, int ms, QObject *context, std::function<void(bool everFree)> done);
+
+// One level of that lock given back, on the main thread. Held by another
+// thread, nothing changes (Qt writes a warning). False without such a lock.
+bool releaseDisplayLock(QWindow *window);
 }
 
 #endif // MAC_INTEGRATION_HPP

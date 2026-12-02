@@ -39869,3 +39869,7 @@ msgstr "Hálfgegnsæ hliðarstika"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Sýnir óskýrt í gegnum hliðarstikuna það sem er á bak við gluggann."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Lokaðu fyrst hinum VLC-gluggunum og uppfærðu svo."

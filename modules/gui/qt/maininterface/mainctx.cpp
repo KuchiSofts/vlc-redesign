@@ -30,6 +30,8 @@
 
 #include <exception>
 
+#include <QCryptographicHash>
+#include <QLockFile>
 #include <QQmlEngine>
 #include <QJSEngine>
 
@@ -146,6 +148,35 @@ const QEvent::Type MainCtx::ToolbarsNeedRebuild =
 
 namespace
 {
+
+// The places of the copies of this installation that this user runs (New
+// Window): 0 for the first copy, then one per window beside it. A lock file
+// each, held until the copy ends (QLockFile frees one a crashed copy left).
+// Per user: the runtime folder on Linux when there is one (/tmp is
+// everyone's: another user's file could be neither told from ours nor
+// removed). Per installation: the folder of the program, or the AppImage
+// itself (each copy of one runs from a mount of its own).
+constexpr int windowSlots = 9;
+
+QString windowSlotFile(int slot)
+{
+    QString folder = QDir::tempPath();
+    QString installation = QCoreApplication::applicationDirPath();
+#if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
+    const QString runtime = QFile::decodeName(qgetenv("XDG_RUNTIME_DIR"));
+    if (!runtime.isEmpty() && QFileInfo(runtime).isDir())
+        folder = runtime;
+    const QString appImage = QFile::decodeName(qgetenv("APPIMAGE"));
+    const QString appDir = QFileInfo(QFile::decodeName(qgetenv("APPDIR"))).canonicalFilePath();
+    if (!appImage.isEmpty() && !appDir.isEmpty()
+        && QFileInfo(QCoreApplication::applicationFilePath()).canonicalFilePath().startsWith(appDir + QLatin1Char('/')))
+        installation = appImage;
+#endif
+    const QString id = QString::fromLatin1(QCryptographicHash::hash(installation.toUtf8(), QCryptographicHash::Sha1)
+                                               .toHex().left(10));
+    // (the name made first: a folder's own name may hold a "%1")
+    return QDir(folder).filePath(QStringLiteral("vlc-redesign-window-%1-%2.lock").arg(id).arg(slot));
+}
 
 // (for the launch test: thrown from a function of its own, as the play
 // queue's recovery threw from its constructor)
@@ -500,7 +531,40 @@ MainCtx::MainCtx(qt_intf_t *_p_intf)
         }
     } catch (...) { }
 
+    // VLC Redesign: this copy's place among the copies that run (the first
+    // free one; a window beside the first never takes the first's)
+    for (int slot = m_otherCopyRuns ? 1 : 0; slot < windowSlots; ++slot)
+    {
+        auto lock = std::make_unique<QLockFile>(windowSlotFile(slot));
+        lock->setStaleLockTime(0);
+        if (lock->tryLock())
+        {
+            m_windowSlotLock = std::move(lock);
+            m_windowSlot = slot;
+            break;
+        }
+    }
+    msg_Dbg(p_intf, "place among the copies of this program that run: %d", m_windowSlot);
+
     m_initialEffectiveMainInterfaceMode = getEffectiveMainInterfaceMode();
+}
+
+bool MainCtx::otherWindowsOpen() const
+{
+    for (int slot = 0; slot < windowSlots; ++slot)
+    {
+        if (slot == m_windowSlot)
+            continue;
+        // (taken and given back at once when it is free; a copy that runs
+        // keeps its own)
+        QLockFile probe(windowSlotFile(slot));
+        probe.setStaleLockTime(0);
+        if (probe.tryLock())
+            probe.unlock();
+        else if (probe.error() == QLockFile::LockFailedError)
+            return true;
+    }
+    return false;
 }
 
 MainCtx::~MainCtx()

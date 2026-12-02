@@ -200,7 +200,19 @@ What is being worked on, updated as it changes (2026-11-10):
   function's unwind info then carries DW_CFA_AARCH64_negate_ra_state (27,929 of 27,930 entries of the Qt
   plugin, read from the built dylib), which the unwinder of macOS refuses: no catch ever ran on Apple
   silicon. macos-build.sh now configures with --disable-branch-protection; the check is counted in the
-  launch tests of all four platforms. ✅ Android PR #32 (work/0.9.4, f51547b83):
+  launch tests of all four platforms (Windows x64/ARM64 and Linux x86_64/aarch64 passed it on f1dcc1ba284).
+  Round 4 (the reviews of the probe, the exceptions fix and the New Window follow-ups). #282 HAS A CAUSE
+  CANDIDATE read in Qt 6.8.3's source: -[QNSView displayLayer:] returns early outside the main thread without
+  giving back QMetalLayer.displayLock (taken in setNeedsDisplayInRect:); the Metal present handler then skips
+  every frame (qrhimetal.mm) while input works. Upstream: qtbase ba6380cc446 (QTBUG-147933, 6.11/6.12 only).
+  The report's vout (macosx.m) flushes its NSOpenGLContext on its own thread. Done here: the method wrapped
+  (mac_integration.mm, Qt < 6.11) to give the lock back on the main thread; the probe now samples the lock
+  from another thread and gives a stuck level back (two seconds held, nothing displayed, four times at most).
+  The update: asked while other windows are open, it says "Close the other VLC windows first, then update."
+  (it closed the window and changed nothing); the macOS script gives the closed window back when it finds a
+  copy. Places per copy moved to MainCtx (per user, per installation; XDG_RUNTIME_DIR on Linux); the step
+  per axis. Translucent sidebar SEEN in Windows Sandbox with the GPU on (light theme): active = the wallpaper
+  blurred through the sidebar, inactive = the default look. ✅ Android PR #32 (work/0.9.4, f51547b83):
   RdDropdown lists over 12 rows get ListView fast scroll in touch mode (D#269 parity; no search field on
   Android: the device's own language/country lead the list, a keyboard in a popup is clumsy with a remote);
   checked on Pixel 3a API 34. SignPath (12-01): production signing needs approval by hand in SignPath; after

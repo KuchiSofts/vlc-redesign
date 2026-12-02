@@ -39581,3 +39581,7 @@ msgstr "半透明側邊欄"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "透過側邊欄以模糊效果顯示視窗後方的內容。"
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "請先關閉其他 VLC 視窗，然後再更新。"

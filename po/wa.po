@@ -40314,3 +40314,7 @@ msgstr "Bår di costé translucide"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Mostere çou k' i gn a padrî l' finiesse åd triviè del bår di costé, tot flou."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Cloyoz d' aprume les ôtès finiesses di VLC, et metoz a djoû après."

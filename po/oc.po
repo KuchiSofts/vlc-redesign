@@ -41349,3 +41349,7 @@ msgstr "Barra laterala translucida"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Mòstra en fosc, a travèrs la barra laterala, çò qu'es darrièr la fenèstra."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Tampatz d'en primièr las autras fenèstras de VLC, puèi metètz a jorn."

@@ -40263,3 +40263,7 @@ msgstr "Прозирна бочна трака"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Приказује замућено кроз бочну траку оно што је иза прозора."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Прво затворите остале VLC прозоре, затим ажурирајте."

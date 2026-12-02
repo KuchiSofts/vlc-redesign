@@ -39577,3 +39577,7 @@ msgstr "แถบด้านข้างแบบโปร่งแสง"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "แสดงสิ่งที่อยู่หลังหน้าต่างผ่านแถบด้านข้างแบบเบลอ"
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "ปิดหน้าต่าง VLC อื่น ๆ ก่อน แล้วจึงปรับปรุง"

@@ -39973,3 +39973,7 @@ msgstr "अर्धपारदर्शी साइडबार"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "विन्डोको पछाडि जे छ, त्यो साइडबारबाट धमिलो गरी देखाउँछ।"
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "पहिले VLC का अन्य विन्डोहरू बन्द गर्नुहोस्, त्यसपछि अद्यावधिक गर्नुहोस्।"

@@ -40413,3 +40413,7 @@ msgstr "شریتی لاتەنیشتی نیمچە ڕوون"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "ئەوەی لە پشت پەنجەرەکەیە بە لێڵی لە ڕێگەی شریتی لاتەنیشتەوە پیشان دەدات."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "سەرەتا پەنجەرەکانی تری VLC دابخە، پاشان نوێی بکەرەوە."

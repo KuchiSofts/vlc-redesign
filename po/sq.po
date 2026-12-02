@@ -39894,3 +39894,7 @@ msgstr "Shirit anësor i tejdukshëm"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Shfaq të turbullt, përmes shiritit anësor, atë që është pas dritares."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Mbyllni fillimisht dritaret e tjera të VLC-së, pastaj përditësoni."

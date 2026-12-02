@@ -41524,3 +41524,7 @@ msgstr "ნახევრად გამჭვირვალე გვერ�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "გვერდითი ზოლიდან ბუნდოვნად აჩვენებს იმას, რაც ფანჯრის უკანაა."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "ჯერ დახურეთ VLC-ის სხვა ფანჯრები, შემდეგ განაახლეთ."

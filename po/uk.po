@@ -41101,3 +41101,7 @@ msgstr "Напівпрозора бічна панель"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Показує розмито крізь бічну панель те, що розташоване за вікном."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Спочатку закрийте інші вікна VLC, потім оновіть."

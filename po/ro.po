@@ -40814,3 +40814,7 @@ msgstr "Bară laterală translucidă"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Arată estompat, prin bara laterală, ce se află în spatele ferestrei."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Închideți mai întâi celelalte ferestre VLC, apoi actualizați."

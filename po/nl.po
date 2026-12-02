@@ -41234,3 +41234,7 @@ msgstr "Doorschijnende zijbalk"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Toont wazig, door de zijbalk heen, wat er achter het venster is."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Sluit eerst de andere VLC-vensters en werk daarna bij."

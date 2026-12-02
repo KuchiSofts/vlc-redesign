@@ -39586,3 +39586,7 @@ msgstr "ਅਰਧ-ਪਾਰਦਰਸ਼ੀ ਸਾਈਡਬਾਰ"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "ਵਿੰਡੋ ਦੇ ਪਿੱਛੇ ਜੋ ਹੈ, ਉਸਨੂੰ ਸਾਈਡਬਾਰ ਰਾਹੀਂ ਧੁੰਦਲਾ ਦਿਖਾਉਂਦਾ ਹੈ।"
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "ਪਹਿਲਾਂ VLC ਦੀਆਂ ਹੋਰ ਵਿੰਡੋਆਂ ਬੰਦ ਕਰੋ, ਫਿਰ ਅੱਪਡੇਟ ਕਰੋ।"

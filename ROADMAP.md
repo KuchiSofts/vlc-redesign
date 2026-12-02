@@ -42,8 +42,8 @@ each reviewed before it is taken.
 - ✅ New Window: one more window of the player, to play a second thing beside the first (#283)
 - ✅ Open Media no longer squeezes its rows when "Play another media synchronously" is ticked (#284)
 - ✅ A translucent side bar as an option in Settings, off by default (discussion #285)
-- 🟡 macOS: the player stops answering the mouse after another app was used (#282): not explained yet; a
-  guard and a diagnostic are in, the reporter's retest with the automatic video output is awaited
+- 🟡 macOS: the interface stops showing what it draws after another app was used (#282): a lock that Qt 6.8
+  keeps after a display asked outside the main thread is now given back; the reporter's confirmation is awaited
 
 And as the issues bring them:
 

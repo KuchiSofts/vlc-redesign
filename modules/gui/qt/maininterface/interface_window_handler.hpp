@@ -24,9 +24,6 @@
 #include <QWindow>
 #include <QPointer>
 #include <QTimer>
-#include <QLockFile>
-
-#include <memory>
 #include "util/vlchotkeyconverter.hpp"
 
 class MainCtx;
@@ -111,10 +108,6 @@ protected:
     QRect m_normalGeometry;
     // one more window of the program: placed beside the first, its place not saved
     bool m_besideFirstWindow = false;
-    // its place among the windows opened beside the first: the lock file of
-    // that number, held until this copy ends
-    std::unique_ptr<QLockFile> m_besideLock;
-    int besideSlot();
     // the borders of the window Qt does not count (the resize borders of the
     // client side decoration on Windows): saved with the geometry, as Qt
     // restores it before the window exists, without them

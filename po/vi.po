@@ -40957,3 +40957,7 @@ msgstr "Thanh bên bán trong suốt"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Hiển thị mờ những gì ở phía sau cửa sổ qua thanh bên."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Hãy đóng các cửa sổ VLC khác trước, rồi cập nhật."

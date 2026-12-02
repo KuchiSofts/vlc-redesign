@@ -39755,3 +39755,7 @@ msgstr "Хагас тунгалаг хажуугийн самбар"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Цонхны ард байгаа зүйлийг хажуугийн самбараар бүдгэрүүлэн харуулна."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Эхлээд VLC-ийн бусад цонхыг хаагаад, дараа нь шинэчилнэ үү."

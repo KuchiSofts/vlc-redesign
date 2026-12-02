@@ -9672,6 +9672,10 @@ msgstr "ఈ నెట్‌వర్క్ నుండి GitHub‌ను చ�
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHub అనూహ్య స్పందనను పంపింది (%1)."
 
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "ముందుగా VLC యొక్క ఇతర కిటికీలను మూసివేసి, తర్వాత నవీకరించండి."
+
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""
 "This update isn't signed by VLC Redesign, so it wasn't used. Download it "

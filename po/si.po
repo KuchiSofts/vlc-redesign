@@ -39671,3 +39671,7 @@ msgstr "අර්ධ පාරදෘශ්‍ය පැති තීරුව"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "කවුළුවට පිටුපස ඇති දේ පැති තීරුව හරහා බොඳ ලෙස පෙන්වයි."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "පළමුව VLC හි අනෙක් කවුළු වසන්න, ඉන්පසු යාවත්කාලීන කරන්න."

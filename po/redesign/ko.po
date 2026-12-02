@@ -9698,6 +9698,10 @@ msgstr "이 네트워크에서 GitHub에 너무 많이 요청했습니다. 나�
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHub에서 예기치 않은 응답을 보냈습니다(%1)."
 
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "먼저 다른 VLC 창을 닫은 다음 업데이트하세요."
+
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""
 "This update isn't signed by VLC Redesign, so it wasn't used. Download it "

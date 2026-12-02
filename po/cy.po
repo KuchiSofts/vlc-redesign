@@ -40182,3 +40182,7 @@ msgstr "Bar ochr tryleu"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Yn dangos yr hyn sydd y tu ôl i'r ffenestr drwy'r bar ochr, yn aneglur."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Caewch ffenestri eraill VLC yn gyntaf, yna diweddarwch."

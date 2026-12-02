@@ -27,7 +27,6 @@
 #include "util/screen_fit.hpp"
 #include "dialogs/dialogs/dialogmodel.hpp"
 #include <QScreen>
-#include <QDir>
 #include <QQmlProperty>
 #include <QPlatformSurfaceEvent>
 #include <algorithm>
@@ -100,6 +99,23 @@ const Qt::Key InterfaceWindowHandler::kc[10] =
         Qt::Key_B, Qt::Key_A
 };
 
+/* VLC Redesign: how far a window opened beside the first moves on one axis
+ * (New Window, issue #283). `slot` steps toward the far edge while they fit
+ * in the room there, else the steps left over toward the near edge when they
+ * fit there, else not at all. */
+static const int besideStep = 32;
+
+static int besideShift( int slot, int roomAfter, int roomBefore )
+{
+    const int after = qMax( 0, roomAfter ) / besideStep;
+    if( slot <= after )
+        return besideStep * slot;
+    const int before = qMax( 0, roomBefore ) / besideStep;
+    if( slot - after <= before )
+        return -besideStep * ( slot - after );
+    return 0;
+}
+
 InterfaceWindowHandler::InterfaceWindowHandler(qt_intf_t *_p_intf, MainCtx* mainCtx, QWindow* window, QObject *parent)
     : QObject(parent)
     , p_intf(_p_intf)
@@ -153,19 +169,20 @@ InterfaceWindowHandler::InterfaceWindowHandler(qt_intf_t *_p_intf, MainCtx* main
         m_besideFirstWindow = true;
         if( !( m_window->windowStates() & ( Qt::WindowMaximized | Qt::WindowFullScreen ) ) )
         {
-            /* (a step for the second window, two for the third...: a third
-             * exactly over the second would not seem to have opened either) */
-            const int step = 32 * besideSlot();
+            /* (a step for the second window, two for the third...: toward the
+             * bottom right while there is room on the screen, then toward the
+             * top left. With room on neither side of an axis, a window as
+             * wide or tall as the screen, it stays where it is on that axis.
+             * A step is left free above: a system title bar stands there) */
+            const int slot = qMax( 1, m_mainCtx->windowSlot() );
             const QRect saved = m_window->geometry();
             const QRect screen = m_window->screen()->availableGeometry();
-            /* (kept on the screen: a window as tall as the screen still moves
-             * sideways; one that leaves no room on either side stays where
-             * the first is, as a maximized one does) */
-            QRect beside = ScreenFit::fitted( saved.translated( step, step ), screen );
-            if( beside.topLeft() == saved.topLeft() )
-                beside = ScreenFit::fitted( saved.translated( -step, -step ), screen );
-            if( beside.size() == saved.size() && beside.topLeft() != saved.topLeft() )
-                m_window->setGeometry( beside );
+            const int dx = besideShift( slot, screen.right() - saved.right(), saved.left() - screen.left() );
+            const int dy = besideShift( slot, screen.bottom() - saved.bottom(),
+                                        saved.top() - screen.top() - besideStep );
+            if( dx != 0 || dy != 0 )
+                m_window->setGeometry( saved.translated( dx, dy ) );
+            msg_Dbg( p_intf, "window beside the first: place %d, moved by %d,%d", slot, dx, dy );
         }
     }
 
@@ -388,27 +405,6 @@ InterfaceWindowHandler::InterfaceWindowHandler(qt_intf_t *_p_intf, MainCtx* main
     });
 
     m_window->installEventFilter(this);
-}
-
-// VLC Redesign: the place of this copy among the windows opened beside the
-// first (New Window, issue #283): 1 for the second window, 2 for the third...
-// Each copy holds the lock file of its number until it ends, so a number is
-// free again when its window closes (and QLockFile frees one left by a copy
-// that crashed). No file to write, or eight windows already: 1.
-int InterfaceWindowHandler::besideSlot()
-{
-    const QString name = QDir::temp().filePath( QStringLiteral( "vlc-redesign-window-%1.lock" ) );
-    for( int slot = 1; slot <= 8; ++slot )
-    {
-        auto lock = std::make_unique<QLockFile>( name.arg( slot ) );
-        lock->setStaleLockTime( 0 );
-        if( lock->tryLock() )
-        {
-            m_besideLock = std::move( lock );
-            return slot;
-        }
-    }
-    return 1;
 }
 
 InterfaceWindowHandler::~InterfaceWindowHandler()

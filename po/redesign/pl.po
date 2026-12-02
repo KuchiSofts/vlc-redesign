@@ -9885,6 +9885,10 @@ msgstr "GitHub otrzymał zbyt wiele zapytań z tej sieci. Spróbuj ponownie pó�
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "GitHub zwrócił nieoczekiwaną odpowiedź (%1)."
 
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Najpierw zamknij pozostałe okna VLC, a potem zaktualizuj."
+
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""
 "This update isn't signed by VLC Redesign, so it wasn't used. Download it "

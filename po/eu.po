@@ -41466,3 +41466,7 @@ msgstr "Alboko barra zeharrargia"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Leihoaren atzean dagoena lausotuta erakusten du alboko barraren bidez."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Itxi lehenik VLCren beste leihoak, eta gero eguneratu."

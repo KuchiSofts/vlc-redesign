@@ -41152,3 +41152,7 @@ msgstr "Yarı saydam kenar çubuğu"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Pencerenin arkasındakini kenar çubuğunun içinden bulanık olarak gösterir."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Önce diğer VLC pencerelerini kapatın, sonra güncelleyin."

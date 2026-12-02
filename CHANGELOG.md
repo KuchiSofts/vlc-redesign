@@ -19,7 +19,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 - **New Window** (#283): the ⋯ menu (Media on macOS) opens one more window of the player, Ctrl+Shift+N, to play
   a second thing beside the first (an ambient sound with the music). It opens beside the first window, each
-  further one a step further, and shares the settings; the library stays with the first window.
+  further one a step further, and shares the settings; the library stays with the first window. An update
+  asks you to close the other windows first.
 - **Android: long lists scroll by a thumb you can drag** (discussion #269): on a touch screen, a list of more
   than 12 rows (the TV catalog's 200 countries) gets the fast-scroll thumb, as the desktop's lists got a bar
   to drag in 0.9.3. With a remote, it moves row by row as before. (Android repository, PR #32.)
@@ -34,23 +35,21 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **macOS: a second copy of the app opens** (#283): it ended at once, with a crash report, because the play
   queue's recovery file is held by the first copy and the error that says so was not caught there. A second
   copy now simply runs without a queue to recover, as on Windows and Linux.
-- **Apple silicon: an error inside the app no longer ends it** (found with #283): no C++ exception was caught
-  anywhere in the app on M-series Macs, so every error reported that way closed the player with a crash
-  report (the second copy above; a damaged file in a module that reads with exceptions). The build signed
-  its return addresses (AArch64 branch protection), which the unwinder of macOS does not follow; it no longer
-  does.
+- **Apple silicon: an error inside the app no longer ends it** (found with #283): on M-series Macs an error
+  that the player's own code reports as a C++ exception was not caught, so it closed the player with a crash
+  report (the second copy above; a damaged MKV file). The build marked its return addresses as signed
+  (AArch64 branch protection), and the search for the code that handles the error stopped there; it no
+  longer does.
+- **macOS: the interface no longer stops showing what it draws** (#282, to be confirmed by its reporter): the
+  player still took clicks but showed nothing of them after another app was used. Qt 6.8 keeps a lock around
+  the drawing of a window when macOS asks for a display outside the main thread, which the OpenGL video
+  output of the report can bring about; from then on every frame of the interface is dropped. The lock is now
+  given back, as Qt 6.11 does. Each time the window comes back the player also looks at that lock, gives it
+  back if it is stuck, and says so in the log.
 - **Open Media no longer squeezes its rows** (#284): with "Show more options", ticking "Play another media
   synchronously" added a row to a dialog that kept its height, and everything above was pressed together.
   The dialog now takes the height its content needs each time a part of it is shown or hidden, and gives it
   back; never taller than the screen.
-
-### Being looked into
-
-- **macOS: the player stops answering the mouse after another app was used** (#282): not reproduced and not
-  explained yet. This version adds a guard (the interface kept above the video in their window) and a probe:
-  when the window comes back, the interface is asked to draw once, and a line goes to the log if it gets no
-  turn to draw within a second. The report came with the OpenGL video output chosen in Settings; the
-  automatic one is the one to try.
 
 ### Technical
 
@@ -67,10 +66,18 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   time).
 - Launch tests on Windows (x64 and ARM64), Linux and macOS: the interface throws an exception at its start
   and must catch it.
+- macOS launch test: the display lock fix is in place and no run finds the lock stuck; a note of what the
+  OpenGL output does when the app is hidden and shown; `ps` shows a program in a folder named in another
+  alphabet (the update's check for a running copy reads it). The macOS build refuses a build folder that was
+  configured with branch protection.
+- Every copy of the program holds a place (a lock file per user and per installation): the step of a window
+  opened beside the first, and what tells an update that other windows are open.
+- Translation: "Close the other VLC windows first, then update." in the 72 languages.
 - Each of these changes was reviewed on its own before it went in; what the reviews found is fixed here: the
   Open Media dialog grew twice and never shrank back, New Window did nothing on Linux with "one instance" on
   and started a copy at every key repeat, the sidebar option changed a corner of the default look, the macOS
-  update's check for a running copy never fired, a third window opened exactly over the second.
+  update's check for a running copy never fired, a third window opened exactly over the second, an update
+  with a second window open closed the first and changed nothing.
 - Weblate: the catalogs exported against VideoLAN's master as merged here (`7021b625f9`).
 
 ## [0.9.3] · 2026-11-30

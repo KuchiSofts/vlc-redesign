@@ -1127,15 +1127,20 @@ void DialogsProvider::newWindow()
     // this program runs from that image: the variable is also inherited
     // from a launcher that is an AppImage itself. Not an image that was
     // unpacked to run (--appimage-extract-and-run, where it cannot be
-    // mounted): started again plainly it would not open, so the unpacked
-    // program is started as it is.
+    // mounted): started again with that option, each copy would unpack into
+    // the same folder and remove it as it ends, under the others. The
+    // unpacked program is started as it is; it lasts as long as the window
+    // that unpacked it (said in the log).
     const QString appImage = QFile::decodeName( qgetenv( "APPIMAGE" ) );
     const QString appDir = QFileInfo( QFile::decodeName( qgetenv( "APPDIR" ) ) ).canonicalFilePath();
     if( !appImage.isEmpty() && !appDir.isEmpty() && QFileInfo::exists( appImage )
-     && !QFileInfo( appDir ).fileName().startsWith( QLatin1String( "appimage_extracted_" ) )
      && QFileInfo( program ).canonicalFilePath().startsWith( appDir + QLatin1Char( '/' ) ) )
     {
-        program = appImage;
+        if( QFileInfo( appDir ).fileName().startsWith( QLatin1String( "appimage_extracted_" ) ) )
+            msg_Warn( p_intf, "new window: this AppImage was unpacked to run; the new window uses its unpacked "
+                              "files, which are removed when this window closes" );
+        else
+            program = appImage;
         folder = QDir::homePath();
     }
 #endif

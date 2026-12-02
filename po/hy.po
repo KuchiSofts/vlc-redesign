@@ -39894,3 +39894,7 @@ msgstr "Կիսաթափանցիկ կողային վահանակ"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Կողային վահանակի միջով լղոզված ցույց է տալիս այն, ինչ պատուհանի հետևում է։"
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Նախ փակեք VLC-ի մյուս պատուհանները, ապա թարմացրեք։"

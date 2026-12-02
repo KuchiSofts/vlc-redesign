@@ -41139,3 +41139,7 @@ msgstr "Półprzezroczysty pasek boczny"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Pokazuje przez pasek boczny rozmyty obraz tego, co jest za oknem."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Najpierw zamknij pozostałe okna VLC, a potem zaktualizuj."

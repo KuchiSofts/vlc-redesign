@@ -230,6 +230,11 @@ if grep -q "^ENABLE_MACOSX_UI_TRUE=''" config.log; then
     die "the macosx interface is still enabled: it would win over Qt"
 fi
 grep -q "^HAVE_QT_LIBCURL_TRUE=''" config.log || echo "warning: no libcurl: no online subtitles, artwork or update check"
+# (a build folder configured before --disable-branch-protection keeps the
+# flag: configure is not run again while its Makefile is there)
+if grep -q "^CPPFLAGS=.*-mbranch-protection" config.log; then
+    die "this build folder was configured with AArch64 branch protection (no C++ exception is caught on Apple silicon): a fresh one is needed (-b)"
+fi
 # (the configure of an earlier run may have had the other choice)
 if [ -n "$iptv" ]; then
     grep -q "^HAVE_IPTV_TRUE=''" config.log || die "configure left the Live TV add-on out (see $logs/configure.log; -t builds without it)"

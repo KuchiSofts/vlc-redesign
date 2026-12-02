@@ -1298,6 +1298,17 @@ void RedesignUpdater::install()
     // after an automatic check or a dismissed banner
     m_manual = true;
     m_dismissed = false;
+#if defined(_WIN32) || defined(__APPLE__)
+    // Other windows of this program are open (New Window): its files cannot
+    // be replaced under them. Said now: the update would close this window,
+    // find the others and change nothing. (An AppImage is one file, replaced
+    // whole: the copies that run keep the old one.)
+    if (m_intf->p_mi && m_intf->p_mi->otherWindowsOpen()) {
+        msg_Dbg(m_intf, "update: other windows of the program are open, nothing started");
+        setState(Failed, qtr("Close the other VLC windows first, then update."));
+        return;
+    }
+#endif
     setState(Downloading);
     // Nothing is used unless it matches the checksum published with it
     if (smallUpdate()) {

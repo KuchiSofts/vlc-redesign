@@ -40345,3 +40345,7 @@ msgstr "របារចំហៀងពាក់កណ្ដាលថ្លា"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "បង្ហាញអ្វីដែលនៅពីក្រោយបង្អួចតាមរយៈរបារចំហៀង ដោយព្រិលៗ។"
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "សូមបិទបង្អួច VLC ផ្សេងទៀតជាមុនសិន រួចធ្វើបច្ចុប្បន្នភាព។"

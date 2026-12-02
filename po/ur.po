@@ -39536,3 +39536,7 @@ msgstr "نیم شفاف سائیڈ بار"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "ونڈو کے پیچھے جو کچھ ہے اسے سائیڈ بار کے آر پار دھندلا دکھاتا ہے۔"
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "پہلے VLC کی دوسری ونڈوز بند کریں، پھر اپ ڈیٹ کریں۔"

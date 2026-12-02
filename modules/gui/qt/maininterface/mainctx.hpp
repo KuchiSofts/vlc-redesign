@@ -26,6 +26,7 @@
 
 #include "qt.hpp"
 
+#include <QLockFile>
 #include <QtQuick/QQuickView>
 #include <QApplication>
 #include <QQuickItem>
@@ -422,6 +423,13 @@ public:
     // another copy of the program was running when this one started (it
     // holds the play queue's recovery file): this is one more window
     bool otherCopyRuns() const { return m_otherCopyRuns; }
+    // VLC Redesign: the place of this copy among the copies of this
+    // installation that this user runs (New Window, issue #283): 0 for the
+    // first, 1 for the second window, 2 for the third...; -1 when none could
+    // be taken. Held until the copy ends.
+    int windowSlot() const { return m_windowSlot; }
+    // Whether another copy of this installation holds a place now
+    bool otherWindowsOpen() const;
     bool increaseContrast() const;
     // "Show the file name in the title bar", "Window opacity" of the settings
     bool nameInTitle() const { return m_nameInTitle; }
@@ -769,6 +777,8 @@ protected:
     bool m_alwaysShowPlayerBar = true;
     bool m_glassSidebar = false;
     bool m_otherCopyRuns = false;
+    int m_windowSlot = -1;
+    std::unique_ptr<QLockFile> m_windowSlotLock;
     bool m_increaseContrast = false;
     bool m_nameInTitle = true;
     float m_windowOpacity = 1.f;

@@ -41150,3 +41150,7 @@ msgstr "Gjennomskinnelig sidepanel"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Viser det som er bak vinduet, uskarpt gjennom sidepanelet."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Lukk de andre VLC-vinduene først, og oppdater deretter."

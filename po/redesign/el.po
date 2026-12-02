@@ -9991,6 +9991,10 @@ msgstr "Έγιναν πάρα πολλά αιτήματα στο GitHub από �
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "Το GitHub έστειλε μια μη αναμενόμενη απάντηση (%1)."
 
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Κλείστε πρώτα τα άλλα παράθυρα του VLC και μετά ενημερώστε."
+
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""
 "This update isn't signed by VLC Redesign, so it wasn't used. Download it "

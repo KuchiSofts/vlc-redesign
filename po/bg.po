@@ -40906,3 +40906,7 @@ msgstr "Полупрозрачна странична лента"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Показва размазано през страничната лента това, което е зад прозореца."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Първо затворете другите прозорци на VLC, после актуализирайте."

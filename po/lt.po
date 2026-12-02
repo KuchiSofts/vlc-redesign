@@ -40280,3 +40280,7 @@ msgstr "Permatoma šoninė juosta"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Per šoninę juostą neryškiai rodo tai, kas yra už lango."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Pirmiausia užverkite kitus VLC langus, tada atnaujinkite."

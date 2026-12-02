@@ -635,11 +635,77 @@ elif kill -0 "$canary" 2>/dev/null; then
 else
     wait "$canary"
     fail "an exception thrown in the interface ends the program (exit $?): $(tail -n 2 "$work/exceptions.out" | tr '\n' ' ')"
+    # (its crash report, written a moment later: where the search for the handler stopped)
+    sleep 6
+    mkdir -p "$work/crashes"
+    comm -13 <(echo "$reports_after") <(ls ~/Library/Logs/DiagnosticReports 2>/dev/null | sort) | grep -iE 'VLC|vlc-' \
+        | while IFS= read -r c; do cp ~/Library/Logs/DiagnosticReports/"$c" "$work/crashes/" 2>/dev/null; done
 fi
 kill "$canary" 2>/dev/null
 sleep 2
 kill -9 "$canary" 2>/dev/null
 wait "$canary" 2>/dev/null
+
+# The update's check for another copy that runs reads the command lines of ps: a program in a folder named in
+# another alphabet must be shown with its letters (in the C locale ps writes them as codes), or the check would
+# not see a copy that runs from such a folder.
+odd="$work/$(printf 'caf\303\251 \327\227')"
+mkdir -p "$odd"
+cp /bin/sleep "$odd/sleep" 2>/dev/null
+if [ -x "$odd/sleep" ]; then
+    "$odd/sleep" 20 &
+    odd_pid=$!
+    sleep 1
+    if LC_ALL=en_US.UTF-8 ps -axww -o command= 2>/dev/null | grep -qF -- "$odd/sleep 20"; then
+        note "ok: ps shows a program in a folder named in another alphabet (the update's check for a running copy)"
+    else
+        fail "ps does not show the letters of a folder named in another alphabet: $(LC_ALL=en_US.UTF-8 ps -ww -o command= -p $odd_pid 2>&1 | head -n 1)"
+    fi
+    kill "$odd_pid" 2>/dev/null
+    wait "$odd_pid" 2>/dev/null
+else
+    note "note: no copy of /bin/sleep could be made for the ps check"
+fi
+
+# Issue #282. The lock around the drawing of the interface's layer is given back after a display asked outside
+# the main thread (Qt 6.8 keeps it; mac_integration.hpp), and no run above found it stuck.
+if has first "display lock of the interface's layer: given back"; then
+    note "ok: the display lock fix is in place (Qt older than 6.11)"
+else
+    fail "the display lock fix is not in place (first.log)"
+fi
+stuck=$(grep -lF 'stayed held with nothing displayed' "$work"/*.log 2>/dev/null | wc -l | tr -d ' ')
+[ "$stuck" = 0 ] && note "ok: no run found the interface's display lock stuck" \
+    || fail "the interface's display lock was found stuck in $stuck run(s): $(grep -lF 'stayed held with nothing displayed' "$work"/*.log | xargs -n 1 basename | tr '\n' ' ')"
+# A note, not counted: the report's own setting, the OpenGL video output, with the application hidden and shown a
+# few times (the runner may not let a script hide an application). What the probe saw: displays asked outside the
+# main thread are what leaves the lock held in Qt 6.8.
+"$exe" --verbose=2 --file-logging --logfile="$work/opengl.log" --no-qt-privacy-ask --vout=macosx --aout=dummy \
+    --no-media-library --loop "$clip" > "$work/opengl.out" 2>&1 &
+opengl_pid=$!
+sleep 10
+hidden=0
+for i in 1 2 3 4 5 6; do
+    kill -0 "$opengl_pid" 2>/dev/null || break
+    if perl -e 'alarm 15; exec @ARGV' osascript -e "tell application \"System Events\" to set visible of (first process whose unix id is $opengl_pid) to false" >> "$work/opengl-script.log" 2>&1; then
+        hidden=$((hidden + 1))
+    fi
+    sleep 2
+    perl -e 'alarm 15; exec @ARGV' osascript -e "tell application \"System Events\" to set frontmost of (first process whose unix id is $opengl_pid) to true" >> "$work/opengl-script.log" 2>&1
+    sleep 3
+done
+sleep 4
+if kill -0 "$opengl_pid" 2>/dev/null; then
+    outside=$(grep -F 'interface drawing probed' "$work/opengl.log" | sed -n 's/.*outside it \([0-9]*\) in all.*/\1/p' | tail -n 1)
+    note "note: OpenGL output, hidden and shown $hidden of 6 times: $(grep -cF 'interface drawing probed' "$work/opengl.log") probes, displays asked outside the main thread: ${outside:-none seen}, lock found held: $(grep -cF 'display lock held' "$work/opengl.log"), levels given back by the probe: $(grep -cF 'one level given back' "$work/opengl.log"), $(grep -oE 'using vout display module "[^"]*"' "$work/opengl.log" | tail -n 1)"
+else
+    wait "$opengl_pid"
+    note "note: OpenGL output: the application ended (exit $?): $(tail -n 2 "$work/opengl.out" | tr '\n' ' ')"
+fi
+kill "$opengl_pid" 2>/dev/null
+sleep 2
+kill -9 "$opengl_pid" 2>/dev/null
+wait "$opengl_pid" 2>/dev/null
 
 note "$failures failure(s)"
 [ $failures = 0 ]

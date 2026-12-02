@@ -39653,3 +39653,7 @@ msgstr "पारभासी साइडबार"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "विंडो के पीछे जो है उसे साइडबार के आर-पार धुंधला दिखाता है।"
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "पहले VLC की अन्य विंडो बंद करें, फिर अपडेट करें।"

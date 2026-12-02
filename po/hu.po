@@ -41221,3 +41221,7 @@ msgstr "Áttetsző oldalsáv"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "Elmosva megjeleníti az oldalsávon át azt, ami az ablak mögött van."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Először zárja be a többi VLC-ablakot, majd frissítsen."

@@ -39717,3 +39717,7 @@ msgstr "סרגל צד שקוף למחצה"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Shows what is behind the window through the sidebar, blurred."
 msgstr "מציג בטשטוש, דרך סרגל הצד, את מה שנמצא מאחורי החלון."
+
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "סגור תחילה את שאר חלונות VLC, ואז עדכן."

@@ -10004,6 +10004,10 @@ msgstr "Iarradh ar GitHub ró-mhinic ón líonra seo. Bain triail eile as ar bal
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr "Sheol GitHub freagra gan choinne (%1)."
 
+#: modules/gui/qt/util/redesign_updater.cpp
+msgid "Close the other VLC windows first, then update."
+msgstr "Dún fuinneoga eile VLC ar dtús, ansin nuashonraigh."
+
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""
 "This update isn't signed by VLC Redesign, so it wasn't used. Download it "

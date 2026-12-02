@@ -57,6 +57,8 @@ protected:
     // comes back (macOS: issue #282)
     void keepInterfaceAboveVideo();
     void probeInterfaceDrawing();
+    void finishProbe(bool hasLock, bool lockEverFree);
+    bool interfaceOnScreen() const;
 
 private:
     int windowEnable(const vlc_window_cfg_t *) override;
@@ -72,11 +74,18 @@ private:
     QPointer<QQuickView> m_quickWindow;
 
     // the probe of the interface's drawing (macOS, issue #282): the update
-    // requests the interface's window got, their count when it was asked for
-    // one, a probe under way
+    // requests and exposes the interface's window got, their count and the
+    // displays of the main thread when the probe asked for one, a probe
+    // under way; the seconds in a row its display lock was found held with
+    // nothing displayed, the levels given back, a line already written
     quint64 m_updateRequests = 0;
     quint64 m_probeBase = 0;
+    quint64 m_probeDisplays = 0;
+    qint64 m_probeStart = 0;
     bool m_probing = false;
+    int m_lockHeldSeconds = 0;
+    int m_lockReleases = 0;
+    bool m_probeReported = false;
 
     std::optional<QSize> m_pendingSize;
     std::optional<QPoint> m_pendingPosition;

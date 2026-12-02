@@ -3249,6 +3249,15 @@ msgstr ""
 "es reprodueix res: Reprodueix inicia la cua de reproducció, o obre fitxers "
 "quan és buida."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Barra lateral translúcida"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "Mostra difuminat, a través de la barra lateral, el que hi ha darrere de la finestra. Cal Windows 11."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"

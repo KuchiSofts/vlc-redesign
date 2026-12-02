@@ -33,6 +33,7 @@ each reviewed before it is taken.
   desktop's lists in 0.9.3 (discussion #269)
 - ✅ New Window: one more window of the player, to play a second thing beside the first (#283)
 - ✅ Open Media no longer squeezes its rows when "Play another media synchronously" is ticked (#284)
+- ✅ A translucent side bar as an option in Settings, off by default (discussion #285)
 - 🟡 macOS: the player keeps answering the mouse after another app was used (#282: a guard is in, the
   reporter's check is awaited)
 

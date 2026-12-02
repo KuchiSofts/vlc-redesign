@@ -41051,3 +41051,12 @@ msgstr "Uusi ikkuna"
 #: modules/gui/qt/menus/qml/MainMenu.qml
 msgid "Ctrl + Shift + N"
 msgstr "Ctrl + Shift + N"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Läpikuultava sivupalkki"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "Näyttää sivupalkin läpi sumennettuna sen, mitä ikkunan takana on. Vaatii Windows 11:n."

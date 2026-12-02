@@ -3130,6 +3130,15 @@ msgstr ""
 "រក្សារបារកម្មវិធីចាក់នៅផ្នែកខាងក្រោមនៃបណ្ណាល័យ ខណៈពេលគ្មានអ្វីកំពុងចាក់៖ ចាក់ ចាប់ផ្ដើមជួរចាក់ "
 "ឬបើកឯកសារនៅពេលវាទទេ។"
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "របារចំហៀងពាក់កណ្ដាលថ្លា"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "បង្ហាញអ្វីដែលនៅពីក្រោយបង្អួចតាមរយៈរបារចំហៀង ដោយព្រិលៗ។ ត្រូវការ Windows 11។"
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"

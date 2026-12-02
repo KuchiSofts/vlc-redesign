@@ -3238,6 +3238,15 @@ msgstr ""
 "nimic: Redă pornește coada de redare sau deschide fișiere când aceasta este "
 "goală."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Bară laterală translucidă"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "Arată estompat, prin bara laterală, ce se află în spatele ferestrei. Necesită Windows 11."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"

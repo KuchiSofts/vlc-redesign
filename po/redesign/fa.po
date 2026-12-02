@@ -3174,6 +3174,15 @@ msgstr ""
 "نوار پخش‌کننده را هنگامی که چیزی پخش نمی‌شود پایین کتابخانه نگه می‌دارد: دکمهٔ "
 "پخش، صف پخش را شروع می‌کند یا اگر خالی باشد پرونده باز می‌کند."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "نوار کناری نیمه‌شفاف"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "آنچه پشت پنجره است را به‌صورت محو از میان نوار کناری نشان می‌دهد. به Windows 11 نیاز دارد."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"

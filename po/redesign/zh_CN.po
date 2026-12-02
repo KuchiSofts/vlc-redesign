@@ -3116,6 +3116,15 @@ msgstr ""
 "未播放时也在媒体库底部保留播放栏：点击“播放”将开始播放播放队列，队列为空时则"
 "打开文件。"
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "半透明侧边栏"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "透过侧边栏以模糊效果显示窗口后面的内容。需要 Windows 11。"
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"

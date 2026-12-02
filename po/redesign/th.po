@@ -3125,6 +3125,15 @@ msgid ""
 msgstr ""
 "คงแถบตัวเล่นไว้ที่ด้านล่างของคลังขณะที่ไม่มีอะไรเล่นอยู่: ปุ่มเล่นจะเริ่มคิวเล่น หรือเปิดแฟ้มเมื่อคิวว่าง"
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "แถบด้านข้างแบบโปร่งแสง"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "แสดงสิ่งที่อยู่หลังหน้าต่างผ่านแถบด้านข้างแบบเบลอ ต้องใช้ Windows 11"
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"

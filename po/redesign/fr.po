@@ -3274,6 +3274,15 @@ msgstr ""
 "Garde la barre du lecteur en bas de la bibliothèque quand rien n'est lu : "
 "« Lire » démarre la file de lecture, ou ouvre des fichiers si elle est vide."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Barre latérale translucide"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "Montre en flou, à travers la barre latérale, ce qui se trouve derrière la fenêtre. Nécessite Windows 11."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"

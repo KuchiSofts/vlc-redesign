@@ -3138,6 +3138,15 @@ msgstr ""
 "ఏదీ ఆడనప్పుడు కూడా ప్రదర్శకం పట్టీని లైబ్రరీ కింద ఉంచుతుంది: ఆడించు ప్రదర్శన వరుసను "
 "ప్రారంభిస్తుంది, లేదా అది ఖాళీగా ఉంటే దస్త్రాలను తెరుస్తుంది."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "పాక్షిక పారదర్శక సైడ్‌బార్"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "విండో వెనుక ఉన్నదాన్ని సైడ్‌బార్ ద్వారా మసకగా చూపిస్తుంది. Windows 11 అవసరం."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"

@@ -3127,6 +3127,15 @@ msgstr ""
 "未播放任何內容時，將播放列保留在媒體櫃底部：按「播放」會開始播放佇列，佇列為"
 "空時則開啟檔案。"
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "半透明側邊欄"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "透過側邊欄以模糊效果顯示視窗後方的內容。需要 Windows 11。"
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"

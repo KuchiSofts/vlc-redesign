@@ -3221,6 +3221,15 @@ msgstr ""
 "репродуцира: „Репродуцирај“ ја стартува редицата за репродукција или отвора "
 "датотеки кога таа е празна."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Проѕирна странична лента"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "Го прикажува заматено низ страничната лента она што е зад прозорецот. Потребен е Windows 11."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"

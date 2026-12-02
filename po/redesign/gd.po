@@ -3259,6 +3259,15 @@ msgstr ""
 "dad 'ga chluich: tòisichidh Cluich an ciutha-cluich no fosglaidh e "
 "faidhlichean ma tha e falamh."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Bàr-taoibh tar-shoillseach"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "Seallaidh e na tha air cùlaibh na h-uinneige tron bhàr-taoibh, gu neo-shoilleir. Feumaidh e Windows 11."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"

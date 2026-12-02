@@ -41407,3 +41407,12 @@ msgstr "Neues Fenster"
 #: modules/gui/qt/menus/qml/MainMenu.qml
 msgid "Ctrl + Shift + N"
 msgstr "Strg + Umschalt + N"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Durchscheinende Seitenleiste"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "Zeigt unscharf durch die Seitenleiste, was hinter dem Fenster liegt. Benötigt Windows 11."

@@ -40305,3 +40305,12 @@ msgstr "Novea purnea"
 #: modules/gui/qt/menus/qml/MainMenu.qml
 msgid "Ctrl + Shift + N"
 msgstr "Ctrl + Shift + N"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Bår di costé translucide"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "Mostere çou k' i gn a padrî l' purnea åd triviè del bår di costé, tot flou. I fåt Windows 11."

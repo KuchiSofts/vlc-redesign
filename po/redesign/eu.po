@@ -3234,6 +3234,15 @@ msgstr ""
 "erreproduzitzen ez denean: Erreproduzitu botoiak erreprodukzio-ilara "
 "abiarazten du, edo fitxategiak irekitzen ditu hutsik dagoenean."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Alboko barra zeharrargia"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "Leihoaren atzean dagoena lausotuta erakusten du alboko barraren bidez. Windows 11 behar du."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"

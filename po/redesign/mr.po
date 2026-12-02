@@ -3151,6 +3151,15 @@ msgstr ""
 "काहीही चालू नसताना प्लेअर पट्टी वाचनालयाच्या तळाशी ठेवते: 'चालवा' प्ले रांग सुरू करते, "
 "किंवा ती रिकामी असल्यास धारिका उघडते."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "अर्धपारदर्शक साइडबार"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "विंडोच्या मागे जे आहे ते साइडबारमधून धूसर दाखवते. Windows 11 आवश्यक आहे."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"

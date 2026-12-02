@@ -3258,6 +3258,15 @@ msgstr ""
 "αναπαράγεται τίποτα: η Αναπαραγωγή ξεκινά την ουρά αναπαραγωγής ή ανοίγει "
 "αρχεία όταν αυτή είναι κενή."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Ημιδιαφανής πλευρική γραμμή"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "Εμφανίζει θολά μέσα από την πλευρική γραμμή ό,τι βρίσκεται πίσω από το παράθυρο. Απαιτεί Windows 11."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"

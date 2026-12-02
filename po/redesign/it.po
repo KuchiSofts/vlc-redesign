@@ -3273,6 +3273,15 @@ msgstr ""
 "nulla: Riproduci avvia la coda di riproduzione, oppure apre dei file se è "
 "vuota."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Barra laterale traslucida"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "Mostra sfocato, attraverso la barra laterale, ciò che si trova dietro la finestra. Richiede Windows 11."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"

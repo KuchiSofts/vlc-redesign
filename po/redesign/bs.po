@@ -3205,6 +3205,15 @@ msgstr ""
 "Zadržava traku izvođača na dnu biblioteke dok se ništa ne reproducira: "
 "Reproduciraj pokreće red izvođenja ili otvara datoteke kada je on prazan."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Prozirna bočna traka"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "Prikazuje zamućeno kroz bočnu traku ono što je iza prozora. Potreban je Windows 11."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"

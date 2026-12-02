@@ -3144,6 +3144,15 @@ msgstr ""
 "કંઈ વાગતું ન હોય ત્યારે પ્લેયર બારને લાઇબ્રેરીના તળિયે રાખે છે: વગાડો બટન વગાડવાની કતાર "
 "શરૂ કરે છે, અથવા તે ખાલી હોય ત્યારે ફાઇલો ખોલે છે."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "અર્ધપારદર્શક સાઇડબાર"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "વિન્ડોની પાછળ જે છે તે સાઇડબાર દ્વારા ઝાંખું બતાવે છે. Windows 11 જરૂરી છે."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"

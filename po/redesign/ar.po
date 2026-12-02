@@ -3173,6 +3173,15 @@ msgstr ""
 "يُبقي شريط المشغل أسفل المكتبة عندما لا يُشغَّل شيء: يبدأ زر التشغيل قائمة "
 "الانتظار، أو يفتح الملفات إذا كانت فارغة."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "شريط جانبي شبه شفاف"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "يُظهر ما خلف النافذة عبر الشريط الجانبي بشكل ضبابي. يتطلب Windows 11."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"

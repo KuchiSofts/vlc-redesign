@@ -39592,3 +39592,12 @@ msgstr "కొత్త విండో"
 #: modules/gui/qt/menus/qml/MainMenu.qml
 msgid "Ctrl + Shift + N"
 msgstr "Ctrl + Shift + N"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "పాక్షిక పారదర్శక సైడ్‌బార్"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "విండో వెనుక ఉన్నదాన్ని సైడ్‌బార్ ద్వారా మసకగా చూపిస్తుంది. Windows 11 అవసరం."

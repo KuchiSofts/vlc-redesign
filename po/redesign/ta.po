@@ -3191,6 +3191,15 @@ msgstr ""
 "எதுவும் இயங்காதபோதும் இயக்கிப் பட்டியை நூலகத்தின் கீழே வைத்திருக்கிறது: இயக்கு பொத்தான் "
 "இயக்க வரிசையைத் தொடங்குகிறது, அது காலியாக இருந்தால் கோப்புகளைத் திறக்கிறது."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "ஒளிஊடுருவும் பக்கப்பட்டி"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "சாளரத்தின் பின்னால் இருப்பதை பக்கப்பட்டி வழியாக மங்கலாகக் காட்டுகிறது. Windows 11 தேவை."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"

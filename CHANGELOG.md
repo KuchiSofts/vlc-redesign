@@ -24,6 +24,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   than 12 rows (the TV catalog's 200 countries) gets the fast-scroll thumb, as the desktop's lists got a bar
   to drag in 0.9.3. With a remote, it moves row by row as before. (Android repository, PR #32.)
 
+- **A translucent side bar, as an option** (discussion #285): Settings > Interface > Window > Translucent
+  sidebar, off unless you turn it on. What is behind the window shows through the side bar, blurred by the
+  system, while the window is the active one (Windows 11).
+
 ### Fixed
 
 - **Open Media no longer squeezes its rows** (#284): with "Show more options", ticking "Play another media
@@ -40,7 +44,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   libvlc), an endless loop on an unterminated quoted string in an HTTP header fixed, a type for the audio
   channel masks, FreeType 2.15.0, iconv 1.19.1, FriBidi 1.0.18. Our channel mixer (its matrix) kept, with
   their type.
-- Translations: "New Window" and its shortcut in the 72 languages; the template.
+- Translations: "New Window", its shortcut and the two texts of the translucent side bar in the 72 languages;
+  the template.
 - macOS launch test: a second copy started while the first runs must stay open beside it (the executable, and
   `open -n -a` as New Window starts it).
 - Weblate: the catalogs exported against VideoLAN's master as merged here (`34d8d9e634`).

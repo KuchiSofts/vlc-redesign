@@ -39964,3 +39964,12 @@ msgstr "नयाँ सञ्झ्याल"
 #: modules/gui/qt/menus/qml/MainMenu.qml
 msgid "Ctrl + Shift + N"
 msgstr "Ctrl + Shift + N"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "अर्धपारदर्शी साइडबार"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "सञ्झ्यालको पछाडि जे छ, त्यो साइडबारबाट धमिलो गरी देखाउँछ। Windows 11 आवश्यक छ।"

@@ -3178,6 +3178,15 @@ msgstr ""
 "何も再生していないときも、ライブラリの下部にプレイヤーバーを表示します: 再生"
 "ボタンで再生キューを開始し、キューが空の場合はファイルを開きます。"
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "半透明のサイドバー"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "ウィンドウの背後にあるものを、サイドバー越しにぼかして表示します。Windows 11 が必要です。"
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"

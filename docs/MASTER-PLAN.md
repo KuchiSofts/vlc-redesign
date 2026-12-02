@@ -164,7 +164,10 @@ What is being worked on, updated as it changes (2026-11-10):
   Settings option off by default, not built blind (owner 12-02). Discussion #280 awaits its author. VideoLAN merged up to `34d8d9e634` (13 commits; conflict in
   channel_mixer/simple.c: ours kept, vlc_channel_mask adopted). po: "New Window" + "Ctrl + Shift + N"
   appended to the 72 catalogs (scratchpad po094.py), potgen, export: 2169 texts, 158,337 Weblate strings
-  (limit 160,000: close). ✅ Android PR #32 (work/0.9.4, f51547b83):
+  (limit 160,000: close). D#285: Settings > Interface > Window > Translucent sidebar
+  (redesign/glass-sidebar, off; MainCtx.glassSidebar; SideNavigationPane background = AcrylicBackground when
+  on and MainCtx.hasAcrylicSurface); its 2 texts in 72 languages (po094b.py): 2171 texts, 158,483 Weblate
+  strings (1,517 left: about 21 more texts). ✅ Android PR #32 (work/0.9.4, f51547b83):
   RdDropdown lists over 12 rows get ListView fast scroll in touch mode (D#269 parity; no search field on
   Android: the device's own language/country lead the list, a keyboard in a popup is clumsy with a remote);
   checked on Pixel 3a API 34. SignPath (12-01): production signing needs approval by hand in SignPath; after

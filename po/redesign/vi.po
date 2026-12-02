@@ -3183,6 +3183,15 @@ msgstr ""
 "Giữ thanh trình phát ở cuối thư viện khi không phát gì: Phát sẽ bắt đầu hàng "
 "đợi phát, hoặc mở tập tin khi hàng đợi trống."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Thanh bên trong mờ"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "Hiển thị mờ những gì ở phía sau cửa sổ qua thanh bên. Cần Windows 11."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"

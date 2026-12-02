@@ -3229,6 +3229,15 @@ msgstr ""
 "A lejátszósávot akkor is a médiatár alján tartja, ha semmi sem szól: a "
 "Lejátszás elindítja a lejátszási sort, vagy fájlokat nyit meg, ha a sor üres."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Áttetsző oldalsáv"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "Elmosva megjeleníti az oldalsávon át azt, ami az ablak mögött van. Windows 11 szükséges."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"

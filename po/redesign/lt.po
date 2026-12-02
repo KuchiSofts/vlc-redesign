@@ -3205,6 +3205,15 @@ msgstr ""
 "Grotuvo juosta lieka fonotekos apačioje, net kai niekas negroja: „Groti“ "
 "paleidžia grojimo eilę arba, jei ji tuščia, atveria failus."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
+msgid "Translucent sidebar"
+msgstr "Permatoma šoninė juosta"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
+msgstr "Per šoninę juostą neryškiai rodo tai, kas yra už lango. Reikia Windows 11."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79
 msgid "Increase text contrast"

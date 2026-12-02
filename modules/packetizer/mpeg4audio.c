@@ -111,13 +111,28 @@ enum {
     TYPE_LOAS
 };
 
-static int ChannelConfigurationToVLC(uint8_t i_channel)
+static unsigned ChannelConfigurationToVLC(uint8_t i_channel)
 {
-    if (i_channel == 7)
-        return 8; // 7.1
-    if (i_channel >= 8)
-        return -1;
-    return i_channel;
+    assert(i_channel < 16); // read on 4 bits / 14496-3 1.6.2.1
+    static const unsigned aac_channels[16] = { // 14496-3 table 1.23
+        0,
+        1,  // AOUT_CHAN_CENTER
+        2,  // AOUT_CHANS_2_0
+        3,  // AOUT_CHANS_3_0
+        4,  // AOUT_CHANS_4_CENTER_REAR
+        5,  // AOUT_CHANS_5_0
+        6,  // AOUT_CHANS_5_1
+        8,  // 7.1 Front
+        0,
+        0,
+        0,
+        7,  // 6.1
+        8,  // 7.1 Back
+        24, // 22.2
+        8,  // 7.1 Top
+        0,
+    };
+    return aac_channels[i_channel];
 }
 
 static int AOTtoAACProfile(uint8_t i_object_type)
@@ -453,7 +468,6 @@ static int LOASParse(decoder_t *p_dec, uint8_t *p_buffer, int i_buffer)
         p_sys->i_frame_length = st->cfg.i_frame_length;
         p_sys->i_aac_profile = AOTtoAACProfile(st->cfg.i_object_type);
 
-        if (p_sys->i_channels && p_sys->i_rate && p_sys->i_frame_length > 0)
         {
             if(p_dec->fmt_out.i_extra != st->i_extra ||
                (p_dec->fmt_out.i_extra > 0 &&

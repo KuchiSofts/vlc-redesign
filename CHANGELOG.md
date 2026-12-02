@@ -70,11 +70,12 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   time).
 - Launch tests on Windows (x64 and ARM64), Linux and macOS: the interface throws an exception at its start
   and must catch it.
-- macOS launch test: the interface is made to display outside the main thread, with the fix (the lock must be
-  free) and without it (the probe must find it held and give it back); no other run finds the lock stuck; a
-  note of what the OpenGL output does when the app is hidden and shown; `ps` shows a program in a folder
-  named in another alphabet (the update's check for a running copy reads it). The macOS build refuses a build
-  folder that was configured with branch protection.
+- macOS launch test: the display lock fix is in place and no run finds the lock stuck; notes of what happens
+  when the interface is asked to display outside the main thread and of what the OpenGL output does when the
+  app is hidden and shown (the test machines have no OpenGL, and the made-up display does not reach Qt's view
+  there: the lock's give-back itself is not exercised by the tests); `ps` shows a program in a folder named in
+  another alphabet (the update's check for a running copy reads it). The macOS build refuses a build folder
+  that was configured with branch protection.
 - Every copy of the program holds a place (a lock file per user and per installation): the step of a window
   opened beside the first, and what tells an update that other windows are open.
 - Translation: "Close the other VLC windows first, then update." in the 72 languages.

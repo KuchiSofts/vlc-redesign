@@ -229,7 +229,14 @@ What is being worked on, updated as it changes (2026-11-10):
   whatever "Transparency effects" says, so the row and the look also ask for them and for the contrast theme.
   Update: a window that closes while others are open no longer starts the helper (it held the helper's lock
   and the last window's "Restart now" then reopened nothing); the "close the other windows" line clears by
-  itself. ✅ Android PR #32 (work/0.9.4, f51547b83):
+  itself. PROVEN ON CI (86848c35cb8, arm64): with --vout=macosx the output's Open now returns every time (23 of
+  23; it fails there for lack of OpenGL and the default output takes over) and the interface goes on: the
+  deadlock is gone. NOT exercised on CI: the display lock's give-back. The made-up display outside the main
+  thread ([layer displayIfNeeded] on a queue, the main thread held meanwhile) returns without -[QNSView
+  displayLayer:] being called there (arm64 and x86_64: Qt's own warning 0, our count 0), so the two lock runs
+  are notes; the wrapper is in place, harmless in every run, and equal to Qt 6.11.3's own change by reading.
+  GitHub trouble met: "Failed to CreateArtifact: ENOTFOUND" (run cancelled and restarted) and macOS arm64 jobs
+  "not acquired" (re-run the failed jobs once the run has ended). ✅ Android PR #32 (work/0.9.4, f51547b83):
   RdDropdown lists over 12 rows get ListView fast scroll in touch mode (D#269 parity; no search field on
   Android: the device's own language/country lead the list, a keyboard in a popup is clumsy with a remote);
   checked on Pixel 3a API 34. SignPath (12-01): production signing needs approval by hand in SignPath; after

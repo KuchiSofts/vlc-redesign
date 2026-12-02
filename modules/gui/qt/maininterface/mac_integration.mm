@@ -719,8 +719,14 @@ bool mac_platform::displayOutsideMainThreadForTest(QWindow *window)
     // this thread. Qt's own path outside the main thread only writes a
     // warning and queues to the main thread: nothing there waits for it.)
     dispatch_semaphore_t displayed = dispatch_semaphore_create(0);
+    const quint64 before = displaysOffMain.load();
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         [layer displayIfNeeded];
+        // (on the launch test's machines that did not reach the view: the
+        // layer is then asked to display outright. Without the wrapper
+        // nothing is counted, and it is asked both ways.)
+        if (displaysOffMain.load() == before)
+            [layer display];
         dispatch_semaphore_signal(displayed);
     });
     return dispatch_semaphore_wait(displayed, dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC)) == 0;

@@ -511,6 +511,15 @@ MainCtx::MainCtx(qt_intf_t *_p_intf)
 
     m_liveSettings = std::make_unique<LiveSettings>(p_intf);
 
+#ifdef Q_OS_MACOS
+    // VLC Redesign (issue #282): the display lock Qt older than 6.11.3 keeps
+    // after a display asked outside the main thread is given back
+    // (mac_integration.hpp). Here: before any window, whatever the
+    // compositor. (The launch test runs once without it.)
+    if (qgetenv("VLC_REDESIGN_TEST_DISPLAY_LOCK") != "nofix")
+        mac_platform::installDisplayLockFix();
+#endif
+
     // VLC Redesign: for the launch tests only (issue #283). On Apple silicon
     // an exception thrown from here ended the program although it is caught
     // just below (the build's AArch64 branch protection: macos-build.sh).

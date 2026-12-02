@@ -43,9 +43,9 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **macOS: the interface no longer stops showing what it draws** (#282, to be confirmed by its reporter): the
   player still took clicks but showed nothing of them after another app was used. Qt 6.8 keeps a lock around
   the drawing of a window when macOS asks for a display outside the main thread, which the OpenGL video
-  output of the report can bring about; from then on every frame of the interface is dropped. The lock is now
-  given back, as Qt 6.11 does. Each time the window comes back the player also looks at that lock, gives it
-  back if it is stuck, and says so in the log.
+  output of the report can bring about; from then on the interface is given no turn to draw. The lock is now
+  given back, as Qt does from 6.11.3. Each time the window comes back the player also looks at that lock,
+  gives it back if it is stuck, and says so in the log.
 - **Open Media no longer squeezes its rows** (#284): with "Show more options", ticking "Play another media
   synchronously" added a row to a dialog that kept its height, and everything above was pressed together.
   The dialog now takes the height its content needs each time a part of it is shown or hidden, and gives it
@@ -66,10 +66,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   time).
 - Launch tests on Windows (x64 and ARM64), Linux and macOS: the interface throws an exception at its start
   and must catch it.
-- macOS launch test: the display lock fix is in place and no run finds the lock stuck; a note of what the
-  OpenGL output does when the app is hidden and shown; `ps` shows a program in a folder named in another
-  alphabet (the update's check for a running copy reads it). The macOS build refuses a build folder that was
-  configured with branch protection.
+- macOS launch test: the interface is made to display outside the main thread, with the fix (the lock must be
+  free) and without it (the probe must find it held and give it back); no other run finds the lock stuck; a
+  note of what the OpenGL output does when the app is hidden and shown; `ps` shows a program in a folder
+  named in another alphabet (the update's check for a running copy reads it). The macOS build refuses a build
+  folder that was configured with branch protection.
 - Every copy of the program holds a place (a lock file per user and per installation): the step of a window
   opened beside the first, and what tells an update that other windows are open.
 - Translation: "Close the other VLC windows first, then update." in the 72 languages.

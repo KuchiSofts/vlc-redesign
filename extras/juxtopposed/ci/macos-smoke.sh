@@ -679,6 +679,34 @@ fi
 stuck=$(grep -lF 'stayed held with nothing displayed' "$work"/*.log 2>/dev/null | wc -l | tr -d ' ')
 [ "$stuck" = 0 ] && note "ok: no run found the interface's display lock stuck" \
     || fail "the interface's display lock was found stuck in $stuck run(s): $(grep -lF 'stayed held with nothing displayed' "$work"/*.log | xargs -n 1 basename | tr '\n' ' ')"
+# The fix and the probe at work: the interface is made to display its layer outside the main thread four seconds
+# after its start (VLC_REDESIGN_TEST_DISPLAY_LOCK), which is what leaves the lock held in Qt 6.8. With the fix the
+# lock must be found free; in a run without it the probe must find it held, give it back and find it free.
+VLC_REDESIGN_TEST_DISPLAY_LOCK=1 "$exe" --verbose=2 --file-logging --logfile="$work/lock-fix.log" --no-qt-privacy-ask \
+    --aout=dummy --no-media-library > "$work/lock-fix.out" 2>&1 &
+lock_pid=$!
+sleep 14
+kill "$lock_pid" 2>/dev/null; sleep 2; kill -9 "$lock_pid" 2>/dev/null; wait "$lock_pid" 2>/dev/null
+last=$(grep -F 'interface drawing probed' "$work/lock-fix.log" | tail -n 1)
+outside=$(echo "$last" | sed -n 's/.*displays outside it \([0-9]*\) in all.*/\1/p')
+if [ "${outside:-0}" -ge 1 ] && echo "$last" | grep -qF 'display lock free' \
+    && ! grep -qF 'stayed held with nothing displayed' "$work/lock-fix.log"; then
+    note "ok: after a display asked outside the main thread ($outside) the interface's display lock is free"
+else
+    fail "after a display asked outside the main thread the lock was not simply free: ${last:-no probe line in lock-fix.log}"
+fi
+VLC_REDESIGN_TEST_DISPLAY_LOCK=nofix "$exe" --verbose=2 --file-logging --logfile="$work/lock-nofix.log" \
+    --no-qt-privacy-ask --aout=dummy --no-media-library > "$work/lock-nofix.out" 2>&1 &
+lock_pid=$!
+sleep 22
+kill "$lock_pid" 2>/dev/null; sleep 2; kill -9 "$lock_pid" 2>/dev/null; wait "$lock_pid" 2>/dev/null
+if grep -qF 'one level given back' "$work/lock-nofix.log" \
+    && grep -qF "the display lock of the interface's layer is free again" "$work/lock-nofix.log"; then
+    note "ok: without the fix the probe finds the lock held, gives it back and finds it free again"
+else
+    fail "without the fix the probe did not give the lock back: $(grep -F 'interface drawing probed' "$work/lock-nofix.log" | tail -n 1 | cut -c1-200)"
+fi
+
 # A note, not counted: the report's own setting, the OpenGL video output, with the application hidden and shown a
 # few times (the runner may not let a script hide an application). What the probe saw: displays asked outside the
 # main thread are what leaves the lock held in Qt 6.8.
@@ -691,6 +719,9 @@ for i in 1 2 3 4 5 6; do
     kill -0 "$opengl_pid" 2>/dev/null || break
     if perl -e 'alarm 15; exec @ARGV' osascript -e "tell application \"System Events\" to set visible of (first process whose unix id is $opengl_pid) to false" >> "$work/opengl-script.log" 2>&1; then
         hidden=$((hidden + 1))
+    else
+        # (the runner does not let a script hide an application: no more tries)
+        break
     fi
     sleep 2
     perl -e 'alarm 15; exec @ARGV' osascript -e "tell application \"System Events\" to set frontmost of (first process whose unix id is $opengl_pid) to true" >> "$work/opengl-script.log" 2>&1
@@ -699,7 +730,7 @@ done
 sleep 4
 if kill -0 "$opengl_pid" 2>/dev/null; then
     outside=$(grep -F 'interface drawing probed' "$work/opengl.log" | sed -n 's/.*outside it \([0-9]*\) in all.*/\1/p' | tail -n 1)
-    note "note: OpenGL output, hidden and shown $hidden of 6 times: $(grep -cF 'interface drawing probed' "$work/opengl.log") probes, displays asked outside the main thread: ${outside:-none seen}, lock found held: $(grep -cF 'display lock held' "$work/opengl.log"), levels given back by the probe: $(grep -cF 'one level given back' "$work/opengl.log"), $(grep -oE 'using vout display module "[^"]*"' "$work/opengl.log" | tail -n 1)"
+    note "note: OpenGL output, hidden and shown $hidden of 6 times: $(grep -cF 'interface drawing probed' "$work/opengl.log") probes, displays asked outside the main thread: ${outside:-none seen}, lock found held: $(grep -cF 'display lock held' "$work/opengl.log"), levels given back by the probe: $(grep -cF 'one level given back' "$work/opengl.log"), Qt's own warning of a display outside the main thread: $(grep -cF 'Display non non-main thread' "$work/opengl.out"), $(grep -oE 'using vout display module "[^"]*"' "$work/opengl.log" | tail -n 1)"
 else
     wait "$opengl_pid"
     note "note: OpenGL output: the application ended (exit $?): $(tail -n 2 "$work/opengl.out" | tr '\n' ' ')"

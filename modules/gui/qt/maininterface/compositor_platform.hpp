@@ -75,9 +75,9 @@ private:
 
     // the probe of the interface's drawing (macOS, issue #282): the update
     // requests and exposes the interface's window got, their count and the
-    // displays of the main thread when the probe asked for one, a probe
-    // under way; the seconds in a row its display lock was found held with
-    // nothing displayed, the levels given back, a line already written
+    // displays of its layer on the main thread when the probe asked for one,
+    // a probe under way; the seconds in a row its display lock was found held
+    // with nothing displayed, the levels given back, a line already written
     quint64 m_updateRequests = 0;
     quint64 m_probeBase = 0;
     quint64 m_probeDisplays = 0;

@@ -80,20 +80,24 @@ QString describeViews(QWindow *top, QWindow *below);
 
 /* Issue #282. Qt takes a lock when a Metal layer is marked as needing display
  * and gives it back after the view has displayed it. Asked to display outside
- * the main thread (macOS does so when a video output touches its OpenGL
- * context from its own thread), Qt 6.8 declines and keeps the lock: from then
- * on the frames the interface renders are dropped, while it still takes
- * clicks. Qt 6.11 gives the lock back on that path (qtbase ba6380cc446,
- * QTBUG-147933). installDisplayLockFix() does the same for an older Qt, by
- * wrapping -[QNSView displayLayer:]; true when it is in place. Once. */
+ * the main thread (macOS may do so when a video output touches its OpenGL
+ * context from its own thread: Qt's own comment), Qt 6.8 declines and keeps
+ * the lock. While the main thread holds it, the interface is no longer given
+ * its update requests (qcocoawindow.mm: the read lock is refused, to the
+ * writer's own thread too) and a frame already rendered is not presented
+ * (qrhimetal.mm); clicks still arrive. Qt gives the lock back on that path
+ * from 6.11.3 (qtbase ba6380cc446, QTBUG-147933). installDisplayLockFix()
+ * does the same for an older Qt, by wrapping -[QNSView displayLayer:]; true
+ * when it is in place. Once, whatever the compositor. */
 bool installDisplayLockFix();
 
-// How often a view was asked to display on the main thread and outside it,
-// since the fix was installed (zeros when it is not)
+// How often a view was asked to display outside the main thread, and how
+// often the layer last looked at by sampleDisplayLock() was displayed on the
+// main thread, since the fix was installed (zeros when it is not)
 struct DisplayCounts
 {
-    quint64 onMain = 0;
     quint64 offMain = 0;
+    quint64 watchedOnMain = 0;
 };
 DisplayCounts displayCounts();
 
@@ -106,6 +110,10 @@ bool sampleDisplayLock(QWindow *window, int ms, QObject *context, std::function<
 // One level of that lock given back, on the main thread. Held by another
 // thread, nothing changes (Qt writes a warning). False without such a lock.
 bool releaseDisplayLock(QWindow *window);
+
+// For the launch test: the window's layer is marked as needing display and
+// displayed from another thread, as macOS does it in issue #282.
+void displayOutsideMainThreadForTest(QWindow *window);
 }
 
 #endif // MAC_INTEGRATION_HPP

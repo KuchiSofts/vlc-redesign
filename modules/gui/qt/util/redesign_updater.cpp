@@ -1822,6 +1822,9 @@ void RedesignUpdater::restartNow()
         return;
     }
 #endif
+    // (the line of an earlier press goes: the restart begins)
+    if (!m_error.isEmpty())
+        setState(Ready);
     if (!launchHelper(true)) {
         setState(Failed, qtr("The update couldn't be started. It will be tried again next time."));
         return;
@@ -1833,7 +1836,12 @@ void RedesignUpdater::restartNow()
 // looked at every two seconds while it shows.
 void RedesignUpdater::waitForOtherWindows()
 {
+    // (one chain of looks, however often the button is pressed)
+    if (m_waitingForWindows)
+        return;
+    m_waitingForWindows = true;
     QTimer::singleShot(2000, this, [this]() {
+        m_waitingForWindows = false;
         if (m_state != Ready || m_error.isEmpty())
             return;
         if (m_intf->p_mi && m_intf->p_mi->otherWindowsOpen())
@@ -1851,7 +1859,12 @@ void RedesignUpdater::applyOnExit()
     // Other windows of this program are still open: the helper would wait
     // for them, holding its lock, and the helper of "Restart now" pressed in
     // the last window would then give up at once; the update was put in
-    // place with nothing opened again. The last window to close starts it.
+    // place with nothing opened again. The last window to close starts it:
+    // this copy gives its own place back first, so that of two windows
+    // closing together the second to look sees none (both starting the
+    // helper is settled by the helper's own lock).
+    if (m_intf->p_mi)
+        m_intf->p_mi->leaveWindowSlot();
     if (m_intf->p_mi && m_intf->p_mi->otherWindowsOpen()) {
         msg_Dbg(m_intf, "update: other windows of the program are open, left for the last one to close");
         return;

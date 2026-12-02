@@ -435,6 +435,9 @@ public:
     int windowSlot() const { return m_windowSlot; }
     // Whether another copy of this installation holds a place now
     bool otherWindowsOpen() const;
+    // This copy's place given back, as it quits: before it looks whether it
+    // is the last one (two copies closing together would each see the other)
+    void leaveWindowSlot();
     bool increaseContrast() const;
     // "Show the file name in the title bar", "Window opacity" of the settings
     bool nameInTitle() const { return m_nameInTitle; }

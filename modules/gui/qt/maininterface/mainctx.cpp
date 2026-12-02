@@ -596,6 +596,12 @@ bool MainCtx::systemTransparency() const
 #endif
 }
 
+void MainCtx::leaveWindowSlot()
+{
+    m_windowSlotLock.reset();
+    m_windowSlot = -1;
+}
+
 bool MainCtx::otherWindowsOpen() const
 {
     for (int slot = 0; slot < windowSlots; ++slot)

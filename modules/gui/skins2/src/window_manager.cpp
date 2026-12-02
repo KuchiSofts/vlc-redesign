@@ -317,7 +317,7 @@ void WindowManager::maximize( TopWindow &rWindow )
                                rWindow.getTop() + rWindow.getHeight() );
 
     // maximise the window within the current screen (multiple screens allowed)
-    SkinsRect workArea = OSFactory::instance( getIntf() )->getWorkArea();
+    SkinsRect workArea = OSFactory::instance( getIntf() )->getWorkArea( rWindow );
 
     // Move the window
     startMove( rWindow );
@@ -487,39 +487,46 @@ void WindowManager::checkAnchors( TopWindow *pWindow,
     (void)pWindow;
 
     // Check magnetism with screen edges first (actually it is the work area)
-    SkinsRect workArea = OSFactory::instance( getIntf() )->getWorkArea();
-    // Iterate through the moving windows
-    for( auto *moving : m_movingWindows )
-    {
-        // Skip the invisible windows
-        if( !moving->getVisibleVar().get() )
-        {
-            continue;
-        }
 
-        int newLeft = moving->getLeft() + xOffset;
-        int newTop = moving->getTop() + yOffset;
-        if( newLeft > workArea.getLeft() - m_magnet &&
-            newLeft < workArea.getLeft() + m_magnet )
+    // Check magnetism with screen edges if magnet is non-zero
+    if( m_magnet > 0 )
+    {
+        // Iterate through the moving windows
+        for( auto *moving : m_movingWindows )
         {
-            xOffset = workArea.getLeft() - moving->getLeft();
-        }
-        if( newTop > workArea.getTop() - m_magnet &&
-            newTop < workArea.getTop() + m_magnet )
-        {
-            yOffset = workArea.getTop() - moving->getTop();
-        }
-        int right = workArea.getLeft() + workArea.getWidth();
-        if( newLeft + moving->getWidth() > right - m_magnet &&
-            newLeft + moving->getWidth() < right + m_magnet )
-        {
-            xOffset = right - moving->getLeft() - moving->getWidth();
-        }
-        int bottom = workArea.getTop() + workArea.getHeight();
-        if( newTop + moving->getHeight() > bottom - m_magnet &&
-            newTop + moving->getHeight() <  bottom + m_magnet )
-        {
-            yOffset =  bottom - moving->getTop() - moving->getHeight();
+            // Skip the invisible windows
+            if( !moving->getVisibleVar().get() )
+            {
+                continue;
+            }
+
+            // Check magnetism with screen edges using the work area of each moving window
+            SkinsRect workArea = OSFactory::instance( getIntf() )->getWorkArea( *moving );
+
+            int newLeft = moving->getLeft() + xOffset;
+            int newTop = moving->getTop() + yOffset;
+            if( newLeft > workArea.getLeft() - m_magnet &&
+                newLeft < workArea.getLeft() + m_magnet )
+            {
+                xOffset = workArea.getLeft() - moving->getLeft();
+            }
+            if( newTop > workArea.getTop() - m_magnet &&
+                newTop < workArea.getTop() + m_magnet )
+            {
+                yOffset = workArea.getTop() - moving->getTop();
+            }
+            int right = workArea.getLeft() + workArea.getWidth();
+            if( newLeft + moving->getWidth() > right - m_magnet &&
+                newLeft + moving->getWidth() < right + m_magnet )
+            {
+                xOffset = right - moving->getLeft() - moving->getWidth();
+            }
+            int bottom = workArea.getTop() + workArea.getHeight();
+            if( newTop + moving->getHeight() > bottom - m_magnet &&
+                newTop + moving->getHeight() <  bottom + m_magnet )
+            {
+                yOffset =  bottom - moving->getTop() - moving->getHeight();
+            }
         }
     }
 

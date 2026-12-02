@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: vlc 4.0.0-dev\n"
 "Report-Msgid-Bugs-To: vlc-devel@videolan.org\n"
-"POT-Creation-Date: 2026-12-02 10:50+0000\n"
+"POT-Creation-Date: 2026-12-02 11:37+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1462,7 +1462,7 @@ msgid "It needs Windows 10 version 1809 or later."
 msgstr ""
 
 #: bin/winvlc.c:712 bin/winvlc.c:825
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:463
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:467
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignFolderInfoDialog.qml:27
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignPluginsDialog.qml:30
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignStatisticsDialog.qml:26
@@ -1916,100 +1916,100 @@ msgstr ""
 msgid "Preparing the update…"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:315
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:319
 msgid "Version %1 is ready: restart to finish"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:328
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:332
 msgid "What's new in %1"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:342
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:197
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:346
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:200
 msgid "Restart now"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:344
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:228
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:348
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:231
 msgid "Update now"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:344
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:226
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:348
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:229
 #: modules/gui/qt/maininterface/qml/UpdatePane.qml:188
 #: modules/gui/qt/network/standardpathmodel.cpp:153
 msgid "Download"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:345
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:349
 msgid "Check for updates"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:381
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:385
 msgid "Interface designed by <font color=\"%1\">Juxtopposed</font>"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:388
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:392
 msgid ""
 "Every screen comes from the \"VLC Redesign (Community)\" Figma file, "
 "licensed under CC BY 4.0. It was adapted to Qt and its icons were redrawn."
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:393
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:397
 msgid "YouTube channel"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:394
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:398
 msgid "The redesign video"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:395
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:399
 msgid "Figma file"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:397
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:401
 msgid "CC BY 4.0"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:407
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:411
 msgid "First implementation by"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:412
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:416
 msgid "Built on VLC media player by"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:413
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:417
 msgid "the VideoLAN team and contributors"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:421
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:425
 msgid "Also on: %1"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:428
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:432
 #: modules/gui/qt/menus/qml/MainMenu.qml:181 modules/gui/qt/qt.cpp:1906
 msgid "Suggest an idea"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:430
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:434
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignReportDialog.qml:28
 #: modules/gui/qt/menus/qml/MainMenu.qml:186 modules/gui/qt/qt.cpp:1910
 msgid "Report a problem"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:441
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:445
 msgid ""
 "An unofficial build, not affiliated with or endorsed by VideoLAN or "
 "Juxtopposed. VLC, VLC media player and the cone logo are trademarks of "
 "VideoLAN. Free software under the GNU GPL v2 or later."
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:453
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:457
 msgid "Licenses & authors"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:457
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:461
 msgid "GitHub"
 msgstr ""
 
@@ -2179,7 +2179,7 @@ msgid "Confirm"
 msgstr ""
 
 #: modules/gui/qt/dialogs/dialogs_provider.cpp:556
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:218
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:221
 msgid "Retry"
 msgstr ""
 
@@ -2840,7 +2840,7 @@ msgid "Remove the folder"
 msgstr ""
 
 #: modules/gui/qt/dialogs/firstrun/qml/WhatsNewDialog.qml:36
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:218
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:221
 msgid "What's new"
 msgstr ""
 
@@ -5958,7 +5958,7 @@ msgstr ""
 
 #: modules/gui/qt/iptv/qml/TvGuideView.qml:221
 #: modules/gui/qt/iptv/qml/TvPlayerOverlay.qml:522
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:191
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:194
 msgid "Later"
 msgstr ""
 
@@ -6508,20 +6508,20 @@ msgstr ""
 
 #. xgettext: The step of a jump in seconds shown in full screen
 #. * ("+10 s"); a minute and more are written 1:10
-#: modules/gui/qt/maininterface/mainctx.cpp:1165
+#: modules/gui/qt/maininterface/mainctx.cpp:1206
 #, no-c-format
 msgid "%1 s"
 msgstr ""
 
-#: modules/gui/qt/maininterface/mainctx.cpp:1709
+#: modules/gui/qt/maininterface/mainctx.cpp:1750
 msgid "Paste from clipboard"
 msgstr ""
 
-#: modules/gui/qt/maininterface/mainctx.cpp:1710
+#: modules/gui/qt/maininterface/mainctx.cpp:1751
 msgid "Do you want to enqueue the following URLs into the play queue?"
 msgstr ""
 
-#: modules/gui/qt/maininterface/mainctx.cpp:1711
+#: modules/gui/qt/maininterface/mainctx.cpp:1752
 #: modules/gui/qt/medialibrary/qml/MusicAlbumsGridExpandDelegate.qml:184
 #: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:156
 #: modules/gui/qt/medialibrary/qml/MusicAlbumSectionDelegate.qml:223
@@ -6535,7 +6535,7 @@ msgstr ""
 #. * right to left (Arabic, Hebrew, Persian, Urdu...), else "LTR". Choosing
 #. * the language lays the interface out in that direction (the user can
 #. * change it under the language).
-#: modules/gui/qt/maininterface/mainctx.cpp:2130
+#: modules/gui/qt/maininterface/mainctx.cpp:2171
 msgctxt "layout direction"
 msgid "LTR"
 msgstr ""
@@ -6625,17 +6625,17 @@ msgstr ""
 msgid "VLC Redesign will close, update and open again where you were."
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:152
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:155
 msgid ""
 "It takes a few seconds: restart now, or it's done when you close VLC "
 "Redesign."
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:225
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:228
 msgid "Release page"
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:227
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:230
 msgid "Update now · %1"
 msgstr ""
 
@@ -9530,6 +9530,7 @@ msgid "GitHub sent an unexpected answer (%1)."
 msgstr ""
 
 #: modules/gui/qt/util/redesign_updater.cpp:1308
+#: modules/gui/qt/util/redesign_updater.cpp:1820
 msgid "Close the other VLC windows first, then update."
 msgstr ""
 
@@ -9561,7 +9562,7 @@ msgstr ""
 #: modules/gui/qt/util/redesign_updater.cpp:1616
 #: modules/gui/qt/util/redesign_updater.cpp:1618
 #: modules/gui/qt/util/redesign_updater.cpp:1623
-#: modules/gui/qt/util/redesign_updater.cpp:1943
+#: modules/gui/qt/util/redesign_updater.cpp:1954
 msgid "The update can't be written in %1."
 msgstr ""
 
@@ -9573,12 +9574,12 @@ msgstr ""
 #: modules/gui/qt/util/redesign_updater.cpp:1542
 #: modules/gui/qt/util/redesign_updater.cpp:1557
 #: modules/gui/qt/util/redesign_updater.cpp:1563
-#: modules/gui/qt/util/redesign_updater.cpp:1948
+#: modules/gui/qt/util/redesign_updater.cpp:1959
 msgid "The update is damaged."
 msgstr ""
 
 #: modules/gui/qt/util/redesign_updater.cpp:1526
-#: modules/gui/qt/util/redesign_updater.cpp:1951
+#: modules/gui/qt/util/redesign_updater.cpp:1962
 msgid "The update isn't for this version."
 msgstr ""
 
@@ -9592,33 +9593,33 @@ msgstr ""
 msgid "The update is damaged: a file doesn't match its checksum."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1814
-#: modules/gui/qt/util/redesign_updater.cpp:2034
+#: modules/gui/qt/util/redesign_updater.cpp:1825
+#: modules/gui/qt/util/redesign_updater.cpp:2045
 msgid "The update couldn't be started. It will be tried again next time."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1841
+#: modules/gui/qt/util/redesign_updater.cpp:1852
 msgid "The download failed. Try again, or download it from the release page."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1858
-#: modules/gui/qt/util/redesign_updater.cpp:1905
+#: modules/gui/qt/util/redesign_updater.cpp:1869
+#: modules/gui/qt/util/redesign_updater.cpp:1916
 msgid "The downloaded installer doesn't match its checksum, so it wasn't run."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1870
-#: modules/gui/qt/util/redesign_updater.cpp:1884
+#: modules/gui/qt/util/redesign_updater.cpp:1881
+#: modules/gui/qt/util/redesign_updater.cpp:1895
 msgid "The installer couldn't be saved to %1."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1958
+#: modules/gui/qt/util/redesign_updater.cpp:1969
 msgid ""
 "The update couldn't be prepared on this Mac. Download it from the release "
 "page."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:2014
-#: modules/gui/qt/util/redesign_updater.cpp:2052
+#: modules/gui/qt/util/redesign_updater.cpp:2025
+#: modules/gui/qt/util/redesign_updater.cpp:2063
 msgid "The installer couldn't be started."
 msgstr ""
 

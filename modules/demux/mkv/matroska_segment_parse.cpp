@@ -399,6 +399,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
         E_CASE( KaxTrackName, tname )
         {
             free(vars.tk->fmt.psz_description);
+            vars.tk->fmt.psz_description = nullptr;
             vars.tk->fmt.psz_description = ToUTF8( UTFstring( tname ) );
             debug( vars, "Track Name=%s", vars.tk->fmt.psz_description ? vars.tk->fmt.psz_description : "(null)" );
         }
@@ -531,8 +532,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
         E_CASE( KaxContentCompSettings, kccs )
         {
             debug( vars, "Compression Settings" );
-            delete vars.tk->p_compression_data;
-            vars.tk->p_compression_data = new KaxContentCompSettings( kccs );
+            vars.tk->p_compression_data = std::make_unique<KaxContentCompSettings>( kccs );
         }
         E_CASE( KaxTrackVideo, tkv )
         {
@@ -1123,7 +1123,17 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
         }
     };
 
-    MetaDataHandlers::Dispatcher().iterate ( m->begin(), m->end(), &metadata_payload );
+    auto & dispatcher = MetaDataHandlers::Dispatcher();
+    try {
+        dispatcher.iterate ( m->begin(), m->end(), &metadata_payload );
+    }
+    catch (std::exception const& e)
+    {
+        msg_Err( &sys.demuxer, "Error when processing track data: %s",
+            e.what () );
+        delete p_track;
+        return;
+    }
 
     if( p_track->i_number == 0 )
     {
@@ -1298,12 +1308,14 @@ void matroska_segment_c::ParseInfo( KaxInfo *info )
         E_CASE( KaxMuxingApp, mapp )
         {
             free(vars.obj->psz_muxing_application);
+            vars.obj->psz_muxing_application = nullptr;
             vars.obj->psz_muxing_application = ToUTF8( UTFstring( mapp ) );
             debug( vars, "Muxing Application=%s", vars.obj->psz_muxing_application );
         }
         E_CASE( KaxWritingApp, wapp )
         {
             free(vars.obj->psz_writing_application);
+            vars.obj->psz_muxing_application = nullptr;
             vars.obj->psz_writing_application = ToUTF8( UTFstring( wapp ) );
             debug( vars, "Writing Application=%s", vars.obj->psz_writing_application );
         }
@@ -1314,6 +1326,7 @@ void matroska_segment_c::ParseInfo( KaxInfo *info )
         E_CASE( KaxTitle, title )
         {
             free(vars.obj->psz_title);
+            vars.obj->psz_title = nullptr;
             vars.obj->psz_title = ToUTF8( UTFstring( title ) );
             debug( vars, "Title=%s", vars.obj->psz_title );
         }
@@ -2312,17 +2325,19 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
 
             p_tk->fmt.i_codec = i_codec;
 
-            Cook_PrivateTrackData * p_realaudio = new Cook_PrivateTrackData(
+            std::unique_ptr<PrivateTrackData> unique_private = std::make_unique<Cook_PrivateTrackData>(
                 p_tk->p_extra_data,
                 p_tk->i_extra_data
             );
-            p_tk->p_sys = p_realaudio;
 
-            if( unlikely( !p_realaudio ) )
+            if( unlikely( !unique_private ) )
                 throw std::runtime_error ("Cook_PrivateTrackData is NULL when handling A_REAL/28_8");
 
-            if( unlikely( !p_realaudio->Init() ) )
+            if( unlikely( !unique_private->Init() ) )
                 throw std::runtime_error ("Cook_PrivateTrackData::Init() failed when handling A_REAL/28_8");
+
+            p_tk->p_sys.swap(unique_private);
+            auto p_realaudio = static_cast<const Cook_PrivateTrackData *>(p_tk->p_sys.get());
 
             if (i_codec == VLC_CODEC_COOK || i_codec == VLC_CODEC_ATRAC3)
                 p_tk->fmt.audio.i_blockalign = p_realaudio->i_subpacket_size;

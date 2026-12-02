@@ -281,9 +281,9 @@ virtual_segment_c::virtual_segment_c( matroska_segment_c & main_segment, std::ve
         virtual_edition_c * p_vedition = new virtual_edition_c( main_segment.stored_editions[i], main_segment, p_opened_segments );
 
         bool b_has_translate = false;
-        for (size_t j=0; i < p_vedition->vchapters.size(); i++)
+        for (const auto & vchapter : p_vedition->vchapters)
         {
-            if ( p_vedition->vchapters[j]->segment.translations.size() != 0 )
+            if ( vchapter->segment.translations.size() != 0 )
             {
                 b_has_translate = true;
                 break;
@@ -584,9 +584,9 @@ virtual_chapter_c * virtual_segment_c::FindChapter( chapter_uid i_find_uid )
     if (unlikely(p_edition == NULL))
         return NULL;
 
-    for( size_t i = 0; i < p_edition->vchapters.size(); i++ )
+    for (const auto & vchapter : p_edition->vchapters)
     {
-        virtual_chapter_c * p_chapter = p_edition->vchapters[i]->FindChapter( i_find_uid );
+        virtual_chapter_c * p_chapter = vchapter->FindChapter( i_find_uid );
         if( p_chapter )
             return p_chapter;
     }

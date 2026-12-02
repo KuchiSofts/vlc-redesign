@@ -21,10 +21,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   a second thing beside the first (an ambient sound with the music). It opens beside the first window, each
   further one a step further, and shares the settings; the library stays with the first window. An update
   asks you to close the other windows first.
-- **Android: long lists scroll by a thumb you can drag** (discussion #269): on a touch screen, a list of more
-  than 12 rows (the TV catalog's 200 countries) gets the fast-scroll thumb, as the desktop's lists got a bar
-  to drag in 0.9.3. With a remote, it moves row by row as before. (Android repository, PR #32.)
-
+- **Android, in its next release: long lists scroll by a thumb you can drag** (discussion #269): on a touch
+  screen, a list the system counts as long (the TV catalog's 200 countries) shows a fast-scroll thumb, as the
+  desktop's lists got a bar to drag in 0.9.3. With a remote, it moves row by row as before. Ready in the
+  Android repository (PR #32); the Android app itself stays 0.9.1 for now.
 - **A translucent sidebar, as an option** (discussion #285): Settings > Interface > Window > Translucent
   sidebar, off unless you turn it on. What is behind the window shows through the sidebar, blurred by the
   system, while the window is the active one. The option shows where the system can blur what is behind a

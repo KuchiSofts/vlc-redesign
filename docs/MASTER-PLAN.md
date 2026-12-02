@@ -212,7 +212,13 @@ What is being worked on, updated as it changes (2026-11-10):
   (it closed the window and changed nothing); the macOS script gives the closed window back when it finds a
   copy. Places per copy moved to MainCtx (per user, per installation; XDG_RUNTIME_DIR on Linux); the step
   per axis. Translucent sidebar SEEN in Windows Sandbox with the GPU on (light theme): active = the wallpaper
-  blurred through the sidebar, inactive = the default look. ✅ Android PR #32 (work/0.9.4, f51547b83):
+  blurred through the sidebar, inactive = the default look; the dark theme seen the same way. CONFIRMED on CI
+  (f1dcc1ba284): "ok: an exception thrown in the interface is caught" on macOS arm64 and x86_64, Windows
+  x64/ARM64 and Linux. Round 5: "Restart now" had no guard for other windows (it keeps the update ready and
+  says so); the places' probe tries only files that exist. ANDROID stays 0.9.1 in this release: its tree is
+  587 commits behind VideoLAN's (merge base 17fbcc953 of 11-26, a large batch landed since): PR #32 (the
+  thumb, now asking the platform's own isFastScrollEnabled) waits for the next Android release, which
+  starts with that merge. ✅ Android PR #32 (work/0.9.4, f51547b83):
   RdDropdown lists over 12 rows get ListView fast scroll in touch mode (D#269 parity; no search field on
   Android: the device's own language/country lead the list, a keyboard in a popup is clumsy with a remote);
   checked on Pixel 3a API 34. SignPath (12-01): production signing needs approval by hand in SignPath; after

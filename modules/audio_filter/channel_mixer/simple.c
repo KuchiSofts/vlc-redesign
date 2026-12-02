@@ -81,7 +81,7 @@ static void DoWork_matrix( filter_t *p_filter, block_t *p_in_buf, block_t *p_out
  * left out. Side and back surrounds together (7.x) are -6 dB each, and a
  * rear centre -6 dB on both sides, as through 5.1 first. Mono is the mean
  * of the two sides. */
-static void SetupMatrix( filter_sys_t *p_sys, uint32_t input, bool mono )
+static void SetupMatrix( filter_sys_t *p_sys, vlc_channel_mask input, bool mono )
 {
     const bool both_pairs = ( input & AOUT_CHANS_MIDDLE ) && ( input & AOUT_CHANS_REAR );
     const float surround = both_pairs ? 0.5f : 0.7071f;
@@ -216,8 +216,8 @@ static int OpenFilter( vlc_object_t *p_this )
         aout_FormatNbChannels( &p_filter->fmt_in.audio) < 2 )
         return VLC_EGENERIC;
 
-    uint32_t input = p_filter->fmt_in.audio.i_physical_channels;
-    uint32_t output = p_filter->fmt_out.audio.i_physical_channels;
+    vlc_channel_mask input = p_filter->fmt_in.audio.i_physical_channels;
+    vlc_channel_mask output = p_filter->fmt_out.audio.i_physical_channels;
 
     /* Short circuit the common case of not remixing */
     if( input == output )

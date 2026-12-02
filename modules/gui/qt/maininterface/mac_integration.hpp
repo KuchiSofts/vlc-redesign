@@ -66,6 +66,11 @@ QStringList graphicsAdapters();
 /* Every screen, by the top left corner of each in the coordinates of Qt,
  * and whether it can show HDR (extended dynamic range) */
 QList<QPair<QPoint, bool>> screensHdr();
+
+// The view of the window `top` put back above the view of `below` in the
+// window they share, when it is not (child windows are views on macOS).
+// True when it had to be moved.
+bool keepViewAbove(QWindow *top, QWindow *below);
 }
 
 #endif // MAC_INTEGRATION_HPP

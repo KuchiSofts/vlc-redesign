@@ -31,6 +31,10 @@ each reviewed before it is taken.
 
 - ✅ Android: long lists (the TV catalog's countries) scroll by a thumb you can drag on a touch screen, as the
   desktop's lists in 0.9.3 (discussion #269)
+- ✅ New Window: one more window of the player, to play a second thing beside the first (#283)
+- ✅ Open Media no longer squeezes its rows when "Play another media synchronously" is ticked (#284)
+- 🟡 macOS: the player keeps answering the mouse after another app was used (#282: a guard is in, the
+  reporter's check is awaited)
 
 And as the issues bring them:
 

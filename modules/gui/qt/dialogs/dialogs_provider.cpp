@@ -72,6 +72,9 @@
 #include <QEvent>
 #include <QApplication>
 #include <QSignalMapper>
+#include <QProcess>
+#include <QDir>
+#include <QFileInfo>
 #include <QFileDialog>
 #include <QUrl>
 #include <QInputDialog>
@@ -1081,6 +1084,42 @@ static QString hostLinkWithScheme( const QString& text )
 }
 
 /* Url & Clipboard */
+/**
+ * VLC Redesign: one more window, another copy of the program (issue #283:
+ * an ambient sound beside the music). It shares the settings; the media
+ * library stays with the window that has it. "One instance", where the
+ * option exists and is chosen, is not asked of it: it would hand itself
+ * back to this window and end.
+ **/
+void DialogsProvider::newWindow()
+{
+    QString program = QCoreApplication::applicationFilePath();
+    QStringList arguments;
+#if defined(_WIN32) || defined(HAVE_DBUS)
+    arguments << QStringLiteral( "--no-one-instance" );
+#endif
+#if defined(Q_OS_MACOS)
+    // The bundle through Launch Services: "open -n" is how macOS starts one
+    // more copy of an application (.../Name.app/Contents/MacOS/vlc).
+    QDir bundle( QCoreApplication::applicationDirPath() );
+    if( bundle.cdUp() && bundle.cdUp()
+     && bundle.dirName().endsWith( QLatin1String( ".app" ) ) )
+    {
+        arguments = QStringList { QStringLiteral( "-n" ), QStringLiteral( "-a" ),
+                                  bundle.absolutePath() };
+        program = QStringLiteral( "/usr/bin/open" );
+    }
+#elif !defined(_WIN32)
+    // An AppImage: the image itself (its own mount; the program of this
+    // one's mount would lose its files when this window closes).
+    const QByteArray appImage = qgetenv( "APPIMAGE" );
+    if( !appImage.isEmpty() && QFileInfo::exists( QFile::decodeName( appImage ) ) )
+        program = QFile::decodeName( appImage );
+#endif
+    if( !QProcess::startDetached( program, arguments ) )
+        msg_Err( p_intf, "new window: %s could not be started", qtu( program ) );
+}
+
 /**
  * Open a MRL.
  * If the clipboard contains URLs, the first is automatically 'preselected'.

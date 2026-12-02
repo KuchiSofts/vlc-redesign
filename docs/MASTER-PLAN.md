@@ -153,7 +153,15 @@ What is being worked on, updated as it changes (2026-11-10):
   it needs real input, i.e. Windows Sandbox, which was busy. Checked later the same day in Windows Sandbox (real
   mouse and keys inside it only: qa\sandbox\d124.wsb): a Home card dragged into the empty queue is added, Space
   plays the queue, S stops, Ctrl+1 plays the media played last.
-- 🟡 **0.9.4** (started 2026-11-30): fixes as the issues bring them. ✅ Android PR #32 (work/0.9.4, f51547b83):
+- 🟡 **0.9.4** (started 2026-11-30): fixes as the issues bring them. 12-02 (owner: fix all, then one upload):
+  #284 OpenDialog::fitHeight (the dialog resized by the change of its sizeHint when the advanced panel or the
+  extra-media row shows; reproduced on Windows); #283 DialogsProvider::newWindow (startDetached of the program
+  with --no-one-instance; macOS `open -n -a` the bundle; AppImage $APPIMAGE), ⋯ menu + Media menu +
+  Ctrl+Shift+N, macos-smoke.sh 6b; #282 (macOS, not reproducible here: reporter chose the OpenGL output
+  vout_macosx) CompositorPlatform::keepInterfaceAboveVideo + mac_platform::keepViewAbove (subviews sorted in
+  place, logged when it acts). Discussion #285 (glass theme, speed control, auto-hide): answered with what
+  exists (Auto-hide the controls: Always; Playback Speed in Customize Player); a glass theme only as a
+  Settings option off by default, not built blind (owner 12-02). Discussion #280 awaits its author. ✅ Android PR #32 (work/0.9.4, f51547b83):
   RdDropdown lists over 12 rows get ListView fast scroll in touch mode (D#269 parity; no search field on
   Android: the device's own language/country lead the list, a keyboard in a popup is clumsy with a remote);
   checked on Pixel 3a API 34. SignPath (12-01): production signing needs approval by hand in SignPath; after

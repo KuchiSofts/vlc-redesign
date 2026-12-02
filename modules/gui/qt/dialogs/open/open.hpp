@@ -101,6 +101,8 @@ private slots:
     void cancel();
     void close();
     void toggleAdvancedPanel();
+    void toggleSlaveRow( bool );
+    void fitHeight( const QSize &previousHint );
     void updateMRL( const QStringList&, const QString& );
     void updateMRL();
     void newCachingMethod( const QString& );

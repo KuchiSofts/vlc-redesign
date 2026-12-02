@@ -31,6 +31,7 @@
 #include "menus/redesign_menu_style.hpp"
 
 #include <QRegularExpression>
+#include <QLayout>
 #include <QMenu>
 
 #include <vlc_url.h>
@@ -121,6 +122,8 @@ OpenDialog::OpenDialog(qt_intf_t *_p_intf, QWindow* parent )
     /* Advanced frame Connects */
     connect( ui.slaveCheckbox, &QCheckBox::toggled,
              this, QOverload<>::of(&OpenDialog::updateMRL) );
+    connect( ui.slaveCheckbox, &QCheckBox::toggled,
+             this, &OpenDialog::toggleSlaveRow );
     connect( ui.slaveText, &QLineEdit::textChanged,
              this, QOverload<>::of(&OpenDialog::updateMRL) );
     connect( ui.cacheSpinBox, QOverload<int>::of(&QSpinBox::valueChanged),
@@ -251,24 +254,44 @@ void OpenDialog::showTab( OpenDialog::OpenTab i_tab, OpenDialog::ActionFlag i_ac
     }
 }
 
+/* VLC Redesign: the dialog as tall as its content once a part of it was shown
+ * or hidden (the advanced panel, the row of the extra media). It kept its
+ * height when the row of the extra media came, and the rows above were
+ * squeezed into it; the panel was added with the height it had before it was
+ * ever laid out, which is not its height on every system (issue #284). */
+void OpenDialog::fitHeight( const QSize &previousHint )
+{
+    if( layout() )
+        layout()->activate();
+    const QSize hint = sizeHint();
+    setMinimumSize( hint.boundedTo( maximumSize() ) );
+    if( size().isValid() )
+        resize( size().width(), qMax( size().height() + hint.height() - previousHint.height(),
+                                      minimumHeight() ) );
+}
+
 void OpenDialog::toggleAdvancedPanel()
 {
-    if( ui.advancedFrame->isVisible() )
-    {
-        ui.advancedFrame->hide();
-        ui.advancedFrame->setEnabled( false );
-        if( size().isValid() )
-            resize( size().width(), size().height()
-                    - ui.advancedFrame->height() );
-    }
-    else
-    {
-        ui.advancedFrame->show();
-        ui.advancedFrame->setEnabled( true );
-        if( size().isValid() )
-            resize( size().width(), size().height()
-                    + ui.advancedFrame->height() );
-    }
+    if( layout() )
+        layout()->activate();
+    const QSize previousHint = sizeHint();
+    const bool show = !ui.advancedFrame->isVisible();
+    ui.advancedFrame->setVisible( show );
+    ui.advancedFrame->setEnabled( show );
+    fitHeight( previousHint );
+}
+
+/* (the .ui file shows these three on a click of the box: the same here for any
+ * change of it, with the height of the dialog) */
+void OpenDialog::toggleSlaveRow( bool show )
+{
+    if( layout() )
+        layout()->activate();
+    const QSize previousHint = sizeHint();
+    ui.slaveLabel->setVisible( show );
+    ui.slaveText->setVisible( show );
+    ui.slaveBrowseButton->setVisible( show );
+    fitHeight( previousHint );
 }
 
 void OpenDialog::browseInputSlave()

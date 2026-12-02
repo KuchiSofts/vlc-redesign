@@ -17,13 +17,27 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Added
 
+- **New Window** (#283): the ⋯ menu (Media on macOS) opens one more window of the player, Ctrl+Shift+N, to play
+  a second thing beside the first (an ambient sound with the music). It shares the settings; the library stays
+  with the first window.
 - **Android: long lists scroll by a thumb you can drag** (discussion #269): on a touch screen, a list of more
   than 12 rows (the TV catalog's 200 countries) gets the fast-scroll thumb, as the desktop's lists got a bar
   to drag in 0.9.3. With a remote, it moves row by row as before. (Android repository, PR #32.)
 
+### Fixed
+
+- **Open Media no longer squeezes its rows** (#284): with "Show more options", ticking "Play another media
+  synchronously" added a row to a dialog that kept its height, and everything above was pressed together.
+  The dialog now takes the height its content needs each time a part of it is shown or hidden.
+- **macOS: the player keeps answering the mouse after another app was used** (#282): the interface and the video
+  are two layers of the one window, and clicks go to the upper one; the interface is now checked to be the upper
+  one each time the window comes back and each time the video is placed, and put back if it is not.
+
 ### Technical
 
 - Version 0.9.4 started (VLC_REDESIGN_VERSION).
+- macOS launch test: a second copy started while the first runs must stay open beside it (the executable, and
+  `open -n -a` as New Window starts it).
 - Weblate: the catalogs exported against VideoLAN's master merged in 0.9.3 (`e5aa327883`).
 
 ## [0.9.3] · 2026-11-30

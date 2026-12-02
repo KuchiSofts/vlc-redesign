@@ -27,6 +27,7 @@
 
 #ifdef __APPLE__
 #include <objc/runtime.h>
+#include "mac_integration.hpp"
 #endif
 
 using namespace vlc;
@@ -115,6 +116,12 @@ bool CompositorPlatform::makeMainInterface(MainCtx *mainCtx, std::function<void 
 
     m_quickWindow->raise(); // Make sure quick window is above the video window.
 
+#ifdef __APPLE__
+    // VLC Redesign: and that it stays there when the window comes back.
+    connect(m_rootWindow.get(), &QWindow::activeChanged, this, &CompositorPlatform::keepInterfaceAboveVideo);
+    connect(m_rootWindow.get(), &QWindow::visibilityChanged, this, &CompositorPlatform::keepInterfaceAboveVideo);
+#endif
+
     return ret;
 }
 
@@ -198,10 +205,28 @@ bool CompositorPlatform::eventFilter(QObject *watched, QEvent *event)
     return false;
 }
 
+// VLC Redesign: on macOS the video and the interface are two views of the one
+// window, the interface the upper one: every click and move of the mouse goes
+// to the view on top. A player that no longer answers the mouse after another
+// application was used (issue #282) is what the video's view above the
+// interface's gives: checked when the window comes back and when the video
+// is placed, put right and written to the log if it ever is so.
+void CompositorPlatform::keepInterfaceAboveVideo()
+{
+#ifdef __APPLE__
+    if (!m_quickWindow || !m_videoWindow)
+        return;
+    if (mac_platform::keepViewAbove(m_quickWindow.data(), m_videoWindow.data()))
+        msg_Info(m_intf, "the interface was under the video: put back above it");
+#endif
+}
+
 void CompositorPlatform::commitSurface()
 {
     if (!m_videoWindow)
         return;
+
+    keepInterfaceAboveVideo();
 
     if (m_pendingPosition && m_pendingSize)
     {

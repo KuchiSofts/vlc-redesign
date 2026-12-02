@@ -29,6 +29,8 @@
 #      the .app.zip beside the image (the updater's first choice, #117);
 #   6. a playlist opened as Finder opens it (open -a: an Apple event, #84),
 #      its clip opened;
+#   6b. one more window (#283): a second copy started while the first runs
+#      stays open beside it (the executable, and open -n -a as New Window);
 #   7. memory: the Qt interface changing media every 0.6 s for SOAK_SECS
 #      (240), its RSS and threads sampled; the trend after the warm-up is
 #      reported, a growth of more than 64 MB fails it (a leak).
@@ -478,6 +480,40 @@ if [ -n "$finder_pid" ]; then
     kill -9 "$finder_pid" 2>/dev/null || true
 fi
 if [ -n "$rc_saved" ]; then cp "$work/vlcrc.saved" "$rc_dir/vlcrc"; else rm -f "$rc_dir/vlcrc"; fi
+
+# 6b. One more window (issue #283): a second copy of the program started while
+# the first runs stays open beside it, started as a command (the executable)
+# and as New Window starts it (open -n -a: Launch Services). What the second
+# one wrote when it does not stay.
+start first --aout=dummy
+first_pid=$pid
+sleep 8
+start second --aout=dummy
+second_pid=$pid
+sleep 10
+if kill -0 "$first_pid" 2>/dev/null && kill -0 "$second_pid" 2>/dev/null; then
+    note "ok: a second copy started as a command stays open beside the first"
+else
+    second_code=
+    kill -0 "$second_pid" 2>/dev/null || { wait "$second_pid"; second_code=$?; }
+    fail "a second copy started as a command did not stay (first $(kill -0 "$first_pid" 2>/dev/null && echo running || echo gone), second ${second_code:+ended with $second_code})"
+    grep -iE ' error:| warning:|quit|exit|instance|lock' "$work/second.log" 2>/dev/null | tail -n 25 \
+        | while IFS= read -r line; do note "note: second.log: $line"; done
+    tail -n 12 "$work/second.out" 2>/dev/null | while IFS= read -r line; do note "note: second.out: $line"; done
+fi
+copies=$(pgrep -f "$exe" | wc -l | tr -d ' ')
+open -n -a "$app" > "$work/new-window.out" 2>&1 || note "note: open -n -a: $(head -n 1 "$work/new-window.out")"
+sleep 10
+copies_after=$(pgrep -f "$exe" | wc -l | tr -d ' ')
+if [ "$copies_after" -gt "$copies" ]; then
+    note "ok: New Window's way (open -n -a) starts one more copy ($copies to $copies_after)"
+else
+    fail "open -n -a did not leave one more copy running ($copies to $copies_after)"
+fi
+pkill -f "$exe" 2>/dev/null || true
+sleep 2
+pkill -9 -f "$exe" 2>/dev/null || true
+wait "$first_pid" "$second_pid" 2>/dev/null
 
 # 7. Memory: the Qt interface going from one copy of the clip to the next every
 # 0.6 s (each a new input, its decoder and video output), as the Windows and

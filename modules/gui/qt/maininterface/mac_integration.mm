@@ -506,6 +506,35 @@ QStringList mac_platform::graphicsAdapters()
     return names;
 }
 
+// (sorted in place: a view taken out and added again loses the keyboard)
+static NSComparisonResult viewLast(__kindof NSView *a, __kindof NSView *b, void *context)
+{
+    NSView *last = (__bridge NSView *)context;
+    if (a == last)
+        return NSOrderedDescending;
+    if (b == last)
+        return NSOrderedAscending;
+    return NSOrderedSame;
+}
+
+bool mac_platform::keepViewAbove(QWindow *top, QWindow *below)
+{
+    if (!top || !below || !top->handle() || !below->handle())
+        return false;
+    NSView *topView = (__bridge NSView *)reinterpret_cast<void *>(top->winId());
+    NSView *belowView = (__bridge NSView *)reinterpret_cast<void *>(below->winId());
+    NSView *parent = topView.superview;
+    if (!parent || belowView.superview != parent)
+        return false;
+    NSArray<NSView *> *views = parent.subviews;
+    const NSUInteger topIndex = [views indexOfObjectIdenticalTo:topView];
+    const NSUInteger belowIndex = [views indexOfObjectIdenticalTo:belowView];
+    if (topIndex == NSNotFound || belowIndex == NSNotFound || topIndex > belowIndex)
+        return false;
+    [parent sortSubviewsUsingFunction:viewLast context:(__bridge void *)topView];
+    return true;
+}
+
 QList<QPair<QPoint, bool>> mac_platform::screensHdr()
 {
     QList<QPair<QPoint, bool>> screens;

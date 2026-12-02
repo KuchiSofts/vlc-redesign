@@ -27,6 +27,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - VideoLAN's master merged up to `3c535bf7b7` (2026-12-02, 7 commits): the MKV demuxer handles the
   exceptions of its track parsing; zvbi without its GPL-2-only parts.
 - Weblate: the catalogs exported against VideoLAN's master as merged here (`3c535bf7b7`).
+- VideoLAN's master merged up to `f3db8b2206` (2026-12-02, 1 commit): FFmpeg 9.1 in the contribs.
 - The release publisher also asks each workflow's own list of runs when GitHub's list by commit
   leaves a run out (it left out the Windows build of the 0.9.4 release commit).
 

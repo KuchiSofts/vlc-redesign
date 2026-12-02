@@ -39,8 +39,9 @@ msgstr ""
 "Project-Id-Version: VLC - Trans\n"
 "Report-Msgid-Bugs-To: vlc-devel@videolan.org\n"
 "POT-Creation-Date: 2026-11-09 23:01+0000\n"
-"PO-Revision-Date: 2026-11-25 03:50+0000\n"
-"Last-Translator: KuchiSofts <kuchisofts@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-02 11:51+0000\n"
+"Last-Translator: bittin1ddc447d824349b2 "
+"<bittin1ddc447d824349b2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/vlc-redesign/"
 "interface/sv/>\n"
 "Language: sv\n"
@@ -48,7 +49,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2026.12.1.dev0\n"
 
 #: include/vlc_config_cat.h:43 src/libvlc-module.c:2181
 #: modules/gui/qt/menus/menus.cpp:908
@@ -446,23 +447,23 @@ msgstr ""
 
 #: src/libvlc-module.c:834
 msgid "Sub-pictures display area"
-msgstr ""
+msgstr "Visningsområde för underbilder"
 
 #: src/libvlc-module.c:836
 msgid "Area to use to position and scale sub-pictures."
-msgstr ""
+msgstr "Yta som används för att placera och skala delbilder."
 
 #: src/libvlc-module.c:841
 msgid "Inside Video"
-msgstr ""
+msgstr "Inuti Video"
 
 #: src/libvlc-module.c:841
 msgid "In Full Window"
-msgstr ""
+msgstr "I helskärm"
 
 #: src/libvlc-module.c:841
 msgid "Inside Cropped Video"
-msgstr ""
+msgstr "Inuti beskuren video"
 
 #: src/libvlc-module.c:838
 msgid "Position of secondary subtitles"

@@ -9880,7 +9880,7 @@ msgstr "GitHub enviou unha resposta inesperada (%1)."
 
 #: modules/gui/qt/util/redesign_updater.cpp
 msgid "Close the other VLC windows first, then update."
-msgstr "Peche primeiro as outras xanelas de VLC e despois actualice."
+msgstr "Peche primeiro as outras xanelas do VLC e despois actualice."
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

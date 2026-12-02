@@ -39580,4 +39580,4 @@ msgstr "แสดงสิ่งที่อยู่หลังหน้าต
 
 #: modules/gui/qt/util/redesign_updater.cpp
 msgid "Close the other VLC windows first, then update."
-msgstr "ปิดหน้าต่าง VLC อื่น ๆ ก่อน แล้วจึงปรับปรุง"
+msgstr "ปิดหน้าต่าง VLC อื่นๆ ก่อน แล้วจึงปรับปรุง"

@@ -9810,7 +9810,7 @@ msgstr "GitHub күтпеген жауап жіберді (%1)."
 
 #: modules/gui/qt/util/redesign_updater.cpp
 msgid "Close the other VLC windows first, then update."
-msgstr "Алдымен VLC-тің басқа терезелерін жабыңыз, содан кейін жаңартыңыз."
+msgstr "Алдымен VLC-дің басқа терезелерін жабыңыз, содан кейін жаңартыңыз."
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

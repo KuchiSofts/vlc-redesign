@@ -9901,7 +9901,7 @@ msgstr "GitHub прислал неожиданный ответ (%1)."
 
 #: modules/gui/qt/util/redesign_updater.cpp
 msgid "Close the other VLC windows first, then update."
-msgstr "Сначала закройте остальные окна VLC, затем обновите."
+msgstr "Сначала закройте остальные окна VLC, затем обновитесь."
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

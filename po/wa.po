@@ -40317,4 +40317,4 @@ msgstr "Mostere çou k' i gn a padrî l' finiesse åd triviè del bår di costé
 
 #: modules/gui/qt/util/redesign_updater.cpp
 msgid "Close the other VLC windows first, then update."
-msgstr "Cloyoz d' aprume les ôtès finiesses di VLC, et metoz a djoû après."
+msgstr "Cloyoz d' åbôrd les ôtès finiesses di VLC, et metoz a djoû après."

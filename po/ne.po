@@ -39976,4 +39976,4 @@ msgstr "विन्डोको पछाडि जे छ, त्यो सा
 
 #: modules/gui/qt/util/redesign_updater.cpp
 msgid "Close the other VLC windows first, then update."
-msgstr "पहिले VLC का अन्य विन्डोहरू बन्द गर्नुहोस्, त्यसपछि अद्यावधिक गर्नुहोस्।"
+msgstr "पहिले VLC का अन्य सञ्झ्यालहरू बन्द गर्नुहोस्, त्यसपछि अद्यावधिक गर्नुहोस्।"

@@ -41356,4 +41356,4 @@ msgstr "Mostra difuminado, a través da barra lateral, o que hai detrás da xane
 
 #: modules/gui/qt/util/redesign_updater.cpp
 msgid "Close the other VLC windows first, then update."
-msgstr "Peche primeiro as outras xanelas de VLC e despois actualice."
+msgstr "Peche primeiro as outras xanelas do VLC e despois actualice."

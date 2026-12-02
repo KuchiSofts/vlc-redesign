@@ -9858,7 +9858,7 @@ msgstr "GitHub je poslao neočekivan odgovor (%1)."
 
 #: modules/gui/qt/util/redesign_updater.cpp
 msgid "Close the other VLC windows first, then update."
-msgstr "Najprije zatvorite ostale VLC prozore, zatim ažurirajte."
+msgstr "Najprije zatvorite ostale prozore VLC-a, zatim ažurirajte."
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

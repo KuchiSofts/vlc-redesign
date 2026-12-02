@@ -41104,4 +41104,4 @@ msgstr "Показує розмито крізь бічну панель те, �
 
 #: modules/gui/qt/util/redesign_updater.cpp
 msgid "Close the other VLC windows first, then update."
-msgstr "Спочатку закрийте інші вікна VLC, потім оновіть."
+msgstr "Спочатку закрийте інші вікна VLC, потім оновіться."

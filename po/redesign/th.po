@@ -9619,7 +9619,7 @@ msgstr "GitHub ส่งคำตอบที่ไม่คาดคิดก�
 
 #: modules/gui/qt/util/redesign_updater.cpp
 msgid "Close the other VLC windows first, then update."
-msgstr "ปิดหน้าต่าง VLC อื่น ๆ ก่อน แล้วจึงปรับปรุง"
+msgstr "ปิดหน้าต่าง VLC อื่นๆ ก่อน แล้วจึงปรับปรุง"
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

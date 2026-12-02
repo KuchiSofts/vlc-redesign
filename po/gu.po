@@ -40508,4 +40508,4 @@ msgstr "વિન્ડોની પાછળ જે છે તે સાઇડ�
 
 #: modules/gui/qt/util/redesign_updater.cpp
 msgid "Close the other VLC windows first, then update."
-msgstr "પહેલા VLCની બીજી વિન્ડો બંધ કરો, પછી અપડેટ કરો."
+msgstr "પહેલાં VLCની બીજી વિન્ડો બંધ કરો, પછી અપડેટ કરો."

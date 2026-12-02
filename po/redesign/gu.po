@@ -9690,7 +9690,7 @@ msgstr "GitHub એ અણધાર્યો જવાબ મોકલ્યો (
 
 #: modules/gui/qt/util/redesign_updater.cpp
 msgid "Close the other VLC windows first, then update."
-msgstr "પહેલા VLCની બીજી વિન્ડો બંધ કરો, પછી અપડેટ કરો."
+msgstr "પહેલાં VLCની બીજી વિન્ડો બંધ કરો, પછી અપડેટ કરો."
 
 #: modules/gui/qt/util/redesign_updater.cpp:912
 msgid ""

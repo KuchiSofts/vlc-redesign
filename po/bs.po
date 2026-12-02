@@ -39960,4 +39960,4 @@ msgstr "Prikazuje zamućeno kroz bočnu traku ono što je iza prozora."
 
 #: modules/gui/qt/util/redesign_updater.cpp
 msgid "Close the other VLC windows first, then update."
-msgstr "Prvo zatvorite ostale VLC prozore, zatim ažurirajte."
+msgstr "Prvo zatvorite ostale prozore VLC-a, zatim ažurirajte."

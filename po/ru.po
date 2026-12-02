@@ -41117,4 +41117,4 @@ msgstr "Показывает размыто через боковую панел
 
 #: modules/gui/qt/util/redesign_updater.cpp
 msgid "Close the other VLC windows first, then update."
-msgstr "Сначала закройте остальные окна VLC, затем обновите."
+msgstr "Сначала закройте остальные окна VLC, затем обновитесь."

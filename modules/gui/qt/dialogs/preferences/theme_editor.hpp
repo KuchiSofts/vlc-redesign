@@ -12,15 +12,20 @@
 #include <QObject>
 #include <QPointer>
 #include <QSet>
-#include <QSyntaxHighlighter>
+#include <QTextBlock>
+#include <QTextCharFormat>
 #include <QVariantList>
 #include <QVariantMap>
 
 #include <QQuickTextDocument>
 
+class QTextDocument;
+
 // The colors of a theme's text in the theme editor: comments, selectors and
-// @media, property names, values, and a wavy line under a line it cannot read
-class ThemeHighlighter : public QSyntaxHighlighter
+// @media, property names, values, and a wavy line under a line it cannot read.
+// (VLC's Qt is built without QSyntaxHighlighter: the formats are set on each
+// block's layout, as it does, and the document told to draw them again.)
+class ThemeHighlighter : public QObject
 {
     Q_OBJECT
 
@@ -30,8 +35,16 @@ public:
     QColor comment, selector, property, value, error;
     QSet<int> errorLines; // from 1
 
-protected:
-    void highlightBlock(const QString &text) override;
+    void rehighlight();
+
+private:
+    void contentsChanged(int from, int removed, int added);
+    // the block's formats; its state: 1 when a comment goes on after it
+    void highlight(const QTextBlock &block);
+    void redraw(int from, int to);
+
+    QTextDocument *m_document;
+    bool m_redrawing = false;
 };
 
 // The theme editor of Settings > Appearance > Colors (ThemeEditor.qml): the

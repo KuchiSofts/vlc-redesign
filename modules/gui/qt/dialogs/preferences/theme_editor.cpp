@@ -20,6 +20,9 @@
 #include <QSaveFile>
 #include <QTextCharFormat>
 #include <QTextDocument>
+#include <QTextLayout>
+
+#include <algorithm>
 
 namespace
 {
@@ -33,14 +36,59 @@ QString hexOf(const QColor &color)
 }
 
 ThemeHighlighter::ThemeHighlighter(QTextDocument *document)
-    : QSyntaxHighlighter(document)
+    : QObject(document)
+    , m_document(document)
 {
+    connect(document, &QTextDocument::contentsChange, this, &ThemeHighlighter::contentsChanged);
 }
 
-void ThemeHighlighter::highlightBlock(const QString &text)
+void ThemeHighlighter::rehighlight()
 {
-    // the state: inside a comment that goes on to the next line
-    const int line = currentBlock().blockNumber() + 1;
+    for (QTextBlock block = m_document->begin(); block.isValid(); block = block.next())
+        highlight(block);
+    redraw(0, m_document->characterCount());
+}
+
+void ThemeHighlighter::contentsChanged(int from, int removed, int added)
+{
+    Q_UNUSED(removed);
+    if (m_redrawing)
+        return;
+    // the blocks changed, then the ones after them while a comment's state
+    // changes (a "/*" typed colors the lines below it)
+    QTextBlock block = m_document->findBlock(from);
+    const int end = from + added;
+    int last = from;
+    while (block.isValid())
+    {
+        const int before = block.userState();
+        highlight(block);
+        last = block.position() + block.length();
+        const bool changed = block.userState() != before;
+        block = block.next();
+        if (block.isValid() && block.position() > end && !changed)
+            break;
+    }
+    redraw(m_document->findBlock(from).position(), last);
+}
+
+void ThemeHighlighter::redraw(int from, int to)
+{
+    m_redrawing = true;
+    m_document->markContentsDirty(from, std::max(0, to - from));
+    m_redrawing = false;
+}
+
+void ThemeHighlighter::highlight(const QTextBlock &block)
+{
+    const QString text = block.text();
+    const int line = block.blockNumber() + 1;
+    QList<QTextCharFormat> formats(text.length());
+    const auto setFormat = [&formats](int start, int length, const QTextCharFormat &format) {
+        for (int i = std::max(0, start); i < std::min<int>(int(formats.size()), start + length); ++i)
+            formats[i] = format;
+    };
+
     QTextCharFormat commentFormat;
     commentFormat.setForeground(comment);
     QTextCharFormat selectorFormat;
@@ -73,16 +121,20 @@ void ThemeHighlighter::highlightBlock(const QString &text)
             setFormat(int(m.capturedStart(1)), int(m.capturedLength(1)), valueFormat);
         }
 
-    // comments, over a line or several
-    setCurrentBlockState(0);
-    int start = previousBlockState() == 1 ? 0 : int(text.indexOf(QLatin1String("/*")));
+    // comments, over a line or several (the state of the block before)
+    const QTextBlock previous = block.previous();
+    const bool inComment = previous.isValid() && previous.userState() == 1;
+    int state = 0;
+    int start = inComment ? 0 : int(text.indexOf(QLatin1String("/*")));
+    bool continued = inComment;
     while (start >= 0)
     {
-        const int end = int(text.indexOf(QLatin1String("*/"), start + (previousBlockState() == 1 && start == 0 ? 0 : 2)));
+        const int end = int(text.indexOf(QLatin1String("*/"), continued ? start : start + 2));
+        continued = false;
         int length;
         if (end < 0)
         {
-            setCurrentBlockState(1);
+            state = 1;
             length = int(text.length()) - start;
         }
         else
@@ -90,20 +142,31 @@ void ThemeHighlighter::highlightBlock(const QString &text)
         setFormat(start, length, commentFormat);
         start = int(text.indexOf(QLatin1String("/*"), start + length));
     }
+    QTextBlock(block).setUserState(state);
 
     // a line the theme cannot read
     if (errorLines.contains(line))
-    {
-        for (int i = 0; i < text.length(); ++i)
+        for (int i = 0; i < int(formats.size()); ++i)
         {
             if (text.at(i).isSpace())
                 continue;
-            QTextCharFormat f = format(i);
-            f.setUnderlineStyle(QTextCharFormat::WaveUnderline);
-            f.setUnderlineColor(error);
-            setFormat(i, 1, f);
+            formats[i].setUnderlineStyle(QTextCharFormat::WaveUnderline);
+            formats[i].setUnderlineColor(error);
         }
+
+    // the runs of one format
+    QList<QTextLayout::FormatRange> ranges;
+    for (int i = 0; i < int(formats.size());)
+    {
+        int j = i + 1;
+        while (j < int(formats.size()) && formats[j] == formats[i])
+            ++j;
+        if (formats[i] != QTextCharFormat())
+            ranges.append({ i, j - i, formats[i] });
+        i = j;
     }
+    if (QTextLayout *layout = block.layout())
+        layout->setFormats(ranges);
 }
 
 ThemeEditorController::ThemeEditorController(QObject *parent)

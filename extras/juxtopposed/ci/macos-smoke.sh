@@ -699,7 +699,7 @@ if [ "$alive" = yes ] && [ -n "$last" ] && grep -qF 'display lock free' <<< "$la
     && ! grep -qF 'stayed held' "$work/lock-fix.log"; then
     note "ok: after a display asked outside the main thread the interface's display lock is free (Qt's own warning: $warned)"
 else
-    fail "after a display asked outside the main thread the lock was not simply free (the app alive: $alive; Qt's own warning: $warned; the test's display: $(grep -cF 'launch test: the interface' "$work/lock-fix.log")): $(grep -F 'interface drawing probed' "$work/lock-fix.log" | tail -n 1 | cut -c1-200)"
+    fail "after a display asked outside the main thread the lock was not simply free (the app alive: $alive; Qt's own warning: $warned; the test's display: $(grep -cF 'layer was displayed outside' "$work/lock-fix.log")): $(grep -F 'interface drawing probed' "$work/lock-fix.log" | tail -n 1 | cut -c1-200)"
 fi
 VLC_REDESIGN_TEST_DISPLAY_LOCK=nofix "$exe" --verbose=2 --file-logging --logfile="$work/lock-nofix.log" \
     --no-qt-privacy-ask --aout=dummy --no-media-library > "$work/lock-nofix.out" 2>&1 &
@@ -716,7 +716,7 @@ if [ "$alive" = yes ] && grep -qF 'one level given back' "$work/lock-nofix.log" 
     && grep -qF "the display lock of the interface's layer is free again" "$work/lock-nofix.log"; then
     note "ok: without the fix the probe finds the lock held, gives it back and finds it free again (Qt's own warning: $warned)"
 else
-    fail "without the fix the probe did not give the lock back (the app alive: $alive; Qt's own warning: $warned; the test's display: $(grep -cF 'launch test: the interface' "$work/lock-nofix.log")): $(grep -F 'interface drawing probed' "$work/lock-nofix.log" | tail -n 1 | cut -c1-200)"
+    fail "without the fix the probe did not give the lock back (the app alive: $alive; Qt's own warning: $warned; the test's display: $(grep -cF 'layer was displayed outside' "$work/lock-nofix.log")): $(grep -F 'interface drawing probed' "$work/lock-nofix.log" | tail -n 1 | cut -c1-200)"
 fi
 
 # A note, not counted: the report's own setting, the OpenGL video output, with the application hidden and shown a
@@ -742,9 +742,12 @@ done
 sleep 4
 # (an output began to open and did not finish, the first time or at a later turn of the loop: what every thread
 # waits for, kept with the logs)
-opening=$(grep -cF 'Opening vout display wrapper' "$work/opengl.log")
-opened=$(grep -cF 'using vout display module' "$work/opengl.log")
-if kill -0 "$opengl_pid" 2>/dev/null && [ "$opened" -lt "$opening" ]; then
+opening=$(grep -cF 'Opening vout display wrapper' "$work/opengl.log" 2>/dev/null)
+opened=$(grep -cF 'using vout display module' "$work/opengl.log" 2>/dev/null)
+opening=${opening:-0}
+opened=${opened:-0}
+# (none opened at all counts too: a block before the opening leaves no "Opening" line either)
+if kill -0 "$opengl_pid" 2>/dev/null && { [ "$opened" -eq 0 ] || [ "$opened" -lt "$opening" ]; }; then
     perl -e 'alarm 40; exec @ARGV' sample "$opengl_pid" 3 -file "$work/opengl-sample.txt" > /dev/null 2>&1
     if [ -s "$work/opengl-sample.txt" ]; then
         note "note: OpenGL output: an output did not finish opening ($opened of $opening; the threads: opengl-sample.txt)"

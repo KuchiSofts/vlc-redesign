@@ -155,8 +155,9 @@ bool CompositorPlatform::makeMainInterface(MainCtx *mainCtx, std::function<void 
                 return;
             test->stop();
             test->deleteLater();
-            mac_platform::displayOutsideMainThreadForTest(m_quickWindow.data());
-            msg_Dbg(m_intf, "launch test: the interface's layer was displayed outside the main thread");
+            const bool made = mac_platform::displayOutsideMainThreadForTest(m_quickWindow.data());
+            msg_Dbg(m_intf, "launch test: the interface's layer %s outside the main thread",
+                    made ? "was displayed" : "was NOT displayed (no layer, or not within two seconds)");
             probeInterfaceDrawing();
         });
         QTimer::singleShot(4000, test, [test]() { test->start(250); });

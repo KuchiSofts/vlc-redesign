@@ -1853,6 +1853,12 @@ void RedesignUpdater::waitForOtherWindows()
 
 void RedesignUpdater::applyOnExit()
 {
+#if defined(_WIN32) || defined(__APPLE__)
+    // (this copy's place is given back as it quits, whatever its own state:
+    // a copy that has no update ready must not look open to one that has)
+    if (m_intf->p_mi)
+        m_intf->p_mi->leaveWindowSlot();
+#endif
     if (m_state != Ready)
         return;
 #if defined(_WIN32) || defined(__APPLE__)
@@ -1860,11 +1866,9 @@ void RedesignUpdater::applyOnExit()
     // for them, holding its lock, and the helper of "Restart now" pressed in
     // the last window would then give up at once; the update was put in
     // place with nothing opened again. The last window to close starts it:
-    // this copy gives its own place back first, so that of two windows
+    // this copy gave its own place back above, so that of two windows
     // closing together the second to look sees none (both starting the
     // helper is settled by the helper's own lock).
-    if (m_intf->p_mi)
-        m_intf->p_mi->leaveWindowSlot();
     if (m_intf->p_mi && m_intf->p_mi->otherWindowsOpen()) {
         msg_Dbg(m_intf, "update: other windows of the program are open, left for the last one to close");
         return;

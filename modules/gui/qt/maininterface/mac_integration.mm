@@ -705,11 +705,11 @@ bool mac_platform::releaseDisplayLock(QWindow *window)
     return true;
 }
 
-void mac_platform::displayOutsideMainThreadForTest(QWindow *window)
+bool mac_platform::displayOutsideMainThreadForTest(QWindow *window)
 {
     CALayer *layer = layerOf(window);
     if (!layer)
-        return;
+        return false;
     [layer setNeedsDisplay];
     // (the main thread waits here, two seconds at most: back in its run loop
     // it would display the layer itself, perhaps first, and nothing would be
@@ -721,7 +721,7 @@ void mac_platform::displayOutsideMainThreadForTest(QWindow *window)
         [layer displayIfNeeded];
         dispatch_semaphore_signal(displayed);
     });
-    dispatch_semaphore_wait(displayed, dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC));
+    return dispatch_semaphore_wait(displayed, dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC)) == 0;
 }
 
 QList<QPair<QPoint, bool>> mac_platform::screensHdr()

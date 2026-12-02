@@ -112,8 +112,9 @@ bool sampleDisplayLock(QWindow *window, int ms, QObject *context, std::function<
 bool releaseDisplayLock(QWindow *window);
 
 // For the launch test: the window's layer is marked as needing display and
-// displayed from another thread, as macOS does it in issue #282.
-void displayOutsideMainThreadForTest(QWindow *window);
+// displayed from another thread, as macOS does it in issue #282. True when
+// that display was made (within two seconds).
+bool displayOutsideMainThreadForTest(QWindow *window);
 }
 
 #endif // MAC_INTEGRATION_HPP

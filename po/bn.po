@@ -40377,5 +40377,5 @@ msgid "Translucent sidebar"
 msgstr "অর্ধস্বচ্ছ সাইডবার"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
-msgstr "উইন্ডোর পিছনে যা আছে তা সাইডবারের মধ্য দিয়ে ঝাপসাভাবে দেখায়। Windows 11 প্রয়োজন।"
+msgid "Shows what is behind the window through the side bar, blurred."
+msgstr "উইন্ডোর পিছনে যা আছে তা সাইডবারের মধ্য দিয়ে ঝাপসাভাবে দেখায়।"

@@ -39908,5 +39908,5 @@ msgid "Translucent sidebar"
 msgstr "Жартылай мөлдір бүйір панелі"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
-msgstr "Терезенің артындағыны бүйір панелі арқылы бұлдыр етіп көрсетеді. Windows 11 қажет."
+msgid "Shows what is behind the window through the side bar, blurred."
+msgstr "Терезенің артындағыны бүйір панелі арқылы бұлдыр етіп көрсетеді."

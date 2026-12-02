@@ -194,8 +194,9 @@ void VLCMenuBar::FileMenu(qt_intf_t *p_intf, QMenu *menu)
         ":/menu/capture-card.svg", &DialogsProvider::openCaptureDialog, "Ctrl+C" );
 
     // VLC Redesign: one more window (issue #283)
-    addDPStaticEntry( menu, qtr( "New Window" ),
-                      NULL, &DialogsProvider::newWindow, "Ctrl+Shift+N" );
+    if( QAction *newWindow = addDPStaticEntry( menu, qtr( "New Window" ),
+                      NULL, &DialogsProvider::newWindow, "Ctrl+Shift+N" ) )
+        newWindow->setAutoRepeat( false );
 
     addDPStaticEntry( menu, qtr( "Open &Location from clipboard" ),
                       NULL, &DialogsProvider::openUrlDialog, "Ctrl+V" );

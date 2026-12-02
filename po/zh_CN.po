@@ -39955,5 +39955,5 @@ msgid "Translucent sidebar"
 msgstr "半透明侧边栏"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
-msgstr "透过侧边栏以模糊效果显示窗口后面的内容。需要 Windows 11。"
+msgid "Shows what is behind the window through the side bar, blurred."
+msgstr "透过侧边栏以模糊效果显示窗口后面的内容。"

@@ -143,6 +143,25 @@ InterfaceWindowHandler::InterfaceWindowHandler(qt_intf_t *_p_intf, MainCtx* main
                                                                    defaultSize.height() / 2 ),
                                       defaultSize ) );
 
+    /* VLC Redesign: one more window of the program (New Window, issue #283)
+     * opens a step down and right of where the first one was saved: exactly
+     * over it, nothing would seem to have opened. Its own place is not saved:
+     * the first window's is the one to come back to. */
+    if( m_mainCtx->otherCopyRuns() )
+    {
+        m_besideFirstWindow = true;
+        if( !( m_window->windowStates() & ( Qt::WindowMaximized | Qt::WindowFullScreen ) ) )
+        {
+            const int step = 32;
+            QRect beside = m_window->geometry().translated( step, step );
+            const QRect screen = m_window->screen()->availableGeometry();
+            if( !screen.contains( beside ) )
+                beside.moveTopLeft( screen.topLeft() + QPoint( step, step ) );
+            if( screen.contains( beside ) )
+                m_window->setGeometry( beside );
+        }
+    }
+
     // The native CSD handler is constructed next and can recalculate the
     // client area before the window is visible. Seed its fullscreen hold
     // from the restored state now: visibility() is still Hidden here.
@@ -369,7 +388,7 @@ InterfaceWindowHandler::~InterfaceWindowHandler()
     cancelSpaceHold();
     m_window->removeEventFilter(this);
     /* Save this size */
-    if (getSettings()->value("redesign/remember-window-geometry", true).toBool())
+    if (!m_besideFirstWindow && getSettings()->value("redesign/remember-window-geometry", true).toBool())
     {
         // maximized (or full screen, minimized): the geometry it had before,
         // to get back to once restored maximized

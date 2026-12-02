@@ -167,7 +167,22 @@ What is being worked on, updated as it changes (2026-11-10):
   (limit 160,000: close). D#285: Settings > Interface > Window > Translucent sidebar
   (redesign/glass-sidebar, off; MainCtx.glassSidebar; SideNavigationPane background = AcrylicBackground when
   on and MainCtx.hasAcrylicSurface); its 2 texts in 72 languages (po094b.py): 2171 texts, 158,483 Weblate
-  strings (1,517 left: about 21 more texts). ✅ Android PR #32 (work/0.9.4, f51547b83):
+  strings (1,517 left: about 21 more texts). REVIEWS (owner 12-02: every change reviewed on its own before
+  it goes in): #284 fitHeight added the change twice (setMinimumSize resizes at
+  once) and never shrank (the dialog's layout kept its hint: currentHint() calls advancedFrame->updateGeometry),
+  destructor now subtracts the hint change, height bounded to the screen; #283 HAVE_DBUS is not defined for
+  the Qt plugin (config_GetType("one-instance") instead), autoRepeat spawned copies (1.5 s guard + autoRepeat
+  false), $APPIMAGE only under $APPDIR, working folder, the new window 32 px beside the first and its place
+  not saved (MainCtx::otherCopyRuns from the recovery lock), macOS update refuses while another copy runs;
+  #282 the z-order hypothesis is NOT reachable in Qt 6.8.3 and activeChanged does not fire on return:
+  applicationStateChanged + checkInterfaceAfterReturn (debug line; info + requestUpdate when shown but not
+  exposed 1 s later), likelier cause = vout "macosx" (NSOpenGLContext on the vout thread vs QMetalLayer's
+  display lock): ASK the reporter (Automatic output; Space when stuck; QT_MTL_NO_TRANSACTION=1 --qt-verbose
+  -vv; `sample <pid>`), issue stays open; glass: MainDisplay.qml reads sidebar.background.color (the Item
+  now has it), useAcrylic honoured, row moved into Window and hidden on macOS, hint without "Needs Windows 11".
+  macOS launch test 6b (first run): the second copy ended with 134, "uncaught exception of type
+  std::exception": ModelRecoveryAgent threw (recovery file held by the first copy) and MainCtx's catch did not
+  get it on macOS -> a State instead of the throw (the real cause of #283 there). ✅ Android PR #32 (work/0.9.4, f51547b83):
   RdDropdown lists over 12 rows get ListView fast scroll in touch mode (D#269 parity; no search field on
   Android: the device's own language/country lead the list, a keyboard in a popup is clumsy with a remote);
   checked on Pixel 3a API 34. SignPath (12-01): production signing needs approval by hand in SignPath; after

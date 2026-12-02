@@ -32,6 +32,7 @@
 
 #include <QRegularExpression>
 #include <QLayout>
+#include <QScreen>
 #include <QMenu>
 
 #include <vlc_url.h>
@@ -203,10 +204,20 @@ void OpenDialog::setMenuAction()
 
 OpenDialog::~OpenDialog()
 {
-    getSettings()->setValue( "OpenDialog/size", size() -
-                 ( ui.advancedFrame->isEnabled() ?
-                   QSize(0, ui.advancedFrame->height()) : QSize(0, 0) ) );
-    getSettings()->setValue( "OpenDialog/advanced", ui.advancedFrame->isVisible() );
+    const bool advancedShown = ui.advancedFrame->isVisible();
+    QSize saved = size();
+    if( ui.advancedFrame->isEnabled() )
+    {
+        /* VLC Redesign: the size is kept without the panel. What the panel
+         * adds is what showing it added (the change of the hint: its rows and
+         * the spacing above them), not its own height: a little more was left
+         * each time, and the dialog opened taller every session (#284). */
+        const int with = currentHint().height();
+        ui.advancedFrame->hide();
+        saved.rheight() -= qMax( 0, with - currentHint().height() );
+    }
+    getSettings()->setValue( "OpenDialog/size", saved );
+    getSettings()->setValue( "OpenDialog/advanced", advancedShown );
 }
 
 /* Used by VLM dialog and inputSlave selection */
@@ -259,22 +270,44 @@ void OpenDialog::showTab( OpenDialog::OpenTab i_tab, OpenDialog::ActionFlag i_ac
  * height when the row of the extra media came, and the rows above were
  * squeezed into it; the panel was added with the height it had before it was
  * ever laid out, which is not its height on every system (issue #284). */
-void OpenDialog::fitHeight( const QSize &previousHint )
+/* The hint of the dialog as its content is now. A row shown or hidden inside
+ * the panel marks the panel's own layout only, and tells the dialog's later:
+ * asked at once, the dialog would answer with the hint it remembers (a row
+ * hidden never made it lower). */
+QSize OpenDialog::currentHint()
 {
+    ui.advancedFrame->updateGeometry();
     if( layout() )
         layout()->activate();
-    const QSize hint = sizeHint();
+    return sizeHint();
+}
+
+void OpenDialog::fitHeight( const QSize &previousHint )
+{
+    QSize hint = currentHint();
+    const int change = hint.height() - previousHint.height();
+    /* (the height first: a higher minimum resizes the dialog at once, and
+     * the change would be added to that) */
+    int target = qMax( size().height() + change, hint.height() );
+    /* never taller than the screen shows: its buttons would be out of reach */
+    if( const QScreen *where = screen() )
+    {
+        const int limit = where->availableGeometry().height()
+                        - ( frameGeometry().height() - geometry().height() );
+        if( limit > 0 )
+        {
+            target = qMin( target, limit );
+            hint.setHeight( qMin( hint.height(), limit ) );
+        }
+    }
     setMinimumSize( hint.boundedTo( maximumSize() ) );
-    if( size().isValid() )
-        resize( size().width(), qMax( size().height() + hint.height() - previousHint.height(),
-                                      minimumHeight() ) );
+    if( size().isValid() && !isMaximized() && !isFullScreen() )
+        resize( size().width(), target );
 }
 
 void OpenDialog::toggleAdvancedPanel()
 {
-    if( layout() )
-        layout()->activate();
-    const QSize previousHint = sizeHint();
+    const QSize previousHint = currentHint();
     const bool show = !ui.advancedFrame->isVisible();
     ui.advancedFrame->setVisible( show );
     ui.advancedFrame->setEnabled( show );
@@ -285,9 +318,7 @@ void OpenDialog::toggleAdvancedPanel()
  * change of it, with the height of the dialog) */
 void OpenDialog::toggleSlaveRow( bool show )
 {
-    if( layout() )
-        layout()->activate();
-    const QSize previousHint = sizeHint();
+    const QSize previousHint = currentHint();
     ui.slaveLabel->setVisible( show );
     ui.slaveText->setVisible( show );
     ui.slaveBrowseButton->setVisible( show );

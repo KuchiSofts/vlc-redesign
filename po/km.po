@@ -40343,5 +40343,5 @@ msgid "Translucent sidebar"
 msgstr "របារចំហៀងពាក់កណ្ដាលថ្លា"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
-msgstr "បង្ហាញអ្វីដែលនៅពីក្រោយបង្អួចតាមរយៈរបារចំហៀង ដោយព្រិលៗ។ ត្រូវការ Windows 11។"
+msgid "Shows what is behind the window through the side bar, blurred."
+msgstr "បង្ហាញអ្វីដែលនៅពីក្រោយបង្អួចតាមរយៈរបារចំហៀង ដោយព្រិលៗ។"

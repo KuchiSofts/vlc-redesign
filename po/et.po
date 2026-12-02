@@ -40390,5 +40390,5 @@ msgid "Translucent sidebar"
 msgstr "Poolläbipaistev külgriba"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
-msgstr "Näitab läbi külgriba hägusalt seda, mis on akna taga. Vajab Windows 11."
+msgid "Shows what is behind the window through the side bar, blurred."
+msgstr "Näitab läbi külgriba hägusalt seda, mis on akna taga."

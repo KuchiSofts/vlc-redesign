@@ -3189,8 +3189,8 @@ msgid "Translucent sidebar"
 msgstr "Thanh bên trong mờ"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
-msgstr "Hiển thị mờ những gì ở phía sau cửa sổ qua thanh bên. Cần Windows 11."
+msgid "Shows what is behind the window through the side bar, blurred."
+msgstr "Hiển thị mờ những gì ở phía sau cửa sổ qua thanh bên."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79

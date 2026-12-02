@@ -3196,8 +3196,8 @@ msgid "Translucent sidebar"
 msgstr "لاتەنیشتی نیمچە ڕوون"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
-msgstr "ئەوەی لە پشت پەنجەرەکەیە بە لێڵی لە ڕێگەی لاتەنیشتەوە پیشان دەدات. پێویستی بە Windows 11 هەیە."
+msgid "Shows what is behind the window through the side bar, blurred."
+msgstr "ئەوەی لە پشت پەنجەرەکەیە بە لێڵی لە ڕێگەی لاتەنیشتەوە پیشان دەدات."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79

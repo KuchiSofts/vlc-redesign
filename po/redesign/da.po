@@ -3230,8 +3230,8 @@ msgid "Translucent sidebar"
 msgstr "Gennemsigtig sidebjælke"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
-msgstr "Viser det, der er bag vinduet, sløret gennem sidebjælken. Kræver Windows 11."
+msgid "Shows what is behind the window through the side bar, blurred."
+msgstr "Viser det, der er bag vinduet, sløret gennem sidebjælken."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79

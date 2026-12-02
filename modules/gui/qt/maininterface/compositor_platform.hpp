@@ -53,8 +53,10 @@ protected:
     bool canDoCombinedSurfaceUpdates() const override { return true; };
     void commitSurface() override;
 
-    // the interface kept above the video (macOS: issue #282)
+    // the interface kept above the video, and looked at when the application
+    // comes back (macOS: issue #282)
     void keepInterfaceAboveVideo();
+    void checkInterfaceAfterReturn(bool later);
 
 private:
     int windowEnable(const vlc_window_cfg_t *) override;

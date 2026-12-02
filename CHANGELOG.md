@@ -18,24 +18,34 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 ### Added
 
 - **New Window** (#283): the ⋯ menu (Media on macOS) opens one more window of the player, Ctrl+Shift+N, to play
-  a second thing beside the first (an ambient sound with the music). It shares the settings; the library stays
-  with the first window.
+  a second thing beside the first (an ambient sound with the music). It opens beside the first window and
+  shares the settings; the library stays with the first window.
 - **Android: long lists scroll by a thumb you can drag** (discussion #269): on a touch screen, a list of more
   than 12 rows (the TV catalog's 200 countries) gets the fast-scroll thumb, as the desktop's lists got a bar
   to drag in 0.9.3. With a remote, it moves row by row as before. (Android repository, PR #32.)
 
 - **A translucent side bar, as an option** (discussion #285): Settings > Interface > Window > Translucent
   sidebar, off unless you turn it on. What is behind the window shows through the side bar, blurred by the
-  system, while the window is the active one (Windows 11).
+  system, while the window is the active one (where the system can blur what is behind a window: Windows 11,
+  Windows 10 with transparency effects, KDE Plasma).
 
 ### Fixed
 
+- **macOS: a second copy of the app opens** (#283): it ended at once, with a crash report, because the play
+  queue's recovery file is held by the first copy and the error that says so was not caught there. A second
+  copy now simply runs without a queue to recover, as on Windows and Linux.
 - **Open Media no longer squeezes its rows** (#284): with "Show more options", ticking "Play another media
   synchronously" added a row to a dialog that kept its height, and everything above was pressed together.
-  The dialog now takes the height its content needs each time a part of it is shown or hidden.
-- **macOS: the player keeps answering the mouse after another app was used** (#282): the interface and the video
-  are two layers of the one window, and clicks go to the upper one; the interface is now checked to be the upper
-  one each time the window comes back and each time the video is placed, and put back if it is not.
+  The dialog now takes the height its content needs each time a part of it is shown or hidden, and gives it
+  back; never taller than the screen.
+
+### Being looked into
+
+- **macOS: the player stops answering the mouse after another app was used** (#282): not reproduced and not
+  explained yet. This version adds a guard (the interface kept above the video in their window) and writes
+  to the log what state the interface is in when the app comes back, asking for a redraw if it is shown but
+  not drawn. The report came with the OpenGL video output chosen in Settings; the automatic one is the one
+  to try.
 
 ### Technical
 
@@ -48,6 +58,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   the template.
 - macOS launch test: a second copy started while the first runs must stay open beside it (the executable, and
   `open -n -a` as New Window starts it).
+- macOS update: not swapped in while one more window of the app still runs from the bundle (taken the next
+  time).
+- Each of these changes was reviewed on its own before it went in; what the reviews found is fixed here: the
+  Open Media dialog grew twice and never shrank back, New Window did nothing on Linux with "one instance" on
+  and started a copy at every key repeat, the side bar option changed a corner of the default look.
 - Weblate: the catalogs exported against VideoLAN's master as merged here (`34d8d9e634`).
 
 ## [0.9.3] · 2026-11-30

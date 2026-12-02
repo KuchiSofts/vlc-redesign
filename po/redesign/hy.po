@@ -3221,8 +3221,8 @@ msgid "Translucent sidebar"
 msgstr "Կիսաթափանցիկ կողագոտի"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
-msgstr "Կողագոտու միջով լղոզված ցույց է տալիս այն, ինչ պատուհանի հետևում է։ Պահանջվում է Windows 11։"
+msgid "Shows what is behind the window through the side bar, blurred."
+msgstr "Կողագոտու միջով լղոզված ցույց է տալիս այն, ինչ պատուհանի հետևում է։"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79

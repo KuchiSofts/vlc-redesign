@@ -41522,5 +41522,5 @@ msgid "Translucent sidebar"
 msgstr "ნახევრად გამჭვირვალე გვერდითი პანელი"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
-msgstr "გვერდითი პანელიდან ბუნდოვნად აჩვენებს იმას, რაც ფანჯრის უკანაა. საჭიროა Windows 11."
+msgid "Shows what is behind the window through the side bar, blurred."
+msgstr "გვერდითი პანელიდან ბუნდოვნად აჩვენებს იმას, რაც ფანჯრის უკანაა."

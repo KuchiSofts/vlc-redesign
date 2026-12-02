@@ -3205,8 +3205,8 @@ msgid "Translucent sidebar"
 msgstr "Bilah sisi tembus pandang"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
-msgstr "Menampilkan apa yang ada di belakang jendela melalui bilah sisi, secara buram. Memerlukan Windows 11."
+msgid "Shows what is behind the window through the side bar, blurred."
+msgstr "Menampilkan apa yang ada di belakang jendela melalui bilah sisi, secara buram."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79

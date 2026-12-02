@@ -39807,5 +39807,5 @@ msgid "Translucent sidebar"
 msgstr "نوار کناری نیمه‌شفاف"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
-msgstr "آنچه پشت پنجره است را به‌صورت محو از میان نوار کناری نشان می‌دهد. به Windows 11 نیاز دارد."
+msgid "Shows what is behind the window through the side bar, blurred."
+msgstr "آنچه پشت پنجره است را به‌صورت محو از میان نوار کناری نشان می‌دهد."

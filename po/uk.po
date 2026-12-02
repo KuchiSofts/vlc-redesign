@@ -41099,5 +41099,5 @@ msgid "Translucent sidebar"
 msgstr "Напівпрозора бічна панель"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
-msgstr "Показує розмито крізь бічну панель те, що розташоване за вікном. Потрібна Windows 11."
+msgid "Shows what is behind the window through the side bar, blurred."
+msgstr "Показує розмито крізь бічну панель те, що розташоване за вікном."

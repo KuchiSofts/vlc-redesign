@@ -54,6 +54,19 @@ class ModelRecoveryAgent
     std::function<void(bool restore)> m_onAnswer;
 
 public:
+    // VLC Redesign: why the agent keeps nothing, told without an exception.
+    // The constructor threw when another copy of the program held the
+    // recovery file. On macOS that exception ended the program although the
+    // caller catches it (the crash report of the launch test: __cxa_throw
+    // found no handler, exit 134), so a second copy never opened there
+    // (issue #283). Windows and Linux caught it.
+    enum class State { Usable, HeldByAnotherCopy, Failed };
+    State state() const { return m_state; }
+
+private:
+    State m_state = State::Usable;
+
+public:
     // NOTE: settings and model must outlive the instance of this class.
     template<class T>
     ModelRecoveryAgent(class QSettings *settings, const QString& modelIdentifier, T* model)
@@ -73,7 +86,14 @@ public:
                     m_lockFile = std::make_unique<QLockFile>(m_recoveryFileName + QStringLiteral(".lock"));
                     m_lockFile->setStaleLockTime(0); // if the process crashed, QLockFile considers the lock stale regardless of the lock time
                     if (!m_lockFile->tryLock()) // if the older instance is still alive, it would have the lock
-                        throw std::exception(); // Older instance is managing the recovery, don't take over. We don't support recovering multiple models at the moment.
+                    {
+                        // Older instance is managing the recovery, don't take over. We don't support recovering multiple models at the moment.
+                        // (its file and its setting are left alone: nothing of them is kept here)
+                        m_state = State::HeldByAnotherCopy;
+                        m_lockFile.reset();
+                        m_recoveryFileName.clear();
+                        return;
+                    }
                 }
                 const QFileInfo fileInfo(m_recoveryFileName);
                 if (fileInfo.size() > 0)
@@ -110,7 +130,10 @@ public:
             QTemporaryFile temporaryFile;
             temporaryFile.setAutoRemove(false);
             if (!temporaryFile.open())
-                throw std::exception();
+            {
+                m_state = State::Failed;
+                return;
+            }
             m_recoveryFileName = temporaryFile.fileName();
             {
                 assert(!m_lockFile);
@@ -118,7 +141,13 @@ public:
                 m_lockFile->setStaleLockTime(0); // if the process crashed, QLockFile considers the lock stale regardless of the lock time
                 assert(!m_lockFile->isLocked()); // the file name is new here, it can not be locked before
                 if (!m_lockFile->tryLock())
-                    throw std::exception();
+                {
+                    m_state = State::Failed;
+                    m_lockFile.reset();
+                    QFile::remove(m_recoveryFileName);
+                    m_recoveryFileName.clear();
+                    return;
+                }
             }
             settings->setValue(m_key, m_recoveryFileName);
             settings->sync();
@@ -130,7 +159,7 @@ public:
 
     void prompt(qt_intf_t *p_intf)
     {
-        if (!m_question)
+        if (!m_question || m_state != State::Usable)
             return;
         DialogsProvider *provider = DialogsProvider::getInstance(p_intf);
         // asked in the window of the interface, as its other dialogs (shown
@@ -148,7 +177,7 @@ public:
 
     ~ModelRecoveryAgent()
     {
-        if (m_question)
+        if (m_question || m_state != State::Usable)
             return;
 
         if (!m_recoveryFileName.isEmpty())

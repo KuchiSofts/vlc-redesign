@@ -3150,8 +3150,8 @@ msgid "Translucent sidebar"
 msgstr "અર્ધપારદર્શક સાઇડબાર"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
-msgstr "વિન્ડોની પાછળ જે છે તે સાઇડબાર દ્વારા ઝાંખું બતાવે છે. Windows 11 જરૂરી છે."
+msgid "Shows what is behind the window through the side bar, blurred."
+msgstr "વિન્ડોની પાછળ જે છે તે સાઇડબાર દ્વારા ઝાંખું બતાવે છે."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:79

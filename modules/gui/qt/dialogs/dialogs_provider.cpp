@@ -73,6 +73,7 @@
 #include <QApplication>
 #include <QSignalMapper>
 #include <QProcess>
+#include <QElapsedTimer>
 #include <QDir>
 #include <QFileInfo>
 #include <QFileDialog>
@@ -1093,16 +1094,27 @@ static QString hostLinkWithScheme( const QString& text )
  **/
 void DialogsProvider::newWindow()
 {
+    /* One window a time: a key held repeats, and each repeat would start one
+     * more copy of the program (the menu, the Media menu and the key all
+     * come here). */
+    static QElapsedTimer lastStart;
+    if( lastStart.isValid() && lastStart.elapsed() < 1500 )
+        return;
+    lastStart.start();
+
     QString program = QCoreApplication::applicationFilePath();
+    QString folder = QCoreApplication::applicationDirPath();
     QStringList arguments;
-#if defined(_WIN32) || defined(HAVE_DBUS)
-    arguments << QStringLiteral( "--no-one-instance" );
-#endif
+    /* Asked of the core, which has the option on Windows and with D-Bus:
+     * this plugin is not told at build time, and an option the core does
+     * not know would keep the copy from starting. */
+    if( config_GetType( "one-instance" ) != 0 )
+        arguments << QStringLiteral( "--no-one-instance" );
 #if defined(Q_OS_MACOS)
     // The bundle through Launch Services: "open -n" is how macOS starts one
     // more copy of an application (.../Name.app/Contents/MacOS/vlc).
-    QDir bundle( QCoreApplication::applicationDirPath() );
-    if( bundle.cdUp() && bundle.cdUp()
+    QDir bundle( folder );
+    if( bundle.cdUp() && bundle.cdUp() && bundle.exists()
      && bundle.dirName().endsWith( QLatin1String( ".app" ) ) )
     {
         arguments = QStringList { QStringLiteral( "-n" ), QStringLiteral( "-a" ),
@@ -1111,12 +1123,23 @@ void DialogsProvider::newWindow()
     }
 #elif !defined(_WIN32)
     // An AppImage: the image itself (its own mount; the program of this
-    // one's mount would lose its files when this window closes).
-    const QByteArray appImage = qgetenv( "APPIMAGE" );
-    if( !appImage.isEmpty() && QFileInfo::exists( QFile::decodeName( appImage ) ) )
-        program = QFile::decodeName( appImage );
+    // one's mount would lose its files when this window closes). Only when
+    // this program runs from that image: the variable is also inherited
+    // from a launcher that is an AppImage itself.
+    const QString appImage = QFile::decodeName( qgetenv( "APPIMAGE" ) );
+    const QString appDir = QFileInfo( QFile::decodeName( qgetenv( "APPDIR" ) ) ).canonicalFilePath();
+    if( !appImage.isEmpty() && !appDir.isEmpty() && QFileInfo::exists( appImage )
+     && QFileInfo( program ).canonicalFilePath().startsWith( appDir + QLatin1Char( '/' ) ) )
+    {
+        program = appImage;
+        folder = QDir::homePath();
+    }
 #endif
-    if( !QProcess::startDetached( program, arguments ) )
+    msg_Dbg( p_intf, "new window: starting %s %s", qtu( program ),
+             qtu( arguments.join( QLatin1Char( ' ' ) ) ) );
+    /* (its own folder: not the one this window was opened from, which it
+     * would keep busy) */
+    if( !QProcess::startDetached( program, arguments, folder ) )
         msg_Err( p_intf, "new window: %s could not be started", qtu( program ) );
 }
 

@@ -456,9 +456,22 @@ MainCtx::MainCtx(qt_intf_t *_p_intf)
         m_playlistRecoveryAgent = std::make_unique<ModelRecoveryAgent>(settings,
                                                                        QStringLiteral("Playlist"),
                                                                        p_intf->p_mainPlaylistController);
-        QMetaObject::invokeMethod(this, [this]() {
-            m_playlistRecoveryAgent->prompt(p_intf);
-        }, Qt::QueuedConnection);
+        if (m_playlistRecoveryAgent->state() == ModelRecoveryAgent::State::Usable)
+        {
+            QMetaObject::invokeMethod(this, [this]() {
+                if (m_playlistRecoveryAgent)
+                    m_playlistRecoveryAgent->prompt(p_intf);
+            }, Qt::QueuedConnection);
+        }
+        else
+        {
+            // (the copy that runs holds the recovery file: this is one more
+            // window, without a play queue to recover; issue #283)
+            m_otherCopyRuns = m_playlistRecoveryAgent->state() == ModelRecoveryAgent::State::HeldByAnotherCopy;
+            msg_Dbg(p_intf, "play queue recovery: %s", m_otherCopyRuns ? "kept by the copy that already runs"
+                                                                         : "not available");
+            m_playlistRecoveryAgent.reset();
+        }
     } catch (...) { }
 
     m_initialEffectiveMainInterfaceMode = getEffectiveMainInterfaceMode();

@@ -506,15 +506,26 @@ QStringList mac_platform::graphicsAdapters()
     return names;
 }
 
-// (sorted in place: a view taken out and added again loses the keyboard)
+// (sorted in place: a view taken out and added again may lose the keyboard;
+// the other views keep the order they had, whatever the sort does with equals)
+namespace {
+struct ViewOrder
+{
+    NSArray<NSView *> * __unsafe_unretained before;
+    NSView * __unsafe_unretained last;
+};
+}
+
 static NSComparisonResult viewLast(__kindof NSView *a, __kindof NSView *b, void *context)
 {
-    NSView *last = (__bridge NSView *)context;
-    if (a == last)
+    const ViewOrder *order = static_cast<const ViewOrder *>(context);
+    if (a == order->last)
         return NSOrderedDescending;
-    if (b == last)
+    if (b == order->last)
         return NSOrderedAscending;
-    return NSOrderedSame;
+    const NSUInteger first = [order->before indexOfObjectIdenticalTo:a];
+    const NSUInteger second = [order->before indexOfObjectIdenticalTo:b];
+    return first < second ? NSOrderedAscending : (first > second ? NSOrderedDescending : NSOrderedSame);
 }
 
 bool mac_platform::keepViewAbove(QWindow *top, QWindow *below)
@@ -531,8 +542,28 @@ bool mac_platform::keepViewAbove(QWindow *top, QWindow *below)
     const NSUInteger belowIndex = [views indexOfObjectIdenticalTo:belowView];
     if (topIndex == NSNotFound || belowIndex == NSNotFound || topIndex > belowIndex)
         return false;
-    [parent sortSubviewsUsingFunction:viewLast context:(__bridge void *)topView];
+    ViewOrder order = { views, topView };
+    [parent sortSubviewsUsingFunction:viewLast context:&order];
     return true;
+}
+
+QString mac_platform::describeViews(QWindow *top, QWindow *below)
+{
+    if (!top || !below || !top->handle() || !below->handle())
+        return QStringLiteral("no native views");
+    NSView *topView = (__bridge NSView *)reinterpret_cast<void *>(top->winId());
+    NSView *belowView = (__bridge NSView *)reinterpret_cast<void *>(below->winId());
+    NSArray<NSView *> *views = topView.superview.subviews;
+    const NSUInteger topIndex = views ? [views indexOfObjectIdenticalTo:topView] : NSNotFound;
+    const NSUInteger belowIndex = views ? [views indexOfObjectIdenticalTo:belowView] : NSNotFound;
+    NSWindow *window = topView.window;
+    NSResponder *responder = window.firstResponder;
+    return QStringLiteral("interface view %1 of %2, video view %3, window key %4 on screen %5, keyboard on %6")
+        .arg(topIndex == NSNotFound ? -1 : int(topIndex)).arg(int(views.count))
+        .arg(belowIndex == NSNotFound ? -1 : int(belowIndex))
+        .arg(window.keyWindow ? 1 : 0)
+        .arg((window.occlusionState & NSWindowOcclusionStateVisible) ? 1 : 0)
+        .arg(responder ? QString::fromNSString(NSStringFromClass([responder class])) : QStringLiteral("nothing"));
 }
 
 QList<QPair<QPoint, bool>> mac_platform::screensHdr()

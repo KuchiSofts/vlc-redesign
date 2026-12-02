@@ -39584,5 +39584,5 @@ msgid "Translucent sidebar"
 msgstr "ਅਰਧ-ਪਾਰਦਰਸ਼ੀ ਸਾਈਡਬਾਰ"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
-msgstr "ਵਿੰਡੋ ਦੇ ਪਿੱਛੇ ਜੋ ਹੈ, ਉਸਨੂੰ ਸਾਈਡਬਾਰ ਰਾਹੀਂ ਧੁੰਦਲਾ ਦਿਖਾਉਂਦਾ ਹੈ। Windows 11 ਲੋੜੀਂਦਾ ਹੈ।"
+msgid "Shows what is behind the window through the side bar, blurred."
+msgstr "ਵਿੰਡੋ ਦੇ ਪਿੱਛੇ ਜੋ ਹੈ, ਉਸਨੂੰ ਸਾਈਡਬਾਰ ਰਾਹੀਂ ਧੁੰਦਲਾ ਦਿਖਾਉਂਦਾ ਹੈ।"

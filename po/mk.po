@@ -39818,5 +39818,5 @@ msgid "Translucent sidebar"
 msgstr "Проѕирна странична лента"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
-msgstr "Го прикажува заматено низ страничната лента она што е зад прозорецот. Потребен е Windows 11."
+msgid "Shows what is behind the window through the side bar, blurred."
+msgstr "Го прикажува заматено низ страничната лента она што е зад прозорецот."

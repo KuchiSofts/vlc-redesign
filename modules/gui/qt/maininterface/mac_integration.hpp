@@ -71,6 +71,10 @@ QList<QPair<QPoint, bool>> screensHdr();
 // window they share, when it is not (child windows are views on macOS).
 // True when it had to be moved.
 bool keepViewAbove(QWindow *top, QWindow *below);
+
+// How the two views of a window stand, for the log: which is above, whether
+// the window is the key one and shown on the screen, who has the keyboard.
+QString describeViews(QWindow *top, QWindow *below);
 }
 
 #endif // MAC_INTEGRATION_HPP

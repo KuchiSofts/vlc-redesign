@@ -178,6 +178,15 @@ apply)
         waited=$((waited + 1))
     done
     kill -0 "$pid" 2>/dev/null && die 6 "VLC is still running"
+    # (one more window of the application, New Window: its files are not
+    # replaced under it; the update is taken the next time)
+    # (a command that starts with the program of this bundle: not this script,
+    # not the search itself, not a helper of the copy that just quit)
+    program=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$target/Contents/Info.plist" 2>/dev/null)
+    if [ -n "$program" ] && ps -axo command= 2>/dev/null | awk -v t="$target/Contents/MacOS/$program" \n        'index($0, t) == 1 { c = substr($0, length(t) + 1, 1); if (c == "" || c == " ") found = 1 }
+         END { exit found ? 0 : 1 }'; then
+        die 6 "another window of VLC is still running"
+    fi
     [ -d "$staged" ] || die 4 "no staged update"
     old="$(dirname "$target")/.vlc-redesign-old.app"
     rm -rf "$old"

@@ -39892,5 +39892,5 @@ msgid "Translucent sidebar"
 msgstr "Shirit anësor i tejdukshëm"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
-msgstr "Shfaq të turbullt, përmes shiritit anësor, atë që është pas dritares. Kërkon Windows 11."
+msgid "Shows what is behind the window through the side bar, blurred."
+msgstr "Shfaq të turbullt, përmes shiritit anësor, atë që është pas dritares."

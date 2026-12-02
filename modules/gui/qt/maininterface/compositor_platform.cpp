@@ -27,6 +27,9 @@
 
 #ifdef __APPLE__
 #include <objc/runtime.h>
+#endif
+#ifdef Q_OS_MACOS
+#include <QTimer>
 #include "mac_integration.hpp"
 #endif
 
@@ -116,9 +119,17 @@ bool CompositorPlatform::makeMainInterface(MainCtx *mainCtx, std::function<void 
 
     m_quickWindow->raise(); // Make sure quick window is above the video window.
 
-#ifdef __APPLE__
-    // VLC Redesign: and that it stays there when the window comes back.
-    connect(m_rootWindow.get(), &QWindow::activeChanged, this, &CompositorPlatform::keepInterfaceAboveVideo);
+#ifdef Q_OS_MACOS
+    // VLC Redesign: and looked at when the application comes back from
+    // another one (issue #282). The application's own signal: the root
+    // window is told it is active only while its own view has the
+    // keyboard, which ends with the first click in the interface.
+    connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
+        if (state != Qt::ApplicationActive)
+            return;
+        checkInterfaceAfterReturn(false);
+        QTimer::singleShot(1000, this, [this]() { checkInterfaceAfterReturn(true); });
+    });
     connect(m_rootWindow.get(), &QWindow::visibilityChanged, this, &CompositorPlatform::keepInterfaceAboveVideo);
 #endif
 
@@ -133,6 +144,12 @@ void CompositorPlatform::destroyMainInterface()
 void CompositorPlatform::unloadGUI()
 {
     m_rootWindow->removeEventFilter(this);
+#ifdef Q_OS_MACOS
+    // (the window tells its visibility once more as it is destroyed, after
+    // the two windows this object looks at are gone)
+    disconnect(m_rootWindow.get(), &QWindow::visibilityChanged, this, &CompositorPlatform::keepInterfaceAboveVideo);
+    disconnect(qGuiApp, &QGuiApplication::applicationStateChanged, this, nullptr);
+#endif
     m_interfaceWindowHandler.reset();
     m_quickWindow->setSource(QUrl());
     commonGUIDestroy();
@@ -206,18 +223,48 @@ bool CompositorPlatform::eventFilter(QObject *watched, QEvent *event)
 }
 
 // VLC Redesign: on macOS the video and the interface are two views of the one
-// window, the interface the upper one: every click and move of the mouse goes
-// to the view on top. A player that no longer answers the mouse after another
-// application was used (issue #282) is what the video's view above the
-// interface's gives: checked when the window comes back and when the video
-// is placed, put right and written to the log if it ever is so.
+// window, the interface the upper one: every click of the mouse goes to the
+// view on top. Issue #282 (the player no longer answers the mouse after
+// another application was used) is NOT explained: nothing in Qt 6.8 or here
+// is known to change the order of the two views. This is a guard that costs
+// two look-ups (the order put right and written to the log if it ever is
+// wrong), checked when the window is shown, when the video is placed and
+// when the application comes back.
 void CompositorPlatform::keepInterfaceAboveVideo()
 {
-#ifdef __APPLE__
+#ifdef Q_OS_MACOS
     if (!m_quickWindow || !m_videoWindow)
         return;
     if (mac_platform::keepViewAbove(m_quickWindow.data(), m_videoWindow.data()))
         msg_Info(m_intf, "the interface was under the video: put back above it");
+#endif
+}
+
+// The state of the interface as the application comes back, and a second
+// later (issue #282): in the debug log every time; in the plain log, with a
+// redraw asked for, when the interface is shown but not drawn (the likelier
+// cause: its layer not presented again after the window was covered, which
+// the OpenGL video output "macosx" can bring about by drawing from its own
+// thread).
+void CompositorPlatform::checkInterfaceAfterReturn(bool later)
+{
+#ifdef Q_OS_MACOS
+    if (!m_quickWindow || !m_videoWindow || !m_rootWindow)
+        return;
+    keepInterfaceAboveVideo();
+    const QString views = mac_platform::describeViews(m_quickWindow.data(), m_videoWindow.data());
+    const bool shown = m_rootWindow->isVisible() && m_rootWindow->visibility() != QWindow::Minimized
+                    && m_quickWindow->isVisible();
+    msg_Dbg(m_intf, "back in the application%s: interface exposed %d, %s", later ? " (1 s later)" : "",
+            m_quickWindow->isExposed() ? 1 : 0, qtu(views));
+    if (later && shown && !m_quickWindow->isExposed())
+    {
+        msg_Info(m_intf, "the interface is shown but not drawn a second after the application came back: "
+                         "a redraw is asked for (%s)", qtu(views));
+        m_quickWindow->requestUpdate();
+    }
+#else
+    Q_UNUSED(later);
 #endif
 }
 

@@ -491,24 +491,31 @@ sleep 8
 start second --aout=dummy
 second_pid=$pid
 sleep 10
+ended() { if kill -0 "$1" 2>/dev/null; then echo running; else wait "$1"; echo "ended with $?"; fi; }
 if kill -0 "$first_pid" 2>/dev/null && kill -0 "$second_pid" 2>/dev/null; then
     note "ok: a second copy started as a command stays open beside the first"
 else
-    second_code=
-    kill -0 "$second_pid" 2>/dev/null || { wait "$second_pid"; second_code=$?; }
-    fail "a second copy started as a command did not stay (first $(kill -0 "$first_pid" 2>/dev/null && echo running || echo gone), second ${second_code:+ended with $second_code})"
-    grep -iE ' error:| warning:|quit|exit|instance|lock' "$work/second.log" 2>/dev/null | tail -n 25 \
-        | while IFS= read -r line; do note "note: second.log: $line"; done
-    tail -n 12 "$work/second.out" 2>/dev/null | while IFS= read -r line; do note "note: second.out: $line"; done
+    fail "a second copy started as a command did not stay (first $(ended "$first_pid"), second $(ended "$second_pid"))"
+    for one in first second; do
+        grep -iE ' error:| warning:|quit|exit|instance|lock' "$work/$one.log" 2>/dev/null | tail -n 25 \
+            | while IFS= read -r line; do note "note: $one.log: $line"; done
+        tail -n 12 "$work/$one.out" 2>/dev/null | while IFS= read -r line; do note "note: $one.out: $line"; done
+    done
 fi
-copies=$(pgrep -f "$exe" | wc -l | tr -d ' ')
-open -n -a "$app" > "$work/new-window.out" 2>&1 || note "note: open -n -a: $(head -n 1 "$work/new-window.out")"
+# (the copy open starts is the one whose pid was not there before; its own log,
+# given as arguments: the settings file is as it was again)
+pgrep -f "$exe" | sort > "$work/copies-before.txt"
+open -n -a "$app" --args --verbose=2 --file-logging --logfile="$work/third.log" --no-qt-privacy-ask --aout=dummy \
+    > "$work/new-window.out" 2>&1 || note "note: open -n -a: $(head -n 1 "$work/new-window.out")"
 sleep 10
-copies_after=$(pgrep -f "$exe" | wc -l | tr -d ' ')
-if [ "$copies_after" -gt "$copies" ]; then
-    note "ok: New Window's way (open -n -a) starts one more copy ($copies to $copies_after)"
+pgrep -f "$exe" | sort > "$work/copies-after.txt"
+third_pid=$(comm -13 "$work/copies-before.txt" "$work/copies-after.txt" | head -n 1)
+if [ -n "$third_pid" ] && kill -0 "$third_pid" 2>/dev/null; then
+    note "ok: New Window's way (open -n -a) starts one more copy that stays open"
 else
-    fail "open -n -a did not leave one more copy running ($copies to $copies_after)"
+    fail "open -n -a did not leave one more copy running"
+    grep -iE ' error:| warning:|quit|exit|instance|lock' "$work/third.log" 2>/dev/null | tail -n 25 \
+        | while IFS= read -r line; do note "note: third.log: $line"; done
 fi
 pkill -f "$exe" 2>/dev/null || true
 sleep 2

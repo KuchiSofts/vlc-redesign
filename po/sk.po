@@ -41346,5 +41346,5 @@ msgid "Translucent sidebar"
 msgstr "Priesvitný bočný panel"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
-msgid "Shows what is behind the window through the side bar, blurred. Needs Windows 11."
-msgstr "Zobrazuje cez bočný panel rozmazane to, čo je za oknom. Vyžaduje Windows 11."
+msgid "Shows what is behind the window through the side bar, blurred."
+msgstr "Zobrazuje cez bočný panel rozmazane to, čo je za oknom."

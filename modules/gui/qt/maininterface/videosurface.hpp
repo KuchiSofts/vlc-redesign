@@ -19,7 +19,6 @@
 #define VIDEOSURFACE_HPP
 
 #include "widgets/native/viewblockingrectangle.hpp"
-#include <QMutex>
 #include <QThreadPool>
 
 #include <atomic>
@@ -99,7 +98,11 @@ protected:
      * for the main thread (dispatch_sync): each waited for the other, and the
      * interface answered nothing any more. The main thread only notes the
      * newest size; the window is shared with the thread under `call`, which
-     * enable() and disable() take (no output is opening at those moments). */
+     * enable() and disable() take (no output is opening at those moments).
+     * VLC's own macOS interface tells the size the same way (VLCVoutView.m).
+     * Only the size is covered: an aspect ratio, crop or zoom chosen in the
+     * few milliseconds an OpenGL output opens still waits on the main
+     * thread, as in VLC's own interface. */
     struct SizeTarget
     {
         QMutex call;

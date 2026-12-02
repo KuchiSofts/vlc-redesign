@@ -740,14 +740,21 @@ for i in 1 2 3 4 5 6; do
     sleep 3
 done
 sleep 4
-# (the output did not open: what every thread waits for, kept with the logs)
-if kill -0 "$opengl_pid" 2>/dev/null && ! grep -qF 'using vout display module' "$work/opengl.log"; then
+# (an output began to open and did not finish, the first time or at a later turn of the loop: what every thread
+# waits for, kept with the logs)
+opening=$(grep -cF 'Opening vout display wrapper' "$work/opengl.log")
+opened=$(grep -cF 'using vout display module' "$work/opengl.log")
+if kill -0 "$opengl_pid" 2>/dev/null && [ "$opened" -lt "$opening" ]; then
     perl -e 'alarm 40; exec @ARGV' sample "$opengl_pid" 3 -file "$work/opengl-sample.txt" > /dev/null 2>&1
-    note "note: OpenGL output: the video output did not open (the threads: opengl-sample.txt)"
+    if [ -s "$work/opengl-sample.txt" ]; then
+        note "note: OpenGL output: an output did not finish opening ($opened of $opening; the threads: opengl-sample.txt)"
+    else
+        note "note: OpenGL output: an output did not finish opening ($opened of $opening; the threads could not be sampled)"
+    fi
 fi
 if kill -0 "$opengl_pid" 2>/dev/null; then
     outside=$(grep -F 'interface drawing probed' "$work/opengl.log" | sed -n 's/.*outside it \([0-9]*\) in all.*/\1/p' | tail -n 1)
-    note "note: OpenGL output, hidden and shown $hidden of 6 times: $(grep -cF 'interface drawing probed' "$work/opengl.log") probes, displays asked outside the main thread: ${outside:-none seen}, lock found held: $(grep -cF 'display lock held' "$work/opengl.log"), levels given back by the probe: $(grep -cF 'one level given back' "$work/opengl.log"), Qt's own warning of a display outside the main thread: $(grep -cF 'Display non non-main thread' "$work/opengl.out"), $(grep -oE 'using vout display module "[^"]*"' "$work/opengl.log" | tail -n 1)"
+    note "note: OpenGL output, hidden and shown $hidden of 6 times: $(grep -cF 'interface drawing probed' "$work/opengl.log") probes, displays asked outside the main thread: ${outside:-none seen}, lock found held: $(grep -cF 'display lock held' "$work/opengl.log"), levels given back by the probe: $(grep -cF 'one level given back' "$work/opengl.log"), outputs opened: $opened of $opening, Qt's own warning of a display outside the main thread: $(grep -cF 'Display non non-main thread' "$work/opengl.out"), $(grep -oE 'using vout display module "[^"]*"' "$work/opengl.log" | tail -n 1)"
 else
     wait "$opengl_pid"
     note "note: OpenGL output: the application ended (exit $?): $(tail -n 2 "$work/opengl.out" | tr '\n' ' ')"

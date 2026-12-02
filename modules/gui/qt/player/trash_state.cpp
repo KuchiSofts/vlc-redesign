@@ -96,7 +96,7 @@ void TrashState::remove(bool toTrash)
     vlc::playlist::PlaylistController *playlist = m_ctx->getIntf()->p_mainPlaylistController;
     if (playlist)
     {
-        const vlc::playlist::PlaylistItem current = playlist->getCurrentItem();
+        const PlaylistItem current = playlist->getCurrentItem();
         const int index = playlist->currentIndex();
         if (playlist->count() > 1 && playlist->hasNext())
             playlist->next();

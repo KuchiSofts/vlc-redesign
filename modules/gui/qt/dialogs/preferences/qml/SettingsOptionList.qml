@@ -55,9 +55,9 @@ Column {
     }
     // "Translucent sidebar" shows only where it can do something: the window
     // has the system's blurred backdrop (not on GNOME), the system's
-    // transparency effects are on (Windows 11 gives the window its backdrop
-    // whatever they say) and no contrast theme is in use. Elsewhere the
-    // switch would change nothing
+    // transparency effects are on (Windows 11 22H2 and later give the window
+    // its backdrop whatever they say) and no contrast theme is in use.
+    // Elsewhere the switch would change nothing
     function backdropHidden(key) {
         return key === "redesign/glass-sidebar"
                && (!MainCtx.hasAcrylicSurface || !MainCtx.systemTransparency || VLCStyle.redesign.highContrast)

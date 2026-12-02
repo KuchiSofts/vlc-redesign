@@ -583,9 +583,14 @@ MainCtx::MainCtx(qt_intf_t *_p_intf)
 bool MainCtx::systemTransparency() const
 {
 #ifdef _WIN32
-    // (Settings > Personalization > Colors of Windows; read once: the look
-    // that asks follows the next start. On Windows 11 22H2 and later the
-    // window has the system's backdrop whatever this says.)
+    // Below Windows 11 22H2 the window's backdrop itself follows the system's
+    // transparency effects, as they change (hasAcrylicSurface): nothing to add.
+    if (QOperatingSystemVersion::current()
+        < QOperatingSystemVersion(QOperatingSystemVersion::Windows, 10, 0, 22621))
+        return true;
+    // From 22H2 on the window has the system's backdrop whatever they say:
+    // Settings > Personalization > Colors of Windows, read when first asked
+    // and kept (the look that asks follows the next start).
     static const bool on = QSettings(QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\"
                                                     "CurrentVersion\\Themes\\Personalize"),
                                      QSettings::NativeFormat)

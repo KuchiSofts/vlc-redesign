@@ -218,7 +218,18 @@ What is being worked on, updated as it changes (2026-11-10):
   says so); the places' probe tries only files that exist. ANDROID stays 0.9.1 in this release: its tree is
   587 commits behind VideoLAN's (merge base 17fbcc953 of 11-26, a large batch landed since): PR #32 (the
   thumb, now asking the platform's own isFastScrollEnabled) waits for the next Android release, which
-  starts with that merge. ✅ Android PR #32 (work/0.9.4, f51547b83):
+  starts with that merge. Round 6. #282 SECOND CAUSE, seen on CI (3676e3ad577, the run with --vout=macosx):
+  the log stops at "looking for vout display module matching macosx" then "resized to 905x446" and nothing
+  more: vout_Start holds display_lock across the output's Open (video_output.c), macosx.m and caopengllayer.m
+  do dispatch_sync(main) there, and the Qt main thread was in vlc_window_ReportSize -> vout_ChangeDisplaySize
+  waiting for that lock. VideoSurfaceProvider now tells the size from a one-thread pool on macOS (the main
+  thread only notes the newest size; enable/disable take the mutex the report holds). The launch test's note
+  samples the threads when the output does not open. The display lock fix compiled and ran on a Mac (wrap in
+  place, lock found free, ps shows a folder named in Hebrew). Sidebar row: Windows 11 22H2+ has the backdrop
+  whatever "Transparency effects" says, so the row and the look also ask for them and for the contrast theme.
+  Update: a window that closes while others are open no longer starts the helper (it held the helper's lock
+  and the last window's "Restart now" then reopened nothing); the "close the other windows" line clears by
+  itself. ✅ Android PR #32 (work/0.9.4, f51547b83):
   RdDropdown lists over 12 rows get ListView fast scroll in touch mode (D#269 parity; no search field on
   Android: the device's own language/country lead the list, a keyboard in a popup is clumsy with a remote);
   checked on Pixel 3a API 34. SignPath (12-01): production signing needs approval by hand in SignPath; after

@@ -658,7 +658,7 @@ if [ -x "$odd/sleep" ]; then
     sleep 1
     if ! kill -0 "$odd_pid" 2>/dev/null; then
         note "note: the copy of /bin/sleep did not run from the folder named in another alphabet: ps not checked"
-    elif LC_ALL=en_US.UTF-8 ps -axww -o command= 2>/dev/null | grep -qF -- "$odd/sleep 20"; then
+    elif procs=$(LC_ALL=en_US.UTF-8 ps -axww -o command= 2>/dev/null); grep -qF -- "$odd/sleep 20" <<< "$procs"; then
         note "ok: ps shows a program in a folder named in another alphabet (the update's check for a running copy)"
     else
         fail "ps does not show the letters of a folder named in another alphabet: $(LC_ALL=en_US.UTF-8 ps -ww -o command= -p $odd_pid 2>&1 | head -n 1)"
@@ -728,6 +728,11 @@ for i in 1 2 3 4 5 6; do
     sleep 3
 done
 sleep 4
+# (the output did not open: what every thread waits for, kept with the logs)
+if kill -0 "$opengl_pid" 2>/dev/null && ! grep -qF 'using vout display module' "$work/opengl.log"; then
+    perl -e 'alarm 40; exec @ARGV' sample "$opengl_pid" 3 -file "$work/opengl-sample.txt" > /dev/null 2>&1
+    note "note: OpenGL output: the video output did not open (the threads: opengl-sample.txt)"
+fi
 if kill -0 "$opengl_pid" 2>/dev/null; then
     outside=$(grep -F 'interface drawing probed' "$work/opengl.log" | sed -n 's/.*outside it \([0-9]*\) in all.*/\1/p' | tail -n 1)
     note "note: OpenGL output, hidden and shown $hidden of 6 times: $(grep -cF 'interface drawing probed' "$work/opengl.log") probes, displays asked outside the main thread: ${outside:-none seen}, lock found held: $(grep -cF 'display lock held' "$work/opengl.log"), levels given back by the probe: $(grep -cF 'one level given back' "$work/opengl.log"), Qt's own warning of a display outside the main thread: $(grep -cF 'Display non non-main thread' "$work/opengl.out"), $(grep -oE 'using vout display module "[^"]*"' "$work/opengl.log" | tail -n 1)"

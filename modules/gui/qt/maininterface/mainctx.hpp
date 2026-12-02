@@ -207,6 +207,10 @@ class MainCtx : public QObject
     Q_PROPERTY(bool increaseContrast READ increaseContrast NOTIFY increaseContrastChanged FINAL)
     // "Translucent sidebar" of the settings (discussion #285; off: the design)
     Q_PROPERTY(bool glassSidebar READ glassSidebar NOTIFY glassSidebarChanged FINAL)
+    // "Transparency effects" of Windows, as they were at the start (true on
+    // the other systems): without them the system draws a plain colour
+    // where the blur behind the window would be
+    Q_PROPERTY(bool systemTransparency READ systemTransparency CONSTANT FINAL)
     Q_PROPERTY(bool albumSections READ albumSections WRITE setAlbumSections NOTIFY albumSectionsChanged FINAL)
     Q_PROPERTY(bool lyricsMode READ lyricsMode WRITE setLyricsMode NOTIFY lyricsModeChanged FINAL)
     Q_PROPERTY(bool usingTouch READ usingTouch NOTIFY usingTouchChanged FINAL)
@@ -423,6 +427,7 @@ public:
     // another copy of the program was running when this one started (it
     // holds the play queue's recovery file): this is one more window
     bool otherCopyRuns() const { return m_otherCopyRuns; }
+    bool systemTransparency() const;
     // VLC Redesign: the place of this copy among the copies of this
     // installation that this user runs (New Window, issue #283): 0 for the
     // first, 1 for the second window, 2 for the third...; -1 when none could

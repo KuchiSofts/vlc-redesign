@@ -54,10 +54,13 @@ Column {
         return (key === "freetype-fontsize") !== pixels
     }
     // "Translucent sidebar" shows only where it can do something: the window
-    // has the system's blurred backdrop (not on GNOME, not with the system's
-    // transparency effects off). Elsewhere the switch would change nothing
+    // has the system's blurred backdrop (not on GNOME), the system's
+    // transparency effects are on (Windows 11 gives the window its backdrop
+    // whatever they say) and no contrast theme is in use. Elsewhere the
+    // switch would change nothing
     function backdropHidden(key) {
-        return key === "redesign/glass-sidebar" && !MainCtx.hasAcrylicSurface
+        return key === "redesign/glass-sidebar"
+               && (!MainCtx.hasAcrylicSurface || !MainCtx.systemTransparency || VLCStyle.redesign.highContrast)
     }
     // A search shows the rows whose label, section or help (the text of
     // their (i)) holds the text: what the page shows, not the keys of VLC

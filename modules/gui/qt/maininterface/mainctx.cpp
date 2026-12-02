@@ -158,7 +158,7 @@ namespace
 // itself (each copy of one runs from a mount of its own).
 constexpr int windowSlots = 9;
 
-QString windowSlotFile(int slot)
+QString windowSlotPrefix()
 {
     QString folder = QDir::tempPath();
     QString installation = QCoreApplication::applicationDirPath();
@@ -190,8 +190,14 @@ QString windowSlotFile(int slot)
 #endif
     const QString id = QString::fromLatin1(QCryptographicHash::hash(installation.toUtf8(), QCryptographicHash::Sha1)
                                                .toHex().left(10));
-    // (the name made first: a folder's own name may hold a "%1")
-    return QDir(folder).filePath(QStringLiteral("vlc-redesign-window-%1-%2.lock").arg(id).arg(slot));
+    return QDir(folder).filePath(QStringLiteral("vlc-redesign-window-") + id + QLatin1Char('-'));
+}
+
+QString windowSlotFile(int slot)
+{
+    // (worked out once: the same names at the start and at every look)
+    static const QString prefix = windowSlotPrefix();
+    return prefix + QString::number(slot) + QStringLiteral(".lock");
 }
 
 // (for the launch test: thrown from a function of its own, as the play
@@ -574,6 +580,22 @@ MainCtx::MainCtx(qt_intf_t *_p_intf)
     m_initialEffectiveMainInterfaceMode = getEffectiveMainInterfaceMode();
 }
 
+bool MainCtx::systemTransparency() const
+{
+#ifdef _WIN32
+    // (Settings > Personalization > Colors of Windows; read once: the look
+    // that asks follows the next start. On Windows 11 22H2 and later the
+    // window has the system's backdrop whatever this says.)
+    static const bool on = QSettings(QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\"
+                                                    "CurrentVersion\\Themes\\Personalize"),
+                                     QSettings::NativeFormat)
+                               .value(QStringLiteral("EnableTransparency"), 1).toInt() != 0;
+    return on;
+#else
+    return true;
+#endif
+}
+
 bool MainCtx::otherWindowsOpen() const
 {
     for (int slot = 0; slot < windowSlots; ++slot)
@@ -598,11 +620,11 @@ bool MainCtx::otherWindowsOpen() const
         // process has now: not another window)
         qint64 pid = 0;
         QString host, program;
-        if (probe.getLockInfo(&pid, &host, &program) && pid == QCoreApplication::applicationPid())
-        {
-            probe.removeStaleLockFile();
+        // (and only when it could be removed: a copy in another sandbox may
+        // run under the same number, and holds its file)
+        if (probe.getLockInfo(&pid, &host, &program) && pid == QCoreApplication::applicationPid()
+            && probe.removeStaleLockFile())
             continue;
-        }
         return true;
     }
     return false;

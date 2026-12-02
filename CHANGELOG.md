@@ -28,7 +28,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **A translucent sidebar, as an option** (discussion #285): Settings > Interface > Window > Translucent
   sidebar, off unless you turn it on. What is behind the window shows through the sidebar, blurred by the
   system, while the window is the active one. The option shows where the system can blur what is behind a
-  window (Windows 11, Windows 10 with transparency effects, KDE Plasma).
+  window (Windows 10 and 11 with transparency effects on and no contrast theme, KDE Plasma).
 
 ### Fixed
 
@@ -40,12 +40,16 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   report (the second copy above; a damaged MKV file). The build marked its return addresses as signed
   (AArch64 branch protection), and the search for the code that handles the error stopped there; it no
   longer does.
-- **macOS: the interface no longer stops showing what it draws** (#282, to be confirmed by its reporter): the
-  player still took clicks but showed nothing of them after another app was used. Qt 6.8 keeps a lock around
-  the drawing of a window when macOS asks for a display outside the main thread, which the OpenGL video
-  output of the report can bring about; from then on the interface is given no turn to draw. The lock is now
-  given back, as Qt does from 6.11.3. Each time the window comes back the player also looks at that lock,
-  gives it back if it is stuck, and says so in the log.
+- **macOS: the player no longer stops answering with the OpenGL video outputs** (#282, to be confirmed by
+  its reporter). Two causes were found for the output chosen in the report:
+  - The interface told the player's core the size of the video from the main thread, and waited there while
+    a video output was opening. The two OpenGL outputs of macOS wait for the main thread while they open, so
+    each waited for the other and the window answered nothing any more (seen in the launch test, with the
+    report's setting). On macOS the size is now told from a thread of its own.
+  - Qt 6.8 keeps a lock around the drawing of a window when macOS asks for a display outside the main
+    thread, which an OpenGL output can bring about; from then on the interface is given no turn to draw,
+    while it still takes clicks. The lock is now given back, as Qt does from 6.11.3. Each time the window
+    comes back the player also looks at that lock, gives it back if it is stuck, and says so in the log.
 - **Open Media no longer squeezes its rows** (#284): with "Show more options", ticking "Play another media
   synchronously" added a row to a dialog that kept its height, and everything above was pressed together.
   The dialog now takes the height its content needs each time a part of it is shown or hidden, and gives it

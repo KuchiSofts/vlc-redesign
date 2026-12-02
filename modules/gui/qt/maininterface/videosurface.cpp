@@ -33,7 +33,10 @@
 VideoSurfaceProvider::VideoSurfaceProvider(bool threadedSurfaceUpdates, QObject* parent)
     : QObject(parent)
     , m_threadedSurfaceUpdates(threadedSurfaceUpdates)
+    , m_sizeTarget(std::make_shared<SizeTarget>())
 {
+    // (one thread: the sizes reach the core in their order)
+    m_sizeReports.setMaxThreadCount(1);
 }
 
 bool VideoSurfaceProvider::isEnabled()
@@ -50,6 +53,10 @@ void VideoSurfaceProvider::enable(vlc_window_t* voutWindow)
 {
     assert(voutWindow);
     m_voutWindow = voutWindow;
+    {
+        QMutexLocker locker(&m_sizeTarget->call);
+        m_sizeTarget->window = voutWindow;
+    }
     emit videoEnabledChanged(true);
 }
 
@@ -57,6 +64,12 @@ void VideoSurfaceProvider::disable()
 {
     setVideoEmbed(false);
     m_voutWindow = nullptr;
+    {
+        // (a size on its way is told first: the window is no longer used
+        // once this returns)
+        QMutexLocker locker(&m_sizeTarget->call);
+        m_sizeTarget->window = nullptr;
+    }
     emit videoEnabledChanged(false);
 }
 
@@ -116,7 +129,31 @@ void VideoSurfaceProvider::onSurfacePropertiesChanged(const std::optional<QSizeF
 {
     emit surfacePropertiesChanged(size, position, scale);
     if (m_voutWindow && size)
+    {
+#ifdef Q_OS_MACOS
+        reportSizeFromItsThread(std::ceil(size->width()), std::ceil(size->height()));
+#else
         vlc_window_ReportSize(m_voutWindow, std::ceil(size->width()), std::ceil(size->height()));
+#endif
+    }
+}
+
+// The newest size noted, and the thread asked to tell it unless it is
+// already asked (a report that waits takes the newest size when its turn
+// comes). Nothing here waits: this is the main thread (see the header).
+void VideoSurfaceProvider::reportSizeFromItsThread(unsigned width, unsigned height)
+{
+    const std::shared_ptr<SizeTarget> target = m_sizeTarget;
+    target->newest.store((quint64(width) << 32) | quint64(height));
+    if (target->waiting.exchange(true))
+        return;
+    m_sizeReports.start([target]() {
+        target->waiting.store(false);
+        const quint64 size = target->newest.load();
+        QMutexLocker locker(&target->call);
+        if (target->window)
+            vlc_window_ReportSize(target->window, unsigned(size >> 32), unsigned(size & 0xffffffffu));
+    });
 }
 
 

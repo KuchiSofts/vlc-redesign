@@ -1818,6 +1818,7 @@ void RedesignUpdater::restartNow()
     if (m_intf->p_mi && m_intf->p_mi->otherWindowsOpen()) {
         msg_Dbg(m_intf, "update: other windows of the program are open, not restarted");
         setState(Ready, qtr("Close the other VLC windows first, then update."));
+        waitForOtherWindows();
         return;
     }
 #endif
@@ -1828,10 +1829,35 @@ void RedesignUpdater::restartNow()
     QTimer::singleShot(200, this, []() { THEDP->quit(); });
 }
 
+// The line "Close the other VLC windows first" goes once they are closed:
+// looked at every two seconds while it shows.
+void RedesignUpdater::waitForOtherWindows()
+{
+    QTimer::singleShot(2000, this, [this]() {
+        if (m_state != Ready || m_error.isEmpty())
+            return;
+        if (m_intf->p_mi && m_intf->p_mi->otherWindowsOpen())
+            waitForOtherWindows();
+        else
+            setState(Ready);
+    });
+}
+
 void RedesignUpdater::applyOnExit()
 {
-    if (m_state == Ready)
-        launchHelper(false);
+    if (m_state != Ready)
+        return;
+#if defined(_WIN32) || defined(__APPLE__)
+    // Other windows of this program are still open: the helper would wait
+    // for them, holding its lock, and the helper of "Restart now" pressed in
+    // the last window would then give up at once; the update was put in
+    // place with nothing opened again. The last window to close starts it.
+    if (m_intf->p_mi && m_intf->p_mi->otherWindowsOpen()) {
+        msg_Dbg(m_intf, "update: other windows of the program are open, left for the last one to close");
+        return;
+    }
+#endif
+    launchHelper(false);
 }
 
 void RedesignUpdater::downloadInstaller(const QString &expectedSha256)

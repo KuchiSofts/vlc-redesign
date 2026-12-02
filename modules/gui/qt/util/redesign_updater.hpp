@@ -178,6 +178,7 @@ private:
     void launchInstaller(const QString &path);
     bool launchHelper(bool relaunch);
     void applyOnExit();
+    void waitForOtherWindows();
     void findStagedUpdate();
     void resumeAfterUpdate();
     bool isInstalledCopy() const;

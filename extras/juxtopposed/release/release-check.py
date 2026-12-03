@@ -152,7 +152,10 @@ r = subprocess.run([sys.executable, os.path.join(ROOT, 'extras/juxtopposed/platf
 check(r.returncode == 0, 'README platform bar and website in step with platforms.yml',
       'run extras/juxtopposed/platforms/render.py')
 r = subprocess.run([sys.executable, os.path.join(ROOT, 'design/tools/check_qml.py')], capture_output=True, text=True)
-check(r.returncode == 0, 'Design tokens match the app', (r.stdout + r.stderr).strip().splitlines()[-1:] or '')
+# (the first problem it lists: its last line is always the tokens' count)
+out = (r.stdout + r.stderr).strip().splitlines()
+check(r.returncode == 0, 'Design tokens match the app; QML files listed and imported',
+      [l.strip() for l in out if l.startswith('  ')][:1] or out[-1:] or '')
 # the README's build badges show the builds of what is on main, its pushes:
 # a run started by hand (a test signing, a release waiting for its approval
 # in SignPath, one cancelled) must not turn a badge red

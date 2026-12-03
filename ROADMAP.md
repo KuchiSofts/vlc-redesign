@@ -18,7 +18,7 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-02, 0.9.4 published and its in-app update checked, 0.9.5 started).
+Updated as the work moves (last: 2026-12-03, 0.9.5: the frame around the video as a setting).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -39,6 +39,7 @@ each reviewed before it is taken.
 
 - 🟡 macOS: the player stops answering with the OpenGL video outputs (#282): two causes fixed in 0.9.4,
   the reporter's confirmation is awaited
+- ✅ The frame around the video: None, Thin or Wide, gone when the controls hide (discussion #285)
 - 📋 Android: the next release starts with VideoLAN's latest work merged, and brings the thumb that
   scrolls long lists (discussion #269; ready in the Android repository)
 

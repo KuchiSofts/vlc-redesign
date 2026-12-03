@@ -972,6 +972,18 @@ void MainCtx::loadPrefs(const bool callSignals)
         if( callSignals )
             emit doubleClickActionChanged();
     }
+
+    /* "Frame around the video" and "Hide the frame with the controls" of the
+     * settings (discussion #285) */
+    const int videoFrame = qBound( 0, getSettings()->value( "redesign/video-frame", 1 ).toInt(), 2 );
+    const bool videoFrameAutoHide = getSettings()->value( "redesign/video-frame-autohide", true ).toBool();
+    if( videoFrame != m_videoFrame || videoFrameAutoHide != m_videoFrameAutoHide )
+    {
+        m_videoFrame = videoFrame;
+        m_videoFrameAutoHide = videoFrameAutoHide;
+        if( callSignals )
+            emit videoFrameChanged();
+    }
     {
         char *policy = config_GetPsz( "mouse-pause-policy" );
         const bool clickPauses = !policy || strcmp( policy, "disabled" ) != 0;

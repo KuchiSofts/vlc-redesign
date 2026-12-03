@@ -409,6 +409,13 @@ const QtSettingOption qtSettingOptions[] = {
       N_("Automatic|Right side|Left side|Top right corner|Top left corner") },
     { "redesign/double-click-action", 'i', 1, 0, 1, N_("Double click on the video"),
       N_("What a double click on the video does."), N_("Nothing|Toggle fullscreen") },
+    // (discussion #285: the design's frame is Wide)
+    { "redesign/video-frame", 'i', 1, 0, 2, N_("Frame around the video"),
+      N_("The border between the video and the edges of the window. Wide is the one of the design; "
+         "in fullscreen the video always fills the screen."),
+      N_("None|Thin|Wide") },
+    { "redesign/video-frame-autohide", 'b', 1, 0, 0, N_("Hide the frame with the controls"),
+      N_("When the controls hide over the video, the frame goes too and the video fills the window.") },
     { "redesign/subtitle-size-mode", 'i', 0, 0, 1, N_("Size values"),
       N_("Choose the size of the subtitles by name (relative to the picture), or in pixels."),
       N_("Relative|Pixels") },

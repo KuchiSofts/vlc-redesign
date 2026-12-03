@@ -64,6 +64,11 @@ readonly property var items: ({
         "qt-pin-controls": [qsTr("Playback Controls"), qsTr("Auto-hide the controls"), "boolchoice",
                             { false: qsTr("Always"), true: qsTr("In fullscreen only") }, { info: true }],
         "mouse-hide-timeout": [qsTr("Playback Controls"), qsTr("Hide after"), "slider", null, { info: false, labelsBaseline: 44, rowHeight: 57, controlTop: 1 }],
+        // not in the design (discussion #285): the frame around the video
+        "redesign/video-frame": [qsTr("Playback Controls"), qsTr("Frame around the video"), "",
+                                 { 0: qsTr("None"), 1: qsTr("Thin"), 2: qsTr("Wide") }, { info: true }],
+        "redesign/video-frame-autohide": [qsTr("Playback Controls"), qsTr("Hide the frame with the controls"), "", null,
+                                          { info: true }],
         "qt-fs-controller": [qsTr("Playback Controls"), qsTr("Show controls in fullscreen"), "", null, { info: true }],
         // what a key of VLC shows in fullscreen (issue #72; ShortcutFeedback.qml);
         // the line under it: SettingsOptionList

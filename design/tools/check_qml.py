@@ -307,9 +307,13 @@ def qml_owners():
             rest = line
         else:
             continue
+        # (make takes a comment on to the end of the joined lines: what
+        # follows it in the list is no part of it)
+        commented = "#" in rest
+        rest = rest.split("#", 1)[0]
         for name in re.findall(r"[\w/.-]+\.qml", rest):
             owners[name] = (current, single)
-        if not rest.rstrip().endswith(BACKSLASH):
+        if commented or not rest.rstrip().endswith(BACKSLASH):
             current = None
     return owners
 
@@ -317,6 +321,8 @@ def qml_owners():
 def meson_modules():
     """{file: (module, singleton)} and {module: URI} of qml/meson.build"""
     text = (QT / "buildsystem" / "qml" / "meson.build").read_text(encoding="utf-8")
+    # (a commented line lists nothing; a # inside quotes is no comment)
+    text = re.sub(r"(?m)^((?:[^'#\n]|'[^'\n]*')*)#.*$", r"\1", text)
     files, uris = {}, {}
     for block in re.split(r"qml_modules\s*\+=\s*\{", text)[1:]:
         block = re.split(r"\n\}", block, maxsplit=1)[0]
@@ -369,9 +375,17 @@ def cpp_singletons():
     return names
 
 
-# comments, and strings of the three kinds (a name inside one is no use of it)
+# comments, regular expressions (after an operator or an opening bracket)
+# and strings of the three kinds: a name inside one is no use of it, but
+# what a template string puts in with ${...} is code
 NOT_CODE = re.compile(r"//[^\n]*|/\*.*?\*/"
+                      r"|(?<=[(,=:\[!&|?{};])[ \t]*/(?![/*])(?:[^/\\\n\[]|\\.|\[(?:[^\]\\\n]|\\.)*\])+/[a-z]*"
                       r"|\"(?:[^\"\\\n]|\\.)*\"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`", re.S)
+
+
+def without_strings(text):
+    return NOT_CODE.sub(lambda m: " ".join(re.findall(r"\$\{([^}]*)\}", m.group()))
+                        if m.group().startswith("`") else " ", text)
 
 
 def check_qml_lists():
@@ -379,7 +393,9 @@ def check_qml_lists():
     (one left out of qml.am is missing from the module in the autotools
     builds, the desktop ones, and only shows when the app runs); a file that
     uses a singleton of another module imports that module (a name it cannot
-    find stops the binding that uses it, again only when the app runs)."""
+    find stops the binding that uses it, again only when the app runs).
+    Singletons only: a type of another module used without its import stops
+    the whole file from loading, which every start shows."""
     problems = []
     owners = qml_owners()
     meson, uris = meson_modules()
@@ -396,26 +412,41 @@ def check_qml_lists():
     for name, (module, single) in meson.items():
         if single and module in uris:
             singletons.setdefault(Path(name).stem, uris[module])
-    for name, (module, _) in sorted(owners.items()):
+    for name, (module, single) in sorted(owners.items()):
         path = QT / name
         if not path.exists():
             problems.append(f"{name}: listed in qml.am, not in the tree")
             continue
-        text = path.read_text(encoding="utf-8", errors="replace")
-        code = NOT_CODE.sub("", text)
+        text = path.read_text(encoding="utf-8-sig", errors="replace")
+        if bool(re.search(r"^\s*pragma\s+Singleton\b", text, flags=re.M)) != single:
+            problems.append(f"{name}: " + ("listed as a singleton without pragma Singleton" if single
+                                           else "pragma Singleton, not listed as a singleton"))
+        code = without_strings(text)
         imports, aliases = set(), set()
-        for target, alias in re.findall(r"^\s*import\s+([\w.]+|\"[^\"]*\")[^\n]*?(?:\bas\s+(\w+))?\s*;?\s*$",
-                                        text, flags=re.M):
-            if alias:
-                aliases.add(alias)
-            else:
-                imports.add(target)
+        for line in code.splitlines():
+            for part in line.split(";"):
+                found = re.match(r"\s*import\s+([\w.]+)(?:\s+[\d.]+)?(?:\s+as\s+(\w+))?\s*$", part)
+                if found and found.group(2):
+                    aliases.add(found.group(2))
+                elif found:
+                    imports.add(found.group(1))
+        # (names the file gives itself: its inline components, its enums'
+        # values)
+        local = set(re.findall(r"\bcomponent\s+(\w+)\s*:", code))
+        for body in re.findall(r"\benum\s+\w+\s*\{([^}]*)\}", code):
+            local |= set(re.findall(r"(\w+)\s*(?:=[^,]*)?(?:,|$)", body.strip()))
         own = uris.get(module)
         for singleton, uri in singletons.items():
-            if uri == own or uri in imports or singleton in aliases or Path(name).stem == singleton:
+            if (uri == own or uri in imports or singleton in aliases or Path(name).stem == singleton
+                    or singleton in local):
                 continue
-            if re.search(r"(?<![\w.])" + singleton + r"(?!\w)", code):
+            for use in re.finditer(r"(?<![\w.])" + singleton + r"(?!\w)", code):
+                # (an object's key, { Name: ... }, is no use of it)
+                before = code[:use.start()].rstrip()[-1:]
+                if before in ("{", ",") and re.match(r"\s*:(?!:)", code[use.end():]):
+                    continue
                 problems.append(f"{name}: uses {singleton} without import {uri}")
+                break
     return problems
 
 

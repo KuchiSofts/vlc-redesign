@@ -593,18 +593,31 @@ QSGNode *VideoSurface::updatePaintNode(QSGNode *node, UpdatePaintNodeData *data)
         }
     }
 
+    bool resync = false;
     if (m_dprChanged)
     {
         m_dpr = w->effectiveDevicePixelRatio();
         m_dprDirty = true;
         m_dprChanged = false;
+        resync = true;
     }
 
     if (m_videoEnabledChanged)
     {
         m_allDirty = true;
         m_videoEnabledChanged = false;
+        resync = true;
     }
+
+    // VLC Redesign: without threaded updates (every compositor but DComp and
+    // Wayland: X11, the platform one on macOS and Windows, Windows 7),
+    // `::synchronize()` runs at afterAnimating, which this frame emitted
+    // before its sync: what was just marked is sent at the next frame, and an
+    // interface where nothing moves would never draw one. One is asked for,
+    // through this item (a dirty item always polishes and syncs, on every
+    // render loop and render control; that next call finds no flag set).
+    if (resync && !m_provider->supportsThreadedSurfaceUpdates())
+        QMetaObject::invokeMethod(this, &QQuickItem::update, Qt::QueuedConnection);
 
     return ViewBlockingRectangle::updatePaintNode(node, data);
 }

@@ -62,6 +62,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   6.1 and 7.1 had one channel too few.
 - The release publisher also asks each workflow's own list of runs when GitHub's list by commit
   leaves a run out (it left out the Windows build of the 0.9.4 release commit).
+- The design check fails on a QML file that uses another module's type or singleton without its import.
 
 ## [0.9.4] · 2026-12-02
 

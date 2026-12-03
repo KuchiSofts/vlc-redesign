@@ -338,6 +338,7 @@
         <file alias="icons/favorite/default.svg">pixmaps/redesign/icons/favorite/default.svg</file>
         <file alias="icons/undo/default.svg">pixmaps/redesign/icons/undo/default.svg</file>
         <file alias="icons/redo/default.svg">pixmaps/redesign/icons/redo/default.svg</file>
+        <file alias="icons/trash/default.svg">pixmaps/redesign/icons/trash/default.svg</file>
         <file alias="icons/forward-10-sec/default.svg">pixmaps/redesign/icons/forward-10-sec/default.svg</file>
         <file alias="icons/playback-settings/active.svg">pixmaps/redesign/icons/playback-settings/active.svg</file>
         <file alias="icons/expand-sidebar/default.svg">pixmaps/redesign/icons/expand-sidebar/default.svg</file>

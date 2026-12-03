@@ -6959,6 +6959,24 @@
     },
     {
       "set": "glyphs-svg",
+      "name": "trash",
+      "states": [
+        {
+          "state": "default",
+          "scale": 1,
+          "format": "svg",
+          "file": "svg/glyphs/trash/default.svg",
+          "size": [
+            24,
+            24
+          ],
+          "source": "modules/gui/qt/pixmaps/redesign/icons/trash/default.svg",
+          "sha256": "07f83d7d808fd1afcac4fe0465b2000bc0fee9221db8f25094b882b32d942a5e"
+        }
+      ]
+    },
+    {
+      "set": "glyphs-svg",
       "name": "tv",
       "states": [
         {

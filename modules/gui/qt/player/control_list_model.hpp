@@ -114,6 +114,8 @@ public:
         // Settings button by that id (SETTINGS_BUTTON, below), so this one
         // has an id of its own, after the redesign's
         VOLUME_LEGACY = 0x51,
+        // Delete file: the file playing to the Recycle Bin (discussion #288)
+        TRASH_BUTTON = 0x52,
 
         // Use a reserved ID without changing persisted control identifiers.
         SETTINGS_BUTTON = RESERVED_0X2B,
@@ -146,7 +148,7 @@ public:
     static_assert(RESERVED_0X2B == 0x2B, "missaligned");
     static_assert(SETTINGS_BUTTON == 0x2B && HDR_BUTTON == 0x2C && DIVIDER_WIDGET == 0x34,
                   "persisted control IDs changed");
-    static_assert(VOLUME_LEGACY == 0x51, "persisted control IDs changed");
+    static_assert(VOLUME_LEGACY == 0x51 && TRASH_BUTTON == 0x52, "persisted control IDs changed");
     static_assert(RESERVED_0X3F == 0x3F, "missaligned");
 
     // Basic functionality:

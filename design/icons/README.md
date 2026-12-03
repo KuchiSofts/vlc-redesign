@@ -139,7 +139,7 @@ The icons of the Figma "Icon" component set (42:356), exported as PNG, one folde
 | `wrench` | <img src="png/wrench/default.png" height="24" alt="wrench default"> `default` | 24 x 24 |
 | `zoom` | <img src="png/zoom/default.png" height="24" alt="zoom default"> `default` | 24 x 24 |
 
-## glyphs-svg (`svg/glyphs/`, 118 icons, 227 files)
+## glyphs-svg (`svg/glyphs/`, 119 icons, 228 files)
 
 SVG sources of the glyphs, from the same Figma symbols (42:356), one per PNG state (design/tools/icon_svgs.py; its report icon_svgs_report.md compares them with the PNGs). 24 x 24 unless noted, Figma's colours of each state. The app draws these, at the size shown; it ships no PNG of them.
 
@@ -252,6 +252,7 @@ SVG sources of the glyphs, from the same Figma symbols (42:356), one per PNG sta
 | `subtitles` | <img src="svg/glyphs/subtitles/active.svg" height="24" alt="subtitles active"> `active` <img src="svg/glyphs/subtitles/default.svg" height="24" alt="subtitles default"> `default` | 24 x 24 |
 | `swap` | <img src="svg/glyphs/swap/default.svg" height="24" alt="swap default"> `default` | 24 x 24 |
 | `thumbnail` | <img src="svg/glyphs/thumbnail/default.svg" height="24" alt="thumbnail default"> `default` | 24 x 24 |
+| `trash` | <img src="svg/glyphs/trash/default.svg" height="24" alt="trash default"> `default` | 24 x 24 |
 | `tv` | <img src="svg/glyphs/tv/active.svg" height="24" alt="tv active"> `active` <img src="svg/glyphs/tv/default.svg" height="24" alt="tv default"> `default` <img src="svg/glyphs/tv/selected.svg" height="24" alt="tv selected"> `selected` | 24 x 24 |
 | `ui` | <img src="svg/glyphs/ui/default-accent.svg" height="24" alt="ui default-accent"> `default-accent` <img src="svg/glyphs/ui/default-grey.svg" height="24" alt="ui default-grey"> `default-grey` <img src="svg/glyphs/ui/default.svg" height="24" alt="ui default"> `default` | 24 x 24 |
 | `undo` | <img src="svg/glyphs/undo/default.svg" height="24" alt="undo default"> `default` | 24 x 24 |

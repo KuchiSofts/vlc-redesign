@@ -44,6 +44,8 @@ each reviewed before it is taken.
 - 🟡 Colors and a theme editor: Original, Slate or your own theme, every color of the interface as CSS,
   edited live; any accent color (in a test build)
 - 📋 A play bar button that moves the file playing to the Recycle Bin, off until added (discussion #288)
+- ✅ A Delete file button for the play bar, added in Customize interface: the file playing goes to the
+  Recycle Bin (discussion #288)
 - 📋 Android: the next release starts with VideoLAN's latest work merged, and brings the thumb that
   scrolls long lists (discussion #269; ready in the Android repository)
 

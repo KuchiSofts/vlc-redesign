@@ -411,7 +411,7 @@ const QtSettingOption qtSettingOptions[] = {
       N_("What a double click on the video does."), N_("Nothing|Toggle fullscreen") },
     // (discussion #285: the design's frame is Wide)
     { "redesign/video-frame", 'i', 1, 0, 2, N_("Frame around the video"),
-      N_("The border between the video and the edges of the window. Wide is the one of the design; "
+      N_("The border between the video and the edges of the window. Wide matches the original design; "
          "in fullscreen the video always fills the screen."),
       N_("None|Thin|Wide") },
     { "redesign/video-frame-autohide", 'b', 1, 0, 0, N_("Hide the frame with the controls"),

@@ -18,6 +18,7 @@
 import QtQuick
 
 import VLC.Style
+import VLC.Util
 
 // The border around the video (Figma "Player", Frame 312, and "Player - hide
 // UI"), the player's and Hide UI's alike: bands of the bars' colour beside
@@ -115,6 +116,9 @@ Item {
             width: root.radius
             height: width
             smooth: false
+            // (a recoloured picture is drawn on another thread: the last one
+            // stays until it is ready, no square corner in between)
+            retainWhileLoading: true
             opacity: root.color.a
             source: root._defaultColour
                     ? picture + (VLCStyle.palette.isDark ? "-dark" : "-light") + ".svg"

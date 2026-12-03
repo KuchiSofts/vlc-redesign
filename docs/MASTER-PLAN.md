@@ -10,7 +10,14 @@ page) and the release notes. Last updated: 2026-10-25, build 195 of the `redesig
 
 ## Now
 
-What is being worked on, updated as it changes (2026-11-10):
+What is being worked on, updated as it changes (2026-12-03):
+
+- 🟢 **Customize Player and the player's library** (the owner's reports, 0.9.5): a spacer had no width in the bar
+  it was added to (only the palette drew it), so it could not be dragged away; while customizing it now shows with
+  its glyph (`SpacerWidget.shown`), the design's lone center spacer excepted (`centerDesignSpacer`). Each control
+  gets a remove button; Undo and Redo through the session (`ControlbarProfile::layout()`/`setLayout()`); the
+  palette marks what the player has. The rail of the library beside the video was a fixed list: it is now the
+  sidebar's (`SidebarItems.shown`: order, rows hidden, pins).
 
 - 🟢 **Screenshot pass of the desktop, second round** (10 Nov): Artists/Albums/Genres/Recent on the redesign's cards,
   lists in the design's type (max 1200 wide), the TV guide's Update + empty state (D08), TV header at 1024, Settings

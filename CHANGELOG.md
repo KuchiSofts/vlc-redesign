@@ -15,6 +15,16 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Added
+
+- **Customize Player**: a remove button on each control, Undo and Redo (Ctrl+Z, Ctrl+Y), and a dot on
+  the palette's items the player already has.
+
+### Fixed
+
+- A spacer added in Customize Player can be removed again.
+- The library beside the video follows Edit Sidebar: the rows hidden there no longer come back.
+
 ### Technical
 
 - Version 0.9.5 started (VLC_REDESIGN_VERSION).
@@ -22,6 +32,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - VideoLAN's master merged up to `3c535bf7b7` (2026-12-02, 7 commits): the MKV demuxer handles the
   exceptions of its track parsing; zvbi without its GPL-2-only parts.
 - Weblate: the catalogs exported against VideoLAN's master as merged here (`3c535bf7b7`).
+- VideoLAN's master merged up to `f3db8b2206` (2026-12-02, 1 commit): FFmpeg 9.1 in the contribs.
 - The release publisher also asks each workflow's own list of runs when GitHub's list by commit
   leaves a run out (it left out the Windows build of the 0.9.4 release commit).
 

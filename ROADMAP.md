@@ -18,7 +18,7 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-02, 0.9.4 published and its in-app update checked, 0.9.5 started).
+Updated as the work moves (last: 2026-12-03, 0.9.5: Customize Player and the player's library fixed).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -39,6 +39,8 @@ each reviewed before it is taken.
 
 - 🟡 macOS: the player stops answering with the OpenGL video outputs (#282): two causes fixed in 0.9.4,
   the reporter's confirmation is awaited
+- ✅ Customize Player: spacers can be removed again; a remove button, Undo and Redo; the library beside the
+  video follows Edit Sidebar
 - 📋 Android: the next release starts with VideoLAN's latest work merged, and brings the thumb that
   scrolls long lists (discussion #269; ready in the Android repository)
 

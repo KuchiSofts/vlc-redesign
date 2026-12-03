@@ -81,6 +81,11 @@ public:
     // "light", or "" for :root)
     Q_INVOKABLE QString withProperty(const QString &text, const QString &property, const QString &value,
                                     const QString &scheme) const;
+    // The text with a property of an element's rule set, or taken out (an
+    // empty value), and what the text gives an element: { property: value }
+    Q_INVOKABLE QString withElementProperty(const QString &text, const QString &selector, const QString &property,
+                                            const QString &value) const;
+    Q_INVOKABLE QVariantMap elementValues(const QString &text, const QString &selector, bool dark) const;
     // The colors a scheme of the text gives: { role name: "#rrggbb" (or
     // "#rrggbbaa"), accent }
     // (a role it leaves out is not there)

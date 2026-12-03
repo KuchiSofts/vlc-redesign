@@ -1,0 +1,35 @@
+/* @name Sunset
+   @description Neon: warm night with a vivid orange accent.
+   @author KuchiSofts
+   A theme of VLC Media Player Redesign: Settings > Appearance > Colors > Edit theme. */
+
+:root {
+    --accent: #ff8a1f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #120b06;
+    --surface: #1c120a;
+    --surface-hover: #281a10;
+    --field: #0b0703;
+    --border: #3f2a1a;
+    --text: #fbf0e6;
+    --text-secondary: #c8ab93;
+    --text-muted: #b99c84;
+    --text-disabled: #4a3524;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #f3e6da;
+    --surface: #e7d4c2;
+    --surface-hover: #dbc3ad;
+    --field: #fcf6f0;
+    --border: #caa98c;
+    --text: #2a1708;
+    --text-secondary: #5c3f28;
+    --text-disabled: #b59a83;
+  }
+}

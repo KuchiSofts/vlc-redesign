@@ -73,12 +73,31 @@ struct Scheme
     bool isEmpty() const { return roles.isEmpty() && colors.isEmpty() && !accent.isValid(); }
 };
 
+// A rule for the elements of the interface: a selector (a QML type's name,
+// "PlayButton", or an object's name, "#name"; several: an element inside
+// others, "SideNavigationPane Text"), and properties of those elements with
+// the values the theme gives them (any property: radius, opacity, scale,
+// width, visible, font.pixelSize, border.width...). ThemeStyler.qml applies
+// them.
+struct ElementRule
+{
+    QString selector;
+    QList<QPair<QString, QString>> properties;
+};
+
 struct Theme
 {
     Scheme dark;
     Scheme light;
+    // the element rules of each scheme (one outside an @media: in both)
+    QList<ElementRule> darkElements;
+    QList<ElementRule> lightElements;
+    // --glass: on (the side bar translucent, where the system can)
+    bool glass = false;
 
+    // (its colors: the elements and the glass apart)
     bool isEmpty() const { return dark.isEmpty() && light.isEmpty(); }
+    bool hasElements() const { return !darkElements.isEmpty() || !lightElements.isEmpty(); }
 };
 
 // What a theme's text says wrong: the line (from 1), and what
@@ -121,6 +140,11 @@ Theme parse(const QString &text, QList<Issue> *issues = nullptr);
 // a theme's --accent of :root; an --accent of a scheme is read, but the
 // interface shows the accent of the scheme the theme was applied in)
 QString themeText(const Tint &tint, const QColor &accent);
+
+// The text with a property of an element's rule set (the rule added if it
+// is missing), or taken out (an empty value; the rule with its last one)
+QString withElementProperty(const QString &text, const QString &selector, const QString &property,
+                            const QString &value);
 
 // The text with a property set in the block of a scheme (dark, light, or
 // both: the :root block), the block added if it is missing

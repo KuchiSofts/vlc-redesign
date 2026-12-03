@@ -23,8 +23,16 @@ What is being worked on, updated as it changes (2026-12-03):
   side when there is no room, dragged away it stays, back near the side it sticks), Pick (ThemeElementPicker
   over the interface: the element under the pointer outlined and named, a click opens its background and text
   colors: its role, or that color alone as --design-rrggbb), 10 built-in themes (themes/*.css: Midnight, Graphite,
-  OLED Black, Ocean, Forest, Rose, Sandstone, Paper, Aurora, Neon). Next: per-element properties (corners,
-  borders, transparency, sizes), glass, sharing (a Themes gallery from the repository). Engine: `util/redesign_palette.*`, editor: `dialogs/preferences/theme_editor.*`, `ThemeEditor.qml`,
+  OLED Black, Ocean, Forest, Rose, Sandstone, Paper, Aurora, Neon). v3 (12-03, the owner's "everything
+  editable"): element rules in the theme (`PlayButton { scale: 1.2; }`, `SideNavigationPane Text { ... }`,
+  `#name { ... }`: any property of any element; `ElementRule`, `withElementProperty`), applied by
+  `ThemeStyler.qml` through Bindings that give each property back when the rule goes; Pick shows the element and
+  what holds it with their properties, each editable, and any other by its name. VLC's older color system
+  (ColorContext, the player bar and 225 other places) is drawn in the theme too (`SystemPalette::getColor`). The
+  editor is always on the main window's side with its title bar and card look; maximized or full screen, the
+  interface makes room for it inside (`VLCStyle.themeEditorInset`). 17 themes (Indigo, Synthwave, Cyber, Matrix,
+  Crimson, Sunset, Arctic added), vivid accents in the picker, `--glass: on`, Ctrl+Alt+Shift+T puts the design's
+  look back. Next: sharing (a Themes gallery from the repository), glass for more than the side bar. Engine: `util/redesign_palette.*`, editor: `dialogs/preferences/theme_editor.*`, `ThemeEditor.qml`,
   `ColorPickerPopup.qml`. 25 new texts, not sent to Weblate until the owner chooses it.
 - 📋 **Move to the Recycle Bin** (discussion #288): a play bar button, off until added in Customize interface; it
   asks, stops the file, moves it to the Recycle Bin (the Trash on macOS and Linux) and plays the next item.

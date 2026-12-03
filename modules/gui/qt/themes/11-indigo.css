@@ -1,0 +1,35 @@
+/* @name Indigo
+   @description Cool slate panels with an indigo accent.
+   @author KuchiSofts
+   A theme of VLC Media Player Redesign: Settings > Appearance > Colors > Edit theme. */
+
+:root {
+    --accent: #6366f1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0c0e13;
+    --surface: #14171f;
+    --surface-hover: #1c202b;
+    --field: #080a0e;
+    --border: #2a2f3d;
+    --text: #eceef4;
+    --text-secondary: #9ba1b3;
+    --text-muted: #8b91a4;
+    --text-disabled: #3a4050;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #e3e6ef;
+    --surface: #d0d5e3;
+    --surface-hover: #c0c6d8;
+    --field: #f4f6fb;
+    --border: #a5acc2;
+    --text: #141826;
+    --text-secondary: #3b4258;
+    --text-disabled: #99a0b5;
+  }
+}

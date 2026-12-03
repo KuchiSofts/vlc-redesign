@@ -381,8 +381,15 @@ MainCtx::MainCtx(qt_intf_t *_p_intf)
     m_stylePalette->componentComplete();
     // a custom theme has a dark and a light scheme: drawn again when the
     // scheme shown changes (the tokens read only the palette)
-    connect(m_stylePalette, &SystemPalette::paletteChanged, this, [this]() {
-        if (m_paletteScheme.isEmpty())
+    // (only when the scheme itself changed: the palette also says
+    // paletteChanged when this one does, see SystemPalette::setCtx)
+    connect(m_stylePalette, &SystemPalette::paletteChanged, this,
+            [this, wasDark = m_stylePalette->isDark()]() mutable {
+        const bool dark = m_stylePalette->isDark();
+        if (dark == wasDark)
+            return;
+        wasDark = dark;
+        if (m_paletteScheme.isEmpty() && !m_paletteScheme.hasElements())
             return;
         ++m_paletteRevision;
         emit paletteChanged();
@@ -2249,6 +2256,22 @@ void MainCtx::showPalette(const QString &choice, const QString &theme)
     m_paletteGreys.clear();
     ++m_paletteRevision;
     emit paletteChanged();
+}
+
+QVariantList MainCtx::paletteElementRules() const
+{
+    QVariantList rules;
+    const QList<RedesignPalette::ElementRule> &list = paletteDark() ? m_paletteScheme.darkElements
+                                                                    : m_paletteScheme.lightElements;
+    for (const RedesignPalette::ElementRule &rule : list)
+    {
+        QVariantMap properties;
+        for (const auto &property : rule.properties)
+            properties.insert(property.first, property.second);
+        rules.append(QVariantMap { { QStringLiteral("selector"), rule.selector },
+                                   { QStringLiteral("properties"), properties } });
+    }
+    return rules;
 }
 
 QColor MainCtx::paletteColorFor(const QColor &color, bool dark) const

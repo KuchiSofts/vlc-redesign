@@ -105,9 +105,22 @@ Item {
         }
     }
     ThemeElementPicker {
+        id: themeElementPicker
         anchors.fill: g_mainInterface
         scope: g_mainInterface
         z: 300
+    }
+    // the theme's rules for the elements (any property of any of them),
+    // applied to the whole window: the interface, its dialogs and menus
+    ThemeStyler {
+        scope: root.Window.contentItem
+        skip: [themeElementPicker]
+    }
+    // a theme that hid or broke the interface: back to the design's own look
+    Shortcut {
+        sequence: "Ctrl+Alt+Shift+T"
+        context: Qt.ApplicationShortcut
+        onActivated: MainCtx.savePalette("original", MainCtx.paletteTheme)
     }
 
     RedesignUpdateBanner {
@@ -134,8 +147,12 @@ Item {
 
         anchors.fill: parent
         anchors.topMargin: MainCtx.windowExtendedMargin
+        // (the theme editor over a side of the window, when there is no room
+        // beside it, maximized or full screen: the interface beside it)
         anchors.leftMargin: MainCtx.windowExtendedMargin
+                            + (VLCStyle.themeEditorInsetOnLeft ? VLCStyle.themeEditorInset : 0)
         anchors.rightMargin: MainCtx.windowExtendedMargin
+                             + (VLCStyle.themeEditorInsetOnLeft ? 0 : VLCStyle.themeEditorInset)
         anchors.bottomMargin: MainCtx.windowExtendedMargin
 
         Binding {

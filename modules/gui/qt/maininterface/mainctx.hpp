@@ -153,6 +153,11 @@ class MainCtx : public QObject
     Q_PROPERTY(QString paletteChoice READ paletteChoice NOTIFY paletteChanged FINAL)
     Q_PROPERTY(QString paletteTheme READ paletteTheme NOTIFY paletteChanged FINAL)
     Q_PROPERTY(bool paletteTinted READ paletteTinted NOTIFY paletteChanged FINAL)
+    // the custom theme's rules for the elements of the interface, in the
+    // scheme shown: [{ selector, properties: { name: value } }] (ThemeStyler),
+    // and its glass switch
+    Q_PROPERTY(QVariantList paletteElementRules READ paletteElementRules NOTIFY paletteChanged FINAL)
+    Q_PROPERTY(bool paletteGlass READ paletteGlass NOTIFY paletteChanged FINAL)
     Q_PROPERTY(bool hasVLM READ hasVLM CONSTANT FINAL)
     Q_PROPERTY(bool clientSideDecoration READ useClientSideDecoration NOTIFY useClientSideDecorationChanged FINAL)
     Q_PROPERTY(bool hasFirstrun READ hasFirstrun CONSTANT FINAL)
@@ -372,6 +377,8 @@ public:
     RedesignAccent* redesignAccent() const { return m_redesignAccent; }
     QString paletteChoice() const { return m_paletteChoice; }
     QString paletteTheme() const { return m_paletteTheme; }
+    QVariantList paletteElementRules() const;
+    bool paletteGlass() const { return m_paletteScheme.glass; }
     bool paletteTinted() const { return !m_paletteTint.isNeutral() || !m_paletteScheme.isEmpty(); }
     // changes with every palette shown (the native dialogs key on it)
     unsigned paletteRevision() const { return m_paletteRevision; }

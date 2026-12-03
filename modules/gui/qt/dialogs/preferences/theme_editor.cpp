@@ -245,6 +245,24 @@ QString ThemeEditorController::withProperty(const QString &text, const QString &
     return RedesignPalette::withProperty(text, property, value, scheme);
 }
 
+QString ThemeEditorController::withElementProperty(const QString &text, const QString &selector,
+                                                   const QString &property, const QString &value) const
+{
+    return RedesignPalette::withElementProperty(text, selector, property, value);
+}
+
+QVariantMap ThemeEditorController::elementValues(const QString &text, const QString &selector, bool dark) const
+{
+    const RedesignPalette::Theme theme = RedesignPalette::parse(text);
+    QVariantMap map;
+    const QString wanted = selector.simplified();
+    for (const RedesignPalette::ElementRule &rule : dark ? theme.darkElements : theme.lightElements)
+        if (rule.selector == wanted)
+            for (const auto &property : rule.properties)
+                map.insert(property.first, property.second);
+    return map;
+}
+
 QVariantMap ThemeEditorController::values(const QString &text, bool dark) const
 {
     const RedesignPalette::Theme theme = RedesignPalette::parse(text);

@@ -402,17 +402,28 @@ Theme parse(const QString &text, QList<Issue> *issues)
         // selector's block is left out
         QString scheme;
         bool known = true;
+        bool element = false;
+        static const QRegularExpression elementSelector(
+            QStringLiteral("^#?[A-Za-z_][A-Za-z0-9_]*(\\s+#?[A-Za-z_][A-Za-z0-9_]*)*$"));
         if (lower == QLatin1String(":root") || lower == QLatin1String("html"))
             scheme = media.isEmpty() ? QString() : media.last();
         else if (lower == QLatin1String(":root.dark") || lower == QLatin1String(".dark"))
             scheme = QStringLiteral("dark");
         else if (lower == QLatin1String(":root.light") || lower == QLatin1String(".light"))
             scheme = QStringLiteral("light");
+        else if (elementSelector.match(selector).hasMatch())
+        {
+            // an element's rule: its properties as they are written
+            element = true;
+            scheme = media.isEmpty() ? QString() : media.last();
+        }
         else
         {
             known = false;
             issue(lineAt(i + firstVisible(head)), Issue::Syntax, selector.left(40));
         }
+        ElementRule rule;
+        rule.selector = selector;
 
         const qsizetype open = brace + 1;
         const qsizetype close = source.indexOf(QLatin1Char('}'), open);
@@ -431,8 +442,27 @@ Theme parse(const QString &text, QList<Issue> *issues)
                 issue(line, Issue::Syntax, declaration.trimmed().left(40));
                 continue;
             }
+            if (element)
+            {
+                static const QRegularExpression propertyName(QStringLiteral("^[A-Za-z_][A-Za-z0-9_.]*$"));
+                const QString name = declaration.left(colon).trimmed();
+                const QString given = declaration.mid(colon + 1).trimmed();
+                if (!propertyName.match(name).hasMatch() || given.isEmpty())
+                    issue(line, Issue::Syntax, declaration.trimmed().left(40));
+                else
+                    rule.properties.append({ name, given });
+                continue;
+            }
             const QString property = declaration.left(colon).trimmed().toLower();
             const QString value = declaration.mid(colon + 1).trimmed();
+            // (the side bar translucent: not a color)
+            if (property == QLatin1String("--glass"))
+            {
+                const QString on = value.toLower();
+                theme.glass = on == QLatin1String("on") || on == QLatin1String("true") || on == QLatin1String("1")
+                              || on == QLatin1String("yes");
+                continue;
+            }
             if (!property.startsWith(QLatin1String("--")))
             {
                 issue(line, Issue::UnknownProperty, property);
@@ -481,6 +511,13 @@ Theme parse(const QString &text, QList<Issue> *issues)
             if (light && role->light)
                 theme.light.roles.insert(role->light, color);
         }
+        if (element && !rule.properties.isEmpty())
+        {
+            if (scheme.isEmpty() || scheme == QLatin1String("dark"))
+                theme.darkElements.append(rule);
+            if (scheme.isEmpty() || scheme == QLatin1String("light"))
+                theme.lightElements.append(rule);
+        }
         if (close < 0)
             issue(lineAt(n), Issue::Syntax, QStringLiteral("{"));
         i = close < 0 ? n : close + 1;
@@ -509,13 +546,158 @@ QString themeText(const Tint &tint, const QColor &accent)
         "   Each line gives a part of the interface a color: the backgrounds, the\n"
         "   lines and the texts; the shades between them follow by themselves.\n"
         "   Any single color of the design can be set too: --design-191919: #20232a;\n"
-        "   Colors: #rgb, #rrggbb, #rrggbbaa, rgb(), hsl() or a name. */\n\n");
+        "   Colors: #rgb, #rrggbb, #rrggbbaa, rgb(), hsl() or a name.\n"
+        "   Any element can be changed too, by its name (Pick shows it), any of its\n"
+        "   properties:   PlayButton { scale: 1.2; opacity: 90%; }\n"
+        "                 SideNavigationPane Text { font.pixelSize: 15px; }\n"
+        "   --glass: on;  makes the side bar translucent where the system can.\n"
+        "   Ctrl+Alt+Shift+T puts VLC's own look back if a theme hides something. */\n\n");
     text += QStringLiteral(":root {\n    --accent: %1;\n}\n\n").arg(hex(accent.isValid() ? accent : QColor(0xD3, 0x79, 0x18)));
     text += QStringLiteral("@media (prefers-color-scheme: dark) {\n  :root {\n") + block(true)
             + QStringLiteral("  }\n}\n\n");
     text += QStringLiteral("@media (prefers-color-scheme: light) {\n  :root {\n") + block(false)
             + QStringLiteral("  }\n}\n");
     return text;
+}
+
+QString withElementProperty(const QString &text, const QString &selector, const QString &property,
+                            const QString &value)
+{
+    const QString wanted = selector.simplified();
+    if (wanted.isEmpty() || property.trimmed().isEmpty())
+        return text;
+    const QString name = property.trimmed();
+    const QString declaration = QStringLiteral("%1: %2;").arg(name, value.trimmed());
+
+    // the text with its comments blanked (the same length: positions match)
+    QString plain = text;
+    for (qsizetype start = plain.indexOf(QLatin1String("/*")); start >= 0;
+         start = plain.indexOf(QLatin1String("/*"), start))
+    {
+        qsizetype end = plain.indexOf(QLatin1String("*/"), start + 2);
+        end = end < 0 ? plain.size() : end + 2;
+        for (qsizetype k = start; k < end; ++k)
+            if (plain[k] != QLatin1Char('\n'))
+                plain[k] = QLatin1Char(' ');
+        start = end;
+    }
+
+    // the element's last block, outside any @media
+    qsizetype blockOpen = -1;
+    qsizetype blockClose = -1;
+    int depth = 0;
+    qsizetype from = 0;
+    for (qsizetype i = 0; i < plain.size(); ++i)
+    {
+        const QChar ch = plain.at(i);
+        if (ch == QLatin1Char('}'))
+        {
+            depth = std::max(0, depth - 1);
+            from = i + 1;
+        }
+        else if (ch == QLatin1Char('{'))
+        {
+            const QString head = plain.mid(from, i - from).simplified();
+            from = i + 1;
+            if (head.startsWith(QLatin1String("@media"), Qt::CaseInsensitive))
+            {
+                ++depth;
+                continue;
+            }
+            const qsizetype close = plain.indexOf(QLatin1Char('}'), i);
+            if (close < 0)
+                break;
+            if (depth == 0 && head == wanted)
+            {
+                blockOpen = i;
+                blockClose = close;
+            }
+            i = close;
+            from = close + 1;
+        }
+    }
+
+    QString source = text;
+    const bool remove = value.trimmed().isEmpty();
+    if (blockOpen < 0)
+    {
+        if (remove)
+            return source;
+        if (!source.isEmpty() && !source.endsWith(QLatin1Char('\n')))
+            source += QLatin1Char('\n');
+        source += QStringLiteral("\n%1 {\n    %2\n}\n").arg(wanted, declaration);
+        return source;
+    }
+
+    // the property where the block has it (its last time)
+    const QString body = plain.mid(blockOpen + 1, blockClose - blockOpen - 1);
+    const QRegularExpression named(QStringLiteral("%1\\s*:").arg(QRegularExpression::escape(name)));
+    qsizetype found = -1;
+    for (QRegularExpressionMatchIterator it = named.globalMatch(body); it.hasNext();)
+    {
+        const qsizetype at = it.next().capturedStart();
+        // (its own name, not the end of a longer one: width in implicitWidth)
+        if (at > 0 && (body.at(at - 1).isLetterOrNumber() || body.at(at - 1) == QLatin1Char('-')
+                       || body.at(at - 1) == QLatin1Char('.') || body.at(at - 1) == QLatin1Char('_')))
+            continue;
+        found = at;
+    }
+    if (found >= 0)
+    {
+        qsizetype start = blockOpen + 1 + found;
+        qsizetype end = start;
+        while (end < blockClose && plain.at(end) != QLatin1Char(';'))
+            ++end;
+        if (end < blockClose)
+            ++end;
+        else
+            while (end > start && plain.at(end - 1).isSpace())
+                --end;
+        if (remove)
+        {
+            // its line with it (the spaces before it, the line break after it)
+            while (start > blockOpen + 1 && (plain.at(start - 1) == QLatin1Char(' ') || plain.at(start - 1) == QLatin1Char('\t')))
+                --start;
+            if (end < source.size() && source.at(end) == QLatin1Char('\n'))
+                ++end;
+            source.remove(start, end - start);
+            // the block left empty goes too
+            const qsizetype close = source.indexOf(QLatin1Char('}'), blockOpen);
+            if (close > blockOpen && source.mid(blockOpen + 1, close - blockOpen - 1).trimmed().isEmpty())
+            {
+                qsizetype headStart = blockOpen;
+                while (headStart > 0 && source.at(headStart - 1) != QLatin1Char('}')
+                       && source.at(headStart - 1) != QLatin1Char('/'))
+                    --headStart;
+                qsizetype tail = close + 1;
+                if (tail < source.size() && source.at(tail) == QLatin1Char('\n'))
+                    ++tail;
+                source.remove(headStart, tail - headStart);
+                while (source.endsWith(QLatin1String("\n\n")))
+                    source.chop(1);
+            }
+            return source;
+        }
+        source.replace(start, end - start, declaration);
+        return source;
+    }
+    if (remove)
+        return source;
+
+    // added at the block's end, indented as its declarations
+    static const QRegularExpression indentOf(QStringLiteral("\\n([ \\t]*)[A-Za-z_-]"));
+    QString indent = QStringLiteral("    ");
+    for (QRegularExpressionMatchIterator it = indentOf.globalMatch(body); it.hasNext();)
+        indent = it.next().captured(1);
+    qsizetype last = blockClose;
+    while (last > blockOpen + 1 && plain.at(last - 1).isSpace())
+        --last;
+    const bool needsSemicolon = last > blockOpen + 1 && plain.at(last - 1) != QLatin1Char(';');
+    QString insert = (needsSemicolon ? QStringLiteral(";") : QString()) + QLatin1Char('\n') + indent + declaration;
+    if (last == blockClose)
+        insert += QLatin1Char('\n');
+    source.insert(last, insert);
+    return source;
 }
 
 QString withProperty(const QString &text, const QString &property, const QString &value, const QString &scheme)

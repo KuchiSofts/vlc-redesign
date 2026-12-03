@@ -439,7 +439,7 @@ SettingsSectionTitle {
         parent: Overlay.overlay
         accent: true
         title: qsTr("Accent color")
-        swatches: root.accentChoices
+        swatches: root.accentChoices.concat(vivid)
         onChanged: (value) => root.chooseAccent(root.hexOf(value))
         onCanceled: root.chooseAccent(accentBefore)
     }

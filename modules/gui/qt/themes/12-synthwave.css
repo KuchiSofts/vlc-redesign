@@ -1,0 +1,35 @@
+/* @name Synthwave
+   @description Neon: purple dusk with a hot pink glow.
+   @author KuchiSofts
+   A theme of VLC Media Player Redesign: Settings > Appearance > Colors > Edit theme. */
+
+:root {
+    --accent: #ff5cc8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #120822;
+    --surface: #1b0f33;
+    --surface-hover: #261646;
+    --field: #0b0516;
+    --border: #3a2463;
+    --text: #f6eaff;
+    --text-secondary: #b79fd6;
+    --text-muted: #a78fc8;
+    --text-disabled: #44306b;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #efe4fa;
+    --surface: #e0d0f3;
+    --surface-hover: #d2bfec;
+    --field: #faf5ff;
+    --border: #b99fdc;
+    --text: #200f3d;
+    --text-secondary: #4a3274;
+    --text-disabled: #ab95cc;
+  }
+}

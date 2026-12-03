@@ -410,7 +410,7 @@ const QtSettingOption qtSettingOptions[] = {
     { "redesign/double-click-action", 'i', 1, 0, 1, N_("Double click on the video"),
       N_("What a double click on the video does."), N_("Nothing|Toggle fullscreen") },
     // (discussion #285: the design's border is 10 pixels)
-    { "redesign/video-frame-size", 'i', 4, 0, 40, N_("Border around the video"),
+    { "redesign/video-frame-size", 'i', 1, 0, 40, N_("Border around the video"),
       N_("The width of the border between the video and the edges of the window, in pixels (0 to 40). "
          "0 removes it; the original design uses 10. In fullscreen the video always fills the screen.") },
     { "redesign/video-frame-autohide", 'b', 0, 0, 0, N_("Hide the border with the controls"),

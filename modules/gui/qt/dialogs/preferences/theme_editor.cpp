@@ -34,7 +34,8 @@
 namespace
 {
 // (a theme file is small: a larger one is not one)
-constexpr qint64 maxThemeSize = 256 * 1024;
+// (a file's bytes for a theme's letters at their limit: three at most each)
+constexpr qint64 maxThemeSize = 3 * RedesignPalette::maxThemeLength;
 
 // #rrggbb, or #rrggbbaa as CSS writes it
 QString hexOf(const QColor &color)
@@ -377,15 +378,20 @@ QString ThemeEditorController::iconData(const QString &path) const
     if (path.isEmpty() || file.size() > 8 * 1024 * 1024)
         return {};
     QImageReader reader(path);
+    // (pictures made of pixels only: a drawing (SVG) can hold another file of
+    // this computer, which would then be in a theme its user shares)
+    static const QList<QByteArray> formats = { "png", "jpg", "jpeg", "bmp" };
     const QSize size = reader.size();
+    if (!formats.contains(reader.format().toLower()) || !size.isValid() || size.isEmpty()
+        || size.width() > 8192 || size.height() > 8192)
+        return {};
+    // (made smaller, never larger: a small icon stays sharp)
     const int side = 96;
-    if (size.isValid() && !size.isEmpty())
-        reader.setScaledSize(size.scaled(side, side, Qt::KeepAspectRatio));
-    QImage image = reader.read();
+    if (size.width() > side || size.height() > side)
+        reader.setScaledSize(size.scaled(side, side, Qt::KeepAspectRatio).expandedTo(QSize(1, 1)));
+    const QImage image = reader.read();
     if (image.isNull())
         return {};
-    if (image.width() > side || image.height() > side)
-        image = image.scaled(side, side, Qt::KeepAspectRatio, Qt::SmoothTransformation);
     QByteArray png;
     QBuffer buffer(&png);
     if (!buffer.open(QIODevice::WriteOnly) || !image.save(&buffer, "PNG"))
@@ -403,7 +409,8 @@ void ThemeEditorController::copyText(const QString &text) const
 QString ThemeEditorController::clipboardText() const
 {
     const QClipboard *clipboard = QGuiApplication::clipboard();
-    return clipboard ? clipboard->text().left(RedesignPalette::maxThemeLength) : QString();
+    // (one more than the limit: a text over it is told as too large, not cut)
+    return clipboard ? clipboard->text().left(RedesignPalette::maxThemeLength + 1) : QString();
 }
 
 QString ThemeEditorController::exportPath() const

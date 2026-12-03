@@ -260,17 +260,11 @@ Item {
         return Array.from(names).sort()
     }
 
-    // What a theme can set of an element: its properties that hold a number,
-    // a yes or no, a color (a font's name, an icon's picture), as a theme
-    // writes them
-    readonly property var _offered: ["color", "opacity", "scale", "rotation", "visible", "radius",
-                                     "border.width", "border.color",
-                                     "font.pixelSize", "font.family", "font.bold", "font.italic", "font.weight",
-                                     "font.letterSpacing", "lineHeight",
-                                     "width", "height", "implicitWidth", "implicitHeight", "x", "y", "z",
-                                     "spacing", "padding", "topPadding", "bottomPadding", "leftPadding",
-                                     "rightPadding", "topMargin", "bottomMargin", "leftMargin", "rightMargin",
-                                     "clip", "enabled", "source"]
+    // What a theme can set of an element: what its look is made of (the
+    // parser's list, RedesignPalette::elementProperties). Never what an
+    // element does or holds (checked, value, text...): a rule that set those
+    // would act on VLC, and a shared theme must not.
+    readonly property var _offered: MainCtx.paletteRuleProperties()
     function written(value) {
         if (typeof value === "number")
             return String(Math.round(value * 100) / 100)
@@ -343,7 +337,7 @@ Item {
             if (icon)
                 return iconNames().includes(icon[1]) ? "qrc:///redesign/icons/" + icon[1] + "/default.svg" : undefined
             const data = /^(?:url\(\s*)?["']?(data:image\/png;base64,[A-Za-z0-9+\/=]+)["']?(?:\s*\))?$/.exec(t)
-            return data && data[1].length <= 120000 ? data[1] : undefined
+            return data && data[1].length <= 130000 ? data[1] : undefined
         }
         if (typeof current === "number") {
             const number = t.endsWith("%") ? parseFloat(t) / 100
@@ -382,6 +376,9 @@ Item {
     function _apply(item, rule, entry) {
         const bindings = entry.bindings
         for (const property in rule.properties) {
+            // (the parser left the others out already: twice is safer)
+            if (!_offered.includes(property))
+                continue
             let target = item
             let name = property
             // a group that is an object of its own (border.width: the border's
@@ -482,8 +479,10 @@ Item {
             _forget(_styled)
             _forget(_types)
         }
-        if (rules.length === 0)
+        if (rules.length === 0) {
+            _tell()
             return
+        }
         const parsed = rules.map(rule => ({ steps: parseSelector(rule.selector), properties: rule.properties }))
         const styled = _styled
         const walk = (item, chain, nth) => {
@@ -521,6 +520,16 @@ Item {
             chain.pop()
         }
         walk(scope, [], 1)
+        _tell()
+    }
+    // the first pass done: VLC is up with the theme's rules on it (the start
+    // guard counts from here, MainCtx.paletteRulesApplied)
+    property bool _told: false
+    function _tell() {
+        if (_told)
+            return
+        _told = true
+        MainCtx.paletteRulesApplied()
     }
 
     onRulesChanged: Qt.callLater(pass)

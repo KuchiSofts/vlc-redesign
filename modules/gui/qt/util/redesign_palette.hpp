@@ -151,6 +151,17 @@ constexpr qsizetype maxThemeLength = 512 * 1024;
 constexpr int maxElementRules = 300;
 constexpr int maxRuleProperties = 48;
 constexpr int maxSelectorSteps = 16;
+// (every block, read or not: a text of nothing but blocks is not a theme)
+constexpr int maxBlocks = 4000;
+constexpr int maxIssues = 200;
+// (an icon's picture as its value: ThemeStyler.qml holds the same number)
+constexpr qsizetype maxIconValueLength = 130000;
+
+// What a rule may set of an element: what its look is made of (colors,
+// sizes, places, fonts, its icon). Never what an element does or holds
+// (checked, value, text, currentIndex...): setting those would act on VLC,
+// not draw it, and a shared theme must not change a setting or the playback.
+const QStringList &elementProperties();
 
 // An element selector as it is compared: one space between its steps,
 // " > " for "directly inside" ("A>B" and "A  >  B" are "A > B")

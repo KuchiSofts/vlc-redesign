@@ -121,7 +121,7 @@ Window {
     }
     // an icon of the element: a picture of the user's, kept in the theme
     function replaceIcon(name) {
-        const file = filePicker.chooseOpenFile(qsTr("Choose a picture…"), "PNG, SVG (*.png *.svg);;* (*)")
+        const file = filePicker.chooseOpenFile(qsTr("Choose a picture…"), "PNG, JPEG (*.png *.jpg *.jpeg)")
         if (!file)
             return
         const data = controller.iconData(file)

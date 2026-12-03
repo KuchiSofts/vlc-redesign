@@ -202,6 +202,11 @@ class MainCtx : public QObject
     Q_PROPERTY(bool playlistTree READ playlistTree NOTIFY playlistTreeChanged FINAL)
     // "Double click on the video" of the settings: 0 nothing, 1 fullscreen
     Q_PROPERTY(int doubleClickAction READ doubleClickAction NOTIFY doubleClickActionChanged FINAL)
+    // the frame around the video in the window (discussion #285): 0 none,
+    // 1 thin, 2 wide (the design's 10 px); gone with the controls when they
+    // auto-hide (videoFrameAutoHide)
+    Q_PROPERTY(int videoFrame READ videoFrame NOTIFY videoFrameChanged FINAL)
+    Q_PROPERTY(bool videoFrameAutoHide READ videoFrameAutoHide NOTIFY videoFrameChanged FINAL)
     Q_PROPERTY(int volumeMeterPosition READ volumeMeterPosition NOTIFY volumeMeterPositionChanged FINAL)
     // a volume slider in sight is used (under the pointer, dragged): it shows
     // the volume itself, the meter (VolumeMeter.qml) does not
@@ -434,6 +439,8 @@ public:
     void setShortcutFeedbackActive(bool active);
     bool playlistTree() const { return m_playlistTree; }
     int doubleClickAction() const { return m_doubleClickAction; }
+    int videoFrame() const { return m_videoFrame; }
+    bool videoFrameAutoHide() const { return m_videoFrameAutoHide; }
     // where the volume meter shows: 0 by the direction of the language,
     // 1 right side, 2 left side, 3 top right corner, 4 top left corner
     int volumeMeterPosition() const { return m_volumeMeterPosition; }
@@ -825,6 +832,8 @@ protected:
     void giveShortcutFeedback(int vlcKey);
     bool m_playlistTree = false;
     int m_doubleClickAction = 1;
+    int m_videoFrame = 1;
+    bool m_videoFrameAutoHide = true;
     int m_volumeMeterPosition = 0;
     bool m_volumeSliderActive = false;
     bool m_clickPauses = true;
@@ -1016,6 +1025,7 @@ signals:
     void shortcutMessage(const QString &text);
     void playlistTreeChanged();
     void doubleClickActionChanged();
+    void videoFrameChanged();
     void volumeMeterPositionChanged();
     void volumeSliderActiveChanged();
     void clickPausesChanged();

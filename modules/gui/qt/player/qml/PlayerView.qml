@@ -107,8 +107,16 @@ FocusScope {
     // Without the bars (Figma "Player - hide UI") the frame is 10 px on
     // every side
     // In fullscreen the video fills the screen: no frame, no corners
+    // Its width is a setting (discussion #285): None, Thin (4), Wide (the
+    // design's 10); the corners follow it. When the controls hide over the
+    // video, it goes with them (a setting too): the video fills the window
     readonly property bool _fullscreen: MainCtx.intfMainWindow.visibility === Window.FullScreen
-    readonly property real _videoInset: (MainCtx.hasEmbededVideo && !_fullscreen) ? VLCStyle.dp(10, VLCStyle.scale) : 0
+    readonly property real _frameWidth: MainCtx.videoFrame === 0 ? 0
+                                        : MainCtx.videoFrame === 2 ? VLCStyle.dp(10, VLCStyle.scale)
+                                                                   : VLCStyle.dp(4, VLCStyle.scale)
+    readonly property bool _frameHidden: MainCtx.videoFrameAutoHide && !_controlsUnderVideo
+                                         && playerToolbarVisibilityFSM.started && !playerToolbarVisibilityFSM.isVisible
+    readonly property real _videoInset: (MainCtx.hasEmbededVideo && !_fullscreen && !_frameHidden) ? _frameWidth : 0
     readonly property real _videoTopInset: (!MainCtx.hasEmbededVideo || _fullscreen) ? 0
                                            : _controlsUnderVideo ? VLCStyle.dp(1, VLCStyle.scale)
                                                                  : _videoInset
@@ -117,7 +125,9 @@ FocusScope {
     readonly property bool _castTrouble: Player.rendererManager.useRenderer
                                          && (Player.rendererManager.castStatus === RendererManager.CastFailed
                                              || Player.rendererManager.firewallBlocked)
-    readonly property real _videoRadius: VLCStyle.dp(9, VLCStyle.scale)
+    // (19 less half the frame in the design: 9 for its 10, 5 for 4)
+    readonly property real _videoRadius: _frameWidth >= VLCStyle.dp(10, VLCStyle.scale) ? VLCStyle.dp(9, VLCStyle.scale)
+                                                                                   : VLCStyle.dp(5, VLCStyle.scale)
 
     // Right to left (Hebrew, Arabic...): the player mirrored, the library
     // and the queue on the other sides; the bar keeps its order (ControlBar)

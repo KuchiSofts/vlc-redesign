@@ -200,7 +200,7 @@ private:
     // These are updated and read from different threads, but during synchronization stage so explicit synchronization
     // such as atomic boolean or locking is not necessary:
     bool m_dprChanged = false; // itemChange() <-> updatePaintNode() (different threads, but GUI thread is blocked)
-    bool m_videoEnabledChanged = false; // we need to enforce a full fledged synchronization in this case
+    bool m_videoEnabledChanged = false; // we need to enforce a full fledged synchronization in this case (also: shown again)
 
     // These are updated and read from either the item/GUI thread or the render thread:
     QSizeF m_oldRenderSize;

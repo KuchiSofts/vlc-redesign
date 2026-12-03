@@ -37,10 +37,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 - A spacer added in Customize Player can be removed again.
 - The library beside the video follows Edit Sidebar: the rows hidden there no longer come back.
-
-### Fixed
-
 - A tooltip in a second window made that window ignore the mouse.
+- Hide UI: the video follows the window's size after it was hidden (started in Hide UI, it kept its first size).
 
 ### Technical
 

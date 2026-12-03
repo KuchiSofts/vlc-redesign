@@ -281,7 +281,7 @@ Window {
             } else if (ch === "{") {
                 const raw = t.slice(from, i)
                 const head = raw.trim()
-                const headStart = from + (raw.length - raw.trimStart().length)
+                const headStart = from + (raw.length - raw.replace(/^\s+/, "").length)
                 from = i + 1
                 if (head.startsWith("@media"))
                     continue
@@ -326,11 +326,11 @@ Window {
         const declaration = t.slice(Math.max(open + 1, t.lastIndexOf(";") + 1))
         const colon = declaration.indexOf(":")
         if (colon >= 0) {
-            const word = declaration.slice(colon + 1).trimStart()
+            const word = declaration.slice(colon + 1).replace(/^\s+/, "")
             return { kind: "value", selector: head, property: declaration.slice(0, colon).trim(), word: word,
                      wordStart: position - word.length }
         }
-        const word = declaration.trimStart()
+        const word = declaration.replace(/^\s+/, "")
         return { kind: "property", selector: head, property: "", word: word, wordStart: position - word.length }
     }
     // The completion for what is typed (forced: asked with Ctrl+Space, an

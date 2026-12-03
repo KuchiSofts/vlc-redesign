@@ -131,6 +131,24 @@ void ThemeHighlighter::highlight(const QTextBlock &block)
             setFormat(int(m.capturedStart(1)), int(m.capturedLength(1)), valueFormat);
         }
 
+    // an element's rule: its selector on the line that opens it, and the
+    // name of each of its properties (a line can hold the whole rule)
+    static const QRegularExpression elementSelector(QStringLiteral("^\\s*([#A-Za-z_][^{};@]*)\\{"));
+    static const QRegularExpression elementProperty(
+        QStringLiteral("(?:^|[;{])\\s*([A-Za-z_][A-Za-z0-9_.]*)\\s*:(?!root)"));
+    const QRegularExpressionMatch opened = elementSelector.match(text);
+    if (opened.hasMatch())
+        setFormat(int(opened.capturedStart(1)), int(opened.capturedLength(1)), selectorFormat);
+    if (opened.hasMatch() || !text.contains(QLatin1Char('{')))
+    {
+        const qsizetype from = opened.hasMatch() ? opened.capturedEnd() - 1 : 0;
+        for (QRegularExpressionMatchIterator it = elementProperty.globalMatch(text, from); it.hasNext();)
+        {
+            const QRegularExpressionMatch m = it.next();
+            setFormat(int(m.capturedStart(1)), int(m.capturedLength(1)), propertyFormat);
+        }
+    }
+
     // comments, over a line or several (the state of the block before)
     const QTextBlock previous = block.previous();
     const bool inComment = previous.isValid() && previous.userState() == 1;

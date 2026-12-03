@@ -21,7 +21,11 @@
 #include <QGuiApplication>
 #include <QImage>
 #include <QImageReader>
+#include <QJSValue>
+#include <QMetaProperty>
+#include <QQuickItem>
 #include <QQuickTextDocument>
+#include <QQuickWindow>
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QStandardPaths>
@@ -30,6 +34,7 @@
 #include <QTextLayout>
 
 #include <algorithm>
+#include <cmath>
 
 namespace
 {
@@ -460,4 +465,282 @@ bool ThemeEditorController::writeFile(const QString &path, const QString &text) 
         return false;
     file.write(text.toUtf8());
     return file.commit();
+}
+
+// ---- ThemeItemWatcher
+
+namespace
+{
+// The least time between two looks, in milliseconds, and the most the
+// matching's cost can stretch it to: eight times what the last matching
+// took, so an interface that keeps changing gives the rules an eighth of
+// one core at the very most.
+constexpr qint64 watchGapMin = 50;
+constexpr qint64 watchGapMax = 1000;
+// a window that draws nothing is looked at this often; one that never said
+// it drew a frame, as often as the rules were matched before
+constexpr int watchStill = 2000;
+constexpr int watchStillUnframed = 350;
+// (deeper than any interface is)
+constexpr int watchDepth = 256;
+}
+
+ThemeItemWatcher::ThemeItemWatcher(QObject *parent)
+    : QObject(parent)
+{
+    m_stir = staticMetaObject.method(staticMetaObject.indexOfSlot("stir()"));
+    m_later.setSingleShot(true);
+    connect(&m_later, &QTimer::timeout, this, &ThemeItemWatcher::look);
+    m_still.setInterval(watchStillUnframed);
+    connect(&m_still, &QTimer::timeout, this, [this]() {
+        if (m_seen && m_since.elapsed() >= m_gap)
+            look();
+    });
+}
+
+void ThemeItemWatcher::setScope(QQuickItem *scope)
+{
+    if (m_scope == scope)
+        return;
+    if (m_scope)
+        disconnect(m_scope, &QQuickItem::windowChanged, this, &ThemeItemWatcher::watchWindow);
+    m_scope = scope;
+    forget();
+    if (m_scope)
+        connect(m_scope, &QQuickItem::windowChanged, this, &ThemeItemWatcher::watchWindow);
+    watchWindow();
+    emit scopeChanged();
+}
+
+QVariantList ThemeItemWatcher::skip() const
+{
+    QVariantList list;
+    for (const QPointer<QQuickItem> &item : m_skip)
+        if (item)
+            list.append(QVariant::fromValue(item.data()));
+    return list;
+}
+
+void ThemeItemWatcher::setSkip(const QVariantList &skip)
+{
+    QList<QPointer<QQuickItem>> items;
+    for (const QVariant &value : skip)
+        if (QQuickItem *const item = qobject_cast<QQuickItem *>(value.value<QObject *>()))
+            items.append(item);
+    if (items == m_skip)
+        return;
+    m_skip = items;
+    forget();
+    emit skipChanged();
+}
+
+void ThemeItemWatcher::setActive(bool active)
+{
+    if (m_active == active)
+        return;
+    m_active = active;
+    if (m_active)
+        m_still.start();
+    else
+    {
+        m_still.stop();
+        forget();
+    }
+    watchWindow();
+    emit activeChanged();
+}
+
+void ThemeItemWatcher::watchWindow()
+{
+    QQuickWindow *const window = m_active && m_scope ? m_scope->window() : nullptr;
+    if (window == m_window)
+        return;
+    if (m_window)
+        disconnect(m_window, &QQuickWindow::afterAnimating, this, &ThemeItemWatcher::frame);
+    m_window = window;
+    m_framed = false;
+    m_still.setInterval(watchStillUnframed);
+    // (on the interface's thread, before the frame's items are given to the
+    // renderer: what the rules set then is in that very frame)
+    if (m_window)
+        connect(m_window, &QQuickWindow::afterAnimating, this, &ThemeItemWatcher::frame);
+}
+
+void ThemeItemWatcher::forget()
+{
+    m_root = Node();
+    m_seen = false;
+    m_later.stop();
+}
+
+bool ThemeItemWatcher::skipped(const QQuickItem *item) const
+{
+    for (const QPointer<QQuickItem> &skip : m_skip)
+        if (skip.data() == item)
+            return true;
+    return false;
+}
+
+// The index an element has as a list's row, and where "index" is among its
+// properties (given when known, found when not; -1: it has none). A number
+// from 0 up counts, anything else is no index: as ThemeStyler._indexOf.
+double ThemeItemWatcher::indexOf(QQuickItem *item, int &at)
+{
+    const QMetaObject *const meta = item->metaObject();
+    if (at < 0 || at >= meta->propertyCount() || qstrcmp(meta->property(at).name(), "index") != 0)
+        at = meta->indexOfProperty("index");
+    if (at < 0)
+        return -1.;
+    QVariant value = meta->property(at).read(item);
+    if (value.userType() == qMetaTypeId<QJSValue>())
+        value = value.value<QJSValue>().toVariant();
+    switch (value.typeId())
+    {
+    case QMetaType::Int:
+    case QMetaType::UInt:
+    case QMetaType::LongLong:
+    case QMetaType::ULongLong:
+    case QMetaType::Short:
+    case QMetaType::UShort:
+    case QMetaType::Float:
+    case QMetaType::Double:
+        break;
+    default:
+        return -1.;
+    }
+    const double number = value.toDouble();
+    return std::isfinite(number) && number >= 0. ? number : -1.;
+}
+
+void ThemeItemWatcher::take(Node &node, QQuickItem *item, int depth)
+{
+    node.item = item;
+    node.indexAt = -1;
+    node.index = indexOf(item, node.indexAt);
+    if (node.indexAt >= 0)
+    {
+        // (once for an element, however often it is taken; gone with it)
+        const QMetaProperty property = item->metaObject()->property(node.indexAt);
+        if (property.hasNotifySignal())
+            connect(item, property.notifySignal(), this, m_stir, Qt::UniqueConnection);
+    }
+    node.kids.clear();
+    if (depth >= watchDepth || skipped(item))
+        return;
+    const QList<QQuickItem *> children = item->childItems();
+    node.kids.resize(size_t(children.size()));
+    for (qsizetype i = 0; i < children.size(); ++i)
+        take(node.kids[size_t(i)], children.at(i), depth + 1);
+}
+
+// What changed under an element since it was last seen, each as its path
+// from the scope, and seen as it is now. An element whose children are not
+// the same ones in the same order is told whole; so is a child whose index
+// changed. What is inside one that is told is not looked at apart.
+void ThemeItemWatcher::compare(Node &node, QList<int> &path, QVariantList &paths, int depth)
+{
+    QQuickItem *const item = node.item.data();
+    if (depth >= watchDepth || skipped(item))
+        return;
+    const QList<QQuickItem *> children = item->childItems();
+    bool same = children.size() == qsizetype(node.kids.size());
+    // (an element that left is null here: never taken for a new one made
+    // where it was)
+    for (qsizetype i = 0; same && i < children.size(); ++i)
+        same = node.kids[size_t(i)].item.data() == children.at(i);
+    // (a plain list of numbers for the QML side: a list in a list)
+    const auto tell = [&path, &paths]() {
+        QVariantList places;
+        places.reserve(path.size());
+        for (const int place : std::as_const(path))
+            places.append(place);
+        paths.append(QVariant(places));
+    };
+    if (!same)
+    {
+        take(node, item, depth);
+        tell();
+        return;
+    }
+    for (qsizetype i = 0; i < children.size(); ++i)
+    {
+        Node &kid = node.kids[size_t(i)];
+        QQuickItem *const child = children.at(i);
+        path.append(int(i));
+        if (kid.indexAt >= 0 && indexOf(child, kid.indexAt) != kid.index)
+        {
+            take(kid, child, depth + 1);
+            tell();
+        }
+        else
+            compare(kid, path, paths, depth + 1);
+        path.removeLast();
+    }
+}
+
+void ThemeItemWatcher::seen()
+{
+    forget();
+    if (!m_active || !m_scope)
+        return;
+    take(m_root, m_scope, 0);
+    m_seen = true;
+    m_gap = watchGapMin;
+    m_since.start();
+}
+
+void ThemeItemWatcher::stir()
+{
+    if (!m_active || !m_seen || m_later.isActive())
+        return;
+    m_later.start(int(qMax<qint64>(0, m_gap - m_since.elapsed())));
+}
+
+void ThemeItemWatcher::frame()
+{
+    if (!m_framed)
+    {
+        m_framed = true;
+        m_still.setInterval(watchStill);
+    }
+    if (!m_active || !m_seen)
+        return;
+    const qint64 wait = m_gap - m_since.elapsed();
+    if (wait > 0)
+    {
+        // (too soon after the last look: once the time is up, frame or not)
+        if (!m_later.isActive())
+            m_later.start(int(wait));
+        return;
+    }
+    look();
+}
+
+void ThemeItemWatcher::look()
+{
+    if (!m_active || !m_seen || m_looking)
+        return;
+    if (!m_scope || m_root.item.data() != m_scope.data())
+    {
+        forget();
+        return;
+    }
+    m_looking = true;
+    m_since.start();
+    QList<int> path;
+    QVariantList paths;
+    compare(m_root, path, paths, 0);
+    if (paths.isEmpty())
+        m_gap = watchGapMin;
+    else
+    {
+        // (the rules are matched within the signal: what that took sets how
+        // soon the next look may come)
+        QElapsedTimer cost;
+        cost.start();
+        emit changed(paths);
+        m_gap = qBound(watchGapMin, 8 * cost.elapsed(), watchGapMax);
+        m_since.start();
+    }
+    m_looking = false;
 }

@@ -14,43 +14,60 @@ Item {
     id: root
 
     readonly property string selector: VLCStyle.themeHighlight
+    // the elements the selector names: found when it changes and when the
+    // interface's elements do (the styler tells), not at every look
+    property var found: []
     // [rect], in this item's coordinates
     property var rects: []
 
     visible: rects.length > 0
     enabled: false
 
-    function refresh() {
+    function find() {
         const styler = VLCStyle.themeStyler
         if (!styler || selector.length === 0) {
+            found = []
             if (rects.length > 0)
                 rects = []
             VLCStyle.themeHighlightCount = -1
             return
         }
         // (sixty shown at most; one more asked, to tell there are more)
-        const found = styler.matching(selector, 61)
+        found = styler.matching(selector, 61)
+        VLCStyle.themeHighlightCount = found.length
+        place()
+    }
+    // Where they are now: an element moves and changes size while the
+    // interface's elements stay the same ones
+    function place() {
         const list = []
         for (const item of found.slice(0, 60)) {
-            if (!item.visible || item.width <= 0 || item.height <= 0)
+            // (one that left since reads as nothing: not shown)
+            if (!item || item.visible !== true || !(item.width > 0) || !(item.height > 0))
                 continue
             const r = item.mapToItem(root, 0, 0, item.width, item.height)
             // (what is in the window)
             if (r.x + r.width > 0 && r.y + r.height > 0 && r.x < root.width && r.y < root.height)
                 list.push({ x: r.x, y: r.y, width: r.width, height: r.height })
         }
-        VLCStyle.themeHighlightCount = found.length
         // (the same places: nothing drawn again)
         if (JSON.stringify(list) !== JSON.stringify(rects))
             rects = list
     }
 
-    onSelectorChanged: refresh()
+    onSelectorChanged: find()
+    Connections {
+        target: VLCStyle.themeStyler
+        enabled: root.selector.length > 0
+        function onInterfaceChanged() {
+            root.find()
+        }
+    }
     Timer {
         interval: 150
         repeat: true
         running: root.selector.length > 0
-        onTriggered: root.refresh()
+        onTriggered: root.place()
     }
 
     Repeater {

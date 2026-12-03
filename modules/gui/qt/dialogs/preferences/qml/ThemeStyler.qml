@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  ****************************************************************************/
 import QtQuick
+import VLC.Dialogs
 import VLC.MainInterface
 import VLC.Style
 
@@ -10,8 +11,10 @@ import VLC.Style
 // to the interface: every item under `scope` a rule's selector names gets the
 // rule's properties, each through one Binding that gives the property back to
 // the interface when the rule goes (another theme, the rule edited, Original).
-// Items made later (a page opened, a list scrolled) are found by a pass every
-// few hundred milliseconds while there are rules.
+// Items made later (a page opened, a list scrolled) are told by a watcher of
+// the interface (ThemeItemWatcher), which looks when the window draws a frame:
+// the rules are matched again for what changed and nothing else, and a still
+// interface costs nothing.
 //
 // A selector, as in CSS: steps separated by a space (inside, at any depth) or
 // " > " (directly inside); a step is an element's QML type (PlayButton, Text)
@@ -53,6 +56,10 @@ Item {
     // searched from its start: thousands of items at each pass).
     property var _tree: null
     property bool _told: false
+
+    // the interface's elements changed, or the rules were matched again:
+    // what a selector names may not be what it named (ThemeHighlight)
+    signal interfaceChanged()
 
     visible: false
 
@@ -647,6 +654,7 @@ Item {
         chain.pop()
     }
 
+    // Everything matched: when the rules change, and at the start
     function pass() {
         if (!scope)
             return
@@ -658,6 +666,9 @@ Item {
             _applied = text
             _parsed = rules.map(rule => ({ steps: parseSelector(rule.selector), properties: rule.properties }))
         }
+        // (the interface as it is now is the one matched: what changes from
+        // here on is the watcher's to tell)
+        watcher.seen()
         if (rules.length > 0) {
             if (!_tree || _tree.item !== scope) {
                 if (_tree)
@@ -674,16 +685,67 @@ Item {
             _told = true
             MainCtx.paletteRulesApplied()
         }
+        interfaceChanged()
+    }
+
+    // What the watcher tells: the elements that changed, each as its places
+    // from the scope down ([2, 0, 5]: the sixth child of the first child of
+    // the scope's third), matched again with what is inside them. What holds
+    // such an element did not change: its entry is found by the places.
+    function passAt(paths) {
+        if (!scope)
+            return
+        if (rules.length > 0) {
+            if (!_tree || _tree.item !== scope) {
+                pass()
+                return
+            }
+            const found = []
+            for (const path of paths) {
+                let entry = _tree
+                const chain = []
+                let known = true
+                for (let i = 0; known && i < path.length; ++i) {
+                    const kid = entry.kids[path[i]]
+                    known = kid !== undefined && kid.item === entry.item.children[path[i]]
+                    chain.push(entry)
+                    entry = kid
+                }
+                if (!known) {
+                    // (not the interface the entries know: all of it again)
+                    _sync(_tree)
+                    _walk(_tree, [], false)
+                    interfaceChanged()
+                    return
+                }
+                found.push({ entry: entry, chain: chain })
+            }
+            // (as when everything is matched: the entries of all that changed
+            // first, so an element moved from one to another gives back what
+            // it had there before it is given what it has here)
+            for (const one of found)
+                _sync(one.entry)
+            for (const one of found)
+                _walk(one.entry, one.chain, false)
+        }
+        interfaceChanged()
     }
 
     onRulesChanged: Qt.callLater(pass)
     onScopeChanged: Qt.callLater(pass)
+    onSkipChanged: Qt.callLater(pass)
 
-    Timer {
-        interval: 350
-        repeat: true
-        running: root.rules.length > 0 && !!root.scope
-        onTriggered: root.pass()
+    ThemeItemWatcher {
+        id: watcher
+        scope: root.scope
+        skip: root.skip
+        // (while the editor shows what a selector names, too: ThemeHighlight)
+        active: (root.rules.length > 0 || VLCStyle.themeHighlight.length > 0) && !!root.scope
+        onActiveChanged: {
+            if (active)
+                Qt.callLater(root.pass)
+        }
+        onChanged: paths => root.passAt(paths)
     }
 
     Component {

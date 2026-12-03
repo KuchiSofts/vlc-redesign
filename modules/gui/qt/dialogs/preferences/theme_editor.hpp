@@ -9,15 +9,23 @@
 #pragma once
 
 #include <QColor>
+#include <QElapsedTimer>
+#include <QList>
+#include <QMetaMethod>
 #include <QObject>
 #include <QPointer>
 #include <QSet>
 #include <QTextBlock>
 #include <QTextCharFormat>
+#include <QTimer>
 #include <QVariantList>
 #include <QVariantMap>
 
+#include <QQuickItem>
 #include <QQuickTextDocument>
+#include <QQuickWindow>
+
+#include <vector>
 
 class QTextDocument;
 
@@ -129,4 +137,90 @@ private:
     QPointer<QQuickTextDocument> m_document;
     QPointer<ThemeHighlighter> m_highlighter;
     QColor m_comment, m_selector, m_property, m_value, m_error;
+};
+
+// The interface watched for ThemeStyler.qml, which gives a theme's rules to
+// the elements: tells which elements changed (one came or left, a list's row
+// got another index), so the rules are matched again there and only then.
+// It looks when the window draws a frame (what changes is drawn), never more
+// often than what the last matching cost allows, and every two seconds
+// besides (a window that draws nothing). A still interface costs nothing.
+//
+// It keeps the interface as it last saw it, a tree beside the items' own:
+// an element is known again by its place among its parent's children, and
+// one that left is not taken for another made at its address.
+class ThemeItemWatcher : public QObject
+{
+    Q_OBJECT
+
+    // the item whose children (at any depth) are watched
+    Q_PROPERTY(QQuickItem *scope READ scope WRITE setScope NOTIFY scopeChanged FINAL)
+    // the items never looked into (the theme editor's own layers)
+    Q_PROPERTY(QVariantList skip READ skip WRITE setSkip NOTIFY skipChanged FINAL)
+    Q_PROPERTY(bool active READ active WRITE setActive NOTIFY activeChanged FINAL)
+
+public:
+    explicit ThemeItemWatcher(QObject *parent = nullptr);
+
+    QQuickItem *scope() const { return m_scope; }
+    void setScope(QQuickItem *scope);
+    QVariantList skip() const;
+    void setSkip(const QVariantList &skip);
+    bool active() const { return m_active; }
+    void setActive(bool active);
+
+    // The interface as it is now taken as seen: called at the start of a
+    // matching of everything, so that what changes after it is told.
+    // Nothing is told before the first call.
+    Q_INVOKABLE void seen();
+
+signals:
+    void scopeChanged();
+    void skipChanged();
+    void activeChanged();
+    // The elements to match again, each with what is inside it: [[place
+    // among the scope's children, place among that one's children...]],
+    // an empty one for the scope itself. None is inside another.
+    void changed(const QVariantList &paths);
+
+private slots:
+    // a row was given another index: nothing is drawn for that alone, so
+    // it is itself a reason to look
+    void stir();
+
+private:
+    struct Node
+    {
+        QPointer<QQuickItem> item;
+        // a list's row: where "index" is among its properties (-1: it has
+        // none) and the index it had (-1: none), as ThemeStyler._indexOf
+        int indexAt = -1;
+        double index = -1.;
+        std::vector<Node> kids;
+    };
+
+    void watchWindow();
+    void frame();
+    void look();
+    void forget();
+    bool skipped(const QQuickItem *item) const;
+    static double indexOf(QQuickItem *item, int &at);
+    void take(Node &node, QQuickItem *item, int depth);
+    void compare(Node &node, QList<int> &path, QVariantList &paths, int depth);
+
+    QPointer<QQuickItem> m_scope;
+    QList<QPointer<QQuickItem>> m_skip;
+    bool m_active = false;
+    QPointer<QQuickWindow> m_window;
+    Node m_root;
+    bool m_seen = false;
+    bool m_looking = false;
+    // (a window that never said it drew a frame is looked at as often as
+    // the rules used to be matched)
+    bool m_framed = false;
+    QElapsedTimer m_since;
+    qint64 m_gap = 0;
+    QTimer m_later;
+    QTimer m_still;
+    QMetaMethod m_stir;
 };

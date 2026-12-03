@@ -278,7 +278,7 @@ Repeater {
                                 width: removeButton.size * 0.5
                                 height: Math.max(1, VLCStyle.dp(1.5, VLCStyle.scale))
                                 rotation: modelData
-                                color: removeButton.hovered ? VLCStyle.redesign.color("#0e0e0e", "#0e0e0e")
+                                color: removeButton.hovered ? "#0e0e0e"
                                                             : VLCStyle.redesign.color("#eaeaea", "#2e2e2e")
                             }
                         }

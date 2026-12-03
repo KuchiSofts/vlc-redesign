@@ -981,6 +981,7 @@ modules/gui/qt/player/qml/AudioContent.qml
 modules/gui/qt/player/qml/AudioVisualizationDialog.qml
 modules/gui/qt/player/qml/CompactLibrary.qml
 modules/gui/qt/player/qml/ControlBar.qml
+modules/gui/qt/player/qml/ControlRepeater.qml
 modules/gui/qt/player/qml/HdrOutputDialog.qml
 modules/gui/qt/player/qml/HideUIAction.qml
 modules/gui/qt/player/qml/LibraryMiniPlayer.qml

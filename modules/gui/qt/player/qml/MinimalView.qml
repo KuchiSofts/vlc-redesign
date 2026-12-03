@@ -48,12 +48,28 @@ FocusScope {
     // border hides with the controls: there are none here. Fullscreen fills
     // the screen.
     readonly property bool _framed: MainCtx.intfMainWindow.visibility !== Window.FullScreen
+    // (never more than a quarter of the window: a wide border in a tiny
+    // window would leave the video no size)
     readonly property real _frameWidth: (_framed && !MainCtx.videoFrameAutoHide)
-                                        ? VLCStyle.dp(MainCtx.videoFrame, VLCStyle.scale) : 0
+                                        ? Math.min(VLCStyle.dp(MainCtx.videoFrame, VLCStyle.scale),
+                                                   Math.floor(Math.min(width, height) / 4))
+                                        : 0
 
     Rectangle {
         anchors.fill: parent
         visible: MainCtx.hasEmbededVideo && root._frameWidth > 0
+
+        // (the pointer on the border: the window's buttons show as they do
+        // for a move on the video)
+        HoverHandler {
+            onPointChanged: {
+                if (!hovered)
+                    return
+                mouseAutoHide.restart()
+                videoSurface.cursorShape = Qt.ArrowCursor
+                root._csdOnVideo = true
+            }
+        }
         color: VLCStyle.redesign.color(VLCStyle.redesign.playerControlBackground, "#ababaa", VLCStyle.palette.isDark)
     }
 

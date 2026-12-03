@@ -116,6 +116,8 @@ FocusScope {
     readonly property real _designFrame: VLCStyle.dp(10, VLCStyle.scale)
     readonly property real _designRadius: VLCStyle.dp(9, VLCStyle.scale)
     readonly property real _frameWidth: VLCStyle.dp(MainCtx.videoFrame, VLCStyle.scale)
+    // (where the pointer last moved on the border, in the window)
+    property point _borderPoint: Qt.point(-1, -1)
     readonly property bool _frameHidden: MainCtx.videoFrameAutoHide && !_controlsUnderVideo
                                          && playerToolbarVisibilityFSM.started && !playerToolbarVisibilityFSM.isVisible
     readonly property real _videoInset: (MainCtx.hasEmbededVideo && !_fullscreen && !_frameHidden) ? _frameWidth : 0
@@ -303,6 +305,22 @@ FocusScope {
                 return playerSpecializationLoader.height + rootPlayer._videoTopInset + rootPlayer._videoBottomInset
             }
             color: VLCStyle.redesign.color(VLCStyle.redesign.playerControlBackground, "#ababaa", VLCStyle.palette.isDark)
+
+            // The border is part of the player for the pointer: a move on it
+            // shows the controls that float over the video, as a move on the
+            // video does. A move is a new place in the window: the border
+            // coming back under a still pointer is none.
+            HoverHandler {
+                onPointChanged: {
+                    if (!hovered || rootPlayer._controlsUnderVideo)
+                        return
+                    const p = point.scenePosition
+                    if (Math.abs(p.x - rootPlayer._borderPoint.x) < 0.5 && Math.abs(p.y - rootPlayer._borderPoint.y) < 0.5)
+                        return
+                    rootPlayer._borderPoint = Qt.point(p.x, p.y)
+                    playerToolbarVisibilityFSM.mouseMove()
+                }
+            }
         }
     }
 

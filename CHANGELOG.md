@@ -20,6 +20,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Border around the video** (discussion #285): its width in pixels in Settings, kept or hidden with the controls
   (Settings > Interface > Playback Controls). 1 pixel by default; Hide UI draws the same border.
 
+### Fixed
+
+- Hide UI: the video follows the window's size after it was hidden (started in Hide UI, it kept its first size).
+
 ### Technical
 
 - Version 0.9.5 started (VLC_REDESIGN_VERSION).

@@ -485,6 +485,18 @@ void VideoSurface::itemChange(ItemChange change, const ItemChangeData &value)
                 // Connection is made in `::updatePaintNode()`:
                 disconnect(m_synchConnection);
             }
+            else
+            {
+                // VLC Redesign: shown again, the connection is made again in
+                // `::updatePaintNode()`, which Qt does not call for a change of
+                // visibility alone (Visible is not in ContentUpdateMask). A size
+                // the window took while this was hidden never reached the video:
+                // Hide UI started with --qt-minimal-view kept the video at the
+                // size of the window it first had. Everything told again.
+                m_videoEnabledChanged = true;
+                if (flags().testFlag(ItemHasContents)) // "Only items which specify QQuickItem::ItemHasContents are allowed to call QQuickItem::update()."
+                    update();
+            }
             break;
         }
         default: break;

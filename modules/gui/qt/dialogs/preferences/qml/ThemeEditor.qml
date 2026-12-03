@@ -372,7 +372,9 @@ Window {
             let start = context.wordStart
             const isRoot = rootSelectors.includes(context.selector.toLowerCase())
             // (an element's state, "PlayButton:ho": what follows its colon)
-            const colon = context.kind === "selector" ? context.word.lastIndexOf(":") : -1
+            // (not in "@media (prefers-color-scheme:")
+            const colon = context.kind === "selector" && /^[#A-Za-z_]/.test(context.word)
+                          ? context.word.lastIndexOf(":") : -1
             if (colon > 0) {
                 const typed = word.slice(colon + 1)
                 list = (styler ? styler.stateNames : []).filter(name => name.startsWith(typed) && name !== typed)

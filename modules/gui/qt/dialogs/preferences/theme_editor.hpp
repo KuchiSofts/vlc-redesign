@@ -157,7 +157,8 @@ private:
 // last matching cost allows, and every two seconds besides (a window that
 // draws nothing, an element's name changed). An interface whose elements
 // stay the same ones costs nothing, still or moving.
-// (Without Qt's private headers it looks at every frame that is drawn.)
+// (Without Qt's private headers it looks at the frames that are drawn, as
+// often as the last look's cost allows.)
 //
 // It keeps the interface as it last saw it, a tree beside the items' own:
 // an element is known again by its place among its parent's children, and
@@ -207,9 +208,20 @@ public:
     // and Qt drops for good the binding of a property written before then.
     // Such an element is not to be given anything; it is told again, by
     // changed(), once it is whole.
+    // (Known limit: Qt says whole before the element's onCompleted has run.
+    // One made in steps that is stopped just there, and whose onCompleted
+    // then writes a binding over a property a rule gives, loses that binding
+    // when the rule goes. None of VLC's elements is made that way.)
     Q_INVOKABLE bool complete(QQuickItem *item) const;
     // one of the elements last seen is not whole yet
     Q_INVOKABLE bool unmade() const { return m_unmade; }
+    // How many times the user has used the mouse, a key, the wheel or a touch
+    // screen in the window: a state that changes with no new input since the
+    // theme's last value was given is that value's doing (a :hover value that
+    // moves the element from under a still pointer)
+    Q_INVOKABLE double input() const { return double(m_input); }
+    // a clock that only goes forward, in milliseconds
+    Q_INVOKABLE double clock() const { return double(m_clock.elapsed()); }
 
 signals:
     void scopeChanged();
@@ -244,6 +256,7 @@ private:
         std::vector<Node> kids;
     };
 
+    bool eventFilter(QObject *object, QEvent *event) override;
     void watchWindow();
     void frame();
     void look();
@@ -270,6 +283,8 @@ private:
     // the marks read at the last frame (0: none, or taken since)
     std::atomic<quint64> m_marks { 0 };
     QElapsedTimer m_since;
+    QElapsedTimer m_clock;
+    quint64 m_input = 0;
     qint64 m_gap = 0;
     QTimer m_later;
     QTimer m_still;

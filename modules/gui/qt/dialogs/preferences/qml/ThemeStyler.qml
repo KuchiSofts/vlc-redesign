@@ -438,7 +438,11 @@ Item {
             return []
         const kinds = {}
         const values = valuesOf(items[0], kinds)
-        return Object.keys(values).map(name => ({ name: name, value: values[name], kind: kinds[name] }))
+        // (a rule with a state gives no place: see _wanted)
+        const parsed = parseSelector(selector)
+        const stated = parsed !== null && parsed.some(step => step.states !== undefined)
+        return Object.keys(values).filter(name => !stated || (name !== "x" && name !== "y"))
+            .map(name => ({ name: name, value: values[name], kind: kinds[name] }))
     }
 
     // ---- the rules applied
@@ -631,6 +635,11 @@ Item {
                 const offered = _offeredSet[property] === true
                 if (!offered && !MainCtx.paletteRuleProperty(property))
                     continue
+                // (no place in a state: a list or a row places its elements
+                // itself, and the place put back when the state ends would be
+                // the one from before, wherever the list has moved it since)
+                if (conds !== null && (property === "x" || property === "y"))
+                    continue
                 let target = item
                 let name = property
                 // a group that is an object of its own (border.width: the
@@ -705,9 +714,11 @@ Item {
                     if (known.when !== undefined && known.target === given.target
                             && stated === (known.holding !== undefined)) {
                         if (stated) {
-                            known.cascade = given.cascade
+                            // (the base first: a new cascade can change
+                            // which value holds)
                             known.base = given.value
                             known.hasBase = given.value !== undefined
+                            known.cascade = given.cascade
                             known.apply()
                         } else {
                             known.value = given.value
@@ -1072,11 +1083,57 @@ Item {
                 when: stateHolder.when
                 restoreMode: stateHolder.follows ? Binding.RestoreBinding : Binding.RestoreBindingOrValue
             }
+            // A value that undoes its own state: `:hover { scale: 0.9 }` with
+            // the pointer near the edge, the smaller element is not under it
+            // any more, the hover ends, the element grows back under the
+            // pointer... a new picture every frame. A change with no input of
+            // the user since the value was given (watcher.input()) is the
+            // value's own doing: more than 8 of those in a row, and the
+            // states are let go (the base is given) until the user changes
+            // the state. What the user does is never counted: clicks as fast
+            // as they come each show their state.
+            property bool calm: false
+            property int changes: 0
+            property double counted: 0
+            // the user's input when the value was last given (-1: never)
+            property double givenAt: -1
+            // (the value is given once Qt has finished telling the state:
+            // given while it tells it, a value that ends the state itself,
+            // `:pressed { visible: false }`, would come back into `holding`
+            // while it is being set)
+            property Timer later: Timer {
+                interval: 0
+                onTriggered: stateHolder.apply()
+            }
+            function stateChanged() {
+                if (watcher.input() !== givenAt) {
+                    // (the user's doing)
+                    calm = false
+                    changes = 0
+                } else {
+                    // (in a row, each within 1.5 s of the last: a flip slowed
+                    // by an animation is caught as well as one every frame)
+                    const now = watcher.clock()
+                    if (now - counted > 1500)
+                        changes = 0
+                    counted = now
+                    if (++changes > 8)
+                        calm = true
+                }
+                later.restart()
+            }
             function apply() {
-                const gives = live && (holding >= 0 || hasBase)
-                if (gives)
-                    value = holding >= 0 ? cascade[holding].value : base
+                const at = calm ? -1 : holding
+                const gives = live && (at >= 0 || hasBase)
                 const gave = when
+                if (gives) {
+                    const next = at >= 0 ? cascade[at].value : base
+                    if (!gave || next !== value)
+                        givenAt = watcher.input()
+                    value = next
+                } else if (gave) {
+                    givenAt = watcher.input()
+                }
                 when = gives
                 // (given back just above; what had no value of its own
                 // follows its content again, see _giveBack. `value` is
@@ -1091,7 +1148,7 @@ Item {
                 apply()
                 cascade = null
             }
-            onHoldingChanged: apply()
+            onHoldingChanged: stateChanged()
             Component.onCompleted: apply()
         }
     }

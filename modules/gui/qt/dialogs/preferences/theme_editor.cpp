@@ -18,6 +18,7 @@
 #include <QClipboard>
 #include <QDir>
 #include <QFile>
+#include <QFontMetricsF>
 #include <QGuiApplication>
 #include <QImage>
 #include <QImageReader>
@@ -506,8 +507,13 @@ QVariantList ThemeEditorController::linesInView(qreal top, qreal height) const
         const QRectF rect = layout->blockBoundingRect(block);
         if (rect.top() >= top + height)
             break;
+        // (the baseline: a line with letters of another font has it lower
+        // than a plain line, and its number sits on it with the code)
+        const QTextLayout *const text = block.layout();
+        const qreal ascent = text && text->lineCount() > 0 ? text->lineAt(0).ascent()
+                                                            : QFontMetricsF(document->defaultFont()).ascent();
         lines.append(block.blockNumber() + 1);
-        lines.append(rect.top());
+        lines.append(rect.top() + ascent);
     }
     return lines;
 }

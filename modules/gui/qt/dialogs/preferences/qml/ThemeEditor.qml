@@ -281,7 +281,9 @@ Window {
         if (r.y < codeFlick.contentY || r.y + r.height > codeFlick.contentY + codeFlick.height)
             codeFlick.contentY = Math.max(0, Math.min(Math.max(0, codeFlick.contentHeight - codeFlick.height),
                                                       r.y - codeFlick.height / 3))
+        // (the line's own height: one with letters of another font is taller)
         flashLine.y = r.y
+        flashLine.height = r.height
         flashFade.restart()
     }
 
@@ -1888,7 +1890,6 @@ Window {
                             z: -1
                             x: gutter.width
                             width: Math.max(codeArea.width, codeFlick.width) - gutter.width
-                            height: gutter.line
                             color: VLCStyle.redesign.accent
                             opacity: 0
                             NumberAnimation {
@@ -1910,7 +1911,7 @@ Window {
                             id: gutter
                             readonly property real line: Math.max(1, codeStep.contentHeight / 2)
                             // The lines in view and where the text has each:
-                            // [number, top, number, top...]. Not a multiple
+                            // [number, baseline, number, baseline...]. Not a multiple
                             // of one line's height: a line with letters the
                             // code's font has not (a comment in Hebrew, an
                             // emoji) is drawn in another font and can be
@@ -1938,16 +1939,29 @@ Window {
                             topLeftRadius: Math.max(0, codeFrame.radius - codeFrame.border.width)
                             bottomLeftRadius: topLeftRadius
                             Repeater {
-                                // (as many as the view can show, with room for lines
-                                // shorter than the code's own: typing a line makes none)
-                                model: Math.max(1, Math.ceil(codeFlick.height / (gutter.line * 0.75)) + 2)
+                                id: gutterRows
+                                // As many as the view can show, with room for lines
+                                // shorter than the code's own: typing a line makes none.
+                                // Counted once the sizes settle: as the editor opens, its
+                                // height and font change several times, and each new
+                                // count makes every row anew.
+                                readonly property int wanted: codeStep.contentHeight > 0
+                                    ? Math.max(1, Math.ceil(codeFlick.height / (gutter.line * 0.75)) + 2) : 0
+                                function settle() {
+                                    model = wanted
+                                }
+                                onWantedChanged: Qt.callLater(settle)
+                                Component.onCompleted: Qt.callLater(settle)
+                                model: 0
                                 Text {
                                     required property int index
                                     readonly property int number: gutter.lines[2 * index] ?? 0
                                     readonly property bool wrong: gutter.wrongLines[number] === true
                                     visible: number > 0
                                     Accessible.ignored: true
-                                    y: codeArea.topPadding + (gutter.lines[2 * index + 1] ?? 0) - codeFlick.contentY
+                                    // (on the line's baseline: a taller line has it lower)
+                                    y: codeArea.topPadding + (gutter.lines[2 * index + 1] ?? 0) - baselineOffset
+                                       - codeFlick.contentY
                                     width: gutter.width - root.px(6)
                                     height: gutter.line
                                     text: number
@@ -2048,7 +2062,7 @@ Window {
             x: Math.max(root.px(8), Math.min(at.x, content.width - width - root.px(8)))
             // (under the cursor; over it when there is no room under)
             y: at.y + height + root.px(4) <= content.height ? at.y + root.px(2)
-                                                            : at.y - gutter.line - height - root.px(2)
+                                                            : at.y - codeArea.cursorRectangle.height - height - root.px(2)
             radius: root.px(6)
             color: root.c("#202020")
             border.color: root.c("#373737")

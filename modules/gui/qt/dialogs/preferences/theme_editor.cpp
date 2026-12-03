@@ -613,18 +613,33 @@ void ThemeItemWatcher::setActive(bool active)
 
 bool ThemeItemWatcher::eventFilter(QObject *object, QEvent *event)
 {
-    // (what the user does, not what Qt makes of it: the hover Qt sends
-    // itself, at a frame, when an element moved under a still pointer, does
-    // not come through the window)
+    // What the user does, as it reaches the window, not what Qt makes of it:
+    // the hover Qt sends itself at a frame, when an element moved under a
+    // still pointer, and the focus it moves from a hidden element, go to the
+    // elements and their hover handlers, never to the window
+    // (qquickdeliveryagent.cpp: flushFrameSynchronousEvents, sendHoverEvent).
+    // A key also counts as it reaches one of the window's elements: on X11
+    // the interface's keys are given to its focused element straight away
+    // (CompositorX11UISurface::eventFilter).
     switch (event->type())
     {
+    case QEvent::KeyPress:
+    case QEvent::KeyRelease:
+        if (object == m_window)
+        {
+            ++m_input;
+        }
+        else if (QQuickItem *const item = qobject_cast<QQuickItem *>(object))
+        {
+            if (item->window() == m_window)
+                ++m_input;
+        }
+        break;
     case QEvent::MouseButtonPress:
     case QEvent::MouseButtonRelease:
     case QEvent::MouseButtonDblClick:
     case QEvent::MouseMove:
     case QEvent::Wheel:
-    case QEvent::KeyPress:
-    case QEvent::KeyRelease:
     case QEvent::TouchBegin:
     case QEvent::TouchUpdate:
     case QEvent::TouchEnd:
@@ -636,12 +651,13 @@ bool ThemeItemWatcher::eventFilter(QObject *object, QEvent *event)
     case QEvent::Leave:
     case QEvent::FocusIn:
     case QEvent::FocusOut:
-        ++m_input;
+        if (object == m_window)
+            ++m_input;
         break;
     default:
         break;
     }
-    return QObject::eventFilter(object, event);
+    return false;
 }
 
 void ThemeItemWatcher::watchWindow()
@@ -653,7 +669,7 @@ void ThemeItemWatcher::watchWindow()
     {
         disconnect(m_window, &QQuickWindow::afterAnimating, this, &ThemeItemWatcher::frame);
         disconnect(m_window, &QQuickWindow::beforeSynchronizing, this, &ThemeItemWatcher::synced);
-        m_window->removeEventFilter(this);
+        qApp->removeEventFilter(this);
     }
     m_window = window;
     m_marks.store(0, std::memory_order_relaxed);
@@ -664,8 +680,10 @@ void ThemeItemWatcher::watchWindow()
         // the renderer: what the rules set then is drawn in that very frame;
         // what an element's new size moves around it, in the next one)
         connect(m_window, &QQuickWindow::afterAnimating, this, &ThemeItemWatcher::frame);
-        // (the user's input, counted: see input())
-        m_window->installEventFilter(this);
+        // (the user's input, counted: see input() and eventFilter. On the
+        // whole program, as the keys on X11 do not go through the window; a
+        // look at the event's type is all most events cost.)
+        qApp->installEventFilter(this);
 #ifdef QT_DECLARATIVE_PRIVATE
         // (as they are given: called where it happens, see synced)
         connect(m_window, &QQuickWindow::beforeSynchronizing, this, &ThemeItemWatcher::synced, Qt::DirectConnection);

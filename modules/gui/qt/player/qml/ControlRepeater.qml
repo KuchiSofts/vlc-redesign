@@ -36,6 +36,19 @@ Repeater {
     // the design's (it keeps the timeline on a row of its own, Figma
     // 2160:6137: PlayerControlLayout)
     property bool hideFirstSpacer: false
+
+    // The center's first spacer is the design's, of no width while
+    // customizing: a spacer the user puts first gets one before it (so it
+    // shows, and can be removed; both have no width outside customizing, the
+    // bar is the same). hadDesign: the zone began with a spacer before the drop
+    function keepFirstSpacer(zone, hadDesign) {
+        if (!hideFirstSpacer || hadDesign || !zone || zone.count < 2)
+            return
+        const spacer = ControlListModel.WIDGET_SPACER
+        if (zone.data(zone.index(0, 0), ControlListModel.ID_ROLE) === spacer
+                && zone.data(zone.index(1, 0), ControlListModel.ID_ROLE) !== spacer)
+            zone.insert(0, { "id": spacer })
+    }
     property real availableHeight: Number.MAX_VALUE
 
     // In a row too narrow for every control, they show while they fit in
@@ -182,6 +195,8 @@ Repeater {
                 id: editOverlay
                 // not the spacers of no width (the empty center of 2160:6137)
                 visible: VLCStyle.customizing && loader.status === Loader.Ready && loader.width > 0
+                // (its control gone mid-drag, the bar made again: Undo back)
+                Component.onDestruction: if (dragArea.drag.active) VLCStyle.customizeDragging = false
 
                 // the frame of the play component of the design (54 x 34)
                 readonly property bool isPlay: loader.controlId === ControlListModel.PLAY_BUTTON
@@ -266,7 +281,7 @@ Repeater {
                     y: -size / 2 + VLCStyle.dp(2, VLCStyle.scale)
                     hoverEnabled: true
                     focusPolicy: Qt.NoFocus
-                    Accessible.name: qsTr("Remove") + " " + (PlayerControlbarControls.control(loader.controlId).text ?? "")
+                    Accessible.name: qsTr("Remove %1").arg(PlayerControlbarControls.control(loader.controlId).text ?? "")
                     onClicked: editOverlay.removeControl()
                     background: Rectangle {
                         radius: width / 2
@@ -363,11 +378,17 @@ Repeater {
                         if (row < 0)
                             return
                         let dest = row + (after ? 1 : 0)
+                        const hadDesign = zone.count > 0
+                            && zone.data(zone.index(0, 0), ControlListModel.ID_ROLE) === ControlListModel.WIDGET_SPACER
+                        const rep = repeater
                         // the models change after the event: a zone left empty
                         // deletes its controls, the dragged one among them
                         if (source.objectName === "buttonsList") {
                             const id = source.mIndex
-                            Qt.callLater(() => zone.insert(Math.min(dest, zone.count), { "id": id }))
+                            Qt.callLater(() => {
+                                zone.insert(Math.min(dest, zone.count), { "id": id })
+                                rep.keepFirstSpacer(zone, hadDesign)
+                            })
                             drop.accept(Qt.CopyAction)
                         } else if (source.objectName === "playerControl" && source.zoneModel === zone) {
                             const from = source.sourceRow
@@ -375,8 +396,10 @@ Repeater {
                                 --dest
                             if (from >= 0 && from !== dest)
                                 Qt.callLater(() => {
-                                    if (from < zone.count && dest < zone.count)
+                                    if (from < zone.count && dest < zone.count) {
                                         zone.move(from, dest)
+                                        rep.keepFirstSpacer(zone, hadDesign)
+                                    }
                                 })
                             drop.accept(Qt.MoveAction)
                         } else if (source.objectName === "playerControl" && source.zoneModel) {
@@ -388,6 +411,7 @@ Repeater {
                                     return
                                 fromZone.remove(from)
                                 zone.insert(Math.min(dest, zone.count), { "id": id })
+                                rep.keepFirstSpacer(zone, hadDesign)
                             })
                             drop.accept(Qt.MoveAction)
                         }
@@ -468,7 +492,8 @@ Repeater {
             if (typeof item.shown === "boolean")
                 item.shown = Qt.binding(() => VLCStyle.customizing
                                               && !(repeater.hideFirstSpacer && index === 0
-                                                   && loader.controlId === ControlListModel.WIDGET_SPACER))
+                                                   && loader.controlId === ControlListModel.WIDGET_SPACER
+                                                   && loader.currentSourceRow() === 0))
 
             // labels and dividers only show something: no focus, no Tab stop
             const indicator = (item.Accessible.role === Accessible.Indicator)

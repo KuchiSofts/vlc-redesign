@@ -26,7 +26,6 @@
 #include "menus/redesign_menu_style.hpp"
 #include "util/imagehelper.hpp"
 #include "util/redesign_palette.hpp"
-#include "util/redesign_palette.hpp"
 
 #include <QApplication>
 #include <QFile>
@@ -241,34 +240,6 @@ QIcon RedesignIcons::icon(const QString &pngPath, const QColor &tint)
 RedesignIconProvider::RedesignIconProvider()
     : QQuickImageProvider(QQuickImageProvider::Image)
 {
-}
-
-ThemeIconProvider::ThemeIconProvider()
-    : QQuickImageProvider(QQuickImageProvider::Image)
-{
-}
-
-QImage ThemeIconProvider::requestImage(const QString &id, QSize *size, const QSize &requestedSize)
-{
-    const QByteArray png = QByteArray::fromBase64(id.toLatin1(),
-                                                  QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
-    if (!RedesignPalette::safeIconValue(QStringLiteral("data:image/png;base64,") + QString::fromLatin1(png.toBase64())))
-        return {};
-    QImage image = QImage::fromData(png, "PNG");
-    if (image.isNull())
-        return {};
-    // the size asked (one side can be left free), its shape kept
-    if (requestedSize.width() > 0 || requestedSize.height() > 0)
-    {
-        const QSize box(requestedSize.width() > 0 ? requestedSize.width() : 8192,
-                        requestedSize.height() > 0 ? requestedSize.height() : 8192);
-        const QSize target = image.size().scaled(box, Qt::KeepAspectRatio).expandedTo(QSize(1, 1));
-        if (target != image.size())
-            image = image.scaled(target, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-    }
-    if (size)
-        *size = image.size();
-    return image;
 }
 
 ThemeIconProvider::ThemeIconProvider()

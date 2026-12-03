@@ -2329,11 +2329,6 @@ bool MainCtx::paletteIconExists(const QString &name, const QString &state) const
     return RedesignPalette::safeIconValue(QStringLiteral("icon(%1/%2)").arg(name, state));
 }
 
-bool MainCtx::paletteIconExists(const QString &name, const QString &state) const
-{
-    return RedesignPalette::safeIconValue(QStringLiteral("icon(%1/%2)").arg(name, state));
-}
-
 QStringList MainCtx::paletteRuleProperties() const
 {
     return RedesignPalette::elementProperties();

@@ -88,23 +88,6 @@ public:
 };
 
 /**
- * A theme's own icon, image://themeicon/<its PNG, base64url>: the picture a
- * theme carries as url(data:image/png;base64,...). Decoded here because
- * VLC's Qt has no network module, which is what loads a data: address; and
- * checked here again (RedesignPalette::safeIconValue: a PNG, 512 pixels at
- * most), whatever asked for it.
- */
-class ThemeIconProvider : public QQuickImageProvider
-{
-public:
-    static constexpr const char *providerId = "themeicon";
-
-    ThemeIconProvider();
-
-    QImage requestImage(const QString &id, QSize *size, const QSize &requestedSize) override;
-};
-
-/**
  * Sends the icons of the redesign to their SVG when they have one (an Image
  * with a sourceSize draws it at that size times the device pixel ratio), and
  * to their light variant while the light theme is used. When the theme

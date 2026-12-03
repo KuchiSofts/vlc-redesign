@@ -29,8 +29,10 @@ What is being worked on, updated as it changes (2026-12-03):
   that qml.am and qml/meson.build list the same QML files and that a file using another module's singleton
   or type (C++ or QML) imports it (the review caught both in this change; neither shows before the app runs).
   Hide UI started with the video kept its first size: Qt does not call updatePaintNode() when an item is only
-  shown again, so the video surface now asks for a full resync then (and one more frame where the size is sent
-  at afterAnimating: X11, the platform compositor, Windows 7).
+  shown again, so the video surface now asks for a full resync then. One more frame asked for after it (where
+  the size is sent at afterAnimating: X11, the platform compositor, Windows 7) was tried and dropped: on the
+  platform compositor it set the video window while the video output was opening, and the picture stayed 10 px
+  short in 8 of 17 Hide UI starts (0 of 17 without it).
 
 - 🟢 **Screenshot pass of the desktop, second round** (10 Nov): Artists/Albums/Genres/Recent on the redesign's cards,
   lists in the design's type (max 1200 wide), the TV guide's Update + empty state (D08), TV header at 1024, Settings

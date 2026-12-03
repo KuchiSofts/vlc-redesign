@@ -116,8 +116,10 @@ FocusScope {
     readonly property real _designFrame: VLCStyle.dp(10, VLCStyle.scale)
     readonly property real _designRadius: VLCStyle.dp(9, VLCStyle.scale)
     readonly property real _frameWidth: VLCStyle.dp(MainCtx.videoFrame, VLCStyle.scale)
-    // (where the pointer last moved on the border, in the window)
-    property point _borderPoint: Qt.point(-1, -1)
+    // Where the pointer last moved in the window, on the video or on its
+    // border: one place for both, so the border coming or going under a
+    // still pointer (it changes which of the two is under it) is no move
+    property point _pointerPlace: Qt.point(-1, -1)
     readonly property bool _frameHidden: MainCtx.videoFrameAutoHide && !_controlsUnderVideo
                                          && playerToolbarVisibilityFSM.started && !playerToolbarVisibilityFSM.isVisible
     readonly property real _videoInset: (MainCtx.hasEmbededVideo && !_fullscreen && !_frameHidden) ? _frameWidth : 0
@@ -312,13 +314,15 @@ FocusScope {
             // coming back under a still pointer is none.
             HoverHandler {
                 onPointChanged: {
-                    if (!hovered || rootPlayer._controlsUnderVideo)
+                    if (!hovered)
                         return
                     const p = point.scenePosition
-                    if (Math.abs(p.x - rootPlayer._borderPoint.x) < 0.5 && Math.abs(p.y - rootPlayer._borderPoint.y) < 0.5)
+                    if (Math.abs(p.x - rootPlayer._pointerPlace.x) < 0.5 && Math.abs(p.y - rootPlayer._pointerPlace.y) < 0.5)
                         return
-                    rootPlayer._borderPoint = Qt.point(p.x, p.y)
-                    playerToolbarVisibilityFSM.mouseMove()
+                    rootPlayer._pointerPlace = Qt.point(p.x, p.y)
+                    // (the controls under the video are always there)
+                    if (!rootPlayer._controlsUnderVideo)
+                        playerToolbarVisibilityFSM.mouseMove()
                 }
             }
         }
@@ -435,17 +439,17 @@ FocusScope {
                     // under a still pointer (its frame hidden or shown with
                     // the controls) is no move of the mouse, which would show
                     // the controls again as they hide
-                    property point lastWindowMove: Qt.point(-1, -1)
                     function onMouseMove(x, y) {
                         // (the window's ratio, as VideoSurface multiplied by it:
                         // the screen's differs with fractional scaling on Wayland)
                         const dpr = MainCtx.effectiveDevicePixelRatio(Window.window) || 1
                         const inWindow = mapToItem(null, x / dpr, y / dpr)
-                        const still = lastWindowMove.x >= 0 && Math.abs(inWindow.x - lastWindowMove.x) < 0.01
-                                      && Math.abs(inWindow.y - lastWindowMove.y) < 0.01
+                        const last = rootPlayer._pointerPlace
+                        const still = last.x >= 0 && Math.abs(inWindow.x - last.x) < 0.01
+                                      && Math.abs(inWindow.y - last.y) < 0.01
                         if (still)
                             return
-                        lastWindowMove = Qt.point(inWindow.x, inWindow.y)
+                        rootPlayer._pointerPlace = Qt.point(inWindow.x, inWindow.y)
                         const threshold = MainCtx.fsSensitivity
                         if (MainCtx.intfMainWindow.visibility === Window.FullScreen && threshold > 1
                                 && lastMove.x >= 0

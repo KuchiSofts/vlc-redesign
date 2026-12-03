@@ -17,8 +17,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Added
 
-- **Frame around the video** (discussion #285): None, Thin or Wide, and gone when the controls hide
-  (Settings > Interface > Playback Controls). Thin by default.
+- **Border around the video** (discussion #285): its width in pixels in Settings, kept or hidden with the controls
+  (Settings > Interface > Playback Controls). 4 pixels by default.
 
 ### Technical
 

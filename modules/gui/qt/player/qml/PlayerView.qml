@@ -107,13 +107,15 @@ FocusScope {
     // Without the bars (Figma "Player - hide UI") the frame is 10 px on
     // every side, unless it hides with them (below)
     // In fullscreen the video fills the screen: no frame, no corners
-    // Its width is a setting (discussion #285): None, Thin (4), Wide (the
-    // design's 10); the corners follow it. When the controls hide over the
-    // video, it goes with them (a setting too): the video fills the window
+    // Its width is a setting (discussion #285), in pixels: 4 unless changed,
+    // 0 for none, the design's 10; the corners follow it. It stays when the
+    // controls hide over the video (the picture keeps its size), unless a
+    // second setting says it goes with them: the video fills the window then
     readonly property bool _fullscreen: MainCtx.intfMainWindow.visibility === Window.FullScreen
-    readonly property real _frameWidth: MainCtx.videoFrame === 0 ? 0
-                                        : MainCtx.videoFrame === 2 ? VLCStyle.dp(10, VLCStyle.scale)
-                                                                   : VLCStyle.dp(4, VLCStyle.scale)
+    // (the design's own frame and corners)
+    readonly property real _designFrame: VLCStyle.dp(10, VLCStyle.scale)
+    readonly property real _designRadius: VLCStyle.dp(9, VLCStyle.scale)
+    readonly property real _frameWidth: VLCStyle.dp(MainCtx.videoFrame, VLCStyle.scale)
     readonly property bool _frameHidden: MainCtx.videoFrameAutoHide && !_controlsUnderVideo
                                          && playerToolbarVisibilityFSM.started && !playerToolbarVisibilityFSM.isVisible
     readonly property real _videoInset: (MainCtx.hasEmbededVideo && !_fullscreen && !_frameHidden) ? _frameWidth : 0
@@ -125,9 +127,9 @@ FocusScope {
     readonly property bool _castTrouble: Player.rendererManager.useRenderer
                                          && (Player.rendererManager.castStatus === RendererManager.CastFailed
                                              || Player.rendererManager.firewallBlocked)
-    // (the design's 9 for its 10, 5 for the thin frame)
-    readonly property real _videoRadius: _frameWidth >= VLCStyle.dp(10, VLCStyle.scale) ? VLCStyle.dp(9, VLCStyle.scale)
-                                                                                   : VLCStyle.dp(5, VLCStyle.scale)
+    // (the design's 9 for its 10, one more than a thinner frame, none without one)
+    readonly property real _videoRadius: _frameWidth <= 0 ? 0
+                                         : Math.min(_designRadius, _frameWidth + VLCStyle.dp(1, VLCStyle.scale))
 
     // Right to left (Hebrew, Arabic...): the player mirrored, the library
     // and the queue on the other sides; the bar keeps its order (ControlBar)

@@ -192,9 +192,9 @@ class MainCtx : public QObject
     Q_PROPERTY(bool playlistTree READ playlistTree NOTIFY playlistTreeChanged FINAL)
     // "Double click on the video" of the settings: 0 nothing, 1 fullscreen
     Q_PROPERTY(int doubleClickAction READ doubleClickAction NOTIFY doubleClickActionChanged FINAL)
-    // the frame around the video in the window (discussion #285): 0 none,
-    // 1 thin, 2 wide (the design's 10 px); gone with the controls when they
-    // auto-hide (videoFrameAutoHide)
+    // the border around the video in the window (discussion #285): its width
+    // in pixels of the design (0: none; 4 unless changed; the design's 10);
+    // gone with the controls when they auto-hide if videoFrameAutoHide
     Q_PROPERTY(int videoFrame READ videoFrame NOTIFY videoFrameChanged FINAL)
     Q_PROPERTY(bool videoFrameAutoHide READ videoFrameAutoHide NOTIFY videoFrameChanged FINAL)
     Q_PROPERTY(int volumeMeterPosition READ volumeMeterPosition NOTIFY volumeMeterPositionChanged FINAL)
@@ -785,8 +785,8 @@ protected:
     void giveShortcutFeedback(int vlcKey);
     bool m_playlistTree = false;
     int m_doubleClickAction = 1;
-    int m_videoFrame = 1;
-    bool m_videoFrameAutoHide = true;
+    int m_videoFrame = 4;
+    bool m_videoFrameAutoHide = false;
     int m_volumeMeterPosition = 0;
     bool m_volumeSliderActive = false;
     bool m_clickPauses = true;

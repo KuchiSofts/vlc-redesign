@@ -12,10 +12,12 @@ page) and the release notes. Last updated: 2026-10-25, build 195 of the `redesig
 
 What is being worked on, updated as it changes (2026-12-03):
 
-- 🟢 **The frame around the video** (discussion #285, the owner's request): `redesign/video-frame` (None, Thin 4,
-  Wide 10 = Figma "Player" Frame 312) and `redesign/video-frame-autohide` (on: when the controls hide over the
-  video the frame goes too, the video fills the window; Figma "Player - hide UI" kept it). Thin by default, as the
-  owner asked; the corners follow (5 for Thin, 9 for Wide). MainCtx videoFrame/videoFrameAutoHide, PlayerView.
+- 🟢 **The border around the video** (discussion #285, the owner's request): `redesign/video-frame-size`, its
+  width in pixels (0 to 40; 4 by default, Figma "Player" Frame 312 uses 10), and `redesign/video-frame-autohide`
+  (off by default: the border stays when the controls hide, as Figma "Player - hide UI" keeps it, so the picture
+  does not change size each time they show; on: it goes with them and the video fills the window). The corners
+  follow the width (one more than it, 9 at most, none without a border). MainCtx videoFrame/videoFrameAutoHide,
+  PlayerView.
 
 - 🟢 **Screenshot pass of the desktop, second round** (10 Nov): Artists/Albums/Genres/Recent on the redesign's cards,
   lists in the design's type (max 1200 wide), the TV guide's Update + empty state (D08), TV header at 1024, Settings

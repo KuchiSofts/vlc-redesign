@@ -69,6 +69,12 @@ Window {
     // Opens on the palette shown: its theme (or one that draws the interface
     // as the palette does), its accent in it
     function openWith(palette, theme, accent) {
+        // (open already: its own start stays)
+        if (visible) {
+            raise()
+            requestActivate()
+            return
+        }
         _startPalette = MainCtx.paletteChoice
         _startTheme = MainCtx.paletteTheme
         _startAccent = VLCStyle.redesign.accentChoice
@@ -124,6 +130,8 @@ Window {
     }
 
     function preview() {
+        if (!visible)
+            return
         MainCtx.previewPalette("custom", text)
         // (compared as colors: the choice may be "system")
         const accent = values["accent"]
@@ -146,11 +154,11 @@ Window {
         const accent = hexOf(qtColor(roleColor("accent")))
         if (accent !== _startAccentColor)
             MainCtx.setSettingValue("redesign/accent", accent)
-        close()
+        hide()
     }
 
     function cancel() {
-        close()
+        hide()
     }
 
     function importTheme() {
@@ -292,36 +300,25 @@ Window {
     property bool _placing: false
     readonly property var _main: MainCtx.intfMainWindow
 
-    // the screen of VLC's window (its center)
-    function _mainScreen() {
-        const cx = _main.x + _main.width / 2
-        const cy = _main.y + _main.height / 2
-        for (const s of Qt.application.screens) {
-            if (cx >= s.virtualX && cx < s.virtualX + s.width && cy >= s.virtualY && cy < s.virtualY + s.height)
-                return s
-        }
-        return Qt.application.screens.length > 0 ? Qt.application.screens[0] : null
-    }
+    // beside the main window, on its end side when there is room (MainCtx:
+    // the screen's available area, the frames), its height; the shadow margin
+    // of its drawn frame (Linux) left out
     function place() {
         if (!stuck || !_main)
             return
         _placing = true
-        const s = _mainScreen()
-        const left = s ? s.virtualX : -1e6
-        const right = s ? s.virtualX + s.width : 1e6
-        const mainRight = _main.x + _main.width
-        height = Math.max(minimumHeight, _main.height)
-        y = _main.y
-        // the end side first (right to left: the left one)
-        const endFits = rightToLeft ? _main.x - width >= left : mainRight + width <= right
-        const startFits = rightToLeft ? mainRight + width <= right : _main.x - width >= left
-        if (endFits)
-            x = rightToLeft ? _main.x - width : mainRight
-        else if (startFits)
-            x = rightToLeft ? mainRight : _main.x - width
-        else
-            // (no room: over VLC's window, on its end side)
-            x = rightToLeft ? Math.max(left, _main.x) : Math.min(right, mainRight) - width
+        MainCtx.placeWindowBesideParent(root, rightToLeft, 0)
+        // (never shorter than its own minimum: a short main window lowers it)
+        minimumHeight = px(420)
+        height = Math.max(px(420), height)
+        const margin = (MainCtx.windowSuportExtendedFrame && MainCtx.clientSideDecoration
+                        && _main.visibility === Window.Windowed) ? MainCtx.windowExtendedMargin : 0
+        if (margin > 0) {
+            const onLeft = x + width / 2 < _main.x + _main.width / 2
+            x += onLeft ? margin : -margin
+            y += margin
+            height = Math.max(minimumHeight, height - 2 * margin)
+        }
         _placing = false
     }
     Connections {
@@ -351,11 +348,30 @@ Window {
         }
     }
 
+    // VLC quits with the editor open: the scheme it showed back first (the
+    // one chosen is the one saved), no Settings opened again
+    property bool _quitting: false
+    Connections {
+        target: MainCtx
+        function onInterfaceUnloading() {
+            if (!root.visible)
+                return
+            root._quitting = true
+            previewTimer.stop()
+            codeCheck.stop()
+            VLCStyle.themePicking = false
+            themeBridge.cancel()
+        }
+    }
+
     onVisibleChanged: {
         if (visible)
             return
         previewTimer.stop()
+        codeCheck.stop()
         VLCStyle.themePicking = false
+        if (_quitting)
+            return
         if (!_applied) {
             MainCtx.previewPalette(_startPalette, _startTheme)
             VLCStyle.redesign.accentChoice = _startAccent
@@ -364,6 +380,18 @@ Window {
         themeBridge.cancel()
         // back to Settings, where it was opened
         DialogsProvider.prefsDialogSection("general")
+    }
+
+    // the system's close (Alt+F4): Cancel, the window kept for next time
+    onClosing: (close) => {
+        close.accepted = false
+        root.cancel()
+    }
+
+    // (no white flash as it opens: Windows' composition)
+    Component.onCompleted: {
+        if (MainCtx.createWindowWithoutRedirectionSurface)
+            MainCtx.createWindowWithoutRedirectionSurface(this)
     }
 
     Shortcut {
@@ -392,9 +420,32 @@ Window {
             width: root.px(6)
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            x: (root.x >= root._main.x + root._main.width / 2) !== root.rightToLeft ? parent.width - width : 0
+            x: root.x >= root._main.x + root._main.width / 2 ? parent.width - width : 0
             cursorShape: Qt.SizeHorCursor
-            onPressed: root.startSystemResize(x > 0 ? Qt.RightEdge : Qt.LeftEdge)
+            // (macOS: no system resize of a frameless window, done here)
+            property bool manual: false
+            property point pressedAt
+            property rect startGeometry
+            onPressed: (mouse) => {
+                manual = !root.startSystemResize(x > 0 ? Qt.RightEdge : Qt.LeftEdge)
+                if (manual) {
+                    pressedAt = mapToGlobal(mouse.x, mouse.y)
+                    startGeometry = Qt.rect(root.x, root.y, root.width, root.height)
+                }
+            }
+            onPositionChanged: (mouse) => {
+                if (!manual || !pressed)
+                    return
+                const p = mapToGlobal(mouse.x, mouse.y)
+                const dx = p.x - pressedAt.x
+                if (x > 0) {
+                    root.width = Math.max(root.minimumWidth, startGeometry.width + dx)
+                } else {
+                    const w = Math.max(root.minimumWidth, startGeometry.width - dx)
+                    root.x = startGeometry.x + startGeometry.width - w
+                    root.width = w
+                }
+            }
         }
 
         // the title, the scheme, the close button
@@ -409,6 +460,7 @@ Window {
             // is left (back near the side, stuck again)
             DragHandler {
                 target: null
+                grabPermissions: PointerHandler.TakeOverForbidden
                 onActiveChanged: {
                     if (active) {
                         root.stuck = false
@@ -502,6 +554,8 @@ Window {
                 value: root.editingDark
                 onChosen: (value) => {
                     root.editingDark = value
+                    // (an element picked in the other scheme: its colors were that scheme's)
+                    root.picked = null
                     // the interface shown in it while it is edited
                     themeBridge.previewTheme(value ? 2 : 1)
                     root.issues = controller.check(root.text)

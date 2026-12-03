@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  ****************************************************************************/
 import QtQuick
+import QtQuick.Window
 import VLC.MainInterface
 import VLC.Style
 
@@ -26,10 +27,17 @@ MouseArea {
     cursorShape: Qt.CrossCursor
     preventStealing: true
 
+    // the focus of the window before it picked, given back after
+    property Item _focusBefore: null
     onVisibleChanged: {
         _target = null
-        if (visible)
+        if (visible) {
+            _focusBefore = Window.activeFocusItem
             forceActiveFocus()
+        } else if (_focusBefore) {
+            _focusBefore.forceActiveFocus()
+            _focusBefore = null
+        }
     }
 
     function px(v) { return VLCStyle.dp(v, VLCStyle.scale) }
@@ -47,9 +55,25 @@ MouseArea {
             const p = item.mapToItem(child, x, y)
             if (p.x < 0 || p.y < 0 || p.x >= child.width || p.y >= child.height)
                 continue
-            return _deepest(child, p.x, p.y) ?? child
+            // (what draws nothing, a mouse area, an empty item: what is under it)
+            const found = _deepest(child, p.x, p.y) ?? (_draws(child) ? child : null)
+            if (found)
+                return found
         }
         return null
+    }
+    // (an image has its sourceSize, a text its font: a Loader, empty and
+    // over a whole page, has neither, and is looked through)
+    function _draws(item) {
+        return item.color !== undefined || item.sourceSize !== undefined || item.font !== undefined
+    }
+    // a box drawn in a color (a Rectangle: its border and radius)
+    function _isBox(item) {
+        return item.color !== undefined && item.border !== undefined && item.radius !== undefined
+    }
+    // an icon tinted in a color (ColorImage)
+    function _isIcon(item) {
+        return item.color !== undefined && item.source !== undefined && item.font === undefined
     }
 
     function _find(x, y) {
@@ -83,16 +107,17 @@ MouseArea {
         }
         let background = null
         for (let i = item; i && i !== scope; i = i.parent) {
-            if (!_isText(i) && i.color !== undefined && typeof i.color === "object" && i.color.a > 0.05
-                    && i.width > 2 && i.height > 2) {
+            if (_isBox(i) && typeof i.color === "object" && i.color.a > 0.05 && i.width > 2 && i.height > 2) {
                 background = colorOf(i.color)
                 break
             }
         }
+        // the text, or the icon's tint
+        const foreground = (_isText(item) || _isIcon(item)) && typeof item.color === "object" ? colorOf(item.color) : null
         return {
             name: _nameOf(item),
             background: background,
-            text: _isText(item) ? colorOf(item.color) : null
+            text: foreground
         }
     }
 

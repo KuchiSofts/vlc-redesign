@@ -106,7 +106,12 @@ What is being worked on, updated as it changes (2026-12-03):
   bands and the corners for PlayerView and MinimalView (Hide UI had square corners). The corners stay the
   SVG pictures drawn 1:1: drawn as a ring cut to its square they stepped at 125 % and 150 % (Qt cuts a clip to
   whole pixels), and a ring without the cut reaches under the control bar, 70 % opaque with transparency
-  effects. Still to do with the themes: the pictures are #1B1B1B / #ABABAA, a theme's bar colour is not.
+  effects. In Hide UI the border comes after the VideoSurface (it clears its own rectangle; the player's does
+  not). A bar colour other than the pictures' #1B1B1B / #ABABAA (high contrast, a theme) recolours them through
+  `image://svgcolor` (VLC.Util's SVGColorImage); the default look keeps the plain pictures. A Canvas corner was
+  tried and dropped: up to 171 levels off the pictures at 125/150/175 %. design/tools/check_qml.py now checks
+  that qml.am and qml/meson.build list the same QML files and that a file using another module's singleton
+  imports it (the review caught both in this change; neither shows before the app runs).
 
 - 🟢 **Screenshot pass of the desktop, second round** (10 Nov): Artists/Albums/Genres/Recent on the redesign's cards,
   lists in the design's type (max 1200 wide), the TV guide's Update + empty state (D08), TV header at 1024, Settings

@@ -25,7 +25,10 @@ It also checks:
     the map, so one that differs from the map's value fails unless it is a
     listed exception (LIGHT_EXCEPTIONS, design/light-theme.md),
   - design/icons and design/fonts against the app's files (sync_assets.py),
-  - design/build against what export.py generates now.
+  - design/build against what export.py generates now,
+  - the QML files of buildsystem/qml.am against qml/meson.build, and that a
+    file using a singleton of another module (SVGColorImage, Player...)
+    imports that module.
 
     python design/tools/check_qml.py        # exit 1 on any difference
 
@@ -288,6 +291,134 @@ def check_light_calls(style):
     return problems
 
 
+QT = ROOT / "modules" / "gui" / "qt"
+BACKSLASH = chr(92)
+
+
+def qml_owners():
+    """{file: (module, singleton)} of buildsystem/qml.am: its lists
+    libqml_module_<module>_a_QML and _a_Singleton_QML"""
+    owners, current, single = {}, None, False
+    for line in (QT / "buildsystem" / "qml.am").read_text(encoding="utf-8").splitlines():
+        start = re.match(r"libqml_module_(\w+?)_a_(Singleton_)?QML\s*\+?=\s*(.*)", line)
+        if start:
+            current, single, rest = start.group(1), bool(start.group(2)), start.group(3)
+        elif current:
+            rest = line
+        else:
+            continue
+        for name in re.findall(r"[\w/.-]+\.qml", rest):
+            owners[name] = (current, single)
+        if not rest.rstrip().endswith(BACKSLASH):
+            current = None
+    return owners
+
+
+def meson_modules():
+    """{file: (module, singleton)} and {module: URI} of qml/meson.build"""
+    text = (QT / "buildsystem" / "qml" / "meson.build").read_text(encoding="utf-8")
+    files, uris = {}, {}
+    for block in re.split(r"qml_modules\s*\+=\s*\{", text)[1:]:
+        block = re.split(r"\n\}", block, maxsplit=1)[0]
+        name = re.search(r"'name'\s*:\s*'([^']+)'", block)
+        target = re.search(r"'target'\s*:\s*'([^']+)'", block)
+        if not name or not target:
+            continue
+        uris[target.group(1)] = name.group(1)
+        for key, body in re.findall(r"'(\w+)'\s*:\s*files\((.*?)\)", block, flags=re.S):
+            for path in re.findall(r"'([^']+\.qml)'", body):
+                files[re.sub(r"^(\.\./)+", "", path)] = (target.group(1), key == "singletons")
+    # (a file built only with an option: qml_<module>_extra_files += '...')
+    for target, path in re.findall(r"qml_(\w+?)_extra_files\s*\+=\s*'([^']+\.qml)'", text):
+        files[re.sub(r"^(\.\./)+", "", path)] = (target, False)
+    return files, uris
+
+
+def cpp_singletons():
+    """{name: URI} of the singletons registered from C++: by
+    qmlRegisterSingleton* in a block with `const char* uri = "..."`, and the
+    QML_SINGLETON classes given to qmlRegisterTypesAndRevisions there"""
+    classes = {}
+    for header in list(QT.rglob("*.hpp")) + list(QT.rglob("*.h")):
+        text = header.read_text(encoding="utf-8", errors="replace")
+        if "QML_SINGLETON" not in text:
+            continue
+        starts = [(m.start(), m.group(1)) for m in re.finditer(r"\b(?:class|struct)\s+(?:\w+\s+)?(\w+)\s*(?:final\s*)?[:{]", text)]
+        for single in re.finditer(r"\bQML_SINGLETON\b", text):
+            owner = [s for s in starts if s[0] < single.start()]
+            if not owner:
+                continue
+            start, cls = owner[-1]
+            named = re.search(r"QML_NAMED_ELEMENT\(\s*(\w+)\s*\)", text[start:single.start() + 400])
+            classes[cls] = named.group(1) if named else cls
+    names = {}
+    for source in QT.rglob("*.cpp"):
+        text = source.read_text(encoding="utf-8", errors="replace")
+        if "uri" not in text:
+            continue
+        for block in re.split(r"const\s+char\s*\*\s*uri\s*=\s*", text)[1:]:
+            uri = re.match(r'"([^"]+)"', block)
+            if not uri:
+                continue
+            uri = uri.group(1)
+            for name in re.findall(r'qmlRegisterSingleton\w*\s*(?:<[^>]*>)?\s*\(\s*uri\s*,[^;]*?"(\w+)"', block):
+                names.setdefault(name, uri)
+            for cls in re.findall(r"qmlRegisterTypesAndRevisions\s*<\s*(?:[\w:]+::)?(\w+)\s*>\s*\(\s*uri", block):
+                if cls in classes:
+                    names.setdefault(classes[cls], uri)
+    return names
+
+
+# comments, and strings of the three kinds (a name inside one is no use of it)
+NOT_CODE = re.compile(r"//[^\n]*|/\*.*?\*/"
+                      r"|\"(?:[^\"\\\n]|\\.)*\"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`", re.S)
+
+
+def check_qml_lists():
+    """The two build systems list the same QML files, in the same modules
+    (one left out of qml.am is missing from the module in the autotools
+    builds, the desktop ones, and only shows when the app runs); a file that
+    uses a singleton of another module imports that module (a name it cannot
+    find stops the binding that uses it, again only when the app runs)."""
+    problems = []
+    owners = qml_owners()
+    meson, uris = meson_modules()
+    meson = {name: place for name, place in meson.items() if not name.startswith("tests/")}
+    for name in sorted(set(meson) - set(owners)):
+        problems.append(f"{name}: in qml/meson.build, not in qml.am")
+    for name in sorted(set(owners) - set(meson)):
+        problems.append(f"{name}: in qml.am, not in qml/meson.build")
+    for name in sorted(set(owners) & set(meson)):
+        if owners[name] != meson[name]:
+            problems.append(f"{name}: qml.am has it in {owners[name]}, qml/meson.build in {meson[name]}"
+                            " (module, singleton)")
+    singletons = cpp_singletons()
+    for name, (module, single) in meson.items():
+        if single and module in uris:
+            singletons.setdefault(Path(name).stem, uris[module])
+    for name, (module, _) in sorted(owners.items()):
+        path = QT / name
+        if not path.exists():
+            problems.append(f"{name}: listed in qml.am, not in the tree")
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        code = NOT_CODE.sub("", text)
+        imports, aliases = set(), set()
+        for target, alias in re.findall(r"^\s*import\s+([\w.]+|\"[^\"]*\")[^\n]*?(?:\bas\s+(\w+))?\s*;?\s*$",
+                                        text, flags=re.M):
+            if alias:
+                aliases.add(alias)
+            else:
+                imports.add(target)
+        own = uris.get(module)
+        for singleton, uri in singletons.items():
+            if uri == own or uri in imports or singleton in aliases or Path(name).stem == singleton:
+                continue
+            if re.search(r"(?<![\w.])" + singleton + r"(?!\w)", code):
+                problems.append(f"{name}: uses {singleton} without import {uri}")
+    return problems
+
+
 def check_tokens(tokens):
     problems, checked, unchecked, refs = [], 0, [], 0
     for path, token, kind in walk(tokens):
@@ -313,15 +444,17 @@ def main():
     light = check_light_map(tokens, style) + check_light_calls(style)
     assets = sync_assets.compare()
     build = export.compare()
+    lists = check_qml_lists()
     for title, items in (("tokens and code", problems), ("accents", accent), ("light colours", light),
                          ("icons and fonts (run design/tools/sync_assets.py)", assets),
-                         ("design/build (run design/tools/export.py)", build)):
+                         ("design/build (run design/tools/export.py)", build),
+                         ("QML files of both build systems, and their imports", lists)):
         print(f"{title}: {'ok' if not items else f'{len(items)} difference(s)'}")
         for p in items:
             print(f"  {p}")
     print(f"{checked} tokens checked against {refs} places in the code; "
           f"{len(unchecked)} design-only tokens (no single place in the code holds them)")
-    return 1 if problems or accent or light or assets or build else 0
+    return 1 if problems or accent or light or assets or build or lists else 0
 
 
 if __name__ == "__main__":

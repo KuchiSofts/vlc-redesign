@@ -438,7 +438,11 @@ Item {
             return []
         const kinds = {}
         const values = valuesOf(items[0], kinds)
-        return Object.keys(values).map(name => ({ name: name, value: values[name], kind: kinds[name] }))
+        // (a rule with a state gives no place: see _wanted)
+        const parsed = parseSelector(selector)
+        const stated = parsed !== null && parsed.some(step => step.states !== undefined)
+        return Object.keys(values).filter(name => !stated || (name !== "x" && name !== "y"))
+            .map(name => ({ name: name, value: values[name], kind: kinds[name] }))
     }
 
     // ---- the rules applied
@@ -1082,12 +1086,17 @@ Item {
             // A value that undoes its own state: `:hover { scale: 0.9 }` with
             // the pointer near the edge, the smaller element is not under it
             // any more, the hover ends, the element grows back under the
-            // pointer... a new picture every frame. More than 8 changes in a
-            // second: the states are not followed (the base is given) until
-            // the state ends by itself.
+            // pointer... a new picture every frame. A change with no input of
+            // the user since the value was given (watcher.input()) is the
+            // value's own doing: more than 8 of those in a row, and the
+            // states are let go (the base is given) until the user changes
+            // the state. What the user does is never counted: clicks as fast
+            // as they come each show their state.
             property bool calm: false
             property int changes: 0
             property double counted: 0
+            // the user's input when the value was last given (-1: never)
+            property double givenAt: -1
             // (the value is given once Qt has finished telling the state:
             // given while it tells it, a value that ends the state itself,
             // `:pressed { visible: false }`, would come back into `holding`
@@ -1097,26 +1106,34 @@ Item {
                 onTriggered: stateHolder.apply()
             }
             function stateChanged() {
-                const now = Date.now()
-                if (now - counted > 1000) {
-                    counted = now
-                    changes = 0
-                }
-                if (calm && holding < 0) {
+                if (watcher.input() !== givenAt) {
+                    // (the user's doing)
                     calm = false
-                    counted = now
                     changes = 0
-                } else if (++changes > 8) {
-                    calm = true
+                } else {
+                    // (in a row, each within 1.5 s of the last: a flip slowed
+                    // by an animation is caught as well as one every frame)
+                    const now = watcher.clock()
+                    if (now - counted > 1500)
+                        changes = 0
+                    counted = now
+                    if (++changes > 8)
+                        calm = true
                 }
                 later.restart()
             }
             function apply() {
                 const at = calm ? -1 : holding
                 const gives = live && (at >= 0 || hasBase)
-                if (gives)
-                    value = at >= 0 ? cascade[at].value : base
                 const gave = when
+                if (gives) {
+                    const next = at >= 0 ? cascade[at].value : base
+                    if (!gave || next !== value)
+                        givenAt = watcher.input()
+                    value = next
+                } else if (gave) {
+                    givenAt = watcher.input()
+                }
                 when = gives
                 // (given back just above; what had no value of its own
                 // follows its content again, see _giveBack. `value` is

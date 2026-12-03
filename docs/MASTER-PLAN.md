@@ -84,8 +84,11 @@ What is being worked on, updated as it changes (2026-12-03):
   change signal). Nothing is matched again when a state changes: only that property's value is switched. The
   editor completes the state names after a colon. After the review: the value is given on the next turn of the
   event loop (given while Qt set the state, `:pressed { visible: false }` looped and stayed hidden); more than 8
-  changes of the state in a second (a `:hover` that shrinks the element under the pointer flips every frame)
-  and the states are let go until the state ends; no `x`/`y` in a state rule. Tests: made.cpp section 4.
+  changes in a row (each within 1.5 s) that the value caused itself (a `:hover` that shrinks the element under the pointer
+  flips every frame; a change counts only when no mouse, key, wheel or touch input came since the value was
+  given, `ThemeItemWatcher::input()`) and the states are let go until the user changes the state, so fast
+  clicks always show their state; a forward-only clock; no `x`/`y` in a state rule, nor offered by the
+  completion there. Tests: made.cpp section 4 (the flipper, the hider, 8 fast clicks on a hover+pressed pair).
 - 📋 **Move to the Recycle Bin** (discussion #288): a play bar button, off until added in Customize interface; it
   asks, stops the file, moves it to the Recycle Bin (the Trash on macOS and Linux) and plays the next item.
 

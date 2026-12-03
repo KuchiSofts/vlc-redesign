@@ -424,6 +424,7 @@ Theme parse(const QString &text, QList<Issue> *issues)
         }
         ElementRule rule;
         rule.selector = selector;
+        rule.scoped = !media.isEmpty();
 
         const qsizetype open = brace + 1;
         const qsizetype close = source.indexOf(QLatin1Char('}'), open);

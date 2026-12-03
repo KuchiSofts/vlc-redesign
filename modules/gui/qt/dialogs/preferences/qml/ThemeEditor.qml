@@ -12,10 +12,9 @@ import VLC.Style
 import VLC.Widgets as Widgets
 
 // The theme editor (Settings > General > Appearance > Colors > Edit theme): a
-// window of its own, beside VLC's (stuck to its side, its height; on the
-// other side when there is no room; dragged away by its title it stays where
-// it is left, and comes back to the side when let go near it). Every change
-// is drawn on the interface as it is made.
+// window of its own that reads as part of VLC's, always on its side (its
+// height; the other side when there is no room, inside it when there is none
+// on either). Every change is drawn on the interface as it is made.
 //
 //  - Pick: click any element of VLC; its background and text colors open here
 //  - Themes: the ones that come with VLC, Original and Slate
@@ -48,6 +47,20 @@ Window {
     // what the theme gives it already: { property: value }
     readonly property var pickedOverrides: pickedElement ? controller.elementValues(text, pickedElement.selector, editingDark)
                                                          : ({})
+    // its properties' names: the element's own, then what the theme adds
+    // (changed only when the names do: the rows stay, a field keeps its focus)
+    property var pickedNames: []
+    function _updatePickedNames() {
+        const names = pickedElement ? Object.keys(pickedElement.values) : []
+        for (const name in pickedOverrides) {
+            if (!names.includes(name))
+                names.push(name)
+        }
+        if (names.join("|") !== pickedNames.join("|"))
+            pickedNames = names
+    }
+    onPickedElementChanged: _updatePickedNames()
+    onPickedOverridesChanged: _updatePickedNames()
     // a property of the element edited (an empty value: back to VLC's own)
     function setElementProperty(name, value) {
         if (!pickedElement || String(name).trim().length === 0)
@@ -358,8 +371,10 @@ Window {
         const mainRight = _main.x + _main.width - margin
         const overlap = Math.max(0, Math.min(x + width, mainRight) - Math.max(x, mainLeft))
         VLCStyle.themeEditorInsetOnLeft = x + width / 2 < _main.x + _main.width / 2
-        VLCStyle.themeEditorInset = overlap > 1 ? overlap : 0
+        // (Wayland places the windows itself: nowhere known to make room)
+        VLCStyle.themeEditorInset = overlap > 1 && !_wayland ? overlap : 0
     }
+    readonly property bool _wayland: Qt.platform.pluginName.startsWith("wayland")
     Connections {
         target: root._main
         enabled: root.visible
@@ -460,7 +475,13 @@ Window {
             target: null
             grabPermissions: PointerHandler.TakeOverForbidden
             onActiveChanged: {
-                if (active && root._main)
+                if (!active || !root._main)
+                    return
+                // (Wayland moves a window only from a press on it: this one;
+                // a full screen window is not moved)
+                if (root._wayland)
+                    root.startSystemMove()
+                else if (root._main.visibility === Window.Windowed || root._main.visibility === Window.Maximized)
                     root._main.startSystemMove()
             }
         }
@@ -511,14 +532,17 @@ Window {
         width: root.px(5)
         anchors.top: titleBar.bottom
         anchors.bottom: parent.bottom
-        x: root._onLeft ? 0 : parent.width - width
+        // (over the main window's side, its outer side is the screen's edge:
+        // the inner one then)
+        readonly property bool atLeft: root._onLeft !== (VLCStyle.themeEditorInset > 0)
+        x: atLeft ? 0 : parent.width - width
         cursorShape: Qt.SizeHorCursor
         // (macOS: no system resize of a frameless window, done here)
         property bool manual: false
         property point pressedAt
         property rect startGeometry
         onPressed: (mouse) => {
-            manual = !root.startSystemResize(root._onLeft ? Qt.LeftEdge : Qt.RightEdge)
+            manual = !root.startSystemResize(atLeft ? Qt.LeftEdge : Qt.RightEdge)
             if (manual) {
                 pressedAt = mapToGlobal(mouse.x, mouse.y)
                 startGeometry = Qt.rect(root.x, root.y, root.width, root.height)
@@ -528,7 +552,7 @@ Window {
             if (!manual || !pressed)
                 return
             const dx = mapToGlobal(mouse.x, mouse.y).x - pressedAt.x
-            if (!root._onLeft) {
+            if (!atLeft) {
                 root.width = Math.max(root.minimumWidth, startGeometry.width + dx)
             } else {
                 const w = Math.max(root.minimumWidth, startGeometry.width - dx)
@@ -891,23 +915,13 @@ Window {
                             elide: Text.ElideRight
                         }
                         Repeater {
-                            model: {
-                                if (!root.pickedElement)
-                                    return []
-                                // the element's own, then what the theme adds to it
-                                const names = Object.keys(root.pickedElement.values)
-                                for (const name in root.pickedOverrides) {
-                                    if (!names.includes(name))
-                                        names.push(name)
-                                }
-                                return names
-                            }
+                            model: root.pickedNames
                             delegate: Item {
                                 id: propertyRow
                                 required property string modelData
                                 readonly property bool overridden: root.pickedOverrides[modelData] !== undefined
                                 readonly property string shown: overridden ? String(root.pickedOverrides[modelData])
-                                                                           : String(root.pickedElement.values[modelData] ?? "")
+                                                                           : String(root.pickedElement?.values[modelData] ?? "")
                                 width: pickedColumn.width
                                 height: root.px(34)
 

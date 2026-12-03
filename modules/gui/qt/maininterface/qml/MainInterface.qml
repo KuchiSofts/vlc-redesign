@@ -66,7 +66,9 @@ Item {
                                                  g_mainInterface.width, g_mainInterface.height)
     function _fitOverlay() {
         const overlay = Overlay.overlay
-        if (!overlay || Qt.platform.os === "windows")
+        // (Windows: the same rectangle, until the theme editor takes a side
+        // of the window: the dialogs keep to the interface then too)
+        if (!overlay || (Qt.platform.os === "windows" && !_insetUsed))
             return
         const r = _overlayRect
         if (overlay.x !== r.x) overlay.x = r.x
@@ -75,10 +77,19 @@ Item {
         if (overlay.height !== r.height) overlay.height = r.height
     }
     on_OverlayRectChanged: _fitOverlay()
+    property bool _insetUsed: false
+    Connections {
+        target: VLCStyle
+        function onThemeEditorInsetChanged() {
+            if (VLCStyle.themeEditorInset > 0)
+                root._insetUsed = true
+            root._fitOverlay()
+        }
+    }
     Component.onCompleted: _fitOverlay()
     Connections {
         // Qt puts it back on the whole window when the window is resized
-        target: Qt.platform.os === "windows" ? null : Overlay.overlay
+        target: (Qt.platform.os === "windows" && !root._insetUsed) ? null : Overlay.overlay
         function onXChanged() { root._fitOverlay() }
         function onYChanged() { root._fitOverlay() }
         function onWidthChanged() { root._fitOverlay() }
@@ -149,10 +160,12 @@ Item {
         anchors.topMargin: MainCtx.windowExtendedMargin
         // (the theme editor over a side of the window, when there is no room
         // beside it, maximized or full screen: the interface beside it)
-        anchors.leftMargin: MainCtx.windowExtendedMargin
-                            + (VLCStyle.themeEditorInsetOnLeft ? VLCStyle.themeEditorInset : 0)
-        anchors.rightMargin: MainCtx.windowExtendedMargin
-                             + (VLCStyle.themeEditorInsetOnLeft ? 0 : VLCStyle.themeEditorInset)
+        // (the margins are mirrored with the interface, right to left: the
+        // side is the window's)
+        readonly property bool _insetAtLeftAnchor: VLCStyle.themeEditorInsetOnLeft
+                                                   !== (Qt.application.layoutDirection === Qt.RightToLeft)
+        anchors.leftMargin: MainCtx.windowExtendedMargin + (_insetAtLeftAnchor ? VLCStyle.themeEditorInset : 0)
+        anchors.rightMargin: MainCtx.windowExtendedMargin + (_insetAtLeftAnchor ? 0 : VLCStyle.themeEditorInset)
         anchors.bottomMargin: MainCtx.windowExtendedMargin
 
         Binding {

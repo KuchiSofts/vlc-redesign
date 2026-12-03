@@ -322,12 +322,12 @@ QtObject {
                 if (role !== undefined)
                     return role
             }
-            // (a light value given as a color, not a text: a ColorContext's,
-            // drawn in the palette already)
-            if (!isDark && lightValue !== undefined && typeof lightValue !== "string")
-                return lightValue
             const value = _themed(isDark ? _designGrey(darkValue) : darkValue,
                                   isDark ? _designGrey(lightValue) : lightValue, isDark)
+            // (the light value itself, given as a color and not a text: a
+            // ColorContext's, drawn in the palette already)
+            if (!isDark && lightValue !== undefined && typeof lightValue !== "string" && value === lightValue)
+                return value
             if (!increaseContrast)
                 return _tint(value, isDark)
             return _tint((isDark ? _contrastDark : _contrastLight)[value.toString().toLowerCase()] ?? value, isDark)

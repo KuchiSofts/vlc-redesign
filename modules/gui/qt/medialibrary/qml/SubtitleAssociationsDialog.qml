@@ -495,7 +495,7 @@ Widgets.RedesignDialog {
                 x: Math.round(start)
                 width: Math.max(1, Math.round(end) - x)
                 height: dashedLine.height
-                color: VLCStyle.redesign.color(Qt.rgba(55 / 255, 55 / 255, 55 / 255, 0.5), Qt.rgba(0.4, 0.4, 0.4, 0.5))
+                color: VLCStyle.redesign.color(Qt.rgba(55 / 255, 55 / 255, 55 / 255, 0.5), "#80666666")
             }
         }
     }

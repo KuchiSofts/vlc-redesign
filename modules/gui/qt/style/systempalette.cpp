@@ -400,11 +400,11 @@ void SystemPalette::setCtx(MainCtx* ctx)
     if (ctx == m_ctx)
         return;
     if (m_ctx)
-        disconnect(m_ctx, &MainCtx::paletteChanged, this, &SystemPalette::paletteChanged);
+        disconnect(m_ctx, &MainCtx::paletteChanged, this, &SystemPalette::tintChanged);
     m_ctx = ctx;
     // another palette of Colors: these colors are drawn again
     if (m_ctx)
-        connect(m_ctx, &MainCtx::paletteChanged, this, &SystemPalette::paletteChanged);
+        connect(m_ctx, &MainCtx::paletteChanged, this, &SystemPalette::tintChanged);
     emit ctxChanged();
     updatePalette();
 }

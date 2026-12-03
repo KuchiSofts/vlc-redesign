@@ -1,0 +1,67 @@
+/****************************************************************************
+ * Copyright (C) 2026 VLC authors and VideoLAN
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ ****************************************************************************/
+import QtQuick
+import VLC.Style
+
+// The elements a selector of the theme names, shown over the interface as a
+// browser's inspector shows them: while the theme editor's pointer is on a
+// rule of its code, or on the element it picked (VLCStyle.themeHighlight).
+// How many there are goes back to the editor (VLCStyle.themeHighlightCount).
+Item {
+    id: root
+
+    readonly property string selector: VLCStyle.themeHighlight
+    // [rect], in this item's coordinates
+    property var rects: []
+
+    visible: rects.length > 0
+    enabled: false
+
+    function refresh() {
+        const styler = VLCStyle.themeStyler
+        if (!styler || selector.length === 0) {
+            if (rects.length > 0)
+                rects = []
+            VLCStyle.themeHighlightCount = -1
+            return
+        }
+        const found = styler.matching(selector, 60)
+        const list = []
+        for (const item of found) {
+            if (!item.visible || item.width <= 0 || item.height <= 0)
+                continue
+            const r = item.mapToItem(root, 0, 0, item.width, item.height)
+            // (what is in the window)
+            if (r.x + r.width > 0 && r.y + r.height > 0 && r.x < root.width && r.y < root.height)
+                list.push({ x: r.x, y: r.y, width: r.width, height: r.height })
+        }
+        VLCStyle.themeHighlightCount = found.length
+        // (the same places: nothing drawn again)
+        if (JSON.stringify(list) !== JSON.stringify(rects))
+            rects = list
+    }
+
+    onSelectorChanged: refresh()
+    Timer {
+        interval: 150
+        repeat: true
+        running: root.selector.length > 0
+        onTriggered: root.refresh()
+    }
+
+    Repeater {
+        model: root.rects
+        Rectangle {
+            required property var modelData
+            x: modelData.x
+            y: modelData.y
+            width: modelData.width
+            height: modelData.height
+            color: Qt.rgba(VLCStyle.redesign.accent.r, VLCStyle.redesign.accent.g, VLCStyle.redesign.accent.b, 0.22)
+            border.width: Math.max(1, VLCStyle.dp(2, VLCStyle.scale))
+            border.color: VLCStyle.redesign.accent
+        }
+    }
+}

@@ -661,6 +661,9 @@ bool MainCtx::otherWindowsOpen() const
 
 MainCtx::~MainCtx()
 {
+    /* closed properly: the theme's rules did not stop it */
+    clearPaletteGuard();
+
     /* no meter any more: the volume's message on the video again */
     var_SetBool(VLC_OBJECT(vlc_object_instance(p_intf)), "intf-volume-meter", false);
     /* nor the feedback of the keys: the core's messages, at once */
@@ -2270,9 +2273,55 @@ void MainCtx::showPalette(const QString &choice, const QString &theme)
     emit paletteChanged();
 }
 
+// A theme's element rules change the interface itself (sizes, what is
+// shown): one that stops VLC from starting must not stop it twice. The guard
+// is set in the settings when a start applies rules, and cleared once VLC
+// has run a while (or closed properly); a start that finds it set leaves the
+// rules off, and they stay off until the user turns them on again or changes
+// the theme (paletteTrustRules).
+void MainCtx::armPaletteGuard()
+{
+    if (m_paletteGuardArmed)
+        return;
+    m_paletteGuardArmed = true;
+    getSettings()->setValue(QStringLiteral("redesign/theme-guard"), true);
+    getSettings()->sync();
+    QTimer::singleShot(15000, this, &MainCtx::clearPaletteGuard);
+}
+
+void MainCtx::clearPaletteGuard()
+{
+    if (!m_paletteGuardArmed)
+        return;
+    m_paletteGuardArmed = false;
+    getSettings()->setValue(QStringLiteral("redesign/theme-guard"), false);
+    getSettings()->sync();
+}
+
+void MainCtx::paletteTrustRules()
+{
+    if (!m_paletteRulesOff)
+        return;
+    m_paletteRulesOff = false;
+    getSettings()->setValue(QStringLiteral("redesign/theme-guard"), false);
+    emit paletteChanged();
+}
+
+QStringList MainCtx::paletteIconNames() const
+{
+    QStringList names;
+    const QDir icons(QStringLiteral(":/redesign/icons"));
+    for (const QString &name : icons.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name))
+        if (QFile::exists(icons.filePath(name) + QStringLiteral("/default.svg")))
+            names.append(name);
+    return names;
+}
+
 QVariantList MainCtx::paletteElementRules() const
 {
     QVariantList rules;
+    if (m_paletteRulesOff)
+        return rules;
     const QList<RedesignPalette::ElementRule> &list = paletteDark() ? m_paletteScheme.darkElements
                                                                     : m_paletteScheme.lightElements;
     for (const RedesignPalette::ElementRule &rule : list)
@@ -2350,6 +2399,8 @@ void MainCtx::previewPalette(const QString &choice, const QString &theme)
 void MainCtx::savePalette(const QString &choice, const QString &theme)
 {
     const QString kind = RedesignPalette::isValidChoice(choice) ? choice : RedesignPalette::originalChoice();
+    // (the user's own choice, made now: its rules apply)
+    paletteTrustRules();
     setSettingValue(QStringLiteral("redesign/palette"), kind);
     // (the custom theme is kept when another palette is chosen: choosing
     // Custom again brings it back)
@@ -2363,6 +2414,15 @@ void MainCtx::restorePalette()
     const QString choice = getSettings()->value(QStringLiteral("redesign/palette"),
                                                 RedesignPalette::originalChoice()).toString();
     const QString theme = getSettings()->value(QStringLiteral("redesign/theme")).toString();
+    // the first time (the start): the guard
+    if (m_paletteRevision == 0 && choice == RedesignPalette::customChoice()
+        && RedesignPalette::parse(theme).hasElements())
+    {
+        if (getSettings()->value(QStringLiteral("redesign/theme-guard"), false).toBool())
+            m_paletteRulesOff = true;
+        else
+            armPaletteGuard();
+    }
     showPalette(choice, theme);
 }
 

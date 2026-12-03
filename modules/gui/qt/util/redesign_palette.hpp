@@ -105,7 +105,8 @@ struct Theme
 // What a theme's text says wrong: the line (from 1), and what
 struct Issue
 {
-    enum Kind { Syntax, UnknownProperty, NotAColor };
+    // (NotSafe: a value a shared theme may not carry; TooLarge: over a limit)
+    enum Kind { Syntax, UnknownProperty, NotAColor, NotSafe, TooLarge };
     int line;
     Kind kind;
     QString text;
@@ -142,6 +143,24 @@ Theme parse(const QString &text, QList<Issue> *issues = nullptr);
 // a theme's --accent of :root; an --accent of a scheme is read, but the
 // interface shows the accent of the scheme the theme was applied in)
 QString themeText(const Tint &tint, const QColor &accent);
+
+// A theme is a file people share: what it may hold at most. A text over
+// maxThemeLength is not read at all; the rules and the properties over the
+// limits are left out (and told as issues).
+constexpr qsizetype maxThemeLength = 512 * 1024;
+constexpr int maxElementRules = 300;
+constexpr int maxRuleProperties = 48;
+constexpr int maxSelectorSteps = 16;
+
+// An element selector as it is compared: one space between its steps,
+// " > " for "directly inside" ("A>B" and "A  >  B" are "A > B")
+QString normalizedSelector(const QString &selector);
+
+// Whether a value is one a theme may give an icon's source: one of VLC's own
+// icons by its name, icon(play), or a PNG written in the theme itself,
+// url(data:image/png;base64,...), of 512 x 512 pixels at most. Never a file
+// or an address: a theme cannot make the interface load anything.
+bool safeIconValue(const QString &value);
 
 // The text with a property of an element's rule set (the rule added if it
 // is missing), or taken out (an empty value; the rule with its last one)

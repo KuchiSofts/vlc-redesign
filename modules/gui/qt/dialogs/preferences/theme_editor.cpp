@@ -14,8 +14,13 @@
 
 #include "util/redesign_palette.hpp"
 
+#include <QBuffer>
+#include <QClipboard>
 #include <QDir>
 #include <QFile>
+#include <QGuiApplication>
+#include <QImage>
+#include <QImageReader>
 #include <QQuickTextDocument>
 #include <QRegularExpression>
 #include <QSaveFile>
@@ -225,7 +230,9 @@ QVariantList ThemeEditorController::check(const QString &text)
     for (const RedesignPalette::Issue &issue : issues)
     {
         const char *kind = issue.kind == RedesignPalette::Issue::UnknownProperty ? "property"
-                           : issue.kind == RedesignPalette::Issue::NotAColor ? "color" : "syntax";
+                           : issue.kind == RedesignPalette::Issue::NotAColor ? "color"
+                           : issue.kind == RedesignPalette::Issue::NotSafe ? "unsafe"
+                           : issue.kind == RedesignPalette::Issue::TooLarge ? "large" : "syntax";
         list.append(QVariantMap { { QStringLiteral("line"), issue.line },
                                   { QStringLiteral("kind"), QString::fromLatin1(kind) },
                                   { QStringLiteral("text"), issue.text } });
@@ -255,7 +262,7 @@ QVariantMap ThemeEditorController::elementValues(const QString &text, const QStr
 {
     const RedesignPalette::Theme theme = RedesignPalette::parse(text);
     QVariantMap map;
-    const QString wanted = selector.simplified();
+    const QString wanted = RedesignPalette::normalizedSelector(selector);
     for (const RedesignPalette::ElementRule &rule : dark ? theme.darkElements : theme.lightElements)
         if (rule.selector == wanted && !rule.scoped)
             for (const auto &property : rule.properties)
@@ -360,6 +367,43 @@ QString ThemeEditorController::readFile(const QString &path) const
     if (path.isEmpty() || file.size() > maxThemeSize || !file.open(QIODevice::ReadOnly))
         return {};
     return QString::fromUtf8(file.readAll());
+}
+
+QString ThemeEditorController::iconData(const QString &path) const
+{
+    // (a picture the user chose on this computer: read here, once, and kept
+    // in the theme as a small PNG; the theme itself never names a file)
+    QFile file(path);
+    if (path.isEmpty() || file.size() > 8 * 1024 * 1024)
+        return {};
+    QImageReader reader(path);
+    const QSize size = reader.size();
+    const int side = 96;
+    if (size.isValid() && !size.isEmpty())
+        reader.setScaledSize(size.scaled(side, side, Qt::KeepAspectRatio));
+    QImage image = reader.read();
+    if (image.isNull())
+        return {};
+    if (image.width() > side || image.height() > side)
+        image = image.scaled(side, side, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    QByteArray png;
+    QBuffer buffer(&png);
+    if (!buffer.open(QIODevice::WriteOnly) || !image.save(&buffer, "PNG"))
+        return {};
+    const QString value = QStringLiteral("url(data:image/png;base64,%1)").arg(QString::fromLatin1(png.toBase64()));
+    return RedesignPalette::safeIconValue(value) ? value : QString();
+}
+
+void ThemeEditorController::copyText(const QString &text) const
+{
+    if (QClipboard *clipboard = QGuiApplication::clipboard())
+        clipboard->setText(text);
+}
+
+QString ThemeEditorController::clipboardText() const
+{
+    const QClipboard *clipboard = QGuiApplication::clipboard();
+    return clipboard ? clipboard->text().left(RedesignPalette::maxThemeLength) : QString();
 }
 
 QString ThemeEditorController::exportPath() const

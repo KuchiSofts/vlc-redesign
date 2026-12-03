@@ -105,6 +105,15 @@ public:
     // A theme's name, description and author (its first comment: @name...)
     Q_INVOKABLE QVariantMap themeInfo(const QString &text) const;
 
+    // A picture file of the user's (PNG, SVG...) as an icon a theme can carry:
+    // url(data:image/png;base64,...), drawn at 96 pixels at most; "" when it
+    // cannot be read
+    Q_INVOKABLE QString iconData(const QString &path) const;
+    // The theme to and from the clipboard (how themes are shared: pasted in
+    // a post, copied from one); what is read is cut at a theme's limit
+    Q_INVOKABLE void copyText(const QString &text) const;
+    Q_INVOKABLE QString clipboardText() const;
+
     // A theme file read (empty and false on an error), and written; where
     // Export offers to save it (Documents)
     Q_INVOKABLE QString readFile(const QString &path) const;

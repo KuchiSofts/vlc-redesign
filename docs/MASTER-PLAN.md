@@ -60,7 +60,10 @@ What is being worked on, updated as it changes (2026-12-03):
   centered text went left, a Hebrew one changed side). A theme's picture asked with one side is drawn at that
   size. The editor writes and completes `AlignHCenter` by its name.
   The code's line numbers stay at the view's edge when the code is moved sideways (they went with it), and only
-  the lines in view have one (each line had its item: a pasted text of half a million lines, as many).
+  the lines in view have one (each line had its item: a pasted text of half a million lines, as many). Each number
+  sits on its line at every size (the step was the font's line spacing, 16.92 pixels where the text field uses 17:
+  a line off 200 lines down); in a right-to-left interface the numbers keep their side and the scroll bar stays
+  off them.
 - 📋 **Move to the Recycle Bin** (discussion #288): a play bar button, off until added in Customize interface; it
   asks, stops the file, moves it to the Recycle Bin (the Trash on macOS and Linux) and plays the next item.
 

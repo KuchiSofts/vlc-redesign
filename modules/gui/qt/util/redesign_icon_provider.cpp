@@ -281,10 +281,11 @@ QImage ThemeIconProvider::requestImage(const QString &id, QSize *size, const QSi
                                  .expandedTo(QSize(1, 1));
         if (target != image.size())
         {
-            image = image.scaled(target, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-            // (no memory for it)
-            if (image.isNull())
-                return nothing();
+            // (no memory for it: the picture stays at its own size, the
+            // element draws it at the size it has)
+            const QImage scaled = image.scaled(target, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+            if (!scaled.isNull())
+                image = scaled;
         }
     }
     if (size)

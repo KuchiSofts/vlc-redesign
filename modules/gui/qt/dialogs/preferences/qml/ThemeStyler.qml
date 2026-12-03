@@ -48,7 +48,7 @@ Item {
     property var _parsed: []
     // The interface as the last pass saw it, a tree of entries beside the
     // items' own: { item, type, name, nth, index, moved, bindings: {
-    // "property": Binding }, kids: [entry] }. An item is found again by its
+    // "property": Binding }, follows, kids: [entry] }. An item is found again by its
     // place among its parent's children, never by a search (a Map of QML is
     // searched from its start: thousands of items at each pass).
     property var _tree: null
@@ -207,9 +207,10 @@ Item {
         return found
     }
 
-    // An element's step: its name or its type, with the row it is (a list's)
-    // and, when another in what holds it would read the same, which of its
-    // type it is there
+    // An element's step: its name when no other in what holds it has the same
+    // (in the same row of a list), else its type; with the row it is (a
+    // list's) and, when another of its type there would read the same, which
+    // of its type it is
     function _stepOf(item) {
         const type = typeOf(item)
         const name = item.objectName ?? ""
@@ -217,7 +218,8 @@ Item {
         const index = _indexOf(item)
         let same = 0
         let nth = 0
-        let twin = false
+        let nameTwin = false
+        let typeTwin = false
         const parent = item.parent
         if (parent) {
             const children = parent.children
@@ -230,15 +232,17 @@ Item {
                     nth = same
                     continue
                 }
-                if (named ? (other.objectName ?? "") === name
-                          : alike && (index < 0 || _indexOf(other) === index))
-                    twin = true
+                const sameRow = _indexOf(other) === index
+                if (named && sameRow && (other.objectName ?? "") === name)
+                    nameTwin = true
+                if (alike && sameRow)
+                    typeTwin = true
             }
         }
-        let step = named ? "#" + name : type
+        let step = named && !nameTwin ? "#" + name : type
         if (index >= 0)
             step += ":index(" + index + ")"
-        if (twin && nth > 0)
+        if (step[0] !== "#" && typeTwin && nth > 0)
             step += ":nth(" + nth + ")"
         return step
     }
@@ -379,8 +383,12 @@ Item {
                          : t.endsWith("px") ? VLCStyle.dp(parseFloat(t), VLCStyle.scale) : parseFloat(t)
             return isFinite(number) ? _clamped(name, number) : undefined
         }
-        if (typeof current === "boolean")
-            return ["true", "on", "yes", "1"].includes(t.toLowerCase())
+        if (typeof current === "boolean") {
+            const on = ["true", "on", "yes", "1"].includes(t.toLowerCase())
+            // (a theme hides what it does not want; what VLC itself keeps
+            // hidden is not a theme's to show)
+            return name === "visible" && on ? undefined : on
+        }
         // a color ("#rrggbbaa" as CSS writes it: the alpha last)
         if (_isColor(current)) {
             try {
@@ -409,69 +417,120 @@ Item {
         return Math.max(-8192, Math.min(8192, number))
     }
 
-    function _apply(item, rule, entry) {
-        const bindings = entry.bindings
-        for (const property in rule.properties) {
-            // (the parser left the others out already: twice is safer)
-            if (!_offered.includes(property))
+    // What the rules give an item now: { "property": { target, name, value } }
+    // (the last rule that sets a property gives it its value)
+    function _wanted(item, chain) {
+        const wanted = {}
+        for (const rule of _parsed) {
+            if (!_matches(rule.steps, chain))
                 continue
-            let target = item
-            let name = property
-            // a group that is an object of its own (border.width: the border's
-            // width); a value's part stays a path on the item (font.pixelSize)
-            const dot = property.indexOf(".")
-            let current
-            try {
-                if (dot > 0) {
-                    const group = item[property.slice(0, dot)]
-                    if (group === undefined || group === null)
-                        continue
-                    if (group.objectName !== undefined) {
-                        target = group
-                        name = property.slice(dot + 1)
-                        current = target[name]
+            for (const property in rule.properties) {
+                // (the parser left the others out already: twice is safer)
+                if (!_offered.includes(property) && !MainCtx.paletteRuleProperty(property))
+                    continue
+                let target = item
+                let name = property
+                // a group that is an object of its own (border.width: the
+                // border's width); a value's part stays a path on the item
+                // (font.pixelSize)
+                const dot = property.indexOf(".")
+                let current
+                try {
+                    if (dot > 0) {
+                        const group = item[property.slice(0, dot)]
+                        if (group === undefined || group === null)
+                            continue
+                        if (group.objectName !== undefined) {
+                            target = group
+                            name = property.slice(dot + 1)
+                            current = target[name]
+                        } else {
+                            current = group[property.slice(dot + 1)]
+                        }
                     } else {
-                        current = group[property.slice(dot + 1)]
+                        current = target[name]
                     }
-                } else {
-                    current = target[name]
+                } catch (e) {
+                    continue
                 }
-            } catch (e) {
-                continue
+                if (current === undefined)
+                    continue
+                // (a color by its name alone, "...Color": only where a color is)
+                if (!_offered.includes(property) && !_isColor(current))
+                    continue
+                const value = _value(rule.properties[property], current, property, item)
+                if (value !== undefined)
+                    wanted[property] = { target: target, name: name, value: value }
             }
-            if (current === undefined)
-                continue
-            const value = _value(rule.properties[property], current, property, item)
-            if (value === undefined)
-                continue
-            // one Binding for a property: a later rule gives it its value
-            const known = bindings[property]
-            if (known) {
-                known.value = value
-                continue
+        }
+        return wanted
+    }
+
+    // An entry's Bindings made to be what the rules give its item: the ones
+    // whose property is still set are kept (their value given: nothing is
+    // drawn twice), the others released, the new ones made. One Binding for
+    // a property.
+    function _settle(entry, wanted) {
+        const item = entry.item
+        for (const property in entry.bindings) {
+            if (wanted[property] === undefined)
+                _giveBack(entry, property)
+        }
+        for (const property in wanted) {
+            const given = wanted[property]
+            const known = entry.bindings[property]
+            if (known !== undefined) {
+                try {
+                    if (known.when !== undefined) {
+                        known.value = given.value
+                        continue
+                    }
+                } catch (e) {
+                }
+                delete entry.bindings[property]
             }
-            const binding = ruleBinding.createObject(item, { target: target, property: name, value: value })
-            if (binding)
-                bindings[property] = binding
+            // A width or height that follows the element's content: there is
+            // no number to give back, it follows the content again (below)
+            const follows = (property === "width" && Math.abs(item.width - item.implicitWidth) < 0.5)
+                            || (property === "height" && Math.abs(item.height - item.implicitHeight) < 0.5)
+            const binding = (follows ? followBinding : ruleBinding)
+                .createObject(item, { target: given.target, property: given.name, value: given.value })
+            if (binding) {
+                entry.bindings[property] = binding
+                if (follows)
+                    entry.follows[property] = true
+            }
         }
     }
 
-    // every property of an element given back, now (a Binding switched off
+    // A property given back to the interface, now (a Binding switched off
     // restores at once; destroyed only, it would restore later, over the next
     // rule's value)
-    function _release(entry) {
-        const bindings = entry.bindings
-        for (const name in bindings) {
-            try {
-                const binding = bindings[name]
-                if (binding && binding.when !== undefined) {
-                    binding.when = false
-                    binding.destroy()
-                }
-            } catch (e) {
+    function _giveBack(entry, property) {
+        const binding = entry.bindings[property]
+        const follows = entry.follows[property] === true
+        delete entry.bindings[property]
+        delete entry.follows[property]
+        try {
+            if (binding && binding.when !== undefined) {
+                const themed = binding.value
+                binding.when = false
+                binding.destroy()
+                // (a size that followed the content: its own binding is back
+                // if it had one; if the theme's number is still there it had
+                // none, and it follows the content again)
+                const item = entry.item
+                if (follows && item && item[property] === themed)
+                    item[property] = undefined
             }
+        } catch (e) {
         }
+    }
+    function _release(entry) {
+        for (const property in entry.bindings)
+            _giveBack(entry, property)
         entry.bindings = {}
+        entry.follows = {}
     }
     function _releaseTree(entry) {
         _release(entry)
@@ -481,31 +540,16 @@ Item {
     function _entry(item) {
         // (index -2: never matched yet)
         return { item: item, type: typeOf(item), name: item.objectName ?? "", nth: 0, index: -2, moved: false,
-                 bindings: {}, kids: [] }
+                 bindings: {}, follows: {}, kids: [] }
     }
 
-    // An entry and what is under it. Matched against the rules again: an
-    // item not seen yet, one whose place changed (a list's row given another
-    // index, another place among its like), and everything inside such a
-    // one (a rule can name the row a text is in).
-    function _walk(entry, chain, again) {
-        const item = entry.item
-        const index = _indexOf(item)
-        const match = again || entry.moved || entry.index !== index
-        if (match) {
-            _release(entry)
-            entry.index = index
-            entry.moved = false
-        }
-        chain.push(entry)
-        if (match) {
-            for (const rule of _parsed) {
-                if (_matches(rule.steps, chain))
-                    _apply(item, rule, entry)
-            }
-        }
-        // its children: their entries kept where the items are the same ones
-        const children = item.children
+    // First, the tree of entries made to be the tree of items: an entry kept
+    // where its item still is, made for an item that came, and what left is
+    // released (with what is under it). Done for the whole interface before
+    // anything is matched: an item moved under another parent gives back
+    // what it had there before it is given what it has here.
+    function _sync(entry) {
+        const children = entry.item.children
         const count = children.length
         let kids = entry.kids
         let same = kids.length === count
@@ -537,8 +581,6 @@ Item {
                 }
                 kids.push(kid)
             }
-            // the entries of what is no longer here (gone with its item, or
-            // moved under another: found there as new)
             for (const gone of old) {
                 if (gone !== null)
                     _releaseTree(gone)
@@ -546,6 +588,25 @@ Item {
             entry.kids = kids
         }
         for (let i = 0; i < count; ++i) {
+            if (!root.skip.includes(kids[i].item))
+                _sync(kids[i])
+        }
+    }
+
+    // Then an entry and what is under it matched against the rules: an item
+    // not seen yet, one whose place changed (a list's row given another
+    // index, another place among its like), and everything inside such a
+    // one (a rule can name the row a text is in).
+    function _walk(entry, chain, again) {
+        const index = _indexOf(entry.item)
+        const match = again || entry.moved || entry.index !== index
+        entry.index = index
+        entry.moved = false
+        chain.push(entry)
+        if (match)
+            _settle(entry, _wanted(entry.item, chain))
+        const kids = entry.kids
+        for (let i = 0; i < kids.length; ++i) {
             if (!root.skip.includes(kids[i].item))
                 _walk(kids[i], chain, match)
         }
@@ -570,6 +631,7 @@ Item {
                 _tree = _entry(scope)
                 _tree.nth = 1
             }
+            _sync(_tree)
             _walk(_tree, [], false)
         }
         // the first pass done: VLC is up with the theme's rules on it (the
@@ -594,6 +656,14 @@ Item {
         id: ruleBinding
         Binding {
             restoreMode: Binding.RestoreBindingOrValue
+        }
+    }
+    // (for a size that follows the element's content: its binding back if it
+    // had one, and no number put back if it had none, see _giveBack)
+    Component {
+        id: followBinding
+        Binding {
+            restoreMode: Binding.RestoreBinding
         }
     }
 }

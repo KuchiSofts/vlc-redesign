@@ -2322,6 +2322,11 @@ QStringList MainCtx::paletteRuleProperties() const
     return RedesignPalette::elementProperties();
 }
 
+bool MainCtx::paletteRuleProperty(const QString &name) const
+{
+    return RedesignPalette::isElementProperty(name);
+}
+
 QStringList MainCtx::paletteIconNames() const
 {
     QStringList names;
@@ -2421,7 +2426,10 @@ void MainCtx::savePalette(const QString &choice, const QString &theme)
         setSettingValue(QStringLiteral("redesign/theme"), theme);
     showPalette(kind, theme);
     // (the user's own choice, made now: its rules apply; after it is shown,
-    // so the theme left behind is not the one they come back on)
+    // so the theme left behind is not the one they come back on. The count
+    // of unfinished starts was another theme's: none for this one.)
+    if (!m_paletteGuardArmed)
+        getSettings()->setValue(QStringLiteral("redesign/theme-guard"), 0);
     paletteTrustRules();
 }
 

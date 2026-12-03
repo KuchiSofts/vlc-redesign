@@ -105,7 +105,7 @@ public:
     // A theme's name, description and author (its first comment: @name...)
     Q_INVOKABLE QVariantMap themeInfo(const QString &text) const;
 
-    // A picture file of the user's (PNG, SVG...) as an icon a theme can carry:
+    // A picture file of the user's (PNG, JPEG, BMP: pixels only) as an icon a theme can carry:
     // url(data:image/png;base64,...), drawn at 96 pixels at most; "" when it
     // cannot be read
     Q_INVOKABLE QString iconData(const QString &path) const;

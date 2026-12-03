@@ -169,6 +169,9 @@ public slots:
 signals:
     void sourceChanged();
     void paletteChanged();
+    // the palette of Settings > Appearance > Colors changed: the same colors
+    // are drawn in another one (ColorContext)
+    void tintChanged();
     void hasCSDImageChanged();
     void ctxChanged();
     void CSDMetricsChanged();

@@ -257,7 +257,7 @@ QVariantMap ThemeEditorController::elementValues(const QString &text, const QStr
     QVariantMap map;
     const QString wanted = selector.simplified();
     for (const RedesignPalette::ElementRule &rule : dark ? theme.darkElements : theme.lightElements)
-        if (rule.selector == wanted)
+        if (rule.selector == wanted && !rule.scoped)
             for (const auto &property : rule.properties)
                 map.insert(property.first, property.second);
     return map;

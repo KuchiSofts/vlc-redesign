@@ -358,6 +358,7 @@ bool ColorContext::setInheritedPalette(SystemPalette* palette)
     {
         connect(m_palette, &SystemPalette::sourceChanged, this, &ColorContext::colorsChanged);
         connect(m_palette, &SystemPalette::paletteChanged, this, &ColorContext::colorsChanged);
+        connect(m_palette, &SystemPalette::tintChanged, this, &ColorContext::colorsChanged);
         connect(m_palette, &SystemPalette::destroyed, this, [this](){
             if (m_hasExplicitPalette)
                 resetPalette();

@@ -124,7 +124,7 @@ MouseArea {
     }
 
     // the properties shown for an element (those it has), as the theme writes them
-    readonly property var _shown: ["opacity", "scale", "rotation", "visible", "radius", "width", "height",
+    readonly property var _shown: ["opacity", "scale", "rotation", "visible", "radius",
                                    "spacing", "padding", "border.width", "border.color", "color",
                                    "font.pixelSize", "font.family", "font.bold", "font.italic"]
     function _typeOf(item) {

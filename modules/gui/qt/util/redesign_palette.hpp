@@ -83,6 +83,8 @@ struct ElementRule
 {
     QString selector;
     QList<QPair<QString, QString>> properties;
+    // inside an @media (a scheme's only): the editor edits the others
+    bool scoped = false;
 };
 
 struct Theme

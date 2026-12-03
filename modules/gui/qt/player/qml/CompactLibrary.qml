@@ -97,7 +97,8 @@ FocusScope {
     readonly property bool _tvAvailable: Iptv.available && Iptv.enabled
     readonly property bool _tvShown: location.section === "tv"
     readonly property bool _tvHasSources: Iptv.sources.length > 0
-    readonly property var _sections: [
+    // every section of the panel (their names for the trail)
+    readonly property var _allSections: [
         { section: "home", icon: "home", title: qsTr("Home") },
         { section: "videos", icon: "videos", title: qsTr("Videos") },
         { section: "music", icon: "songs", title: qsTr("Music") },
@@ -108,6 +109,33 @@ FocusScope {
         { section: "playlists", icon: "playlist", title: qsTr("Playlists") },
         { section: "recent", icon: "recent", title: qsTr("Recent") }
     ])
+
+    // The rail: the library's sidebar as Edit Sidebar leaves it, its order,
+    // without the rows hidden, with the folders and playlists pinned to it
+    // (it listed every section, whatever the sidebar showed)
+    readonly property SidebarItems _sidebar: SidebarItems {}
+    readonly property var _sidebarSection: ({
+        home: "home", video: "videos", music: "music", folders: "folders", network: "network",
+        tv: "tv", playlists: "playlists", recent: "recent"
+    })
+    readonly property var _sections: {
+        const rows = []
+        for (const entry of _sidebar.shown) {
+            if (entry.pin) {
+                if (entry.pin.kind === "folder")
+                    rows.push({ section: "folder", icon: "folder", title: entry.title, pin: true,
+                                place: { section: "folder", folder: entry.pin.url, title: entry.title } })
+                else if (_mlAvailable)
+                    rows.push({ section: "playlist", icon: "playlist", title: entry.title, pin: true,
+                                place: { section: "playlist", playlistId: _ownId(entry.pin.id), title: entry.title } })
+                continue
+            }
+            const section = _allSections.find(s => s.section === _sidebarSection[entry.key])
+            if (section)
+                rows.push(section)
+        }
+        return rows.length > 0 ? rows : [_allSections[0]]
+    }
 
     // Leave the player for the library window, on the same section (the
     // properties of its page: null for none)
@@ -296,7 +324,7 @@ FocusScope {
         if (location.section === "folder") {
             crumbs = _folderCrumbs
         } else {
-            const entry = _sections.find(s => s.section === location.section)
+            const entry = _allSections.find(s => s.section === location.section)
             const own = { title: location.title ?? (entry ? entry.title : ""), place: location }
             crumbs = location.trail ? location.trail.concat([own]) : [own]
         }
@@ -668,21 +696,27 @@ FocusScope {
                     model: root._sections
                     delegate: SectionButton {
                         required property var modelData
-                        readonly property bool current: root.location.section === modelData.section
-                                                        || (modelData.section === "playlists"
-                                                            && root.location.section === "playlist")
+                        // (a pin: its own folder or playlist open)
+                        readonly property bool current: modelData.pin
+                            ? (modelData.section === "folder"
+                               ? root.location.section === "folder"
+                                 && String(root.location.folder) === String(modelData.place.folder)
+                               : root.location.section === "playlist"
+                                 && String(root.location.playlistId) === String(modelData.place.playlistId))
+                            : root.location.section === modelData.section
+                              || (modelData.section === "playlists" && root.location.section === "playlist")
                         iconName: modelData.icon
                         // Figma 848:1996: a section's own place, its icon in the
                         // accent; the places in it (a folder, Songs, a
                         // service...), the icon filled (grey)
                         iconState: current && modelData.icon !== "recent" ? "active"
-                                 : (!current && root._columnSection === modelData.section
+                                 : (!current && !modelData.pin && root._columnSection === modelData.section
                                     && modelData.section !== "recent" && modelData.section !== "playlists") ? "selected"
                                  : "default"
                         description: modelData.title
                         onClicked: {
                             if (!current)
-                                root.go({ section: modelData.section })
+                                root.go(modelData.place ?? { section: modelData.section })
                         }
                     }
                 }

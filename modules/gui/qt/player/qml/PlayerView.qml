@@ -107,14 +107,11 @@ FocusScope {
     // Without the bars (Figma "Player - hide UI") the frame is 10 px on
     // every side, unless it hides with them (below)
     // In fullscreen the video fills the screen: no frame, no corners
-    // Its width is a setting (discussion #285), in pixels: 4 unless changed,
+    // Its width is a setting (discussion #285), in pixels: 1 unless changed,
     // 0 for none, the design's 10; the corners follow it. It stays when the
     // controls hide over the video (the picture keeps its size), unless a
     // second setting says it goes with them: the video fills the window then
     readonly property bool _fullscreen: MainCtx.intfMainWindow.visibility === Window.FullScreen
-    // (the design's own frame and corners)
-    readonly property real _designFrame: VLCStyle.dp(10, VLCStyle.scale)
-    readonly property real _designRadius: VLCStyle.dp(9, VLCStyle.scale)
     readonly property real _frameWidth: VLCStyle.dp(MainCtx.videoFrame, VLCStyle.scale)
     // Where the pointer last moved in the window, on the video or on its
     // border: one place for both, so the border coming or going under a
@@ -131,9 +128,6 @@ FocusScope {
     readonly property bool _castTrouble: Player.rendererManager.useRenderer
                                          && (Player.rendererManager.castStatus === RendererManager.CastFailed
                                              || Player.rendererManager.firewallBlocked)
-    // (the design's 9 for its 10, one more than a thinner frame, none without one)
-    readonly property real _videoRadius: _frameWidth <= 0 ? 0
-                                         : Math.min(_designRadius, _frameWidth + VLCStyle.dp(1, VLCStyle.scale))
 
     // Right to left (Hebrew, Arabic...): the player mirrored, the library
     // and the queue on the other sides; the bar keeps its order (ControlBar)
@@ -273,84 +267,29 @@ FocusScope {
     }
 
 
-    // Drawn beside the video only: anything over it would hide the video
-    // layer, which is under the interface
-    // left, right, top, bottom
-    Repeater {
-        // (with no frame, the row under the top bar is still painted)
-        model: (rootPlayer._videoInset > 0 || rootPlayer._videoTopInset > 0) ? 4 : 0
+    // The border around the video (VideoBorder: the same in Hide UI)
+    VideoBorder {
+        video: playerSpecializationLoader
+        visible: rootPlayer._videoInset > 0 || rootPlayer._videoTopInset > 0
+        sideWidth: rootPlayer._videoInset
+        topWidth: rootPlayer._videoTopInset
+        bottomWidth: rootPlayer._videoBottomInset
+        // none on the side of the library (the right one in a right to left
+        // layout)
+        leftBand: !(compactLibrary.visible && !rootPlayer._mirrored)
+        rightBand: !(compactLibrary.visible && rootPlayer._mirrored)
 
-        Rectangle {
-            required property int index
-
-            x: {
-                if (index === 0)
-                    return playerSpecializationLoader.x - width
-                if (index === 1)
-                    return playerSpecializationLoader.x + playerSpecializationLoader.width
-                return playerSpecializationLoader.x - rootPlayer._videoInset
-            }
-            y: index === 3 ? playerSpecializationLoader.y + playerSpecializationLoader.height
-                           : playerSpecializationLoader.y - rootPlayer._videoTopInset
-            width: {
-                if (index >= 2)
-                    return playerSpecializationLoader.width + 2 * rootPlayer._videoInset
-                // none on the side of the library (the right one in a
-                // right to left layout)
-                return (index === (rootPlayer._mirrored ? 1 : 0) && compactLibrary.visible) ? 0 : rootPlayer._videoInset
-            }
-            height: {
-                if (index === 2)
-                    return rootPlayer._videoTopInset
-                if (index === 3)
-                    return rootPlayer._videoBottomInset
-                return playerSpecializationLoader.height + rootPlayer._videoTopInset + rootPlayer._videoBottomInset
-            }
-            color: VLCStyle.redesign.color(VLCStyle.redesign.playerControlBackground, "#ababaa", VLCStyle.palette.isDark)
-
-            // The border is part of the player for the pointer: a move on it
-            // shows the controls that float over the video, as a move on the
-            // video does. A move is a new place in the window: the border
-            // coming back under a still pointer is none.
-            HoverHandler {
-                onPointChanged: {
-                    if (!hovered)
-                        return
-                    const p = point.scenePosition
-                    if (Math.abs(p.x - rootPlayer._pointerPlace.x) < 0.5 && Math.abs(p.y - rootPlayer._pointerPlace.y) < 0.5)
-                        return
-                    rootPlayer._pointerPlace = Qt.point(p.x, p.y)
-                    // (the controls under the video are always there)
-                    if (!rootPlayer._controlsUnderVideo)
-                        playerToolbarVisibilityFSM.mouseMove()
-                }
-            }
-        }
-    }
-
-    // The rounded corners of the frame of the video (radius 9): the bar color
-    // outside the quarter circle, its coverage as Figma draws it
-    Repeater {
-        model: rootPlayer._videoInset > 0 ? 4 : 0
-
-        // drawn 1:1 (a coloured icon is filtered half a pixel off)
-        Image {
-            // drawn at the size shown (an SVG: sharp at any scale and zoom)
-            sourceSize: Qt.size(width, height)
-            required property int index
-
-            readonly property bool atRight: index === 1 || index === 3
-            readonly property bool atBottom: index >= 2
-
-            x: atRight ? playerSpecializationLoader.x + playerSpecializationLoader.width - width
-                       : playerSpecializationLoader.x
-            y: atBottom ? playerSpecializationLoader.y + playerSpecializationLoader.height - height
-                        : playerSpecializationLoader.y
-            width: rootPlayer._videoRadius
-            height: width
-            smooth: false
-            source: "qrc:///redesign/player/corner-" + (atBottom ? "b" : "t") + (atRight ? "r" : "l")
-                    + (VLCStyle.palette.isDark ? "-dark" : "-light") + ".svg"
+        // The border is part of the player for the pointer: a move on it
+        // shows the controls that float over the video, as a move on the
+        // video does. A move is a new place in the window: the border
+        // coming back under a still pointer is none.
+        onPointerMoved: (p) => {
+            if (Math.abs(p.x - rootPlayer._pointerPlace.x) < 0.5 && Math.abs(p.y - rootPlayer._pointerPlace.y) < 0.5)
+                return
+            rootPlayer._pointerPlace = Qt.point(p.x, p.y)
+            // (the controls under the video are always there)
+            if (!rootPlayer._controlsUnderVideo)
+                playerToolbarVisibilityFSM.mouseMove()
         }
     }
 

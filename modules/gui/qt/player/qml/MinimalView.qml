@@ -55,29 +55,25 @@ FocusScope {
                                                    Math.floor(Math.min(width, height) / 4))
                                         : 0
 
-    Rectangle {
-        anchors.fill: parent
+    // the player's own border (VideoBorder), on every side: no bars here
+    VideoBorder {
+        video: videoSurface
         visible: MainCtx.hasEmbededVideo && root._frameWidth > 0
+        sideWidth: root._frameWidth
 
         // (the pointer on the border: the window's buttons show as they do
-        // for a move on the video)
-        HoverHandler {
-            // (a move is a new place: the buttons hiding redraw the window,
-            // which tells the pointer's place again without it having moved)
-            property point last: Qt.point(-1, -1)
-            onPointChanged: {
-                if (!hovered)
-                    return
-                const p = point.scenePosition
-                if (Math.abs(p.x - last.x) < 0.5 && Math.abs(p.y - last.y) < 0.5)
-                    return
-                last = Qt.point(p.x, p.y)
-                mouseAutoHide.restart()
-                videoSurface.cursorShape = Qt.ArrowCursor
-                root._csdOnVideo = true
-            }
+        // for a move on the video. A move is a new place: the buttons hiding
+        // redraw the window, which tells the pointer's place again without
+        // it having moved.)
+        property point last: Qt.point(-1, -1)
+        onPointerMoved: (p) => {
+            if (Math.abs(p.x - last.x) < 0.5 && Math.abs(p.y - last.y) < 0.5)
+                return
+            last = Qt.point(p.x, p.y)
+            mouseAutoHide.restart()
+            videoSurface.cursorShape = Qt.ArrowCursor
+            root._csdOnVideo = true
         }
-        color: VLCStyle.redesign.color(VLCStyle.redesign.playerControlBackground, "#ababaa", VLCStyle.palette.isDark)
     }
 
     VideoSurface {

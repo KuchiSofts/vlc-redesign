@@ -13,11 +13,16 @@ page) and the release notes. Last updated: 2026-10-25, build 195 of the `redesig
 What is being worked on, updated as it changes (2026-12-03):
 
 - 🟢 **The border around the video** (discussion #285, the owner's request): `redesign/video-frame-size`, its
-  width in pixels (0 to 40; 4 by default, Figma "Player" Frame 312 uses 10), and `redesign/video-frame-autohide`
+  width in pixels (0 to 40; 1 by default (the owner, 12-03), Figma "Player" Frame 312 uses 10), and `redesign/video-frame-autohide`
   (off by default: the border stays when the controls hide, as Figma "Player - hide UI" keeps it, so the picture
   does not change size each time they show; on: it goes with them and the video fills the window). The corners
   follow the width (one more than it, 9 at most, none without a border). Hide UI (Ctrl+\\, MinimalView) had its
   own 12 px: it follows the same two settings. MainCtx videoFrame/videoFrameAutoHide, PlayerView, MinimalView.
+  One drawing for both (12-03, the owner: Hide UI's border was not the player's): `VideoBorder.qml` draws the
+  bands and the corners for PlayerView and MinimalView (Hide UI had square corners). The corners stay the
+  SVG pictures drawn 1:1: drawn as a ring cut to its square they stepped at 125 % and 150 % (Qt cuts a clip to
+  whole pixels), and a ring without the cut reaches under the control bar, 70 % opaque with transparency
+  effects. Still to do with the themes: the pictures are #1B1B1B / #ABABAA, a theme's bar colour is not.
 
 - 🟢 **Screenshot pass of the desktop, second round** (10 Nov): Artists/Albums/Genres/Recent on the redesign's cards,
   lists in the design's type (max 1200 wide), the TV guide's Update + empty state (D08), TV header at 1024, Settings

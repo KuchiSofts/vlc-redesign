@@ -975,7 +975,7 @@ void MainCtx::loadPrefs(const bool callSignals)
 
     /* "Border around the video" (pixels) and "Hide the border with the
      * controls" of the settings (discussion #285) */
-    const int videoFrame = qBound( 0, getSettings()->value( "redesign/video-frame-size", 4 ).toInt(), 40 );
+    const int videoFrame = qBound( 0, getSettings()->value( "redesign/video-frame-size", 1 ).toInt(), 40 );
     const bool videoFrameAutoHide = getSettings()->value( "redesign/video-frame-autohide", false ).toBool();
     if( videoFrame != m_videoFrame || videoFrameAutoHide != m_videoFrameAutoHide )
     {

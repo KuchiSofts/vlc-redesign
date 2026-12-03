@@ -140,7 +140,8 @@ QtObject {
         // (in the light theme, as they are: color() maps them by their grey,
         // and two roles of one dark color can't be mixed up then)
         function _token(value) {
-            return vlc_style.palette.isDark ? _tint(value, true) : value
+            // (no palette yet while the style starts: the dark one)
+            return (vlc_style.palette?.isDark ?? true) ? _tint(value, true) : value
         }
         // (a grey already drawn in the palette, a token passed to color():
         // its grey of the design, for the maps of the light theme and of

@@ -53,6 +53,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   entitlements and the hardened runtime to executables only.
 - VideoLAN's master merged up to `dbfa2e7382` (2026-12-03, 2 commits): the game music library 0.6.6, a lock
   removed from the Matroska reader's start.
+- VideoLAN's master merged up to `046110d848` (2026-12-03, 1 commit): after a seek the decoder shows every
+  frame again when frame dropping is off.
 - The release publisher also asks each workflow's own list of runs when GitHub's list by commit
   leaves a run out (it left out the Windows build of the 0.9.4 release commit).
 

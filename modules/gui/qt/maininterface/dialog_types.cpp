@@ -42,6 +42,7 @@ void MainUI::registerDialogTypes()
         qmlRegisterType<SleepTimerController>(uri, versionMajor, versionMinor, "SleepTimerController");
         qmlRegisterType<ShortcutsModel>(uri, versionMajor, versionMinor, "ShortcutsModel");
         qmlRegisterType<ThemeEditorController>(uri, versionMajor, versionMinor, "ThemeEditorController");
+        qmlRegisterType<ThemeItemWatcher>(uri, versionMajor, versionMinor, "ThemeItemWatcher");
         qmlRegisterType<VideoEffects>(uri, versionMajor, versionMinor, "VideoEffects");
         qmlRegisterType<HdrOutput>(uri, versionMajor, versionMinor, "HdrOutput");
         // the small tool windows redrawn in QML

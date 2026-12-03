@@ -48,7 +48,13 @@ What is being worked on, updated as it changes (2026-12-03):
   text, address or file; a start that did not finish with element rules leaves them off the next time
   (`redesign/theme-guard`, Settings tells). Fixed on the way: ToolTipExt marked any window but the main one
   transparent for input (meant for its own popup window), so the first tooltip in the editor made it ignore the
-  mouse.
+  mouse. v5 (12-03, no work at rest): the rules were matched against the whole interface every 350 ms (0.8 % of
+  one core with nothing happening, and a page opened showed up to 350 ms without its theme). `ThemeItemWatcher`
+  (theme_editor.*) keeps the interface as it last saw it and looks when the window draws a frame (20 times a
+  second at most, 2 s apart when nothing is drawn, a row's new index is a reason too); it tells ThemeStyler the
+  elements that changed, and only those are matched (`passAt`), before that frame is drawn. A 6,100-element
+  interface: a look 0.2 to 0.4 ms, a changed part of four elements 0.01 ms, everything 10 to 30 ms (once, when
+  the rules change). ThemeHighlight finds its elements when they change and only places them at each look.
 - 📋 **Move to the Recycle Bin** (discussion #288): a play bar button, off until added in Customize interface; it
   asks, stops the file, moves it to the Recycle Bin (the Trash on macOS and Linux) and plays the next item.
 - 🟢 **Delete file on the play bar** (discussion #288, 0.9.5): `TRASH_BUTTON` (id 0x52), off until added in

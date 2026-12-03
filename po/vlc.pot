@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: vlc 4.0.0-dev\n"
 "Report-Msgid-Bugs-To: vlc-devel@videolan.org\n"
-"POT-Creation-Date: 2026-12-03 02:41+0000\n"
+"POT-Creation-Date: 2026-12-03 03:40+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -564,7 +564,7 @@ msgstr ""
 
 #: src/audio_output/output.c:614
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:291
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:922
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1109
 msgid "Original"
 msgstr ""
 
@@ -5427,9 +5427,8 @@ msgstr ""
 #: modules/gui/qt/dialogs/open/open_panels.cpp:1473
 #: modules/gui/qt/dialogs/preferences/preferences_widgets.cpp:1792
 #: modules/gui/qt/dialogs/preferences/preferences_widgets.cpp:1900
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:571
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1289
-#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml:335
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1476
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml:338
 #: modules/gui/qt/dialogs/preferences/qml/ShortcutsCapturePopup.qml:190
 #: modules/gui/qt/dialogs/preferences/qml/ShortcutsResetPopup.qml:70
 #: modules/gui/qt/dialogs/sout/profile_selector.cpp:467
@@ -7853,6 +7852,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/dialogs_provider.cpp:564
 #: modules/gui/qt/dialogs/extended/qml/EffectsDialog.qml:153
 #: modules/gui/qt/dialogs/firstrun/qml/WhatsNewDialog.qml:39
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:469
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:345
 #: modules/gui/qt/iptv/qml/TvProgrammeDialog.qml:47
 #: modules/gui/qt/iptv/qml/TvSourceDialog.qml:166
@@ -10696,7 +10696,7 @@ msgstr ""
 #: modules/access/v4l2/v4l2.c:93
 #: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:279
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:24
-#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml:202
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml:205
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPicture.qml:18
 msgid "Hue"
 msgstr ""
@@ -17427,8 +17427,8 @@ msgstr ""
 #: modules/gui/qt/dialogs/dialogs_provider.cpp:592
 #: modules/gui/qt/dialogs/native_dialogs.cpp:35
 #: modules/gui/qt/dialogs/open/open_panels.cpp:1472
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:708
-#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml:339
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:716
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml:342
 #: modules/gui/qt/widgets/native/redesign_message_box.cpp:308
 #: modules/gui/qt/widgets/native/redesign_message_box.cpp:502
 #: modules/stream_out/chromecast/cast.cpp:1212
@@ -19253,6 +19253,7 @@ msgid "Enter a name for the new preset:"
 msgstr ""
 
 #: modules/gui/macosx/panels/VLCBookmarksWindowController.m:97
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:998
 #: modules/gui/qt/dialogs/preferences/qml/SettingsExtensions.qml:207
 #: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1304
 #: modules/gui/qt/player/qml/TracksListPage.qml:103
@@ -19716,8 +19717,8 @@ msgid "Add text"
 msgstr ""
 
 #: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:360
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:222
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:775
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:236
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:821
 #: modules/logger/file.c:215 modules/spu/marq.c:91
 msgid "Text"
 msgstr ""
@@ -19747,7 +19748,7 @@ msgstr ""
 #: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:191
 #: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:220
 #: modules/gui/qt/dialogs/dialogs_provider.cpp:557
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1290
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1477
 msgid "Apply"
 msgstr ""
 
@@ -22595,7 +22596,7 @@ msgstr ""
 
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:81
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:267
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:971
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1158
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:472
 msgid "Colors"
 msgstr ""
@@ -22818,14 +22819,14 @@ msgstr ""
 
 #: modules/gui/qt/dialogs/firstrun/qml/ThemeStep.qml:92
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:55
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:553
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:590
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:473
 msgid "Light"
 msgstr ""
 
 #: modules/gui/qt/dialogs/firstrun/qml/ThemeStep.qml:93
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:54
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:553
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:590
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:473
 msgid "Dark"
 msgstr ""
@@ -23004,11 +23005,13 @@ msgid "Extra metadata and other information are shown in this panel.\n"
 msgstr ""
 
 #: modules/gui/qt/dialogs/mediainfo/info_panels.cpp:382
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:978
 msgid "Property"
 msgstr ""
 
 #: modules/gui/qt/dialogs/mediainfo/info_panels.cpp:383
 #: modules/gui/qt/dialogs/preferences/expert_model.cpp:305
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:989
 msgid "Value"
 msgstr ""
 
@@ -24474,20 +24477,20 @@ msgid "Edit theme…"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:292
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:923
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1110
 msgid "Slate"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:309
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:441
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:226
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:240
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:471
 #: modules/gui/qt/qt.cpp:395
 msgid "Accent color"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:390
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:275
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:290
 #: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml:19
 #: modules/gui/qt/dialogs/preferences/qml/SettingsOptionRow.qml:631
 msgid "Choose a color"
@@ -24505,122 +24508,127 @@ msgstr ""
 msgid "VLC follows the system language."
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:165
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1282
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:179
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1469
 msgid "Import…"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:170
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:184
 msgid "The file could not be read."
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:178
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1283
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:192
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1470
 msgid "Export…"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:181
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:195
 msgid "The file could not be saved."
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:217
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:774
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:231
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:820
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:284
 #: share/lua/http/dialogs/mosaic_window.html:133
 msgid "Background"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:218
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:232
 msgid "Panels"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:219
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:233
 msgid "Hover"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:220
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:234
 msgid "Fields"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:221
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:235
 msgid "Lines"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:223
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:237
 msgid "Secondary text"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:224
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:238
 msgid "Muted text"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:225
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:239
 msgid "Disabled text"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:293
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:478
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:312
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:439
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:472
 msgid "Theme editor"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:495
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:497
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:765
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:553
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:773
 msgid "Pick an element"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:522
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:526
-msgid "Stick to the window"
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:565
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:567
+msgid "Move to the other side"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:603
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:610
 msgid "Visual"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:603
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1158
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:610
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1345
 msgid "Code"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:826
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:943
+#: modules/gui/qt/dialogs/preferences/qml/ShortcutsDialog.qml:361
+#: modules/gui/qt/player/qml/ControlRepeater.qml:286
+msgid "Remove %1"
+msgstr ""
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1013
 msgid "Themes"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:910
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1097
 msgid "Start from"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:960
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1147
 msgid "From a color…"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1226
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1413
 msgid "Line %1"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1227
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1414
 msgid "Not a color"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1228
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1415
 msgid "Unknown property"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1229
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1416
 msgid "Cannot be read"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml:124
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml:127
 msgid "Saturation and brightness"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml:283
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml:286
 msgid "Hex color"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml:300
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml:303
 msgid "Shown slightly adjusted to stay readable."
 msgstr ""
 
@@ -26621,11 +26629,6 @@ msgstr ""
 msgid "No key. Press to add one"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ShortcutsDialog.qml:361
-#: modules/gui/qt/player/qml/ControlRepeater.qml:286
-msgid "Remove %1"
-msgstr ""
-
 #: modules/gui/qt/dialogs/preferences/qml/ShortcutsDialog.qml:449
 msgid "Search Keyboard Shortcuts..."
 msgstr ""
@@ -27928,20 +27931,20 @@ msgstr ""
 
 #. xgettext: The step of a jump in seconds shown in full screen
 #. * ("+10 s"); a minute and more are written 1:10
-#: modules/gui/qt/maininterface/mainctx.cpp:1265
+#: modules/gui/qt/maininterface/mainctx.cpp:1272
 #, no-c-format
 msgid "%1 s"
 msgstr ""
 
-#: modules/gui/qt/maininterface/mainctx.cpp:1809
+#: modules/gui/qt/maininterface/mainctx.cpp:1816
 msgid "Paste from clipboard"
 msgstr ""
 
-#: modules/gui/qt/maininterface/mainctx.cpp:1810
+#: modules/gui/qt/maininterface/mainctx.cpp:1817
 msgid "Do you want to enqueue the following URLs into the play queue?"
 msgstr ""
 
-#: modules/gui/qt/maininterface/mainctx.cpp:1811
+#: modules/gui/qt/maininterface/mainctx.cpp:1818
 #: modules/gui/qt/medialibrary/qml/MusicAlbumsGridExpandDelegate.qml:184
 #: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:156
 #: modules/gui/qt/medialibrary/qml/MusicAlbumSectionDelegate.qml:223
@@ -27955,7 +27958,7 @@ msgstr ""
 #. * right to left (Arabic, Hebrew, Persian, Urdu...), else "LTR". Choosing
 #. * the language lays the interface out in that direction (the user can
 #. * change it under the language).
-#: modules/gui/qt/maininterface/mainctx.cpp:2230
+#: modules/gui/qt/maininterface/mainctx.cpp:2237
 msgctxt "layout direction"
 msgid "LTR"
 msgstr ""
@@ -28120,7 +28123,7 @@ msgid "Re-check"
 msgstr ""
 
 #: modules/gui/qt/maininterface/qml/SideNavigationPane.qml:48
-#: modules/gui/qt/maininterface/qml/SideNavigationPane.qml:359
+#: modules/gui/qt/maininterface/qml/SideNavigationPane.qml:360
 msgid "Add item"
 msgstr ""
 

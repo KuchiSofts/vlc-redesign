@@ -354,7 +354,7 @@ def cpp_names():
             continue
         # (an export macro may stand before the name; `final` after it)
         starts = [(m.start(), m.group(1) or m.group(2)) for m in re.finditer(
-            r"\b(?:class|struct)\s+(?:\w+\s+)??(\w+)\s*(?:final\s*)?[:{]|\bnamespace\s+(\w+)\s*\{", text)]
+            r"\b(?:class|struct)\s+(?:\w+\s+)??(\w+)\s*(?:final\s*)?[:{]|\bnamespace\s+(?:\w+\s*::\s*)*(\w+)\s*\{", text)]
         for macro in re.finditer(r"\bQML_(SINGLETON|ELEMENT|NAMED_ELEMENT)\b", text):
             owner = [s for s in starts if s[0] < macro.start()]
             if not owner:
@@ -371,6 +371,14 @@ def cpp_names():
         text = source.read_text(encoding="utf-8", errors="replace")
         if "uri" not in text:
             continue
+        # (a call in a comment registers nothing; raw strings, strings and
+        # character literals are kept whole, so a quote or a // in one does
+        # not start or end anything; a // comment goes on after a backslash)
+        text = re.sub(r'(?<!\w)(?:u8|[uUL])?R"([^()\\\s]{0,16})\(.*?\)\1"'
+                      r"|'(?:[^'\\\n]|\\.[^'\n]*)'"
+                      r'|"(?:[^"\\\n]|\\.)*"'
+                      r"|//(?:[^\\\n]|\\.)*|/\*.*?\*/",
+                      lambda m: " " if m.group().startswith("/") else m.group(), text, flags=re.S)
         for block in re.split(r"const\s+char\s*\*\s*uri\s*=\s*", text)[1:]:
             uri = re.match(r'"([^"]+)"', block)
             if not uri:
@@ -381,10 +389,11 @@ def cpp_names():
             for name in re.findall(r'qmlRegister(?:Uncreatable)?(?:Type|MetaObject)\s*(?:<[^>]*>)?\s*\([^;]*?\buri\b[^;]*?"(\w+)"',
                                    block):
                 types.setdefault(name, set()).add(uri)
-            # (any other call of that form: a qmlRegisterType kept in a
-            # variable, FlickableScrollHandler)
+            # (any call of that form but a singleton's: a qmlRegisterType kept
+            # in a variable, FlickableScrollHandler; nested template
+            # arguments; qmlRegisterExtendedType)
             for callee, name in re.findall(r'\b(\w+)\s*(?:<[^;(]*>)?\s*\(\s*uri\s*,\s*\w+\s*,\s*\w+\s*,\s*"(\w+)"', block):
-                if not callee.startswith("qmlRegister"):
+                if not callee.startswith("qmlRegisterSingleton"):
                     types.setdefault(name, set()).add(uri)
             for cls in re.findall(r"qmlRegisterTypesAndRevisions\s*<\s*(?:[\w:]+::)?(\w+)\s*>\s*\(\s*uri", block):
                 if cls in single_classes:
@@ -392,11 +401,6 @@ def cpp_names():
                 elif cls in classes:
                     types.setdefault(classes[cls], set()).add(uri)
     return singletons, types
-
-
-# Names a module of Qt gives too: a file that imports that module finds it
-# there as well
-QT_ALSO = {"IconLabel": "QtQuick.Controls.impl", "SystemPalette": "QtQuick"}
 
 
 # comments, regular expressions (after an operator or an opening bracket)
@@ -444,9 +448,12 @@ def check_qml_lists():
     for name, where in types.items():
         if name[:1].isupper():
             given.setdefault(name, set()).update(where)
-    for name, qt in QT_ALSO.items():
-        if name in given:
-            given[name].add(qt)
+    # (IconLabel, which QtQuick.Controls.impl gives too, is found there as
+    # well: Menubar.qml uses Qt's one. SystemPalette, which QtQuick gives too,
+    # counts as VLC's only, or almost every file would pass: a file that wants
+    # Qt's one names it through an alias, QQ.SystemPalette)
+    if "IconLabel" in given:
+        given["IconLabel"].add("QtQuick.Controls.impl")
     for name, (module, single) in sorted(owners.items()):
         path = QT / name
         if not path.exists():
@@ -465,11 +472,11 @@ def check_qml_lists():
                     aliases.add(found.group(2))
                 elif found:
                     imports.add(found.group(1))
-        # (names the file gives itself: its inline components, enums and
-        # functions, its enums' values)
-        local = set(re.findall(r"\b(?:component|enum|function)\s+(\w+)\s*[:{(]", code))
-        for body in re.findall(r"\benum\s+\w+\s*\{([^}]*)\}", code):
-            local |= set(re.findall(r"(\w+)\s*(?:=[^,]*)?(?:,|$)", body.strip()))
+        # (names the file gives itself: its inline components and functions;
+        # its enums' declarations are left out, their values are only reached
+        # after a dot)
+        local = set(re.findall(r"\b(?:component|function)\s+(\w+)\s*[:(]", code))
+        code = re.sub(r"\benum\s+\w+\s*\{[^}]*\}", " ", code)
         own = uris.get(module)
         # (the names the file has, once: a search for each of some 600 names
         # in each of some 500 files took half a minute)
@@ -484,7 +491,7 @@ def check_qml_lists():
                 before = code[:use.start()].rstrip()[-1:]
                 if before in ("{", ",") and re.match(r"\s*:(?!:)", code[use.end():]):
                     continue
-                problems.append(f"{name}: uses {used} without import " + " or ".join(sorted(where)))
+                problems.append(f"{name}: uses {used} without import " + " or ".join(sorted(where, key=lambda m: (not m.startswith("VLC."), m))))
                 break
     return problems
 

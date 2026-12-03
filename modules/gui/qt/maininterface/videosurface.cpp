@@ -614,10 +614,15 @@ QSGNode *VideoSurface::updatePaintNode(QSGNode *node, UpdatePaintNodeData *data)
     // `::synchronize()` runs at afterAnimating, which this frame emitted
     // before its sync: what was just marked is sent at the next frame, and an
     // interface where nothing moves would never draw one. One is asked for,
-    // through this item (a dirty item always polishes and syncs, on every
-    // render loop and render control; that next call finds no flag set).
+    // through this item: a dirty item gets one more frame (polishItems,
+    // afterAnimating, sync) from every render loop, and from the X11 render
+    // control through its sceneChanged connection. That next call finds no
+    // flag set. (The provider may be gone by then: no contents, no frame.)
     if (resync && !m_provider->supportsThreadedSurfaceUpdates())
-        QMetaObject::invokeMethod(this, &QQuickItem::update, Qt::QueuedConnection);
+        QMetaObject::invokeMethod(this, [this]() {
+            if (flags().testFlag(ItemHasContents))
+                update();
+        }, Qt::QueuedConnection);
 
     return ViewBlockingRectangle::updatePaintNode(node, data);
 }

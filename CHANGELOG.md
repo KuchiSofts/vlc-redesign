@@ -18,7 +18,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 ### Added
 
 - **Border around the video** (discussion #285): its width in pixels in Settings, kept or hidden with the controls
-  (Settings > Interface > Playback Controls). 4 pixels by default.
+  (Settings > Interface > Playback Controls). 4 pixels by default; Hide UI follows it too.
 
 ### Technical
 

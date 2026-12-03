@@ -42,13 +42,18 @@ FocusScope {
         colorSet: ColorContext.Window
     }
 
-    // In a window, the video keeps the 12px frame of the player (Figma
-    // "Player - hide UI"); fullscreen fills the screen
+    // In a window, the video keeps the border of the player (Figma "Player -
+    // hide UI"). Its width is the player's setting (discussion #285: Border
+    // around the video, 0 for none), and it goes when the setting says the
+    // border hides with the controls: there are none here. Fullscreen fills
+    // the screen.
     readonly property bool _framed: MainCtx.intfMainWindow.visibility !== Window.FullScreen
+    readonly property real _frameWidth: (_framed && !MainCtx.videoFrameAutoHide)
+                                        ? VLCStyle.dp(MainCtx.videoFrame, VLCStyle.scale) : 0
 
     Rectangle {
         anchors.fill: parent
-        visible: MainCtx.hasEmbededVideo && root._framed
+        visible: MainCtx.hasEmbededVideo && root._frameWidth > 0
         color: VLCStyle.redesign.color(VLCStyle.redesign.playerControlBackground, "#ababaa", VLCStyle.palette.isDark)
     }
 
@@ -64,7 +69,7 @@ FocusScope {
         visible: MainCtx.hasEmbededVideo
 
         anchors.fill: parent
-        anchors.margins: root._framed ? VLCStyle.dp(12, VLCStyle.scale) : 0
+        anchors.margins: root._frameWidth
 
         onMouseMoved: {
             mouseAutoHide.restart()

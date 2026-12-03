@@ -371,9 +371,14 @@ def cpp_names():
         text = source.read_text(encoding="utf-8", errors="replace")
         if "uri" not in text:
             continue
-        # (a call in a comment registers nothing)
-        text = re.sub(r'"(?:[^"\\\n]|\\.)*"|//[^\n]*|/\*.*?\*/',
-                      lambda m: m.group() if m.group().startswith('"') else " ", text, flags=re.S)
+        # (a call in a comment registers nothing; raw strings, strings and
+        # character literals are kept whole, so a quote or a // in one does
+        # not start or end anything; a // comment goes on after a backslash)
+        text = re.sub(r'(?<!\w)(?:u8|[uUL])?R"([^()\\\s]{0,16})\(.*?\)\1"'
+                      r"|'(?:[^'\\\n]|\\.[^'\n]*)'"
+                      r'|"(?:[^"\\\n]|\\.)*"'
+                      r"|//(?:[^\\\n]|\\.)*|/\*.*?\*/",
+                      lambda m: " " if m.group().startswith("/") else m.group(), text, flags=re.S)
         for block in re.split(r"const\s+char\s*\*\s*uri\s*=\s*", text)[1:]:
             uri = re.match(r'"([^"]+)"', block)
             if not uri:

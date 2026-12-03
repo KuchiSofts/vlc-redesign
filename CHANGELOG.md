@@ -58,6 +58,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   frame again when frame dropping is off.
 - VideoLAN's master merged up to `42652fdd24` (2026-12-03, 1 commit): the old macOS preferences do not ask
   for the web interface's password when that interface is not built.
+- VideoLAN's master merged up to `18011914ad` (2026-12-03, 21 commits): channel maps as tables, DVD LPCM 3 and
+  5 channels with a centre, VideoToolbox 4:2:2 and 4:4:4 output, Liquid Glass for the macOS video title bar.
+  Two of its slips fixed here: Android's channel order skipped every second channel; PSP ATRAC3plus 5.1,
+  6.1 and 7.1 had one channel too few.
 - The release publisher also asks each workflow's own list of runs when GitHub's list by commit
   leaves a run out (it left out the Windows build of the 0.9.4 release commit).
 

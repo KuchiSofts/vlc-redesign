@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: vlc 4.0.0-dev\n"
 "Report-Msgid-Bugs-To: vlc-devel@videolan.org\n"
-"POT-Creation-Date: 2026-12-03 14:32+0000\n"
+"POT-Creation-Date: 2026-12-03 14:50+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -12643,7 +12643,7 @@ msgstr ""
 msgid "WaveOut audio output"
 msgstr ""
 
-#: modules/audio_output/waveout.c:706
+#: modules/audio_output/waveout.c:683
 msgid "Microsoft Soundmapper"
 msgstr ""
 
@@ -13212,7 +13212,7 @@ msgstr ""
 
 #: modules/codec/daala.c:110 modules/codec/speex.c:63
 #: modules/codec/theora.c:105 modules/codec/twolame.c:54
-#: modules/codec/vorbis.c:174
+#: modules/codec/vorbis.c:167
 msgid "Encoding quality"
 msgstr ""
 
@@ -14165,7 +14165,7 @@ msgstr ""
 msgid "Enforce the maximal VBR bitrate"
 msgstr ""
 
-#: modules/codec/speex.c:75 modules/codec/vorbis.c:184
+#: modules/codec/speex.c:75 modules/codec/vorbis.c:177
 msgid "CBR encoding"
 msgstr ""
 
@@ -14574,7 +14574,7 @@ msgstr ""
 msgid "HDMV TextST subtitles decoder"
 msgstr ""
 
-#: modules/codec/theora.c:107 modules/codec/vorbis.c:176
+#: modules/codec/theora.c:107 modules/codec/vorbis.c:169
 msgid ""
 "Enforce a quality between 1 (low) and 10 (high), instead of specifying a "
 "particular bitrate. This will produce a VBR stream."
@@ -14658,45 +14658,45 @@ msgstr ""
 msgid "Ulead DV audio decoder"
 msgstr ""
 
-#: modules/codec/videotoolbox/decoder.c:2837
+#: modules/codec/videotoolbox/decoder.c:2875
 msgid "Use Hardware decoders only"
 msgstr ""
 
-#: modules/codec/videotoolbox/decoder.c:2865
+#: modules/codec/videotoolbox/decoder.c:2903
 msgid "VideoToolbox video decoder"
 msgstr ""
 
-#: modules/codec/vorbis.c:178
+#: modules/codec/vorbis.c:171
 msgid "Maximum encoding bitrate"
 msgstr ""
 
-#: modules/codec/vorbis.c:180
+#: modules/codec/vorbis.c:173
 msgid "Maximum bitrate in kbps. This is useful for streaming applications."
 msgstr ""
 
-#: modules/codec/vorbis.c:181
+#: modules/codec/vorbis.c:174
 msgid "Minimum encoding bitrate"
 msgstr ""
 
-#: modules/codec/vorbis.c:183
+#: modules/codec/vorbis.c:176
 msgid ""
 "Minimum bitrate in kbps. This is useful for encoding for a fixed-size "
 "channel."
 msgstr ""
 
-#: modules/codec/vorbis.c:186
+#: modules/codec/vorbis.c:179
 msgid "Force a constant bitrate encoding (CBR)."
 msgstr ""
 
-#: modules/codec/vorbis.c:190
+#: modules/codec/vorbis.c:183
 msgid "Vorbis audio decoder"
 msgstr ""
 
-#: modules/codec/vorbis.c:200
+#: modules/codec/vorbis.c:193
 msgid "Vorbis audio packetizer"
 msgstr ""
 
-#: modules/codec/vorbis.c:207
+#: modules/codec/vorbis.c:200
 msgid "Vorbis audio encoder"
 msgstr ""
 
@@ -30200,7 +30200,7 @@ msgstr ""
 msgid "Close navigation"
 msgstr ""
 
-#: modules/gui/qt/player/qml/MinimalView.qml:210
+#: modules/gui/qt/player/qml/MinimalView.qml:212
 #: modules/gui/qt/player/qml/PlayerView.qml:956
 msgid "2× speed"
 msgstr ""

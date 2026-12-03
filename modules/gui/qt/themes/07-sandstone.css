@@ -1,0 +1,35 @@
+/* @name Sandstone
+   @description Warm earth tones with an amber accent.
+   @author KuchiSofts
+   A theme of VLC Media Player Redesign: Settings > Appearance > Colors > Edit theme. */
+
+:root {
+    --accent: #e0a030;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #14110c;
+    --surface: #1f1a13;
+    --surface-hover: #2a231a;
+    --field: #0d0b08;
+    --border: #3d3326;
+    --text: #f3ece0;
+    --text-secondary: #b8a990;
+    --text-muted: #a99a81;
+    --text-disabled: #463c2f;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #ece3d2;
+    --surface: #dfd2bb;
+    --surface-hover: #d2c3a8;
+    --field: #f8f3ea;
+    --border: #bfac8b;
+    --text: #2a2116;
+    --text-secondary: #554632;
+    --text-disabled: #ad9d82;
+  }
+}

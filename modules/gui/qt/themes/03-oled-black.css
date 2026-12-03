@@ -1,0 +1,35 @@
+/* @name OLED Black
+   @description True black for OLED screens: the panels dark, the text white.
+   @author KuchiSofts
+   A theme of VLC Media Player Redesign: Settings > Appearance > Colors > Edit theme. */
+
+:root {
+    --accent: #00c2a8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #000000;
+    --surface: #0a0a0a;
+    --surface-hover: #161616;
+    --field: #050505;
+    --border: #222222;
+    --text: #ffffff;
+    --text-secondary: #a0a0a0;
+    --text-muted: #8c8c8c;
+    --text-disabled: #3a3a3a;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #f2f2f2;
+    --surface: #e6e6e6;
+    --surface-hover: #d9d9d9;
+    --field: #ffffff;
+    --border: #c2c2c2;
+    --text: #000000;
+    --text-secondary: #3a3a3a;
+    --text-disabled: #a6a6a6;
+  }
+}

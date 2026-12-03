@@ -1,0 +1,35 @@
+/* @name Graphite
+   @description Neutral greys with crisper contrast and a blue accent.
+   @author KuchiSofts
+   A theme of VLC Media Player Redesign: Settings > Appearance > Colors > Edit theme. */
+
+:root {
+    --accent: #0a84ff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #101010;
+    --surface: #1a1a1a;
+    --surface-hover: #262626;
+    --field: #0a0a0a;
+    --border: #3a3a3a;
+    --text: #f2f2f2;
+    --text-secondary: #a8a8a8;
+    --text-muted: #9a9a9a;
+    --text-disabled: #4a4a4a;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #e4e4e4;
+    --surface: #d2d2d2;
+    --surface-hover: #c4c4c4;
+    --field: #f7f7f7;
+    --border: #a8a8a8;
+    --text: #111111;
+    --text-secondary: #3d3d3d;
+    --text-disabled: #9a9a9a;
+  }
+}

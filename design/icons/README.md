@@ -139,7 +139,7 @@ The icons of the Figma "Icon" component set (42:356), exported as PNG, one folde
 | `wrench` | <img src="png/wrench/default.png" height="24" alt="wrench default"> `default` | 24 x 24 |
 | `zoom` | <img src="png/zoom/default.png" height="24" alt="zoom default"> `default` | 24 x 24 |
 
-## glyphs-svg (`svg/glyphs/`, 119 icons, 228 files)
+## glyphs-svg (`svg/glyphs/`, 121 icons, 230 files)
 
 SVG sources of the glyphs, from the same Figma symbols (42:356), one per PNG state (design/tools/icon_svgs.py; its report icon_svgs_report.md compares them with the PNGs). 24 x 24 unless noted, Figma's colours of each state. The app draws these, at the size shown; it ships no PNG of them.
 
@@ -167,6 +167,7 @@ SVG sources of the glyphs, from the same Figma symbols (42:356), one per PNG sta
 | `collapse-sidebar` | <img src="svg/glyphs/collapse-sidebar/default.svg" height="24" alt="collapse-sidebar default"> `default` | 24 x 24 |
 | `disc` | <img src="svg/glyphs/disc/default.svg" height="24" alt="disc default"> `default` | 24 x 24 |
 | `divider` | <img src="svg/glyphs/divider/default.svg" height="24" alt="divider default"> `default` | 24 x 24 |
+| `dock` | <img src="svg/glyphs/dock/default.svg" height="24" alt="dock default"> `default` | 24 x 24 |
 | `edit` | <img src="svg/glyphs/edit/default.svg" height="24" alt="edit default"> `default` <img src="svg/glyphs/edit/dim.svg" height="24" alt="edit dim"> `dim` | 24 x 24 |
 | `EQ` | <img src="svg/glyphs/EQ/default.svg" height="24" alt="EQ default"> `default` | 24 x 24 |
 | `eq-classical` | <img src="svg/glyphs/eq-classical/default-accent.svg" height="24" alt="eq-classical default-accent"> `default-accent` <img src="svg/glyphs/eq-classical/default-grey.svg" height="24" alt="eq-classical default-grey"> `default-grey` <img src="svg/glyphs/eq-classical/default.svg" height="24" alt="eq-classical default"> `default` | 24 x 24 |
@@ -214,6 +215,7 @@ SVG sources of the glyphs, from the same Figma symbols (42:356), one per PNG sta
 | `open` | <img src="svg/glyphs/open/default.svg" height="24" alt="open default"> `default` <img src="svg/glyphs/open/dim.svg" height="24" alt="open dim"> `dim` | 24 x 24 |
 | `paint` | <img src="svg/glyphs/paint/active.svg" height="24" alt="paint active"> `active` <img src="svg/glyphs/paint/default.svg" height="24" alt="paint default"> `default` | 24 x 24 |
 | `pause` | <img src="svg/glyphs/pause/default.svg" height="24" alt="pause default"> `default` | 24 x 24 |
+| `pick` | <img src="svg/glyphs/pick/default.svg" height="24" alt="pick default"> `default` | 24 x 24 |
 | `PiP` | <img src="svg/glyphs/PiP/default.svg" height="24" alt="PiP default"> `default` | 24 x 24 |
 | `play` | <img src="svg/glyphs/play/default.svg" height="24" alt="play default"> `default` <img src="svg/glyphs/play/outline-active.svg" height="24" alt="play outline-active"> `outline-active` | 24 x 24 |
 | `playback` | <img src="svg/glyphs/playback/active.svg" height="24" alt="playback active"> `active` <img src="svg/glyphs/playback/default.svg" height="24" alt="playback default"> `default` | 24 x 24 |

@@ -140,7 +140,8 @@ QtObject {
         // (in the light theme, as they are: color() maps them by their grey,
         // and two roles of one dark color can't be mixed up then)
         function _token(value) {
-            return vlc_style.palette.isDark ? _tint(value, true) : value
+            // (no palette yet while the style starts: the dark one)
+            return (vlc_style.palette?.isDark ?? true) ? _tint(value, true) : value
         }
         // (a grey already drawn in the palette, a token passed to color():
         // its grey of the design, for the maps of the light theme and of
@@ -581,6 +582,12 @@ QtObject {
     // the player view's), and a control of it being dragged
     property int customizedBar: -1
     property bool customizeDragging: false
+    // The theme editor, a window beside the main one (ThemeEditor.qml, made
+    // by MainInterface when asked), and its element picker over the
+    // interface while it picks (ThemeElementPicker.qml)
+    signal themeEditorRequested()
+    property bool themePicking: false
+    signal themeElementPicked(var element)
 
     readonly property bool isScreenSmall: appWidth <= smallWidth
     readonly property bool isScreenReallySmall: appWidth <= MainCtx.dp(380, scale)

@@ -89,6 +89,27 @@ Item {
     // than on Windows, where they are the same)
     SetupDialogs { anchors.fill: g_mainInterface; z: 20 }
 
+    // The theme editor: a window of its own beside this one, made when first
+    // asked for (Settings > Appearance > Colors > Edit theme), on the palette
+    // shown; and its element picker, over the whole interface while it picks
+    Loader {
+        id: themeEditorLoader
+        active: false
+        sourceComponent: ThemeEditor {}
+    }
+    Connections {
+        target: VLCStyle
+        function onThemeEditorRequested() {
+            themeEditorLoader.active = true
+            themeEditorLoader.item.openWith(MainCtx.paletteChoice, MainCtx.paletteTheme, VLCStyle.redesign.accent)
+        }
+    }
+    ThemeElementPicker {
+        anchors.fill: g_mainInterface
+        scope: g_mainInterface
+        z: 300
+    }
+
     RedesignUpdateBanner {
         z: 19
         anchors.right: g_mainInterface.right

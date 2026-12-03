@@ -4373,6 +4373,24 @@
     },
     {
       "set": "glyphs-svg",
+      "name": "dock",
+      "states": [
+        {
+          "state": "default",
+          "scale": 1,
+          "format": "svg",
+          "file": "svg/glyphs/dock/default.svg",
+          "size": [
+            24,
+            24
+          ],
+          "source": "modules/gui/qt/pixmaps/redesign/icons/dock/default.svg",
+          "sha256": "8fe3c6bfefef8d11a8250e795d5ee787292453b061d09aa0c56b1c4b311a9cce"
+        }
+      ]
+    },
+    {
+      "set": "glyphs-svg",
       "name": "edit",
       "states": [
         {
@@ -5850,6 +5868,24 @@
           ],
           "source": "modules/gui/qt/pixmaps/redesign/icons/pause/default.svg",
           "sha256": "86dbf7aa1455ba58efe9b006af9738635d2a01be32cab6cd5c13cb8e0189724d"
+        }
+      ]
+    },
+    {
+      "set": "glyphs-svg",
+      "name": "pick",
+      "states": [
+        {
+          "state": "default",
+          "scale": 1,
+          "format": "svg",
+          "file": "svg/glyphs/pick/default.svg",
+          "size": [
+            24,
+            24
+          ],
+          "source": "modules/gui/qt/pixmaps/redesign/icons/pick/default.svg",
+          "sha256": "f33c5f157278aa70b39d62a5f22c80a48bb066643973370fce9127802d4bda57"
         }
       ]
     },

@@ -188,26 +188,13 @@ Dialog {
         return shortcutsLoader.item
     }
 
-    // The theme editor (Appearance > Colors > Edit theme), made when first
-    // opened: Settings hides while it is open, the interface shows each
-    // change
-    Loader {
-        id: themeEditorLoader
-        active: false
-        sourceComponent: ThemeEditor {
-            parent: root.parent
-            onApplied: (text, accent) => appearance.applyTheme(text, accent)
-            onSchemeRequested: (dark) => appearance.previewScheme(dark)
-            onClosed: appearance.restoreScheme()
-        }
+    // The theme editor (Appearance > Colors > Edit theme): a window of its own
+    // beside VLC's (MainInterface makes it); Settings closes first, keeping
+    // its changes, and opens again when the editor closes
+    function openThemeEditor() {
+        if (root.requestClose())
+            VLCStyle.themeEditorRequested()
     }
-    readonly property bool themeEditorShown: themeEditorLoader.item !== null && themeEditorLoader.item.visible
-    function themeEditor() {
-        themeEditorLoader.active = true
-        return themeEditorLoader.item
-    }
-    opacity: themeEditorShown ? 0 : 1
-    dim: !themeEditorShown
 
     // The keyboard shortcuts a search finds (by the name of their action)
     ShortcutsModel {
@@ -474,9 +461,7 @@ Dialog {
                 SettingsAppearance {
                     id: appearance
                     width: parent.width
-                    onEditThemeRequested: root.themeEditor().openWith(appearance.selectedPalette,
-                                                                      appearance.selectedThemeText,
-                                                                      VLCStyle.redesign.accent)
+                    onEditThemeRequested: root.openThemeEditor()
                     // (in a search, with its page as the groups of the list)
                     text: searchField.text.length > 0 && root.categoryNames["general"]
                           ? root.categoryNames["general"] + " › " + qsTr("Appearance")

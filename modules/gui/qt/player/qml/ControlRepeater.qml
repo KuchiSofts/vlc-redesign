@@ -266,13 +266,15 @@ Repeater {
                     }
                 }
 
-                // the remove button: on the corner of the control under the
-                // pointer (the end corner, mirrored right to left)
+                // the remove button: on the end corner of each control while
+                // customizing (always there: the pointer's hover does not
+                // reach the bar under the dialog, nor a touch screen)
                 T.AbstractButton {
                     id: removeButton
                     objectName: "playerControlRemove"
                     readonly property real size: VLCStyle.dp(16, VLCStyle.scale)
-                    visible: (dragArea.containsMouse || hovered) && !dragArea.drag.active
+                    visible: !dragArea.drag.active
+                    opacity: hovered || dragArea.containsMouse ? 1 : 0.75
                     z: 2
                     width: size
                     height: size

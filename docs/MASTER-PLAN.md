@@ -60,8 +60,8 @@ What is being worked on, updated as it changes (2026-12-03):
   width in pixels (0 to 40; 4 by default, Figma "Player" Frame 312 uses 10), and `redesign/video-frame-autohide`
   (off by default: the border stays when the controls hide, as Figma "Player - hide UI" keeps it, so the picture
   does not change size each time they show; on: it goes with them and the video fills the window). The corners
-  follow the width (one more than it, 9 at most, none without a border). MainCtx videoFrame/videoFrameAutoHide,
-  PlayerView.
+  follow the width (one more than it, 9 at most, none without a border). Hide UI (Ctrl+\\, MinimalView) had its
+  own 12 px: it follows the same two settings. MainCtx videoFrame/videoFrameAutoHide, PlayerView, MinimalView.
 
 - 🟢 **Screenshot pass of the desktop, second round** (10 Nov): Artists/Albums/Genres/Recent on the redesign's cards,
   lists in the design's type (max 1200 wide), the TV guide's Update + empty state (D08), TV header at 1024, Settings

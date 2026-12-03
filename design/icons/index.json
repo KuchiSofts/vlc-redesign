@@ -6239,6 +6239,24 @@
     },
     {
       "set": "glyphs-svg",
+      "name": "redo",
+      "states": [
+        {
+          "state": "default",
+          "scale": 1,
+          "format": "svg",
+          "file": "svg/glyphs/redo/default.svg",
+          "size": [
+            24,
+            24
+          ],
+          "source": "modules/gui/qt/pixmaps/redesign/icons/redo/default.svg",
+          "sha256": "1c0d755c41f85ff3e761d61ff296ba39399b577a71fe6e9cc4566ffea0100a83"
+        }
+      ]
+    },
+    {
+      "set": "glyphs-svg",
       "name": "refresh",
       "states": [
         {
@@ -7020,6 +7038,24 @@
           ],
           "source": "modules/gui/qt/pixmaps/redesign/icons/ui/default.svg",
           "sha256": "01e668a3d187bf63a0da4a33dc5636bc1db03a31417afc1433f4a13b29dcbaed"
+        }
+      ]
+    },
+    {
+      "set": "glyphs-svg",
+      "name": "undo",
+      "states": [
+        {
+          "state": "default",
+          "scale": 1,
+          "format": "svg",
+          "file": "svg/glyphs/undo/default.svg",
+          "size": [
+            24,
+            24
+          ],
+          "source": "modules/gui/qt/pixmaps/redesign/icons/undo/default.svg",
+          "sha256": "d6e008ee220e401751d408278b52a47c8cafdf454f8da02d9874a759235d60f7"
         }
       ]
     },

@@ -59,6 +59,11 @@ FocusScope {
                + center.countOf(ControlListModel.WIDGET_SPACER_EXTEND) === center.count
     }
 
+    // the design's spacer alone in the center: of no width while
+    // customizing too (any other spacer is grabbed, and removed)
+    readonly property bool centerDesignSpacer: centerSpacerOnly && !!model && model.center.count === 1
+                                               && model.center.countOf(ControlListModel.WIDGET_SPACER) === 1
+
     readonly property PlayerControlbarModel model: {
         if (!!MainCtx.controlbarProfileModel.currentModel)
             return MainCtx.controlbarProfileModel.currentModel.getModel(identifier)
@@ -386,6 +391,8 @@ FocusScope {
 
         sourceComponent: ControlLayout {
             id: centerControlLayout
+
+            hideSpacers: playerControlLayout.centerDesignSpacer
 
             model: ControlListFilter {
                 sourceModel: playerControlLayout.model.center

@@ -63,6 +63,42 @@ PlayerControlbarModel *ControlbarProfile::getModel(int identifier) const
     }
 }
 
+QVariantMap ControlbarProfile::layout() const
+{
+    QVariantMap bars;
+    for (auto it = m_models.cbegin(); it != m_models.cend(); ++it)
+    {
+        QVariantList zones;
+        for (const QVector<int> &zone : it.value()->serializeModels())
+        {
+            QVariantList ids;
+            for (const int id : zone)
+                ids.append(id);
+            zones.append(QVariant(ids));
+        }
+        bars.insert(QString::number(it.key()), zones);
+    }
+    return bars;
+}
+
+void ControlbarProfile::setLayout(const QVariantMap &layout)
+{
+    for (auto it = layout.cbegin(); it != layout.cend(); ++it)
+    {
+        bool ok = false;
+        const int identifier = it.key().toInt(&ok);
+        const QVariantList zones = it.value().toList();
+        if (!ok || zones.size() != 3 || !m_models.contains(identifier))
+            continue;
+        std::array<QVector<int>, 3> data;
+        for (int i = 0; i < 3; ++i)
+            for (const QVariant &id : zones.at(i).toList())
+                data[i].append(id.toInt());
+        if (data != m_models.value(identifier)->serializeModels())
+            setModelData(identifier, data);
+    }
+}
+
 void ControlbarProfile::setModelData(int identifier, const std::array<QVector<int>, 3> &data)
 {
     auto ptrModel = getModel(identifier);

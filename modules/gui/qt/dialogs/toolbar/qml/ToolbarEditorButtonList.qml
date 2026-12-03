@@ -48,6 +48,11 @@ Flickable {
         colorSet: ColorContext.View
     }
 
+    // the controls the player's bars hold (ToolbarEditorDialog)
+    property var usedControls: []
+    readonly property var _repeatable: [ControlListModel.WIDGET_SPACER, ControlListModel.WIDGET_SPACER_EXTEND,
+                                        ControlListModel.DIVIDER_WIDGET]
+
     // the items with a box of 28 in the design (32 for the others)
     readonly property var _shortBoxes: [
         ControlListModel.SKIP_FW_BUTTON, ControlListModel.SKIP_BACK_BUTTON, ControlListModel.QUIT_BUTTON,
@@ -168,6 +173,11 @@ Flickable {
                 readonly property var entry: PlayerControlbarControls.control(modelData)
                 readonly property int mIndex: modelData
                 readonly property bool shortBox: root._shortBoxes.indexOf(modelData) >= 0
+                readonly property bool used: root.usedControls.indexOf(modelData) >= 0
+                                             && root._repeatable.indexOf(modelData) < 0
+                Accessible.role: Accessible.Button
+                Accessible.name: label.text.replace("\n", " ")
+                Accessible.description: used ? qsTr("In the player") : ""
 
                 Layout.preferredWidth: VLCStyle.dp(86, VLCStyle.scale)
                 Layout.preferredHeight: column.implicitHeight
@@ -224,6 +234,21 @@ Flickable {
                         Widgets.DashedRect {
                             anchors.fill: parent
                             color: VLCStyle.redesign.color("#6B6B6B", "#6b6b6b")
+                        }
+
+                        // in the player already: a dot of the accent on the
+                        // corner
+                        Rectangle {
+                            visible: item.used
+                            width: VLCStyle.dp(7, VLCStyle.scale)
+                            height: width
+                            radius: width / 2
+                            x: LayoutMirroring.enabled ? -width / 2 + VLCStyle.dp(1, VLCStyle.scale)
+                                                       : parent.width - width / 2 - VLCStyle.dp(1, VLCStyle.scale)
+                            y: -height / 2 + VLCStyle.dp(1, VLCStyle.scale)
+                            color: VLCStyle.redesign.accent
+                            border.width: 1
+                            border.color: VLCStyle.redesign.color("#0e0e0e", "#c2c2c1")
                         }
 
                         Image {

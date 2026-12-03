@@ -31,6 +31,8 @@ Item {
     implicitHeight: VLCStyle.icon_toolbar
 
     property bool paintOnly: false
+    // its glyph in the bar while it is customized (ControlRepeater)
+    property bool shown: false
     property alias spacetextExt: spacetext
 
     Layout.minimumWidth: 1
@@ -46,7 +48,7 @@ Item {
 
         text: VLCIcons.space
         color: theme.fg.secondary
-        visible: paintOnly
+        visible: paintOnly || shown
 
         font.pixelSize: VLCStyle.icon_toolbar
         font.family: VLCIcons.fontFamily

@@ -37,6 +37,7 @@ Item {
     property bool dragActive: !!_viewThatContainsDrag || buttonDragItem.Drag.active
 
     property alias removeInfoRectVisible: buttonList.removeInfoRectVisible
+    property alias usedControls: buttonList.usedControls
 
     property EditorDNDView _viewThatContainsDrag: null
 

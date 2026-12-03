@@ -139,7 +139,7 @@ The icons of the Figma "Icon" component set (42:356), exported as PNG, one folde
 | `wrench` | <img src="png/wrench/default.png" height="24" alt="wrench default"> `default` | 24 x 24 |
 | `zoom` | <img src="png/zoom/default.png" height="24" alt="zoom default"> `default` | 24 x 24 |
 
-## glyphs-svg (`svg/glyphs/`, 116 icons, 225 files)
+## glyphs-svg (`svg/glyphs/`, 118 icons, 227 files)
 
 SVG sources of the glyphs, from the same Figma symbols (42:356), one per PNG state (design/tools/icon_svgs.py; its report icon_svgs_report.md compares them with the PNGs). 24 x 24 unless noted, Figma's colours of each state. The app draws these, at the size shown; it ships no PNG of them.
 
@@ -228,6 +228,7 @@ SVG sources of the glyphs, from the same Figma symbols (42:356), one per PNG sta
 | `quit` | <img src="svg/glyphs/quit/default.svg" height="24" alt="quit default"> `default` | 24 x 24 |
 | `recent` | <img src="svg/glyphs/recent/active-accent.svg" height="24" alt="recent active-accent"> `active-accent` <img src="svg/glyphs/recent/active-grey.svg" height="24" alt="recent active-grey"> `active-grey` <img src="svg/glyphs/recent/active.svg" height="24" alt="recent active"> `active` <img src="svg/glyphs/recent/default.svg" height="24" alt="recent default"> `default` | 24 x 24 |
 | `record` | <img src="svg/glyphs/record/active.svg" height="24" alt="record active"> `active` <img src="svg/glyphs/record/default.svg" height="24" alt="record default"> `default` | 24 x 24 |
+| `redo` | <img src="svg/glyphs/redo/default.svg" height="24" alt="redo default"> `default` | 24 x 24 |
 | `refresh` | <img src="svg/glyphs/refresh/default.svg" height="24" alt="refresh default"> `default` | 24 x 24 |
 | `remove` | <img src="svg/glyphs/remove/default.svg" height="24" alt="remove default"> `default` | 24 x 24 |
 | `repeat` | <img src="svg/glyphs/repeat/active.svg" height="24" alt="repeat active"> `active` <img src="svg/glyphs/repeat/default.svg" height="24" alt="repeat default"> `default` <img src="svg/glyphs/repeat/one.svg" height="24" alt="repeat one"> `one` | 24 x 24 |
@@ -253,6 +254,7 @@ SVG sources of the glyphs, from the same Figma symbols (42:356), one per PNG sta
 | `thumbnail` | <img src="svg/glyphs/thumbnail/default.svg" height="24" alt="thumbnail default"> `default` | 24 x 24 |
 | `tv` | <img src="svg/glyphs/tv/active.svg" height="24" alt="tv active"> `active` <img src="svg/glyphs/tv/default.svg" height="24" alt="tv default"> `default` <img src="svg/glyphs/tv/selected.svg" height="24" alt="tv selected"> `selected` | 24 x 24 |
 | `ui` | <img src="svg/glyphs/ui/default-accent.svg" height="24" alt="ui default-accent"> `default-accent` <img src="svg/glyphs/ui/default-grey.svg" height="24" alt="ui default-grey"> `default-grey` <img src="svg/glyphs/ui/default.svg" height="24" alt="ui default"> `default` | 24 x 24 |
+| `undo` | <img src="svg/glyphs/undo/default.svg" height="24" alt="undo default"> `default` | 24 x 24 |
 | `video` | <img src="svg/glyphs/video/active.svg" height="24" alt="video active"> `active` <img src="svg/glyphs/video/default.svg" height="24" alt="video default"> `default` <img src="svg/glyphs/video/dim.svg" height="24" alt="video dim"> `dim` | 24 x 24 |
 | `videos` | <img src="svg/glyphs/videos/active.svg" height="24" alt="videos active"> `active` <img src="svg/glyphs/videos/default.svg" height="24" alt="videos default"> `default` <img src="svg/glyphs/videos/selected.svg" height="24" alt="videos selected"> `selected` | 24 x 24 |
 | `view` | <img src="svg/glyphs/view/active.svg" height="24" alt="view active"> `active` <img src="svg/glyphs/view/default.svg" height="24" alt="view default"> `default` | 24 x 24, 26 x 25 |

@@ -31,6 +31,9 @@ Repeater {
     property int alignment: Qt.AlignVCenter
 
     property real availableWidth: Number.MAX_VALUE
+    // the spacers stay of no width while customizing (the design's lone
+    // spacer of the center, which keeps the two rows: PlayerControlLayout)
+    property bool hideSpacers: false
     property real availableHeight: Number.MAX_VALUE
 
     // In a row too narrow for every control, they show while they fit in
@@ -205,9 +208,23 @@ Repeater {
                     color: VLCStyle.redesign.accent
                 }
 
+                // one click takes it out of the player (dragging it to the
+                // palette does too)
+                function removeControl() {
+                    const zone = loader.zoneModel
+                    const row = loader.currentSourceRow()
+                    if (!zone || row < 0)
+                        return
+                    Qt.callLater(() => {
+                        if (row < zone.count)
+                            zone.remove(row)
+                    })
+                }
+
                 MouseArea {
                     id: dragArea
                     anchors.fill: parent
+                    hoverEnabled: true
                     cursorShape: drag.active ? Qt.DragMoveCursor : Qt.OpenHandCursor
                     drag.target: dragProxy
                     drag.smoothed: false
@@ -223,6 +240,47 @@ Repeater {
                             dragProxy.Drag.drop()
                             dragProxy.x = 0
                             dragProxy.y = 0
+                        }
+                    }
+                }
+
+                // the remove button: on the corner of the control under the
+                // pointer (the end corner, mirrored right to left)
+                T.AbstractButton {
+                    id: removeButton
+                    objectName: "playerControlRemove"
+                    readonly property real size: VLCStyle.dp(16, VLCStyle.scale)
+                    visible: (dragArea.containsMouse || hovered) && !dragArea.drag.active
+                    z: 2
+                    width: size
+                    height: size
+                    x: (editOverlay.LayoutMirroring.enabled ? -size / 2 : parent.width - size / 2)
+                       + (editOverlay.isVolume ? (editOverlay.LayoutMirroring.enabled ? -1 : 1) * editOverlay.volumeInflate : 0)
+                    y: -size / 2 + VLCStyle.dp(2, VLCStyle.scale)
+                    hoverEnabled: true
+                    focusPolicy: Qt.NoFocus
+                    Accessible.name: qsTr("Remove")
+                    onClicked: editOverlay.removeControl()
+                    background: Rectangle {
+                        radius: width / 2
+                        color: removeButton.hovered ? VLCStyle.redesign.accent
+                                                    : VLCStyle.redesign.color("#373737", "#8e8e8d")
+                        border.width: 1
+                        border.color: VLCStyle.redesign.color("#0e0e0e", "#c2c2c1")
+                    }
+                    contentItem: Item {
+                        // an x of two lines
+                        Repeater {
+                            model: [45, -45]
+                            Rectangle {
+                                required property var modelData
+                                anchors.centerIn: parent
+                                width: removeButton.size * 0.5
+                                height: Math.max(1, VLCStyle.dp(1.5, VLCStyle.scale))
+                                rotation: modelData
+                                color: removeButton.hovered ? VLCStyle.redesign.color("#0e0e0e", "#0e0e0e")
+                                                            : VLCStyle.redesign.color("#eaeaea", "#2e2e2e")
+                            }
                         }
                     }
                 }
@@ -254,12 +312,23 @@ Repeater {
                         color: VLCStyle.redesign.accent
                     }
                     Image {
+                        id: dragIcon
                         anchors.centerIn: parent
                         width: VLCStyle.redesign.iconSize
                         height: width
                         source: PlayerControlbarControls.control(loader.controlId).icon ?? ""
                         sourceSize: Qt.size(width, height)
                         smooth: !VLCStyle.redesign.svgExact(width, height, Screen.devicePixelRatio)
+                    }
+                    // (no icon, a spacer: its glyph)
+                    Text {
+                        anchors.centerIn: parent
+                        visible: dragIcon.source.toString().length === 0
+                        textFormat: Text.PlainText
+                        text: PlayerControlbarControls.control(loader.controlId).label ?? ""
+                        font.family: VLCIcons.fontFamily
+                        font.pixelSize: VLCStyle.icon_toolbar
+                        color: VLCStyle.redesign.color("#969696", "#4d4d4d")
                     }
                 }
 
@@ -388,6 +457,10 @@ Repeater {
         }
 
         onLoaded: {
+            // a spacer, seen and grabbed while customizing
+            if (typeof item.shown === "boolean")
+                item.shown = Qt.binding(() => VLCStyle.customizing && !repeater.hideSpacers)
+
             // labels and dividers only show something: no focus, no Tab stop
             const indicator = (item.Accessible.role === Accessible.Indicator)
 

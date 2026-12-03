@@ -28,8 +28,11 @@ Item {
     enabled: false
 
     // NOTE: We already have spacing between components in the ControlLayout so this should be set
-    //       to zero, except in the customize panel.
-    implicitWidth: (paintOnly) ? VLCStyle.icon_toolbar : 0
+    //       to zero, except in the customize panel, and in the bar while it
+    //       is customized (shown: ControlRepeater), where it is grabbed and
+    //       dragged away (of no width, it could not be removed)
+    implicitWidth: (paintOnly || shown) ? VLCStyle.icon_toolbar : 0
+    property bool shown: false
 
     implicitHeight: VLCStyle.icon_toolbar
 
@@ -47,7 +50,7 @@ Item {
         id: spacetext
         text: VLCIcons.space
         color: theme.fg.secondary
-        visible: parent.paintOnly
+        visible: parent.paintOnly || parent.shown
 
         anchors.centerIn: parent
 

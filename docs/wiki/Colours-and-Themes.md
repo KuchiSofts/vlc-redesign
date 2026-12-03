@@ -125,7 +125,7 @@ SideNavigationDelegate:hover Label { color: #ffffff; }       /* a row's label, t
 | `--design-191919: #20232a;` | One single colour of the design, by its hex. |
 | `--glass: on;` | The side bar translucent. |
 | `Type { property: value; }` | A rule for the elements of that type. `A B`: a B inside an A. `A > B`: directly inside. `#name`: by its name. `:nth(2)`: the second of its type there (a list's rows are not counted). `:index(0)`: a row of a list. |
-| `Type:hover { property: value; }` | The rule holds while the element is in that state: `:hover` (the pointer on it), `:pressed`, `:focus` (it has the keyboard), `:checked`, `:selected` (a chosen row), `:disabled`. The state is read on the element it is written on, which must be one that reacts (a button, a row, a field). A rule with a state goes before one without. |
+| `Type:hover { property: value; }` | The rule holds while the element is in that state: `:hover` (the pointer on it), `:pressed`, `:focus` (it has the keyboard), `:checked`, `:selected` (a chosen row), `:disabled`. The state is read on the element it is written on, which must be one that reacts (a button, a row, a field). A rule with a state goes before one without. It cannot move an element (`x`, `y`: a list places its rows itself); and a value that ends its own state (a hover that makes the element smaller than the pointer's place) is let go until the state ends, so nothing flickers. |
 | Values | A number (`12`, `12px`, `90%`), `true` or `false`, a colour, a font's name, and for an icon `source: icon(play);` or a small PNG written in the theme. |
 
 ### Sharing a theme

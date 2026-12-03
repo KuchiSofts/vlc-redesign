@@ -631,6 +631,11 @@ Item {
                 const offered = _offeredSet[property] === true
                 if (!offered && !MainCtx.paletteRuleProperty(property))
                     continue
+                // (no place in a state: a list or a row places its elements
+                // itself, and the place put back when the state ends would be
+                // the one from before, wherever the list has moved it since)
+                if (conds !== null && (property === "x" || property === "y"))
+                    continue
                 let target = item
                 let name = property
                 // a group that is an object of its own (border.width: the
@@ -705,9 +710,11 @@ Item {
                     if (known.when !== undefined && known.target === given.target
                             && stated === (known.holding !== undefined)) {
                         if (stated) {
-                            known.cascade = given.cascade
+                            // (the base first: a new cascade can change
+                            // which value holds)
                             known.base = given.value
                             known.hasBase = given.value !== undefined
+                            known.cascade = given.cascade
                             known.apply()
                         } else {
                             known.value = given.value
@@ -1072,10 +1079,43 @@ Item {
                 when: stateHolder.when
                 restoreMode: stateHolder.follows ? Binding.RestoreBinding : Binding.RestoreBindingOrValue
             }
+            // A value that undoes its own state: `:hover { scale: 0.9 }` with
+            // the pointer near the edge, the smaller element is not under it
+            // any more, the hover ends, the element grows back under the
+            // pointer... a new picture every frame. More than 8 changes in a
+            // second: the states are not followed (the base is given) until
+            // the state ends by itself.
+            property bool calm: false
+            property int changes: 0
+            property double counted: 0
+            // (the value is given once Qt has finished telling the state:
+            // given while it tells it, a value that ends the state itself,
+            // `:pressed { visible: false }`, would come back into `holding`
+            // while it is being set)
+            property Timer later: Timer {
+                interval: 0
+                onTriggered: stateHolder.apply()
+            }
+            function stateChanged() {
+                const now = Date.now()
+                if (now - counted > 1000) {
+                    counted = now
+                    changes = 0
+                }
+                if (calm && holding < 0) {
+                    calm = false
+                    counted = now
+                    changes = 0
+                } else if (++changes > 8) {
+                    calm = true
+                }
+                later.restart()
+            }
             function apply() {
-                const gives = live && (holding >= 0 || hasBase)
+                const at = calm ? -1 : holding
+                const gives = live && (at >= 0 || hasBase)
                 if (gives)
-                    value = holding >= 0 ? cascade[holding].value : base
+                    value = at >= 0 ? cascade[at].value : base
                 const gave = when
                 when = gives
                 // (given back just above; what had no value of its own
@@ -1091,7 +1131,7 @@ Item {
                 apply()
                 cascade = null
             }
-            onHoldingChanged: apply()
+            onHoldingChanged: stateChanged()
             Component.onCompleted: apply()
         }
     }

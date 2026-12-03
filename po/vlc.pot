@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: vlc 4.0.0-dev\n"
 "Report-Msgid-Bugs-To: vlc-devel@videolan.org\n"
-"POT-Creation-Date: 2026-12-03 01:44+0000\n"
+"POT-Creation-Date: 2026-12-03 02:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -23647,8 +23647,8 @@ msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:414
 msgid ""
-"The border between the video and the edges of the window. Wide is the one of "
-"the design; in fullscreen the video always fills the screen."
+"The border between the video and the edges of the window. Wide matches the "
+"original design; in fullscreen the video always fills the screen."
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:416
@@ -25874,7 +25874,7 @@ msgid "Audio delay"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:242
-#: modules/gui/qt/player/qml/PlayerView.qml:944
+#: modules/gui/qt/player/qml/PlayerView.qml:957
 #: modules/gui/qt/player/qml/AudioContent.qml:518
 #: modules/visualization/visual/visual.c:120
 msgid "Visualizer"
@@ -30170,7 +30170,7 @@ msgid "Close navigation"
 msgstr ""
 
 #: modules/gui/qt/player/qml/MinimalView.qml:186
-#: modules/gui/qt/player/qml/PlayerView.qml:978
+#: modules/gui/qt/player/qml/PlayerView.qml:991
 msgid "2× speed"
 msgstr ""
 
@@ -30186,72 +30186,72 @@ msgstr ""
 msgid "Player"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:987
+#: modules/gui/qt/player/qml/PlayerView.qml:1000
 #, no-c-format
 msgid "Subtitle size %1%"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1178
+#: modules/gui/qt/player/qml/PlayerView.qml:1191
 msgid "Subtitles on the TV: %1"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1178
+#: modules/gui/qt/player/qml/PlayerView.qml:1191
 msgid "Subtitles off on the TV"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1290
+#: modules/gui/qt/player/qml/PlayerView.qml:1303
 msgid "Not playing on %1"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1292
-#: modules/gui/qt/player/qml/PlayerView.qml:1420
+#: modules/gui/qt/player/qml/PlayerView.qml:1305
+#: modules/gui/qt/player/qml/PlayerView.qml:1433
 msgid "Connecting to %1…"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1294
+#: modules/gui/qt/player/qml/PlayerView.qml:1307
 msgid "Playing on %1"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1295
+#: modules/gui/qt/player/qml/PlayerView.qml:1308
 msgid "The sound plays on %1"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1321
+#: modules/gui/qt/player/qml/PlayerView.qml:1334
 msgid "Pause, seek and change the subtitles here: the TV follows."
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1338
+#: modules/gui/qt/player/qml/PlayerView.qml:1351
 msgid ""
 "Windows Firewall doesn't let %1 connect to this computer to read the media."
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1350
+#: modules/gui/qt/player/qml/PlayerView.qml:1363
 msgid "Waiting for Windows…"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1351
+#: modules/gui/qt/player/qml/PlayerView.qml:1364
 msgid "Allow on public networks too"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1352
+#: modules/gui/qt/player/qml/PlayerView.qml:1365
 msgid "Allow on private networks"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1364
+#: modules/gui/qt/player/qml/PlayerView.qml:1377
 msgid "Try again"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1369
-#: modules/gui/qt/player/qml/PlayerView.qml:1379
+#: modules/gui/qt/player/qml/PlayerView.qml:1382
+#: modules/gui/qt/player/qml/PlayerView.qml:1392
 msgid "Play here"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1379
-#: modules/gui/qt/player/qml/PlayerView.qml:1430
+#: modules/gui/qt/player/qml/PlayerView.qml:1392
+#: modules/gui/qt/player/qml/PlayerView.qml:1443
 msgid "Stop casting"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1421
+#: modules/gui/qt/player/qml/PlayerView.qml:1434
 msgid "Also on %1"
 msgstr ""
 

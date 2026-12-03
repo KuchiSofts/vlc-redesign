@@ -44,6 +44,12 @@ Item {
     signal dragStarted(int controlId)
     signal dragStopped(int controlId)
 
+    // A bar changed and not saved yet: its tab's name with a mark (the
+    // dialog that held this function is gone: the editor is in the player)
+    function _markDirty(text) {
+        return text + " *"
+    }
+
     readonly property ColorContext colorContext: ColorContext {
         id: theme
         colorSet: ColorContext.View

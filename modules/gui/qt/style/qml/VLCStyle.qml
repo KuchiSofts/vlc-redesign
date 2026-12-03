@@ -577,6 +577,12 @@ QtObject {
     property bool customizeRequested: false
     // ... and closing the editor goes back to the library
     property bool customizeFromLibrary: false
+    // The theme editor, a window beside the main one (ThemeEditor.qml, made
+    // by MainInterface when asked), and its element picker over the
+    // interface while it picks (ThemeElementPicker.qml)
+    signal themeEditorRequested()
+    property bool themePicking: false
+    signal themeElementPicked(var element)
 
     readonly property bool isScreenSmall: appWidth <= smallWidth
     readonly property bool isScreenReallySmall: appWidth <= MainCtx.dp(380, scale)

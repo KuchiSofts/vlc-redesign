@@ -1,0 +1,35 @@
+/* @name Paper
+   @description Light and crisp by day, soft charcoal by night.
+   @author KuchiSofts
+   A theme of VLC Media Player Redesign: Settings > Appearance > Colors > Edit theme. */
+
+:root {
+    --accent: #3b6cf6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #18181a;
+    --surface: #222225;
+    --surface-hover: #2c2c30;
+    --field: #121214;
+    --border: #3c3c42;
+    --text: #ececf0;
+    --text-secondary: #a5a5ad;
+    --text-muted: #95959e;
+    --text-disabled: #48484f;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #f4f4f6;
+    --surface: #e9e9ee;
+    --surface-hover: #dcdce3;
+    --field: #ffffff;
+    --border: #c9c9d2;
+    --text: #16161a;
+    --text-secondary: #4a4a55;
+    --text-disabled: #a8a8b2;
+  }
+}

@@ -2287,6 +2287,14 @@ QColor MainCtx::paletteDesignColor(const QColor &color) const
     return it != m_paletteGreys.constEnd() ? QColor::fromRgba(*it) : color;
 }
 
+QColor MainCtx::paletteDesignColorFor(const QColor &color, bool dark) const
+{
+    if (!color.isValid() || !paletteTinted())
+        return color;
+    const auto it = m_paletteGreys.constFind((quint64(dark) << 32) | color.rgba());
+    return it != m_paletteGreys.constEnd() ? QColor::fromRgba(*it) : color;
+}
+
 QColor MainCtx::paletteSample(const QString &choice, const QString &theme, const QColor &grey, bool dark) const
 {
     if (choice == RedesignPalette::slateChoice())

@@ -14,6 +14,7 @@
 
 #include "util/redesign_palette.hpp"
 
+#include <QDir>
 #include <QFile>
 #include <QQuickTextDocument>
 #include <QRegularExpression>
@@ -278,6 +279,61 @@ QColor ThemeEditorController::roleGrey(const QString &role, bool dark) const
             return QColor::fromRgb(grey);
         }
     return {};
+}
+
+QString ThemeEditorController::roleOf(const QColor &grey, bool dark) const
+{
+    const QRgb rgb = grey.rgb() | 0xFF000000;
+    for (const RedesignPalette::Role &role : RedesignPalette::roles())
+        if ((dark ? role.dark : role.light) == rgb)
+            return QString::fromLatin1(role.name);
+    return {};
+}
+
+QVariantMap ThemeEditorController::themeInfo(const QString &text) const
+{
+    QVariantMap info;
+    const qsizetype end = text.indexOf(QLatin1String("*/"));
+    const QString head = text.left(end < 0 ? 2048 : end);
+    static const QRegularExpression field(QStringLiteral("@(name|description|author)[ \\t]+([^\\n*]+)"));
+    for (QRegularExpressionMatchIterator it = field.globalMatch(head); it.hasNext();)
+    {
+        const QRegularExpressionMatch m = it.next();
+        info.insert(m.captured(1), m.captured(2).trimmed());
+    }
+    return info;
+}
+
+QVariantList ThemeEditorController::builtInThemes() const
+{
+    QVariantList list;
+    const QDir dir(QStringLiteral(":/redesign/themes"));
+    const auto sample = [](const RedesignPalette::Scheme &scheme, bool dark) {
+        const auto drawn = [&scheme](QRgb grey) {
+            return hexOf(RedesignPalette::apply(QColor::fromRgb(grey), scheme));
+        };
+        return QVariantMap {
+            { QStringLiteral("background"), drawn(dark ? 0xFF0E0E0E : 0xFFC2C2C1) },
+            { QStringLiteral("surface"), drawn(dark ? 0xFF191919 : 0xFFABABAA) },
+            { QStringLiteral("text"), drawn(dark ? 0xFFEAEAEA : 0xFF2E2E2E) },
+            { QStringLiteral("accent"), scheme.accent.isValid() ? hexOf(scheme.accent) : QString() },
+        };
+    };
+    for (const QString &file : dir.entryList({ QStringLiteral("*.css") }, QDir::Files, QDir::Name))
+    {
+        QFile in(dir.filePath(file));
+        if (!in.open(QIODevice::ReadOnly))
+            continue;
+        const QString text = QString::fromUtf8(in.readAll());
+        const RedesignPalette::Theme theme = RedesignPalette::parse(text);
+        QVariantMap entry = themeInfo(text);
+        entry.insert(QStringLiteral("file"), file);
+        entry.insert(QStringLiteral("text"), text);
+        entry.insert(QStringLiteral("dark"), sample(theme.dark, true));
+        entry.insert(QStringLiteral("light"), sample(theme.light, false));
+        list.append(entry);
+    }
+    return list;
 }
 
 QString ThemeEditorController::readFile(const QString &path) const

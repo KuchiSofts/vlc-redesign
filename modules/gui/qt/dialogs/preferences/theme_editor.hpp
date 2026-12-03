@@ -90,6 +90,15 @@ public:
     // The design's grey of a role in a scheme (for what the palette shown
     // draws it as, MainCtx.paletteColor)
     Q_INVOKABLE QColor roleGrey(const QString &role, bool dark) const;
+    // The role a grey of the design draws in a scheme ("" for none)
+    Q_INVOKABLE QString roleOf(const QColor &grey, bool dark) const;
+
+    // The themes that come with VLC (themes/*.css in the resources), in
+    // their order: { file, name, description, author, text, dark, light },
+    // dark and light: { background, surface, text, accent } to draw a card
+    Q_INVOKABLE QVariantList builtInThemes() const;
+    // A theme's name, description and author (its first comment: @name...)
+    Q_INVOKABLE QVariantMap themeInfo(const QString &text) const;
 
     // A theme file read (empty and false on an error), and written; where
     // Export offers to save it (Documents)

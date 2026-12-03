@@ -639,6 +639,9 @@ public:
     // previewed (not saved), saved, or the saved one shown again
     Q_INVOKABLE QColor paletteColor(const QColor &color) const;
     Q_INVOKABLE QColor paletteDesignColor(const QColor &color) const;
+    // a color drawn in a scheme told back to its grey of the design (the
+    // theme editor's element picker); itself when it is none
+    Q_INVOKABLE QColor paletteDesignColorFor(const QColor &color, bool dark) const;
     Q_INVOKABLE QColor paletteSample(const QString &choice, const QString &theme, const QColor &grey, bool dark) const;
     Q_INVOKABLE void previewPalette(const QString &choice, const QString &theme);
     Q_INVOKABLE void savePalette(const QString &choice, const QString &theme);

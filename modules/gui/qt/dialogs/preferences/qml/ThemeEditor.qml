@@ -4,26 +4,29 @@
  ****************************************************************************/
 import QtQuick
 import QtQuick.Controls.Basic
+import QtQuick.Window
 import VLC.Dialogs
 import VLC.MainInterface
 import VLC.Style
 import VLC.Widgets as Widgets
 
-// The theme editor (Settings > General > Appearance > Colors > Edit theme):
-// a panel on the end side of the window, over the whole height, Settings
-// hidden behind it: every change is drawn on the interface as it is made.
+// The theme editor (Settings > General > Appearance > Colors > Edit theme): a
+// window of its own, beside VLC's (stuck to its side, its height; on the
+// other side when there is no room; dragged away by its title it stays where
+// it is left, and comes back to the side when let go near it). Every change
+// is drawn on the interface as it is made.
 //
-//  - Visual: a sample of the parts of the interface, palettes to start from
-//    (Original, Slate, a hue, or any color), and each role's color: a click
-//    opens the color picker, the hex can be typed, the texts say their
-//    contrast on the background
+//  - Pick: click any element of VLC; its background and text colors open here
+//  - Themes: the ones that come with VLC, Original and Slate
+//  - Visual: a sample, palettes to start from (a hue, or any color), and each
+//    role's color: the color picker, its hex, the texts' contrast
 //  - Code: the theme as CSS custom properties (RedesignPalette::parse), with
 //    colors, line numbers, and what it cannot read, line by line
 //
-// Import and Export read and write the theme as a .css file. Apply gives the
-// theme to Settings (kept with Save, as the other choices of the page);
-// Cancel, Escape or the close button put back what was shown before.
-Popup {
+// Import and Export read and write the theme as a .css file. Apply keeps the
+// theme (Custom); Cancel, Escape or the close button put back what was shown
+// before. On closing, Settings opens again at Appearance.
+Window {
     id: root
     objectName: "redesignThemeEditor"
 
@@ -34,11 +37,9 @@ Popup {
     property bool codeTab: false
     property var issues: []
     property string message: ""
-
-    signal applied(string text, string accent)
-    // shows the interface in a scheme while it is edited (Settings puts its
-    // own back when the editor closes)
-    signal schemeRequested(bool dark)
+    // the element picked in VLC: { name, background, text }, each color
+    // { drawn, design } (ThemeElementPicker)
+    property var picked: null
 
     readonly property var values: controller.values(text, editingDark)
     readonly property string scheme: editingDark ? "dark" : "light"
@@ -65,8 +66,8 @@ Popup {
         return s.length === 9 && s[0] === "#" ? "#" + s.slice(7, 9) + s.slice(1, 7) : s
     }
 
-    // Opens on the palette Settings shows: its theme (or one that draws the
-    // interface as the palette does), its accent in it
+    // Opens on the palette shown: its theme (or one that draws the interface
+    // as the palette does), its accent in it
     function openWith(palette, theme, accent) {
         _startPalette = MainCtx.paletteChoice
         _startTheme = MainCtx.paletteTheme
@@ -74,12 +75,18 @@ Popup {
         _startAccentColor = hexOf(accent)
         _applied = false
         message = ""
+        picked = null
         editingDark = VLCStyle.palette.isDark
+        themeBridge.begin()
         let start = palette === "custom" && theme.trim().length > 0 ? theme
                                                                      : MainCtx.paletteThemeText(palette, accent)
         start = controller.withProperty(start, "accent", hexOf(accent), "")
         setText(start)
-        open()
+        stuck = true
+        place()
+        show()
+        raise()
+        requestActivate()
     }
 
     function setText(value) {
@@ -129,14 +136,16 @@ Popup {
             VLCStyle.redesign.accentChoice = wanted
     }
 
+    // The theme kept (Custom), its accent with it (the one it opened with: no
+    // new choice, Follow the Windows accent color stays on)
     function apply() {
         previewTimer.stop()
         preview()
         _applied = true
-        // the accent it opened with: no new choice (Follow the Windows
-        // accent color stays on)
+        MainCtx.savePalette("custom", text)
         const accent = hexOf(qtColor(roleColor("accent")))
-        applied(text, accent === _startAccentColor ? "" : accent)
+        if (accent !== _startAccentColor)
+            MainCtx.setSettingValue("redesign/accent", accent)
         close()
     }
 
@@ -175,6 +184,27 @@ Popup {
         codeArea.forceActiveFocus()
     }
 
+    // A color of the element picked: its role when it draws one (the shades
+    // around follow), else that single color of the design (--design-rrggbb)
+    function pickedTarget(color) {
+        if (!color)
+            return ""
+        const role = controller.roleOf(color.design, editingDark)
+        if (role.length > 0)
+            return role
+        const design = hexOf(color.design)
+        if (design === hexOf(VLCStyle.redesign.accent))
+            return "accent"
+        return "design-" + design.slice(1)
+    }
+    function editPicked(color) {
+        const target = pickedTarget(color)
+        if (target.length === 0)
+            return
+        picker.role = target
+        picker.openWith(color.drawn)
+    }
+
     readonly property var roleNames: ({
         "background": qsTr("Background"),
         "surface": qsTr("Panels"),
@@ -196,6 +226,8 @@ Popup {
     // to start from: hues of a moderate color (a tint of a third of its
     // chroma: Slate's strength, about)
     readonly property var startColors: ["#5f8fc9", "#4fa3a0", "#6a9f6a", "#9a7bc4", "#c47b9a", "#c98a5f", "#b5a06a"]
+    // the themes that come with VLC (themes/*.css)
+    readonly property var builtInThemes: controller.builtInThemes()
 
     ThemeEditorController {
         id: controller
@@ -206,6 +238,8 @@ Popup {
         errorColor: "#e15033"
     }
     Widgets.FilePicker { id: filePicker; ctx: MainCtx }
+    // the scheme shown while it is edited, and back on closing
+    OnboardingController { id: themeBridge; ctx: MainCtx }
 
     Timer {
         id: previewTimer
@@ -213,22 +247,30 @@ Popup {
         onTriggered: root.preview()
     }
 
-    // a role's color picked: drawn as it moves, put back on Cancel
+    // the element picked in VLC
+    Connections {
+        target: VLCStyle
+        enabled: root.visible
+        function onThemeElementPicked(element) {
+            root.picked = element
+            root.codeTab = false
+            root.requestActivate()
+        }
+    }
+
+    // a color picked: drawn as it moves, put back on Cancel
     ColorPickerPopup {
         id: picker
         property string role
-        parent: Overlay.overlay
-        centered: false
-        // beside the editor, inside the window
-        x: root.rightToLeft ? Math.min(root.width + root.px(12), (parent ? parent.width : root.width) - width - root.px(8))
-                            : Math.max(root.px(8), root.x - width - root.px(12))
-        y: Math.max(root.px(16), Math.round((root.height - height) / 2))
         accent: role === "accent"
-        title: root.roleNames[role] || qsTr("Choose a color")
+        title: root.roleNames[role] || (root.picked && role.startsWith("design-") ? root.picked.name : "")
+               || qsTr("Choose a color")
         swatches: role === "accent" ? VLCStyle.redesign.accentChoices : []
         onChanged: (value) => {
             if (role === "tint")
                 root.setText(MainCtx.paletteThemeFromColor(value, root.qtColor(root.roleColor("accent"))))
+            else if (role.startsWith("design-"))
+                root.setText(controller.withProperty(root.text, role, root.hexOf(value), root.scheme))
             else
                 root.setRole(role, value)
         }
@@ -237,43 +279,123 @@ Popup {
         onCanceled: root.setText(_textBefore)
     }
 
-    modal: true
-    dim: false
-    focus: true
-    closePolicy: Popup.CloseOnEscape
-    padding: 0
-    width: Math.min(px(440), parent ? parent.width * 0.6 : px(440))
-    height: parent ? parent.height : px(800)
-    x: rightToLeft ? 0 : (parent ? parent.width - width : 0)
-    y: 0
+    // ---- the window: beside VLC's, its height (stuck), or where it is left
+    flags: Qt.Tool | Qt.FramelessWindowHint
+    transientParent: MainCtx.intfMainWindow
+    title: qsTr("Theme editor")
+    color: root.c("#141414", "#b6b6b5")
+    width: px(440)
+    minimumWidth: px(360)
+    minimumHeight: px(420)
 
-    onClosed: {
+    property bool stuck: true
+    property bool _placing: false
+    readonly property var _main: MainCtx.intfMainWindow
+
+    // the screen of VLC's window (its center)
+    function _mainScreen() {
+        const cx = _main.x + _main.width / 2
+        const cy = _main.y + _main.height / 2
+        for (const s of Qt.application.screens) {
+            if (cx >= s.virtualX && cx < s.virtualX + s.width && cy >= s.virtualY && cy < s.virtualY + s.height)
+                return s
+        }
+        return Qt.application.screens.length > 0 ? Qt.application.screens[0] : null
+    }
+    function place() {
+        if (!stuck || !_main)
+            return
+        _placing = true
+        const s = _mainScreen()
+        const left = s ? s.virtualX : -1e6
+        const right = s ? s.virtualX + s.width : 1e6
+        const mainRight = _main.x + _main.width
+        height = Math.max(minimumHeight, _main.height)
+        y = _main.y
+        // the end side first (right to left: the left one)
+        const endFits = rightToLeft ? _main.x - width >= left : mainRight + width <= right
+        const startFits = rightToLeft ? mainRight + width <= right : _main.x - width >= left
+        if (endFits)
+            x = rightToLeft ? _main.x - width : mainRight
+        else if (startFits)
+            x = rightToLeft ? mainRight : _main.x - width
+        else
+            // (no room: over VLC's window, on its end side)
+            x = rightToLeft ? Math.max(left, _main.x) : Math.min(right, mainRight) - width
+        _placing = false
+    }
+    Connections {
+        target: root._main
+        enabled: root.visible && root.stuck
+        function onXChanged() { root.place() }
+        function onYChanged() { root.place() }
+        function onWidthChanged() { root.place() }
+        function onHeightChanged() { root.place() }
+        function onVisibilityChanged() { root.place() }
+    }
+    // let go near VLC's side: stuck again
+    onXChanged: if (!_placing && !stuck) snapTimer.restart()
+    onYChanged: if (!_placing && !stuck) snapTimer.restart()
+    Timer {
+        id: snapTimer
+        interval: 400
+        onTriggered: {
+            if (root.stuck || !root._main)
+                return
+            const toRight = Math.abs(root.x - (root._main.x + root._main.width))
+            const toLeft = Math.abs(root.x + root.width - root._main.x)
+            if (Math.min(toRight, toLeft) <= root.px(24) && Math.abs(root.y - root._main.y) <= root.px(120)) {
+                root.stuck = true
+                root.place()
+            }
+        }
+    }
+
+    onVisibleChanged: {
+        if (visible)
+            return
         previewTimer.stop()
+        VLCStyle.themePicking = false
         if (!_applied) {
             MainCtx.previewPalette(_startPalette, _startTheme)
             VLCStyle.redesign.accentChoice = _startAccent
         }
+        // the scheme it showed, back to the one chosen
+        themeBridge.cancel()
+        // back to Settings, where it was opened
+        DialogsProvider.prefsDialogSection("general")
     }
 
-    enter: Transition {
-        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 120 }
+    Shortcut {
+        sequences: [StandardKey.Cancel]
+        onActivated: VLCStyle.themePicking ? (VLCStyle.themePicking = false) : root.cancel()
     }
 
-    background: Rectangle {
-        color: root.c("#141414", "#b6b6b5")
-        Rectangle {
-            // the line on the side of the interface
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            x: root.rightToLeft ? parent.width - width : 0
-            width: 1
-            color: VLCStyle.redesign.color(VLCStyle.redesign.windowBorder)
-        }
-    }
-
-    contentItem: FocusScope {
+    FocusScope {
+        id: content
+        anchors.fill: parent
+        focus: true
         LayoutMirroring.enabled: root.rightToLeft
         LayoutMirroring.childrenInherit: true
+
+        // the window's 1 px frame (it has no system one)
+        Rectangle {
+            anchors.fill: parent
+            z: 100
+            color: "transparent"
+            border.width: 1
+            border.color: VLCStyle.redesign.color(VLCStyle.redesign.windowBorder)
+        }
+        // its outer side resizes it (the side away from VLC)
+        MouseArea {
+            z: 99
+            width: root.px(6)
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            x: (root.x >= root._main.x + root._main.width / 2) !== root.rightToLeft ? parent.width - width : 0
+            cursorShape: Qt.SizeHorCursor
+            onPressed: root.startSystemResize(x > 0 ? Qt.RightEdge : Qt.LeftEdge)
+        }
 
         // the title, the scheme, the close button
         Item {
@@ -283,10 +405,22 @@ Popup {
             anchors.top: parent.top
             height: root.px(56)
 
+            // dragged by its title: away from VLC's side, it stays where it
+            // is left (back near the side, stuck again)
+            DragHandler {
+                target: null
+                onActiveChanged: {
+                    if (active) {
+                        root.stuck = false
+                        root.startSystemMove()
+                    }
+                }
+            }
+
             Text {
                 anchors.left: parent.left
                 anchors.leftMargin: root.px(20)
-                anchors.right: schemeChoice.left
+                anchors.right: pickButton.left
                 anchors.rightMargin: root.px(12)
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Theme editor")
@@ -296,6 +430,67 @@ Popup {
                 font.weight: Font.DemiBold
                 horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
+            }
+            // Pick: an element of VLC, its colors here
+            AbstractButton {
+                id: pickButton
+                anchors.right: stickButton.left
+                anchors.rightMargin: root.px(4)
+                anchors.verticalCenter: parent.verticalCenter
+                width: root.px(32)
+                height: root.px(32)
+                checkable: false
+                Accessible.name: qsTr("Pick an element")
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Pick an element")
+                ToolTip.delay: 500
+                onClicked: VLCStyle.themePicking = !VLCStyle.themePicking
+                background: Rectangle {
+                    radius: root.px(4)
+                    color: VLCStyle.themePicking ? VLCStyle.redesign.accentBackground
+                           : pickButton.hovered ? root.c("#222222") : "transparent"
+                    border.width: pickButton.visualFocus ? 1 : 0
+                    border.color: VLCStyle.redesign.accent
+                }
+                contentItem: Image {
+                    source: "qrc:///redesign/icons/pick/default.svg"
+                    sourceSize: Qt.size(VLCStyle.redesign.iconSize, VLCStyle.redesign.iconSize)
+                    fillMode: Image.Pad
+                    smooth: true
+                }
+            }
+            // Stuck to VLC's side, or where it is left
+            AbstractButton {
+                id: stickButton
+                anchors.right: schemeChoice.left
+                anchors.rightMargin: root.px(10)
+                anchors.verticalCenter: parent.verticalCenter
+                width: root.px(32)
+                height: root.px(32)
+                Accessible.name: qsTr("Stick to the window")
+                Accessible.checkable: true
+                Accessible.checked: root.stuck
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Stick to the window")
+                ToolTip.delay: 500
+                onClicked: {
+                    root.stuck = !root.stuck
+                    root.place()
+                }
+                background: Rectangle {
+                    radius: root.px(4)
+                    color: root.stuck ? VLCStyle.redesign.accentBackground
+                           : stickButton.hovered ? root.c("#222222") : "transparent"
+                    border.width: stickButton.visualFocus ? 1 : 0
+                    border.color: VLCStyle.redesign.accent
+                }
+                contentItem: Image {
+                    source: "qrc:///redesign/icons/dock/default.svg"
+                    sourceSize: Qt.size(VLCStyle.redesign.iconSize, VLCStyle.redesign.iconSize)
+                    fillMode: Image.Pad
+                    smooth: true
+                    mirror: root.rightToLeft
+                }
             }
             SettingsSegmented {
                 id: schemeChoice
@@ -307,7 +502,8 @@ Popup {
                 value: root.editingDark
                 onChosen: (value) => {
                     root.editingDark = value
-                    root.schemeRequested(value)
+                    // the interface shown in it while it is edited
+                    themeBridge.previewTheme(value ? 2 : 1)
                     root.issues = controller.check(root.text)
                 }
             }
@@ -490,6 +686,166 @@ Popup {
                                     color: VLCStyle.redesign.accent
                                 }
                             }
+                        }
+                    }
+                }
+
+                // the element picked in VLC: its background and its text
+                Rectangle {
+                    visible: !!root.picked
+                    width: parent.width
+                    height: pickedColumn.implicitHeight + root.px(20)
+                    radius: root.px(6)
+                    color: root.c("#1b1b1b")
+                    border.color: VLCStyle.redesign.accent
+
+                    Column {
+                        id: pickedColumn
+                        x: root.px(12)
+                        y: root.px(10)
+                        width: parent.width - root.px(24)
+                        spacing: root.px(8)
+                        Text {
+                            width: parent.width
+                            textFormat: Text.PlainText
+                            text: root.picked ? (root.picked.name || qsTr("Pick an element")) : ""
+                            color: root.c("#eaeaea")
+                            font.family: VLCStyle.redesign.fontFamily
+                            font.pixelSize: root.px(14)
+                            font.weight: Font.DemiBold
+                            horizontalAlignment: Text.AlignLeft
+                            elide: Text.ElideRight
+                        }
+                        Repeater {
+                            model: root.picked ? [{ label: qsTr("Background"), color: root.picked.background },
+                                                  { label: qsTr("Text"), color: root.picked.text }]
+                                                 .filter(entry => !!entry.color) : []
+                            delegate: AbstractButton {
+                                id: pickedRow
+                                required property var modelData
+                                readonly property string target: root.pickedTarget(modelData.color)
+                                width: pickedColumn.width
+                                height: root.px(36)
+                                Accessible.name: modelData.label
+                                onClicked: root.editPicked(modelData.color)
+                                background: Rectangle {
+                                    radius: root.px(4)
+                                    color: pickedRow.hovered ? root.c("#222222") : "transparent"
+                                    border.width: pickedRow.visualFocus ? 1 : 0
+                                    border.color: VLCStyle.redesign.accent
+                                }
+                                contentItem: Item {
+                                    Rectangle {
+                                        id: pickedSwatch
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        x: root.px(4)
+                                        width: root.px(26)
+                                        height: width
+                                        radius: root.px(4)
+                                        color: pickedRow.modelData.color.drawn
+                                        border.color: root.c("#4c4c4c")
+                                    }
+                                    Text {
+                                        anchors.left: pickedSwatch.right
+                                        anchors.leftMargin: root.px(10)
+                                        anchors.right: parent.right
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        textFormat: Text.PlainText
+                                        // its label, and what it changes: a role, or that color only
+                                        text: pickedRow.modelData.label + "  ·  "
+                                              + (root.roleNames[pickedRow.target] ?? ("--" + pickedRow.target))
+                                        color: root.c("#969696")
+                                        font.family: VLCStyle.redesign.fontFamily
+                                        font.pixelSize: root.px(13)
+                                        horizontalAlignment: Text.AlignLeft
+                                        elide: Text.ElideRight
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // the themes that come with VLC, and Original and Slate
+                Text {
+                    width: parent.width
+                    text: qsTr("Themes")
+                    color: root.c("#8f8f8f")
+                    font.family: VLCStyle.redesign.fontFamily
+                    font.pixelSize: root.px(13)
+                    horizontalAlignment: Text.AlignLeft
+                }
+                Grid {
+                    id: themeGrid
+                    width: parent.width
+                    columns: 3
+                    spacing: root.px(8)
+                    readonly property real cellWidth: (width - spacing * (columns - 1)) / columns
+                    Repeater {
+                        model: root.builtInThemes
+                        delegate: AbstractButton {
+                            id: themeCard
+                            required property var modelData
+                            readonly property var colors: root.editingDark ? modelData.dark : modelData.light
+                            width: themeGrid.cellWidth
+                            height: root.px(78)
+                            Accessible.name: modelData.name ?? ""
+                            Accessible.description: modelData.description ?? ""
+                            ToolTip.visible: hovered && !!modelData.description
+                            ToolTip.text: modelData.description ?? ""
+                            ToolTip.delay: 500
+                            onClicked: root.setText(modelData.text)
+                            background: Rectangle {
+                                radius: root.px(6)
+                                color: themeCard.colors.background
+                                border.width: themeCard.visualFocus || themeCard.hovered ? root.px(2) : 1
+                                border.color: themeCard.visualFocus || themeCard.hovered ? VLCStyle.redesign.accent
+                                                                                        : root.c("#373737")
+                                // a panel, a line of text, the accent
+                                Rectangle {
+                                    x: root.px(8); y: root.px(8)
+                                    width: parent.width - root.px(16)
+                                    height: root.px(30)
+                                    radius: root.px(4)
+                                    color: themeCard.colors.surface
+                                    Rectangle {
+                                        x: root.px(8); y: root.px(9)
+                                        width: parent.width * 0.45; height: root.px(4)
+                                        radius: height / 2
+                                        color: themeCard.colors.text
+                                    }
+                                    Rectangle {
+                                        x: root.px(8); y: root.px(18)
+                                        width: parent.width * 0.3; height: root.px(3)
+                                        radius: height / 2
+                                        color: themeCard.colors.text
+                                        opacity: 0.5
+                                    }
+                                    Rectangle {
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: root.px(8)
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: root.px(12); height: width
+                                        radius: width / 2
+                                        color: themeCard.colors.accent || VLCStyle.redesign.accent
+                                    }
+                                }
+                                Text {
+                                    x: root.px(8)
+                                    anchors.bottom: parent.bottom
+                                    anchors.bottomMargin: root.px(8)
+                                    width: parent.width - root.px(16)
+                                    textFormat: Text.PlainText
+                                    text: themeCard.modelData.name ?? ""
+                                    color: themeCard.colors.text
+                                    font.family: VLCStyle.redesign.fontFamily
+                                    font.pixelSize: root.px(12)
+                                    font.weight: Font.DemiBold
+                                    horizontalAlignment: Text.AlignLeft
+                                    elide: Text.ElideRight
+                                }
+                            }
+                            contentItem: Item {}
                         }
                     }
                 }

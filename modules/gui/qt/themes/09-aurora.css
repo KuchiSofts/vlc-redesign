@@ -1,0 +1,35 @@
+/* @name Aurora
+   @description Modern: deep violet night with an aurora aqua accent.
+   @author KuchiSofts
+   A theme of VLC Media Player Redesign: Settings > Appearance > Colors > Edit theme. */
+
+:root {
+    --accent: #2de2c4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0d0b1a;
+    --surface: #161329;
+    --surface-hover: #201c3a;
+    --field: #080714;
+    --border: #322c55;
+    --text: #ece9ff;
+    --text-secondary: #a9a3d1;
+    --text-muted: #9a93c4;
+    --text-disabled: #3d3766;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #e4e1f4;
+    --surface: #d3cdee;
+    --surface-hover: #c4bde6;
+    --field: #f5f3fd;
+    --border: #aaa1d6;
+    --text: #17123a;
+    --text-secondary: #3f3870;
+    --text-disabled: #a29ccc;
+  }
+}

@@ -1,0 +1,35 @@
+/* @name Neon
+   @description Modern: near black with a vivid magenta glow.
+   @author KuchiSofts
+   A theme of VLC Media Player Redesign: Settings > Appearance > Colors > Edit theme. */
+
+:root {
+    --accent: #ff2bd6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #07070c;
+    --surface: #0f0f18;
+    --surface-hover: #181826;
+    --field: #040408;
+    --border: #2a2a40;
+    --text: #f2f2ff;
+    --text-secondary: #a3a3c2;
+    --text-muted: #9393b5;
+    --text-disabled: #36364d;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #ebebf5;
+    --surface: #dcdcec;
+    --surface-hover: #cdcde3;
+    --field: #fafaff;
+    --border: #b3b3cf;
+    --text: #12121f;
+    --text-secondary: #3c3c58;
+    --text-disabled: #a3a3bf;
+  }
+}

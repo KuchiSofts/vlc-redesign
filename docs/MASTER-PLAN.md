@@ -19,7 +19,12 @@ What is being worked on, updated as it changes (2026-12-03):
   end side, Settings hidden behind it, the interface drawn live: a visual side (a sample, palettes to start from,
   each role with a color picker, its hex and its text contrast) and a code side (colors, line numbers, the lines
   it cannot read), import and export. QML, the native dialogs and the menus follow. A tenth accent cell takes any
-  color. Engine: `util/redesign_palette.*`, editor: `dialogs/preferences/theme_editor.*`, `ThemeEditor.qml`,
+  color. v2 (the owner's 12-03 list): the editor is a window of its own stuck to VLC's side (follows it, the other
+  side when there is no room, dragged away it stays, back near the side it sticks), Pick (ThemeElementPicker
+  over the interface: the element under the pointer outlined and named, a click opens its background and text
+  colors: its role, or that color alone as --design-rrggbb), 10 built-in themes (themes/*.css: Midnight, Graphite,
+  OLED Black, Ocean, Forest, Rose, Sandstone, Paper, Aurora, Neon). Next: per-element properties (corners,
+  borders, transparency, sizes), glass, sharing (a Themes gallery from the repository). Engine: `util/redesign_palette.*`, editor: `dialogs/preferences/theme_editor.*`, `ThemeEditor.qml`,
   `ColorPickerPopup.qml`. 25 new texts, not sent to Weblate until the owner chooses it.
 - 📋 **Move to the Recycle Bin** (discussion #288): a play bar button, off until added in Customize interface; it
   asks, stops the file, moves it to the Recycle Bin (the Trash on macOS and Linux) and plays the next item.

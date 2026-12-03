@@ -1,0 +1,35 @@
+/* @name Midnight
+   @description Deep navy panels and a bright blue accent, calm for the night.
+   @author KuchiSofts
+   A theme of VLC Media Player Redesign: Settings > Appearance > Colors > Edit theme. */
+
+:root {
+    --accent: #5b8cff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0b1020;
+    --surface: #121a2e;
+    --surface-hover: #1a2440;
+    --field: #070b16;
+    --border: #26324f;
+    --text: #e6ebf5;
+    --text-secondary: #9aa6bf;
+    --text-muted: #8a96b0;
+    --text-disabled: #3a4560;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #dde3ef;
+    --surface: #c8d1e3;
+    --surface-hover: #b8c3da;
+    --field: #f2f5fb;
+    --border: #a3afc8;
+    --text: #121a2e;
+    --text-secondary: #3a4763;
+    --text-disabled: #95a1ba;
+  }
+}

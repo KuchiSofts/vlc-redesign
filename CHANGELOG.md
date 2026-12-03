@@ -19,8 +19,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 - **Colors** (Settings > General > Appearance): the design's own greys, Slate (a cool blue-grey), or a
   theme of your own.
-- **Theme editor**: every color of the interface as a CSS file, edited by sight or as code, shown live,
-  imported and exported.
+- **Theme editor**: a window beside VLC's, stuck to its side. Pick any element of VLC to change its colors,
+  start from 10 themes (two modern ones), edit by sight or as CSS code, shown live, imported and exported.
 - **Any accent color**: a tenth accent cell opens a color picker.
 
 ### Technical

@@ -417,13 +417,15 @@ FocusScope {
                     // the controls again as they hide
                     property point lastWindowMove: Qt.point(-1, -1)
                     function onMouseMove(x, y) {
-                        const dpr = Screen.devicePixelRatio || 1
+                        // (the window's ratio, as VideoSurface multiplied by it:
+                        // the screen's differs with fractional scaling on Wayland)
+                        const dpr = MainCtx.effectiveDevicePixelRatio(Window.window) || 1
                         const inWindow = mapToItem(null, x / dpr, y / dpr)
-                        const still = lastWindowMove.x >= 0 && Math.abs(inWindow.x - lastWindowMove.x) < 0.5
-                                      && Math.abs(inWindow.y - lastWindowMove.y) < 0.5
-                        lastWindowMove = Qt.point(inWindow.x, inWindow.y)
+                        const still = lastWindowMove.x >= 0 && Math.abs(inWindow.x - lastWindowMove.x) < 0.01
+                                      && Math.abs(inWindow.y - lastWindowMove.y) < 0.01
                         if (still)
                             return
+                        lastWindowMove = Qt.point(inWindow.x, inWindow.y)
                         const threshold = MainCtx.fsSensitivity
                         if (MainCtx.intfMainWindow.visibility === Window.FullScreen && threshold > 1
                                 && lastMove.x >= 0

@@ -115,6 +115,8 @@ SideNavigationPane SideNavigationDelegate:index(2) Label {   /* one label of one
     color: #ff5fa2;
     font.pixelSize: 15px;
 }
+PlayButton:hover { scale: 1.25; }                            /* while the pointer is on it */
+SideNavigationDelegate:hover Label { color: #ffffff; }       /* a row's label, the pointer on the row */
 ```
 
 | In a theme | Meaning |
@@ -123,6 +125,7 @@ SideNavigationPane SideNavigationDelegate:index(2) Label {   /* one label of one
 | `--design-191919: #20232a;` | One single colour of the design, by its hex. |
 | `--glass: on;` | The side bar translucent. |
 | `Type { property: value; }` | A rule for the elements of that type. `A B`: a B inside an A. `A > B`: directly inside. `#name`: by its name. `:nth(2)`: the second of its type there (a list's rows are not counted). `:index(0)`: a row of a list. |
+| `Type:hover { property: value; }` | The rule holds while the element is in that state: `:hover` (the pointer on it), `:pressed`, `:focus` (it has the keyboard), `:checked`, `:selected` (a chosen row), `:disabled`. The state is read on the element it is written on, which must be one that reacts (a button, a row, a field). A rule with a state goes before one without. |
 | Values | A number (`12`, `12px`, `90%`), `true` or `false`, a colour, a font's name, and for an icon `source: icon(play);` or a small PNG written in the theme. |
 
 ### Sharing a theme

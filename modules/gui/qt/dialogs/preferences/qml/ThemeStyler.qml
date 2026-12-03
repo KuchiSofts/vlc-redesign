@@ -21,10 +21,13 @@ import VLC.Style
 // or its object name (#name), with :nth(n) (the n-th of its type in what
 // holds it, from 1, a list's rows not counted: rows come and go) or :index(n)
 // (the row n of a list, from 0; with :nth(n), the n-th of its type in that
-// row, for two lists in one place):
+// row, for two lists in one place), and the states it must be in for the
+// rule to hold: :hover, :pressed, :focus, :checked, :selected, :disabled (on what
+// reacts to the pointer and the keys: a button, a row, a field):
 //
 //   PlayButton { scale: 1.2; }                              every play button
 //   Sidebar SideNavigationDelegate:index(2) Label { ... }   one label of one row
+//   SideNavigationDelegate:hover Label { color: #fff; }     a row's label, the pointer on the row
 //   #settingsContent > Column:nth(1) { opacity: 0.95; }
 //
 // uniqueSelector(item) writes one that names a single element (Pick);
@@ -111,7 +114,8 @@ Item {
                 continue
             }
             // (as the theme's parser reads a step, RedesignPalette: six digits at most)
-            const m = /^(#?[A-Za-z_][A-Za-z0-9_]*)((?::(?:nth|index)\(\d{1,6}\))*)$/.exec(token)
+            const m = /^(#?[A-Za-z_][A-Za-z0-9_]*)((?::(?:nth|index)\(\d{1,6}\)|:(?:hover|pressed|focus|checked|selected|disabled))*)$/
+                .exec(token)
             if (!m)
                 return []
             const step = { child: child }
@@ -125,6 +129,11 @@ Item {
                 step.nth = parseInt(nth[1])
             if (index)
                 step.index = parseInt(index[1])
+            // the states the element must be in for the rule to hold (not
+            // part of which element it is: see _wanted)
+            const states = m[2].match(/:(?:hover|pressed|focus|checked|selected|disabled)/g)
+            if (states)
+                step.states = states.map(state => state.slice(1))
             steps.push(step)
             child = false
         }
@@ -508,13 +517,108 @@ Item {
         return Math.max(-8192, Math.min(8192, number))
     }
 
-    // What the rules give an item now: { "property": { target, name, value } }
-    // (the last rule that sets a property gives it its value)
+    // Where each step of a selector that matches is on the chain, one way of
+    // them (each step on the nearest element above that fits): [the place of
+    // the first step, ...]; null if none. Asked for a rule with a state
+    // only: the state is read on the element its step is on (of two A, one
+    // in the other, "A:hover B" reads the one nearest to B that fits).
+    function _placed(steps, chain) {
+        const placed = []
+        const dead = {}
+        const span = chain.length
+        // step s on chain[c]: the steps before it placed above
+        const place = (s, c) => {
+            const key = s * span + c
+            if (dead[key] === true)
+                return false
+            placed[s] = c
+            if (s === 0)
+                return true
+            if (steps[s].child) {
+                if (c > 0 && _stepMatches(steps[s - 1], chain[c - 1]) && place(s - 1, c - 1))
+                    return true
+            } else {
+                for (let above = c - 1; above >= 0; --above) {
+                    if (_stepMatches(steps[s - 1], chain[above]) && place(s - 1, above))
+                        return true
+                }
+            }
+            dead[key] = true
+            return false
+        }
+        const last = steps.length - 1
+        const end = chain.length - 1
+        return last >= 0 && end >= 0 && _stepMatches(steps[last], chain[end]) && place(last, end) ? placed : null
+    }
+    // The states a rule can ask for (as parseSelector and the theme's
+    // parser, RedesignPalette, read them)
+    readonly property var stateNames: ["hover", "pressed", "focus", "checked", "selected", "disabled"]
+    // an element is in a state: read where a rule's value depends on it
+    // (`holding` of a stateBinding: it is asked again when the state changes)
+    function _inState(item, state) {
+        try {
+            switch (state) {
+            case "hover":
+                return item.hovered === true || item.containsMouse === true
+            case "pressed":
+                return item.pressed === true || item.down === true
+            case "focus":
+                return item.activeFocus === true
+            case "checked":
+                return item.checked === true
+            case "selected":
+                return item.selected === true
+            case "disabled":
+                return item.enabled === false
+            }
+        } catch (e) {
+        }
+        return false
+    }
+    // the last of the values whose states hold now (-1: none)
+    function _holding(cascade) {
+        if (!cascade)
+            return -1
+        for (let i = cascade.length - 1; i >= 0; --i) {
+            let holds = true
+            for (const cond of cascade[i].conds) {
+                for (const state of cond.states) {
+                    if (!_inState(cond.item, state)) {
+                        holds = false
+                        break
+                    }
+                }
+                if (!holds)
+                    break
+            }
+            if (holds)
+                return i
+        }
+        return -1
+    }
+
+    // What the rules give an item now: { "property": { target, name, value,
+    // cascade } }. value: what the last rule with no state gives (undefined:
+    // none does). cascade: what the rules with a state give, in their order,
+    // [{ value, conds: [{ item, states }] }]: the last one whose states hold
+    // is the property's value while they do, before `value`, as CSS has a
+    // rule with :hover go before the plain one wherever it is written.
     function _wanted(item, chain) {
         const wanted = {}
         for (const rule of _parsed) {
             if (!_matches(rule.steps, chain))
                 continue
+            let conds = null
+            if (rule.stated) {
+                const placed = _placed(rule.steps, chain)
+                if (placed === null)
+                    continue
+                conds = []
+                for (let s = 0; s < rule.steps.length; ++s) {
+                    if (rule.steps[s].states !== undefined)
+                        conds.push({ item: chain[placed[s]].item, states: rule.steps[s].states })
+                }
+            }
             for (const property in rule.properties) {
                 // (the parser left the others out already: twice is safer)
                 const offered = _offeredSet[property] === true
@@ -557,8 +661,15 @@ Item {
                 if (!MainCtx.paletteWritable(target, name))
                     continue
                 const value = _value(rule.properties[property], current, property, item)
-                if (value !== undefined)
-                    wanted[property] = { target: target, name: name, value: value }
+                if (value === undefined)
+                    continue
+                let given = wanted[property]
+                if (given === undefined || given.target !== target)
+                    given = wanted[property] = { target: target, name: name, value: undefined, cascade: [] }
+                if (conds !== null)
+                    given.cascade.push({ value: value, conds: conds })
+                else
+                    given.value = value
             }
         }
         return wanted
@@ -577,12 +688,23 @@ Item {
         }
         for (const property in wanted) {
             const given = wanted[property]
+            const stated = given.cascade.length > 0
             const known = entry.bindings[property]
             if (known !== undefined) {
                 try {
-                    // (still on the same object: its value given, nothing made)
-                    if (known.when !== undefined && known.target === given.target) {
-                        known.value = given.value
+                    // (still on the same object: its value given, nothing
+                    // made. One that depends on a state takes the new values
+                    // and the elements whose state it reads.)
+                    if (known.when !== undefined && known.target === given.target
+                            && stated === (known.holding !== undefined)) {
+                        if (stated) {
+                            known.cascade = given.cascade
+                            known.base = given.value
+                            known.hasBase = given.value !== undefined
+                            known.apply()
+                        } else {
+                            known.value = given.value
+                        }
                         continue
                     }
                 } catch (e) {
@@ -594,8 +716,18 @@ Item {
             // to give back, it follows again (below)
             const follows = (property === "width" || property === "height" || property === "horizontalAlignment")
                             && watcher.unset(item, property)
-            const binding = (follows ? followBinding : ruleBinding)
-                .createObject(item, { target: given.target, property: given.name, value: given.value })
+            let binding
+            if (stated) {
+                const made = { target: given.target, property: given.name, cascade: given.cascade, follows: follows }
+                if (given.value !== undefined) {
+                    made.base = given.value
+                    made.hasBase = true
+                }
+                binding = stateBinding.createObject(item, made)
+            } else {
+                binding = (follows ? followBinding : ruleBinding)
+                    .createObject(item, { target: given.target, property: given.name, value: given.value })
+            }
             if (binding) {
                 entry.bindings[property] = binding
                 if (follows)
@@ -613,7 +745,12 @@ Item {
         delete entry.bindings[property]
         delete entry.follows[property]
         try {
-            if (binding && binding.when !== undefined) {
+            if (binding && binding.holding !== undefined) {
+                // (one that depends on a state gives back by itself: see
+                // stateBinding)
+                binding.release()
+                binding.destroy()
+            } else if (binding && binding.when !== undefined) {
                 binding.when = false
                 binding.destroy()
                 // (what had no value of its own: it follows the content, or
@@ -740,7 +877,11 @@ Item {
                 _releaseTree(_tree)
             _tree = null
             _applied = text
-            _parsed = rules.map(rule => ({ steps: parseSelector(rule.selector), properties: rule.properties }))
+            _parsed = rules.map(rule => {
+                const steps = parseSelector(rule.selector)
+                return { steps: steps, properties: rule.properties,
+                         stated: steps.some(step => step.states !== undefined) }
+            })
         }
         // (the interface as it is now is the one matched: what changes from
         // here on is the watcher's to tell)
@@ -877,6 +1018,66 @@ Item {
         id: followBinding
         Binding {
             restoreMode: Binding.RestoreBinding
+        }
+    }
+    // A property whose value depends on a state (PlayButton:hover): given
+    // while a rule's states hold, or always when a rule with no state gives
+    // it too (`base`), and given back to the interface otherwise. `holding`
+    // reads the states themselves: Qt asks it again when one changes, and
+    // nothing is matched again when the pointer moves.
+    // (An object that switches a plain Binding. The properties declared on a
+    // Binding itself are set late by Qt, over the values given at creation.)
+    Component {
+        id: stateBinding
+        QtObject {
+            id: stateHolder
+            property QtObject target: null
+            property string property
+            // (see _wanted)
+            property var cascade: null
+            property var base
+            property bool hasBase: false
+            // (what had no value of its own: see _settle)
+            property bool follows: false
+            // which of the cascade's values holds now (-1: none)
+            readonly property int holding: root._holding(cascade)
+            // What the Binding gives, and whether it gives: set by apply(),
+            // the value first and then the switch (a value that is not one
+            // is never written)
+            property var value
+            property bool when: false
+            property bool live: true
+            property Binding binding: Binding {
+                target: stateHolder.target
+                property: stateHolder.property
+                value: stateHolder.value
+                when: stateHolder.when
+                restoreMode: stateHolder.follows ? Binding.RestoreBinding : Binding.RestoreBindingOrValue
+            }
+            function apply() {
+                const gives = live && (holding >= 0 || hasBase)
+                if (gives)
+                    value = holding >= 0 ? cascade[holding].value : base
+                const gave = when
+                when = gives
+                // (given back just above; what had no value of its own
+                // follows its content again, see _giveBack)
+                if (gave && !gives && follows && target) {
+                    try {
+                        target[property] = undefined
+                    } catch (e) {
+                    }
+                }
+            }
+            // given back now, and nothing given again, whatever the states do
+            // before the object is gone
+            function release() {
+                live = false
+                apply()
+                cascade = null
+            }
+            onHoldingChanged: apply()
+            Component.onCompleted: apply()
         }
     }
 }

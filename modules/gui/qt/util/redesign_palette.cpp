@@ -648,9 +648,11 @@ Theme parse(const QString &text, QList<Issue> *issues)
         QString scheme;
         bool known = true;
         bool element = false;
-        // steps (a type or a #name, with :nth(n) or :index(n)) one inside
-        // another (a space) or directly inside (" > ")
-        static const QString step = QStringLiteral("#?[A-Za-z_][A-Za-z0-9_]*(?::(?:nth|index)\\(\\d{1,6}\\))*");
+        // steps (a type or a #name, with :nth(n) or :index(n), and the
+        // states it must be in: :hover...) one inside another (a space) or
+        // directly inside (" > ")
+        static const QString step = QStringLiteral(
+            "#?[A-Za-z_][A-Za-z0-9_]*(?::(?:nth|index)\\(\\d{1,6}\\)|:(?:hover|pressed|focus|checked|selected|disabled))*");
         static const QRegularExpression elementSelector(QStringLiteral("^%1(?:(?: > | )%1)*$").arg(step));
         if (lower == QLatin1String(":root") || lower == QLatin1String("html"))
             scheme = media.isEmpty() ? QString() : media.last();
@@ -817,6 +819,8 @@ QString themeText(const Tint &tint, const QColor &accent)
         "                 SideNavigationPane Text { font.pixelSize: 15px; }\n"
         "   One element alone: A > B (directly inside), :nth(2) (the second of its\n"
         "   type there), :index(0) (a row of a list). An icon: source: icon(play);\n"
+        "   While it is in a state: PlayButton:hover { scale: 1.3; }  (:hover,\n"
+        "   :pressed, :focus, :checked, :selected, :disabled)\n"
         "   --glass: on;  makes the side bar translucent where the system can.\n"
         "   A theme only sets numbers, colors, fonts and icons: it is safe to share.\n"
         "   Ctrl+Alt+Shift+T puts VLC's own look back if a theme hides something. */\n\n");

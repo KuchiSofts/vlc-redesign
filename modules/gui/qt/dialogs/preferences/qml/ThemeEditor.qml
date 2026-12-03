@@ -367,8 +367,16 @@ Window {
         if (context && (context.word.length > 0 || forced === true) && !/[\n;{}]/.test(context.word)) {
             const word = context.word.toLowerCase()
             const styler = VLCStyle.themeStyler
+            let start = context.wordStart
             const isRoot = rootSelectors.includes(context.selector.toLowerCase())
-            if (context.kind === "selector") {
+            // (an element's state, "PlayButton:ho": what follows its colon)
+            const colon = context.kind === "selector" ? context.word.lastIndexOf(":") : -1
+            if (colon > 0) {
+                const typed = word.slice(colon + 1)
+                list = (styler ? styler.stateNames : []).filter(name => name.startsWith(typed) && name !== typed)
+                    .map(name => ({ text: ":" + name, hint: "", insert: name, back: 0 }))
+                start = context.wordStart + colon + 1
+            } else if (context.kind === "selector") {
                 list = [":root", "@media (prefers-color-scheme: dark)", "@media (prefers-color-scheme: light)"]
                     .concat(elementNames)
                     .filter(name => name.toLowerCase().includes(word) && name.toLowerCase() !== word)
@@ -413,7 +421,7 @@ Window {
             }
             // (what starts with the word first)
             list.sort((x, y) => (x.text.toLowerCase().startsWith(word) ? 0 : 1) - (y.text.toLowerCase().startsWith(word) ? 0 : 1))
-            completionStart = context.wordStart
+            completionStart = start
         }
         completions = list.slice(0, 8)
         completionIndex = 0

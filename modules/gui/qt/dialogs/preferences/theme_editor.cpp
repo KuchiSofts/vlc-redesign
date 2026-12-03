@@ -722,14 +722,21 @@ bool ThemeItemWatcher::unset(QQuickItem *item, const QString &property) const
             return QQuickTextEditPrivate::get(edit)->hAlignImplicit;
     }
 #else
-    // (what can be told without them: a size that is the content's now. Not
-    // the same: a width written equal to the content's is taken for one that
-    // follows it, and a text's side never follows its writing again once a
-    // theme set it. The app's builds have the headers.)
+    // (what can be told without them: a size that is the content's now, a
+    // text's side that is the one its writing gives now. Not quite the same:
+    // a width written equal to the content's, or a side written equal to the
+    // writing's, is taken for one that follows it. The app's builds have the
+    // headers.)
     if (property == QLatin1String("width"))
         return item->width() == item->implicitWidth();
     if (property == QLatin1String("height"))
         return item->height() == item->implicitHeight();
+    if (property == QLatin1String("horizontalAlignment")
+        && (item->inherits("QQuickText") || item->inherits("QQuickTextInput") || item->inherits("QQuickTextEdit")))
+    {
+        const bool rightToLeft = item->property("text").toString().isRightToLeft();
+        return item->property("horizontalAlignment").toInt() == int(rightToLeft ? Qt::AlignRight : Qt::AlignLeft);
+    }
 #endif
     return false;
 }

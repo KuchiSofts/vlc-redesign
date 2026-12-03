@@ -45,12 +45,17 @@ MouseArea {
     // the item drawn at a point, the topmost of the deepest (z, then the
     // order of the children)
     function _deepest(item, x, y) {
+        const styler = VLCStyle.themeStyler
         const children = Array.from(item.children)
             .map((child, i) => ({ child: child, i: i }))
             .sort((a, b) => (b.child.z - a.child.z) || (b.i - a.i))
         for (const entry of children) {
             const child = entry.child
             if (child === root || !child.visible || child.opacity <= 0.01 || child.width <= 0 || child.height <= 0)
+                continue
+            // (a row its list keeps to use again: where it was, not drawn,
+            // and it reads as visible)
+            if (styler && styler.hidden(child))
                 continue
             const p = item.mapToItem(child, x, y)
             if (p.x < 0 || p.y < 0 || p.x >= child.width || p.y >= child.height)

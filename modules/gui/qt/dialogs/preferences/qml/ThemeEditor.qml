@@ -402,6 +402,8 @@ Window {
                         values = ["true", "false"]
                     else if (entry && entry.kind === "color")
                         values = [entry.value, "transparent", String(roleColor("accent"))]
+                    else if (styler.valueNames(context.property).length > 0)
+                        values = styler.valueNames(context.property)
                     else if (entry)
                         values = [entry.value]
                 }

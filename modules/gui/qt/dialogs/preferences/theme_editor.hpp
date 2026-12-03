@@ -142,9 +142,12 @@ private:
 // The interface watched for ThemeStyler.qml, which gives a theme's rules to
 // the elements: tells which elements changed (one came or left, a list's row
 // got another index), so the rules are matched again there and only then.
-// It looks when the window draws a frame (what changes is drawn), never more
-// often than what the last matching cost allows, and every two seconds
-// besides (a window that draws nothing). A still interface costs nothing.
+// It looks at a frame of the window in which an element's children changed
+// (Qt marks such an element for the renderer: read here, before the renderer
+// takes the marks), and when a row's index changes; never more often than
+// what the last matching cost allows, and every two seconds besides (a
+// window that draws nothing, an element's name changed). An interface whose
+// elements stay the same ones costs nothing, still or moving.
 //
 // It keeps the interface as it last saw it, a tree beside the items' own:
 // an element is known again by its place among its parent's children, and
@@ -174,6 +177,17 @@ public:
     // Nothing is told before the first call.
     Q_INVOKABLE void seen();
 
+    // What QML cannot read of an element.
+    // Hidden itself (not by what holds it), or kept by its view without
+    // being drawn: a row a list keeps to use again has the place and the
+    // index it had, and reads as visible.
+    Q_INVOKABLE bool hidden(QQuickItem *item) const;
+    // The property has no value of its own and follows something: a width
+    // or a height never set (the content's), a text's side never set (its
+    // writing's direction). Given a value and given it back, it must follow
+    // again: its old number written back would be a value of its own.
+    Q_INVOKABLE bool unset(QQuickItem *item, const QString &property) const;
+
 signals:
     void scopeChanged();
     void skipChanged();
@@ -187,6 +201,7 @@ private slots:
     // a row was given another index: nothing is drawn for that alone, so
     // it is itself a reason to look
     void stir();
+    void later();
 
 private:
     struct Node
@@ -196,6 +211,8 @@ private:
         // none) and the index it had (-1: none), as ThemeStyler._indexOf
         int indexAt = -1;
         double index = -1.;
+        // its object name (a rule can name an element by it)
+        QString name;
         std::vector<Node> kids;
     };
 
@@ -215,9 +232,8 @@ private:
     Node m_root;
     bool m_seen = false;
     bool m_looking = false;
-    // (a window that never said it drew a frame is looked at as often as
-    // the rules used to be matched)
-    bool m_framed = false;
+    // something may have changed since the last look
+    bool m_stirred = false;
     QElapsedTimer m_since;
     qint64 m_gap = 0;
     QTimer m_later;

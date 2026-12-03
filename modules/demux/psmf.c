@@ -28,6 +28,7 @@
 #include <vlc_charset.h>
 #include <vlc_arrays.h>
 
+#include <assert.h>
 #include <limits.h>
 #include <stdckdint.h>
 
@@ -213,6 +214,8 @@ static const vlc_channel_mask atrac3p_channel_layouts[] = {
 /* the channel count of each ATRAC3plus channel id: ids 5, 6 and 7 are 5.1,
  * 6.1 and 7.1 (6, 7 and 8 channels) */
 static const uint8_t atrac3p_channel_counts[] = { 0, 1, 2, 3, 4, 6, 7, 8 };
+static_assert(ARRAY_SIZE(atrac3p_channel_layouts) > 8,
+              "a layout for every count of atrac3p_channel_counts");
 
 static int psmf_atrac_UpdateFormat(psmf_esout_priv_t *priv, psmf_atrac_es_t *state,
                                    const atrac3p_header_t *header)

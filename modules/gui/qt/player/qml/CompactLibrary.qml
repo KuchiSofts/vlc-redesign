@@ -136,6 +136,20 @@ FocusScope {
         }
         return rows.length > 0 ? rows : [_allSections[0]]
     }
+    // a folder's path to compare (its URL encoded one way or another, a last
+    // slash or not), as the library's sidebar compares its pins
+    function _folderKey(url) {
+        const path = Helpers.localPathFromUrl(String(url)).replace(/[\/\\]+$/, "")
+        return Qt.platform.os === "windows" ? path.toLowerCase() : path
+    }
+    // the pin is the place open
+    function _isPinOpen(row) {
+        return row.section === "folder"
+            ? location.section === "folder" && _folderKey(location.folder) === _folderKey(row.place.folder)
+            : location.section === "playlist" && String(location.playlistId) === String(row.place.playlistId)
+    }
+    // (then its row is lit, not its section's)
+    readonly property bool _pinShown: _sections.some(row => row.pin && _isPinOpen(row))
 
     // Leave the player for the library window, on the same section (the
     // properties of its page: null for none)
@@ -698,13 +712,10 @@ FocusScope {
                         required property var modelData
                         // (a pin: its own folder or playlist open)
                         readonly property bool current: modelData.pin
-                            ? (modelData.section === "folder"
-                               ? root.location.section === "folder"
-                                 && String(root.location.folder) === String(modelData.place.folder)
-                               : root.location.section === "playlist"
-                                 && String(root.location.playlistId) === String(modelData.place.playlistId))
+                            ? root._isPinOpen(modelData)
                             : root.location.section === modelData.section
-                              || (modelData.section === "playlists" && root.location.section === "playlist")
+                              || (modelData.section === "playlists" && root.location.section === "playlist"
+                                  && !root._pinShown)
                         iconName: modelData.icon
                         // Figma 848:1996: a section's own place, its icon in the
                         // accent; the places in it (a folder, Songs, a
@@ -715,7 +726,8 @@ FocusScope {
                                  : "default"
                         description: modelData.title
                         onClicked: {
-                            if (!current)
+                            // (Playlists lit by a playlist open: to the list)
+                            if (!current || (!modelData.pin && root.location.section !== modelData.section))
                                 root.go(modelData.place ?? { section: modelData.section })
                         }
                     }

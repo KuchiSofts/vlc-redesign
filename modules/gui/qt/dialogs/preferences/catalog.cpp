@@ -46,6 +46,8 @@ static const Option entries[] = {
 #endif
     {"interface", "qt-minimal-view"}, {"interface", "qt-pin-controls"},
     {"interface", "mouse-hide-timeout"},
+    // the frame around the video (discussion #285)
+    {"interface", "qt:redesign/video-frame"}, {"interface", "qt:redesign/video-frame-autohide"},
     // the mouse shows the controls in fullscreen (Player.qml), the skins
     // read it too
     {"interface", "qt-fs-controller"},

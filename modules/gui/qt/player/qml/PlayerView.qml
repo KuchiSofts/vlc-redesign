@@ -105,7 +105,7 @@ FocusScope {
     // of the bar color on its sides (none next to the compact library), 1 px
     // under the top bar, corners of 9 px (19 less half the border)
     // Without the bars (Figma "Player - hide UI") the frame is 10 px on
-    // every side
+    // every side, unless it hides with them (below)
     // In fullscreen the video fills the screen: no frame, no corners
     // Its width is a setting (discussion #285): None, Thin (4), Wide (the
     // design's 10); the corners follow it. When the controls hide over the
@@ -125,7 +125,7 @@ FocusScope {
     readonly property bool _castTrouble: Player.rendererManager.useRenderer
                                          && (Player.rendererManager.castStatus === RendererManager.CastFailed
                                              || Player.rendererManager.firewallBlocked)
-    // (19 less half the frame in the design: 9 for its 10, 5 for 4)
+    // (the design's 9 for its 10, 5 for the thin frame)
     readonly property real _videoRadius: _frameWidth >= VLCStyle.dp(10, VLCStyle.scale) ? VLCStyle.dp(9, VLCStyle.scale)
                                                                                    : VLCStyle.dp(5, VLCStyle.scale)
 
@@ -271,7 +271,8 @@ FocusScope {
     // layer, which is under the interface
     // left, right, top, bottom
     Repeater {
-        model: rootPlayer._videoInset > 0 ? 4 : 0
+        // (with no frame, the row under the top bar is still painted)
+        model: (rootPlayer._videoInset > 0 || rootPlayer._videoTopInset > 0) ? 4 : 0
 
         Rectangle {
             required property int index
@@ -410,7 +411,19 @@ FocusScope {
                     // "Fullscreen controls sensitivity": in fullscreen, the
                     // controls show once the mouse moved that many pixels
                     property point lastMove: Qt.point(-1, -1)
+                    // where the pointer was in the window: the video moved
+                    // under a still pointer (its frame hidden or shown with
+                    // the controls) is no move of the mouse, which would show
+                    // the controls again as they hide
+                    property point lastWindowMove: Qt.point(-1, -1)
                     function onMouseMove(x, y) {
+                        const dpr = Screen.devicePixelRatio || 1
+                        const inWindow = mapToItem(null, x / dpr, y / dpr)
+                        const still = lastWindowMove.x >= 0 && Math.abs(inWindow.x - lastWindowMove.x) < 0.5
+                                      && Math.abs(inWindow.y - lastWindowMove.y) < 0.5
+                        lastWindowMove = Qt.point(inWindow.x, inWindow.y)
+                        if (still)
+                            return
                         const threshold = MainCtx.fsSensitivity
                         if (MainCtx.intfMainWindow.visibility === Window.FullScreen && threshold > 1
                                 && lastMove.x >= 0

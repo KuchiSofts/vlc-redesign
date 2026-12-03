@@ -11,18 +11,18 @@
 #include <QObject>
 #include <QPointer>
 #include <QString>
-#include <QTimer>
 #include <QUrl>
 
 class MainCtx;
 Q_MOC_INCLUDE("maininterface/mainctx.hpp")
 
-// The play bar's Delete file button (TrashButton.qml, discussion #288): the
-// file playing, stopped (the next item of the queue plays), taken out of the
-// queue, then moved to the Recycle Bin (the Trash on macOS and Linux), or
-// deleted for good when its drive has none and that was asked for. Windows
-// keeps the file open while the player closes it: the move is tried again for
-// a few seconds.
+// The play bar's Delete file button (TrashButton.qml, discussion #288). ask()
+// takes the file playing and its item of the queue, asks (the file named),
+// then the next item plays (when that file still does), the item leaves the
+// queue and the file goes to the Recycle Bin (the Trash on macOS and Linux);
+// a drive without one deletes it for good only after a second yes. The move
+// is tried again for a few seconds while the player still has the file open
+// (Windows), by a job that outlives the button (it goes with the player view).
 class TrashState : public QObject
 {
     Q_OBJECT
@@ -44,11 +44,11 @@ public:
     bool busy() const { return m_busy; }
     QString error() const { return m_error; }
 
-    // whether the file's drive has a Recycle Bin (else it can only be
-    // deleted for good)
-    Q_INVOKABLE bool canTrash() const;
-    Q_INVOKABLE void remove(bool toTrash);
+    Q_INVOKABLE void ask();
     Q_INVOKABLE void refresh();
+
+    // the job's end (an error, or none)
+    void jobFinished(const QString &error);
 
 signals:
     void ctxChanged();
@@ -56,19 +56,9 @@ signals:
     void stateChanged();
 
 private:
-    void attempt();
-    void finish(bool removed);
-
     QPointer<MainCtx> m_ctx;
     QUrl m_url;
     bool m_available = false;
     bool m_busy = false;
     QString m_error;
-
-    // the file being removed
-    QString m_path;
-    QUrl m_folder;
-    bool m_toTrash = true;
-    int m_tries = 0;
-    QTimer m_retry;
 };

@@ -12,6 +12,7 @@
 
 #include "trash_state.hpp"
 
+#include "dialogs/dialogs_provider.hpp"
 #include "maininterface/mainctx.hpp"
 #include "medialibrary/medialib.hpp"
 #include "medialibrary/mlhelper.hpp"
@@ -20,6 +21,8 @@
 
 #include <QFile>
 #include <QFileInfo>
+#include <QMessageBox>
+#include <QTimer>
 
 #include <vlc_media_library.h>
 
@@ -28,13 +31,112 @@ namespace
 // a try every quarter of a second, for ten seconds
 constexpr int retryInterval = 250;
 constexpr int maxTries = 40;
+
+#ifdef _WIN32
+constexpr bool windows = true;
+#else
+constexpr bool windows = false;
+#endif
+
+// The removal of one file, once asked: it lives on with MainCtx (the button
+// goes with the player view as the last file stops), and tries again while
+// the player still has the file open (Windows)
+class TrashJob : public QObject
+{
+public:
+    TrashJob(MainCtx *ctx, const QString &path, bool toTrash, TrashState *state)
+        : QObject(ctx)
+        , m_ctx(ctx)
+        , m_path(path)
+        , m_name(QFileInfo(path).fileName())
+        , m_folder(getParentURLFromURL(QUrl::fromLocalFile(path).toString(QUrl::FullyEncoded)))
+        , m_toTrash(toTrash)
+        , m_state(state)
+    {
+        m_timer.setInterval(retryInterval);
+        connect(&m_timer, &QTimer::timeout, this, &TrashJob::attempt);
+    }
+
+    void start()
+    {
+        m_tries = 0;
+        attempt();
+        if (!m_finished)
+            m_timer.start();
+    }
+
+private:
+    void attempt()
+    {
+        ++m_tries;
+        // (its drive has a Recycle Bin: asked before the question)
+        const bool removed = m_toTrash ? QFile::moveToTrash(m_path) : QFile::remove(m_path);
+        if (removed || !QFileInfo::exists(m_path))
+            finish(true);
+        else if (m_tries >= maxTries)
+            finish(false);
+    }
+
+    void finish(bool removed)
+    {
+        m_timer.stop();
+        m_finished = true;
+        DialogsProvider *dialogs = DialogsProvider::getInstance();
+        if (removed)
+        {
+            // the library sees it go
+            if (m_ctx && m_ctx->getMediaLibrary() && m_folder.isValid())
+                m_ctx->getMediaLibrary()->runOnMLThread(m_ctx.data(), [folder = m_folder.toString(QUrl::FullyEncoded)](vlc_medialibrary_t *ml) {
+                    vlc_ml_reload_folder(ml, qtu(folder));
+                });
+            report(QString());
+        }
+        else if (m_toTrash && QFileInfo::exists(m_path))
+        {
+            // no Recycle Bin for it after all (a network share, a drive
+            // without a Trash): for good, only with a second yes
+            const QString text = windows ? TrashState::tr("This file can't be moved to the Recycle Bin. Delete it permanently?")
+                                         : TrashState::tr("This file can't be moved to the Trash. Delete it permanently?");
+            if (dialogs && dialogs->questionDialog(text, m_name, true, TrashState::tr("Delete"), TrashState::tr("Cancel")))
+            {
+                m_toTrash = false;
+                m_finished = false;
+                start();
+                return;
+            }
+            report(QString());
+        }
+        else
+        {
+            const QString error = TrashState::tr("The file could not be deleted.");
+            if (dialogs)
+                dialogs->messageDialog(error, m_name, QMessageBox::Ok, QMessageBox::Ok, QMessageBox::Warning);
+            report(error);
+        }
+        deleteLater();
+    }
+
+    void report(const QString &error)
+    {
+        if (m_state)
+            m_state->jobFinished(error);
+    }
+
+    QPointer<MainCtx> m_ctx;
+    const QString m_path;
+    const QString m_name;
+    const QUrl m_folder;
+    bool m_toTrash;
+    QPointer<TrashState> m_state;
+    QTimer m_timer;
+    int m_tries = 0;
+    bool m_finished = false;
+};
 }
 
 TrashState::TrashState(QObject *parent)
     : QObject(parent)
 {
-    m_retry.setInterval(retryInterval);
-    connect(&m_retry, &QTimer::timeout, this, &TrashState::attempt);
 }
 
 MainCtx *TrashState::ctx() const
@@ -57,88 +159,84 @@ void TrashState::setUrl(const QUrl &url)
         return;
     m_url = url;
     emit urlChanged();
+    // (the error of the file before goes with it)
+    if (!m_busy && !m_error.isEmpty())
+    {
+        m_error.clear();
+        emit stateChanged();
+    }
     refresh();
 }
 
 void TrashState::refresh()
 {
     const bool available = m_ctx && m_url.isLocalFile() && FileTrash::isDeletable(m_url.toLocalFile());
-    // (the error of the file before stays until another file plays)
     if (available == m_available)
         return;
     m_available = available;
     emit stateChanged();
 }
 
-bool TrashState::canTrash() const
-{
-    return m_url.isLocalFile() && FileTrash::hasTrash(m_url.toLocalFile());
-}
-
-void TrashState::remove(bool toTrash)
+void TrashState::ask()
 {
     if (!m_ctx || m_busy || !m_url.isLocalFile())
         return;
+
+    // The file and its item of the queue, taken before the question: the
+    // next file may start while it is open, and the question is about this
+    // one (named in its title)
     const QString path = m_url.toLocalFile();
     if (!FileTrash::isDeletable(path))
         return;
-
-    m_path = path;
-    m_folder = getParentURLFromURL(m_url.toString(QUrl::FullyEncoded));
-    m_toTrash = toTrash;
-    m_tries = 0;
-    m_busy = true;
-    m_error.clear();
-    emit stateChanged();
-
-    // the next item plays (or nothing, the last one deleted), and the file
-    // leaves the queue
     vlc::playlist::PlaylistController *playlist = m_ctx->getIntf()->p_mainPlaylistController;
-    if (playlist)
+    const PlaylistItem item = playlist ? playlist->getCurrentItem() : PlaylistItem();
+    const bool toTrash = FileTrash::hasTrash(path);
+
+    DialogsProvider *dialogs = DialogsProvider::getInstance();
+    if (!dialogs)
+        return;
+    const QString text = toTrash ? (windows ? tr("Move this file to the Recycle Bin?") : tr("Move this file to the Trash?"))
+                                 : (windows ? tr("This file can't be moved to the Recycle Bin. Delete it permanently?")
+                                            : tr("This file can't be moved to the Trash. Delete it permanently?"));
+    QPointer<TrashState> self(this);
+    QPointer<MainCtx> ctx(m_ctx);
+    if (!dialogs->questionDialog(text, QFileInfo(path).fileName(), true, tr("Delete"), tr("Cancel")))
+        return;
+    // (the player view may have gone while it was open: the button with it)
+    if (!ctx || !QFileInfo::exists(path))
+        return;
+
+    if (self)
+    {
+        m_busy = true;
+        m_error.clear();
+        emit stateChanged();
+    }
+
+    // the next item plays when this one still does (else nothing changes),
+    // and it leaves the queue
+    playlist = ctx->getIntf()->p_mainPlaylistController;
+    if (playlist && item)
     {
         const PlaylistItem current = playlist->getCurrentItem();
-        const int index = playlist->currentIndex();
-        if (playlist->count() > 1 && playlist->hasNext())
-            playlist->next();
-        else
-            playlist->stop();
-        if (current)
-            playlist->remove({ current }, index);
+        if (current && current.raw() == item.raw())
+        {
+            if (playlist->count() > 1 && playlist->hasNext())
+                playlist->next();
+            else
+                playlist->stop();
+        }
+        playlist->remove({ item }, -1);
     }
-    attempt();
-    if (m_busy)
-        m_retry.start();
+
+    auto *job = new TrashJob(ctx, path, toTrash, self);
+    job->start();
 }
 
-void TrashState::attempt()
+void TrashState::jobFinished(const QString &error)
 {
-    ++m_tries;
-    const bool removed = m_toTrash ? QFile::moveToTrash(m_path) : QFile::remove(m_path);
-    if (removed || !QFileInfo::exists(m_path))
-    {
-        finish(true);
-        return;
-    }
-    // (still open: the player closes it)
-    if (m_tries >= maxTries)
-        finish(false);
-}
-
-void TrashState::finish(bool removed)
-{
-    m_retry.stop();
     m_busy = false;
-    if (removed)
-    {
-        // the library sees it go
-        if (m_ctx && m_ctx->getMediaLibrary() && m_folder.isValid())
-            m_ctx->getMediaLibrary()->runOnMLThread(this, [folder = m_folder.toString(QUrl::FullyEncoded)](vlc_medialibrary_t *ml) {
-                vlc_ml_reload_folder(ml, qtu(folder));
-            });
-    }
-    else
-        m_error = tr("The file could not be deleted.");
-    m_path.clear();
+    m_error = error;
     emit stateChanged();
     refresh();
 }

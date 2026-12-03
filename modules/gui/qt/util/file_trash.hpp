@@ -17,6 +17,7 @@ namespace FileTrash
 // first. Elsewhere QFile::moveToTrash fails by itself when there is no trash.
 bool hasTrash(const QString &localPath);
 
-// Whether the file can be deleted: it and its folder are writable
+// Whether the file can be deleted: it is writable, and its folder (not on
+// Windows, where the folders' read-only mark means something else)
 bool isDeletable(const QString &localPath);
 }

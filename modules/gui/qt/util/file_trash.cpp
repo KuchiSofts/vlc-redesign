@@ -49,7 +49,13 @@ bool isDeletable(const QString &localPath)
     const QFileInfo file(localPath);
     if (!file.isFile() || !(QFile::permissions(localPath) & QFileDevice::WriteUser))
         return false;
+#ifdef _WIN32
+    // (Windows marks known folders read-only, Videos, Music, Downloads...,
+    // and ignores it for what they hold: the file's own flag only)
+    return true;
+#else
     const QString folder = file.absolutePath();
     return !folder.isEmpty() && (QFile::permissions(folder) & QFileDevice::WriteUser);
+#endif
 }
 }

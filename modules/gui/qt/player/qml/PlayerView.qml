@@ -1072,6 +1072,14 @@ FocusScope {
         identifier: (Player.hasVideoOutput || (Player.rendererManager.useRenderer && Player.rendererManager.rendererVideo
                                                && Player.videoTracks.count > 0))
                     ? PlayerControlbarModel.Videoplayer : PlayerControlbarModel.Audioplayer
+        // the bar Customize Player edits (its palette marks what it holds)
+        Binding {
+            target: VLCStyle
+            property: "customizedBar"
+            value: controlBar.identifier
+            when: VLCStyle.customizing
+            restoreMode: Binding.RestoreNone
+        }
 
         background: Rectangle {
             id: controlBarBackground

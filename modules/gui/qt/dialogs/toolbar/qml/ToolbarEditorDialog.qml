@@ -93,15 +93,20 @@ Controls.Popup {
             profile.setLayout(current)
             toolbarEditor.usedControls = used()
         }
-        // every control of the profile's bars
+        // every control of the bar edited (the player view's)
         function used() {
             const layout = profile ? profile.layout() : {}
+            const zones = layout[String(VLCStyle.customizedBar)] ?? []
             let ids = []
-            for (const key in layout)
-                for (const zone of layout[key])
-                    ids = ids.concat(zone)
+            for (const zone of zones)
+                ids = ids.concat(zone)
             return ids
         }
+    }
+    Connections {
+        target: VLCStyle
+        enabled: root.opened
+        function onCustomizedBarChanged() { toolbarEditor.usedControls = history.used() }
     }
     Connections {
         target: history.profile
@@ -114,15 +119,22 @@ Controls.Popup {
         // another profile chosen: its own history
         function onSelectedProfileChanged() { Qt.callLater(history.reset) }
     }
+    // (not while a control is dragged: its zone would be made again under it;
+    // Ctrl+Y is Redo's key on Windows already: two matches of one key come as
+    // "ambiguous")
+    readonly property bool _historyKeys: root.opened && !namePrompt.visible && !deleteConfirmation.visible
+                                         && !VLCStyle.customizeDragging && !toolbarEditor.dragActive
     Shortcut {
-        enabled: root.opened && !namePrompt.visible && !deleteConfirmation.visible
+        enabled: root._historyKeys
         sequences: [StandardKey.Undo]
         onActivated: history.undo()
+        onActivatedAmbiguously: history.undo()
     }
     Shortcut {
-        enabled: root.opened && !namePrompt.visible && !deleteConfirmation.visible
+        enabled: root._historyKeys
         sequences: [StandardKey.Redo, "Ctrl+Y"]
         onActivated: history.redo()
+        onActivatedAmbiguously: history.redo()
     }
 
     onOpened: {
@@ -145,6 +157,7 @@ Controls.Popup {
         namePrompt.close()
         deleteConfirmation.close()
         VLCStyle.customizing = false
+        VLCStyle.customizeDragging = false
         MainCtx.controlbarProfileModel.editing = false
         if (!saved)
             MainCtx.controlbarProfileModel.reload()
@@ -304,7 +317,8 @@ Controls.Popup {
                                 width: VLCStyle.dp(32, VLCStyle.scale)
                                 height: VLCStyle.dp(32, VLCStyle.scale)
                                 padding: VLCStyle.dp(4, VLCStyle.scale)
-                                enabled: modelData.redo ? history.canRedo : history.canUndo
+                                enabled: (modelData.redo ? history.canRedo : history.canUndo)
+                                         && !VLCStyle.customizeDragging && !toolbarEditor.dragActive
                                 activeFocusOnTab: true
                                 Accessible.name: modelData.text
                                 onClicked: modelData.redo ? history.redo() : history.undo()

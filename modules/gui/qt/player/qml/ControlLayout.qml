@@ -121,7 +121,7 @@ FocusScope {
     // Aliases
 
     property alias model: repeater.model
-    property alias hideSpacers: repeater.hideSpacers
+    property alias hideFirstSpacer: repeater.hideFirstSpacer
 
     property alias spacing: rowLayout.spacing
 

@@ -544,6 +544,10 @@ QtObject {
     property bool customizeRequested: false
     // ... and closing the editor goes back to the library
     property bool customizeFromLibrary: false
+    // the bar Customize Player edits (PlayerControlbarModel's identifier:
+    // the player view's), and a control of it being dragged
+    property int customizedBar: -1
+    property bool customizeDragging: false
 
     readonly property bool isScreenSmall: appWidth <= smallWidth
     readonly property bool isScreenReallySmall: appWidth <= MainCtx.dp(380, scale)

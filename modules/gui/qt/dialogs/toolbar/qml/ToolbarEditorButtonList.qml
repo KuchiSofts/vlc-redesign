@@ -175,8 +175,7 @@ Flickable {
                 readonly property bool shortBox: root._shortBoxes.indexOf(modelData) >= 0
                 readonly property bool used: root.usedControls.indexOf(modelData) >= 0
                                              && root._repeatable.indexOf(modelData) < 0
-                Accessible.role: Accessible.Button
-                Accessible.name: label.text.replace("\n", " ")
+                Accessible.name: label.text.replace(/\n/g, " ")
                 Accessible.description: used ? qsTr("In the player") : ""
 
                 Layout.preferredWidth: VLCStyle.dp(86, VLCStyle.scale)

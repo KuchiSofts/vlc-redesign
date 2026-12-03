@@ -35,7 +35,8 @@ Item {
     property bool shown: false
     property alias spacetextExt: spacetext
 
-    Layout.minimumWidth: 1
+    // (as wide as its glyph while customizing: grabbed and removed)
+    Layout.minimumWidth: shown ? VLCStyle.icon_toolbar : 1
 
     readonly property ColorContext colorContext: ColorContext {
         id: theme

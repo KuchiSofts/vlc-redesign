@@ -18,6 +18,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
+import QtQuick.Controls.Basic as Controls
 
 import VLC.MainInterface
 import VLC.PlayerControls
@@ -31,9 +32,10 @@ Repeater {
     property int alignment: Qt.AlignVCenter
 
     property real availableWidth: Number.MAX_VALUE
-    // the spacers stay of no width while customizing (the design's lone
-    // spacer of the center, which keeps the two rows: PlayerControlLayout)
-    property bool hideSpacers: false
+    // the first spacer stays of no width while customizing: the center's,
+    // the design's (it keeps the timeline on a row of its own, Figma
+    // 2160:6137: PlayerControlLayout)
+    property bool hideFirstSpacer: false
     property real availableHeight: Number.MAX_VALUE
 
     // In a row too narrow for every control, they show while they fit in
@@ -226,6 +228,10 @@ Repeater {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: drag.active ? Qt.DragMoveCursor : Qt.OpenHandCursor
+                    // the control's name (its own tooltip is under this)
+                    Controls.ToolTip.visible: containsMouse && !drag.active && !removeButton.hovered
+                    Controls.ToolTip.text: PlayerControlbarControls.control(loader.controlId).text ?? ""
+                    Controls.ToolTip.delay: 650
                     drag.target: dragProxy
                     drag.smoothed: false
                     onPressed: (mouse) => {
@@ -233,6 +239,7 @@ Repeater {
                         dragProxy.y = mouse.y - dragProxy.height / 2
                     }
                     drag.onActiveChanged: {
+                        VLCStyle.customizeDragging = drag.active
                         if (drag.active) {
                             dragProxy.sourceRow = loader.currentSourceRow()
                             dragProxy.Drag.start()
@@ -259,7 +266,7 @@ Repeater {
                     y: -size / 2 + VLCStyle.dp(2, VLCStyle.scale)
                     hoverEnabled: true
                     focusPolicy: Qt.NoFocus
-                    Accessible.name: qsTr("Remove")
+                    Accessible.name: qsTr("Remove") + " " + (PlayerControlbarControls.control(loader.controlId).text ?? "")
                     onClicked: editOverlay.removeControl()
                     background: Rectangle {
                         radius: width / 2
@@ -459,7 +466,9 @@ Repeater {
         onLoaded: {
             // a spacer, seen and grabbed while customizing
             if (typeof item.shown === "boolean")
-                item.shown = Qt.binding(() => VLCStyle.customizing && !repeater.hideSpacers)
+                item.shown = Qt.binding(() => VLCStyle.customizing
+                                              && !(repeater.hideFirstSpacer && index === 0
+                                                   && loader.controlId === ControlListModel.WIDGET_SPACER))
 
             // labels and dividers only show something: no focus, no Tab stop
             const indicator = (item.Accessible.role === Accessible.Indicator)

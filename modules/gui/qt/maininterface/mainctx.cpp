@@ -2339,6 +2339,11 @@ bool MainCtx::paletteRuleProperty(const QString &name) const
     return RedesignPalette::isElementProperty(name);
 }
 
+bool MainCtx::paletteWritable(QObject *object, const QString &name) const
+{
+    return object && QQmlProperty(object, name).isWritable();
+}
+
 QStringList MainCtx::paletteIconNames() const
 {
     QStringList names;

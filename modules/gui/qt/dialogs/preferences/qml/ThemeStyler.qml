@@ -232,7 +232,8 @@ Item {
                     nth = same
                     continue
                 }
-                const sameRow = _indexOf(other) === index
+                // (one with no row of its own is told apart from every other)
+                const sameRow = index < 0 || _indexOf(other) === index
                 if (named && sameRow && (other.objectName ?? "") === name)
                     nameTwin = true
                 if (alike && sameRow)
@@ -297,6 +298,12 @@ Item {
     // element does or holds (checked, value, text...): a rule that set those
     // would act on VLC, and a shared theme must not.
     readonly property var _offered: MainCtx.paletteRuleProperties()
+    readonly property var _offeredSet: {
+        const set = {}
+        for (const name of _offered)
+            set[name] = true
+        return set
+    }
     function written(value) {
         if (typeof value === "number")
             return String(Math.round(value * 100) / 100)
@@ -379,6 +386,12 @@ Item {
             return "image://themeicon/" + data[1].replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
         }
         if (typeof current === "number") {
+            // (what Qt names: by its name, or its number among the ones it has)
+            const named = _namedValues[name]
+            if (named !== undefined) {
+                const number = named[t] !== undefined ? named[t] : parseInt(t)
+                return Object.values(named).includes(number) ? number : undefined
+            }
             const number = t.endsWith("%") ? parseFloat(t) / 100
                          : t.endsWith("px") ? VLCStyle.dp(parseFloat(t), VLCStyle.scale) : parseFloat(t)
             return isFinite(number) ? _clamped(name, number) : undefined
@@ -401,6 +414,21 @@ Item {
             return t.replace(/^["']|["']$/g, "").slice(0, 64)
         return undefined
     }
+
+    // The properties whose values Qt names (a theme writes the name)
+    readonly property var _namedValues: ({
+        "elide": { "ElideLeft": Text.ElideLeft, "ElideRight": Text.ElideRight, "ElideMiddle": Text.ElideMiddle,
+                   "ElideNone": Text.ElideNone },
+        "wrapMode": { "NoWrap": Text.NoWrap, "WordWrap": Text.WordWrap, "WrapAnywhere": Text.WrapAnywhere,
+                      "Wrap": Text.Wrap },
+        "horizontalAlignment": { "AlignLeft": Text.AlignLeft, "AlignRight": Text.AlignRight,
+                                 "AlignHCenter": Text.AlignHCenter, "AlignJustify": Text.AlignJustify },
+        "verticalAlignment": { "AlignTop": Text.AlignTop, "AlignBottom": Text.AlignBottom,
+                               "AlignVCenter": Text.AlignVCenter },
+        "font.capitalization": { "MixedCase": Font.MixedCase, "AllUppercase": Font.AllUppercase,
+                                 "AllLowercase": Font.AllLowercase, "SmallCaps": Font.SmallCaps,
+                                 "Capitalize": Font.Capitalize }
+    })
 
     // A number kept within what an interface is made of: no size of a
     // million pixels, no text of none (what is still too much for a
@@ -426,7 +454,8 @@ Item {
                 continue
             for (const property in rule.properties) {
                 // (the parser left the others out already: twice is safer)
-                if (!_offered.includes(property) && !MainCtx.paletteRuleProperty(property))
+                const offered = _offeredSet[property] === true
+                if (!offered && !MainCtx.paletteRuleProperty(property))
                     continue
                 let target = item
                 let name = property
@@ -455,8 +484,9 @@ Item {
                 }
                 if (current === undefined)
                     continue
-                // (a color by its name alone, "...Color": only where a color is)
-                if (!_offered.includes(property) && !_isColor(current))
+                // (a color by its name alone, "...Color": only where a color is,
+                // and one that can be written: some are read-only)
+                if (!offered && (!_isColor(current) || !MainCtx.paletteWritable(target, name)))
                     continue
                 const value = _value(rule.properties[property], current, property, item)
                 if (value !== undefined)
@@ -472,7 +502,8 @@ Item {
     // a property.
     function _settle(entry, wanted) {
         const item = entry.item
-        for (const property in entry.bindings) {
+        // (listed first: what is given back leaves the object while it is read)
+        for (const property of Object.keys(entry.bindings)) {
             if (wanted[property] === undefined)
                 _giveBack(entry, property)
         }
@@ -481,13 +512,14 @@ Item {
             const known = entry.bindings[property]
             if (known !== undefined) {
                 try {
-                    if (known.when !== undefined) {
+                    // (still on the same object: its value given, nothing made)
+                    if (known.when !== undefined && known.target === given.target) {
                         known.value = given.value
                         continue
                     }
                 } catch (e) {
                 }
-                delete entry.bindings[property]
+                _giveBack(entry, property)
             }
             // A width or height that follows the element's content: there is
             // no number to give back, it follows the content again (below)
@@ -518,7 +550,9 @@ Item {
                 binding.destroy()
                 // (a size that followed the content: its own binding is back
                 // if it had one; if the theme's number is still there it had
-                // none, and it follows the content again)
+                // none, and it follows the content again. A binding of its
+                // own that gives exactly the theme's number would be taken
+                // for none: two chances in one, left as it is.)
                 const item = entry.item
                 if (follows && item && item[property] === themed)
                     item[property] = undefined
@@ -527,7 +561,7 @@ Item {
         }
     }
     function _release(entry) {
-        for (const property in entry.bindings)
+        for (const property of Object.keys(entry.bindings))
             _giveBack(entry, property)
         entry.bindings = {}
         entry.follows = {}

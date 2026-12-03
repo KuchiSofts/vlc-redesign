@@ -395,6 +395,9 @@ public:
     // what a rule may set of an element (RedesignPalette::elementProperties)
     Q_INVOKABLE QStringList paletteRuleProperties() const;
     Q_INVOKABLE bool paletteRuleProperty(const QString &name) const;
+    // whether a property of an element can be written at all (some of its
+    // colors are read-only: a rule leaves those alone)
+    Q_INVOKABLE bool paletteWritable(QObject *object, const QString &name) const;
     // VLC's own icons by their names (a theme's icon(name))
     Q_INVOKABLE QStringList paletteIconNames() const;
     Q_INVOKABLE bool paletteIconExists(const QString &name, const QString &state) const;

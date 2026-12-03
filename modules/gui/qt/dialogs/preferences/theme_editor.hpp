@@ -129,6 +129,13 @@ public:
     Q_INVOKABLE QString exportPath() const;
     Q_INVOKABLE bool writeFile(const QString &path, const QString &text) const;
 
+    // The lines of the code between two heights of the text, for their
+    // numbers: [number (from 1), top, number, top...], each top where the
+    // text itself has the line. (Not a multiple of one line's height: a line
+    // with letters the code's font has not, a comment in Hebrew, is drawn
+    // in another font and can be taller.)
+    Q_INVOKABLE QVariantList linesInView(qreal top, qreal height) const;
+
 signals:
     void documentChanged();
 

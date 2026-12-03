@@ -1729,6 +1729,8 @@ Window {
                 id: codeStep
                 visible: false
                 enabled: false
+                readOnly: true
+                Accessible.ignored: true
                 textFormat: TextEdit.PlainText
                 font: codeArea.font
                 text: "0\n0"
@@ -1745,17 +1747,20 @@ Window {
                 color: root.c("#090909")
                 border.color: codeArea.activeFocus ? VLCStyle.redesign.accent : root.c("#373737")
                 clip: true
+                // (the code reads left to right in every language: its line
+                // numbers stay on the left and keep their side, the scroll
+                // bar and the count of a rule's elements stay on the right,
+                // off the numbers)
+                LayoutMirroring.enabled: false
+                LayoutMirroring.childrenInherit: true
 
                 Flickable {
                     id: codeFlick
                     anchors.fill: parent
                     anchors.margins: 1
                     boundsBehavior: Flickable.StopAtBounds
-                    // (the code reads left to right in every language: its
-                    // line numbers stay on the left and keep their side, the
-                    // scroll bar stays on the right, off the numbers)
-                    LayoutMirroring.enabled: false
-                    LayoutMirroring.childrenInherit: true
+                    // (the code moved sideways stays off the frame's border)
+                    clip: true
                     T.ScrollBar.vertical: Widgets.ScrollBarExt {
                         colorContext.palette: VLCStyle.palette
                         policy: codeFlick.contentHeight > codeFlick.height ? T.ScrollBar.AlwaysOn : T.ScrollBar.AlwaysOff
@@ -1904,7 +1909,19 @@ Window {
                         Rectangle {
                             id: gutter
                             readonly property real line: Math.max(1, codeStep.contentHeight / 2)
-                            readonly property int first: Math.max(0, Math.floor((codeFlick.contentY - codeArea.topPadding) / line))
+                            // The lines in view and where the text has each:
+                            // [number, top, number, top...]. Not a multiple
+                            // of one line's height: a line with letters the
+                            // code's font has not (a comment in Hebrew, an
+                            // emoji) is drawn in another font and can be
+                            // taller. Read again when the text is laid out
+                            // anew, and once the controller has the text.
+                            readonly property var lines: {
+                                void (codeArea.contentHeight + codeArea.length)
+                                if (!controller.document)
+                                    return []
+                                return controller.linesInView(codeFlick.contentY - codeArea.topPadding, codeFlick.height)
+                            }
                             // (the lines the theme cannot read, by their number)
                             readonly property var wrongLines: {
                                 const lines = {}
@@ -1921,15 +1938,16 @@ Window {
                             topLeftRadius: Math.max(0, codeFrame.radius - codeFrame.border.width)
                             bottomLeftRadius: topLeftRadius
                             Repeater {
-                                // (as many as the view shows: typing a line makes none)
-                                model: Math.max(1, Math.ceil(codeFlick.height / gutter.line) + 1)
+                                // (as many as the view can show, with room for lines
+                                // shorter than the code's own: typing a line makes none)
+                                model: Math.max(1, Math.ceil(codeFlick.height / (gutter.line * 0.75)) + 2)
                                 Text {
                                     required property int index
-                                    readonly property int number: gutter.first + index + 1
+                                    readonly property int number: gutter.lines[2 * index] ?? 0
                                     readonly property bool wrong: gutter.wrongLines[number] === true
-                                    visible: number <= codeArea.lineCount
+                                    visible: number > 0
                                     Accessible.ignored: true
-                                    y: codeArea.topPadding + (number - 1) * gutter.line - codeFlick.contentY
+                                    y: codeArea.topPadding + (gutter.lines[2 * index + 1] ?? 0) - codeFlick.contentY
                                     width: gutter.width - root.px(6)
                                     height: gutter.line
                                     text: number

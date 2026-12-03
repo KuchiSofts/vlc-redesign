@@ -21,6 +21,7 @@
 #include <QGuiApplication>
 #include <QImage>
 #include <QImageReader>
+#include <QAbstractTextDocumentLayout>
 #include <QJSValue>
 #include <QMetaProperty>
 #include <QQmlProperty>
@@ -477,6 +478,38 @@ bool ThemeEditorController::writeFile(const QString &path, const QString &text) 
         return false;
     file.write(text.toUtf8());
     return file.commit();
+}
+
+QVariantList ThemeEditorController::linesInView(qreal top, qreal height) const
+{
+    QVariantList lines;
+    QTextDocument *const document = m_document ? m_document->textDocument() : nullptr;
+    QAbstractTextDocumentLayout *const layout = document ? document->documentLayout() : nullptr;
+    if (!layout || !(height > 0.))
+        return lines;
+    // the first line that ends under the top (the lines are one under another)
+    int low = 0;
+    int high = qMax(0, document->blockCount() - 1);
+    while (low < high)
+    {
+        const int middle = low + (high - low) / 2;
+        if (layout->blockBoundingRect(document->findBlockByNumber(middle)).bottom() > top)
+            high = middle;
+        else
+            low = middle + 1;
+    }
+    // (a view shows a few dozen lines: never a list without an end)
+    constexpr int most = 512;
+    for (QTextBlock block = document->findBlockByNumber(low); block.isValid() && lines.size() < 2 * most;
+         block = block.next())
+    {
+        const QRectF rect = layout->blockBoundingRect(block);
+        if (rect.top() >= top + height)
+            break;
+        lines.append(block.blockNumber() + 1);
+        lines.append(rect.top());
+    }
+    return lines;
 }
 
 // ---- ThemeItemWatcher

@@ -24,6 +24,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Theme editor**: on the side of VLC's window. Pick any single element and change its colors, size, font or icon.
 - **Themes**: 17 to start from (Indigo, the neons), shown live as you edit.
 - **Theme code**: the CSS beside the visual side, with completion; a rule's elements light up in VLC.
+- **Theme states**: a rule can hold only while an element is hovered, pressed, focused, checked or disabled.
 - **Sharing themes**: Copy, Paste, Import, Export; a theme can only set numbers, colors, fonts and icons.
 - **A theme costs nothing at rest**: its rules are matched only where the interface's elements changed.
 - **Any accent color**: a tenth accent cell opens a color picker.

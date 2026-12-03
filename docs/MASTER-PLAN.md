@@ -81,6 +81,14 @@ What is being worked on, updated as it changes (2026-12-03):
   window draws. The line numbers are read from the text's own layout (`linesInView`): a line with Hebrew or an
   emoji is drawn in another font and can be taller, and every number under it was off. A theme's picture that
   cannot be scaled and is larger than asked is not drawn (it was cropped, or stretched its element).
+  State rules (12-03, branch work/states): a step of a selector can end in `:hover`, `:pressed`, `:focus`,
+  `:checked`, `:selected` or `:disabled` (`PlayButton:hover { scale: 1.25; }`, `SideNavigationDelegate:hover
+  Label { color: #fff; }`). The state is read on the element its step names (`hovered` or `containsMouse`,
+  `pressed` or `down`, `activeFocus`, `checked`, `selected`, `enabled`), a rule with a state goes before one
+  without, and the value is switched by one object for a property (`stateBinding`: a plain `Binding` inside an
+  object that holds the state; properties declared on a `Binding` itself are set late and its `when` has no
+  change signal). Nothing is matched again when a state changes: only that property's value is switched. The
+  editor completes the state names after a colon.
 - 📋 **Move to the Recycle Bin** (discussion #288): a play bar button, off until added in Customize interface; it
   asks, stops the file, moves it to the Recycle Bin (the Trash on macOS and Linux) and plays the next item.
 - 🟢 **Delete file on the play bar** (discussion #288, 0.9.5): `TRASH_BUTTON` (id 0x52), off until added in

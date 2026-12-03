@@ -136,26 +136,6 @@ SettingsSectionTitle {
         }
     }
 
-    // The theme editor's Apply: its theme, and its accent
-    function applyTheme(text, accent) {
-        selectedThemeText = text
-        selectedPalette = "custom"
-        _slateAccent = false
-        MainCtx.previewPalette("custom", text)
-        // (none: the accent it opened with, Follow the Windows accent color
-        // included)
-        if (accent.length > 0)
-            chooseAccent(accent)
-    }
-
-    // The interface in a scheme while the theme editor edits it, and back
-    function previewScheme(dark) {
-        themeBridge.previewTheme(dark ? 2 : 1)
-    }
-    function restoreScheme() {
-        themeBridge.previewTheme(selectedTheme)
-    }
-
     function resetDefaults() {
         chooseTheme(0)
         choosePalette("original")

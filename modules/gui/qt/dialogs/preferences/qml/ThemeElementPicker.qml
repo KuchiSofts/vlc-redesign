@@ -9,9 +9,8 @@ import VLC.Style
 
 // The theme editor's element picker, over the whole interface while it picks
 // (VLCStyle.themePicking): the element under the pointer outlined with its
-// name; a click picks it (VLCStyle.themeElementPicked: its name, the color of
-// its background and of its text as drawn and as the design's greys), a
-// right click or Escape stops.
+// name; a click picks it (VLCStyle.themeElementPicked: its name, itself and
+// what holds it with their properties), a right click or Escape stops.
 MouseArea {
     id: root
     objectName: "themeElementPicker"
@@ -123,62 +122,25 @@ MouseArea {
         }
     }
 
-    // the properties shown for an element (those it has), as the theme writes them
-    readonly property var _shown: ["opacity", "scale", "rotation", "visible", "radius",
-                                   "spacing", "padding", "border.width", "border.color", "color",
-                                   "font.pixelSize", "font.family", "font.bold", "font.italic"]
-    function _typeOf(item) {
-        const type = String(item).split(/[_(]/)[0]
-        return type.startsWith("QQuick") ? type.slice(6) : type
-    }
-    function _written(value) {
-        if (typeof value === "number")
-            return String(Math.round(value * 100) / 100)
-        if (value !== null && typeof value === "object" && value.r !== undefined) {
-            // "#aarrggbb" as CSS writes it: "#rrggbbaa"
-            const s = String(value)
-            return s.length === 9 ? "#" + s.slice(3) + s.slice(1, 3) : s
-        }
-        return String(value)
-    }
-    function _values(item) {
-        const values = {}
-        for (const name of _shown) {
-            let value
-            try {
-                const dot = name.indexOf(".")
-                value = dot > 0 ? item[name.slice(0, dot)][name.slice(dot + 1)] : item[name]
-            } catch (e) {
-                continue
-            }
-            if (value !== undefined && value !== null)
-                values[name] = _written(value)
-        }
-        return values
-    }
     // The element and what holds it, up to eight: { type, name (to read),
-    // selector (a component by its type; a plain Text, Rectangle... inside
-    // its component, not every one of the interface), values }
+    // item, kind (the selector of every element like it), values and kinds
+    // (ThemeStyler.valuesOf) }. The selector of the element alone is asked
+    // of the styler for the one that is edited (ThemeEditor).
     function _chain(item) {
+        const styler = VLCStyle.themeStyler
         const plain = ["Item", "Loader", "FocusScope", "MouseArea"]
         const chain = []
+        if (!styler)
+            return chain
         for (let i = item; i && i !== scope && chain.length < 8; i = i.parent) {
-            const type = _typeOf(i)
+            const type = styler.typeOf(i)
             if (plain.includes(type))
                 continue
-            const primitive = String(i).startsWith("QQuick")
-            let selector = type
-            if (primitive) {
-                for (let p = i.parent; p && p !== scope; p = p.parent) {
-                    if (!String(p).startsWith("QQuick")) {
-                        selector = _typeOf(p) + " " + type
-                        break
-                    }
-                }
-            }
+            const kinds = {}
+            const values = styler.valuesOf(i, kinds)
             const words = type.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase()
-            chain.push({ type: type, name: words.charAt(0).toUpperCase() + words.slice(1),
-                         selector: selector, values: _values(i) })
+            chain.push({ type: type, name: words.charAt(0).toUpperCase() + words.slice(1), item: i,
+                         kind: styler.kindSelector(i), values: values, kinds: kinds })
         }
         return chain
     }

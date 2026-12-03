@@ -592,6 +592,14 @@ QtObject {
     property bool themeEditorInsetOnLeft: false
     property bool themePicking: false
     signal themeElementPicked(var element)
+    // the theme's element rules applied to the interface (ThemeStyler.qml):
+    // what a selector names, an element's own selector and properties
+    property var themeStyler: null
+    // a selector whose elements are shown in the interface (the editor's
+    // pointer on a rule of its code, ThemeHighlight.qml), and how many it
+    // names (-1: none asked)
+    property string themeHighlight: ""
+    property int themeHighlightCount: -1
 
     readonly property bool isScreenSmall: appWidth <= smallWidth
     readonly property bool isScreenReallySmall: appWidth <= MainCtx.dp(380, scale)

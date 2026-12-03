@@ -81,7 +81,13 @@ T.ToolTip {
 
         Component.onCompleted: {
             Window.windowChanged.connect(this, () => {
-                if (Window.window && (Window.window !== MainCtx.intfMainWindow)) { // Only relevant when `popupType` is `Popup.Window`
+                // Only the tool tip's own window (`popupType` is `Popup.Window`). A tool tip drawn inside another
+                // window of the application (the theme editor, a detached window) is in that window: marking it
+                // transparent for input would make the whole window ignore the mouse from then on.
+                const window = Window.window
+                const type = window ? (window.flags & 0xff) : 0 // Qt::WindowType_Mask
+                if (window && (window !== MainCtx.intfMainWindow) && (control.popupType === T.Popup.Window)
+                        && (type === Qt.ToolTip || type === Qt.Popup)) {
 
                     // Although Qt uses `Qt.ToolTip` window type, the platform plugins (or the platforms themselves) do not treat it
                     // implicitly as transparent for input. For that reason, we manually set it here. This fixes flickering when the

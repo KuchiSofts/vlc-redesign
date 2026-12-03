@@ -125,7 +125,13 @@ Item {
     // applied to the whole window: the interface, its dialogs and menus
     ThemeStyler {
         scope: root.Window.contentItem
-        skip: [themeElementPicker]
+        skip: [themeElementPicker, themeHighlight]
+    }
+    // the elements a rule of the theme names, while the editor shows them
+    ThemeHighlight {
+        id: themeHighlight
+        anchors.fill: g_mainInterface
+        z: 299
     }
     // a theme that hid or broke the interface: back to the design's own look
     Shortcut {

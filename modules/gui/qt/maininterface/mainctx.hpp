@@ -157,6 +157,10 @@ class MainCtx : public QObject
     // scheme shown: [{ selector, properties: { name: value } }] (ThemeStyler),
     // and its glass switch
     Q_PROPERTY(QVariantList paletteElementRules READ paletteElementRules NOTIFY paletteChanged FINAL)
+    // the custom theme's element rules left off: a start with them did not
+    // finish (the colors stay; Settings tells; a change of the theme or
+    // paletteTrustRules() brings them back)
+    Q_PROPERTY(bool paletteRulesOff READ paletteRulesOff NOTIFY paletteChanged FINAL)
     Q_PROPERTY(bool paletteGlass READ paletteGlass NOTIFY paletteChanged FINAL)
     Q_PROPERTY(bool hasVLM READ hasVLM CONSTANT FINAL)
     Q_PROPERTY(bool clientSideDecoration READ useClientSideDecoration NOTIFY useClientSideDecorationChanged FINAL)
@@ -378,6 +382,10 @@ public:
     QString paletteChoice() const { return m_paletteChoice; }
     QString paletteTheme() const { return m_paletteTheme; }
     QVariantList paletteElementRules() const;
+    bool paletteRulesOff() const { return m_paletteRulesOff; }
+    Q_INVOKABLE void paletteTrustRules();
+    // VLC's own icons by their names (a theme's icon(name))
+    Q_INVOKABLE QStringList paletteIconNames() const;
     bool paletteGlass() const { return m_paletteScheme.glass; }
     bool paletteTinted() const { return !m_paletteTint.isNeutral() || !m_paletteScheme.isEmpty(); }
     // changes with every palette shown (the native dialogs key on it)
@@ -771,6 +779,10 @@ protected:
     QString m_paletteTheme;
     RedesignPalette::Tint m_paletteTint;
     RedesignPalette::Theme m_paletteScheme;
+    bool m_paletteRulesOff = false;
+    bool m_paletteGuardArmed = false;
+    void armPaletteGuard();
+    void clearPaletteGuard();
     unsigned m_paletteRevision = 0;
     // (by the scheme too: the bit 32 is the dark one)
     mutable QHash<quint64, QRgb> m_paletteColors;

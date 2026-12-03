@@ -19,10 +19,15 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 - **Colors** (Settings > General > Appearance): the design's own greys, Slate (a cool blue-grey), or a
   theme of your own.
-- **Theme editor**: part of VLC's window, on its side. Pick any element of VLC to change its colors and any of
-  its properties (size, corners, opacity, fonts), start from 17 themes (Indigo, the neons), edit by sight or as
-  CSS code, shown live, imported and exported.
+- **Theme editor**: on the side of VLC's window. Pick any single element and change its colors, size, font or icon.
+- **Themes**: 17 to start from (Indigo, the neons), shown live as you edit.
+- **Theme code**: the CSS beside the visual side, with completion; a rule's elements light up in VLC.
+- **Sharing themes**: Copy, Paste, Import, Export; a theme can only set numbers, colors, fonts and icons.
 - **Any accent color**: a tenth accent cell opens a color picker.
+
+### Fixed
+
+- A tooltip in a second window made that window ignore the mouse.
 
 ### Technical
 

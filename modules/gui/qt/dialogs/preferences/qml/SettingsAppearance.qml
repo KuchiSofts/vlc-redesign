@@ -296,6 +296,35 @@ SettingsSectionTitle {
         }
     }
 
+    // The custom theme's element rules were left off: VLC did not finish
+    // starting with them the last time (MainCtx.paletteRulesOff)
+    Item {
+        visible: MainCtx.paletteRulesOff
+        width: parent.width
+        height: visible ? Math.max(root.px(46), rulesOffText.implicitHeight + root.px(12)) : 0
+        Text {
+            id: rulesOffText
+            anchors.left: parent.left
+            anchors.right: rulesOnButton.left
+            anchors.rightMargin: root.px(12)
+            anchors.verticalCenter: parent.verticalCenter
+            text: qsTr("VLC did not start properly with your theme last time, so its element rules are off. Its colors are kept.")
+            color: "#e15033"
+            font.family: VLCStyle.redesign.fontFamily
+            font.pixelSize: root.px(13)
+            wrapMode: Text.WordWrap
+            horizontalAlignment: Text.AlignLeft
+        }
+        ActionButton {
+            id: rulesOnButton
+            objectName: "settingsThemeRulesOn"
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            text: qsTr("Turn on again")
+            onClicked: MainCtx.paletteTrustRules()
+        }
+    }
+
     // Accent color: 9 cells of 31.56 x 32 (6 px padding, 4 px gap) in a
     // 320 x 36 well; the chosen cell in Accent Bright, the others at 70 %;
     // a tenth, any color (the color picker)

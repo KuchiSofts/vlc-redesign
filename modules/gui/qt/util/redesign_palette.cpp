@@ -12,6 +12,8 @@
 
 #include "redesign_palette.hpp"
 
+#include <QByteArray>
+#include <QFile>
 #include <QRegularExpression>
 #include <QStringList>
 #include <QtMath>
@@ -324,6 +326,123 @@ QColor apply(const QColor &color, const Scheme &scheme)
     return colorOf(result, rgb.alphaF());
 }
 
+QString normalizedSelector(const QString &selector)
+{
+    static const QRegularExpression inside(QStringLiteral("\\s*>\\s*"));
+    QString out = selector.simplified();
+    out.replace(inside, QStringLiteral(" > "));
+    return out;
+}
+
+bool safeIconValue(const QString &value)
+{
+    const QString v = value.trimmed();
+    if (v.size() > 130000)
+        return false;
+    static const QRegularExpression icon(
+        QStringLiteral("^icon\\(\\s*([A-Za-z0-9][A-Za-z0-9-]{0,63})\\s*\\)$"));
+    const QRegularExpressionMatch named = icon.match(v);
+    if (named.hasMatch())
+        return QFile::exists(QStringLiteral(":/redesign/icons/%1/default.svg").arg(named.captured(1)));
+    static const QRegularExpression data(QStringLiteral(
+        "^(?:url\\(\\s*)?[\"']?data:image/png;base64,([A-Za-z0-9+/=]+)[\"']?(?:\\s*\\))?$"));
+    const QRegularExpressionMatch match = data.match(v);
+    if (!match.hasMatch())
+        return false;
+    const auto decoded = QByteArray::fromBase64Encoding(match.captured(1).toLatin1(),
+                                                        QByteArray::AbortOnBase64DecodingErrors);
+    if (decoded.decodingStatus != QByteArray::Base64DecodingStatus::Ok)
+        return false;
+    // a PNG, by its signature and its first chunk (IHDR: the width and the
+    // height, read before anything decodes the picture)
+    const QByteArray &png = decoded.decoded;
+    static const char signature[] = { char(0x89), 'P', 'N', 'G', char(0x0D), char(0x0A), char(0x1A), char(0x0A) };
+    if (png.size() < 33 || !png.startsWith(QByteArray::fromRawData(signature, 8))
+        || png.mid(12, 4) != QByteArray("IHDR"))
+        return false;
+    const auto number = [&png](int at) {
+        return (quint32(quint8(png.at(at))) << 24) | (quint32(quint8(png.at(at + 1))) << 16)
+               | (quint32(quint8(png.at(at + 2))) << 8) | quint32(quint8(png.at(at + 3)));
+    };
+    const quint32 width = number(16);
+    const quint32 height = number(20);
+    return width >= 1 && height >= 1 && width <= 512 && height <= 512;
+}
+
+namespace
+{
+
+// The declarations of a block: cut at each ';' outside parentheses and
+// quotes (url(data:image/png;base64,...) holds one); a line's end closes
+// what was left open, so one bad line does not take the next ones
+QStringList declarationsOf(const QString &body)
+{
+    QStringList parts;
+    qsizetype start = 0;
+    int depth = 0;
+    QChar quote;
+    for (qsizetype i = 0; i < body.size(); ++i)
+    {
+        const QChar ch = body.at(i);
+        if (ch == QLatin1Char('\n'))
+        {
+            depth = 0;
+            quote = QChar();
+        }
+        else if (!quote.isNull())
+        {
+            if (ch == quote)
+                quote = QChar();
+        }
+        else if (ch == QLatin1Char('"') || ch == QLatin1Char('\''))
+            quote = ch;
+        else if (ch == QLatin1Char('('))
+            ++depth;
+        else if (ch == QLatin1Char(')'))
+            depth = std::max(0, depth - 1);
+        else if (ch == QLatin1Char(';') && depth == 0)
+        {
+            parts.append(body.mid(start, i - start));
+            start = i + 1;
+        }
+    }
+    parts.append(body.mid(start));
+    return parts;
+}
+
+// Where a declaration that starts at `from` ends in a block: its ';' (not
+// one inside parentheses or quotes), or `limit`
+qsizetype declarationEnd(const QString &text, qsizetype from, qsizetype limit)
+{
+    int depth = 0;
+    QChar quote;
+    for (qsizetype i = from; i < limit; ++i)
+    {
+        const QChar ch = text.at(i);
+        if (ch == QLatin1Char('\n'))
+        {
+            depth = 0;
+            quote = QChar();
+        }
+        else if (!quote.isNull())
+        {
+            if (ch == quote)
+                quote = QChar();
+        }
+        else if (ch == QLatin1Char('"') || ch == QLatin1Char('\''))
+            quote = ch;
+        else if (ch == QLatin1Char('('))
+            ++depth;
+        else if (ch == QLatin1Char(')'))
+            depth = std::max(0, depth - 1);
+        else if (ch == QLatin1Char(';') && depth == 0)
+            return i;
+    }
+    return limit;
+}
+
+} // namespace
+
 Theme parse(const QString &text, QList<Issue> *issues)
 {
     Theme theme;
@@ -331,6 +450,12 @@ Theme parse(const QString &text, QList<Issue> *issues)
         if (issues)
             issues->append({ line, kind, what });
     };
+    // (a text over the limit: not read at all)
+    if (text.size() > maxThemeLength)
+    {
+        issue(1, Issue::TooLarge, QString::number(text.size()));
+        return theme;
+    }
 
     // Comments out (their line breaks kept: the lines stay where they are)
     QString source = text;
@@ -389,7 +514,7 @@ Theme parse(const QString &text, QList<Issue> *issues)
         }
 
         const QString head = source.mid(i, brace - i);
-        const QString selector = head.simplified();
+        const QString selector = normalizedSelector(head);
         const QString lower = selector.toLower();
         if (lower.startsWith(QLatin1String("@media")))
         {
@@ -403,19 +528,29 @@ Theme parse(const QString &text, QList<Issue> *issues)
         QString scheme;
         bool known = true;
         bool element = false;
-        static const QRegularExpression elementSelector(
-            QStringLiteral("^#?[A-Za-z_][A-Za-z0-9_]*(\\s+#?[A-Za-z_][A-Za-z0-9_]*)*$"));
+        // steps (a type or a #name, with :nth(n) or :index(n)) one inside
+        // another (a space) or directly inside (" > ")
+        static const QString step = QStringLiteral("#?[A-Za-z_][A-Za-z0-9_]*(?::(?:nth|index)\\(\\d{1,6}\\))*");
+        static const QRegularExpression elementSelector(QStringLiteral("^%1(?:(?: > | )%1)*$").arg(step));
         if (lower == QLatin1String(":root") || lower == QLatin1String("html"))
             scheme = media.isEmpty() ? QString() : media.last();
         else if (lower == QLatin1String(":root.dark") || lower == QLatin1String(".dark"))
             scheme = QStringLiteral("dark");
         else if (lower == QLatin1String(":root.light") || lower == QLatin1String(".light"))
             scheme = QStringLiteral("light");
-        else if (elementSelector.match(selector).hasMatch())
+        else if (selector.size() <= 1024 && elementSelector.match(selector).hasMatch())
         {
             // an element's rule: its properties as they are written
             element = true;
             scheme = media.isEmpty() ? QString() : media.last();
+            // (the limits of a shared file: the rule is left out over them)
+            QString steps = selector;
+            if (steps.replace(QStringLiteral(" > "), QStringLiteral(" ")).count(QLatin1Char(' ')) + 1 > maxSelectorSteps
+                || theme.darkElements.size() >= maxElementRules || theme.lightElements.size() >= maxElementRules)
+            {
+                known = false;
+                issue(lineAt(i + firstVisible(head)), Issue::TooLarge, selector.left(40));
+            }
         }
         else
         {
@@ -430,7 +565,7 @@ Theme parse(const QString &text, QList<Issue> *issues)
         const qsizetype close = source.indexOf(QLatin1Char('}'), open);
         const qsizetype end = close < 0 ? n : close;
         qsizetype at = open;
-        for (const QString &declaration : source.mid(open, end - open).split(QLatin1Char(';')))
+        for (const QString &declaration : declarationsOf(source.mid(open, end - open)))
         {
             const qsizetype here = at;
             at += declaration.size() + 1;
@@ -448,8 +583,14 @@ Theme parse(const QString &text, QList<Issue> *issues)
                 static const QRegularExpression propertyName(QStringLiteral("^[A-Za-z_][A-Za-z0-9_.]*$"));
                 const QString name = declaration.left(colon).trimmed();
                 const QString given = declaration.mid(colon + 1).trimmed();
-                if (!propertyName.match(name).hasMatch() || given.isEmpty())
+                if (!propertyName.match(name).hasMatch() || given.isEmpty() || name.size() > 64)
                     issue(line, Issue::Syntax, declaration.trimmed().left(40));
+                else if (rule.properties.size() >= maxRuleProperties)
+                    issue(line, Issue::TooLarge, name);
+                // (an icon's picture: one of VLC's or a small PNG in the
+                // theme; any other value: short, a number, a color, a name)
+                else if (name == QLatin1String("source") ? !safeIconValue(given) : given.size() > 256)
+                    issue(line, Issue::NotSafe, declaration.trimmed().left(40));
                 else
                     rule.properties.append({ name, given });
                 continue;
@@ -548,10 +689,13 @@ QString themeText(const Tint &tint, const QColor &accent)
         "   lines and the texts; the shades between them follow by themselves.\n"
         "   Any single color of the design can be set too: --design-191919: #20232a;\n"
         "   Colors: #rgb, #rrggbb, #rrggbbaa, rgb(), hsl() or a name.\n"
-        "   Any element can be changed too, by its name (Pick shows it), any of its\n"
+        "   Any element can be changed too (Pick writes its rule), any of its\n"
         "   properties:   PlayButton { scale: 1.2; opacity: 90%; }\n"
         "                 SideNavigationPane Text { font.pixelSize: 15px; }\n"
+        "   One element alone: A > B (directly inside), :nth(2) (the second of its\n"
+        "   type there), :index(0) (a row of a list). An icon: source: icon(play);\n"
         "   --glass: on;  makes the side bar translucent where the system can.\n"
+        "   A theme only sets numbers, colors, fonts and icons: it is safe to share.\n"
         "   Ctrl+Alt+Shift+T puts VLC's own look back if a theme hides something. */\n\n");
     text += QStringLiteral(":root {\n    --accent: %1;\n}\n\n").arg(hex(accent.isValid() ? accent : QColor(0xD3, 0x79, 0x18)));
     text += QStringLiteral("@media (prefers-color-scheme: dark) {\n  :root {\n") + block(true)
@@ -564,7 +708,7 @@ QString themeText(const Tint &tint, const QColor &accent)
 QString withElementProperty(const QString &text, const QString &selector, const QString &property,
                             const QString &value)
 {
-    const QString wanted = selector.simplified();
+    const QString wanted = normalizedSelector(selector);
     if (wanted.isEmpty() || property.trimmed().isEmpty())
         return text;
     const QString name = property.trimmed();
@@ -598,7 +742,7 @@ QString withElementProperty(const QString &text, const QString &selector, const 
         }
         else if (ch == QLatin1Char('{'))
         {
-            const QString head = plain.mid(from, i - from).simplified();
+            const QString head = normalizedSelector(plain.mid(from, i - from));
             from = i + 1;
             if (head.startsWith(QLatin1String("@media"), Qt::CaseInsensitive))
             {
@@ -646,9 +790,7 @@ QString withElementProperty(const QString &text, const QString &selector, const 
     if (found >= 0)
     {
         qsizetype start = blockOpen + 1 + found;
-        qsizetype end = start;
-        while (end < blockClose && plain.at(end) != QLatin1Char(';'))
-            ++end;
+        qsizetype end = declarationEnd(plain, start, blockClose);
         if (end < blockClose)
             ++end;
         else

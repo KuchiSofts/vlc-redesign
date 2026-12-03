@@ -34,7 +34,22 @@ Window {
     property string text: ""
     // the scheme edited, and shown on the interface (Dark or Light)
     property bool editingDark: VLCStyle.palette.isDark
-    property bool codeTab: false
+    // the height of the code under the visual side (its divider is dragged)
+    property real codeHeight: px(260)
+    // the visual side writing in the code (not a typed change)
+    property bool _syncing: false
+    // the rule of the code the pointer is on, and the picked element's while
+    // the pointer is on its panel: their elements are shown in VLC
+    property string hoveredSelector: ""
+    property bool panelHovered: false
+    // the completion of the code: [{ text, hint, insert, back }], the one
+    // chosen, and where the word it completes starts
+    property var completions: []
+    property int completionIndex: 0
+    property int completionStart: -1
+    // the elements of VLC by their names (asked when the editor opens, and
+    // again while it is open)
+    property var elementNames: []
     property var issues: []
     property string message: ""
     // the element picked in VLC: { name, background, text }, each color
@@ -44,9 +59,28 @@ Window {
     property int pickedLevel: 0
     readonly property var pickedElement: picked && picked.chain && picked.chain.length > 0
                                          ? picked.chain[Math.min(pickedLevel, picked.chain.length - 1)] : null
+    // the rule edited: for this element alone (the selector the styler writes
+    // for it), or for every element like it (its kind)
+    property bool pickedAll: false
+    property string pickedUnique: ""
+    readonly property string pickedSelector: !pickedElement ? "" : pickedAll ? pickedElement.kind : pickedUnique
+    readonly property int pickedCount: {
+        const styler = VLCStyle.themeStyler
+        return pickedSelector.length > 0 && styler ? styler.matching(pickedSelector, 500).length : 0
+    }
+    function _updatePickedUnique() {
+        const styler = VLCStyle.themeStyler
+        let selector = ""
+        try {
+            if (pickedElement && pickedElement.item && styler)
+                selector = styler.uniqueSelector(pickedElement.item)
+        } catch (e) {
+        }
+        pickedUnique = selector.length > 0 ? selector : pickedElement ? pickedElement.kind : ""
+    }
     // what the theme gives it already: { property: value }
-    readonly property var pickedOverrides: pickedElement ? controller.elementValues(text, pickedElement.selector, editingDark)
-                                                         : ({})
+    readonly property var pickedOverrides: pickedSelector.length > 0
+                                           ? controller.elementValues(text, pickedSelector, editingDark) : ({})
     // its properties' names: the element's own, then what the theme adds
     // (changed only when the names do: the rows stay, a field keeps its focus)
     property var pickedNames: []
@@ -59,13 +93,64 @@ Window {
         if (names.join("|") !== pickedNames.join("|"))
             pickedNames = names
     }
-    onPickedElementChanged: _updatePickedNames()
+    onPickedElementChanged: {
+        _updatePickedUnique()
+        _updatePickedNames()
+    }
     onPickedOverridesChanged: _updatePickedNames()
     // a property of the element edited (an empty value: back to VLC's own)
     function setElementProperty(name, value) {
-        if (!pickedElement || String(name).trim().length === 0)
+        if (pickedSelector.length === 0 || String(name).trim().length === 0)
             return
-        setText(controller.withElementProperty(text, pickedElement.selector, String(name).trim(), String(value).trim()))
+        setText(controller.withElementProperty(text, pickedSelector, String(name).trim(), String(value).trim()))
+    }
+    // a color of the theme's text as a color to draw (never an error: grey)
+    function safeColor(css) {
+        let color = null
+        try {
+            color = Qt.color(qtColor(String(css).trim()))
+        } catch (e) {
+        }
+        return color !== null && color !== undefined && color.r !== undefined ? color : Qt.color("#808080")
+    }
+    // a color property of the element: the color picker, the property set as it moves
+    function editElementColor(name, shown) {
+        picker.elementProperty = name
+        picker.role = "element"
+        picker.openWith(safeColor(shown))
+    }
+    // an icon of the element: a picture of the user's, kept in the theme
+    function replaceIcon(name) {
+        const file = filePicker.chooseOpenFile(qsTr("Choose a picture…"), "PNG, SVG (*.png *.svg);;* (*)")
+        if (!file)
+            return
+        const data = controller.iconData(file)
+        if (data.length === 0) {
+            say(qsTr("The file could not be read."), true)
+            return
+        }
+        say("", false)
+        setElementProperty(name, data)
+    }
+    property bool messageIsError: true
+    function say(what, isError) {
+        messageIsError = isError
+        message = what
+    }
+    // the theme as text, to and from the clipboard: how it is shared
+    function copyTheme() {
+        controller.copyText(text)
+        say(qsTr("Copied. Paste it in a post to share it."), false)
+    }
+    function pasteTheme() {
+        // (copied with its code fence: without it)
+        const content = controller.clipboardText().split("\n").filter(line => !line.trim().startsWith("```")).join("\n")
+        if (content.indexOf("{") < 0 || content.indexOf("}") < 0) {
+            say(qsTr("The clipboard does not hold a theme."), true)
+            return
+        }
+        say("", false)
+        setText(content)
     }
 
     readonly property var values: controller.values(text, editingDark)
@@ -107,8 +192,10 @@ Window {
         _startAccent = VLCStyle.redesign.accentChoice
         _startAccentColor = hexOf(accent)
         _applied = false
-        message = ""
+        say("", false)
         picked = null
+        pickedAll = false
+        hoveredSelector = ""
         editingDark = VLCStyle.palette.isDark
         themeBridge.begin()
         let start = palette === "custom" && theme.trim().length > 0 ? theme
@@ -120,23 +207,202 @@ Window {
         place()
         raise()
         requestActivate()
+        Qt.callLater(refreshElementNames)
     }
 
     function setText(value) {
+        // (rules a start left off: a change made here turns them on again,
+        // or it would not be seen)
+        if (visible && MainCtx.paletteRulesOff)
+            MainCtx.paletteTrustRules()
         text = value
-        // (the code view, only while it is the one shown: filling it colors
-        // every line again; onCodeTabChanged fills it when it comes)
-        if (codeTab && codeArea.text !== value)
-            codeArea.text = value
+        syncCode(value)
         issues = controller.check(value)
         // shown while it changes: a preview every 50 ms at most, the last
         // one always (not a wait for the changes to end)
         if (!previewTimer.running)
             previewTimer.start()
     }
-    onCodeTabChanged: {
-        if (codeTab && codeArea.text !== text)
-            codeArea.text = text
+    // The code given the text: only what changed is replaced (the view stays
+    // where it is, one line is colored again), and that line is shown
+    function syncCode(value) {
+        const old = codeArea.text
+        if (old === value)
+            return
+        const most = Math.min(old.length, value.length)
+        let a = 0
+        while (a < most && old.charCodeAt(a) === value.charCodeAt(a))
+            ++a
+        let endOld = old.length
+        let endNew = value.length
+        while (endOld > a && endNew > a && old.charCodeAt(endOld - 1) === value.charCodeAt(endNew - 1)) {
+            --endOld
+            --endNew
+        }
+        _syncing = true
+        if (old.length === 0 || a === 0 && endOld === old.length) {
+            codeArea.text = value
+        } else {
+            if (endOld > a)
+                codeArea.remove(a, endOld)
+            if (endNew > a)
+                codeArea.insert(a, value.slice(a, endNew))
+        }
+        _syncing = false
+        completions = []
+        if (visible && old.length > 0)
+            showInCode(Math.min(a, value.length))
+    }
+    // a place of the code brought into view, its line lit for a moment
+    function showInCode(position) {
+        const r = codeArea.positionToRectangle(position)
+        if (r.y < codeFlick.contentY || r.y + r.height > codeFlick.contentY + codeFlick.height)
+            codeFlick.contentY = Math.max(0, Math.min(Math.max(0, codeFlick.contentHeight - codeFlick.height),
+                                                      r.y - codeFlick.height / 3))
+        flashLine.y = r.y
+        flashFade.restart()
+    }
+
+    // ---- the code's rules
+    readonly property var rootSelectors: [":root", "html", ".dark", ".light", ":root.dark", ":root.light"]
+    // The selector of the rule a place of the code is in (its selector's line
+    // to its closing brace); "" in none
+    function selectorAt(position) {
+        const t = codeArea.text
+        let from = 0
+        for (let i = 0; i < t.length; ++i) {
+            const ch = t[i]
+            if (ch === "/" && t[i + 1] === "*") {
+                const end = t.indexOf("*/", i + 2)
+                i = end < 0 ? t.length : end + 1
+                from = i + 1
+            } else if (ch === "}") {
+                from = i + 1
+            } else if (ch === "{") {
+                const raw = t.slice(from, i)
+                const head = raw.trim()
+                const headStart = from + (raw.length - raw.trimStart().length)
+                from = i + 1
+                if (head.startsWith("@media"))
+                    continue
+                const close = t.indexOf("}", i)
+                const end = close < 0 ? t.length : close
+                if (position >= headStart && position <= end)
+                    return rootSelectors.includes(head.toLowerCase()) ? "" : head.replace(/\s+/g, " ")
+                i = end
+                from = end + 1
+            }
+        }
+        return ""
+    }
+    // What is typed at a place of the code: { kind: "selector" | "property" |
+    // "value", selector, property, word, wordStart }; null in a comment
+    function contextAt(position) {
+        const t = codeArea.text.slice(0, position)
+        if (t.lastIndexOf("/*") > t.lastIndexOf("*/"))
+            return null
+        let open = -1
+        let head = ""
+        let from = 0
+        for (let i = 0; i < t.length; ++i) {
+            const ch = t[i]
+            if (ch === "{") {
+                const h = t.slice(from, i).trim()
+                from = i + 1
+                if (!h.startsWith("@media")) {
+                    open = i
+                    head = h.replace(/\s+/g, " ")
+                }
+            } else if (ch === "}") {
+                open = -1
+                head = ""
+                from = i + 1
+            }
+        }
+        if (open < 0) {
+            const word = t.slice(from).split(/[\s>]+/).pop()
+            return { kind: "selector", selector: "", property: "", word: word, wordStart: position - word.length }
+        }
+        const declaration = t.slice(Math.max(open + 1, t.lastIndexOf(";") + 1))
+        const colon = declaration.indexOf(":")
+        if (colon >= 0) {
+            const word = declaration.slice(colon + 1).trimStart()
+            return { kind: "value", selector: head, property: declaration.slice(0, colon).trim(), word: word,
+                     wordStart: position - word.length }
+        }
+        const word = declaration.trimStart()
+        return { kind: "property", selector: head, property: "", word: word, wordStart: position - word.length }
+    }
+    // The completion for what is typed (forced: asked with Ctrl+Space, an
+    // empty word completes too)
+    function updateCompletions(forced) {
+        if (!codeArea.activeFocus || _syncing) {
+            completions = []
+            return
+        }
+        const context = contextAt(codeArea.cursorPosition)
+        let list = []
+        if (context && (context.word.length > 0 || forced === true) && !/[\n;{}]/.test(context.word)) {
+            const word = context.word.toLowerCase()
+            const styler = VLCStyle.themeStyler
+            const isRoot = rootSelectors.includes(context.selector.toLowerCase())
+            if (context.kind === "selector") {
+                list = [":root", "@media (prefers-color-scheme: dark)", "@media (prefers-color-scheme: light)"]
+                    .concat(elementNames)
+                    .filter(name => name.toLowerCase().includes(word) && name.toLowerCase() !== word)
+                    .map(name => name.startsWith("@media")
+                         ? { text: name, hint: "", insert: name + " {\n  :root {\n    \n  }\n}", back: 6 }
+                         : { text: name, hint: "", insert: name + " {\n    \n}", back: 2 })
+            } else if (context.kind === "property") {
+                const properties = isRoot
+                    ? ["accent"].concat(controller.roleNames()).map(role => ({ name: "--" + role, value: String(roleColor(role)) }))
+                        .concat([{ name: "--glass", value: "on" }, { name: "--design-", value: "" }])
+                    : (styler ? styler.propertiesOf(context.selector) : [])
+                list = properties.filter(entry => entry.name.toLowerCase().includes(word))
+                    .map(entry => ({ text: entry.name, hint: entry.value,
+                                     insert: entry.name.endsWith("-") ? entry.name : entry.name + ": ", back: 0 }))
+            } else {
+                let values = []
+                if (isRoot) {
+                    if (context.property === "--glass") {
+                        values = ["on", "off"]
+                    } else if (context.property.startsWith("--")) {
+                        // (the color the role has now)
+                        const name = context.property.slice(2)
+                        if (name === "accent" || controller.roleNames().includes(name))
+                            values = [String(roleColor(name))]
+                    }
+                } else if (styler) {
+                    const entry = styler.propertiesOf(context.selector).find(e => e.name === context.property)
+                    if (context.property === "source")
+                        values = styler.iconNames().map(name => "icon(" + name + ")")
+                    else if (entry && entry.kind === "boolean")
+                        values = ["true", "false"]
+                    else if (entry && entry.kind === "color")
+                        values = [entry.value, "transparent", String(roleColor("accent"))]
+                    else if (entry)
+                        values = [entry.value]
+                }
+                list = values.filter((value, i) => value.toLowerCase().includes(word) && value.toLowerCase() !== word
+                                                   && values.indexOf(value) === i)
+                    .map(value => ({ text: value, hint: "", insert: value + ";", back: 0 }))
+            }
+            // (what starts with the word first)
+            list.sort((x, y) => (x.text.toLowerCase().startsWith(word) ? 0 : 1) - (y.text.toLowerCase().startsWith(word) ? 0 : 1))
+            completionStart = context.wordStart
+        }
+        completions = list.slice(0, 8)
+        completionIndex = 0
+    }
+    function acceptCompletion() {
+        const chosen = completions[completionIndex]
+        const start = completionStart
+        completions = []
+        if (!chosen || start < 0)
+            return
+        codeArea.remove(start, codeArea.cursorPosition)
+        codeArea.insert(start, chosen.insert)
+        codeArea.cursorPosition = start + chosen.insert.length - (chosen.back ?? 0)
     }
 
     // a role's color in the scheme edited (the accent: in both)
@@ -203,10 +469,10 @@ Window {
             return
         const content = controller.readFile(file)
         if (content.trim().length === 0) {
-            message = qsTr("The file could not be read.")
+            say(qsTr("The file could not be read."), true)
             return
         }
-        message = ""
+        say("", false)
         setText(content)
     }
 
@@ -214,7 +480,10 @@ Window {
         const file = filePicker.chooseSaveFile(qsTr("Export…"), controller.exportPath())
         if (!file)
             return
-        message = controller.writeFile(file, text) ? "" : qsTr("The file could not be saved.")
+        if (controller.writeFile(file, text))
+            say("", false)
+        else
+            say(qsTr("The file could not be saved."), true)
     }
 
     // the cursor on a line of the code (from 1)
@@ -223,30 +492,9 @@ Window {
         let position = 0
         for (let i = 0; i < Math.min(line - 1, lines.length); ++i)
             position += lines[i].length + 1
-        codeTab = true
         codeArea.cursorPosition = position
+        showInCode(position)
         codeArea.forceActiveFocus()
-    }
-
-    // A color of the element picked: its role when it draws one (the shades
-    // around follow), else that single color of the design (--design-rrggbb)
-    function pickedTarget(color) {
-        if (!color)
-            return ""
-        const role = controller.roleOf(color.design, editingDark)
-        if (role.length > 0)
-            return role
-        const design = hexOf(color.design)
-        if (design === hexOf(VLCStyle.redesign.accent))
-            return "accent"
-        return "design-" + design.slice(1)
-    }
-    function editPicked(color) {
-        const target = pickedTarget(color)
-        if (target.length === 0)
-            return
-        picker.role = target
-        picker.openWith(color.drawn)
     }
 
     readonly property var roleNames: ({
@@ -285,6 +533,21 @@ Window {
     // the scheme shown while it is edited, and back on closing
     OnboardingController { id: themeBridge; ctx: MainCtx }
 
+    // the elements shown in VLC, as a browser's inspector shows them: the
+    // rule of the code under the pointer, or the picked element's rule while
+    // the pointer is on its panel
+    Binding {
+        target: VLCStyle
+        property: "themeHighlight"
+        value: root.hoveredSelector.length > 0 ? root.hoveredSelector
+                                               : root.panelHovered ? root.pickedSelector : ""
+        when: root.visible
+    }
+    function refreshElementNames() {
+        const styler = VLCStyle.themeStyler
+        elementNames = styler ? styler.typeNames() : []
+    }
+
     Timer {
         id: previewTimer
         interval: 50
@@ -297,8 +560,8 @@ Window {
         enabled: root.visible
         function onThemeElementPicked(element) {
             root.pickedLevel = 0
+            root.pickedAll = false
             root.picked = element
-            root.codeTab = false
             root.requestActivate()
         }
     }
@@ -307,12 +570,17 @@ Window {
     ColorPickerPopup {
         id: picker
         property string role
+        // (role "element": the property of the picked element it sets)
+        property string elementProperty
         accent: role === "accent"
-        title: root.roleNames[role] || (root.picked && role.startsWith("design-") ? root.picked.name : "")
-               || qsTr("Choose a color")
+        title: role === "element" ? elementProperty
+               : root.roleNames[role] || (root.picked && role.startsWith("design-") ? root.picked.name : "")
+                 || qsTr("Choose a color")
         swatches: role === "accent" ? VLCStyle.redesign.accentChoices.concat(vivid) : []
         onChanged: (value) => {
-            if (role === "tint")
+            if (role === "element")
+                root.setElementProperty(elementProperty, root.hexOf(value))
+            else if (role === "tint")
                 root.setText(MainCtx.paletteThemeFromColor(value, root.qtColor(root.roleColor("accent"))))
             else if (role.startsWith("design-"))
                 root.setText(controller.withProperty(root.text, role, root.hexOf(value), root.scheme))
@@ -578,14 +846,35 @@ Window {
             height: root.px(52)
 
             // Pick: an element of VLC, its colors and properties here
-            ActionButton {
+            AbstractButton {
                 id: pickButton
+                objectName: "themeEditorPick"
                 anchors.left: parent.left
                 anchors.leftMargin: root.px(12)
                 anchors.verticalCenter: parent.verticalCenter
-                text: qsTr("Pick an element")
-                primary: VLCStyle.themePicking
+                width: root.px(34)
+                height: root.px(34)
+                Accessible.name: qsTr("Pick an element")
+                Accessible.checkable: true
+                Accessible.checked: VLCStyle.themePicking
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Pick an element")
+                ToolTip.delay: 500
                 onClicked: VLCStyle.themePicking = !VLCStyle.themePicking
+                background: Rectangle {
+                    radius: root.px(4)
+                    color: VLCStyle.themePicking ? VLCStyle.redesign.accentBackground
+                           : pickButton.hovered ? root.c("#292929") : root.c("#202020")
+                    border.width: 1
+                    border.color: pickButton.visualFocus || VLCStyle.themePicking ? VLCStyle.redesign.accent
+                                                                                 : root.c("#353535")
+                }
+                contentItem: Image {
+                    source: "qrc:///redesign/icons/pick/default.svg"
+                    sourceSize: Qt.size(VLCStyle.redesign.iconSize, VLCStyle.redesign.iconSize)
+                    fillMode: Image.Pad
+                    smooth: true
+                }
             }
             // the other side of the main window
             AbstractButton {
@@ -633,33 +922,20 @@ Window {
             }
         }
 
-        SettingsSegmented {
-            id: tabChoice
-            anchors.top: header.bottom
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.leftMargin: root.px(12)
-            anchors.rightMargin: root.px(12)
-            options: [{ text: qsTr("Visual"), value: false }, { text: qsTr("Code"), value: true }]
-            value: root.codeTab
-            onChosen: (value) => root.codeTab = value
-        }
-
         // ---- Visual
         Flickable {
             id: visualFlick
-            visible: !root.codeTab
-            anchors.top: tabChoice.bottom
-            anchors.topMargin: root.px(16)
+            anchors.top: header.bottom
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.bottom: footer.top
+            anchors.bottom: divider.top
             clip: true
             contentHeight: visualColumn.implicitHeight + root.px(16)
             boundsBehavior: Flickable.StopAtBounds
             // (the app's own scroll bar: there whenever the page is longer,
             // not only while it moves)
             T.ScrollBar.vertical: Widgets.ScrollBarExt {
+                colorContext.palette: VLCStyle.palette
                 policy: visualFlick.contentHeight > visualFlick.height ? T.ScrollBar.AlwaysOn : T.ScrollBar.AlwaysOff
             }
 
@@ -788,7 +1064,7 @@ Window {
                     }
                 }
 
-                // the element picked in VLC: its background and its text
+                // the element picked in VLC: its rule, property by property
                 Rectangle {
                     visible: !!root.picked
                     width: parent.width
@@ -796,6 +1072,9 @@ Window {
                     radius: root.px(6)
                     color: root.c("#1b1b1b")
                     border.color: VLCStyle.redesign.accent
+                    HoverHandler {
+                        onHoveredChanged: root.panelHovered = hovered
+                    }
 
                     Column {
                         id: pickedColumn
@@ -852,68 +1131,56 @@ Window {
                                 }
                             }
                         }
-                        Repeater {
-                            model: root.picked ? [{ label: qsTr("Background"), color: root.picked.background },
-                                                  { label: qsTr("Text"), color: root.picked.text }]
-                                                 .filter(entry => !!entry.color) : []
-                            delegate: AbstractButton {
-                                id: pickedRow
-                                required property var modelData
-                                readonly property string target: root.pickedTarget(modelData.color)
-                                width: pickedColumn.width
-                                height: root.px(36)
-                                Accessible.name: modelData.label
-                                onClicked: root.editPicked(modelData.color)
-                                background: Rectangle {
-                                    radius: root.px(4)
-                                    color: pickedRow.hovered ? root.c("#222222") : "transparent"
-                                    border.width: pickedRow.visualFocus ? 1 : 0
-                                    border.color: VLCStyle.redesign.accent
-                                }
-                                contentItem: Item {
-                                    Rectangle {
-                                        id: pickedSwatch
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        x: root.px(4)
-                                        width: root.px(26)
-                                        height: width
-                                        radius: root.px(4)
-                                        color: pickedRow.modelData.color.drawn
-                                        border.color: root.c("#4c4c4c")
-                                    }
-                                    Text {
-                                        anchors.left: pickedSwatch.right
-                                        anchors.leftMargin: root.px(10)
-                                        anchors.right: parent.right
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        textFormat: Text.PlainText
-                                        // its label, and what it changes: a role, or that color only
-                                        text: pickedRow.modelData.label + "  ·  "
-                                              + (root.roleNames[pickedRow.target] ?? ("--" + pickedRow.target))
-                                        color: root.c("#969696")
-                                        font.family: VLCStyle.redesign.fontFamily
-                                        font.pixelSize: root.px(13)
-                                        horizontalAlignment: Text.AlignLeft
-                                        elide: Text.ElideRight
-                                    }
+                        // the rule edited: this element alone, or every one like it
+                        SettingsSegmented {
+                            visible: !!root.pickedElement
+                            width: parent.width
+                            options: [{ text: qsTr("This element"), value: false },
+                                      { text: qsTr("All alike"), value: true }]
+                            value: root.pickedAll
+                            onChosen: (value) => root.pickedAll = value
+                        }
+                        Item {
+                            visible: !!root.pickedElement
+                            width: parent.width
+                            height: selectorText.implicitHeight
+                            Text {
+                                id: selectorText
+                                anchors.left: parent.left
+                                anchors.right: pickedCountChip.left
+                                anchors.rightMargin: root.px(8)
+                                textFormat: Text.PlainText
+                                text: root.pickedSelector
+                                color: root.c("#6b6b6b")
+                                font.family: VLCStyle.redesign.monoFontFamily
+                                font.pixelSize: root.px(11)
+                                horizontalAlignment: Text.AlignLeft
+                                wrapMode: Text.WrapAnywhere
+                                maximumLineCount: 4
+                                elide: Text.ElideRight
+                            }
+                            // how many elements the rule names now
+                            Rectangle {
+                                id: pickedCountChip
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                width: pickedCountText.implicitWidth + root.px(12)
+                                height: root.px(18)
+                                radius: height / 2
+                                color: root.pickedCount > 0 ? VLCStyle.redesign.accentBackground : root.c("#202020")
+                                Text {
+                                    id: pickedCountText
+                                    anchors.centerIn: parent
+                                    text: root.pickedCount
+                                    color: root.pickedCount > 0 ? VLCStyle.redesign.accent : root.c("#6b6b6b")
+                                    font.family: VLCStyle.redesign.monoFontFamily
+                                    font.pixelSize: root.px(11)
                                 }
                             }
                         }
-
                         // every property of the element edited: its value in
-                        // VLC, or the theme's (in the accent); a rule of the
-                        // theme for all the elements of its kind
-                        Text {
-                            visible: !!root.pickedElement
-                            width: parent.width
-                            textFormat: Text.PlainText
-                            text: root.pickedElement ? root.pickedElement.selector + " { }" : ""
-                            color: root.c("#6b6b6b")
-                            font.family: VLCStyle.redesign.monoFontFamily
-                            font.pixelSize: root.px(11)
-                            horizontalAlignment: Text.AlignLeft
-                            elide: Text.ElideRight
-                        }
+                        // VLC, or the theme's (in the accent). A color opens
+                        // the color picker, an icon takes a picture.
                         Repeater {
                             model: root.pickedNames
                             delegate: Item {
@@ -922,12 +1189,15 @@ Window {
                                 readonly property bool overridden: root.pickedOverrides[modelData] !== undefined
                                 readonly property string shown: overridden ? String(root.pickedOverrides[modelData])
                                                                            : String(root.pickedElement?.values[modelData] ?? "")
+                                readonly property string kind: root.pickedElement?.kinds[modelData]
+                                                               ?? (modelData === "source" ? "icon"
+                                                                   : /^#[0-9a-fA-F]{3,8}$/.test(shown) ? "color" : "")
                                 width: pickedColumn.width
                                 height: root.px(34)
 
                                 Text {
                                     anchors.left: parent.left
-                                    anchors.right: propertyField.left
+                                    anchors.right: propertyTool.visible ? propertyTool.left : propertyField.left
                                     anchors.rightMargin: root.px(8)
                                     anchors.verticalCenter: parent.verticalCenter
                                     textFormat: Text.PlainText
@@ -937,6 +1207,50 @@ Window {
                                     font.pixelSize: root.px(12)
                                     horizontalAlignment: Text.AlignLeft
                                     elide: Text.ElideRight
+                                }
+                                // a color: its swatch (the color picker); an
+                                // icon: a picture of the user's
+                                AbstractButton {
+                                    id: propertyTool
+                                    visible: propertyRow.kind === "color" || propertyRow.kind === "icon"
+                                    anchors.right: propertyField.left
+                                    anchors.rightMargin: root.px(6)
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: root.px(26)
+                                    height: root.px(26)
+                                    Accessible.name: propertyRow.kind === "icon" ? qsTr("Choose a picture…")
+                                                                                 : qsTr("Choose a color")
+                                    onClicked: {
+                                        if (propertyRow.kind === "icon")
+                                            root.replaceIcon(propertyRow.modelData)
+                                        else
+                                            root.editElementColor(propertyRow.modelData, propertyRow.shown)
+                                    }
+                                    background: Rectangle {
+                                        radius: root.px(4)
+                                        color: propertyRow.kind === "color" ? root.safeColor(propertyRow.shown)
+                                                                            : root.c("#202020")
+                                        border.width: propertyTool.visualFocus || propertyTool.hovered ? root.px(2) : 1
+                                        border.color: propertyTool.visualFocus || propertyTool.hovered
+                                                      ? VLCStyle.redesign.accent : root.c("#4c4c4c")
+                                    }
+                                    contentItem: Item {
+                                        // (an icon: three dots)
+                                        Row {
+                                            visible: propertyRow.kind === "icon"
+                                            anchors.centerIn: parent
+                                            spacing: root.px(3)
+                                            Repeater {
+                                                model: 3
+                                                Rectangle {
+                                                    width: root.px(3)
+                                                    height: width
+                                                    radius: width / 2
+                                                    color: root.c("#969696")
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                                 SettingsTextField {
                                     id: propertyField
@@ -948,13 +1262,15 @@ Window {
                                     Accessible.name: propertyRow.modelData
                                     inputMethodHints: Qt.ImhNoPredictiveText
                                     Binding on text {
-                                        value: propertyRow.shown
+                                        // (a picture in the theme: told, not its thousands of letters)
+                                        value: propertyRow.shown.length > 80 ? "url(data:image/png…)" : propertyRow.shown
                                         when: !propertyField.activeFocus
                                         restoreMode: Binding.RestoreNone
                                     }
                                     onEditingFinished: {
-                                        if (text.trim() !== propertyRow.shown && text.trim().length > 0)
-                                            root.setElementProperty(propertyRow.modelData, text)
+                                        const typed = text.trim()
+                                        if (typed !== propertyRow.shown && typed.length > 0 && !typed.endsWith("…)"))
+                                            root.setElementProperty(propertyRow.modelData, typed)
                                     }
                                 }
                                 // back to VLC's own
@@ -1312,17 +1628,48 @@ Window {
             }
         }
 
-        // ---- Code
+        // ---- the theme's code, always there under the visual side: it changes
+        // as the visual side does (the line changed shown), and typed in, it
+        // changes the interface. The divider between the two is dragged.
+        Item {
+            id: divider
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: codePage.top
+            height: root.px(14)
+            Rectangle {
+                anchors.centerIn: parent
+                width: root.px(40)
+                height: root.px(3)
+                radius: height / 2
+                color: dividerArea.pressed || dividerArea.containsMouse ? VLCStyle.redesign.accent : root.c("#373737")
+            }
+            MouseArea {
+                id: dividerArea
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.SizeVerCursor
+                property real startY
+                property real startHeight
+                onPressed: (mouse) => {
+                    startY = mapToItem(content, 0, mouse.y).y
+                    startHeight = codePage.height
+                }
+                onPositionChanged: (mouse) => {
+                    if (pressed)
+                        root.codeHeight = Math.max(root.px(90), Math.min(content.height - root.px(240),
+                                                   startHeight - (mapToItem(content, 0, mouse.y).y - startY)))
+                }
+            }
+        }
         Item {
             id: codePage
-            visible: root.codeTab
-            anchors.top: tabChoice.bottom
-            anchors.topMargin: root.px(16)
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: footer.top
             anchors.leftMargin: root.px(12)
             anchors.rightMargin: root.px(12)
+            height: Math.max(root.px(90), Math.min(root.codeHeight, content.height - root.px(240)))
 
             FontMetrics {
                 id: codeMetrics
@@ -1335,7 +1682,7 @@ Window {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: issueList.top
-                anchors.bottomMargin: root.issues.length > 0 ? root.px(10) : 0
+                anchors.bottomMargin: root.issues.length > 0 ? root.px(6) : 0
                 radius: root.px(6)
                 color: root.c("#090909")
                 border.color: codeArea.activeFocus ? VLCStyle.redesign.accent : root.c("#373737")
@@ -1347,9 +1694,11 @@ Window {
                     anchors.margins: 1
                     boundsBehavior: Flickable.StopAtBounds
                     T.ScrollBar.vertical: Widgets.ScrollBarExt {
+                        colorContext.palette: VLCStyle.palette
                         policy: codeFlick.contentHeight > codeFlick.height ? T.ScrollBar.AlwaysOn : T.ScrollBar.AlwaysOff
                     }
                     T.ScrollBar.horizontal: Widgets.ScrollBarExt {
+                        colorContext.palette: VLCStyle.palette
                         policy: codeFlick.contentWidth > codeFlick.width ? T.ScrollBar.AlwaysOn : T.ScrollBar.AlwaysOff
                     }
 
@@ -1375,14 +1724,92 @@ Window {
                         Accessible.name: qsTr("Code")
                         Component.onCompleted: controller.document = textDocument
                         onTextChanged: {
+                            // (the visual side writing here: not a typed change)
+                            if (root._syncing)
+                                return
                             if (text !== root.text) {
                                 root.text = text
                                 codeCheck.restart()
+                                Qt.callLater(root.updateCompletions)
                             }
                         }
-                        Keys.onTabPressed: (event) => {
-                            codeArea.insert(codeArea.cursorPosition, "    ")
+                        onCursorPositionChanged: {
+                            if (!root._syncing && root.completions.length > 0)
+                                Qt.callLater(root.updateCompletions)
+                        }
+                        onActiveFocusChanged: {
+                            if (activeFocus)
+                                root.refreshElementNames()
+                            else
+                                root.completions = []
+                        }
+
+                        // the completion's keys first: Down, Up, Enter or Tab
+                        // (takes it), Escape (closes it); Ctrl+Space asks for it
+                        Keys.onShortcutOverride: (event) => {
+                            if (root.completions.length > 0 && event.key === Qt.Key_Escape)
+                                event.accepted = true
+                        }
+                        Keys.onPressed: (event) => {
+                            if (event.key === Qt.Key_Space && (event.modifiers & Qt.ControlModifier)) {
+                                root.updateCompletions(true)
+                                event.accepted = true
+                                return
+                            }
+                            if (root.completions.length === 0)
+                                return
+                            const n = root.completions.length
+                            if (event.key === Qt.Key_Down) {
+                                root.completionIndex = (root.completionIndex + 1) % n
+                            } else if (event.key === Qt.Key_Up) {
+                                root.completionIndex = (root.completionIndex + n - 1) % n
+                            } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                                root.acceptCompletion()
+                            } else if (event.key === Qt.Key_Escape) {
+                                root.completions = []
+                            } else {
+                                return
+                            }
                             event.accepted = true
+                        }
+                        // (Tab has its own signal, told before the others: the
+                        // completion's choice when it is open, four spaces else)
+                        Keys.onTabPressed: (event) => {
+                            if (root.completions.length > 0)
+                                root.acceptCompletion()
+                            else
+                                codeArea.insert(codeArea.cursorPosition, "    ")
+                            event.accepted = true
+                        }
+
+                        // the pointer on a rule: its elements shown in VLC, as
+                        // a browser's inspector shows them
+                        HoverHandler {
+                            id: codeHover
+                            onPointChanged: {
+                                if (hovered)
+                                    root.hoveredSelector = root.selectorAt(codeArea.positionAt(point.position.x, point.position.y))
+                            }
+                            onHoveredChanged: if (!hovered) root.hoveredSelector = ""
+                        }
+
+                        // the line the visual side just changed
+                        Rectangle {
+                            id: flashLine
+                            z: -1
+                            x: gutter.width
+                            width: Math.max(codeArea.width, codeFlick.width) - gutter.width
+                            height: codeMetrics.lineSpacing
+                            color: VLCStyle.redesign.accent
+                            opacity: 0
+                            NumberAnimation {
+                                id: flashFade
+                                target: flashLine
+                                property: "opacity"
+                                from: 0.3
+                                to: 0
+                                duration: 900
+                            }
                         }
 
                         // the line numbers, a line the theme cannot read in red
@@ -1415,6 +1842,26 @@ Window {
                         root.preview()
                     }
                 }
+
+                // how many elements the rule under the pointer names now
+                Rectangle {
+                    visible: root.hoveredSelector.length > 0 && VLCStyle.themeHighlightCount >= 0
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    anchors.margins: root.px(6)
+                    width: countText.implicitWidth + root.px(12)
+                    height: root.px(20)
+                    radius: height / 2
+                    color: VLCStyle.themeHighlightCount > 0 ? VLCStyle.redesign.accentBackground : root.c("#202020")
+                    Text {
+                        id: countText
+                        anchors.centerIn: parent
+                        text: "● " + Math.max(0, VLCStyle.themeHighlightCount)
+                        color: VLCStyle.themeHighlightCount > 0 ? VLCStyle.redesign.accent : root.c("#6b6b6b")
+                        font.family: VLCStyle.redesign.monoFontFamily
+                        font.pixelSize: root.px(11)
+                    }
+                }
             }
 
             // what the theme cannot read: a line each, a click goes there
@@ -1425,12 +1872,12 @@ Window {
                 anchors.bottom: parent.bottom
                 spacing: root.px(2)
                 Repeater {
-                    model: root.issues.slice(0, 4)
+                    model: root.issues.slice(0, 2)
                     delegate: AbstractButton {
                         id: issueRow
                         required property var modelData
                         width: issueList.width
-                        height: root.px(24)
+                        height: root.px(22)
                         onClicked: root.goToLine(modelData.line)
                         Accessible.name: issueText.text
                         background: Rectangle {
@@ -1443,6 +1890,8 @@ Window {
                             text: qsTr("Line %1").arg(issueRow.modelData.line) + "  ·  "
                                   + (issueRow.modelData.kind === "color" ? qsTr("Not a color")
                                      : issueRow.modelData.kind === "property" ? qsTr("Unknown property")
+                                     : issueRow.modelData.kind === "unsafe" ? qsTr("Not allowed in a theme")
+                                     : issueRow.modelData.kind === "large" ? qsTr("Too large")
                                      : qsTr("Cannot be read")) + "  ·  " + issueRow.modelData.text
                             color: "#e15033"
                             font.family: VLCStyle.redesign.fontFamily
@@ -1456,13 +1905,89 @@ Window {
             }
         }
 
-        // Import, Export; Cancel, Apply
+        // the completion of the code: the elements of VLC by their names, an
+        // element's own properties with their values now, the theme's roles
+        Rectangle {
+            id: completionBox
+            visible: root.completions.length > 0 && codeArea.activeFocus
+            z: 60
+            readonly property point at: {
+                void codeFlick.contentY
+                void codeFlick.contentX
+                void root.completions
+                const r = codeArea.cursorRectangle
+                return codeArea.mapToItem(content, r.x, r.y + r.height)
+            }
+            width: Math.min(content.width - root.px(16), root.px(300))
+            height: completionColumn.implicitHeight + root.px(8)
+            x: Math.max(root.px(8), Math.min(at.x, content.width - width - root.px(8)))
+            // (under the cursor; over it when there is no room under)
+            y: at.y + height + root.px(4) <= content.height ? at.y + root.px(2)
+                                                            : at.y - codeMetrics.lineSpacing - height - root.px(2)
+            radius: root.px(6)
+            color: root.c("#202020")
+            border.color: root.c("#373737")
+
+            Column {
+                id: completionColumn
+                x: root.px(4)
+                y: root.px(4)
+                width: parent.width - root.px(8)
+                Repeater {
+                    model: root.completions
+                    delegate: Rectangle {
+                        id: completionRow
+                        required property var modelData
+                        required property int index
+                        width: completionColumn.width
+                        height: root.px(24)
+                        radius: root.px(3)
+                        color: index === root.completionIndex ? VLCStyle.redesign.accentBackground : "transparent"
+                        Text {
+                            anchors.left: parent.left
+                            anchors.leftMargin: root.px(8)
+                            anchors.right: hintText.left
+                            anchors.rightMargin: root.px(8)
+                            anchors.verticalCenter: parent.verticalCenter
+                            textFormat: Text.PlainText
+                            text: completionRow.modelData.text
+                            color: completionRow.index === root.completionIndex ? VLCStyle.redesign.accent : root.c("#eaeaea")
+                            font.family: VLCStyle.redesign.monoFontFamily
+                            font.pixelSize: root.px(12)
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            id: hintText
+                            anchors.right: parent.right
+                            anchors.rightMargin: root.px(8)
+                            anchors.verticalCenter: parent.verticalCenter
+                            textFormat: Text.PlainText
+                            text: completionRow.modelData.hint
+                            color: root.c("#6b6b6b")
+                            font.family: VLCStyle.redesign.monoFontFamily
+                            font.pixelSize: root.px(11)
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            // (the code keeps its focus)
+                            onPressed: (mouse) => {
+                                root.completionIndex = completionRow.index
+                                root.acceptCompletion()
+                                mouse.accepted = true
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Import, Export, Copy, Paste (a theme is shared as its text); Cancel, Apply
         Item {
             id: footer
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            height: root.px(64) + (messageText.visible ? messageText.height + root.px(6) : 0)
+            height: shareButtons.height + root.px(72) + (messageText.visible ? messageText.height + root.px(6) : 0)
 
             Text {
                 id: messageText
@@ -1473,7 +1998,7 @@ Window {
                 anchors.leftMargin: root.px(12)
                 anchors.rightMargin: root.px(12)
                 text: root.message
-                color: "#e15033"
+                color: root.messageIsError ? "#e15033" : root.c("#969696")
                 font.family: VLCStyle.redesign.fontFamily
                 font.pixelSize: root.px(12)
                 wrapMode: Text.WordWrap
@@ -1482,27 +2007,33 @@ Window {
             Rectangle {
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.bottom: buttons.top
-                anchors.bottomMargin: root.px(14)
+                anchors.bottom: shareButtons.top
+                anchors.bottomMargin: root.px(10)
                 height: 1
                 color: root.c("#222222")
             }
-            Row {
-                id: buttons
+            Flow {
+                id: shareButtons
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.bottom: parent.bottom
+                anchors.bottom: buttons.top
                 anchors.leftMargin: root.px(12)
+                anchors.rightMargin: root.px(12)
+                anchors.bottomMargin: root.px(8)
+                spacing: root.px(8)
+                ActionButton { text: qsTr("Import…"); onClicked: root.importTheme() }
+                ActionButton { text: qsTr("Export…"); onClicked: root.exportTheme() }
+                ActionButton { objectName: "themeEditorCopy"; text: qsTr("Copy"); onClicked: root.copyTheme() }
+                ActionButton { objectName: "themeEditorPaste"; text: qsTr("Paste"); onClicked: root.pasteTheme() }
+            }
+            Row {
+                id: buttons
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
                 anchors.rightMargin: root.px(12)
                 anchors.bottomMargin: root.px(14)
                 spacing: root.px(8)
-                ActionButton { id: importButton; text: qsTr("Import…"); onClicked: root.importTheme() }
-                ActionButton { id: exportButton; text: qsTr("Export…"); onClicked: root.exportTheme() }
-                Item {
-                    width: Math.max(0, buttons.width - importButton.width - exportButton.width
-                                    - cancelButton.width - applyButton.width - 4 * buttons.spacing)
-                    height: 1
-                }
+                // (the code reads left to right; the buttons follow the language)
                 ActionButton { id: cancelButton; text: qsTr("Cancel"); onClicked: root.cancel() }
                 ActionButton { id: applyButton; text: qsTr("Apply"); primary: true; onClicked: root.apply() }
             }

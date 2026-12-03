@@ -35,7 +35,16 @@ What is being worked on, updated as it changes (2026-12-03):
   look back. Next: sharing (a Themes gallery from the repository), glass for more than the side bar. Engine: `util/redesign_palette.*`, editor: `dialogs/preferences/theme_editor.*`, `ThemeEditor.qml`,
   `ColorPickerPopup.qml`. 25 new texts, not sent to Weblate until the owner chooses it.
 - 📋 **Move to the Recycle Bin** (discussion #288): a play bar button, off until added in Customize interface; it
-  asks, stops the file, moves it to the Recycle Bin (the Trash on macOS and Linux) and plays the next item.
+  asks, stops the file, moves it to the Recycle Bin (the Trash on macOS and Linux) and plays the next item. v4 (12-03): a rule names one element (`A > B`,
+  `:nth(n)`, `:index(n)`; ThemeStyler writes the selector of what is picked, "All alike" keeps the rule of its
+  kind); the code sits under the visual side and changes with it, with completion (elements on screen, their
+  properties and values, VLC's icons) and the elements of the rule under the pointer shown in VLC
+  (ThemeHighlight); icons (`source: icon(name)` or a PNG of 512 px at most written in the theme); Copy and Paste
+  for sharing. A theme is a shared file: 512 KB, 300 rules, 48 properties a rule, numbers kept in range, no
+  text, address or file; a start that did not finish with element rules leaves them off the next time
+  (`redesign/theme-guard`, Settings tells). Fixed on the way: ToolTipExt marked any window but the main one
+  transparent for input (meant for its own popup window), so the first tooltip in the editor made it ignore the
+  mouse.
 
 - 🟢 **Screenshot pass of the desktop, second round** (10 Nov): Artists/Albums/Genres/Recent on the redesign's cards,
   lists in the design's type (max 1200 wide), the TV guide's Update + empty state (D08), TV header at 1024, Settings

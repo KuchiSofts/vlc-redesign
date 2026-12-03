@@ -21,9 +21,11 @@ import VLC.Style
 
 // The border around the video (Figma "Player", Frame 312, and "Player - hide
 // UI"), the player's and Hide UI's alike: bands of the bars' colour beside
-// the video and its rounded corners. Nothing is drawn over the video itself:
-// the video layer is under the interface. Placed beside `video`, under the
-// same parent, before it (the video and what floats over it come on top).
+// the video and its rounded corners. Only the corners are drawn over the
+// video (the video layer is under the interface). Placed beside `video`,
+// under the same parent: before it when it draws nothing (the player's),
+// after it when it clears its own rectangle (Hide UI's VideoSurface), so the
+// corners stay on top.
 Item {
     id: root
 
@@ -43,9 +45,12 @@ Item {
     readonly property real designRadius: VLCStyle.dp(9, VLCStyle.scale)
     readonly property real radius: sideWidth <= 0 ? 0
                                    : Math.min(designRadius, sideWidth + VLCStyle.dp(1, VLCStyle.scale))
-    // (the corners' pictures have the colour of the default look)
     readonly property color color: VLCStyle.redesign.color(VLCStyle.redesign.playerControlBackground, "#ababaa",
                                                            VLCStyle.palette.isDark)
+    // The corners' pictures are in the default look's colours (#1B1B1B dark,
+    // #ABABAA light). Another colour (high contrast, a theme) is put in their
+    // place, so the corners always match the bands.
+    readonly property bool _defaultColour: Qt.colorEqual(color, VLCStyle.palette.isDark ? "#1b1b1b" : "#ababaa")
 
     // the pointer moved on a band (the views count it as a move on the video)
     signal pointerMoved(point scenePosition)
@@ -99,16 +104,21 @@ Item {
             required property int index
             readonly property bool atRight: index === 1 || index === 3
             readonly property bool atBottom: index >= 2
+            readonly property string picture: "qrc:///redesign/player/corner-" + (atBottom ? "b" : "t")
+                                              + (atRight ? "r" : "l")
 
-            // drawn at the size shown (an SVG: sharp at any scale and zoom)
+            // drawn at the size shown (an SVG: sharp at any scale and zoom;
+            // a recoloured one gets the same size from Qt)
             sourceSize: Qt.size(width, height)
             x: atRight ? root.video.x + root.video.width - width : root.video.x
             y: atBottom ? root.video.y + root.video.height - height : root.video.y
             width: root.radius
             height: width
             smooth: false
-            source: "qrc:///redesign/player/corner-" + (atBottom ? "b" : "t") + (atRight ? "r" : "l")
-                    + (VLCStyle.palette.isDark ? "-dark" : "-light") + ".svg"
+            opacity: root.color.a
+            source: root._defaultColour
+                    ? picture + (VLCStyle.palette.isDark ? "-dark" : "-light") + ".svg"
+                    : SVGColorImage.colorize(picture + "-dark.svg").any({ "#1B1B1B": root.color }).uri()
         }
     }
 }

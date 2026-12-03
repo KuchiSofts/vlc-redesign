@@ -379,6 +379,12 @@ Item {
             return "image://themeicon/" + data[1].replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
         }
         if (typeof current === "number") {
+            // (what Qt names: by its name, or its number among the ones it has)
+            const named = _namedValues[name]
+            if (named !== undefined) {
+                const number = named[t] !== undefined ? named[t] : parseInt(t)
+                return Object.values(named).includes(number) ? number : undefined
+            }
             const number = t.endsWith("%") ? parseFloat(t) / 100
                          : t.endsWith("px") ? VLCStyle.dp(parseFloat(t), VLCStyle.scale) : parseFloat(t)
             return isFinite(number) ? _clamped(name, number) : undefined
@@ -401,6 +407,21 @@ Item {
             return t.replace(/^["']|["']$/g, "").slice(0, 64)
         return undefined
     }
+
+    // The properties whose values Qt names (a theme writes the name)
+    readonly property var _namedValues: ({
+        "elide": { "ElideLeft": Text.ElideLeft, "ElideRight": Text.ElideRight, "ElideMiddle": Text.ElideMiddle,
+                   "ElideNone": Text.ElideNone },
+        "wrapMode": { "NoWrap": Text.NoWrap, "WordWrap": Text.WordWrap, "WrapAnywhere": Text.WrapAnywhere,
+                      "Wrap": Text.Wrap },
+        "horizontalAlignment": { "AlignLeft": Text.AlignLeft, "AlignRight": Text.AlignRight,
+                                 "AlignHCenter": Text.AlignHCenter, "AlignJustify": Text.AlignJustify },
+        "verticalAlignment": { "AlignTop": Text.AlignTop, "AlignBottom": Text.AlignBottom,
+                               "AlignVCenter": Text.AlignVCenter },
+        "font.capitalization": { "MixedCase": Font.MixedCase, "AllUppercase": Font.AllUppercase,
+                                 "AllLowercase": Font.AllLowercase, "SmallCaps": Font.SmallCaps,
+                                 "Capitalize": Font.Capitalize }
+    })
 
     // A number kept within what an interface is made of: no size of a
     // million pixels, no text of none (what is still too much for a
@@ -455,8 +476,10 @@ Item {
                 }
                 if (current === undefined)
                     continue
-                // (a color by its name alone, "...Color": only where a color is)
-                if (!_offered.includes(property) && !_isColor(current))
+                // (a color by its name alone, "...Color": only where a color is,
+                // and one that can be written: some are read-only)
+                if (!_offered.includes(property)
+                        && (!_isColor(current) || !MainCtx.paletteWritable(target, name)))
                     continue
                 const value = _value(rule.properties[property], current, property, item)
                 if (value !== undefined)

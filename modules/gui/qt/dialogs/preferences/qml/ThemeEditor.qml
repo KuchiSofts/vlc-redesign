@@ -228,7 +228,7 @@ Popup {
         swatches: role === "accent" ? VLCStyle.redesign.accentChoices : []
         onChanged: (value) => {
             if (role === "tint")
-                root.setText(MainCtx.paletteThemeFromColor(value, root.roleColor("accent")))
+                root.setText(MainCtx.paletteThemeFromColor(value, root.qtColor(root.roleColor("accent"))))
             else
                 root.setRole(role, value)
         }
@@ -528,7 +528,7 @@ Popup {
                             width: root.px(34)
                             height: root.px(34)
                             Accessible.name: modelData
-                            onClicked: root.setText(MainCtx.paletteThemeFromColor(modelData, root.roleColor("accent")))
+                            onClicked: root.setText(MainCtx.paletteThemeFromColor(modelData, root.qtColor(root.roleColor("accent"))))
                             background: Rectangle {
                                 radius: root.px(4)
                                 color: hueChip.hovered ? root.c("#292929") : root.c("#202020")
@@ -669,6 +669,9 @@ Popup {
                                 }
                                 function commit(threeDigits) {
                                     const t = text.trim()
+                                    // (left as it was: the role stays out of the theme if it was)
+                                    if (t.toLowerCase() === String(roleRow.value).toLowerCase())
+                                        return
                                     const digits = threeDigits ? /^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/
                                                          : /^#?([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/
                                     if (digits.test(t))

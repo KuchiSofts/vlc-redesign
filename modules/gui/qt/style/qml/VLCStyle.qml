@@ -137,8 +137,10 @@ QtObject {
         }
         // the tokens below: greys of the dark design, drawn in the dark scheme
         // (where color() tells them back to their grey)
+        // (in the light theme, as they are: color() maps them by their grey,
+        // and two roles of one dark color can't be mixed up then)
         function _token(value) {
-            return _tint(value, true)
+            return vlc_style.palette.isDark ? _tint(value, true) : value
         }
         // (a grey already drawn in the palette, a token passed to color():
         // its grey of the design, for the maps of the light theme and of
@@ -319,7 +321,8 @@ QtObject {
                 if (role !== undefined)
                     return role
             }
-            const value = _themed(_designGrey(darkValue), _designGrey(lightValue), isDark)
+            const value = _themed(isDark ? _designGrey(darkValue) : darkValue,
+                                  isDark ? _designGrey(lightValue) : lightValue, isDark)
             if (!increaseContrast)
                 return _tint(value, isDark)
             return _tint((isDark ? _contrastDark : _contrastLight)[value.toString().toLowerCase()] ?? value, isDark)

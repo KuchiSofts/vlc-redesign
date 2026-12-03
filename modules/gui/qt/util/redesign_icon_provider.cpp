@@ -281,9 +281,13 @@ QImage ThemeIconProvider::requestImage(const QString &id, QSize *size, const QSi
                                  .expandedTo(QSize(1, 1));
         if (target != image.size())
         {
-            image = image.scaled(target, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-            // (no memory for it)
-            if (image.isNull())
+            // (no memory for it: a picture no larger than asked stays as it
+            // is, drawn small. A larger one would be cut by its element or
+            // push the ones beside it: nothing is drawn.)
+            const QImage scaled = image.scaled(target, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+            if (!scaled.isNull())
+                image = scaled;
+            else if (image.width() > target.width() || image.height() > target.height())
                 return nothing();
         }
     }

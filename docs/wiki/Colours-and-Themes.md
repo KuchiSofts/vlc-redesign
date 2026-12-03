@@ -111,7 +111,7 @@ drawn in:
   }
 }
 PlayButton { scale: 1.1; }                                   /* every play button */
-SideNavigationPane SideNavigationDelegate:index(2) Label {   /* one label of one row */
+Sidebar SideNavigationDelegate:index(2) Label {              /* one label of one row */
     color: #ff5fa2;
     font.pixelSize: 15px;
 }

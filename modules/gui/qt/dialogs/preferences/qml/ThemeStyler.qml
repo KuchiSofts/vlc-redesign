@@ -65,6 +65,9 @@ Item {
     // (interfaceChanged follows): false until the matching that comes after
     // it was put to work
     property bool following: false
+    // one of the elements the watcher last saw is still being made: each one
+    // is asked before it is given anything (see _walk)
+    property bool _careful: false
 
     // the interface's elements changed, or the rules were matched again:
     // what a selector names may not be what it named (ThemeHighlight)
@@ -150,6 +153,10 @@ Item {
     }
     // which of their type an element's children are: counted apart for each
     // row and for those that are no row
+    // (A row its list keeps hidden is counted with the others of its index:
+    // where two lists of one type of row share a place and one keeps rows
+    // to use again, "T:index(n):nth(k)" can name another row while a kept
+    // one has the index n. VLC has no such place.)
     function _countKey(type, index) {
         return index < 0 ? type : type + ":" + index
     }
@@ -751,14 +758,16 @@ Item {
                 binding.release()
                 binding.destroy()
             } else if (binding && binding.when !== undefined) {
+                const themed = binding.value
                 binding.when = false
                 binding.destroy()
                 // (what had no value of its own: it follows the content, or
-                // the writing's direction, again. The theme's value written
-                // back as a number would stay, a value of its own.)
+                // the writing's direction, again. The theme's value left
+                // there would stay, a value of its own. Not when its own
+                // binding is back on it: see the watcher's follow.)
                 const item = entry.item
                 if (follows && item)
-                    item[property] = undefined
+                    watcher.follow(item, property, themed)
             }
         } catch (e) {
         }
@@ -857,8 +866,15 @@ Item {
         const match = again || entry.moved
         entry.moved = false
         chain.push(entry)
-        if (match)
-            _settle(entry, _wanted(entry.item, chain))
+        if (match) {
+            // (an element still being made is given nothing: Qt would drop
+            // its own binding of the property for good. It stays to be
+            // matched, and the watcher tells it once it is whole.)
+            if (_careful && !watcher.complete(entry.item))
+                entry.moved = true
+            else
+                _settle(entry, _wanted(entry.item, chain))
+        }
         const kids = entry.kids
         for (let i = 0; i < kids.length; ++i) {
             if (!root.skip.includes(kids[i].item))
@@ -886,6 +902,7 @@ Item {
         // (the interface as it is now is the one matched: what changes from
         // here on is the watcher's to tell)
         watcher.seen()
+        _careful = watcher.unmade()
         following = watcher.active
         if (rules.length > 0) {
             if (!_tree || _tree.item !== scope) {
@@ -933,6 +950,7 @@ Item {
         interfaceChanged()
     }
     function _matchAt(paths) {
+        _careful = watcher.unmade()
         const found = []
         for (const path of paths) {
             let entry = _tree
@@ -1061,13 +1079,10 @@ Item {
                 const gave = when
                 when = gives
                 // (given back just above; what had no value of its own
-                // follows its content again, see _giveBack)
-                if (gave && !gives && follows && target) {
-                    try {
-                        target[property] = undefined
-                    } catch (e) {
-                    }
-                }
+                // follows its content again, see _giveBack. `value` is
+                // still what the theme had set.)
+                if (gave && !gives && follows && target)
+                    watcher.follow(target, property, value)
             }
             // given back now, and nothing given again, whatever the states do
             // before the object is gone

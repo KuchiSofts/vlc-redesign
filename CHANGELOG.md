@@ -50,6 +50,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - VideoLAN's master merged up to `f3db8b2206` (2026-12-02, 1 commit): FFmpeg 9.1 in the contribs.
 - VideoLAN's master merged up to `a446f1d592` (2026-12-03, 2 commits): macOS code signing applies the
   entitlements and the hardened runtime to executables only.
+- VideoLAN's master merged up to `dbfa2e7382` (2026-12-03, 2 commits): the game music library 0.6.6, a lock
+  removed from the Matroska reader's start.
 - The release publisher also asks each workflow's own list of runs when GitHub's list by commit
   leaves a run out (it left out the Windows build of the 0.9.4 release commit).
 

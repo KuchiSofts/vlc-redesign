@@ -62,8 +62,10 @@ MouseArea {
         }
         return null
     }
+    // (an image has its sourceSize, a text its font: a Loader, empty and
+    // over a whole page, has neither, and is looked through)
     function _draws(item) {
-        return item.color !== undefined || item.source !== undefined || item.text !== undefined
+        return item.color !== undefined || item.sourceSize !== undefined || item.font !== undefined
     }
     // a box drawn in a color (a Rectangle: its border and radius)
     function _isBox(item) {

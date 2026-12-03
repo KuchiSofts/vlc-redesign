@@ -300,16 +300,6 @@ Window {
     property bool _placing: false
     readonly property var _main: MainCtx.intfMainWindow
 
-    // the screen of VLC's window (its center)
-    function _mainScreen() {
-        const cx = _main.x + _main.width / 2
-        const cy = _main.y + _main.height / 2
-        for (const s of Qt.application.screens) {
-            if (cx >= s.virtualX && cx < s.virtualX + s.width && cy >= s.virtualY && cy < s.virtualY + s.height)
-                return s
-        }
-        return Qt.application.screens.length > 0 ? Qt.application.screens[0] : null
-    }
     // beside the main window, on its end side when there is room (MainCtx:
     // the screen's available area, the frames), its height; the shadow margin
     // of its drawn frame (Linux) left out
@@ -318,6 +308,9 @@ Window {
             return
         _placing = true
         MainCtx.placeWindowBesideParent(root, rightToLeft, 0)
+        // (never shorter than its own minimum: a short main window lowers it)
+        minimumHeight = px(420)
+        height = Math.max(px(420), height)
         const margin = (MainCtx.windowSuportExtendedFrame && MainCtx.clientSideDecoration
                         && _main.visibility === Window.Windowed) ? MainCtx.windowExtendedMargin : 0
         if (margin > 0) {
@@ -387,6 +380,12 @@ Window {
         themeBridge.cancel()
         // back to Settings, where it was opened
         DialogsProvider.prefsDialogSection("general")
+    }
+
+    // the system's close (Alt+F4): Cancel, the window kept for next time
+    onClosing: (close) => {
+        close.accepted = false
+        root.cancel()
     }
 
     // (no white flash as it opens: Windows' composition)

@@ -75,7 +75,7 @@ public:
  * theme carries as url(data:image/png;base64,...). Decoded here because
  * VLC's Qt has no network module, which is what loads a data: address; and
  * checked here again (RedesignPalette::safeIconValue: a PNG, 512 pixels at
- * most), whatever asked for it.
+ * most), whatever asked for it. Drawn at the size asked, 1024 pixels at most.
  */
 class ThemeIconProvider : public QQuickImageProvider
 {

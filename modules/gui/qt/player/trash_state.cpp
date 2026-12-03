@@ -73,7 +73,9 @@ private:
         const bool removed = m_toTrash ? QFile::moveToTrash(m_path) : QFile::remove(m_path);
         if (removed || !QFileInfo::exists(m_path))
             finish(true);
-        else if (m_tries >= maxTries)
+        // (only Windows keeps a file open while the player closes it: elsewhere
+        // a move that fails will not do better later)
+        else if (m_tries >= maxTries || !windows)
             finish(false);
     }
 
@@ -91,10 +93,11 @@ private:
                 });
             report(QString());
         }
-        else if (m_toTrash && QFileInfo::exists(m_path))
+        else if (m_toTrash && QFileInfo::exists(m_path) && (!windows || !FileTrash::hasTrash(m_path)))
         {
-            // no Recycle Bin for it after all (a network share, a drive
-            // without a Trash): for good, only with a second yes
+            // no Recycle Bin for it after all (a drive without a Trash; on
+            // Windows, the drive's Recycle Bin gone): for good, only with a
+            // second yes (a file another program holds is not that case)
             const QString text = windows ? TrashState::tr("This file can't be moved to the Recycle Bin. Delete it permanently?")
                                          : TrashState::tr("This file can't be moved to the Trash. Delete it permanently?");
             if (dialogs && dialogs->questionDialog(text, m_name, true, TrashState::tr("Delete"), TrashState::tr("Cancel")))
@@ -119,7 +122,7 @@ private:
     void report(const QString &error)
     {
         if (m_state)
-            m_state->jobFinished(error);
+            m_state->jobFinished(m_path, error);
     }
 
     QPointer<MainCtx> m_ctx;
@@ -189,7 +192,11 @@ void TrashState::ask()
     if (!FileTrash::isDeletable(path))
         return;
     vlc::playlist::PlaylistController *playlist = m_ctx->getIntf()->p_mainPlaylistController;
-    const PlaylistItem item = playlist ? playlist->getCurrentItem() : PlaylistItem();
+    PlaylistItem item = playlist ? playlist->getCurrentItem() : PlaylistItem();
+    // (the queue's current item and the player's file come by separate
+    // callbacks: another one, the file only is deleted)
+    if (item && QFileInfo(item.getUrl().toLocalFile()) != QFileInfo(path))
+        item = PlaylistItem();
     const bool toTrash = FileTrash::hasTrash(path);
 
     DialogsProvider *dialogs = DialogsProvider::getInstance();
@@ -233,10 +240,11 @@ void TrashState::ask()
     job->start();
 }
 
-void TrashState::jobFinished(const QString &error)
+void TrashState::jobFinished(const QString &path, const QString &error)
 {
     m_busy = false;
-    m_error = error;
+    // (said in a message already; kept while that file is the one shown)
+    m_error = m_url.toLocalFile() == path ? error : QString();
     emit stateChanged();
     refresh();
 }

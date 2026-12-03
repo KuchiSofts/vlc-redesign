@@ -47,8 +47,8 @@ public:
     Q_INVOKABLE void ask();
     Q_INVOKABLE void refresh();
 
-    // the job's end (an error, or none)
-    void jobFinished(const QString &error);
+    // the job's end: its file, an error or none
+    void jobFinished(const QString &path, const QString &error);
 
 signals:
     void ctxChanged();

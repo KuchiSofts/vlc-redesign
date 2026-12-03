@@ -346,8 +346,27 @@ const QStringList &elementProperties()
         QStringLiteral("leftMargin"), QStringLiteral("rightMargin"), QStringLiteral("topInset"),
         QStringLiteral("bottomInset"), QStringLiteral("leftInset"), QStringLiteral("rightInset"),
         QStringLiteral("clip"), QStringLiteral("smooth"), QStringLiteral("antialiasing"), QStringLiteral("source"),
+        // (colors of VLC's own elements and of Qt's, by their names)
+        QStringLiteral("backgroundColor"), QStringLiteral("borderColor"), QStringLiteral("textColor"),
+        QStringLiteral("iconColor"), QStringLiteral("hoverColor"), QStringLiteral("selectionColor"),
+        QStringLiteral("selectedTextColor"), QStringLiteral("placeholderTextColor"), QStringLiteral("styleColor"),
+        QStringLiteral("icon.color"), QStringLiteral("icon.width"), QStringLiteral("icon.height"),
+        QStringLiteral("font.strikeout"), QStringLiteral("font.capitalization"),
+        QStringLiteral("horizontalAlignment"), QStringLiteral("verticalAlignment"), QStringLiteral("elide"),
+        QStringLiteral("wrapMode"),
+        QStringLiteral("anchors.margins"), QStringLiteral("anchors.topMargin"), QStringLiteral("anchors.bottomMargin"),
+        QStringLiteral("anchors.leftMargin"), QStringLiteral("anchors.rightMargin"),
     };
     return names;
+}
+
+bool isElementProperty(const QString &name)
+{
+    static const QSet<QString> allowed(elementProperties().constBegin(), elementProperties().constEnd());
+    // (any color of an element: a name of its own that ends in Color; the
+    // styler sets it only where what it holds is a color)
+    static const QRegularExpression color(QStringLiteral("^[A-Za-z_][A-Za-z0-9_]{0,60}Color$"));
+    return allowed.contains(name) || color.match(name).hasMatch();
 }
 
 QString normalizedSelector(const QString &selector)
@@ -420,7 +439,8 @@ QStringList declarationsOf(const QString &body)
             if ((depth > 0 || !quote.isNull()) && skipped >= 0)
             {
                 // never closed: every ';' from there to the line's end cuts
-                for (qsizetype k = skipped; k < i; ++k)
+                // (never from before the last cut)
+                for (qsizetype k = std::max(skipped, start); k < i; ++k)
                     if (body.at(k) == QLatin1Char(';'))
                     {
                         parts.append(body.mid(start, k - start));
@@ -436,7 +456,12 @@ QStringList declarationsOf(const QString &body)
         if (!quote.isNull())
         {
             if (ch == quote)
+            {
                 quote = QChar();
+                // (closed: the ';' it held was its own, not a cut)
+                if (depth == 0)
+                    skipped = -1;
+            }
             else if (ch == QLatin1Char(';') && skipped < 0)
                 skipped = i;
         }
@@ -445,7 +470,11 @@ QStringList declarationsOf(const QString &body)
         else if (ch == QLatin1Char('('))
             ++depth;
         else if (ch == QLatin1Char(')'))
+        {
             depth = std::max(0, depth - 1);
+            if (depth == 0)
+                skipped = -1;
+        }
         else if (ch == QLatin1Char(';'))
         {
             if (depth == 0)
@@ -484,7 +513,12 @@ qsizetype declarationEnd(const QString &text, qsizetype from, qsizetype limit)
         if (!quote.isNull())
         {
             if (ch == quote)
+            {
                 quote = QChar();
+                // (closed: the ';' it held was its own, not a cut)
+                if (depth == 0)
+                    skipped = -1;
+            }
             else if (ch == QLatin1Char(';') && skipped < 0)
                 skipped = i;
         }
@@ -493,7 +527,11 @@ qsizetype declarationEnd(const QString &text, qsizetype from, qsizetype limit)
         else if (ch == QLatin1Char('('))
             ++depth;
         else if (ch == QLatin1Char(')'))
+        {
             depth = std::max(0, depth - 1);
+            if (depth == 0)
+                skipped = -1;
+        }
         else if (ch == QLatin1Char(';'))
         {
             if (depth == 0)
@@ -665,11 +703,10 @@ Theme parse(const QString &text, QList<Issue> *issues)
                 static const QRegularExpression propertyName(QStringLiteral("^[A-Za-z_][A-Za-z0-9_.]*$"));
                 const QString name = declaration.left(colon).trimmed();
                 const QString given = declaration.mid(colon + 1).trimmed();
-                static const QSet<QString> allowed(elementProperties().constBegin(), elementProperties().constEnd());
                 if (!propertyName.match(name).hasMatch() || given.isEmpty() || name.size() > 64)
                     issue(line, Issue::Syntax, declaration.trimmed().left(40));
                 // (only what a look is made of: see elementProperties)
-                else if (!allowed.contains(name))
+                else if (!isElementProperty(name))
                     issue(line, Issue::NotSafe, name);
                 else if (rule.properties.size() >= maxRuleProperties)
                     issue(line, Issue::TooLarge, name);

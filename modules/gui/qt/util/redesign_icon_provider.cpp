@@ -249,20 +249,34 @@ ThemeIconProvider::ThemeIconProvider()
 
 QImage ThemeIconProvider::requestImage(const QString &id, QSize *size, const QSize &requestedSize)
 {
+    // (what cannot be drawn: one clear pixel, not an error told for each
+    // image with an address of a hundred thousand letters)
+    const auto nothing = [size] {
+        QImage clear(1, 1, QImage::Format_ARGB32_Premultiplied);
+        clear.fill(Qt::transparent);
+        if (size)
+            *size = clear.size();
+        return clear;
+    };
+    if (id.size() > RedesignPalette::maxIconValueLength)
+        return nothing();
     const QByteArray png = QByteArray::fromBase64(id.toLatin1(),
                                                   QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
     if (!RedesignPalette::safeIconValue(QStringLiteral("data:image/png;base64,") + QString::fromLatin1(png.toBase64())))
-        return {};
+        return nothing();
     QImage image = QImage::fromData(png, "PNG");
     if (image.isNull())
-        return {};
-    // the size asked (one side can be left free), its shape kept
+        return nothing();
+    // the size asked (one side can be left free), its shape kept; made
+    // smaller only (Qt Quick draws it larger itself): an element of thousands
+    // of pixels must not make a picture of as many
     if (requestedSize.width() > 0 || requestedSize.height() > 0)
     {
-        const QSize box(requestedSize.width() > 0 ? requestedSize.width() : 8192,
-                        requestedSize.height() > 0 ? requestedSize.height() : 8192);
-        const QSize target = image.size().scaled(box, Qt::KeepAspectRatio).expandedTo(QSize(1, 1));
-        if (target != image.size())
+        const QSize box(requestedSize.width() > 0 ? requestedSize.width() : image.width(),
+                        requestedSize.height() > 0 ? requestedSize.height() : image.height());
+        const QSize target = image.size().scaled(box.boundedTo(image.size()), Qt::KeepAspectRatio)
+                                 .expandedTo(QSize(1, 1));
+        if (target.width() < image.width() || target.height() < image.height())
             image = image.scaled(target, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
     }
     if (size)

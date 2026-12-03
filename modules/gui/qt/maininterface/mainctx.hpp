@@ -394,6 +394,7 @@ public:
     Q_INVOKABLE void paletteRulesApplied();
     // what a rule may set of an element (RedesignPalette::elementProperties)
     Q_INVOKABLE QStringList paletteRuleProperties() const;
+    Q_INVOKABLE bool paletteRuleProperty(const QString &name) const;
     // VLC's own icons by their names (a theme's icon(name))
     Q_INVOKABLE QStringList paletteIconNames() const;
     Q_INVOKABLE bool paletteIconExists(const QString &name, const QString &state) const;

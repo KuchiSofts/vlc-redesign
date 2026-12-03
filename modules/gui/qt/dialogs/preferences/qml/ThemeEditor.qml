@@ -83,8 +83,12 @@ Window {
         let selector = ""
         try {
             const item = pickedElement.item
-            if (item && item.width !== undefined)
+            if (item && item.width !== undefined) {
                 selector = styler.uniqueSelector(item)
+                // (still in the interface: its own selector names it)
+                if (!styler.matching(selector, 50).includes(item))
+                    selector = ""
+            }
         } catch (e) {
         }
         if (selector.length === 0) {
@@ -159,8 +163,8 @@ Window {
         say(qsTr("Copied. Paste it in a post to share it."), false)
     }
     function pasteTheme() {
-        // (copied with its code fence: without it)
-        const content = controller.clipboardText().split("\n").filter(line => !line.trim().startsWith("```")).join("\n")
+        // (the lines of a code fence around it are taken out where it is read)
+        const content = controller.clipboardText()
         if (content.indexOf("{") < 0 || content.indexOf("}") < 0) {
             say(qsTr("The clipboard does not hold a theme."), true)
             return
@@ -230,7 +234,7 @@ Window {
     function setText(value) {
         // (a file of Windows: its line ends as the code view keeps them, or
         // every change after would rewrite the whole text)
-        value = String(value).replace(/\r\n?/g, "\n")
+        value = String(value).replace(/\r\n?/g, "\n").replace(/\u00a0/g, " ")
         if (visible)
             _userChanged = true
         text = value
@@ -731,7 +735,20 @@ Window {
 
     Shortcut {
         sequences: [StandardKey.Cancel]
-        onActivated: VLCStyle.themePicking ? (VLCStyle.themePicking = false) : root.cancel()
+        onActivated: {
+            if (VLCStyle.themePicking) {
+                VLCStyle.themePicking = false
+                return
+            }
+            // (while a value is typed: out of its field, the editor stays;
+            // a second Escape closes it)
+            const focused = root.activeFocusItem
+            if (focused && focused.cursorPosition !== undefined) {
+                applyButton.forceActiveFocus(Qt.TabFocusReason)
+                return
+            }
+            root.cancel()
+        }
     }
 
     // The title bar, as the main window's (its height, its color, its close
@@ -1756,6 +1773,7 @@ Window {
                                 return
                             if (text !== root.text) {
                                 root._userChanged = true
+                                codeHover._at = -1
                                 root.text = text
                                 codeCheck.restart()
                                 Qt.callLater(root.updateCompletions)
@@ -1791,7 +1809,7 @@ Window {
                             if (root.completions.length === 0) {
                                 // Escape with no list: out of the code (a second one closes the editor)
                                 if (event.key === Qt.Key_Escape) {
-                                    applyButton.forceActiveFocus()
+                                    applyButton.forceActiveFocus(Qt.TabFocusReason)
                                     event.accepted = true
                                 }
                                 return

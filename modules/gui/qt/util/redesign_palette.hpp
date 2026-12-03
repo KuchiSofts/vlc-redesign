@@ -162,6 +162,8 @@ constexpr qsizetype maxIconValueLength = 130000;
 // (checked, value, text, currentIndex...): setting those would act on VLC,
 // not draw it, and a shared theme must not change a setting or the playback.
 const QStringList &elementProperties();
+// (those, and any name of an element's own that ends in Color)
+bool isElementProperty(const QString &name);
 
 // An element selector as it is compared: one space between its steps,
 // " > " for "directly inside" ("A>B" and "A  >  B" are "A > B")

@@ -427,8 +427,22 @@ void ThemeEditorController::copyText(const QString &text) const
 QString ThemeEditorController::clipboardText() const
 {
     const QClipboard *clipboard = QGuiApplication::clipboard();
-    // (one more than the limit: a text over it is told as too large, not cut)
-    return clipboard ? clipboard->text().left(RedesignPalette::maxThemeLength + 1) : QString();
+    if (!clipboard)
+        return {};
+    // A theme copied from a post with the lines of three backticks around it:
+    // without them. Then one more than the limit at most: a text over it is
+    // told as too large, not read cut.
+    QString text = clipboard->text().left(4 * RedesignPalette::maxThemeLength);
+    if (text.contains(QLatin1String("```")))
+    {
+        QStringList kept;
+        const QStringList lines = text.split(QLatin1Char('\n'));
+        for (const QString &line : lines)
+            if (!line.trimmed().startsWith(QLatin1String("```")))
+                kept.append(line);
+        text = kept.join(QLatin1Char('\n'));
+    }
+    return text.left(RedesignPalette::maxThemeLength + 1);
 }
 
 QString ThemeEditorController::exportPath() const

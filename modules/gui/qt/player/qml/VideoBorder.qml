@@ -40,8 +40,9 @@ Item {
 
     // The corners: the design's 9 pixels with its 10-pixel border, one more
     // than a thinner border, none without one
+    readonly property real designRadius: VLCStyle.dp(9, VLCStyle.scale)
     readonly property real radius: sideWidth <= 0 ? 0
-                                   : Math.min(VLCStyle.dp(9, VLCStyle.scale), sideWidth + VLCStyle.dp(1, VLCStyle.scale))
+                                   : Math.min(designRadius, sideWidth + VLCStyle.dp(1, VLCStyle.scale))
     // (the corners' pictures have the colour of the default look)
     readonly property color color: VLCStyle.redesign.color(VLCStyle.redesign.playerControlBackground, "#ababaa",
                                                            VLCStyle.palette.isDark)

@@ -352,7 +352,9 @@ def cpp_names():
         text = header.read_text(encoding="utf-8", errors="replace")
         if "QML_" not in text:
             continue
-        starts = [(m.start(), m.group(1)) for m in re.finditer(r"\b(?:class|struct)\s+(?:\w+\s+)?(\w+)\s*(?:final\s*)?[:{]", text)]
+        # (an export macro may stand before the name; `final` after it)
+        starts = [(m.start(), m.group(1) or m.group(2)) for m in re.finditer(
+            r"\b(?:class|struct)\s+(?:\w+\s+)??(\w+)\s*(?:final\s*)?[:{]|\bnamespace\s+(\w+)\s*\{", text)]
         for macro in re.finditer(r"\bQML_(SINGLETON|ELEMENT|NAMED_ELEMENT)\b", text):
             owner = [s for s in starts if s[0] < macro.start()]
             if not owner:
@@ -379,6 +381,11 @@ def cpp_names():
             for name in re.findall(r'qmlRegister(?:Uncreatable)?(?:Type|MetaObject)\s*(?:<[^>]*>)?\s*\([^;]*?\buri\b[^;]*?"(\w+)"',
                                    block):
                 types.setdefault(name, set()).add(uri)
+            # (any other call of that form: a qmlRegisterType kept in a
+            # variable, FlickableScrollHandler)
+            for callee, name in re.findall(r'\b(\w+)\s*(?:<[^;(]*>)?\s*\(\s*uri\s*,\s*\w+\s*,\s*\w+\s*,\s*"(\w+)"', block):
+                if not callee.startswith("qmlRegister"):
+                    types.setdefault(name, set()).add(uri)
             for cls in re.findall(r"qmlRegisterTypesAndRevisions\s*<\s*(?:[\w:]+::)?(\w+)\s*>\s*\(\s*uri", block):
                 if cls in single_classes:
                     singletons.setdefault(classes[cls], uri)
@@ -388,8 +395,8 @@ def cpp_names():
 
 
 # Names a module of Qt gives too: a file that imports that module finds it
-# there (IconLabel: QtQuick.Controls.impl)
-QT_ALSO = {"IconLabel"}
+# there as well
+QT_ALSO = {"IconLabel": "QtQuick.Controls.impl", "SystemPalette": "QtQuick"}
 
 
 # comments, regular expressions (after an operator or an opening bracket)
@@ -435,8 +442,11 @@ def check_qml_lists():
     # every name, with the modules that give it (lowercase ones are not types)
     given = {name: {uri} for name, uri in singletons.items()}
     for name, where in types.items():
-        if name[:1].isupper() and name not in QT_ALSO:
+        if name[:1].isupper():
             given.setdefault(name, set()).update(where)
+    for name, qt in QT_ALSO.items():
+        if name in given:
+            given[name].add(qt)
     for name, (module, single) in sorted(owners.items()):
         path = QT / name
         if not path.exists():
@@ -455,9 +465,9 @@ def check_qml_lists():
                     aliases.add(found.group(2))
                 elif found:
                     imports.add(found.group(1))
-        # (names the file gives itself: its inline components, its enums'
-        # values)
-        local = set(re.findall(r"\bcomponent\s+(\w+)\s*:", code))
+        # (names the file gives itself: its inline components, enums and
+        # functions, its enums' values)
+        local = set(re.findall(r"\b(?:component|enum|function)\s+(\w+)\s*[:{(]", code))
         for body in re.findall(r"\benum\s+\w+\s*\{([^}]*)\}", code):
             local |= set(re.findall(r"(\w+)\s*(?:=[^,]*)?(?:,|$)", body.strip()))
         own = uris.get(module)

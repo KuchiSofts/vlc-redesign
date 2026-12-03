@@ -15,6 +15,7 @@
 #include <QByteArray>
 #include <QFile>
 #include <QRegularExpression>
+#include <QSet>
 #include <QStringList>
 #include <QtMath>
 
@@ -326,6 +327,29 @@ QColor apply(const QColor &color, const Scheme &scheme)
     return colorOf(result, rgb.alphaF());
 }
 
+const QStringList &elementProperties()
+{
+    static const QStringList names = {
+        QStringLiteral("color"), QStringLiteral("opacity"), QStringLiteral("scale"), QStringLiteral("rotation"),
+        QStringLiteral("visible"), QStringLiteral("radius"), QStringLiteral("topLeftRadius"),
+        QStringLiteral("topRightRadius"), QStringLiteral("bottomLeftRadius"), QStringLiteral("bottomRightRadius"),
+        QStringLiteral("border.width"), QStringLiteral("border.color"),
+        QStringLiteral("font.pixelSize"), QStringLiteral("font.family"), QStringLiteral("font.bold"),
+        QStringLiteral("font.italic"), QStringLiteral("font.underline"), QStringLiteral("font.weight"),
+        QStringLiteral("font.letterSpacing"), QStringLiteral("font.wordSpacing"), QStringLiteral("lineHeight"),
+        QStringLiteral("width"), QStringLiteral("height"), QStringLiteral("implicitWidth"),
+        QStringLiteral("implicitHeight"), QStringLiteral("x"), QStringLiteral("y"), QStringLiteral("z"),
+        QStringLiteral("spacing"), QStringLiteral("rowSpacing"), QStringLiteral("columnSpacing"),
+        QStringLiteral("padding"), QStringLiteral("topPadding"), QStringLiteral("bottomPadding"),
+        QStringLiteral("leftPadding"), QStringLiteral("rightPadding"), QStringLiteral("horizontalPadding"),
+        QStringLiteral("verticalPadding"), QStringLiteral("topMargin"), QStringLiteral("bottomMargin"),
+        QStringLiteral("leftMargin"), QStringLiteral("rightMargin"), QStringLiteral("topInset"),
+        QStringLiteral("bottomInset"), QStringLiteral("leftInset"), QStringLiteral("rightInset"),
+        QStringLiteral("clip"), QStringLiteral("smooth"), QStringLiteral("antialiasing"), QStringLiteral("source"),
+    };
+    return names;
+}
+
 QString normalizedSelector(const QString &selector)
 {
     static const QRegularExpression inside(QStringLiteral("\\s*>\\s*"));
@@ -337,13 +361,16 @@ QString normalizedSelector(const QString &selector)
 bool safeIconValue(const QString &value)
 {
     const QString v = value.trimmed();
-    if (v.size() > 130000)
+    if (v.size() > maxIconValueLength)
         return false;
-    static const QRegularExpression icon(
-        QStringLiteral("^icon\\(\\s*([A-Za-z0-9][A-Za-z0-9-]{0,63})\\s*\\)$"));
+    // (one of VLC's icons: its name, and its state when not the plain one)
+    static const QRegularExpression icon(QStringLiteral(
+        "^icon\\(\\s*([A-Za-z0-9][A-Za-z0-9-]{0,63})(?:/([A-Za-z0-9][A-Za-z0-9-]{0,63}))?\\s*\\)$"));
     const QRegularExpressionMatch named = icon.match(v);
     if (named.hasMatch())
-        return QFile::exists(QStringLiteral(":/redesign/icons/%1/default.svg").arg(named.captured(1)));
+        return QFile::exists(QStringLiteral(":/redesign/icons/%1/%2.svg")
+                                 .arg(named.captured(1),
+                                      named.captured(2).isEmpty() ? QStringLiteral("default") : named.captured(2)));
     static const QRegularExpression data(QStringLiteral(
         "^(?:url\\(\\s*)?[\"']?data:image/png;base64,([A-Za-z0-9+/=]+)[\"']?(?:\\s*\\))?$"));
     const QRegularExpressionMatch match = data.match(v);
@@ -373,26 +400,45 @@ namespace
 {
 
 // The declarations of a block: cut at each ';' outside parentheses and
-// quotes (url(data:image/png;base64,...) holds one); a line's end closes
-// what was left open, so one bad line does not take the next ones
+// quotes (url(data:image/png;base64,...) holds one). What a line opens and
+// does not close (a font named Bob's Hand) ends with that line: its ';' cut
+// after all, so one bad line never takes the next ones. One pass over the
+// text, however it is written.
 QStringList declarationsOf(const QString &body)
 {
     QStringList parts;
     qsizetype start = 0;
     int depth = 0;
     QChar quote;
-    for (qsizetype i = 0; i < body.size(); ++i)
+    // the first ';' passed over inside what this line opened
+    qsizetype skipped = -1;
+    const qsizetype n = body.size();
+    for (qsizetype i = 0; i <= n; ++i)
     {
-        const QChar ch = body.at(i);
-        if (ch == QLatin1Char('\n'))
+        if (i == n || body.at(i) == QLatin1Char('\n'))
         {
+            if ((depth > 0 || !quote.isNull()) && skipped >= 0)
+            {
+                // never closed: every ';' from there to the line's end cuts
+                for (qsizetype k = skipped; k < i; ++k)
+                    if (body.at(k) == QLatin1Char(';'))
+                    {
+                        parts.append(body.mid(start, k - start));
+                        start = k + 1;
+                    }
+            }
             depth = 0;
             quote = QChar();
+            skipped = -1;
+            continue;
         }
-        else if (!quote.isNull())
+        const QChar ch = body.at(i);
+        if (!quote.isNull())
         {
             if (ch == quote)
                 quote = QChar();
+            else if (ch == QLatin1Char(';') && skipped < 0)
+                skipped = i;
         }
         else if (ch == QLatin1Char('"') || ch == QLatin1Char('\''))
             quote = ch;
@@ -400,10 +446,15 @@ QStringList declarationsOf(const QString &body)
             ++depth;
         else if (ch == QLatin1Char(')'))
             depth = std::max(0, depth - 1);
-        else if (ch == QLatin1Char(';') && depth == 0)
+        else if (ch == QLatin1Char(';'))
         {
-            parts.append(body.mid(start, i - start));
-            start = i + 1;
+            if (depth == 0)
+            {
+                parts.append(body.mid(start, i - start));
+                start = i + 1;
+            }
+            else if (skipped < 0)
+                skipped = i;
         }
     }
     parts.append(body.mid(start));
@@ -411,23 +462,31 @@ QStringList declarationsOf(const QString &body)
 }
 
 // Where a declaration that starts at `from` ends in a block: its ';' (not
-// one inside parentheses or quotes), or `limit`
+// one inside parentheses or quotes, unless its line never closes them), or
+// `limit`
 qsizetype declarationEnd(const QString &text, qsizetype from, qsizetype limit)
 {
     int depth = 0;
     QChar quote;
-    for (qsizetype i = from; i < limit; ++i)
+    qsizetype skipped = -1;
+    for (qsizetype i = from; i <= limit; ++i)
     {
-        const QChar ch = text.at(i);
-        if (ch == QLatin1Char('\n'))
+        if (i == limit || text.at(i) == QLatin1Char('\n'))
         {
+            if ((depth > 0 || !quote.isNull()) && skipped >= 0)
+                return skipped;
             depth = 0;
             quote = QChar();
+            skipped = -1;
+            continue;
         }
-        else if (!quote.isNull())
+        const QChar ch = text.at(i);
+        if (!quote.isNull())
         {
             if (ch == quote)
                 quote = QChar();
+            else if (ch == QLatin1Char(';') && skipped < 0)
+                skipped = i;
         }
         else if (ch == QLatin1Char('"') || ch == QLatin1Char('\''))
             quote = ch;
@@ -435,8 +494,13 @@ qsizetype declarationEnd(const QString &text, qsizetype from, qsizetype limit)
             ++depth;
         else if (ch == QLatin1Char(')'))
             depth = std::max(0, depth - 1);
-        else if (ch == QLatin1Char(';') && depth == 0)
-            return i;
+        else if (ch == QLatin1Char(';'))
+        {
+            if (depth == 0)
+                return i;
+            if (skipped < 0)
+                skipped = i;
+        }
     }
     return limit;
 }
@@ -446,9 +510,16 @@ qsizetype declarationEnd(const QString &text, qsizetype from, qsizetype limit)
 Theme parse(const QString &text, QList<Issue> *issues)
 {
     Theme theme;
-    const auto issue = [issues](int line, Issue::Kind kind, const QString &what) {
-        if (issues)
+    // (what is wrong, told up to a count: a text of nothing but mistakes)
+    int told = 0;
+    const auto issue = [issues, &told](int line, Issue::Kind kind, const QString &what) {
+        if (!issues)
+            return;
+        if (told < maxIssues)
             issues->append({ line, kind, what });
+        else if (told == maxIssues)
+            issues->append({ line, Issue::TooLarge, QStringLiteral("...") });
+        ++told;
     };
     // (a text over the limit: not read at all)
     if (text.size() > maxThemeLength)
@@ -491,10 +562,21 @@ Theme parse(const QString &text, QList<Issue> *issues)
     QList<QString> media;
     qsizetype i = 0;
     const qsizetype n = source.size();
-    static const QRegularExpression braces(QStringLiteral("[{}]"));
+    int blocks = 0;
     while (i < n)
     {
-        const qsizetype brace = source.indexOf(braces, i);
+        // (read letter by letter: a search by a pattern checks the text to
+        // its end each time, a minute for a text of nothing but braces)
+        qsizetype brace = i;
+        while (brace < n && source.at(brace) != QLatin1Char('{') && source.at(brace) != QLatin1Char('}'))
+            ++brace;
+        if (brace == n)
+            brace = -1;
+        if (brace >= 0 && ++blocks > maxBlocks)
+        {
+            issue(lineAt(brace), Issue::TooLarge, QString::number(maxBlocks));
+            break;
+        }
         if (brace < 0)
         {
             const QString rest = source.mid(i);
@@ -583,8 +665,12 @@ Theme parse(const QString &text, QList<Issue> *issues)
                 static const QRegularExpression propertyName(QStringLiteral("^[A-Za-z_][A-Za-z0-9_.]*$"));
                 const QString name = declaration.left(colon).trimmed();
                 const QString given = declaration.mid(colon + 1).trimmed();
+                static const QSet<QString> allowed(elementProperties().constBegin(), elementProperties().constEnd());
                 if (!propertyName.match(name).hasMatch() || given.isEmpty() || name.size() > 64)
                     issue(line, Issue::Syntax, declaration.trimmed().left(40));
+                // (only what a look is made of: see elementProperties)
+                else if (!allowed.contains(name))
+                    issue(line, Issue::NotSafe, name);
                 else if (rule.properties.size() >= maxRuleProperties)
                     issue(line, Issue::TooLarge, name);
                 // (an icon's picture: one of VLC's or a small PNG in the

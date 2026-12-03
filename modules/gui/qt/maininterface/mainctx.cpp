@@ -2274,18 +2274,35 @@ void MainCtx::showPalette(const QString &choice, const QString &theme)
 }
 
 // A theme's element rules change the interface itself (sizes, what is
-// shown): one that stops VLC from starting must not stop it twice. The guard
-// is set in the settings when a start applies rules, and cleared once VLC
-// has run a while (or closed properly); a start that finds it set leaves the
-// rules off, and they stay off until the user turns them on again or changes
-// the theme (paletteTrustRules).
+// shown): one that stops VLC from starting must not stop it for good. The
+// settings count the starts with rules that did not finish (redesign/
+// theme-guard): one more at each such start, back to none once the rules
+// have been on the interface for a while or VLC closed properly. After two
+// in a row the rules are left off, until the user turns them on again or
+// changes the theme (paletteTrustRules). One unfinished start (a second copy
+// started meanwhile, the computer turned off) changes nothing.
 void MainCtx::armPaletteGuard()
 {
     if (m_paletteGuardArmed)
         return;
+    const int unfinished = getSettings()->value(QStringLiteral("redesign/theme-guard"), 0).toInt();
+    if (unfinished >= 2)
+    {
+        m_paletteRulesOff = true;
+        return;
+    }
     m_paletteGuardArmed = true;
-    getSettings()->setValue(QStringLiteral("redesign/theme-guard"), true);
+    getSettings()->setValue(QStringLiteral("redesign/theme-guard"), unfinished + 1);
     getSettings()->sync();
+}
+
+void MainCtx::paletteRulesApplied()
+{
+    // (from when the rules are on the interface, not from the start: a slow
+    // start would have spent the time before they were)
+    if (!m_paletteGuardArmed || m_paletteGuardTimed)
+        return;
+    m_paletteGuardTimed = true;
     QTimer::singleShot(15000, this, &MainCtx::clearPaletteGuard);
 }
 
@@ -2294,7 +2311,7 @@ void MainCtx::clearPaletteGuard()
     if (!m_paletteGuardArmed)
         return;
     m_paletteGuardArmed = false;
-    getSettings()->setValue(QStringLiteral("redesign/theme-guard"), false);
+    getSettings()->setValue(QStringLiteral("redesign/theme-guard"), 0);
     getSettings()->sync();
 }
 
@@ -2303,8 +2320,23 @@ void MainCtx::paletteTrustRules()
     if (!m_paletteRulesOff)
         return;
     m_paletteRulesOff = false;
-    getSettings()->setValue(QStringLiteral("redesign/theme-guard"), false);
+    getSettings()->setValue(QStringLiteral("redesign/theme-guard"), 0);
     emit paletteChanged();
+}
+
+bool MainCtx::paletteIconExists(const QString &name, const QString &state) const
+{
+    return RedesignPalette::safeIconValue(QStringLiteral("icon(%1/%2)").arg(name, state));
+}
+
+bool MainCtx::paletteIconExists(const QString &name, const QString &state) const
+{
+    return RedesignPalette::safeIconValue(QStringLiteral("icon(%1/%2)").arg(name, state));
+}
+
+QStringList MainCtx::paletteRuleProperties() const
+{
+    return RedesignPalette::elementProperties();
 }
 
 QStringList MainCtx::paletteIconNames() const
@@ -2399,14 +2431,15 @@ void MainCtx::previewPalette(const QString &choice, const QString &theme)
 void MainCtx::savePalette(const QString &choice, const QString &theme)
 {
     const QString kind = RedesignPalette::isValidChoice(choice) ? choice : RedesignPalette::originalChoice();
-    // (the user's own choice, made now: its rules apply)
-    paletteTrustRules();
     setSettingValue(QStringLiteral("redesign/palette"), kind);
     // (the custom theme is kept when another palette is chosen: choosing
     // Custom again brings it back)
     if (kind == RedesignPalette::customChoice())
         setSettingValue(QStringLiteral("redesign/theme"), theme);
     showPalette(kind, theme);
+    // (the user's own choice, made now: its rules apply; after it is shown,
+    // so the theme left behind is not the one they come back on)
+    paletteTrustRules();
 }
 
 void MainCtx::restorePalette()
@@ -2418,10 +2451,7 @@ void MainCtx::restorePalette()
     if (m_paletteRevision == 0 && choice == RedesignPalette::customChoice()
         && RedesignPalette::parse(theme).hasElements())
     {
-        if (getSettings()->value(QStringLiteral("redesign/theme-guard"), false).toBool())
-            m_paletteRulesOff = true;
-        else
-            armPaletteGuard();
+        armPaletteGuard();
     }
     showPalette(choice, theme);
 }

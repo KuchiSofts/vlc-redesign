@@ -8,7 +8,8 @@ import VLC.Style
 // The elements a selector of the theme names, shown over the interface as a
 // browser's inspector shows them: while the theme editor's pointer is on a
 // rule of its code, or on the element it picked (VLCStyle.themeHighlight).
-// How many there are goes back to the editor (VLCStyle.themeHighlightCount).
+// How many there are goes back to the editor (VLCStyle.themeHighlightCount:
+// 61 for more than sixty).
 Item {
     id: root
 
@@ -27,9 +28,10 @@ Item {
             VLCStyle.themeHighlightCount = -1
             return
         }
-        const found = styler.matching(selector, 60)
+        // (sixty shown at most; one more asked, to tell there are more)
+        const found = styler.matching(selector, 61)
         const list = []
-        for (const item of found) {
+        for (const item of found.slice(0, 60)) {
             if (!item.visible || item.width <= 0 || item.height <= 0)
                 continue
             const r = item.mapToItem(root, 0, 0, item.width, item.height)

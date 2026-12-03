@@ -64,19 +64,35 @@ Window {
     property bool pickedAll: false
     property string pickedUnique: ""
     readonly property string pickedSelector: !pickedElement ? "" : pickedAll ? pickedElement.kind : pickedUnique
-    readonly property int pickedCount: {
+    // (how many elements the rule names: counted when the rule changes, in
+    // a handler; a binding here would wake at every item made in VLC)
+    property int pickedCount: 0
+    onPickedSelectorChanged: {
         const styler = VLCStyle.themeStyler
-        return pickedSelector.length > 0 && styler ? styler.matching(pickedSelector, 500).length : 0
+        pickedCount = pickedSelector.length > 0 && styler ? styler.matching(pickedSelector, 500).length : 0
     }
     function _updatePickedUnique() {
         const styler = VLCStyle.themeStyler
+        if (!pickedElement || !styler) {
+            pickedUnique = ""
+            return
+        }
+        // the element itself is needed to write its own selector: gone (its
+        // page left, its row scrolled away), a rule for it alone cannot be
+        // written, and one for all its like must not be by mistake
         let selector = ""
         try {
-            if (pickedElement && pickedElement.item && styler)
-                selector = styler.uniqueSelector(pickedElement.item)
+            const item = pickedElement.item
+            if (item && item.width !== undefined)
+                selector = styler.uniqueSelector(item)
         } catch (e) {
         }
-        pickedUnique = selector.length > 0 ? selector : pickedElement ? pickedElement.kind : ""
+        if (selector.length === 0) {
+            picked = null
+            say(qsTr("That element is gone. Pick it again."), false)
+            return
+        }
+        pickedUnique = selector
     }
     // what the theme gives it already: { property: value }
     readonly property var pickedOverrides: pickedSelector.length > 0
@@ -121,7 +137,7 @@ Window {
     }
     // an icon of the element: a picture of the user's, kept in the theme
     function replaceIcon(name) {
-        const file = filePicker.chooseOpenFile(qsTr("Choose a picture…"), "PNG, SVG (*.png *.svg);;* (*)")
+        const file = filePicker.chooseOpenFile(qsTr("Choose a picture…"), "PNG, JPEG (*.png *.jpg *.jpeg)")
         if (!file)
             return
         const data = controller.iconData(file)
@@ -192,6 +208,7 @@ Window {
         _startAccent = VLCStyle.redesign.accentChoice
         _startAccentColor = hexOf(accent)
         _applied = false
+        _userChanged = false
         say("", false)
         picked = null
         pickedAll = false
@@ -211,10 +228,11 @@ Window {
     }
 
     function setText(value) {
-        // (rules a start left off: a change made here turns them on again,
-        // or it would not be seen)
-        if (visible && MainCtx.paletteRulesOff)
-            MainCtx.paletteTrustRules()
+        // (a file of Windows: its line ends as the code view keeps them, or
+        // every change after would rewrite the whole text)
+        value = String(value).replace(/\r\n?/g, "\n")
+        if (visible)
+            _userChanged = true
         text = value
         syncCode(value)
         issues = controller.check(value)
@@ -281,7 +299,7 @@ Window {
             } else if (ch === "{") {
                 const raw = t.slice(from, i)
                 const head = raw.trim()
-                const headStart = from + (raw.length - raw.trimStart().length)
+                const headStart = from + (raw.length - raw.replace(/^\s+/, "").length)
                 from = i + 1
                 if (head.startsWith("@media"))
                     continue
@@ -326,11 +344,11 @@ Window {
         const declaration = t.slice(Math.max(open + 1, t.lastIndexOf(";") + 1))
         const colon = declaration.indexOf(":")
         if (colon >= 0) {
-            const word = declaration.slice(colon + 1).trimStart()
+            const word = declaration.slice(colon + 1).replace(/^\s+/, "")
             return { kind: "value", selector: head, property: declaration.slice(0, colon).trim(), word: word,
                      wordStart: position - word.length }
         }
-        const word = declaration.trimStart()
+        const word = declaration.replace(/^\s+/, "")
         return { kind: "property", selector: head, property: "", word: word, wordStart: position - word.length }
     }
     // The completion for what is typed (forced: asked with Ctrl+Space, an
@@ -431,10 +449,16 @@ Window {
         return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)
     }
 
+    // (a change made here, by hand or in the code)
+    property bool _userChanged: false
     function preview() {
         if (!visible)
             return
         MainCtx.previewPalette("custom", text)
+        // rules a start left off: a change made here turns them on again (or
+        // it would not be seen), once the changed theme is the one shown
+        if (_userChanged && MainCtx.paletteRulesOff)
+            MainCtx.paletteTrustRules()
         // (compared as colors: the choice may be "system")
         const accent = values["accent"]
         if (accent === undefined)
@@ -678,6 +702,9 @@ Window {
         codeCheck.stop()
         VLCStyle.themePicking = false
         VLCStyle.themeEditorInset = 0
+        picked = null
+        hoveredSelector = ""
+        completions = []
         if (_quitting)
             return
         if (!_applied) {
@@ -1728,6 +1755,7 @@ Window {
                             if (root._syncing)
                                 return
                             if (text !== root.text) {
+                                root._userChanged = true
                                 root.text = text
                                 codeCheck.restart()
                                 Qt.callLater(root.updateCompletions)
@@ -1747,17 +1775,27 @@ Window {
                         // the completion's keys first: Down, Up, Enter or Tab
                         // (takes it), Escape (closes it); Ctrl+Space asks for it
                         Keys.onShortcutOverride: (event) => {
-                            if (root.completions.length > 0 && event.key === Qt.Key_Escape)
+                            // (Escape while typing: never the editor closed
+                            // with what was typed)
+                            if (event.key === Qt.Key_Escape)
                                 event.accepted = true
                         }
                         Keys.onPressed: (event) => {
-                            if (event.key === Qt.Key_Space && (event.modifiers & Qt.ControlModifier)) {
+                            // (Ctrl+Space; on a Mac Ctrl is the Command key, taken by
+                            // the system with Space: the Control key there)
+                            if (event.key === Qt.Key_Space && (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))) {
                                 root.updateCompletions(true)
                                 event.accepted = true
                                 return
                             }
-                            if (root.completions.length === 0)
+                            if (root.completions.length === 0) {
+                                // Escape with no list: out of the code (a second one closes the editor)
+                                if (event.key === Qt.Key_Escape) {
+                                    applyButton.forceActiveFocus()
+                                    event.accepted = true
+                                }
                                 return
+                            }
                             const n = root.completions.length
                             if (event.key === Qt.Key_Down) {
                                 root.completionIndex = (root.completionIndex + 1) % n
@@ -1786,11 +1824,22 @@ Window {
                         // a browser's inspector shows them
                         HoverHandler {
                             id: codeHover
+                            property int _at: -1
                             onPointChanged: {
-                                if (hovered)
-                                    root.hoveredSelector = root.selectorAt(codeArea.positionAt(point.position.x, point.position.y))
+                                if (!hovered)
+                                    return
+                                const at = codeArea.positionAt(point.position.x, point.position.y)
+                                if (at === _at)
+                                    return
+                                _at = at
+                                root.hoveredSelector = root.selectorAt(at)
                             }
-                            onHoveredChanged: if (!hovered) root.hoveredSelector = ""
+                            onHoveredChanged: {
+                                if (!hovered) {
+                                    _at = -1
+                                    root.hoveredSelector = ""
+                                }
+                            }
                         }
 
                         // the line the visual side just changed
@@ -1856,7 +1905,7 @@ Window {
                     Text {
                         id: countText
                         anchors.centerIn: parent
-                        text: "● " + Math.max(0, VLCStyle.themeHighlightCount)
+                        text: "● " + (VLCStyle.themeHighlightCount > 60 ? "60+" : Math.max(0, VLCStyle.themeHighlightCount))
                         color: VLCStyle.themeHighlightCount > 0 ? VLCStyle.redesign.accent : root.c("#6b6b6b")
                         font.family: VLCStyle.redesign.monoFontFamily
                         font.pixelSize: root.px(11)

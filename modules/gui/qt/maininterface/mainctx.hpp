@@ -389,8 +389,15 @@ public:
     QVariantList paletteElementRules() const;
     bool paletteRulesOff() const { return m_paletteRulesOff; }
     Q_INVOKABLE void paletteTrustRules();
+    // the theme's rules were applied to the interface for the first time
+    // (ThemeStyler): the guard's clock starts
+    Q_INVOKABLE void paletteRulesApplied();
+    // what a rule may set of an element (RedesignPalette::elementProperties)
+    Q_INVOKABLE QStringList paletteRuleProperties() const;
     // VLC's own icons by their names (a theme's icon(name))
     Q_INVOKABLE QStringList paletteIconNames() const;
+    Q_INVOKABLE bool paletteIconExists(const QString &name, const QString &state) const;
+    Q_INVOKABLE bool paletteIconExists(const QString &name, const QString &state) const;
     bool paletteGlass() const { return m_paletteScheme.glass; }
     bool paletteTinted() const { return !m_paletteTint.isNeutral() || !m_paletteScheme.isEmpty(); }
     // changes with every palette shown (the native dialogs key on it)
@@ -788,6 +795,7 @@ protected:
     RedesignPalette::Theme m_paletteScheme;
     bool m_paletteRulesOff = false;
     bool m_paletteGuardArmed = false;
+    bool m_paletteGuardTimed = false;
     void armPaletteGuard();
     void clearPaletteGuard();
     unsigned m_paletteRevision = 0;

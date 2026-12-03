@@ -157,7 +157,8 @@ private:
 // last matching cost allows, and every two seconds besides (a window that
 // draws nothing, an element's name changed). An interface whose elements
 // stay the same ones costs nothing, still or moving.
-// (Without Qt's private headers it looks at every frame that is drawn.)
+// (Without Qt's private headers it looks at the frames that are drawn, as
+// often as the last look's cost allows.)
 //
 // It keeps the interface as it last saw it, a tree beside the items' own:
 // an element is known again by its place among its parent's children, and

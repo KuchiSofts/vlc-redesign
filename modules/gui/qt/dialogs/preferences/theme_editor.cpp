@@ -23,6 +23,7 @@
 #include <QGuiApplication>
 #include <QImage>
 #include <QImageReader>
+#include <QInputMethod>
 #include <QAbstractTextDocumentLayout>
 #include <QJSValue>
 #include <QMetaProperty>
@@ -618,28 +619,21 @@ bool ThemeItemWatcher::eventFilter(QObject *object, QEvent *event)
     // still pointer, and the focus it moves from a hidden element, go to the
     // elements and their hover handlers, never to the window
     // (qquickdeliveryagent.cpp: flushFrameSynchronousEvents, sendHoverEvent).
-    // A key also counts as it reaches one of the window's elements: on X11
-    // the interface's keys are given to its focused element straight away
+    // Every compositor gives the window the user's input, X11's too
     // (CompositorX11UISurface::eventFilter).
+    if (object != m_window)
+        return false;
     switch (event->type())
     {
-    case QEvent::KeyPress:
-    case QEvent::KeyRelease:
-        if (object == m_window)
-        {
-            ++m_input;
-        }
-        else if (QQuickItem *const item = qobject_cast<QQuickItem *>(object))
-        {
-            if (item->window() == m_window)
-                ++m_input;
-        }
-        break;
     case QEvent::MouseButtonPress:
     case QEvent::MouseButtonRelease:
     case QEvent::MouseButtonDblClick:
     case QEvent::MouseMove:
     case QEvent::Wheel:
+    case QEvent::KeyPress:
+    case QEvent::KeyRelease:
+    // (a key that is a shortcut: the window gets only this)
+    case QEvent::ShortcutOverride:
     case QEvent::TouchBegin:
     case QEvent::TouchUpdate:
     case QEvent::TouchEnd:
@@ -651,8 +645,7 @@ bool ThemeItemWatcher::eventFilter(QObject *object, QEvent *event)
     case QEvent::Leave:
     case QEvent::FocusIn:
     case QEvent::FocusOut:
-        if (object == m_window)
-            ++m_input;
+        ++m_input;
         break;
     default:
         break;
@@ -669,7 +662,7 @@ void ThemeItemWatcher::watchWindow()
     {
         disconnect(m_window, &QQuickWindow::afterAnimating, this, &ThemeItemWatcher::frame);
         disconnect(m_window, &QQuickWindow::beforeSynchronizing, this, &ThemeItemWatcher::synced);
-        qApp->removeEventFilter(this);
+        m_window->removeEventFilter(this);
     }
     m_window = window;
     m_marks.store(0, std::memory_order_relaxed);
@@ -680,10 +673,8 @@ void ThemeItemWatcher::watchWindow()
         // the renderer: what the rules set then is drawn in that very frame;
         // what an element's new size moves around it, in the next one)
         connect(m_window, &QQuickWindow::afterAnimating, this, &ThemeItemWatcher::frame);
-        // (the user's input, counted: see input() and eventFilter. On the
-        // whole program, as the keys on X11 do not go through the window; a
-        // look at the event's type is all most events cost.)
-        qApp->installEventFilter(this);
+        // (the user's input, counted: see input() and eventFilter)
+        m_window->installEventFilter(this);
 #ifdef QT_DECLARATIVE_PRIVATE
         // (as they are given: called where it happens, see synced)
         connect(m_window, &QQuickWindow::beforeSynchronizing, this, &ThemeItemWatcher::synced, Qt::DirectConnection);
@@ -752,8 +743,20 @@ bool ThemeItemWatcher::unset(QQuickItem *item, const QString &property) const
     if (property == QLatin1String("horizontalAlignment")
         && (item->inherits("QQuickText") || item->inherits("QQuickTextInput") || item->inherits("QQuickTextEdit")))
     {
-        const bool rightToLeft = item->property("text").toString().isRightToLeft();
-        return item->property("horizontalAlignment").toInt() == int(rightToLeft ? Qt::AlignRight : Qt::AlignLeft);
+        const int side = item->property("horizontalAlignment").toInt();
+        // (a side of its own in a mirrored layout is drawn on the other side;
+        // one that follows the writing never is)
+        if (item->property("effectiveHorizontalAlignment").toInt() != side)
+            return false;
+        // (the writing of a rich text is not its text's first letters: taken
+        // as a side of its own, as before)
+        const QString text = item->property("text").toString();
+        if (Qt::mightBeRichText(text))
+            return false;
+        const bool rightToLeft = text.isEmpty()
+            ? QGuiApplication::inputMethod()->inputDirection() == Qt::RightToLeft
+            : text.isRightToLeft();
+        return side == int(rightToLeft ? Qt::AlignRight : Qt::AlignLeft);
     }
 #endif
     return false;
@@ -962,11 +965,19 @@ quint64 ThemeItemWatcher::marks() const
         if (d->dirtyAttributes & children)
         {
             any = true;
-            // (the last child too: one taken away and one added under an
-            // element marked already leave the count as it was)
-            const quintptr last = d->childItems.isEmpty() ? 0 : quintptr(d->childItems.constLast());
-            sum += (quint64(quintptr(item)) + quint64(d->childItems.size()) + quint64(last))
-                   * Q_UINT64_C(0x9E3779B97F4A7C15);
+            // (its first and last child too: one taken away and one added
+            // under an element marked already leave the count as it was.
+            // Mixed for each element, so two of them that swap children
+            // change the sum.)
+            const auto mix = [](quint64 x) {
+                x ^= x >> 31;
+                return x * Q_UINT64_C(0x9E3779B97F4A7C15);
+            };
+            const quint64 first = d->childItems.isEmpty() ? 0 : quint64(quintptr(d->childItems.constFirst()));
+            const quint64 last = d->childItems.isEmpty() ? 0 : quint64(quintptr(d->childItems.constLast()));
+            quint64 h = mix(quint64(quintptr(item)) ^ quint64(d->childItems.size()));
+            h = mix(h ^ first);
+            sum += mix(h ^ last);
         }
     }
     return any ? (sum | 1) : 0;

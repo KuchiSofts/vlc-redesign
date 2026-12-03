@@ -154,6 +154,9 @@ public:
                   ColorContext::ColorName name, ColorContext::ColorState state, QColor color);
     QColor getColor(ColorContext::ColorSet colorSet,  ColorContext::ColorSection section,
                     ColorContext::ColorName name, ColorContext::ColorState state) const;
+    // (as the palette has it, before the palette of Settings > Appearance > Colors)
+    QColor rawColor(ColorContext::ColorSet colorSet,  ColorContext::ColorSection section,
+                    ColorContext::ColorName name, ColorContext::ColorState state) const;
 
     void classBegin() override { }
     void componentComplete() override;

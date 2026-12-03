@@ -399,7 +399,12 @@ void SystemPalette::setCtx(MainCtx* ctx)
 {
     if (ctx == m_ctx)
         return;
+    if (m_ctx)
+        disconnect(m_ctx, &MainCtx::paletteChanged, this, &SystemPalette::paletteChanged);
     m_ctx = ctx;
+    // another palette of Colors: these colors are drawn again
+    if (m_ctx)
+        connect(m_ctx, &MainCtx::paletteChanged, this, &SystemPalette::paletteChanged);
     emit ctxChanged();
     updatePalette();
 }
@@ -493,6 +498,19 @@ void SystemPalette::setColor(ColorContext::ColorSet colorSet,  ColorContext::Col
 QColor SystemPalette::getColor(ColorContext::ColorSet colorSet, ColorContext::ColorSection section,
                                ColorContext::ColorName name, ColorContext::ColorState state) const
 {
+    const QColor color = rawColor(colorSet, section, name, state);
+    // The palette of Settings > Appearance > Colors (RedesignPalette): the
+    // greys of this palette in it too (the player's bar and whatever else is
+    // drawn through a ColorContext), in this palette's own scheme; never a
+    // system contrast theme
+    if (m_ctx && !m_highContrast)
+        return m_ctx->paletteColorFor(color, m_isDark);
+    return color;
+}
+
+QColor SystemPalette::rawColor(ColorContext::ColorSet colorSet, ColorContext::ColorSection section,
+                               ColorContext::ColorName name, ColorContext::ColorState state) const
+{
     typedef ColorContext C;
 
     quint64 key = makeKey(colorSet, section, name, state);
@@ -508,7 +526,7 @@ QColor SystemPalette::getColor(ColorContext::ColorSet colorSet, ColorContext::Co
     //TODO do we want finer hierarchy?
     if (colorSet != C::View)
     {
-        return getColor(C::View, section, name, state);
+        return rawColor(C::View, section, name, state);
     }
     else
     {

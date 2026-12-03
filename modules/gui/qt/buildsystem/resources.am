@@ -59,6 +59,13 @@ libqt_plugin_la_RES = \
 	themes/08-paper.css \
 	themes/09-aurora.css \
 	themes/10-neon.css \
+	themes/11-indigo.css \
+	themes/12-synthwave.css \
+	themes/13-cyber.css \
+	themes/14-matrix.css \
+	themes/15-crimson.css \
+	themes/16-sunset.css \
+	themes/17-arctic.css \
 	pixmaps/redesign/icons/home/selected.svg \
 	pixmaps/redesign/icons/chevron-right/default.svg \
 	pixmaps/redesign/icons/chevron-down/default.svg \

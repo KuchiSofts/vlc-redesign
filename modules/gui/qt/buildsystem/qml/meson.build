@@ -41,6 +41,7 @@ qml_modules += {
         '../../dialogs/preferences/qml/ShortcutsResetPopup.qml',
         '../../dialogs/preferences/qml/ThemeEditor.qml',
         '../../dialogs/preferences/qml/ThemeElementPicker.qml',
+        '../../dialogs/preferences/qml/ThemeStyler.qml',
         '../../dialogs/preferences/qml/SettingsExtensions.qml',
         '../../dialogs/preferences/qml/SettingsDialog.qml',
         '../../dialogs/preferences/qml/SettingsOptionRow.qml',

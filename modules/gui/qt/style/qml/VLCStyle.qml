@@ -322,6 +322,10 @@ QtObject {
                 if (role !== undefined)
                     return role
             }
+            // (a light value given as a color, not a text: a ColorContext's,
+            // drawn in the palette already)
+            if (!isDark && lightValue !== undefined && typeof lightValue !== "string")
+                return lightValue
             const value = _themed(isDark ? _designGrey(darkValue) : darkValue,
                                   isDark ? _designGrey(lightValue) : lightValue, isDark)
             if (!increaseContrast)
@@ -586,6 +590,10 @@ QtObject {
     // by MainInterface when asked), and its element picker over the
     // interface while it picks (ThemeElementPicker.qml)
     signal themeEditorRequested()
+    // the width the editor takes of the main window's side when there is no
+    // room beside it (MainInterface leaves it free), and which side
+    property real themeEditorInset: 0
+    property bool themeEditorInsetOnLeft: false
     property bool themePicking: false
     signal themeElementPicked(var element)
 

@@ -1,0 +1,35 @@
+/* @name Matrix
+   @description Neon: black with a bright green accent.
+   @author KuchiSofts
+   A theme of VLC Media Player Redesign: Settings > Appearance > Colors > Edit theme. */
+
+:root {
+    --accent: #39ff14;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #030805;
+    --surface: #08110b;
+    --surface-hover: #0e1a12;
+    --field: #020503;
+    --border: #1a2c20;
+    --text: #e6f7ea;
+    --text-secondary: #8fb39a;
+    --text-muted: #7fa38a;
+    --text-disabled: #27392d;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #dfeee3;
+    --surface: #cbe0d1;
+    --surface-hover: #b8d2c0;
+    --field: #f1f9f3;
+    --border: #98b9a3;
+    --text: #07180d;
+    --text-secondary: #2a4a35;
+    --text-disabled: #8dac97;
+  }
+}

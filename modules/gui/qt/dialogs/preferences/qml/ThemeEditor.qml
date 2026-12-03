@@ -4,6 +4,7 @@
  ****************************************************************************/
 import QtQuick
 import QtQuick.Controls.Basic
+import QtQuick.Templates as T
 import QtQuick.Window
 import VLC.Dialogs
 import VLC.MainInterface
@@ -40,6 +41,19 @@ Window {
     // the element picked in VLC: { name, background, text }, each color
     // { drawn, design } (ThemeElementPicker)
     property var picked: null
+    // which of the picked element's chain is edited (0: itself)
+    property int pickedLevel: 0
+    readonly property var pickedElement: picked && picked.chain && picked.chain.length > 0
+                                         ? picked.chain[Math.min(pickedLevel, picked.chain.length - 1)] : null
+    // what the theme gives it already: { property: value }
+    readonly property var pickedOverrides: pickedElement ? controller.elementValues(text, pickedElement.selector, editingDark)
+                                                         : ({})
+    // a property of the element edited (an empty value: back to VLC's own)
+    function setElementProperty(name, value) {
+        if (!pickedElement || String(name).trim().length === 0)
+            return
+        setText(controller.withElementProperty(text, pickedElement.selector, String(name).trim(), String(value).trim()))
+    }
 
     readonly property var values: controller.values(text, editingDark)
     readonly property string scheme: editingDark ? "dark" : "light"
@@ -88,9 +102,9 @@ Window {
                                                                      : MainCtx.paletteThemeText(palette, accent)
         start = controller.withProperty(start, "accent", hexOf(accent), "")
         setText(start)
-        stuck = true
         place()
         show()
+        place()
         raise()
         requestActivate()
     }
@@ -260,6 +274,7 @@ Window {
         target: VLCStyle
         enabled: root.visible
         function onThemeElementPicked(element) {
+            root.pickedLevel = 0
             root.picked = element
             root.codeTab = false
             root.requestActivate()
@@ -273,7 +288,7 @@ Window {
         accent: role === "accent"
         title: root.roleNames[role] || (root.picked && role.startsWith("design-") ? root.picked.name : "")
                || qsTr("Choose a color")
-        swatches: role === "accent" ? VLCStyle.redesign.accentChoices : []
+        swatches: role === "accent" ? VLCStyle.redesign.accentChoices.concat(vivid) : []
         onChanged: (value) => {
             if (role === "tint")
                 root.setText(MainCtx.paletteThemeFromColor(value, root.qtColor(root.roleColor("accent"))))
@@ -287,66 +302,66 @@ Window {
         onCanceled: root.setText(_textBefore)
     }
 
-    // ---- the window: beside VLC's, its height (stuck), or where it is left
+    // ---- the window: part of VLC's, on its side. It follows the main window
+    // (place), takes its other side when there is no room there, and when
+    // there is none on either side (maximized, full screen) the interface
+    // makes room for it inside (VLCStyle.themeEditorInset): nothing of VLC is
+    // ever under it. Its title bar is the main window's, and moves both.
     flags: Qt.Tool | Qt.FramelessWindowHint
     transientParent: MainCtx.intfMainWindow
     title: qsTr("Theme editor")
-    color: root.c("#141414", "#b6b6b5")
+    color: VLCStyle.redesign.color(VLCStyle.redesign.windowBackground, "#c2c2c1")
     width: px(440)
-    minimumWidth: px(360)
+    minimumWidth: px(380)
     minimumHeight: px(420)
 
-    property bool stuck: true
-    property bool _placing: false
+    // on the start side of the main window, not its end side (kept)
+    property bool onStartSide: String(MainCtx.settingValue("redesign/theme-editor-start-side", false)) === "true"
     readonly property var _main: MainCtx.intfMainWindow
+    // on the left of the main window, as placed
+    readonly property bool _onLeft: !!_main && x + width / 2 < _main.x + _main.width / 2
 
-    // beside the main window, on its end side when there is room (MainCtx:
-    // the screen's available area, the frames), its height; the shadow margin
-    // of its drawn frame (Linux) left out
+    function switchSide() {
+        onStartSide = !onStartSide
+        MainCtx.setSettingValue("redesign/theme-editor-start-side", onStartSide)
+        place()
+    }
+
     function place() {
-        if (!stuck || !_main)
+        if (!_main)
             return
-        _placing = true
-        MainCtx.placeWindowBesideParent(root, rightToLeft, 0)
-        // (never shorter than its own minimum: a short main window lowers it)
+        // beside the main window (MainCtx: the screen's available area, the
+        // frames), its height; never shorter than its own minimum
+        MainCtx.placeWindowBesideParent(root, rightToLeft !== onStartSide, 0)
         minimumHeight = px(420)
         height = Math.max(px(420), height)
+        // (the shadow margin of the main window's drawn frame, Linux: left out)
         const margin = (MainCtx.windowSuportExtendedFrame && MainCtx.clientSideDecoration
                         && _main.visibility === Window.Windowed) ? MainCtx.windowExtendedMargin : 0
         if (margin > 0) {
-            const onLeft = x + width / 2 < _main.x + _main.width / 2
-            x += onLeft ? margin : -margin
+            x += (x + width / 2 < _main.x + _main.width / 2) ? margin : -margin
             y += margin
             height = Math.max(minimumHeight, height - 2 * margin)
         }
-        _placing = false
+        // no room beside it: over the main window's side, where the interface
+        // makes room
+        const mainLeft = _main.x + margin
+        const mainRight = _main.x + _main.width - margin
+        const overlap = Math.max(0, Math.min(x + width, mainRight) - Math.max(x, mainLeft))
+        VLCStyle.themeEditorInsetOnLeft = x + width / 2 < _main.x + _main.width / 2
+        VLCStyle.themeEditorInset = overlap > 1 ? overlap : 0
     }
     Connections {
         target: root._main
-        enabled: root.visible && root.stuck
+        enabled: root.visible
         function onXChanged() { root.place() }
         function onYChanged() { root.place() }
         function onWidthChanged() { root.place() }
         function onHeightChanged() { root.place() }
         function onVisibilityChanged() { root.place() }
     }
-    // let go near VLC's side: stuck again
-    onXChanged: if (!_placing && !stuck) snapTimer.restart()
-    onYChanged: if (!_placing && !stuck) snapTimer.restart()
-    Timer {
-        id: snapTimer
-        interval: 400
-        onTriggered: {
-            if (root.stuck || !root._main)
-                return
-            const toRight = Math.abs(root.x - (root._main.x + root._main.width))
-            const toLeft = Math.abs(root.x + root.width - root._main.x)
-            if (Math.min(toRight, toLeft) <= root.px(24) && Math.abs(root.y - root._main.y) <= root.px(120)) {
-                root.stuck = true
-                root.place()
-            }
-        }
-    }
+    // (resized by its outer side: the room made inside follows)
+    onWidthChanged: if (visible && VLCStyle.themeEditorInset > 0) Qt.callLater(place)
 
     // VLC quits with the editor open: the scheme it showed back first (the
     // one chosen is the one saved), no Settings opened again
@@ -370,6 +385,7 @@ Window {
         previewTimer.stop()
         codeCheck.stop()
         VLCStyle.themePicking = false
+        VLCStyle.themeEditorInset = 0
         if (_quitting)
             return
         if (!_applied) {
@@ -399,141 +415,162 @@ Window {
         onActivated: VLCStyle.themePicking ? (VLCStyle.themePicking = false) : root.cancel()
     }
 
+    // The title bar, as the main window's (its height, its color, its close
+    // button: the two read as one window). Dragged, it moves the main window,
+    // and this one with it.
+    Rectangle {
+        id: titleBar
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        height: VLCStyle.redesign.topbarHeight
+        color: VLCStyle.redesign.color(VLCStyle.redesign.playerTopbarBackground)
+
+        FontMetrics {
+            id: titleMetrics
+            font: titleText.font
+        }
+        Text {
+            id: titleText
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Math.max(0, parent.width - 2 * (closeButton.width + VLCStyle.margin_normal))
+            height: parent.height
+            textFormat: Text.PlainText
+            text: qsTr("Theme editor")
+            color: VLCStyle.redesign.color(VLCStyle.redesign.textMuted, "#2e2e2e")
+            font.family: VLCStyle.redesign.fontFamily
+            font.pixelSize: VLCStyle.redesign.fontNormal
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignTop
+            topPadding: VLCStyle.redesign.textBaseline(Math.round((height - Math.round(1.2109375 * font.pixelSize)) / 2),
+                                                       font.pixelSize) - titleMetrics.ascent
+            elide: Text.ElideRight
+            Accessible.ignored: true
+        }
+        DragHandler {
+            target: null
+            grabPermissions: PointerHandler.TakeOverForbidden
+            onActiveChanged: {
+                if (active && root._main)
+                    root._main.startSystemMove()
+            }
+        }
+    }
+    Widgets.CSDWindowButton {
+        id: closeButton
+        z: 4
+        anchors.right: parent.right
+        anchors.top: parent.top
+        height: titleBar.height
+        color: VLCStyle.redesign.color(VLCStyle.redesign.textMuted, "#2e2e2e")
+        hoverColor: "#c42b1c"
+        isThemeDark: VLCStyle.palette.isDark
+        iconSource: "qrc:///redesign/player/close.svg"
+        description: qsTr("Close")
+        onClicked: root.cancel()
+    }
+
+    // the card, as the side bar's (its color, its corners, 8 from the edges)
+    Rectangle {
+        id: card
+        anchors.top: titleBar.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: VLCStyle.margin_xsmall
+        radius: VLCStyle.redesign.controlRadius
+        color: VLCStyle.redesign.color(VLCStyle.redesign.sidebarBackground, "#ababaa")
+    }
+
+    // the window's 1 px frame on its outer sides (none on the main window's
+    // side: one window)
+    Repeater {
+        model: 3
+        Rectangle {
+            required property int index
+            z: 100
+            color: VLCStyle.redesign.color(VLCStyle.redesign.windowBorder)
+            x: index === 2 ? (root._onLeft ? 0 : parent.width - 1) : 0
+            y: index === 1 ? parent.height - 1 : 0
+            width: index === 2 ? 1 : parent.width
+            height: index === 2 ? parent.height : 1
+        }
+    }
+    // its outer side resizes it (5 px, clear of the card and its scroll bar)
+    MouseArea {
+        z: 99
+        width: root.px(5)
+        anchors.top: titleBar.bottom
+        anchors.bottom: parent.bottom
+        x: root._onLeft ? 0 : parent.width - width
+        cursorShape: Qt.SizeHorCursor
+        // (macOS: no system resize of a frameless window, done here)
+        property bool manual: false
+        property point pressedAt
+        property rect startGeometry
+        onPressed: (mouse) => {
+            manual = !root.startSystemResize(root._onLeft ? Qt.LeftEdge : Qt.RightEdge)
+            if (manual) {
+                pressedAt = mapToGlobal(mouse.x, mouse.y)
+                startGeometry = Qt.rect(root.x, root.y, root.width, root.height)
+            }
+        }
+        onPositionChanged: (mouse) => {
+            if (!manual || !pressed)
+                return
+            const dx = mapToGlobal(mouse.x, mouse.y).x - pressedAt.x
+            if (!root._onLeft) {
+                root.width = Math.max(root.minimumWidth, startGeometry.width + dx)
+            } else {
+                const w = Math.max(root.minimumWidth, startGeometry.width - dx)
+                root.x = startGeometry.x + startGeometry.width - w
+                root.width = w
+            }
+        }
+    }
+
     FocusScope {
         id: content
-        anchors.fill: parent
+        anchors.fill: card
         focus: true
         LayoutMirroring.enabled: root.rightToLeft
         LayoutMirroring.childrenInherit: true
 
-        // the window's 1 px frame (it has no system one)
-        Rectangle {
-            anchors.fill: parent
-            z: 100
-            color: "transparent"
-            border.width: 1
-            border.color: VLCStyle.redesign.color(VLCStyle.redesign.windowBorder)
-        }
-        // its outer side resizes it (the side away from VLC)
-        MouseArea {
-            z: 99
-            width: root.px(6)
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            x: root.x >= root._main.x + root._main.width / 2 ? parent.width - width : 0
-            cursorShape: Qt.SizeHorCursor
-            // (macOS: no system resize of a frameless window, done here)
-            property bool manual: false
-            property point pressedAt
-            property rect startGeometry
-            onPressed: (mouse) => {
-                manual = !root.startSystemResize(x > 0 ? Qt.RightEdge : Qt.LeftEdge)
-                if (manual) {
-                    pressedAt = mapToGlobal(mouse.x, mouse.y)
-                    startGeometry = Qt.rect(root.x, root.y, root.width, root.height)
-                }
-            }
-            onPositionChanged: (mouse) => {
-                if (!manual || !pressed)
-                    return
-                const p = mapToGlobal(mouse.x, mouse.y)
-                const dx = p.x - pressedAt.x
-                if (x > 0) {
-                    root.width = Math.max(root.minimumWidth, startGeometry.width + dx)
-                } else {
-                    const w = Math.max(root.minimumWidth, startGeometry.width - dx)
-                    root.x = startGeometry.x + startGeometry.width - w
-                    root.width = w
-                }
-            }
-        }
-
-        // the title, the scheme, the close button
+        // Pick, the side, the scheme edited
         Item {
             id: header
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            height: root.px(56)
+            height: root.px(52)
 
-            // dragged by its title: away from VLC's side, it stays where it
-            // is left (back near the side, stuck again)
-            DragHandler {
-                target: null
-                grabPermissions: PointerHandler.TakeOverForbidden
-                onActiveChanged: {
-                    if (active) {
-                        root.stuck = false
-                        root.startSystemMove()
-                    }
-                }
-            }
-
-            Text {
-                anchors.left: parent.left
-                anchors.leftMargin: root.px(20)
-                anchors.right: pickButton.left
-                anchors.rightMargin: root.px(12)
-                anchors.verticalCenter: parent.verticalCenter
-                text: qsTr("Theme editor")
-                color: root.c("#eaeaea")
-                font.family: VLCStyle.redesign.fontFamily
-                font.pixelSize: root.px(16)
-                font.weight: Font.DemiBold
-                horizontalAlignment: Text.AlignLeft
-                elide: Text.ElideRight
-            }
-            // Pick: an element of VLC, its colors here
-            AbstractButton {
+            // Pick: an element of VLC, its colors and properties here
+            ActionButton {
                 id: pickButton
-                anchors.right: stickButton.left
-                anchors.rightMargin: root.px(4)
+                anchors.left: parent.left
+                anchors.leftMargin: root.px(12)
                 anchors.verticalCenter: parent.verticalCenter
-                width: root.px(32)
-                height: root.px(32)
-                checkable: false
-                Accessible.name: qsTr("Pick an element")
-                ToolTip.visible: hovered
-                ToolTip.text: qsTr("Pick an element")
-                ToolTip.delay: 500
+                text: qsTr("Pick an element")
+                primary: VLCStyle.themePicking
                 onClicked: VLCStyle.themePicking = !VLCStyle.themePicking
-                background: Rectangle {
-                    radius: root.px(4)
-                    color: VLCStyle.themePicking ? VLCStyle.redesign.accentBackground
-                           : pickButton.hovered ? root.c("#222222") : "transparent"
-                    border.width: pickButton.visualFocus ? 1 : 0
-                    border.color: VLCStyle.redesign.accent
-                }
-                contentItem: Image {
-                    source: "qrc:///redesign/icons/pick/default.svg"
-                    sourceSize: Qt.size(VLCStyle.redesign.iconSize, VLCStyle.redesign.iconSize)
-                    fillMode: Image.Pad
-                    smooth: true
-                }
             }
-            // Stuck to VLC's side, or where it is left
+            // the other side of the main window
             AbstractButton {
-                id: stickButton
-                anchors.right: schemeChoice.left
-                anchors.rightMargin: root.px(10)
+                id: sideButton
+                anchors.left: pickButton.right
+                anchors.leftMargin: root.px(6)
                 anchors.verticalCenter: parent.verticalCenter
-                width: root.px(32)
-                height: root.px(32)
-                Accessible.name: qsTr("Stick to the window")
-                Accessible.checkable: true
-                Accessible.checked: root.stuck
+                width: root.px(34)
+                height: root.px(34)
+                Accessible.name: qsTr("Move to the other side")
                 ToolTip.visible: hovered
-                ToolTip.text: qsTr("Stick to the window")
+                ToolTip.text: qsTr("Move to the other side")
                 ToolTip.delay: 500
-                onClicked: {
-                    root.stuck = !root.stuck
-                    root.place()
-                }
+                onClicked: root.switchSide()
                 background: Rectangle {
                     radius: root.px(4)
-                    color: root.stuck ? VLCStyle.redesign.accentBackground
-                           : stickButton.hovered ? root.c("#222222") : "transparent"
-                    border.width: stickButton.visualFocus ? 1 : 0
+                    color: sideButton.hovered ? root.c("#292929") : "transparent"
+                    border.width: sideButton.visualFocus ? 1 : 0
                     border.color: VLCStyle.redesign.accent
                 }
                 contentItem: Image {
@@ -541,15 +578,15 @@ Window {
                     sourceSize: Qt.size(VLCStyle.redesign.iconSize, VLCStyle.redesign.iconSize)
                     fillMode: Image.Pad
                     smooth: true
-                    mirror: root.rightToLeft
+                    mirror: root._onLeft
                 }
             }
             SettingsSegmented {
                 id: schemeChoice
-                anchors.right: closeButton.left
-                anchors.rightMargin: root.px(10)
+                anchors.right: parent.right
+                anchors.rightMargin: root.px(12)
                 anchors.verticalCenter: parent.verticalCenter
-                width: Math.max(root.px(150), neededWidth)
+                width: Math.max(root.px(140), neededWidth)
                 options: [{ text: qsTr("Dark"), value: true }, { text: qsTr("Light"), value: false }]
                 value: root.editingDark
                 onChosen: (value) => {
@@ -561,36 +598,6 @@ Window {
                     root.issues = controller.check(root.text)
                 }
             }
-            AbstractButton {
-                id: closeButton
-                anchors.right: parent.right
-                anchors.rightMargin: root.px(12)
-                anchors.verticalCenter: parent.verticalCenter
-                width: root.px(32)
-                height: root.px(32)
-                Accessible.name: qsTr("Cancel")
-                onClicked: root.cancel()
-                background: Rectangle {
-                    radius: root.px(4)
-                    color: closeButton.hovered ? root.c("#222222") : "transparent"
-                    border.width: closeButton.visualFocus ? 1 : 0
-                    border.color: VLCStyle.redesign.accent
-                }
-                contentItem: Item {
-                    // an x of two lines
-                    Repeater {
-                        model: [45, -45]
-                        Rectangle {
-                            required property var modelData
-                            anchors.centerIn: parent
-                            width: root.px(14)
-                            height: Math.max(1, root.px(1.5))
-                            rotation: modelData
-                            color: root.c("#969696")
-                        }
-                    }
-                }
-            }
         }
 
         SettingsSegmented {
@@ -598,8 +605,8 @@ Window {
             anchors.top: header.bottom
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.leftMargin: root.px(20)
-            anchors.rightMargin: root.px(20)
+            anchors.leftMargin: root.px(12)
+            anchors.rightMargin: root.px(12)
             options: [{ text: qsTr("Visual"), value: false }, { text: qsTr("Code"), value: true }]
             value: root.codeTab
             onChosen: (value) => root.codeTab = value
@@ -617,12 +624,13 @@ Window {
             clip: true
             contentHeight: visualColumn.implicitHeight + root.px(16)
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+            // (the app's own scroll bar: there whenever the page is longer)
+            T.ScrollBar.vertical: Widgets.ScrollBarExt { }
 
             Column {
                 id: visualColumn
-                x: root.px(20)
-                width: visualFlick.width - root.px(40)
+                x: root.px(12)
+                width: visualFlick.width - root.px(24) - root.px(8)
                 spacing: root.px(16)
 
                 // A sample of the interface in the theme: a page, a panel
@@ -770,6 +778,44 @@ Window {
                             horizontalAlignment: Text.AlignLeft
                             elide: Text.ElideRight
                         }
+                        // itself, and what holds it: which one is edited
+                        Flow {
+                            width: parent.width
+                            spacing: root.px(4)
+                            visible: !!root.picked && !!root.picked.chain && root.picked.chain.length > 1
+                            Repeater {
+                                model: root.picked && root.picked.chain ? root.picked.chain : []
+                                delegate: AbstractButton {
+                                    id: levelChip
+                                    required property var modelData
+                                    required property int index
+                                    readonly property bool chosen: index === root.pickedLevel
+                                    height: root.px(24)
+                                    width: levelText.implicitWidth + root.px(16)
+                                    Accessible.name: modelData.name
+                                    Accessible.checkable: true
+                                    Accessible.checked: chosen
+                                    onClicked: root.pickedLevel = index
+                                    background: Rectangle {
+                                        radius: height / 2
+                                        color: levelChip.chosen ? VLCStyle.redesign.accentBackground
+                                               : levelChip.hovered ? root.c("#292929") : root.c("#202020")
+                                        border.width: levelChip.visualFocus ? 1 : 0
+                                        border.color: VLCStyle.redesign.accent
+                                    }
+                                    contentItem: Text {
+                                        id: levelText
+                                        textFormat: Text.PlainText
+                                        text: levelChip.modelData.type
+                                        color: levelChip.chosen ? VLCStyle.redesign.accent : root.c("#969696")
+                                        font.family: VLCStyle.redesign.monoFontFamily
+                                        font.pixelSize: root.px(11)
+                                        horizontalAlignment: Text.AlignHCenter
+                                        verticalAlignment: Text.AlignVCenter
+                                    }
+                                }
+                            }
+                        }
                         Repeater {
                             model: root.picked ? [{ label: qsTr("Background"), color: root.picked.background },
                                                   { label: qsTr("Text"), color: root.picked.text }]
@@ -814,6 +860,147 @@ Window {
                                         horizontalAlignment: Text.AlignLeft
                                         elide: Text.ElideRight
                                     }
+                                }
+                            }
+                        }
+
+                        // every property of the element edited: its value in
+                        // VLC, or the theme's (in the accent); a rule of the
+                        // theme for all the elements of its kind
+                        Text {
+                            visible: !!root.pickedElement
+                            width: parent.width
+                            textFormat: Text.PlainText
+                            text: root.pickedElement ? root.pickedElement.selector + " { }" : ""
+                            color: root.c("#6b6b6b")
+                            font.family: VLCStyle.redesign.monoFontFamily
+                            font.pixelSize: root.px(11)
+                            horizontalAlignment: Text.AlignLeft
+                            elide: Text.ElideRight
+                        }
+                        Repeater {
+                            model: {
+                                if (!root.pickedElement)
+                                    return []
+                                // the element's own, then what the theme adds to it
+                                const names = Object.keys(root.pickedElement.values)
+                                for (const name in root.pickedOverrides) {
+                                    if (!names.includes(name))
+                                        names.push(name)
+                                }
+                                return names
+                            }
+                            delegate: Item {
+                                id: propertyRow
+                                required property string modelData
+                                readonly property bool overridden: root.pickedOverrides[modelData] !== undefined
+                                readonly property string shown: overridden ? String(root.pickedOverrides[modelData])
+                                                                           : String(root.pickedElement.values[modelData] ?? "")
+                                width: pickedColumn.width
+                                height: root.px(34)
+
+                                Text {
+                                    anchors.left: parent.left
+                                    anchors.right: propertyField.left
+                                    anchors.rightMargin: root.px(8)
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    textFormat: Text.PlainText
+                                    text: propertyRow.modelData
+                                    color: propertyRow.overridden ? VLCStyle.redesign.accent : root.c("#969696")
+                                    font.family: VLCStyle.redesign.monoFontFamily
+                                    font.pixelSize: root.px(12)
+                                    horizontalAlignment: Text.AlignLeft
+                                    elide: Text.ElideRight
+                                }
+                                SettingsTextField {
+                                    id: propertyField
+                                    anchors.right: propertyReset.left
+                                    anchors.rightMargin: root.px(4)
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: root.px(150)
+                                    font.family: VLCStyle.redesign.monoFontFamily
+                                    Accessible.name: propertyRow.modelData
+                                    inputMethodHints: Qt.ImhNoPredictiveText
+                                    Binding on text {
+                                        value: propertyRow.shown
+                                        when: !propertyField.activeFocus
+                                        restoreMode: Binding.RestoreNone
+                                    }
+                                    onEditingFinished: {
+                                        if (text.trim() !== propertyRow.shown && text.trim().length > 0)
+                                            root.setElementProperty(propertyRow.modelData, text)
+                                    }
+                                }
+                                // back to VLC's own
+                                AbstractButton {
+                                    id: propertyReset
+                                    anchors.right: parent.right
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: root.px(24)
+                                    height: root.px(24)
+                                    enabled: propertyRow.overridden
+                                    opacity: enabled ? 1 : 0
+                                    Accessible.name: qsTr("Remove %1").arg(propertyRow.modelData)
+                                    onClicked: root.setElementProperty(propertyRow.modelData, "")
+                                    background: Rectangle {
+                                        radius: width / 2
+                                        color: propertyReset.hovered ? root.c("#373737") : "transparent"
+                                    }
+                                    contentItem: Item {
+                                        Repeater {
+                                            model: [45, -45]
+                                            Rectangle {
+                                                required property var modelData
+                                                anchors.centerIn: parent
+                                                width: root.px(10)
+                                                height: Math.max(1, root.px(1.5))
+                                                rotation: modelData
+                                                color: root.c("#969696")
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        // any other property of the element, by its name
+                        Item {
+                            visible: !!root.pickedElement
+                            width: parent.width
+                            height: root.px(34)
+                            SettingsTextField {
+                                id: newPropertyName
+                                anchors.left: parent.left
+                                anchors.right: newPropertyValue.left
+                                anchors.rightMargin: root.px(6)
+                                anchors.verticalCenter: parent.verticalCenter
+                                font.family: VLCStyle.redesign.monoFontFamily
+                                placeholderText: "implicitWidth"
+                                Accessible.name: qsTr("Property")
+                                inputMethodHints: Qt.ImhNoPredictiveText
+                            }
+                            SettingsTextField {
+                                id: newPropertyValue
+                                anchors.right: newPropertyAdd.left
+                                anchors.rightMargin: root.px(6)
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: root.px(110)
+                                font.family: VLCStyle.redesign.monoFontFamily
+                                placeholderText: "40px"
+                                Accessible.name: qsTr("Value")
+                                inputMethodHints: Qt.ImhNoPredictiveText
+                                onAccepted: newPropertyAdd.clicked()
+                            }
+                            ActionButton {
+                                id: newPropertyAdd
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                implicitWidth: root.px(56)
+                                text: qsTr("Add")
+                                enabled: newPropertyName.text.trim().length > 0 && newPropertyValue.text.trim().length > 0
+                                onClicked: {
+                                    root.setElementProperty(newPropertyName.text, newPropertyValue.text)
+                                    newPropertyName.text = ""
+                                    newPropertyValue.text = ""
                                 }
                             }
                         }
@@ -1108,8 +1295,8 @@ Window {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: footer.top
-            anchors.leftMargin: root.px(20)
-            anchors.rightMargin: root.px(20)
+            anchors.leftMargin: root.px(12)
+            anchors.rightMargin: root.px(12)
 
             FontMetrics {
                 id: codeMetrics
@@ -1133,8 +1320,8 @@ Window {
                     anchors.fill: parent
                     anchors.margins: 1
                     boundsBehavior: Flickable.StopAtBounds
-                    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
-                    ScrollBar.horizontal: ScrollBar { policy: ScrollBar.AsNeeded }
+                    T.ScrollBar.vertical: Widgets.ScrollBarExt { }
+                    T.ScrollBar.horizontal: Widgets.ScrollBarExt { }
 
                     TextArea.flickable: TextArea {
                         id: codeArea
@@ -1253,8 +1440,8 @@ Window {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                anchors.leftMargin: root.px(20)
-                anchors.rightMargin: root.px(20)
+                anchors.leftMargin: root.px(12)
+                anchors.rightMargin: root.px(12)
                 text: root.message
                 color: "#e15033"
                 font.family: VLCStyle.redesign.fontFamily
@@ -1275,8 +1462,8 @@ Window {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                anchors.leftMargin: root.px(20)
-                anchors.rightMargin: root.px(20)
+                anchors.leftMargin: root.px(12)
+                anchors.rightMargin: root.px(12)
                 anchors.bottomMargin: root.px(14)
                 spacing: root.px(8)
                 ActionButton { id: importButton; text: qsTr("Import…"); onClicked: root.importTheme() }

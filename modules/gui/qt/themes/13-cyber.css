@@ -1,0 +1,35 @@
+/* @name Cyber
+   @description Neon: blue-black with an electric cyan accent.
+   @author KuchiSofts
+   A theme of VLC Media Player Redesign: Settings > Appearance > Colors > Edit theme. */
+
+:root {
+    --accent: #00e5ff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #04080d;
+    --surface: #0a1119;
+    --surface-hover: #111b27;
+    --field: #020509;
+    --border: #1d2c3d;
+    --text: #e8f6ff;
+    --text-secondary: #93adc2;
+    --text-muted: #839db3;
+    --text-disabled: #2a3b4d;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #dfeaf2;
+    --surface: #cbdbe8;
+    --surface-hover: #b9cddd;
+    --field: #f2f8fc;
+    --border: #9bb6ca;
+    --text: #061523;
+    --text-secondary: #2a455c;
+    --text-disabled: #8ea8bc;
+  }
+}

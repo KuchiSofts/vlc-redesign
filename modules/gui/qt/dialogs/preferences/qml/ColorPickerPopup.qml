@@ -20,6 +20,9 @@ Popup {
     property bool accent: false
     // the colors offered to start from
     property var swatches: []
+    // vivid ones for an accent: indigo, violet, pink, the neons
+    readonly property var vivid: ["#6366f1", "#8b5cf6", "#ec4899", "#ff2bd6", "#00e5ff", "#2de2c4", "#39ff14",
+                                  "#ffe600", "#ff8a1f", "#ff4d5e"]
 
     // centered on the window; false: placed by who opens it (x, y)
     property bool centered: true

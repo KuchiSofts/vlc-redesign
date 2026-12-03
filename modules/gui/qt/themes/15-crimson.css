@@ -1,0 +1,35 @@
+/* @name Crimson
+   @description Dark wine panels with a crimson accent.
+   @author KuchiSofts
+   A theme of VLC Media Player Redesign: Settings > Appearance > Colors > Edit theme. */
+
+:root {
+    --accent: #ff4d5e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #120709;
+    --surface: #1c0c10;
+    --surface-hover: #281218;
+    --field: #0b0406;
+    --border: #3f1d26;
+    --text: #f8e9ec;
+    --text-secondary: #c49aa3;
+    --text-muted: #b58b94;
+    --text-disabled: #4b262e;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #f2dfe3;
+    --surface: #e7cbd1;
+    --surface-hover: #dbb8c0;
+    --field: #fcf3f5;
+    --border: #cc9aa5;
+    --text: #2b0a11;
+    --text-secondary: #5d2a35;
+    --text-disabled: #b48b94;
+  }
+}

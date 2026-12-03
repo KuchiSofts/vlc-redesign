@@ -122,7 +122,7 @@ SideNavigationPane SideNavigationDelegate:index(2) Label {   /* one label of one
 | `--background`, `--surface`, `--surface-hover`, `--field`, `--border`, `--text`, `--text-secondary`, `--text-muted`, `--text-disabled`, `--accent` | The colours of the interface, by what they are for. |
 | `--design-191919: #20232a;` | One single colour of the design, by its hex. |
 | `--glass: on;` | The side bar translucent. |
-| `Type { property: value; }` | A rule for the elements of that type. `A B`: a B inside an A. `A > B`: directly inside. `#name`: by its name. `:nth(2)`: the second of its type there. `:index(0)`: a row of a list. |
+| `Type { property: value; }` | A rule for the elements of that type. `A B`: a B inside an A. `A > B`: directly inside. `#name`: by its name. `:nth(2)`: the second of its type there (a list's rows are not counted). `:index(0)`: a row of a list. |
 | Values | A number (`12`, `12px`, `90%`), `true` or `false`, a colour, a font's name, and for an icon `source: icon(play);` or a small PNG written in the theme. |
 
 ### Sharing a theme

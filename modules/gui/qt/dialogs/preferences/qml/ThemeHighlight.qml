@@ -55,7 +55,14 @@ Item {
             rects = list
     }
 
-    onSelectorChanged: find()
+    onSelectorChanged: {
+        // (the first one shown with no rule on: the styler takes the
+        // interface as seen then, and says so, which finds: not twice)
+        const styler = VLCStyle.themeStyler
+        if (selector.length > 0 && styler && styler.scope && !styler.following)
+            return
+        find()
+    }
     Connections {
         target: VLCStyle.themeStyler
         enabled: root.selector.length > 0

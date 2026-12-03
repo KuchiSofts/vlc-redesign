@@ -12,14 +12,16 @@ import VLC.Style
 // rule's properties, each through one Binding that gives the property back to
 // the interface when the rule goes (another theme, the rule edited, Original).
 // Items made later (a page opened, a list scrolled) are told by a watcher of
-// the interface (ThemeItemWatcher), which looks when the window draws a frame:
-// the rules are matched again for what changed and nothing else, and a still
-// interface costs nothing.
+// the interface (ThemeItemWatcher), which looks at a frame in which elements
+// came or left: the rules are matched again for what changed and nothing
+// else, and an interface whose elements stay the same ones costs nothing.
 //
 // A selector, as in CSS: steps separated by a space (inside, at any depth) or
 // " > " (directly inside); a step is an element's QML type (PlayButton, Text)
 // or its object name (#name), with :nth(n) (the n-th of its type in what
-// holds it, from 1) or :index(n) (the row n of a list, from 0):
+// holds it, from 1, a list's rows not counted: rows come and go) or :index(n)
+// (the row n of a list, from 0; with :nth(n), the n-th of its type in that
+// row, for two lists in one place):
 //
 //   PlayButton { scale: 1.2; }                              every play button
 //   Sidebar SideNavigationDelegate:index(2) Label { ... }   one label of one row
@@ -56,6 +58,10 @@ Item {
     // searched from its start: thousands of items at each pass).
     property var _tree: null
     property bool _told: false
+    // the watcher has the interface as seen and tells what changes
+    // (interfaceChanged follows): false until the matching that comes after
+    // it was put to work
+    property bool following: false
 
     // the interface's elements changed, or the rules were matched again:
     // what a selector names may not be what it named (ThemeHighlight)
@@ -104,7 +110,8 @@ Item {
                 child = true
                 continue
             }
-            const m = /^(#?[A-Za-z_][A-Za-z0-9_]*)((?::(?:nth|index)\(\d+\))*)$/.exec(token)
+            // (as the theme's parser reads a step, RedesignPalette: six digits at most)
+            const m = /^(#?[A-Za-z_][A-Za-z0-9_]*)((?::(?:nth|index)\(\d{1,6}\))*)$/.exec(token)
             if (!m)
                 return []
             const step = { child: child }
@@ -123,11 +130,23 @@ Item {
         }
         return steps
     }
+    // (an entry's nth: which of its type it is among those of its row, or
+    // among those that are no row. ":nth" alone names one that is no row.)
     function _stepMatches(step, entry) {
         if (step.name !== undefined ? entry.name !== step.name : entry.type !== step.type)
             return false
-        return (step.nth === undefined || entry.nth === step.nth)
-            && (step.index === undefined || entry.index === step.index)
+        if (step.index !== undefined ? entry.index !== step.index : step.nth !== undefined && entry.index >= 0)
+            return false
+        return step.nth === undefined || entry.nth === step.nth
+    }
+    // which of their type an element's children are: counted apart for each
+    // row and for those that are no row
+    function _countKey(type, index) {
+        return index < 0 ? type : type + ":" + index
+    }
+    // (see ThemeItemWatcher.hidden: a row its list keeps to use again)
+    function hidden(item) {
+        return watcher.hidden(item)
     }
     // chain: the entries from the scope down to the element (the last one).
     // Each step finds its element going up: "directly inside" on the one
@@ -175,30 +194,43 @@ Item {
     // every item under the scope with its chain: visit(item, chain) for each
     // (false: not what is inside it). Called for what the editor asks (a
     // pick, a rule shown), never from a binding: it reads every item.
-    function _each(visit) {
-        const walk = (item, chain, nth) => {
-            if (!item || root.skip.includes(item))
-                return
-            chain.push({ type: typeOf(item), name: item.objectName ?? "", nth: nth, index: _indexOf(item) })
+    // A row its list keeps hidden to use again is not one of the interface's
+    // elements now (it has the index it had: a second row of that number),
+    // and is left out with what is inside it (unless `everything`). It is
+    // counted, as when the rules are applied: they are given to it too,
+    // ready for when it shows.
+    function _each(visit, everything) {
+        const walk = (item, chain, type, nth, index) => {
+            chain.push({ type: type, name: item.objectName ?? "", nth: nth, index: index })
             if (visit(item, chain) !== false) {
                 const children = item.children
                 if (children.length > 0) {
                     const counts = {}
                     for (let i = 0; i < children.length; ++i) {
-                        const type = typeOf(children[i])
-                        counts[type] = (counts[type] ?? 0) + 1
-                        walk(children[i], chain, counts[type])
+                        const child = children[i]
+                        if (!child)
+                            continue
+                        const childType = typeOf(child)
+                        const childIndex = _indexOf(child)
+                        const key = _countKey(childType, childIndex)
+                        const childNth = (counts[key] ?? 0) + 1
+                        counts[key] = childNth
+                        if (root.skip.includes(child)
+                                || (everything !== true && childIndex >= 0 && watcher.hidden(child)))
+                            continue
+                        walk(child, chain, childType, childNth, childIndex)
                     }
                 }
             }
             chain.pop()
         }
-        if (scope)
-            walk(scope, [], 1)
+        if (scope && !root.skip.includes(scope))
+            walk(scope, [], typeOf(scope), 1, -1)
     }
 
-    // The elements a selector names now (at most `limit`)
-    function matching(selector, limit) {
+    // The elements a selector names now (at most `limit`); with `everything`,
+    // all the rule is given to: the rows a list keeps hidden too
+    function matching(selector, limit, everything) {
         const steps = parseSelector(selector)
         const found = []
         if (steps.length === 0)
@@ -210,14 +242,17 @@ Item {
             if (_matches(steps, chain))
                 found.push(item)
             return true
-        })
+        }, everything)
         return found
     }
 
     // An element's step: its name when no other in what holds it has the same
     // (in the same row of a list), else its type; with the row it is (a
     // list's) and, when another of its type there would read the same, which
-    // of its type it is
+    // of its type it is: among those of its row, or among those that are no
+    // row (rows come and go, and it must stay the one it is). A row its list
+    // keeps hidden is no other one: it is this row's number left on an
+    // object put aside.
     function _stepOf(item) {
         const type = typeOf(item)
         const name = item.objectName ?? ""
@@ -232,18 +267,22 @@ Item {
             const children = parent.children
             for (let i = 0; i < children.length; ++i) {
                 const other = children[i]
+                if (!other)
+                    continue
                 const alike = typeOf(other) === type
-                if (alike)
+                const otherIndex = _indexOf(other)
+                if (alike && otherIndex === index)
                     ++same
                 if (other === item) {
                     nth = same
                     continue
                 }
                 // (one with no row of its own is told apart from every other)
-                const sameRow = index < 0 || _indexOf(other) === index
-                if (named && sameRow && (other.objectName ?? "") === name)
+                if (index >= 0 && (otherIndex !== index || watcher.hidden(other)))
+                    continue
+                if (named && (other.objectName ?? "") === name)
                     nameTwin = true
-                if (alike && sameRow)
+                if (alike)
                     typeTwin = true
             }
         }
@@ -354,11 +393,28 @@ Item {
             } else if (kind !== "number" && kind !== "boolean") {
                 continue
             }
+            // (what the element only tells, a read-only property of the same
+            // name as one a theme sets: nothing to offer)
+            if (!MainCtx.paletteWritable(item, name))
+                continue
             values[name] = written(value)
+            // (what Qt names, by its name)
+            const named = _namedValues[name]
+            if (named !== undefined) {
+                for (const key in named) {
+                    if (named[key] === value)
+                        values[name] = key
+                }
+            }
             if (kinds)
                 kinds[name] = kind
         }
         return values
+    }
+    // the names a property's values have, when Qt names them ("AlignLeft"...)
+    function valueNames(property) {
+        const named = _namedValues[property]
+        return named !== undefined ? Object.keys(named) : []
     }
     function propertiesOf(selector) {
         const items = matching(selector, 1)
@@ -491,9 +547,14 @@ Item {
                 }
                 if (current === undefined)
                     continue
-                // (a color by its name alone, "...Color": only where a color is,
-                // and one that can be written: some are read-only)
-                if (!offered && (!_isColor(current) || !MainCtx.paletteWritable(target, name)))
+                // (a color by its name alone, "...Color": only where a color is)
+                if (!offered && !_isColor(current))
+                    continue
+                // What can be written: some elements only tell their color
+                // or their padding (a read-only property). A Binding on one
+                // sets nothing, takes its own binding off, and Qt says so
+                // for every element.
+                if (!MainCtx.paletteWritable(target, name))
                     continue
                 const value = _value(rule.properties[property], current, property, item)
                 if (value !== undefined)
@@ -528,10 +589,11 @@ Item {
                 }
                 _giveBack(entry, property)
             }
-            // A width or height that follows the element's content: there is
-            // no number to give back, it follows the content again (below)
-            const follows = (property === "width" && Math.abs(item.width - item.implicitWidth) < 0.5)
-                            || (property === "height" && Math.abs(item.height - item.implicitHeight) < 0.5)
+            // A width or height that follows the element's content, a text's
+            // side that follows its writing's direction: there is no value
+            // to give back, it follows again (below)
+            const follows = (property === "width" || property === "height" || property === "horizontalAlignment")
+                            && watcher.unset(item, property)
             const binding = (follows ? followBinding : ruleBinding)
                 .createObject(item, { target: given.target, property: given.name, value: given.value })
             if (binding) {
@@ -552,16 +614,13 @@ Item {
         delete entry.follows[property]
         try {
             if (binding && binding.when !== undefined) {
-                const themed = binding.value
                 binding.when = false
                 binding.destroy()
-                // (a size that followed the content: its own binding is back
-                // if it had one; if the theme's number is still there it had
-                // none, and it follows the content again. A binding of its
-                // own that gives exactly the theme's number would be taken
-                // for none: two chances in one, left as it is.)
+                // (what had no value of its own: it follows the content, or
+                // the writing's direction, again. The theme's value written
+                // back as a number would stay, a value of its own.)
                 const item = entry.item
-                if (follows && item && item[property] === themed)
+                if (follows && item)
                     item[property] = undefined
             }
         } catch (e) {
@@ -579,9 +638,36 @@ Item {
             _releaseTree(kid)
     }
     function _entry(item) {
-        // (index -2: never matched yet)
-        return { item: item, type: typeOf(item), name: item.objectName ?? "", nth: 0, index: -2, moved: false,
+        // (nth 0: not numbered yet, see _number)
+        return { item: item, type: typeOf(item), name: "", nth: 0, index: -1, moved: false,
                  bindings: {}, follows: {}, kids: [] }
+    }
+    // An entry's kids numbered as they are now: the row each one is (a
+    // list's), which of its type it is in that row (or among those that are
+    // no row), its name. One that is not what it was is matched again, with
+    // what is inside it (_walk).
+    function _number(entry) {
+        const kids = entry.kids
+        const counts = {}
+        for (let i = 0; i < kids.length; ++i) {
+            const kid = kids[i]
+            const item = kid.item
+            const index = _indexOf(item)
+            const key = _countKey(kid.type, index)
+            const nth = (counts[key] ?? 0) + 1
+            counts[key] = nth
+            let name = ""
+            try {
+                name = item.objectName ?? ""
+            } catch (e) {
+            }
+            if (kid.nth !== nth || kid.index !== index || kid.name !== name) {
+                kid.nth = nth
+                kid.index = index
+                kid.name = name
+                kid.moved = true
+            }
+        }
     }
 
     // First, the tree of entries made to be the tree of items: an entry kept
@@ -599,7 +685,6 @@ Item {
         if (!same) {
             const old = kids
             kids = []
-            const counts = {}
             for (let i = 0; i < count; ++i) {
                 const child = children[i]
                 let at = i < old.length && old[i] !== null && old[i].item === child ? i : -1
@@ -607,20 +692,12 @@ Item {
                     if (old[k] !== null && old[k].item === child)
                         at = k
                 }
-                let kid
                 if (at >= 0) {
-                    kid = old[at]
+                    kids.push(old[at])
                     old[at] = null
                 } else {
-                    kid = _entry(child)
+                    kids.push(_entry(child))
                 }
-                const nth = (counts[kid.type] ?? 0) + 1
-                counts[kid.type] = nth
-                if (kid.nth !== nth) {
-                    kid.nth = nth
-                    kid.moved = true
-                }
-                kids.push(kid)
             }
             for (const gone of old) {
                 if (gone !== null)
@@ -628,6 +705,7 @@ Item {
             }
             entry.kids = kids
         }
+        _number(entry)
         for (let i = 0; i < count; ++i) {
             if (!root.skip.includes(kids[i].item))
                 _sync(kids[i])
@@ -635,13 +713,11 @@ Item {
     }
 
     // Then an entry and what is under it matched against the rules: an item
-    // not seen yet, one whose place changed (a list's row given another
-    // index, another place among its like), and everything inside such a
-    // one (a rule can name the row a text is in).
+    // not seen yet, one that is not what it was (a list's row given another
+    // index, another place among its like, another name), and everything
+    // inside such a one (a rule can name the row a text is in).
     function _walk(entry, chain, again) {
-        const index = _indexOf(entry.item)
-        const match = again || entry.moved || entry.index !== index
-        entry.index = index
+        const match = again || entry.moved
         entry.moved = false
         chain.push(entry)
         if (match)
@@ -669,12 +745,15 @@ Item {
         // (the interface as it is now is the one matched: what changes from
         // here on is the watcher's to tell)
         watcher.seen()
+        following = watcher.active
         if (rules.length > 0) {
             if (!_tree || _tree.item !== scope) {
                 if (_tree)
                     _releaseTree(_tree)
                 _tree = _entry(scope)
                 _tree.nth = 1
+                _tree.name = scope.objectName ?? ""
+                _tree.moved = true
             }
             _sync(_tree)
             _walk(_tree, [], false)
@@ -700,35 +779,71 @@ Item {
                 pass()
                 return
             }
-            const found = []
-            for (const path of paths) {
-                let entry = _tree
-                const chain = []
-                let known = true
-                for (let i = 0; known && i < path.length; ++i) {
-                    const kid = entry.kids[path[i]]
-                    known = kid !== undefined && kid.item === entry.item.children[path[i]]
-                    chain.push(entry)
-                    entry = kid
-                }
-                if (!known) {
-                    // (not the interface the entries know: all of it again)
-                    _sync(_tree)
-                    _walk(_tree, [], false)
-                    interfaceChanged()
-                    return
-                }
-                found.push({ entry: entry, chain: chain })
+            try {
+                _matchAt(paths)
+            } catch (e) {
+                // (the watcher has taken these as seen and will not tell
+                // them again: everything, once)
+                console.warn("ThemeStyler: " + e)
+                Qt.callLater(pass)
+                return
             }
-            // (as when everything is matched: the entries of all that changed
-            // first, so an element moved from one to another gives back what
-            // it had there before it is given what it has here)
-            for (const one of found)
-                _sync(one.entry)
-            for (const one of found)
-                _walk(one.entry, one.chain, false)
         }
         interfaceChanged()
+    }
+    function _matchAt(paths) {
+        const found = []
+        for (const path of paths) {
+            let entry = _tree
+            const chain = []
+            let known = true
+            for (let i = 0; known && i < path.length; ++i) {
+                const kid = entry.kids[path[i]]
+                known = kid !== undefined && kid.item === entry.item.children[path[i]]
+                chain.push(entry)
+                entry = kid
+            }
+            if (!known) {
+                // (not the interface the entries know: all of it again)
+                _sync(_tree)
+                _walk(_tree, [], false)
+                return
+            }
+            // (one of the editor's own layers: never styled)
+            if (!root.skip.includes(entry.item))
+                found.push({ entry: entry, chain: chain })
+        }
+        // What holds each one numbers its kids again: a row given another
+        // index is why it was told, and the ones beside it of its type can
+        // be another one of their type for it.
+        const above = []
+        const beside = []
+        for (const one of found) {
+            const chain = one.chain
+            if (chain.length === 0)
+                continue
+            const holder = chain[chain.length - 1]
+            if (above.includes(holder))
+                continue
+            above.push(holder)
+            _number(holder)
+            for (const kid of holder.kids) {
+                if (kid.moved && !root.skip.includes(kid.item))
+                    beside.push({ entry: kid, chain: chain })
+            }
+        }
+        // (as when everything is matched: the entries of all that changed
+        // first, so an element moved from one to another gives back what
+        // it had there before it is given what it has here)
+        for (const one of found)
+            _sync(one.entry)
+        for (const one of found)
+            _walk(one.entry, one.chain, false)
+        // (the ones beside them that were not told themselves)
+        for (const one of beside) {
+            if (one.entry.moved)
+                _walk(one.entry, one.chain, false)
+        }
     }
 
     onRulesChanged: Qt.callLater(pass)
@@ -744,6 +859,8 @@ Item {
         onActiveChanged: {
             if (active)
                 Qt.callLater(root.pass)
+            else
+                root.following = false
         }
         onChanged: paths => root.passAt(paths)
     }

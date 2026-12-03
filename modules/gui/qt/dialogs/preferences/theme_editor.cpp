@@ -33,6 +33,12 @@
 #include <QTextDocument>
 #include <QTextLayout>
 
+#include <private/qquickitem_p.h>
+#include <private/qquicktext_p_p.h>
+#include <private/qquicktextedit_p_p.h>
+#include <private/qquicktextinput_p_p.h>
+#include <private/qquickwindow_p.h>
+
 #include <algorithm>
 #include <cmath>
 
@@ -477,10 +483,11 @@ namespace
 // one core at the very most.
 constexpr qint64 watchGapMin = 50;
 constexpr qint64 watchGapMax = 1000;
-// a window that draws nothing is looked at this often; one that never said
-// it drew a frame, as often as the rules were matched before
+// looked at this often whatever was marked (a window that draws nothing, an
+// element's name changed); an interface in no window, which has no frame to
+// look at, as often as the rules were matched before
 constexpr int watchStill = 2000;
-constexpr int watchStillUnframed = 350;
+constexpr int watchStillNoWindow = 350;
 // (deeper than any interface is)
 constexpr int watchDepth = 256;
 }
@@ -490,8 +497,8 @@ ThemeItemWatcher::ThemeItemWatcher(QObject *parent)
 {
     m_stir = staticMetaObject.method(staticMetaObject.indexOfSlot("stir()"));
     m_later.setSingleShot(true);
-    connect(&m_later, &QTimer::timeout, this, &ThemeItemWatcher::look);
-    m_still.setInterval(watchStillUnframed);
+    connect(&m_later, &QTimer::timeout, this, &ThemeItemWatcher::later);
+    m_still.setInterval(watchStillNoWindow);
     connect(&m_still, &QTimer::timeout, this, [this]() {
         if (m_seen && m_since.elapsed() >= m_gap)
             look();
@@ -558,10 +565,10 @@ void ThemeItemWatcher::watchWindow()
     if (m_window)
         disconnect(m_window, &QQuickWindow::afterAnimating, this, &ThemeItemWatcher::frame);
     m_window = window;
-    m_framed = false;
-    m_still.setInterval(watchStillUnframed);
+    m_still.setInterval(m_window ? watchStill : watchStillNoWindow);
     // (on the interface's thread, before the frame's items are given to the
-    // renderer: what the rules set then is in that very frame)
+    // renderer: what the rules set then is drawn in that very frame; what
+    // an element's new size moves around it, in the next one)
     if (m_window)
         connect(m_window, &QQuickWindow::afterAnimating, this, &ThemeItemWatcher::frame);
 }
@@ -570,7 +577,36 @@ void ThemeItemWatcher::forget()
 {
     m_root = Node();
     m_seen = false;
+    m_stirred = false;
     m_later.stop();
+}
+
+bool ThemeItemWatcher::hidden(QQuickItem *item) const
+{
+    if (!item)
+        return true;
+    const QQuickItemPrivate *const d = QQuickItemPrivate::get(item);
+    return !d->explicitVisible || d->culled;
+}
+
+bool ThemeItemWatcher::unset(QQuickItem *item, const QString &property) const
+{
+    if (!item)
+        return false;
+    if (property == QLatin1String("width"))
+        return !QQuickItemPrivate::get(item)->widthValid();
+    if (property == QLatin1String("height"))
+        return !QQuickItemPrivate::get(item)->heightValid();
+    if (property == QLatin1String("horizontalAlignment"))
+    {
+        if (QQuickText *const text = qobject_cast<QQuickText *>(item))
+            return QQuickTextPrivate::get(text)->hAlignImplicit;
+        if (QQuickTextInput *const input = qobject_cast<QQuickTextInput *>(item))
+            return QQuickTextInputPrivate::get(input)->hAlignImplicit;
+        if (QQuickTextEdit *const edit = qobject_cast<QQuickTextEdit *>(item))
+            return QQuickTextEditPrivate::get(edit)->hAlignImplicit;
+    }
+    return false;
 }
 
 bool ThemeItemWatcher::skipped(const QQuickItem *item) const
@@ -615,6 +651,7 @@ double ThemeItemWatcher::indexOf(QQuickItem *item, int &at)
 void ThemeItemWatcher::take(Node &node, QQuickItem *item, int depth)
 {
     node.item = item;
+    node.name = item->objectName();
     node.indexAt = -1;
     node.index = indexOf(item, node.indexAt);
     if (node.indexAt >= 0)
@@ -636,7 +673,7 @@ void ThemeItemWatcher::take(Node &node, QQuickItem *item, int depth)
 // What changed under an element since it was last seen, each as its path
 // from the scope, and seen as it is now. An element whose children are not
 // the same ones in the same order is told whole; so is a child whose index
-// changed. What is inside one that is told is not looked at apart.
+// or name changed. What is inside one that is told is not looked at apart.
 void ThemeItemWatcher::compare(Node &node, QList<int> &path, QVariantList &paths, int depth)
 {
     QQuickItem *const item = node.item.data();
@@ -667,7 +704,7 @@ void ThemeItemWatcher::compare(Node &node, QList<int> &path, QVariantList &paths
         Node &kid = node.kids[size_t(i)];
         QQuickItem *const child = children.at(i);
         path.append(int(i));
-        if (kid.indexAt >= 0 && indexOf(child, kid.indexAt) != kid.index)
+        if ((kid.indexAt >= 0 && indexOf(child, kid.indexAt) != kid.index) || child->objectName() != kid.name)
         {
             take(kid, child, depth + 1);
             tell();
@@ -691,19 +728,45 @@ void ThemeItemWatcher::seen()
 
 void ThemeItemWatcher::stir()
 {
+    m_stirred = true;
     if (!m_active || !m_seen || m_later.isActive())
         return;
     m_later.start(int(qMax<qint64>(0, m_gap - m_since.elapsed())));
 }
 
+void ThemeItemWatcher::later()
+{
+    // (the time to wait can have grown since: a matching in between)
+    const qint64 wait = m_gap - m_since.elapsed();
+    if (wait > 0 && m_active && m_seen)
+        m_later.start(int(wait));
+    else
+        look();
+}
+
+// A frame of the window: a reason to look when an element's children changed
+// since the last frame. Qt marks such an element for the renderer (one came,
+// one left, their order changed) and takes the marks back when it draws the
+// frame, after this; an interface that only moves has none, and is not
+// looked at.
 void ThemeItemWatcher::frame()
 {
-    if (!m_framed)
-    {
-        m_framed = true;
-        m_still.setInterval(watchStill);
-    }
     if (!m_active || !m_seen)
+        return;
+    if (!m_stirred && m_window)
+    {
+        constexpr quint32 children = QQuickItemPrivate::ChildrenChanged | QQuickItemPrivate::ChildrenStackingChanged;
+        for (QQuickItem *item = QQuickWindowPrivate::get(m_window.data())->dirtyItemList; item;
+             item = QQuickItemPrivate::get(item)->nextDirtyItem)
+        {
+            if (QQuickItemPrivate::get(item)->dirtyAttributes & children)
+            {
+                m_stirred = true;
+                break;
+            }
+        }
+    }
+    if (!m_stirred)
         return;
     const qint64 wait = m_gap - m_since.elapsed();
     if (wait > 0)
@@ -726,6 +789,7 @@ void ThemeItemWatcher::look()
         return;
     }
     m_looking = true;
+    m_stirred = false;
     m_since.start();
     QList<int> path;
     QVariantList paths;

@@ -55,6 +55,18 @@ What is being worked on, updated as it changes (2026-12-03):
   elements that changed, and only those are matched (`passAt`), before that frame is drawn. A 6,100-element
   interface: a look 0.2 to 0.4 ms, a changed part of four elements 0.01 ms, everything 10 to 30 ms (once, when
   the rules change). ThemeHighlight finds its elements when they change and only places them at each look.
+  v6 (12-03, after three reviews): the watcher looks only at a frame in which Qt marked an element's children
+  as changed (the window's list of marked elements, read before the renderer takes it), so an interface that
+  only moves (a film playing, a spinner) is not looked at: 20 looks a second had come back there. `:nth(n)`
+  counts the elements that are no row of a list (a fixed element after a list's rows changed number with the
+  rows), `:index(n):nth(k)` the ones of a row; a row its list keeps hidden to use again is not a second row of
+  that number for Pick. A rule never binds a read-only property (the side bar's `color`, a cover's `padding`:
+  Qt warned once an element and took the property's own binding off). A width, a height or a text's side
+  that had no value of its own follows again when the rule goes (asked of Qt, not guessed from the numbers: a
+  centered text went left, a Hebrew one changed side). A theme's picture asked with one side is drawn at that
+  size. The editor writes and completes `AlignHCenter` by its name.
+  The code's line numbers stay at the view's edge when the code is moved sideways (they went with it), and only
+  the lines in view have one (each line had its item: a pasted text of half a million lines, as many).
 - 📋 **Move to the Recycle Bin** (discussion #288): a play bar button, off until added in Customize interface; it
   asks, stops the file, moves it to the Recycle Bin (the Trash on macOS and Linux) and plays the next item.
 - 🟢 **Delete file on the play bar** (discussion #288, 0.9.5): `TRASH_BUTTON` (id 0x52), off until added in

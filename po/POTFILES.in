@@ -777,6 +777,8 @@ modules/gui/qt/dialogs/preferences/shortcuts_model.cpp
 modules/gui/qt/dialogs/preferences/simple_preferences.cpp
 modules/gui/qt/dialogs/preferences/simple_preferences.hpp
 modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
 modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleLanguages.qml
 modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml
 modules/gui/qt/dialogs/preferences/qml/SettingsAudioOutput.qml

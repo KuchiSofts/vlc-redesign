@@ -19,6 +19,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 - **Customize Player**: a remove button on each control, Undo and Redo (Ctrl+Z, Ctrl+Y), and a dot on
   the palette's items the player already has.
+- **Colors** (Settings > General > Appearance): the design's own greys, Slate (a cool blue-grey), or a
+  theme of your own.
+- **Theme editor**: every color of the interface as a CSS file, edited by sight or as code, shown live,
+  imported and exported.
+- **Any accent color**: a tenth accent cell opens a color picker.
 
 ### Fixed
 

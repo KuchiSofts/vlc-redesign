@@ -18,6 +18,17 @@ What is being worked on, updated as it changes (2026-12-03):
   gets a remove button; Undo and Redo through the session (`ControlbarProfile::layout()`/`setLayout()`); the
   palette marks what the player has. The rail of the library beside the video was a fixed list: it is now the
   sidebar's (`SidebarItems.shown`: order, rows hidden, pins).
+- 🟡 **Colors and a theme editor** (0.9.5, in a test build for the owner): Settings > Appearance > Colors offers
+  Original, Slate (each grey of the design given a cool hue, its OKLab lightness kept: every contrast stays) and
+  Custom, a theme written as CSS custom properties (`--background`, `--surface`, `--text`... and any single color
+  of the design as `--design-rrggbb`), the greys between the roles mixed in OKLab. The theme editor docks on the
+  end side, Settings hidden behind it, the interface drawn live: a visual side (a sample, palettes to start from,
+  each role with a color picker, its hex and its text contrast) and a code side (colors, line numbers, the lines
+  it cannot read), import and export. QML, the native dialogs and the menus follow. A tenth accent cell takes any
+  color. Engine: `util/redesign_palette.*`, editor: `dialogs/preferences/theme_editor.*`, `ThemeEditor.qml`,
+  `ColorPickerPopup.qml`. 25 new texts, not sent to Weblate until the owner chooses it.
+- 📋 **Move to the Recycle Bin** (discussion #288): a play bar button, off until added in Customize interface; it
+  asks, stops the file, moves it to the Recycle Bin (the Trash on macOS and Linux) and plays the next item.
 
 - 🟢 **Screenshot pass of the desktop, second round** (10 Nov): Artists/Albums/Genres/Recent on the redesign's cards,
   lists in the design's type (max 1200 wide), the TV guide's Update + empty state (D08), TV header at 1024, Settings

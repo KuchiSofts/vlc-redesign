@@ -98,7 +98,7 @@ FocusScope {
         implicitHeight: row.implicitHeight + 2 * VLCStyle.dp(8, VLCStyle.scale)
 
         radius: VLCStyle.dp(10, VLCStyle.scale)
-        color: resumePanel.darkTheme ? "#F2191919" : "#F2ABABAA"
+        color: resumePanel.darkTheme ? VLCStyle.redesign.tinted("#F2191919") : VLCStyle.redesign.tinted("#F2ABABAA")
         // the frame of the main window
         border.width: 1
         border.color: VLCStyle.redesign.color(VLCStyle.redesign.windowBorder, undefined, resumePanel.darkTheme)
@@ -178,7 +178,7 @@ FocusScope {
             text: button.text
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            color: button.primary ? "#0E0E0E"
+            color: button.primary ? VLCStyle.redesign.tinted("#0E0E0E")
                                   : VLCStyle.redesign.color(VLCStyle.redesign.textSecondary, "#4d4d4d",
                                                             resumePanel.darkTheme)
             font.family: VLCStyle.redesign.fontFamily

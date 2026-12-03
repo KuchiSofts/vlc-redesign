@@ -688,8 +688,8 @@ ColumnLayout {
     // the light one
     component ListScrollBar: Controls.ScrollBar {
         policy: Controls.ScrollBar.AsNeeded
-        palette.mid: VLCStyle.palette.isDark ? undefined : "#6b6b6b"
-        palette.dark: VLCStyle.palette.isDark ? undefined : "#2e2e2e"
+        palette.mid: VLCStyle.palette.isDark ? undefined : VLCStyle.redesign.tinted("#6b6b6b")
+        palette.dark: VLCStyle.palette.isDark ? undefined : VLCStyle.redesign.tinted("#2e2e2e")
     }
 
     component BusyDot: Item {

@@ -5,6 +5,8 @@ libqt_plugin_la_SOURCES = \
 	dialogs/preferences/audio_output_device.hpp \
 	dialogs/preferences/audio_output_preview.cpp \
 	dialogs/preferences/audio_output_preview.hpp \
+	dialogs/preferences/theme_editor.cpp \
+	dialogs/preferences/theme_editor.hpp \
 	dialogs/preferences/config_model_effects.cpp \
 	dialogs/preferences/config_values.hpp \
 	dialogs/preferences/config_model_audioscrobbler.cpp \
@@ -298,6 +300,7 @@ libqt_plugin_la_SOURCES = \
 	util/redesign_widget_theme.cpp util/redesign_widget_theme.hpp \
 	util/redesign_window_frame.cpp util/redesign_window_frame.hpp \
 	util/redesign_accent.cpp util/redesign_accent.hpp \
+	util/redesign_palette.cpp util/redesign_palette.hpp \
 	util/covergenerator.cpp \
 	util/covergenerator.hpp \
 	util/imageluminanceextractor.cpp util/imageluminanceextractor.hpp \

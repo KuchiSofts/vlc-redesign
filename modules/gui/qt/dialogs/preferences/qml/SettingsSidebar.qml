@@ -57,8 +57,8 @@ Item {
             policy: categoryFlick.contentHeight > categoryFlick.height ? ScrollBar.AlwaysOn
                                                                        : ScrollBar.AlwaysOff
             // Basic's handle is light grey: darker in the light theme
-            palette.mid: VLCStyle.palette.isDark ? undefined : "#6b6b6b"
-            palette.dark: VLCStyle.palette.isDark ? undefined : "#2e2e2e"
+            palette.mid: VLCStyle.palette.isDark ? undefined : VLCStyle.redesign.tinted("#6b6b6b")
+            palette.dark: VLCStyle.palette.isDark ? undefined : VLCStyle.redesign.tinted("#2e2e2e")
         }
 
         Column {
@@ -118,7 +118,7 @@ Item {
                             color: VLCStyle.redesign.highContrast
                                    ? (entry.current || item.hovered) ? VLCStyle.redesign.buttonBackground : "transparent"
                                    : entry.current ? root.c("#222222")
-                                   : item.hovered ? (root.dark ? "#1d1d1d" : root.c("#222222")) : "transparent"
+                                   : item.hovered ? (root.dark ? VLCStyle.redesign.tinted("#1d1d1d") : root.c("#222222")) : "transparent"
                             border.width: item.visualFocus
                                           || (VLCStyle.redesign.highContrast && (item.hovered || entry.current)) ? 1 : 0
                             border.color: VLCStyle.redesign.highContrast

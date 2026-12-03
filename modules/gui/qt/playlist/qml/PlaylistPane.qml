@@ -558,7 +558,7 @@ T.Pane {
                     sourceSize: Qt.size(width, height)
                     smooth: !VLCStyle.redesign.svgExact(width, height, Screen.devicePixelRatio)
                     source: "qrc:///redesign/icons/folder/default.svg"
-                    color: VLCStyle.palette.isDark ? "transparent" : "#2e2e2e"
+                    color: VLCStyle.palette.isDark ? "transparent" : VLCStyle.redesign.tinted("#2e2e2e")
                 }
                 Text {
                     anchors.left: folderIcon.right

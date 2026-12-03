@@ -188,6 +188,27 @@ Dialog {
         return shortcutsLoader.item
     }
 
+    // The theme editor (Appearance > Colors > Edit theme), made when first
+    // opened: Settings hides while it is open, the interface shows each
+    // change
+    Loader {
+        id: themeEditorLoader
+        active: false
+        sourceComponent: ThemeEditor {
+            parent: root.parent
+            onApplied: (text, accent) => appearance.applyTheme(text, accent)
+            onSchemeRequested: (dark) => appearance.previewScheme(dark)
+            onClosed: appearance.restoreScheme()
+        }
+    }
+    readonly property bool themeEditorShown: themeEditorLoader.item !== null && themeEditorLoader.item.visible
+    function themeEditor() {
+        themeEditorLoader.active = true
+        return themeEditorLoader.item
+    }
+    opacity: themeEditorShown ? 0 : 1
+    dim: !themeEditorShown
+
     // The keyboard shortcuts a search finds (by the name of their action)
     ShortcutsModel {
         id: shortcutSearch
@@ -441,8 +462,8 @@ Dialog {
                 anchors.rightMargin: root.px(4)
                 policy: ScrollBar.AsNeeded
                 // Basic's handle is light grey: darker in the light theme
-                palette.mid: VLCStyle.palette.isDark ? undefined : "#6b6b6b"
-                palette.dark: VLCStyle.palette.isDark ? undefined : "#2e2e2e"
+                palette.mid: VLCStyle.palette.isDark ? undefined : VLCStyle.redesign.tinted("#6b6b6b")
+                palette.dark: VLCStyle.palette.isDark ? undefined : VLCStyle.redesign.tinted("#2e2e2e")
             }
 
             Column {
@@ -453,6 +474,9 @@ Dialog {
                 SettingsAppearance {
                     id: appearance
                     width: parent.width
+                    onEditThemeRequested: root.themeEditor().openWith(appearance.selectedPalette,
+                                                                      appearance.selectedThemeText,
+                                                                      VLCStyle.redesign.accent)
                     // (in a search, with its page as the groups of the list)
                     text: searchField.text.length > 0 && root.categoryNames["general"]
                           ? root.categoryNames["general"] + " › " + qsTr("Appearance")
@@ -460,6 +484,7 @@ Dialog {
                     visible: searchField.text.length === 0
                              ? root.selectedCategory === "general"
                              : root.searchMatches([qsTr("Appearance"), qsTr("Theme"), qsTr("Accent color"),
+                                                   qsTr("Colors"), qsTr("Theme editor"),
                                                    qsTr("Interface language"), qsTr("Dark"), qsTr("Light"),
                                                    qsTr("System")])
                 }

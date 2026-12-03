@@ -189,8 +189,10 @@ QColor RedesignAccent::resolve(const QString &value)
 {
     if (isSystemChoice(value))
         return s_instance ? s_instance->systemAccent() : readable(paletteAccent());
+    // (a custom color, chosen freely in Settings, as readable as the design's:
+    // the design's own come out as they are)
     const QColor color(value);
-    return color.isValid() ? color : defaultAccent();
+    return color.isValid() ? readable(color) : defaultAccent();
 }
 
 bool RedesignAccent::eventFilter(QObject *watched, QEvent *event)

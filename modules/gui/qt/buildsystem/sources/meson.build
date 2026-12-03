@@ -6,6 +6,8 @@ qt_plugin_sources = files(
     '../../dialogs/preferences/audio_output_device.hpp',
     '../../dialogs/preferences/audio_output_preview.cpp',
     '../../dialogs/preferences/audio_output_preview.hpp',
+    '../../dialogs/preferences/theme_editor.cpp',
+    '../../dialogs/preferences/theme_editor.hpp',
 
     '../../dialogs/preferences/config_model_effects.cpp',
     '../../dialogs/preferences/config_values.hpp',
@@ -369,6 +371,8 @@ qt_plugin_sources = files(
     '../../util/redesign_window_frame.hpp',
     '../../util/redesign_accent.cpp',
     '../../util/redesign_accent.hpp',
+    '../../util/redesign_palette.cpp',
+    '../../util/redesign_palette.hpp',
     '../../util/covergenerator.cpp',
     '../../util/covergenerator.hpp',
     '../../util/csdbuttonmodel.cpp',

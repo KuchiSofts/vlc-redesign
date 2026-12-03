@@ -18,7 +18,7 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-03, 0.9.5: Customize Player and the player's library fixed).
+Updated as the work moves (last: 2026-12-03, 0.9.5 test build: Customize Player and the player's library fixed, colors and a theme editor, Delete file).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -41,6 +41,9 @@ each reviewed before it is taken.
   the reporter's confirmation is awaited
 - ✅ Customize Player: spacers can be removed again; a remove button, Undo and Redo; the library beside the
   video follows Edit Sidebar
+- 🟡 Colors and a theme editor: Original, Slate or your own theme, every color of the interface as CSS,
+  edited live; any accent color (in a test build)
+- 📋 A play bar button that moves the file playing to the Recycle Bin, off until added (discussion #288)
 - 📋 Android: the next release starts with VideoLAN's latest work merged, and brings the thumb that
   scrolls long lists (discussion #269; ready in the Android repository)
 

@@ -478,7 +478,7 @@ T.Popup {
     // (the texts from the start of the line: the right in a right to left
     // layout)
     component SectionTitle: Text {
-        color: "#6B6B6B"
+        color: VLCStyle.redesign.tinted("#6B6B6B")
         horizontalAlignment: Text.AlignLeft
         elide: Text.ElideRight
         font.family: VLCStyle.redesign.fontFamily

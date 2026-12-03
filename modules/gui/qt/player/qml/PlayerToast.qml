@@ -52,7 +52,7 @@ Rectangle {
         textFormat: Text.PlainText
         text: root.heldText || root.text
         elide: Text.ElideRight
-        color: "#C6C6C6"
+        color: VLCStyle.redesign.tinted("#C6C6C6")
         font.family: VLCStyle.redesign.fontFamily
         font.pixelSize: root.px(14)
     }
@@ -64,7 +64,7 @@ Rectangle {
         anchors.top: label.bottom
         anchors.topMargin: root.px(2)
         text: root.shortcut
-        color: "#8F8F8F"
+        color: VLCStyle.redesign.tinted("#8F8F8F")
         font.family: VLCStyle.redesign.fontFamily
         font.pixelSize: root.px(12)
     }

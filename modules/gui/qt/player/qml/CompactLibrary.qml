@@ -1184,12 +1184,12 @@ FocusScope {
             width: parent.width - 2 * x
             // Figma "Player - Light": two rows, #7D7D7D and #636363
             height: VLCStyle.dp(VLCStyle.palette.isDark ? 1 : 2, VLCStyle.scale)
-            color: VLCStyle.palette.isDark ? "#1B1B1B" : "#636363"
+            color: VLCStyle.palette.isDark ? VLCStyle.redesign.tinted("#1B1B1B") : VLCStyle.redesign.tinted("#636363")
             Rectangle {
                 visible: !VLCStyle.palette.isDark
                 width: parent.width
                 height: VLCStyle.dp(1, VLCStyle.scale)
-                color: "#7d7d7d"
+                color: VLCStyle.redesign.tinted("#7d7d7d")
             }
         }
 
@@ -2021,7 +2021,7 @@ FocusScope {
                     smooth: !VLCStyle.redesign.svgExact(width, height, Screen.devicePixelRatio)
                     fillMode: Image.Pad
                     // Figma "Player - Light": the icons #2E2E2E
-                    color: libraryRow.smallIcon && !VLCStyle.palette.isDark ? "#2e2e2e" : "transparent"
+                    color: libraryRow.smallIcon && !VLCStyle.palette.isDark ? VLCStyle.redesign.tinted("#2e2e2e") : "transparent"
                 }
                 Image {
                     id: coverImage
@@ -2112,7 +2112,7 @@ FocusScope {
         horizontalAlignment: Text.AlignLeft
         verticalAlignment: Text.AlignVCenter
         // (Figma "Player - Light" as dark)
-        color: "#404040"
+        color: VLCStyle.redesign.tinted("#404040")
         font.family: VLCStyle.redesign.fontFamily
         font.pixelSize: VLCStyle.dp(8, VLCStyle.scale)
     }

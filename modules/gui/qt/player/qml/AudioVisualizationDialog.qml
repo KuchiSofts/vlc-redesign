@@ -119,8 +119,8 @@ Controls.Popup {
                 model: Player.audioVisualization
                 Controls.ScrollBar.vertical: Controls.ScrollBar {
                     // Basic's handle is light grey: darker in the light theme
-                    palette.mid: VLCStyle.palette.isDark ? undefined : "#6b6b6b"
-                    palette.dark: VLCStyle.palette.isDark ? undefined : "#2e2e2e"
+                    palette.mid: VLCStyle.palette.isDark ? undefined : VLCStyle.redesign.tinted("#6b6b6b")
+                    palette.dark: VLCStyle.palette.isDark ? undefined : VLCStyle.redesign.tinted("#2e2e2e")
                 }
                 delegate: Controls.ItemDelegate {
                     id: row

@@ -587,7 +587,8 @@ T.ProgressBar {
                         && Player.seekable && Player.length.valid()
                 // Dark/FG/A3 of the design (#5A5A59 in the light theme)
                 color: VLCStyle.redesign.highContrast ? VLCStyle.redesign.textPrimary
-                       : (theme.palette?.isDark ?? VLCStyle.darkPalette.isDark) ? "#6B6B6B" : "#5A5A59"
+                       : (theme.palette?.isDark ?? VLCStyle.darkPalette.isDark) ? VLCStyle.redesign._tint("#6B6B6B", true)
+                                                                                 : VLCStyle.redesign._tint("#5A5A59", false)
                 minimumWidth: VLCStyle.dp(1, VLCStyle.scale)
                 // closer lines are one mark
                 mergeDistance: VLCStyle.dp(2, VLCStyle.scale)

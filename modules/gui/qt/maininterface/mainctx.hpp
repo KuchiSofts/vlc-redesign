@@ -27,6 +27,9 @@
 #include "qt.hpp"
 
 #include <QLockFile>
+#include <QHash>
+
+#include "util/redesign_palette.hpp"
 #include <QtQuick/QQuickView>
 #include <QApplication>
 #include <QQuickItem>
@@ -143,6 +146,13 @@ class MainCtx : public QObject
     // The accent of the system, made readable (RedesignAccent): the one of
     // "Follow the Windows accent color" of Settings > Appearance, followed live
     Q_PROPERTY(QColor systemAccent READ systemAccent NOTIFY systemAccentChanged FINAL)
+    // The palette of the surfaces and texts (RedesignPalette, Settings >
+    // General > Appearance > Colors): the one shown (Settings and the theme
+    // editor preview one before it is saved), the custom theme's text, and
+    // whether it changes any color (the QML colors follow paletteChanged)
+    Q_PROPERTY(QString paletteChoice READ paletteChoice NOTIFY paletteChanged FINAL)
+    Q_PROPERTY(QString paletteTheme READ paletteTheme NOTIFY paletteChanged FINAL)
+    Q_PROPERTY(bool paletteTinted READ paletteTinted NOTIFY paletteChanged FINAL)
     Q_PROPERTY(bool hasVLM READ hasVLM CONSTANT FINAL)
     Q_PROPERTY(bool clientSideDecoration READ useClientSideDecoration NOTIFY useClientSideDecorationChanged FINAL)
     Q_PROPERTY(bool hasFirstrun READ hasFirstrun CONSTANT FINAL)
@@ -360,6 +370,13 @@ public:
     SystemPalette* stylePalette() const { return m_stylePalette; }
     QColor systemAccent() const;
     RedesignAccent* redesignAccent() const { return m_redesignAccent; }
+    QString paletteChoice() const { return m_paletteChoice; }
+    QString paletteTheme() const { return m_paletteTheme; }
+    bool paletteTinted() const { return !m_paletteTint.isNeutral() || !m_paletteScheme.isEmpty(); }
+    // changes with every palette shown (the native dialogs key on it)
+    unsigned paletteRevision() const { return m_paletteRevision; }
+    // a color as the palette shown draws it in the dark or the light scheme
+    Q_INVOKABLE QColor paletteColorFor(const QColor &color, bool dark) const;
     bool hasVLM() const;
     bool useClientSideDecoration() const;
     bool hasFirstrun() const;
@@ -616,6 +633,24 @@ public:
 
     Q_INVOKABLE QVariant settingValue(const QString &key, const QVariant &defaultValue) const;
     Q_INVOKABLE void setSettingValue(const QString &key, const QVariant &value);
+    // The palette (RedesignPalette): a color as the palette shown draws it,
+    // the grey of the design a color it drew came from, a grey of the design
+    // in another palette (Settings shows each one's own), and the palette
+    // previewed (not saved), saved, or the saved one shown again
+    Q_INVOKABLE QColor paletteColor(const QColor &color) const;
+    Q_INVOKABLE QColor paletteDesignColor(const QColor &color) const;
+    Q_INVOKABLE QColor paletteSample(const QString &choice, const QString &theme, const QColor &grey, bool dark) const;
+    Q_INVOKABLE void previewPalette(const QString &choice, const QString &theme);
+    Q_INVOKABLE void savePalette(const QString &choice, const QString &theme);
+    Q_INVOKABLE void restorePalette();
+    // the text of a theme that draws the interface as a palette does (the
+    // theme editor starts from it), and one from the hue of a color
+    Q_INVOKABLE QString paletteThemeText(const QString &choice, const QColor &accent) const;
+    Q_INVOKABLE QString paletteThemeFromColor(const QColor &color, const QColor &accent) const;
+    // A color made as readable as the accents of the design (a custom
+    // accent, RedesignAccent), and the accent Slate comes with
+    Q_INVOKABLE QColor readableAccent(const QColor &color) const;
+    Q_INVOKABLE QColor slateAccent() const;
     // the setting back to its default: gone from the settings file
     Q_INVOKABLE void removeSettingValue(const QString &key);
 
@@ -720,6 +755,18 @@ protected:
     ColorSchemeModel*    m_colorScheme = nullptr;
     SystemPalette*       m_stylePalette = nullptr;
     RedesignAccent*      m_redesignAccent = nullptr;
+    // the palette shown, and the colors it drew (from the greys of the
+    // design) with the greys they came from, both ways
+    QString m_paletteChoice;
+    QString m_paletteTheme;
+    RedesignPalette::Tint m_paletteTint;
+    RedesignPalette::Theme m_paletteScheme;
+    unsigned m_paletteRevision = 0;
+    // (by the scheme too: the bit 32 is the dark one)
+    mutable QHash<quint64, QRgb> m_paletteColors;
+    mutable QHash<quint64, QRgb> m_paletteGreys;
+    bool paletteDark() const;
+    void showPalette(const QString &choice, const QString &theme);
     bool                 m_windowTitlebar = true;
     QMargins             m_windowButtonsInset;
     // NOTE: Ideally this should be a QVLCBool.
@@ -997,6 +1044,9 @@ signals:
 
     /// the accent of the system changed (Follow the Windows accent color)
     void systemAccentChanged();
+
+    /// the palette shown changed (previewed, saved, restored, a profile's)
+    void paletteChanged();
 
 private:
 #ifdef _WIN32

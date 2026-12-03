@@ -219,7 +219,7 @@ T.ToolBar {
             width: parent.width - root.leftPadding - root.rightPadding
             height: 1
             color: VLCStyle.redesign.highContrast ? VLCStyle.redesign.separator
-                   : root.darkTheme ? "#181818" : VLCStyle.redesign.color(VLCStyle.redesign.separator, "#9c9c9b", false)
+                   : root.darkTheme ? VLCStyle.redesign.tinted("#181818") : VLCStyle.redesign.color(VLCStyle.redesign.separator, "#9c9c9b", false)
         }
         // over the first row of the content
         Rectangle {
@@ -229,7 +229,7 @@ T.ToolBar {
             width: parent.width - root.leftPadding - root.rightPadding
             height: 1
             visible: root.darkTheme && !VLCStyle.redesign.highContrast
-            color: "#171717"
+            color: VLCStyle.redesign.tinted("#171717")
         }
     }
 

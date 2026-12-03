@@ -111,10 +111,19 @@ Window {
 
     function setText(value) {
         text = value
-        if (codeArea.text !== value)
+        // (the code view, only while it is the one shown: filling it colors
+        // every line again; onCodeTabChanged fills it when it comes)
+        if (codeTab && codeArea.text !== value)
             codeArea.text = value
         issues = controller.check(value)
-        previewTimer.restart()
+        // shown while it changes: a preview every 50 ms at most, the last
+        // one always (not a wait for the changes to end)
+        if (!previewTimer.running)
+            previewTimer.start()
+    }
+    onCodeTabChanged: {
+        if (codeTab && codeArea.text !== text)
+            codeArea.text = text
     }
 
     // a role's color in the scheme edited (the accent: in both)
@@ -265,7 +274,7 @@ Window {
 
     Timer {
         id: previewTimer
-        interval: 60
+        interval: 50
         onTriggered: root.preview()
     }
 
@@ -624,8 +633,11 @@ Window {
             clip: true
             contentHeight: visualColumn.implicitHeight + root.px(16)
             boundsBehavior: Flickable.StopAtBounds
-            // (the app's own scroll bar: there whenever the page is longer)
-            T.ScrollBar.vertical: Widgets.ScrollBarExt { }
+            // (the app's own scroll bar: there whenever the page is longer,
+            // not only while it moves)
+            T.ScrollBar.vertical: Widgets.ScrollBarExt {
+                policy: visualFlick.contentHeight > visualFlick.height ? T.ScrollBar.AlwaysOn : T.ScrollBar.AlwaysOff
+            }
 
             Column {
                 id: visualColumn
@@ -1320,8 +1332,12 @@ Window {
                     anchors.fill: parent
                     anchors.margins: 1
                     boundsBehavior: Flickable.StopAtBounds
-                    T.ScrollBar.vertical: Widgets.ScrollBarExt { }
-                    T.ScrollBar.horizontal: Widgets.ScrollBarExt { }
+                    T.ScrollBar.vertical: Widgets.ScrollBarExt {
+                        policy: codeFlick.contentHeight > codeFlick.height ? T.ScrollBar.AlwaysOn : T.ScrollBar.AlwaysOff
+                    }
+                    T.ScrollBar.horizontal: Widgets.ScrollBarExt {
+                        policy: codeFlick.contentWidth > codeFlick.width ? T.ScrollBar.AlwaysOn : T.ScrollBar.AlwaysOff
+                    }
 
                     TextArea.flickable: TextArea {
                         id: codeArea

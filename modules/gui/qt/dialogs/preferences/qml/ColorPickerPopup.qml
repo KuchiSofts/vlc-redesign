@@ -62,24 +62,55 @@ Popup {
         if (!hexField.activeFocus)
             hexField.text = hexOf(value)
         if (notify !== false)
-            changed(value)
+            _say()
     }
     function update() {
         if (!hexField.activeFocus)
             hexField.text = hexOf(value)
-        changed(value)
+        _say()
+    }
+    // `changed`, at most thirty times a second: a fast mouse moves a thousand
+    // times a second over the square, and each change redraws the interface
+    function _say() {
+        if (!sayTimer.running)
+            sayTimer.start()
     }
     function accept() {
+        // (the last color, said before it closes)
+        if (sayTimer.running) {
+            sayTimer.stop()
+            changed(value)
+        }
         _done = true
         accepted(value)
         close()
+    }
+
+    Timer {
+        id: sayTimer
+        interval: 33
+        onTriggered: root.changed(root.value)
     }
 
     modal: true
     // (the interface stays bright: it shows each color as it is picked)
     dim: false
     focus: true
-    closePolicy: Popup.CloseOnEscape
+    // Escape cancels; a press outside keeps the color, as OK does
+    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+    onAboutToHide: {
+        if (!_done && !_escaped) {
+            if (sayTimer.running) {
+                sayTimer.stop()
+                changed(value)
+            }
+            _done = true
+            accepted(value)
+        }
+        _escaped = false
+    }
+    // (Escape, seen as it comes: the close that follows is a Cancel)
+    property bool _escaped: false
     anchors.centerIn: centered ? parent : null
     padding: px(16)
     width: px(360)
@@ -96,6 +127,12 @@ Popup {
     }
 
     contentItem: FocusScope {
+        Keys.onShortcutOverride: (event) => {
+            if (event.key === Qt.Key_Escape) {
+                root._escaped = true
+                sayTimer.stop()
+            }
+        }
         // (a popup: not under the mirrored interface, right to left)
         LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
         LayoutMirroring.childrenInherit: true
@@ -336,7 +373,11 @@ Popup {
                 spacing: root.px(10)
                 ActionButton {
                     text: qsTr("Cancel")
-                    onClicked: root.close()
+                    onClicked: {
+                        root._escaped = true
+                        sayTimer.stop()
+                        root.close()
+                    }
                 }
                 ActionButton {
                     text: qsTr("OK")

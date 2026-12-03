@@ -281,7 +281,9 @@ Window {
         if (r.y < codeFlick.contentY || r.y + r.height > codeFlick.contentY + codeFlick.height)
             codeFlick.contentY = Math.max(0, Math.min(Math.max(0, codeFlick.contentHeight - codeFlick.height),
                                                       r.y - codeFlick.height / 3))
+        // (the line's own height: one with letters of another font is taller)
         flashLine.y = r.y
+        flashLine.height = r.height
         flashFade.restart()
     }
 
@@ -1721,6 +1723,20 @@ Window {
                 id: codeMetrics
                 font: codeArea.font
             }
+            // The step from one line of the code to the next, as a text field
+            // lays two lines out: a whole number of pixels, which the font's
+            // own line spacing is not (17 against 16.92: the line numbers
+            // would be a line off 200 lines down, and sooner at other sizes)
+            TextEdit {
+                id: codeStep
+                visible: false
+                enabled: false
+                readOnly: true
+                Accessible.ignored: true
+                textFormat: TextEdit.PlainText
+                font: codeArea.font
+                text: "0\n0"
+            }
 
             Rectangle {
                 id: codeFrame
@@ -1733,12 +1749,20 @@ Window {
                 color: root.c("#090909")
                 border.color: codeArea.activeFocus ? VLCStyle.redesign.accent : root.c("#373737")
                 clip: true
+                // (the code reads left to right in every language: its line
+                // numbers stay on the left and keep their side, the scroll
+                // bar and the count of a rule's elements stay on the right,
+                // off the numbers)
+                LayoutMirroring.enabled: false
+                LayoutMirroring.childrenInherit: true
 
                 Flickable {
                     id: codeFlick
                     anchors.fill: parent
                     anchors.margins: 1
                     boundsBehavior: Flickable.StopAtBounds
+                    // (the code moved sideways stays off the frame's border)
+                    clip: true
                     T.ScrollBar.vertical: Widgets.ScrollBarExt {
                         colorContext.palette: VLCStyle.palette
                         policy: codeFlick.contentHeight > codeFlick.height ? T.ScrollBar.AlwaysOn : T.ScrollBar.AlwaysOff
@@ -1750,8 +1774,6 @@ Window {
 
                     TextArea.flickable: TextArea {
                         id: codeArea
-                        // (the code reads left to right in every language)
-                        LayoutMirroring.enabled: false
                         horizontalAlignment: TextEdit.AlignLeft
                         wrapMode: TextEdit.NoWrap
                         textFormat: TextEdit.PlainText
@@ -1868,7 +1890,6 @@ Window {
                             z: -1
                             x: gutter.width
                             width: Math.max(codeArea.width, codeFlick.width) - gutter.width
-                            height: codeMetrics.lineSpacing
                             color: VLCStyle.redesign.accent
                             opacity: 0
                             NumberAnimation {
@@ -1888,21 +1909,59 @@ Window {
                         // million lines would make as many items.
                         Rectangle {
                             id: gutter
-                            readonly property real line: Math.max(1, codeMetrics.lineSpacing)
-                            readonly property int first: Math.max(0, Math.floor((codeFlick.contentY - codeArea.topPadding) / line))
+                            readonly property real line: Math.max(1, codeStep.contentHeight / 2)
+                            // The lines in view and where the text has each:
+                            // [number, baseline, number, baseline...]. Not a multiple
+                            // of one line's height: a line with letters the
+                            // code's font has not (a comment in Hebrew, an
+                            // emoji) is drawn in another font and can be
+                            // taller. Read again when the text is laid out
+                            // anew, and once the controller has the text.
+                            readonly property var lines: {
+                                void (codeArea.contentHeight + codeArea.length)
+                                if (!controller.document)
+                                    return []
+                                return controller.linesInView(codeFlick.contentY - codeArea.topPadding, codeFlick.height)
+                            }
+                            // (the lines the theme cannot read, by their number)
+                            readonly property var wrongLines: {
+                                const lines = {}
+                                for (const issue of root.issues)
+                                    lines[issue.line] = true
+                                return lines
+                            }
                             x: codeFlick.contentX
                             y: codeFlick.contentY
                             width: root.px(16) + codeMetrics.advanceWidth(String(Math.max(10, codeArea.lineCount)))
                             height: codeFlick.height
                             color: root.c("#090909")
+                            // (inside the frame's rounded border, not over it)
+                            topLeftRadius: Math.max(0, codeFrame.radius - codeFrame.border.width)
+                            bottomLeftRadius: topLeftRadius
                             Repeater {
-                                model: Math.max(0, Math.min(codeArea.lineCount - gutter.first,
-                                                            Math.ceil(codeFlick.height / gutter.line) + 1))
+                                id: gutterRows
+                                // As many as the view can show, with room for lines
+                                // shorter than the code's own: typing a line makes none.
+                                // Counted once the sizes settle: as the editor opens, its
+                                // height and font change several times, and each new
+                                // count makes every row anew.
+                                readonly property int wanted: codeStep.contentHeight > 0
+                                    ? Math.max(1, Math.ceil(codeFlick.height / (gutter.line * 0.75)) + 2) : 0
+                                function settle() {
+                                    model = wanted
+                                }
+                                onWantedChanged: Qt.callLater(settle)
+                                Component.onCompleted: Qt.callLater(settle)
+                                model: 0
                                 Text {
                                     required property int index
-                                    readonly property int number: gutter.first + index + 1
-                                    readonly property bool wrong: root.issues.some(issue => issue.line === number)
-                                    y: codeArea.topPadding + (number - 1) * gutter.line - codeFlick.contentY
+                                    readonly property int number: gutter.lines[2 * index] ?? 0
+                                    readonly property bool wrong: gutter.wrongLines[number] === true
+                                    visible: number > 0
+                                    Accessible.ignored: true
+                                    // (on the line's baseline: a taller line has it lower)
+                                    y: codeArea.topPadding + (gutter.lines[2 * index + 1] ?? 0) - baselineOffset
+                                       - codeFlick.contentY
                                     width: gutter.width - root.px(6)
                                     height: gutter.line
                                     text: number
@@ -2003,7 +2062,7 @@ Window {
             x: Math.max(root.px(8), Math.min(at.x, content.width - width - root.px(8)))
             // (under the cursor; over it when there is no room under)
             y: at.y + height + root.px(4) <= content.height ? at.y + root.px(2)
-                                                            : at.y - codeMetrics.lineSpacing - height - root.px(2)
+                                                            : at.y - codeArea.cursorRectangle.height - height - root.px(2)
             radius: root.px(6)
             color: root.c("#202020")
             border.color: root.c("#373737")

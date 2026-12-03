@@ -25,6 +25,7 @@
 #include <QQuickTextDocument>
 #include <QQuickWindow>
 
+#include <atomic>
 #include <vector>
 
 class QTextDocument;
@@ -128,6 +129,13 @@ public:
     Q_INVOKABLE QString exportPath() const;
     Q_INVOKABLE bool writeFile(const QString &path, const QString &text) const;
 
+    // The lines of the code between two heights of the text, for their
+    // numbers: [number (from 1), baseline, number, baseline...], each where
+    // the text itself has the line. (Not a multiple of one line's height: a
+    // line with letters the code's font has not, a comment in Hebrew, is
+    // drawn in another font and can be taller, its baseline lower.)
+    Q_INVOKABLE QVariantList linesInView(qreal top, qreal height) const;
+
 signals:
     void documentChanged();
 
@@ -144,10 +152,12 @@ private:
 // got another index), so the rules are matched again there and only then.
 // It looks at a frame of the window in which an element's children changed
 // (Qt marks such an element for the renderer: read here, before the renderer
-// takes the marks), and when a row's index changes; never more often than
-// what the last matching cost allows, and every two seconds besides (a
-// window that draws nothing, an element's name changed). An interface whose
-// elements stay the same ones costs nothing, still or moving.
+// takes the marks, and once more as it takes them, for what was marked in
+// between), and when a row's index changes; never more often than what the
+// last matching cost allows, and every two seconds besides (a window that
+// draws nothing, an element's name changed). An interface whose elements
+// stay the same ones costs nothing, still or moving.
+// (Without Qt's private headers it looks at every frame that is drawn.)
 //
 // It keeps the interface as it last saw it, a tree beside the items' own:
 // an element is known again by its place among its parent's children, and
@@ -187,6 +197,19 @@ public:
     // writing's direction). Given a value and given it back, it must follow
     // again: its old number written back would be a value of its own.
     Q_INVOKABLE bool unset(QQuickItem *item, const QString &property) const;
+    // A property that was unset() when a theme took it, given back just
+    // now, follows again. Not when the element's own binding is back on it
+    // (it had one, with no value at that moment), nor when the interface
+    // gave it another value since: `themed` is what the theme had set.
+    Q_INVOKABLE void follow(QQuickItem *item, const QString &property, const QVariant &themed) const;
+    // Made whole. A view makes a row beyond its edge over several frames:
+    // it is among its parent's children before its own bindings are on it,
+    // and Qt drops for good the binding of a property written before then.
+    // Such an element is not to be given anything; it is told again, by
+    // changed(), once it is whole.
+    Q_INVOKABLE bool complete(QQuickItem *item) const;
+    // one of the elements last seen is not whole yet
+    Q_INVOKABLE bool unmade() const { return m_unmade; }
 
 signals:
     void scopeChanged();
@@ -202,6 +225,9 @@ private slots:
     // it is itself a reason to look
     void stir();
     void later();
+    // the window gives its elements to the renderer (on the thread that
+    // draws, this one waiting)
+    void synced();
 
 private:
     struct Node
@@ -213,6 +239,8 @@ private:
         double index = -1.;
         // its object name (a rule can name an element by it)
         QString name;
+        // made whole when seen (see complete)
+        bool complete = true;
         std::vector<Node> kids;
     };
 
@@ -220,6 +248,8 @@ private:
     void frame();
     void look();
     void forget();
+    void soon(qint64 wait);
+    quint64 marks() const;
     bool skipped(const QQuickItem *item) const;
     static double indexOf(QQuickItem *item, int &at);
     void take(Node &node, QQuickItem *item, int depth);
@@ -234,6 +264,11 @@ private:
     bool m_looking = false;
     // something may have changed since the last look
     bool m_stirred = false;
+    // an element seen is not whole yet, and for how many looks in a row
+    bool m_unmade = false;
+    int m_waits = 0;
+    // the marks read at the last frame (0: none, or taken since)
+    std::atomic<quint64> m_marks { 0 };
     QElapsedTimer m_since;
     qint64 m_gap = 0;
     QTimer m_later;

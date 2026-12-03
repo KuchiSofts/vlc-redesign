@@ -30,7 +30,7 @@ What is being worked on, updated as it changes (2026-12-03):
   over the interface: the element under the pointer outlined and named, a click opens its background and text
   colors: its role, or that color alone as --design-rrggbb), 10 built-in themes (themes/*.css: Midnight, Graphite,
   OLED Black, Ocean, Forest, Rose, Sandstone, Paper, Aurora, Neon). v3 (12-03, the owner's "everything
-  editable"): element rules in the theme (`PlayButton { scale: 1.2; }`, `SideNavigationPane Text { ... }`,
+  editable"): element rules in the theme (`PlayButton { scale: 1.2; }`, `Sidebar Text { ... }`,
   `#name { ... }`: any property of any element; `ElementRule`, `withElementProperty`), applied by
   `ThemeStyler.qml` through Bindings that give each property back when the rule goes; Pick shows the element and
   what holds it with their properties, each editable, and any other by its name. VLC's older color system
@@ -66,7 +66,21 @@ What is being worked on, updated as it changes (2026-12-03):
   centered text went left, a Hebrew one changed side). A theme's picture asked with one side is drawn at that
   size. The editor writes and completes `AlignHCenter` by its name.
   The code's line numbers stay at the view's edge when the code is moved sideways (they went with it), and only
-  the lines in view have one (each line had its item: a pasted text of half a million lines, as many).
+  the lines in view have one (each line had its item: a pasted text of half a million lines, as many). Each number
+  sits on its line at every size (the step was the font's line spacing, 16.92 pixels where the text field uses 17:
+  a line off 200 lines down); in a right-to-left interface the numbers keep their side and the scroll bar stays
+  off them.
+  v7 (12-03, after the fourth review): an element still being made is given nothing until it is whole (a list's
+  row beyond its edge is among its parent's children before its own bindings are on it: a rule's width set then
+  made Qt drop the row's own width for good); the watcher tells it once it is whole. A value given back never
+  takes the element's own binding off (`width: wide ? 300 : undefined` lost its binding when the rule went while
+  it gave no value): the watcher's `follow` resets only a value the theme left there. The watcher reads the marks
+  again right before the renderer takes them (`beforeSynchronizing`), so a child that a rule's own value made, or
+  one made just before a picture of the window, has its rules at once and not at the two-second look. Built
+  without Qt's private headers (`QT_DECLARATIVE_PRIVATE` not set) the watcher still works: it looks while the
+  window draws. The line numbers are read from the text's own layout (`linesInView`): a line with Hebrew or an
+  emoji is drawn in another font and can be taller, and every number under it was off. A theme's picture that
+  cannot be scaled and is larger than asked is not drawn (it was cropped, or stretched its element).
 - 📋 **Move to the Recycle Bin** (discussion #288): a play bar button, off until added in Customize interface; it
   asks, stops the file, moves it to the Recycle Bin (the Trash on macOS and Linux) and plays the next item.
 - 🟢 **Delete file on the play bar** (discussion #288, 0.9.5): `TRASH_BUTTON` (id 0x52), off until added in

@@ -1879,20 +1879,31 @@ Window {
                             }
                         }
 
-                        // the line numbers, a line the theme cannot read in red
-                        Column {
+                        // The line numbers, a line the theme cannot read in red.
+                        // They stay at the view's edge when the code is moved
+                        // sideways (the code passes under them), and only the
+                        // lines in view have one: a pasted text of half a
+                        // million lines would make as many items.
+                        Rectangle {
                             id: gutter
-                            x: 0
-                            y: codeArea.topPadding
+                            readonly property real line: Math.max(1, codeMetrics.lineSpacing)
+                            readonly property int first: Math.max(0, Math.floor((codeFlick.contentY - codeArea.topPadding) / line))
+                            x: codeFlick.contentX
+                            y: codeFlick.contentY
                             width: root.px(16) + codeMetrics.advanceWidth(String(Math.max(10, codeArea.lineCount)))
+                            height: codeFlick.height
+                            color: root.c("#090909")
                             Repeater {
-                                model: codeArea.lineCount
+                                model: Math.max(0, Math.min(codeArea.lineCount - gutter.first,
+                                                            Math.ceil(codeFlick.height / gutter.line) + 1))
                                 Text {
                                     required property int index
-                                    readonly property bool wrong: root.issues.some(issue => issue.line === index + 1)
+                                    readonly property int number: gutter.first + index + 1
+                                    readonly property bool wrong: root.issues.some(issue => issue.line === number)
+                                    y: codeArea.topPadding + (number - 1) * gutter.line - codeFlick.contentY
                                     width: gutter.width - root.px(6)
-                                    height: codeMetrics.lineSpacing
-                                    text: index + 1
+                                    height: gutter.line
+                                    text: number
                                     horizontalAlignment: Text.AlignRight
                                     color: wrong ? "#e15033" : root.c("#404040")
                                     font: codeArea.font

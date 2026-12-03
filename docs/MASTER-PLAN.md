@@ -49,6 +49,8 @@ What is being worked on, updated as it changes (2026-12-03):
   elements that changed, and only those are matched (`passAt`), before that frame is drawn. A 6,100-element
   interface: a look 0.2 to 0.4 ms, a changed part of four elements 0.01 ms, everything 10 to 30 ms (once, when
   the rules change). ThemeHighlight finds its elements when they change and only places them at each look.
+  The code's line numbers stay at the view's edge when the code is moved sideways (they went with it), and only
+  the lines in view have one (each line had its item: a pasted text of half a million lines, as many).
 - 📋 **Move to the Recycle Bin** (discussion #288): a play bar button, off until added in Customize interface; it
   asks, stops the file, moves it to the Recycle Bin (the Trash on macOS and Linux) and plays the next item.
 

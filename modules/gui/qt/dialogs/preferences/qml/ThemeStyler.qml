@@ -26,9 +26,11 @@ import VLC.Style
 // matching(selector) gives the elements a selector names (the editor shows
 // them); typeNames() and propertiesOf() feed its completion.
 //
-// A theme is a file people share: a rule only sets what is a number, a yes or
-// no, or a color, the name of a font, and an icon's picture: one of VLC's own
-// by its name, icon(play), or one written in the theme itself as a PNG,
+// A theme is a file people share. A rule sets only what a look is made of
+// (MainCtx.paletteRuleProperties: colors, sizes, places, fonts, an icon),
+// never what an element does or holds, and only as a number, a yes or no, a
+// color, the name of a font, or an icon's picture: one of VLC's own by its
+// name, icon(play), or one written in the theme itself as a PNG,
 // url(data:image/png;base64,...). Never a text, an address or a file: a theme
 // cannot make the interface load anything.
 // A value: a number ("12", "12px": pixels of the design, scaled as the
@@ -42,12 +44,15 @@ Item {
 
     readonly property var rules: MainCtx.paletteElementRules
     property string _applied: ""
-    // the items seen: item -> { type, name, nth, index, bindings: { "property":
-    // Binding }, resets: ["property"] }
-    property var _styled: new Map()
-    property int _passes: 0
-    // VLC's own icons by their names (asked once)
-    property var _icons: null
+    // the rules read once for each change: [{ steps, properties }]
+    property var _parsed: []
+    // The interface as the last pass saw it, a tree of entries beside the
+    // items' own: { item, type, name, nth, index, moved, bindings: {
+    // "property": Binding }, kids: [entry] }. An item is found again by its
+    // place among its parent's children, never by a search (a Map of QML is
+    // searched from its start: thousands of items at each pass).
+    property var _tree: null
+    property bool _told: false
 
     visible: false
 
@@ -57,17 +62,9 @@ Item {
             VLCStyle.themeStyler = null
     }
 
-    // (kept for each item: asked for every item of the window at each pass)
-    property var _types: new Map()
     function typeOf(item) {
-        let type = _types.get(item)
-        if (type === undefined) {
-            type = String(item).split(/[_(]/)[0]
-            if (type.startsWith("QQuick"))
-                type = type.slice(6)
-            _types.set(item, type)
-        }
-        return type
+        const type = String(item).split(/[_(]/)[0]
+        return type.startsWith("QQuick") ? type.slice(6) : type
     }
     // one of VLC's components (a file of its own), not a plain Item, Text...
     function _isComponent(item) {
@@ -82,10 +79,11 @@ Item {
         }
         return typeof index === "number" && index >= 0 ? index : -1
     }
+    function _named(name) {
+        return /^[A-Za-z_][A-Za-z0-9_]*$/.test(name)
+    }
     function iconNames() {
-        if (_icons === null)
-            _icons = MainCtx.paletteIconNames()
-        return _icons
+        return MainCtx.paletteIconNames()
     }
 
     // ---- selectors
@@ -124,30 +122,52 @@ Item {
         return (step.nth === undefined || entry.nth === step.nth)
             && (step.index === undefined || entry.index === step.index)
     }
-    // chain: the entries from the scope down to the element (the last one)
+    // chain: the entries from the scope down to the element (the last one).
+    // Each step finds its element going up: "directly inside" on the one
+    // just above, "inside" on any above. Every place a step can be at is
+    // kept (an outer B can be the one "A > B C" means), a row of yes and no
+    // for each step: steps x depth, never more.
     function _matches(steps, chain) {
-        if (steps.length === 0)
+        const last = steps.length - 1
+        const end = chain.length - 1
+        if (last < 0 || !_stepMatches(steps[last], chain[end]))
             return false
-        let at = chain.length - 1
-        if (!_stepMatches(steps[steps.length - 1], chain[at]))
-            return false
-        for (let s = steps.length - 2; s >= 0; --s) {
-            --at
+        if (last === 0)
+            return true
+        // at[c]: the steps from the current one down match with it on chain[c]
+        let at = []
+        at[end] = true
+        for (let s = last - 1; s >= 0; --s) {
+            const above = []
+            let any = false
             if (steps[s + 1].child) {
-                if (at < 0 || !_stepMatches(steps[s], chain[at]))
-                    return false
+                for (let c = 1; c <= end; ++c) {
+                    if (at[c] === true && _stepMatches(steps[s], chain[c - 1])) {
+                        above[c - 1] = true
+                        any = true
+                    }
+                }
             } else {
-                while (at >= 0 && !_stepMatches(steps[s], chain[at]))
-                    --at
-                if (at < 0)
-                    return false
+                let below = false
+                for (let c = end; c >= 0; --c) {
+                    if (below && _stepMatches(steps[s], chain[c])) {
+                        above[c] = true
+                        any = true
+                    }
+                    if (at[c] === true)
+                        below = true
+                }
             }
+            if (!any)
+                return false
+            at = above
         }
         return true
     }
 
     // every item under the scope with its chain: visit(item, chain) for each
-    // (false: not what is inside it)
+    // (false: not what is inside it). Called for what the editor asks (a
+    // pick, a rule shown), never from a binding: it reads every item.
     function _each(visit) {
         const walk = (item, chain, nth) => {
             if (!item || root.skip.includes(item))
@@ -187,32 +207,40 @@ Item {
         return found
     }
 
-    // An element's step: its name, or its type with the row it is (a list's)
-    // or which of its type it is in what holds it
+    // An element's step: its name or its type, with the row it is (a list's)
+    // and, when another in what holds it would read the same, which of its
+    // type it is there
     function _stepOf(item) {
-        const name = item.objectName ?? ""
-        if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(name))
-            return "#" + name
         const type = typeOf(item)
+        const name = item.objectName ?? ""
+        const named = _named(name)
         const index = _indexOf(item)
-        if (index >= 0)
-            return type + ":index(" + index + ")"
+        let same = 0
+        let nth = 0
+        let twin = false
         const parent = item.parent
         if (parent) {
-            let same = 0
-            let nth = 0
             const children = parent.children
             for (let i = 0; i < children.length; ++i) {
-                if (typeOf(children[i]) === type) {
+                const other = children[i]
+                const alike = typeOf(other) === type
+                if (alike)
                     ++same
-                    if (children[i] === item)
-                        nth = same
+                if (other === item) {
+                    nth = same
+                    continue
                 }
+                if (named ? (other.objectName ?? "") === name
+                          : alike && (index < 0 || _indexOf(other) === index))
+                    twin = true
             }
-            if (same > 1)
-                return type + ":nth(" + nth + ")"
         }
-        return type
+        let step = named ? "#" + name : type
+        if (index >= 0)
+            step += ":index(" + index + ")"
+        if (twin && nth > 0)
+            step += ":nth(" + nth + ")"
+        return step
     }
     // A selector that names this element alone: itself, then what holds it,
     // step by step, until one element is left and one of VLC's components (or
@@ -253,7 +281,7 @@ Item {
             const entry = chain[chain.length - 1]
             if (entry.type !== "Item")
                 names.add(entry.type)
-            if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(entry.name))
+            if (_named(entry.name))
                 names.add("#" + entry.name)
             return true
         })
@@ -294,11 +322,12 @@ Item {
                 continue
             let kind = typeof value
             if (name === "source") {
-                // an icon of VLC's (an Image drawn from its own files): by its name
-                const icon = /^qrc:\/+redesign\/icons\/([A-Za-z0-9-]+)\/default\.svg$/.exec(String(value))
+                // an icon of VLC's (an Image drawn from its own files): by its
+                // name, and its state when it is not the plain one
+                const icon = /^qrc:\/+redesign\/icons\/([A-Za-z0-9-]+)\/([A-Za-z0-9-]+)\.svg$/.exec(String(value))
                 if (item.sourceSize === undefined || !icon)
                     continue
-                value = "icon(" + icon[1] + ")"
+                value = icon[2] === "default" ? "icon(" + icon[1] + ")" : "icon(" + icon[1] + "/" + icon[2] + ")"
                 kind = "icon"
             } else if (_isColor(value)) {
                 kind = "color"
@@ -330,14 +359,20 @@ Item {
         const t = String(text).trim()
         if (name === "source") {
             // an icon's picture: one of VLC's own, or a PNG written in the
-            // theme (never a file's or a site's address)
+            // theme (never a file's or a site's address). The PNG is drawn by
+            // VLC's own provider (image://themeicon), which checks it again.
             if (item.sourceSize === undefined)
                 return undefined
-            const icon = /^icon\(\s*([A-Za-z0-9][A-Za-z0-9-]*)\s*\)$/.exec(t)
-            if (icon)
-                return iconNames().includes(icon[1]) ? "qrc:///redesign/icons/" + icon[1] + "/default.svg" : undefined
-            const data = /^(?:url\(\s*)?["']?(data:image\/png;base64,[A-Za-z0-9+\/=]+)["']?(?:\s*\))?$/.exec(t)
-            return data && data[1].length <= 130000 ? data[1] : undefined
+            const icon = /^icon\(\s*([A-Za-z0-9][A-Za-z0-9-]*)(?:\/([A-Za-z0-9][A-Za-z0-9-]*))?\s*\)$/.exec(t)
+            if (icon) {
+                const state = icon[2] ?? "default"
+                return MainCtx.paletteIconExists(icon[1], state)
+                       ? "qrc:///redesign/icons/" + icon[1] + "/" + state + ".svg" : undefined
+            }
+            const data = /^(?:url\(\s*)?["']?data:image\/png;base64,([A-Za-z0-9+\/=]+)["']?(?:\s*\))?$/.exec(t)
+            if (!data || data[1].length > 130000)
+                return undefined
+            return "image://themeicon/" + data[1].replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
         }
         if (typeof current === "number") {
             const number = t.endsWith("%") ? parseFloat(t) / 100
@@ -354,13 +389,14 @@ Item {
                 return undefined
             }
         }
-        if (typeof current === "string" && (name === "font.family" || name === "family"))
-            return t.replace(/^["']|["']$/g, "")
+        if (typeof current === "string" && name === "font.family")
+            return t.replace(/^["']|["']$/g, "").slice(0, 64)
         return undefined
     }
 
-    // A number kept within what the interface can draw: a shared theme must
-    // not ask for a texture of a million pixels, nor a text of none
+    // A number kept within what an interface is made of: no size of a
+    // million pixels, no text of none (what is still too much for a
+    // computer is the start guard's to catch, MainCtx.paletteRulesOff)
     function _clamped(name, number) {
         if (name === "opacity")
             return Math.max(0, Math.min(1, number))
@@ -370,7 +406,7 @@ Item {
             return Math.max(1, Math.min(400, Math.round(number)))
         if (name === "font.weight")
             return Math.max(1, Math.min(1000, Math.round(number)))
-        return Math.max(-16384, Math.min(16384, number))
+        return Math.max(-8192, Math.min(8192, number))
     }
 
     function _apply(item, rule, entry) {
@@ -414,11 +450,6 @@ Item {
                 known.value = value
                 continue
             }
-            // (a width or height that follows the element's content: given
-            // back, it follows it again, not the number it was)
-            if ((property === "width" && Math.abs(item.width - item.implicitWidth) < 0.5)
-                    || (property === "height" && Math.abs(item.height - item.implicitHeight) < 0.5))
-                entry.resets.push(property)
             const binding = ruleBinding.createObject(item, { target: target, property: name, value: value })
             if (binding)
                 bindings[property] = binding
@@ -428,9 +459,11 @@ Item {
     // every property of an element given back, now (a Binding switched off
     // restores at once; destroyed only, it would restore later, over the next
     // rule's value)
-    function _release(item, entry) {
-        for (const binding of Object.values(entry.bindings).reverse()) {
+    function _release(entry) {
+        const bindings = entry.bindings
+        for (const name in bindings) {
             try {
+                const binding = bindings[name]
                 if (binding && binding.when !== undefined) {
                     binding.when = false
                     binding.destroy()
@@ -438,98 +471,113 @@ Item {
             } catch (e) {
             }
         }
-        for (const property of entry.resets) {
-            try {
-                item[property] = undefined
-            } catch (e) {
-            }
-        }
         entry.bindings = {}
-        entry.resets = []
     }
-    function _clear() {
-        for (const [item, entry] of _styled)
-            _release(item, entry)
-        _styled = new Map()
+    function _releaseTree(entry) {
+        _release(entry)
+        for (const kid of entry.kids)
+            _releaseTree(kid)
     }
-    function _forget(map) {
-        for (const item of map.keys()) {
-            let gone = true
-            try {
-                gone = !item || item.width === undefined
-            } catch (e) {
-            }
-            if (gone)
-                map.delete(item)
-        }
+    function _entry(item) {
+        // (index -2: never matched yet)
+        return { item: item, type: typeOf(item), name: item.objectName ?? "", nth: 0, index: -2, moved: false,
+                 bindings: {}, kids: [] }
     }
 
-    // every item not seen yet (all of them after the rules changed), and the
-    // ones whose place changed (a list's row given another index)
+    // An entry and what is under it. Matched against the rules again: an
+    // item not seen yet, one whose place changed (a list's row given another
+    // index, another place among its like), and everything inside such a
+    // one (a rule can name the row a text is in).
+    function _walk(entry, chain, again) {
+        const item = entry.item
+        const index = _indexOf(item)
+        const match = again || entry.moved || entry.index !== index
+        if (match) {
+            _release(entry)
+            entry.index = index
+            entry.moved = false
+        }
+        chain.push(entry)
+        if (match) {
+            for (const rule of _parsed) {
+                if (_matches(rule.steps, chain))
+                    _apply(item, rule, entry)
+            }
+        }
+        // its children: their entries kept where the items are the same ones
+        const children = item.children
+        const count = children.length
+        let kids = entry.kids
+        let same = kids.length === count
+        for (let i = 0; same && i < count; ++i)
+            same = kids[i].item === children[i]
+        if (!same) {
+            const old = kids
+            kids = []
+            const counts = {}
+            for (let i = 0; i < count; ++i) {
+                const child = children[i]
+                let at = i < old.length && old[i] !== null && old[i].item === child ? i : -1
+                for (let k = 0; at < 0 && k < old.length; ++k) {
+                    if (old[k] !== null && old[k].item === child)
+                        at = k
+                }
+                let kid
+                if (at >= 0) {
+                    kid = old[at]
+                    old[at] = null
+                } else {
+                    kid = _entry(child)
+                }
+                const nth = (counts[kid.type] ?? 0) + 1
+                counts[kid.type] = nth
+                if (kid.nth !== nth) {
+                    kid.nth = nth
+                    kid.moved = true
+                }
+                kids.push(kid)
+            }
+            // the entries of what is no longer here (gone with its item, or
+            // moved under another: found there as new)
+            for (const gone of old) {
+                if (gone !== null)
+                    _releaseTree(gone)
+            }
+            entry.kids = kids
+        }
+        for (let i = 0; i < count; ++i) {
+            if (!root.skip.includes(kids[i].item))
+                _walk(kids[i], chain, match)
+        }
+        chain.pop()
+    }
+
     function pass() {
         if (!scope)
             return
         const text = JSON.stringify(rules)
         if (text !== _applied) {
-            _clear()
+            if (_tree)
+                _releaseTree(_tree)
+            _tree = null
             _applied = text
+            _parsed = rules.map(rule => ({ steps: parseSelector(rule.selector), properties: rule.properties }))
         }
-        // (the items gone: forgotten, now and then)
-        if (++_passes % 30 === 0) {
-            _forget(_styled)
-            _forget(_types)
-        }
-        if (rules.length === 0) {
-            _tell()
-            return
-        }
-        const parsed = rules.map(rule => ({ steps: parseSelector(rule.selector), properties: rule.properties }))
-        const styled = _styled
-        const walk = (item, chain, nth) => {
-            if (!item || root.skip.includes(item))
-                return
-            const index = _indexOf(item)
-            let entry = styled.get(item)
-            const known = entry !== undefined
-            if (!known || entry.nth !== nth || entry.index !== index) {
-                if (known)
-                    _release(item, entry)
-                else
-                    entry = { type: typeOf(item), name: item.objectName ?? "", bindings: {}, resets: [] }
-                entry.nth = nth
-                entry.index = index
-                chain.push(entry)
-                for (const rule of parsed) {
-                    if (_matches(rule.steps, chain))
-                        _apply(item, rule, entry)
-                }
-                if (!known)
-                    styled.set(item, entry)
-            } else {
-                chain.push(entry)
+        if (rules.length > 0) {
+            if (!_tree || _tree.item !== scope) {
+                if (_tree)
+                    _releaseTree(_tree)
+                _tree = _entry(scope)
+                _tree.nth = 1
             }
-            const children = item.children
-            if (children.length > 0) {
-                const counts = {}
-                for (let i = 0; i < children.length; ++i) {
-                    const type = typeOf(children[i])
-                    counts[type] = (counts[type] ?? 0) + 1
-                    walk(children[i], chain, counts[type])
-                }
-            }
-            chain.pop()
+            _walk(_tree, [], false)
         }
-        walk(scope, [], 1)
-        _tell()
-    }
-    // the first pass done: VLC is up with the theme's rules on it (the start
-    // guard counts from here, MainCtx.paletteRulesApplied)
-    property bool _told: false
-    function _tell() {
-        if (_told)
-            return
-        _told = true
-        MainCtx.paletteRulesApplied()
+        // the first pass done: VLC is up with the theme's rules on it (the
+        // start guard counts from here, MainCtx.paletteRulesApplied)
+        if (!_told) {
+            _told = true
+            MainCtx.paletteRulesApplied()
+        }
     }
 
     onRulesChanged: Qt.callLater(pass)

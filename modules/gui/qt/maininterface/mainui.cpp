@@ -264,6 +264,10 @@ bool MainUI::setup(QQmlEngine* engine)
                              new ThumbnailImageProvider(m_intf));
     // Icons of the redesign in the light theme
     engine->addImageProvider(QLatin1String(RedesignIconProvider::providerId), new RedesignIconProvider());
+    // a custom theme's own icons (a PNG written in the theme)
+    engine->addImageProvider(QLatin1String(ThemeIconProvider::providerId), new ThemeIconProvider());
+    // a custom theme's own icons (a PNG written in the theme)
+    engine->addImageProvider(QLatin1String(ThemeIconProvider::providerId), new ThemeIconProvider());
     engine->addUrlInterceptor(new RedesignIconInterceptor(m_mainCtx, engine));
 
     // (the start-up's steps in the log: where a slow start spends its time)

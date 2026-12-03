@@ -168,7 +168,8 @@ const QStringList &elementProperties();
 QString normalizedSelector(const QString &selector);
 
 // Whether a value is one a theme may give an icon's source: one of VLC's own
-// icons by its name, icon(play), or a PNG written in the theme itself,
+// icons by its name, icon(play), or icon(play/active) for one of its states,
+// or a PNG written in the theme itself,
 // url(data:image/png;base64,...), of 512 x 512 pixels at most. Never a file
 // or an address: a theme cannot make the interface load anything.
 bool safeIconValue(const QString &value);

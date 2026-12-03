@@ -391,6 +391,8 @@ public:
     Q_INVOKABLE QStringList paletteRuleProperties() const;
     // VLC's own icons by their names (a theme's icon(name))
     Q_INVOKABLE QStringList paletteIconNames() const;
+    Q_INVOKABLE bool paletteIconExists(const QString &name, const QString &state) const;
+    Q_INVOKABLE bool paletteIconExists(const QString &name, const QString &state) const;
     bool paletteGlass() const { return m_paletteScheme.glass; }
     bool paletteTinted() const { return !m_paletteTint.isNeutral() || !m_paletteScheme.isEmpty(); }
     // changes with every palette shown (the native dialogs key on it)

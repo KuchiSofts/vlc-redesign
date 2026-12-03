@@ -363,11 +363,14 @@ bool safeIconValue(const QString &value)
     const QString v = value.trimmed();
     if (v.size() > maxIconValueLength)
         return false;
-    static const QRegularExpression icon(
-        QStringLiteral("^icon\\(\\s*([A-Za-z0-9][A-Za-z0-9-]{0,63})\\s*\\)$"));
+    // (one of VLC's icons: its name, and its state when not the plain one)
+    static const QRegularExpression icon(QStringLiteral(
+        "^icon\\(\\s*([A-Za-z0-9][A-Za-z0-9-]{0,63})(?:/([A-Za-z0-9][A-Za-z0-9-]{0,63}))?\\s*\\)$"));
     const QRegularExpressionMatch named = icon.match(v);
     if (named.hasMatch())
-        return QFile::exists(QStringLiteral(":/redesign/icons/%1/default.svg").arg(named.captured(1)));
+        return QFile::exists(QStringLiteral(":/redesign/icons/%1/%2.svg")
+                                 .arg(named.captured(1),
+                                      named.captured(2).isEmpty() ? QStringLiteral("default") : named.captured(2)));
     static const QRegularExpression data(QStringLiteral(
         "^(?:url\\(\\s*)?[\"']?data:image/png;base64,([A-Za-z0-9+/=]+)[\"']?(?:\\s*\\))?$"));
     const QRegularExpressionMatch match = data.match(v);

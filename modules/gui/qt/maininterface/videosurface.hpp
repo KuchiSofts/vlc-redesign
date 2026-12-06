@@ -188,8 +188,7 @@ protected slots:
 
 private:
     void cancelMouseHold();
-    // (WindowDrag: the drag moves the window, its release is nobody's)
-    enum class MouseHold { Idle, Pending, Active, Cancelled, WindowDrag };
+    enum class MouseHold { Idle, Pending, Active, Cancelled };
     MouseHold m_mouseHold = MouseHold::Idle;
     bool m_dragMovesWindow = false;
     QPointF m_leftPressPosition;

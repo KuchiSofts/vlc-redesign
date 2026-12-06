@@ -18,7 +18,11 @@ What is being worked on, updated as it changes (2026-12-03):
   output always got, a move past the drag distance asks for the window to be moved (`windowDragRequested`,
   `startSystemMove()` on the main window, PlayerView and MinimalView) and the video output sees none of it.
   Never in fullscreen. A press with a modifier key still goes straight to the video output (a 360° video
-  turned with the mouse). To check on a build: Windows, Linux (X11, Wayland), macOS.
+  turned with the mouse; the option's description says so). After its review (12-07): the press is given up
+  the moment the drag starts (the item's mouse grab too) and nothing waits for a release, which macOS never
+  sends after a window move (the moves after the drag were swallowed until the next press); a hold for 2x
+  that turns into a drag ends and moves the window too. To check on a build: Windows, Linux (X11, Wayland),
+  macOS.
 
 - 🟢 **The border around the video** (discussion #285, the owner's request): `redesign/video-frame-size`, its
   width in pixels (0 to 40; 1 by default (the owner, 12-03), Figma "Player" Frame 312 uses 10), and `redesign/video-frame-autohide`

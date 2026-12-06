@@ -62,8 +62,9 @@ using namespace vlc;
 // shared tool tip is shown inside the interface, as when the pointer rests on
 // a button, and the log says whether the interface's window still takes the
 // mouse as before. Where the interface is a child window of the main one
-// (macOS, and Windows without a graphics card) a tool tip drawn in it marked
-// it transparent for input: every click and move went past it from then on.
+// (macOS; Windows started with QT_QUICK_BACKEND=software) a tool tip drawn in
+// it marked it transparent for input: every click and move went past it from
+// then on.
 static void toolTipLaunchTest(qt_intf_t *intf, const QPointer<QQuickWindow> &window, int triesLeft)
 {
     if (!window)
@@ -115,10 +116,11 @@ static void toolTipLaunchTest(qt_intf_t *intf, const QPointer<QQuickWindow> &win
                 return;
             const auto *const content = toolTip->property("contentItem").value<QQuickItem *>();
             const bool inside = content && content->window() == window;
-            msg_Info(intf, "tool tip test: shown %s, the interface's window %s",
+            msg_Info(intf, "tool tip test: shown %s, the interface's window %s (the interface is %s)",
                      inside ? "inside the interface" : "outside the interface (or not at all)",
                      window->flags() == before ? "takes the mouse as before"
-                                               : "no longer takes the mouse as before (its flags changed)");
+                                               : "no longer takes the mouse as before (its flags changed)",
+                     window->parent() ? "a child window" : "not a child window");
             toolTip->setProperty("visible", false);
         });
     });

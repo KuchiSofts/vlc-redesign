@@ -255,6 +255,12 @@ bool CompositorPlatform::eventFilter(QObject *watched, QEvent *event)
     {
         if (event->type() == QEvent::UpdateRequest || event->type() == QEvent::Expose)
             ++m_updateRequests;
+        // (a child marked transparent for input still gets Enter, through
+        // the root's view, when the pointer comes over it or the application
+        // comes back: the mark is off before a click is lost, over the video
+        // too, where a click passed on never reaches the root window)
+        else if (event->type() == QEvent::Enter)
+            keepInterfaceAnsweringMouse();
         return false;
     }
     if (watched == m_rootWindow.get() && event->type() == QEvent::Expose && m_rootWindow->isExposed())

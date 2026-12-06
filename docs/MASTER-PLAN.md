@@ -269,8 +269,8 @@ What is being worked on, updated as it changes (2026-12-03):
   reporter wrote on 12-04 that it came back, with a recording: the mouse dead, the keyboard and the drawing
   alive, the seek bar's tool tip moving only when the application comes back): the interface's window was
   marked transparent for input by the first tool tip drawn inside it. ToolTipExt.qml marks a window that is
-  not `intfMainWindow`, meant for a tool tip's own window; with the platform compositor (macOS, Windows
-  without a graphics card) `intfMainWindow` is the root window and the interface a child of it, and Qt's
+  not `intfMainWindow`, meant for a tool tip's own window; with the platform compositor (macOS; Windows only
+  when started with QT_QUICK_BACKEND=software) `intfMainWindow` is the root window and the interface a child of it, and Qt's
   cocoa view passes every click and move of such a window on. Shown with the released file on Qt 6.8.3 in
   that window layout (the interface no longer takes the mouse), gone with the fix (only a window of the
   tool tip's own, by its type). Also: the compositor takes the mark off at a click that reached the root

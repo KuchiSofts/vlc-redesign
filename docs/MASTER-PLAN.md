@@ -265,7 +265,17 @@ What is being worked on, updated as it changes (2026-12-03):
   it needs real input, i.e. Windows Sandbox, which was busy. Checked later the same day in Windows Sandbox (real
   mouse and keys inside it only: qa\sandbox\d124.wsb): a Home card dragged into the empty queue is added, Space
   plays the queue, S stops, Ctrl+1 plays the media played last.
-- 🟡 **0.9.5** (started 2026-12-02): fixes as the issues bring them. Waiting: #282's reporter (both macOS
+- 🟡 **0.9.5** (started 2026-12-02): fixes as the issues bring them. #282 THIRD CAUSE (2026-12-07; the
+  reporter wrote on 12-04 that it came back, with a recording: the mouse dead, the keyboard and the drawing
+  alive, the seek bar's tool tip moving only when the application comes back): the interface's window was
+  marked transparent for input by the first tool tip drawn inside it. ToolTipExt.qml marks a window that is
+  not `intfMainWindow`, meant for a tool tip's own window; with the platform compositor (macOS, Windows
+  without a graphics card) `intfMainWindow` is the root window and the interface a child of it, and Qt's
+  cocoa view passes every click and move of such a window on. Shown with the released file on Qt 6.8.3 in
+  that window layout (the interface no longer takes the mouse), gone with the fix (only a window of the
+  tool tip's own, by its type). Also: the compositor takes the mark off at a click that reached the root
+  window and when the application comes back; the launch tests of the four platforms show a tool tip inside
+  the interface (`VLC_REDESIGN_TEST_TOOLTIP`). Waiting: #282's reporter (two other macOS
   causes fixed in 0.9.4), #266 and discussion #280 for their authors; the Android release starts with
   VideoLAN's latest work merged (587 commits behind on 12-02) and brings PR #32.
 - ✅ **0.9.4** (2026-12-02, published 19:58 local, tag v0.9.4 = 4d5bbd0fe4, PR #281 merged as 1eef4c2463, 17

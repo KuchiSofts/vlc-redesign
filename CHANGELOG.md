@@ -35,6 +35,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Fixed
 
+- **macOS: the player no longer stops answering the mouse** (#282): a button's tooltip caused it.
 - A spacer added in Customize Player can be removed again.
 - The library beside the video follows Edit Sidebar: the rows hidden there no longer come back.
 - A tooltip in a second window made that window ignore the mouse.
@@ -42,6 +43,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Technical
 
+- Launch tests on every platform: a tool tip is shown inside the interface, and the interface must take
+  the mouse as before (`VLC_REDESIGN_TEST_TOOLTIP`, #282).
 - Version 0.9.5 started (VLC_REDESIGN_VERSION).
 - Translations: Swedish, by a volunteer on Weblate (five texts of the subtitles' display area).
 - VideoLAN's master merged up to `3c535bf7b7` (2026-12-02, 7 commits): the MKV demuxer handles the

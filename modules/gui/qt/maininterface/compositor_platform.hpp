@@ -56,6 +56,8 @@ protected:
     // the interface kept above the video, and looked at when the application
     // comes back (macOS: issue #282)
     void keepInterfaceAboveVideo();
+    // and never left transparent for the mouse (issue #282)
+    void keepInterfaceAnsweringMouse();
     void probeInterfaceDrawing();
     void finishProbe(bool hasLock, bool lockEverFree);
     bool interfaceOnScreen() const;

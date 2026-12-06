@@ -81,9 +81,12 @@ T.ToolTip {
 
         Component.onCompleted: {
             Window.windowChanged.connect(this, () => {
-                // Only the tool tip's own window (`popupType` is `Popup.Window`). A tool tip drawn inside another
-                // window of the application (the theme editor, a detached window) is in that window: marking it
-                // transparent for input would make the whole window ignore the mouse from then on.
+                // Only the tool tip's own window (`popupType` is `Popup.Window`). A tool tip drawn as an item is
+                // inside a window of the application, and that window is not always `intfMainWindow`: the theme
+                // editor's, a detached window, and where the interface is a child window of the main one (macOS,
+                // and Windows without a graphics card) the interface itself. Marking it transparent for input
+                // made the whole window ignore the mouse from the first tool tip on, the keyboard still working
+                // (issue #282).
                 const window = Window.window
                 const type = window ? (window.flags & 0xff) : 0 // Qt::WindowType_Mask
                 if (window && (window !== MainCtx.intfMainWindow) && (control.popupType === T.Popup.Window)

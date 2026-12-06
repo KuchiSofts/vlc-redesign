@@ -215,7 +215,7 @@ jobs:
           sleep 2
           # (VLC_REDESIGN_TEST_EXCEPTIONS: the interface throws an exception and
           # catches it at its start, looked for below)
-          env -u DBUS_SESSION_BUS_ADDRESS DISPLAY=:99 QT_QPA_PLATFORM=xcb VLC_REDESIGN_TEST_EXCEPTIONS=1 timeout 60 \
+          env -u DBUS_SESSION_BUS_ADDRESS DISPLAY=:99 QT_QPA_PLATFORM=xcb VLC_REDESIGN_TEST_EXCEPTIONS=1 VLC_REDESIGN_TEST_TOOLTIP=1 timeout 60 \
             vlc-redesign --aout dummy --no-qt-privacy-ask -vv --play-and-exit clip/clip.mp4 2> play-gui.log &
           vp=$!
           for i in $(seq 40); do pid=$(pgrep -n -f '^/opt/vlc-redesign/bin/vlc') && break; sleep 0.5; done
@@ -235,6 +235,11 @@ jobs:
           wait $vp
           if grep -E "$LIBERR" play-gui.log | grep -vE "$LIBOK"; then exit 1; fi
           grep -q 'exceptions: a throw in the interface is caught' play-gui.log
+          # (VLC_REDESIGN_TEST_TOOLTIP, issue #282: a tool tip shown inside the
+          # interface leaves the interface taking the mouse; the clip may end
+          # before the tool tip was shown, which is only said)
+          if grep -F 'tool tip test:' play-gui.log | grep -v -F "the interface's window takes the mouse as before"; then exit 1; fi
+          grep -F 'tool tip test:' play-gui.log || echo 'the tool tip test: the clip ended first'
           ! grep -E '\.qml:[0-9]+|QML|qml:' play-gui.log | grep -v 'debug:'
 
       - name: AppImage version and playback

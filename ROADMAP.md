@@ -18,7 +18,7 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-03, 0.9.5 test build: Customize Player and the player's library fixed, colors and a theme editor, Delete file, the border around the video).
+Updated as the work moves (last: 2026-12-07, 0.9.5 test build: the cause of #282's dead mouse found and fixed; Customize Player and the player's library fixed, colors and a theme editor, Delete file, the border around the video).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -37,8 +37,9 @@ Updated as the work moves (last: 2026-12-03, 0.9.5 test build: Customize Player 
 **0.9.5** is an update release of fixes, made as the issues bring them, and of the next contributions,
 each reviewed before it is taken.
 
-- 🟡 macOS: the player stops answering with the OpenGL video outputs (#282): two causes fixed in 0.9.4,
-  the reporter's confirmation is awaited
+- 🟡 macOS: the player stops answering the mouse (#282): a third cause found on 2026-12-07 and fixed for
+  0.9.5 (the first tool tip of a button left the interface deaf to the mouse, the keyboard still working);
+  two others were fixed in 0.9.4
 - ✅ Customize Player: spacers can be removed again; a remove button, Undo and Redo; the library beside the
   video follows Edit Sidebar
 - 🟡 Colors and a theme editor: Original, Slate or your own theme, every color of the interface as CSS,

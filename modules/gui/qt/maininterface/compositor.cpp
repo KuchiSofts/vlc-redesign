@@ -49,8 +49,80 @@
 #include <vlc_window.h>
 #include <vlc_modules.h>
 
+#include <QPointer>
+#include <QQmlEngine>
+#include <QQuickItem>
+#include <QQuickWindow>
+#include <QTimer>
+
 
 using namespace vlc;
+
+// VLC Redesign: for the launch tests only (issue #282). The interface's
+// shared tool tip is shown inside the interface, as when the pointer rests on
+// a button, and the log says whether the interface's window still takes the
+// mouse as before. Where the interface is a child window of the main one
+// (macOS, and Windows without a graphics card) a tool tip drawn in it marked
+// it transparent for input: every click and move went past it from then on.
+static void toolTipLaunchTest(qt_intf_t *intf, const QPointer<QQuickWindow> &window, int triesLeft)
+{
+    if (!window)
+        return;
+
+    // (the name: as MainCtx::setAttachedToolTip())
+#if QT_VERSION < QT_VERSION_CHECK(6, 12, 0)
+    static const char* const name = "_q_QQuickToolTip";
+#else
+    static const char* const name = "_q_shared_QQuickToolTip";
+#endif
+    // (the interface's root: the item of the window that QML made; the
+    // window's layer for popups is no such item)
+    QQuickItem *root = nullptr;
+    const QQmlEngine *engine = nullptr;
+    if (window->contentItem())
+    {
+        const auto items = window->contentItem()->childItems();
+        for (QQuickItem *const item : items)
+        {
+            if ((engine = qmlEngine(item)))
+            {
+                root = item;
+                break;
+            }
+        }
+    }
+    const QPointer<QObject> toolTip = engine ? engine->property(name).value<QObject *>() : nullptr;
+    if (!toolTip)
+    {
+        // (the interface is still loading)
+        if (triesLeft > 0)
+            QTimer::singleShot(500, window.data(), [intf, window, triesLeft]() { toolTipLaunchTest(intf, window, triesLeft - 1); });
+        else
+            msg_Info(intf, "tool tip test: the interface has no tool tip to show");
+        return;
+    }
+
+    // (a second for the interface to settle, then the tool tip for a second)
+    QTimer::singleShot(1000, window.data(), [intf, window, toolTip, root = QPointer<QQuickItem>(root)]() {
+        if (!window || !toolTip || !root)
+            return;
+        const Qt::WindowFlags before = window->flags();
+        toolTip->setProperty("parent", QVariant::fromValue(root.data()));
+        toolTip->setProperty("text", QStringLiteral("launch test"));
+        toolTip->setProperty("visible", true);
+        QTimer::singleShot(1000, window.data(), [intf, window, toolTip, before]() {
+            if (!window || !toolTip)
+                return;
+            const auto *const content = toolTip->property("contentItem").value<QQuickItem *>();
+            const bool inside = content && content->window() == window;
+            msg_Info(intf, "tool tip test: shown %s, the interface's window %s",
+                     inside ? "inside the interface" : "outside the interface (or not at all)",
+                     window->flags() == before ? "takes the mouse as before"
+                                               : "no longer takes the mouse as before (its flags changed)");
+            toolTip->setProperty("visible", false);
+        });
+    });
+}
 
 template<typename T>
 static Compositor* instanciateCompositor(qt_intf_t *p_intf) {
@@ -343,6 +415,11 @@ bool CompositorVideo::commonGUICreateImpl(QWindow* window, CompositorVideo::Flag
     m_macIntegration = std::make_unique<MacIntegration>(m_intf, window);
 #endif
     m_ui = std::make_unique<MainUI>(m_intf, m_mainCtx, window);
+
+    // VLC Redesign: for the launch tests only (issue #282; up to a minute for
+    // the interface to load)
+    if (qEnvironmentVariableIsSet("VLC_REDESIGN_TEST_TOOLTIP"))
+        toolTipLaunchTest(m_intf, this->quickWindow(), 120);
     return true;
 }
 

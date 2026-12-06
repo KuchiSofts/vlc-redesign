@@ -120,6 +120,15 @@ bool CompositorPlatform::makeMainInterface(MainCtx *mainCtx, std::function<void 
 
     m_quickWindow->raise(); // Make sure quick window is above the video window.
 
+    // VLC Redesign (issue #282): the interface takes the mouse
+    // (keepInterfaceAnsweringMouse()), looked at when the application comes
+    // back from another one, and at a click that reaches the root window
+    // (eventFilter(): one the interface let through)
+    connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
+        if (state == Qt::ApplicationActive)
+            keepInterfaceAnsweringMouse();
+    });
+
 #ifdef Q_OS_MACOS
     // VLC Redesign: and looked at when the application comes back from
     // another one (issue #282). The application's own signal: the root
@@ -264,11 +273,31 @@ bool CompositorPlatform::eventFilter(QObject *watched, QEvent *event)
         case QEvent::Drop:
             QApplication::sendEvent(m_quickWindow, event);
             return true;
+        case QEvent::MouseButtonPress:
+            // VLC Redesign (issue #282): the interface covers the root
+            // window, so a click that reaches the root is one the interface
+            // did not take
+            keepInterfaceAnsweringMouse();
+            break;
         default:
             break;
         };
     }
     return false;
+}
+
+// VLC Redesign (issue #282): here the interface is a child window, and a child
+// marked transparent for input gets no click and no move of the mouse (Qt's
+// view passes them on) while the keyboard still works: the player "no longer
+// answers the mouse". A tool tip drawn inside the interface marked it so until
+// 0.9.4 (ToolTipExt.qml); nothing does now. Should anything ever again, the
+// mark is taken off, and the log says so.
+void CompositorPlatform::keepInterfaceAnsweringMouse()
+{
+    if (!m_quickWindow || !m_quickWindow->flags().testFlag(Qt::WindowTransparentForInput))
+        return;
+    m_quickWindow->setFlag(Qt::WindowTransparentForInput, false);
+    msg_Warn(m_intf, "the interface's window was marked transparent for input: the mark is taken off");
 }
 
 // VLC Redesign: on macOS the video and the interface are two views of the one

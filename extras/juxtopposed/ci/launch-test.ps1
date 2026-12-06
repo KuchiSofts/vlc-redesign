@@ -127,9 +127,17 @@ function Wait-Exit($process, [int]$seconds, [string]$what, [string]$name) {
     else { Note "ok: $what ended (exit code 0)" }
 }
 
-# 1. The interface: its window, then quit over the rc interface
+# 1. The interface: its window, then quit over the rc interface. Meanwhile it
+# shows a tool tip inside itself (VLC_REDESIGN_TEST_TOOLTIP, issue #282: where
+# the interface is a child window of the main one, as without a graphics card,
+# the first such tool tip left it deaf to the mouse); looked for in the log below
 $port = 4212
-$process = Start-Vlc 'interface' @('--extraintf=rc', "--rc-host=127.0.0.1:$port")
+$env:VLC_REDESIGN_TEST_TOOLTIP = '1'
+try {
+    $process = Start-Vlc 'interface' @('--extraintf=rc', "--rc-host=127.0.0.1:$port")
+} finally {
+    Remove-Item Env:VLC_REDESIGN_TEST_TOOLTIP -ErrorAction SilentlyContinue
+}
 $watch = [Diagnostics.Stopwatch]::StartNew()
 $window = $false
 while ($watch.Elapsed.TotalSeconds -lt 60 -and -not $process.HasExited) {
@@ -139,7 +147,15 @@ while ($watch.Elapsed.TotalSeconds -lt 60 -and -not $process.HasExited) {
 }
 if ($window) { Note ("ok: window after {0:N1} s" -f $watch.Elapsed.TotalSeconds) }
 else { Fail 'no window within 60 s' }
-Start-Sleep 3
+# (the tool tip is shown a second after the interface loaded and looked at a
+# second later; the log is written in blocks on Windows: up to 10 s for its line)
+$interfaceLog = Join-Path $work 'interface.log'
+$watch.Restart()
+while ($watch.Elapsed.TotalSeconds -lt 10 -and -not $process.HasExited) {
+    if ($watch.Elapsed.TotalSeconds -ge 3 -and (Test-Path $interfaceLog) -and
+        (Select-String -Path $interfaceLog -Pattern 'tool tip test:' -SimpleMatch -Quiet)) { break }
+    Start-Sleep -Milliseconds 500
+}
 try {
     $client = New-Object Net.Sockets.TcpClient('127.0.0.1', $port)
     $writer = New-Object IO.StreamWriter($client.GetStream())
@@ -150,6 +166,14 @@ try {
     Fail "rc interface: $_"
 }
 Wait-Exit $process 20 'the interface' 'interface'
+$toolTip = if (Test-Path $interfaceLog) { Select-String -Path $interfaceLog -Pattern 'tool tip test:' -SimpleMatch | Select-Object -Last 1 }
+if (-not $toolTip) {
+    Fail 'the tool tip test: its line is not in the log (interface.log)'
+} elseif ($toolTip.Line -like "*shown inside the interface, the interface's window takes the mouse as before*") {
+    Note 'ok: a tool tip shown inside the interface leaves it taking the mouse'
+} else {
+    Fail ("the tool tip test: " + ($toolTip.Line -replace '^.*tool tip test: ', ''))
+}
 
 # 1b. The same with a graphics driver that takes long to start: closing must
 # not wait for it (the interface once ended only when the driver had started:

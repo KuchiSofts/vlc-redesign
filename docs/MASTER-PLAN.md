@@ -12,6 +12,19 @@ page) and the release notes. Last updated: 2026-10-25, build 195 of the `redesig
 
 What is being worked on, updated as it changes (2026-11-10):
 
+- 🟡 **A picture of the user's for an artist** (discussion #290, "Ability to change profile picture for
+  artists"; written 2026-12-07): `redesign/artist-pictures`, off by default (Settings > Library > Metadata &
+  Artwork > Choose pictures for artists). On: the menu of an artist in Music > Artists has Change Picture…
+  (the system's file window: PNG, JPEG, BMP) and Remove Picture. The library keeps one picture per artist,
+  taken from an album, and no way back to it once another is set (IArtist::setThumbnail), so the chosen ones
+  are kept beside it, by the artist's name: `<user data>/artist-pictures/<32 digits of the name's
+  SHA-1>-<time>.png`, at most 1024 px (a rebuilt library keeps them; Remove gives the album's back).
+  MLArtist reads the folder once (a table in memory: an artist costs nothing while no picture is chosen);
+  the file is written on the library's thread, whole or not at all; every list of artists then reads its
+  artists again, and the artist's page its banner. The store checked alone on Qt 6.8.3 (22 checks: the size,
+  the newest of two files, replace, remove, a file that is no picture). To check on a build: the menu, the
+  grid, the list and the banner.
+
 - 🟢 **Screenshot pass of the desktop, second round** (10 Nov): Artists/Albums/Genres/Recent on the redesign's cards,
   lists in the design's type (max 1200 wide), the TV guide's Update + empty state (D08), TV header at 1024, Settings
   labels that wrap, the scroll fade of dialogs, light folder cards, the cards' growth ramp beside the design width.

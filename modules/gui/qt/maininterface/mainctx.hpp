@@ -207,6 +207,9 @@ class MainCtx : public QObject
     Q_PROPERTY(bool increaseContrast READ increaseContrast NOTIFY increaseContrastChanged FINAL)
     // "Translucent sidebar" of the settings (discussion #285; off: the design)
     Q_PROPERTY(bool glassSidebar READ glassSidebar NOTIFY glassSidebarChanged FINAL)
+    // "Choose pictures for artists" of the settings (discussion #290; off:
+    // an artist's menu has no Change Picture)
+    Q_PROPERTY(bool artistPictures READ artistPictures NOTIFY artistPicturesChanged FINAL)
     // "Transparency effects" of Windows, as they were at the start (true on
     // the other systems): without them the system draws a plain colour
     // where the blur behind the window would be
@@ -424,6 +427,7 @@ public:
     bool showErrorDialogs() const { return m_showErrorDialogs; }
     bool alwaysShowPlayerBar() const { return m_alwaysShowPlayerBar; }
     bool glassSidebar() const { return m_glassSidebar; }
+    bool artistPictures() const { return m_artistPictures; }
     // another copy of the program was running when this one started (it
     // holds the play queue's recovery file): this is one more window
     bool otherCopyRuns() const { return m_otherCopyRuns; }
@@ -784,6 +788,7 @@ protected:
     bool m_showErrorDialogs = true;
     bool m_alwaysShowPlayerBar = true;
     bool m_glassSidebar = false;
+    bool m_artistPictures = false;
     bool m_otherCopyRuns = false;
     int m_windowSlot = -1;
     std::unique_ptr<QLockFile> m_windowSlotLock;
@@ -975,6 +980,7 @@ signals:
     void showErrorDialogsChanged();
     void alwaysShowPlayerBarChanged();
     void glassSidebarChanged();
+    void artistPicturesChanged();
     void increaseContrastChanged();
     void contrastPaletteChanged();
     void nameInTitleChanged();

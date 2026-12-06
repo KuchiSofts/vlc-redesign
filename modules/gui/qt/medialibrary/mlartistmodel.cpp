@@ -18,9 +18,104 @@
 
 #include "mlartistmodel.hpp"
 
+#include "qt.hpp"
+#include "medialib.hpp"
+#include "dialogs/dialogs_provider.hpp"
+#include "widgets/native/redesign_message_box.hpp"
+
+#include <QList>
+
+namespace
+{
+
+// Every list of artists alive (the UI thread only): a picture chosen in one
+// is shown by all of them
+QList<MLArtistModel *> &artistModels()
+{
+    static QList<MLArtistModel *> models;
+    return models;
+}
+
+void artistPicturesChangedEverywhere()
+{
+    // (a copy: a list that reads its artists again may end another)
+    const QList<MLArtistModel *> models = artistModels();
+    for (MLArtistModel *model : models)
+    {
+        if (!artistModels().contains(model))
+            continue;
+        emit model->resetRequested();
+        emit model->artistPicturesChanged();
+    }
+}
+
+} // anonymous namespace
+
 MLArtistModel::MLArtistModel(QObject *parent)
     : MLBaseModel(parent)
 {
+    artistModels().append(this);
+}
+
+MLArtistModel::~MLArtistModel()
+{
+    artistModels().removeAll(this);
+}
+
+void MLArtistModel::setArtistPicture(const QString &artistName, const QUrl &picture)
+{
+    if (!m_mediaLib || artistName.isEmpty() || !picture.isLocalFile())
+        return;
+
+    struct Ctx {
+        bool saved = false;
+    };
+    const QString file = picture.toLocalFile();
+
+    m_mediaLib->runOnMLThread<Ctx>(this,
+    //ML thread
+    [artistName, file](vlc_medialibrary_t *, Ctx &ctx)
+    {
+        ctx.saved = MLArtist::saveChosenPicture(artistName, file);
+    },
+    //UI thread
+    [artistName](quint64, Ctx &ctx)
+    {
+        if (ctx.saved)
+        {
+            artistPicturesChangedEverywhere();
+            return;
+        }
+        DialogsProvider *const dialogs = DialogsProvider::getInstance();
+        if (!dialogs)
+            return;
+        RedesignMessage message;
+        message.title = qtr("Change Picture");
+        message.heading = qtr("This picture could not be used");
+        message.text = qtr("The file chosen for %1 is not a picture this player reads, or it could not be saved.")
+                           .arg(artistName);
+        message.acceptText = qtr("OK");
+        message.cancelVisible = false;
+        dialogs->showRedesignMessage(message, nullptr, nullptr);
+    });
+}
+
+void MLArtistModel::removeArtistPicture(const QString &artistName)
+{
+    if (!m_mediaLib || artistName.isEmpty())
+        return;
+
+    m_mediaLib->runOnMLThread(this,
+    //ML thread
+    [artistName](vlc_medialibrary_t *)
+    {
+        MLArtist::removeChosenPicture(artistName);
+    },
+    //UI thread
+    []()
+    {
+        artistPicturesChangedEverywhere();
+    });
 }
 
 QVariant MLArtistModel::itemRoleData(const MLItem *item, const int role) const
@@ -42,6 +137,8 @@ QVariant MLArtistModel::itemRoleData(const MLItem *item, const int role) const
         return QVariant::fromValue( ml_artist->getNbAlbums() );
     case ARTIST_NB_TRACKS :
         return QVariant::fromValue( ml_artist->getNbTracks() );
+    case ARTIST_COVER_CHOSEN :
+        return QVariant::fromValue( ml_artist->hasChosenCover() );
     default :
         return QVariant();
     }
@@ -55,7 +152,8 @@ QHash<int, QByteArray> MLArtistModel::roleNames() const
         { ARTIST_SHORT_BIO, QByteArrayLiteral("short_bio") },
         { ARTIST_COVER, QByteArrayLiteral("cover") },
         { ARTIST_NB_ALBUMS, QByteArrayLiteral("nb_albums") },
-        { ARTIST_NB_TRACKS, QByteArrayLiteral("nb_tracks") }
+        { ARTIST_NB_TRACKS, QByteArrayLiteral("nb_tracks") },
+        { ARTIST_COVER_CHOSEN, QByteArrayLiteral("cover_chosen") }
     };
 }
 

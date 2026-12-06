@@ -39,6 +39,8 @@ each reviewed before it is taken.
 
 - 🟡 macOS: the player stops answering with the OpenGL video outputs (#282): two causes fixed in 0.9.4,
   the reporter's confirmation is awaited
+- 🟡 A picture of your own for an artist, as an option in Settings, off by default (discussion #290; in a
+  test build)
 - 📋 Android: the next release starts with VideoLAN's latest work merged, and brings the thumb that
   scrolls long lists (discussion #269; ready in the Android repository)
 

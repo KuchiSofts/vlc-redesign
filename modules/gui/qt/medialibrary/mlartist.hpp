@@ -32,13 +32,32 @@ public:
     QString getName() const;
     QString getShortBio() const;
     QString getCover() const;
+    // the cover is a picture the user chose (chosenPicture())
+    bool hasChosenCover() const { return m_coverChosen; }
     unsigned int getNbAlbums() const;
     unsigned int getNbTracks() const;
+
+    // VLC Redesign (discussion #290): the picture the user chose for an
+    // artist, "Change picture" of the artist's menu. The library keeps one
+    // picture per artist, taken from an album, and gives no way back to it
+    // once another is set; so the chosen ones are kept beside the library,
+    // by the artist's name (they stay when the library is built again):
+    // <user data>/artist-pictures/<key of the name>-<time written>.png.
+    // Any thread. The last two read and write files: not for the UI thread.
+
+    // The address of the picture chosen for the artist (file:///), or empty
+    static QString chosenPicture(const QString &artistName);
+    // The picture file kept for the artist, at most 1024 pixels wide and
+    // high. False when the file is no picture, or cannot be written.
+    static bool saveChosenPicture(const QString &artistName, const QString &sourceFile);
+    // The artist's picture is the library's again
+    static void removeChosenPicture(const QString &artistName);
 
 private:
     QString m_name;
     QString m_shortBio;
     QString m_cover;
+    bool m_coverChosen = false;
     unsigned int m_nbAlbums;
     unsigned int m_nbTracks;
 };

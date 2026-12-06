@@ -15,6 +15,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Added
+
+- **A picture of your own for an artist** (discussion #290): an option, off (Settings > Library > Metadata & Artwork).
+
 ### Technical
 
 - Version 0.9.5 started (VLC_REDESIGN_VERSION).

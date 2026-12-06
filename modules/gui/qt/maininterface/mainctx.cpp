@@ -945,6 +945,15 @@ void MainCtx::loadPrefs(const bool callSignals)
             emit glassSidebarChanged();
     }
 
+    /* "Choose pictures for artists" of the settings (discussion #290) */
+    const bool artistPictures = getSettings()->value( "redesign/artist-pictures", false ).toBool();
+    if( artistPictures != m_artistPictures )
+    {
+        m_artistPictures = artistPictures;
+        if( callSignals )
+            emit artistPicturesChanged();
+    }
+
     /* "Increase text contrast" of the settings */
     const bool increaseContrast = getSettings()->value( "redesign/increase-contrast", false ).toBool();
     if( increaseContrast != m_increaseContrast )

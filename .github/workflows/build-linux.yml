@@ -281,10 +281,11 @@ jobs:
       # the Flatpak as a user would install it: its runtime from Flathub
       - name: Install and run the Flatpak
         run: |
-          sudo apt-get install -y --no-install-recommends flatpak
-          # (Flathub answers 503 for minutes at a time, 2026-12-04: up to four tries, a minute apart)
+          # (Flathub answers 503 for minutes at a time, 2026-12-04, and a package mirror being updated
+          # answers 404: up to four tries, a minute apart, the package lists read again each time)
           for attempt in 1 2 3 4; do
-            flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo \
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends flatpak \
+              && flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo \
               && flatpak install --user -y --noninteractive packages/vlc-redesign-*-${{ matrix.arch }}.flatpak \
               && break
             [ "$attempt" -lt 4 ] || exit 1

@@ -12,6 +12,17 @@ page) and the release notes. Last updated: 2026-10-25, build 195 of the `redesig
 
 What is being worked on, updated as it changes (2026-12-03):
 
+- 🟡 **The window moved by a drag on the video** (discussion #285, its author's second request, 12-03; written
+  2026-12-07): `redesign/video-drag-window`, off by default (Settings > Interface > Window). VideoSurface keeps
+  a plain left press (as the hold for 2x does) until it is known what it is: a release is the click the video
+  output always got, a move past the drag distance asks for the window to be moved (`windowDragRequested`,
+  `startSystemMove()` on the main window, PlayerView and MinimalView) and the video output sees none of it.
+  Never in fullscreen. A press with a modifier key still goes straight to the video output (a 360° video
+  turned with the mouse; the option's description says so). After its review (12-07): the press is given up
+  the moment the drag starts (the item's mouse grab too) and nothing waits for a release, which macOS never
+  sends after a window move (the moves after the drag were swallowed until the next press); a hold for 2x
+  that turns into a drag ends and moves the window too. To check on a build: Windows, Linux (X11, Wayland),
+  macOS.
 - 🟢 **Customize Player and the player's library** (the owner's reports, 0.9.5): a spacer had no width in the bar
   it was added to (only the palette drew it), so it could not be dragged away; while customizing it now shows with
   its glyph (`SpacerWidget.shown`), the design's lone center spacer excepted (`centerDesignSpacer`). Each control

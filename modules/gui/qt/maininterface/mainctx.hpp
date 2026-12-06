@@ -216,6 +216,9 @@ class MainCtx : public QObject
     // gone with the controls when they auto-hide if videoFrameAutoHide
     Q_PROPERTY(int videoFrame READ videoFrame NOTIFY videoFrameChanged FINAL)
     Q_PROPERTY(bool videoFrameAutoHide READ videoFrameAutoHide NOTIFY videoFrameChanged FINAL)
+    // "Move the window by dragging the video" of the settings (discussion
+    // #285; off unless turned on)
+    Q_PROPERTY(bool videoDragWindow READ videoDragWindow NOTIFY videoDragWindowChanged FINAL)
     Q_PROPERTY(int volumeMeterPosition READ volumeMeterPosition NOTIFY volumeMeterPositionChanged FINAL)
     // a volume slider in sight is used (under the pointer, dragged): it shows
     // the volume itself, the meter (VolumeMeter.qml) does not
@@ -466,6 +469,7 @@ public:
     int doubleClickAction() const { return m_doubleClickAction; }
     int videoFrame() const { return m_videoFrame; }
     bool videoFrameAutoHide() const { return m_videoFrameAutoHide; }
+    bool videoDragWindow() const { return m_videoDragWindow; }
     // where the volume meter shows: 0 by the direction of the language,
     // 1 right side, 2 left side, 3 top right corner, 4 top left corner
     int volumeMeterPosition() const { return m_volumeMeterPosition; }
@@ -867,6 +871,7 @@ protected:
     int m_doubleClickAction = 1;
     int m_videoFrame = 1;
     bool m_videoFrameAutoHide = false;
+    bool m_videoDragWindow = false;
     int m_volumeMeterPosition = 0;
     bool m_volumeSliderActive = false;
     bool m_clickPauses = true;
@@ -1059,6 +1064,7 @@ signals:
     void playlistTreeChanged();
     void doubleClickActionChanged();
     void videoFrameChanged();
+    void videoDragWindowChanged();
     void volumeMeterPositionChanged();
     void volumeSliderActiveChanged();
     void clickPausesChanged();

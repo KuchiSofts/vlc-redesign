@@ -1005,6 +1005,14 @@ void MainCtx::loadPrefs(const bool callSignals)
         if( callSignals )
             emit videoFrameChanged();
     }
+    /* "Move the window by dragging the video" of the settings (discussion #285) */
+    const bool videoDragWindow = getSettings()->value( "redesign/video-drag-window", false ).toBool();
+    if( videoDragWindow != m_videoDragWindow )
+    {
+        m_videoDragWindow = videoDragWindow;
+        if( callSignals )
+            emit videoDragWindowChanged();
+    }
     {
         char *policy = config_GetPsz( "mouse-pause-policy" );
         const bool clickPauses = !policy || strcmp( policy, "disabled" ) != 0;

@@ -81,7 +81,15 @@ T.ToolTip {
 
         Component.onCompleted: {
             Window.windowChanged.connect(this, () => {
-                if (Window.window && (Window.window !== MainCtx.intfMainWindow)) { // Only relevant when `popupType` is `Popup.Window`
+                // Only the tool tip's own window (`popupType` is `Popup.Window`). A tool tip drawn as an item is
+                // inside a window of the application, and that window is not always `intfMainWindow`: where the
+                // interface is a child window of the main one (macOS, and Windows without a graphics card) it is
+                // the interface itself. Marking it transparent for input made the whole interface ignore the
+                // mouse from the first tool tip on, the keyboard still working (issue #282).
+                const window = Window.window
+                const type = window ? (window.flags & 0xff) : 0 // Qt::WindowType_Mask
+                if (window && (window !== MainCtx.intfMainWindow) && (control.popupType === T.Popup.Window)
+                        && (type === Qt.ToolTip || type === Qt.Popup)) {
 
                     // Although Qt uses `Qt.ToolTip` window type, the platform plugins (or the platforms themselves) do not treat it
                     // implicitly as transparent for input. For that reason, we manually set it here. This fixes flickering when the

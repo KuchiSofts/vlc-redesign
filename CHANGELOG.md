@@ -15,7 +15,18 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Fixed
+
+- **macOS: the player keeps answering the mouse** (#282): after the first tool tip of a button showed, no
+  click or move of the mouse reached the player any more, while the keyboard still worked. On macOS the
+  interface is a child window of the main one, and the tool tip, drawn inside it, marked that window as
+  letting the mouse through (meant for a tool tip's own window). The same on Windows without a graphics
+  card. Only a tool tip's own window is marked now, and a click the interface let through puts it right.
+
 ### Technical
+
+- Launch tests on every platform: a tool tip is shown inside the interface, and the interface must take
+  the mouse as before (`VLC_REDESIGN_TEST_TOOLTIP`, #282).
 
 - Version 0.9.5 started (VLC_REDESIGN_VERSION).
 - Translations: Swedish, by a volunteer on Weblate (five texts of the subtitles' display area).

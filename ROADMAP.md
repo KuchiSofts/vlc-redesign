@@ -18,7 +18,7 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-02, 0.9.4 published and its in-app update checked, 0.9.5 started).
+Updated as the work moves (last: 2026-12-07, the cause of #282's dead mouse found and fixed for 0.9.5).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -37,8 +37,9 @@ Updated as the work moves (last: 2026-12-02, 0.9.4 published and its in-app upda
 **0.9.5** is an update release of fixes, made as the issues bring them, and of the next contributions,
 each reviewed before it is taken.
 
-- 🟡 macOS: the player stops answering with the OpenGL video outputs (#282): two causes fixed in 0.9.4,
-  the reporter's confirmation is awaited
+- 🟡 macOS: the player stops answering the mouse (#282): a third cause found on 2026-12-07 and fixed for
+  0.9.5 (the first tool tip of a button left the interface deaf to the mouse, the keyboard still working);
+  two others were fixed in 0.9.4
 - 📋 Android: the next release starts with VideoLAN's latest work merged, and brings the thumb that
   scrolls long lists (discussion #269; ready in the Android repository)
 

@@ -20,8 +20,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **macOS: the player keeps answering the mouse** (#282): after the first tool tip of a button showed, no
   click or move of the mouse reached the player any more, while the keyboard still worked. On macOS the
   interface is a child window of the main one, and the tool tip, drawn inside it, marked that window as
-  letting the mouse through (meant for a tool tip's own window). The same on Windows without a graphics
-  card. Only a tool tip's own window is marked now, and a click the interface let through puts it right.
+  letting the mouse through (meant for a tool tip's own window). Only a tool tip's own window is marked
+  now; should the interface ever be marked again, the mark is taken off as the pointer comes over it.
 
 ### Technical
 

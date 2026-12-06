@@ -658,6 +658,10 @@ elif has exceptions 'tool tip test:'; then
 else
     fail "the tool tip test: its line is not in the log (exceptions.log)"
 fi
+# (the compositor's own guard took the mark off before the test looked: something marked the interface)
+if has exceptions "the interface's window was marked transparent for input"; then
+    fail "the interface was marked transparent for input (exceptions.log)"
+fi
 kill "$canary" 2>/dev/null
 sleep 2
 kill -9 "$canary" 2>/dev/null

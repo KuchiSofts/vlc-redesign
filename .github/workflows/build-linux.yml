@@ -238,8 +238,9 @@ jobs:
           # (VLC_REDESIGN_TEST_TOOLTIP, issue #282: a tool tip shown inside the
           # interface leaves the interface taking the mouse; the clip may end
           # before the tool tip was shown, which is only said)
-          if grep -F 'tool tip test:' play-gui.log | grep -v -F "the interface's window takes the mouse as before"; then exit 1; fi
-          grep -F 'tool tip test:' play-gui.log || echo 'the tool tip test: the clip ended first'
+          if grep -F 'tool tip test:' play-gui.log | grep -v -F "shown inside the interface, the interface's window takes the mouse as before"; then exit 1; fi
+          if grep -F "the interface's window was marked transparent for input" play-gui.log; then exit 1; fi
+          grep -F 'tool tip test:' play-gui.log || echo 'the tool tip test: no line (the clip ended first, or the interface had no window)'
           ! grep -E '\.qml:[0-9]+|QML|qml:' play-gui.log | grep -v 'debug:'
 
       - name: AppImage version and playback

@@ -8,25 +8,38 @@ ENV DEBIAN_FRONTEND=noninteractive
 ARG UBUNTU_MIRROR=
 RUN if [ -n "$UBUNTU_MIRROR" ]; then \
         sed -i "s|http://archive.ubuntu.com/ubuntu|$UBUNTU_MIRROR|g; s|http://security.ubuntu.com/ubuntu|$UBUNTU_MIRROR|g" /etc/apt/sources.list.d/ubuntu.sources; fi
+# Each package step is tried up to four times, half a minute apart, its lists read again each time: a
+# mirror that is being updated answers 404 for a package its list names (ports.ubuntu.com, 2026-12-02: the
+# arm64 image, and with it the build, failed on one such answer).
 RUN sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources \
-    && apt-get update \
-    && apt-get build-dep -y --no-install-recommends vlc \
-    && apt-get install -y --no-install-recommends \
-       git curl ca-certificates autoconf automake libtool autopoint \
-       build-essential pkg-config flex bison nasm meson ninja-build \
-       python3 qt6-base-dev qt6-base-private-dev qt6-declarative-dev \
-       qt6-declarative-private-dev qt6-svg-dev qt6-shadertools-dev \
-       qt6-tools-dev-tools qt6-wayland qt6-wayland-dev \
-       qml6-module-qtquick qml6-module-qtquick-controls \
-       qml6-module-qtquick-layouts qml6-module-qtquick-templates \
-       qml6-module-qtquick-window qml6-module-qtqml-workerscript \
-       qml6-module-qttest libsqlite3-dev xvfb xauth xdotool \
-       ffmpeg pulseaudio-utils imagemagick \
+    && for attempt in 1 2 3 4; do \
+        apt-get update \
+        && apt-get build-dep -y --no-install-recommends vlc \
+        && apt-get install -y --no-install-recommends \
+           git curl ca-certificates autoconf automake libtool autopoint \
+           build-essential pkg-config flex bison nasm meson ninja-build \
+           python3 qt6-base-dev qt6-base-private-dev qt6-declarative-dev \
+           qt6-declarative-private-dev qt6-svg-dev qt6-shadertools-dev \
+           qt6-tools-dev-tools qt6-wayland qt6-wayland-dev \
+           qml6-module-qtquick qml6-module-qtquick-controls \
+           qml6-module-qtquick-layouts qml6-module-qtquick-templates \
+           qml6-module-qtquick-window qml6-module-qtqml-workerscript \
+           qml6-module-qttest libsqlite3-dev xvfb xauth xdotool \
+           ffmpeg pulseaudio-utils imagemagick \
+        && break; \
+        if [ "$attempt" = 4 ]; then exit 1; fi; \
+        echo "packages: attempt $attempt failed, trying again in 30 s" >&2; sleep 30; \
+    done \
     && rm -rf /var/lib/apt/lists/*
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends qml6-module-qtqml-models \
-       libxcb-xkb-dev libxcb-damage0-dev libxkbcommon-x11-dev pulseaudio openbox \
+RUN for attempt in 1 2 3 4; do \
+        apt-get update \
+        && apt-get install -y --no-install-recommends qml6-module-qtqml-models \
+           libxcb-xkb-dev libxcb-damage0-dev libxkbcommon-x11-dev pulseaudio openbox \
+        && break; \
+        if [ "$attempt" = 4 ]; then exit 1; fi; \
+        echo "packages: attempt $attempt failed, trying again in 30 s" >&2; sleep 30; \
+    done \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /work

@@ -44,7 +44,18 @@ if ! command -v flatpak-builder > /dev/null; then
         dnf install -y -q flatpak flatpak-builder xz librsvg2
     fi
 fi
-flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+# A step that reads from Flathub, tried up to four times, a minute apart: its servers answered 503 for
+# minutes at a time on 2026-12-04 (the runtime's download stopped the build).
+flathub() {
+    attempt=1
+    until "$@"; do
+        [ "$attempt" -lt 4 ] || { echo "Flathub: $1 failed $attempt times" >&2; return 1; }
+        echo "Flathub: $1 failed (attempt $attempt), trying again in 60 s" >&2
+        attempt=$((attempt + 1))
+        sleep 60
+    done
+}
+flathub flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
 stage=${STAGE:-/tmp/vlc-redesign-flatpak}
 rm -rf "$stage"
@@ -115,7 +126,8 @@ modules:
         path: $id.svg
 EOF
 cd "$stage"
-flatpak-builder --user --install-deps-from=flathub --disable-rofiles-fuse --force-clean \
+# (--force-clean: an attempt after a failed one starts from an empty build folder)
+flathub flatpak-builder --user --install-deps-from=flathub --disable-rofiles-fuse --force-clean \
     --arch="$arch" --repo=repo build "$id.yml"
 bundle="vlc-redesign-$version-$arch.flatpak"
 flatpak build-bundle --arch="$arch" --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \

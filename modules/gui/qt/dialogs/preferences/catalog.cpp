@@ -39,6 +39,8 @@ static const Option entries[] = {
     {"interface", "video-on-top"},
     {"interface", "qt-titlebar"}, {"interface", "qt-name-in-title"},
     {"interface", "qt-fullscreen-screennumber"},
+    // the window moved by a drag on the video (discussion #285): an option, off
+    {"interface", "qt:redesign/video-drag-window"},
 #if !defined(__APPLE__)
     // a glass side bar (discussion #285): an option, off (SideNavigationPane.qml);
     // where a window can have a blurred backdrop (not on macOS: no provider)

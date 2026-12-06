@@ -245,16 +245,25 @@ int VideoSurface::qtMouseButton2VLC( Qt::MouseButton qtButton )
 
 void VideoSurface::mousePressEvent(QMouseEvent* event)
 {
-    if (event->button() == Qt::LeftButton && event->source() == Qt::MouseEventNotSynthesized
-        && event->modifiers() == Qt::NoModifier && window() && window()->isActive()
+    // (a drag that moved the window ended without its release being seen)
+    if (m_mouseHold == MouseHold::WindowDrag)
+        m_mouseHold = MouseHold::Idle;
+
+    const bool plainLeft = event->button() == Qt::LeftButton && event->source() == Qt::MouseEventNotSynthesized
+        && event->modifiers() == Qt::NoModifier && window();
+    const bool canHold = plainLeft && window()->isActive()
         && m_holdSpeedPlayer && m_holdSpeedPlayer->getPlayingState() == PlayerController::PLAYING_STATE_PLAYING
-        && m_holdSpeedPlayer->canHoldSpeed())
+        && m_holdSpeedPlayer->canHoldSpeed();
+    if (canHold || (plainLeft && m_dragMovesWindow))
     {
-        // A hold must not also send a left click to the video output.
+        // A hold, or a drag that moves the window, must not also send a left
+        // click to the video output: the press is kept until it is known
+        // what it is, and sent with its release when it was a click.
         cancelMouseHold();
         m_mouseHold = MouseHold::Pending;
         m_leftPressPosition = event->position();
-        m_mouseHoldTimer.start();
+        if (canHold)
+            m_mouseHoldTimer.start();
         event->accept();
         return;
     }
@@ -273,6 +282,7 @@ void VideoSurface::mouseReleaseEvent(QMouseEvent* event)
 {
     if (event->button() == Qt::LeftButton && m_mouseHold != MouseHold::Idle)
     {
+        // (after a drag that moved the window: nothing for the video output)
         const bool click = m_mouseHold == MouseHold::Pending;
         cancelMouseHold();
         m_mouseHold = MouseHold::Idle;
@@ -301,10 +311,25 @@ void VideoSurface::mouseMoveEvent(QMouseEvent* event)
     if (m_mouseHold == MouseHold::Pending
         && (current_pos - m_leftPressPosition).manhattanLength() >= QGuiApplication::styleHints()->startDragDistance())
     {
-        // Give a drag back to the video output with its original press.
         m_mouseHoldTimer.stop();
+        if (m_dragMovesWindow)
+        {
+            // The drag moves the window: the video output sees neither the
+            // press nor the moves. The system takes the mouse from here on
+            // (the release may never come: mouseUngrabEvent()).
+            m_mouseHold = MouseHold::WindowDrag;
+            emit windowDragRequested();
+            event->accept();
+            return;
+        }
+        // Give a drag back to the video output with its original press.
         m_mouseHold = MouseHold::Idle;
         emit mousePressed(0);
+    }
+    else if (m_mouseHold == MouseHold::WindowDrag)
+    {
+        event->accept();
+        return;
     }
     QQuickWindow* window = this->window();
     if (!window)

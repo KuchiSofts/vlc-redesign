@@ -415,6 +415,10 @@ const QtSettingOption qtSettingOptions[] = {
          "0 removes it; the original design uses 10. In fullscreen the video always fills the screen.") },
     { "redesign/video-frame-autohide", 'b', 0, 0, 0, N_("Hide the border with the controls"),
       N_("When the controls hide over the video, the border goes too and the video fills the window.") },
+    // (discussion #285: off, a drag on the video is the video's)
+    { "redesign/video-drag-window", 'b', 0, 0, 0, N_("Move the window by dragging the video"),
+      N_("Drag the video with the left mouse button to move the window, as with its title bar. "
+         "A click and a double click on the video do what they did. Not in fullscreen.") },
     { "redesign/subtitle-size-mode", 'i', 0, 0, 1, N_("Size values"),
       N_("Choose the size of the subtitles by name (relative to the picture), or in pixels."),
       N_("Relative|Pixels") },

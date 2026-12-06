@@ -125,6 +125,11 @@ class VideoSurface : public ViewBlockingRectangle
     // is then a second click
     Q_PROPERTY(bool doubleClickEnabled MEMBER m_doubleClickEnabled NOTIFY doubleClickEnabledChanged FINAL)
     Q_PROPERTY(PlayerController* holdSpeedPlayer READ holdSpeedPlayer WRITE setHoldSpeedPlayer NOTIFY holdSpeedPlayerChanged FINAL)
+    // "Move the window by dragging the video" of the settings (discussion
+    // #285; off: a drag is the video output's). A drag of the left button
+    // asks for the window to be moved (windowDragRequested) and the video
+    // output sees none of it; a click still reaches it.
+    Q_PROPERTY(bool dragMovesWindow MEMBER m_dragMovesWindow NOTIFY dragMovesWindowChanged FINAL)
     Q_PROPERTY(bool hovered READ hovered NOTIFY hoveredChanged FINAL)
 
 public:
@@ -175,14 +180,18 @@ signals:
     void videoSurfaceProviderChanged();
     void doubleClickEnabledChanged();
     void holdSpeedPlayerChanged();
+    void dragMovesWindowChanged();
+    void windowDragRequested();
 
 protected slots:
     void synchronize();
 
 private:
     void cancelMouseHold();
-    enum class MouseHold { Idle, Pending, Active, Cancelled };
+    // (WindowDrag: the drag moves the window, its release is nobody's)
+    enum class MouseHold { Idle, Pending, Active, Cancelled, WindowDrag };
     MouseHold m_mouseHold = MouseHold::Idle;
+    bool m_dragMovesWindow = false;
     QPointF m_leftPressPosition;
     QTimer m_mouseHoldTimer;
     QPointer<PlayerController> m_holdSpeedPlayer;

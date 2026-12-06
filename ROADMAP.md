@@ -40,6 +40,8 @@ each reviewed before it is taken.
 - 🟡 macOS: the player stops answering with the OpenGL video outputs (#282): two causes fixed in 0.9.4,
   the reporter's confirmation is awaited
 - ✅ The border around the video: its width in pixels, kept or hidden with the controls (discussion #285)
+- 🟡 The window moved by dragging the video, as an option in Settings, off by default (discussion #285; in a
+  test build)
 - 📋 Android: the next release starts with VideoLAN's latest work merged, and brings the thumb that
   scrolls long lists (discussion #269; ready in the Android repository)
 

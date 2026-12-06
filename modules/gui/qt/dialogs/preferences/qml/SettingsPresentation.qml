@@ -60,6 +60,9 @@ readonly property var items: ({
         "qt-titlebar": [qsTr("Window"), qsTr("Show window decorations"), "", null, { info: true }],
         "qt-name-in-title": [qsTr("Window"), qsTr("Show the file name in the title bar"), "", null, { info: true }],
         "qt-fullscreen-screennumber": [qsTr("Window"), qsTr("Open fullscreen on"), "", null, { info: true }],
+        // not in the design (discussion #285)
+        "redesign/video-drag-window": [qsTr("Window"), qsTr("Move the window by dragging the video"), "", null,
+                                       { info: true }],
         "qt-minimal-view": [qsTr("Playback Controls"), qsTr("Start in compact mode"), "", null, { info: true }],
         "qt-pin-controls": [qsTr("Playback Controls"), qsTr("Auto-hide the controls"), "boolchoice",
                             { false: qsTr("Always"), true: qsTr("In fullscreen only") }, { info: true }],

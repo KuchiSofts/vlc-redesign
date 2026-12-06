@@ -363,6 +363,11 @@ FocusScope {
                     doubleClickEnabled: MainCtx.doubleClickAction !== 0
                     holdSpeedPlayer: MainCtx.useGlobalShortcuts ? Player : null
 
+                    // "Move the window by dragging the video" of the settings
+                    // (discussion #285), as a drag of the title bar
+                    dragMovesWindow: MainCtx.videoDragWindow && !rootPlayer._fullscreen
+                    onWindowDragRequested: MainCtx.intfMainWindow.startSystemMove()
+
                     // A visualization of a music file: the audio output made
                     // its picture, the core gives it no menu: the player's
                     TapHandler {

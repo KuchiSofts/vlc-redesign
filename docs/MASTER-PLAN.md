@@ -12,6 +12,14 @@ page) and the release notes. Last updated: 2026-10-25, build 195 of the `redesig
 
 What is being worked on, updated as it changes (2026-12-03):
 
+- 🟡 **The window moved by a drag on the video** (discussion #285, its author's second request, 12-03; written
+  2026-12-07): `redesign/video-drag-window`, off by default (Settings > Interface > Window). VideoSurface keeps
+  a plain left press (as the hold for 2x does) until it is known what it is: a release is the click the video
+  output always got, a move past the drag distance asks for the window to be moved (`windowDragRequested`,
+  `startSystemMove()` on the main window, PlayerView and MinimalView) and the video output sees none of it.
+  Never in fullscreen. A press with a modifier key still goes straight to the video output (a 360° video
+  turned with the mouse). To check on a build: Windows, Linux (X11, Wayland), macOS.
+
 - 🟢 **The border around the video** (discussion #285, the owner's request): `redesign/video-frame-size`, its
   width in pixels (0 to 40; 1 by default (the owner, 12-03), Figma "Player" Frame 312 uses 10), and `redesign/video-frame-autohide`
   (off by default: the border stays when the controls hide, as Figma "Player - hide UI" keeps it, so the picture

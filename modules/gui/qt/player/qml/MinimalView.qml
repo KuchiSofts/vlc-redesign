@@ -64,6 +64,11 @@ FocusScope {
         doubleClickEnabled: MainCtx.doubleClickAction !== 0
         holdSpeedPlayer: MainCtx.useGlobalShortcuts ? Player : null
 
+        // "Move the window by dragging the video" of the settings
+        // (discussion #285), as a drag of the title bar
+        dragMovesWindow: MainCtx.videoDragWindow && root._framed
+        onWindowDragRequested: MainCtx.intfMainWindow.startSystemMove()
+
         visible: MainCtx.hasEmbededVideo
 
         anchors.fill: parent

@@ -21,6 +21,10 @@ import VLC.Widgets as Widgets
 Rectangle {
     id: root
 
+    // (no rule of a theme is given to it: a theme made by someone else
+    // cannot hide that an update is there, MainCtx.paletteProtected)
+    readonly property bool themeProtected: true
+
     readonly property bool darkTheme: VLCStyle.palette.isDark
     readonly property int state: RedesignUpdater.state
     readonly property bool busy: state === RedesignUpdater.Downloading || state === RedesignUpdater.Preparing

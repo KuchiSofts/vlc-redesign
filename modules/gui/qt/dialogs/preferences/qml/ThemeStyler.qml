@@ -52,8 +52,16 @@ Item {
 
     readonly property var rules: MainCtx.paletteElementRules
     property string _applied: ""
-    // the rules read once for each change: [{ steps, properties }]
+    // the rules read once for each change: [{ steps, properties, stated,
+    // order }], and the ones an element can be given, by what their last
+    // step names (its type, or its name): an element is matched against
+    // those alone, not against every rule of the theme
     property var _parsed: []
+    property var _byType: ({})
+    property var _byName: ({})
+    readonly property var _none: []
+    // rules were given to elements that came, since MainCtx was last told
+    property bool _gave: false
     // The interface as the last pass saw it, a tree of entries beside the
     // items' own: { item, type, name, nth, index, moved, bindings: {
     // "property": Binding }, follows, kids: [entry] }. An item is found again by its
@@ -231,7 +239,8 @@ Item {
                         const key = _countKey(childType, childIndex)
                         const childNth = (counts[key] ?? 0) + 1
                         counts[key] = childNth
-                        if (root.skip.includes(child)
+                        // (nor a question VLC asks: no rule is given there)
+                        if (root.skip.includes(child) || MainCtx.paletteProtected(child)
                                 || (everything !== true && childIndex >= 0 && watcher.hidden(child)))
                             continue
                         walk(child, chain, childType, childNth, childIndex)
@@ -477,7 +486,7 @@ Item {
             }
             const number = t.endsWith("%") ? parseFloat(t) / 100
                          : t.endsWith("px") ? VLCStyle.dp(parseFloat(t), VLCStyle.scale) : parseFloat(t)
-            return isFinite(number) ? _clamped(name, number) : undefined
+            return isFinite(number) ? _clamped(name, number, item) : undefined
         }
         if (typeof current === "boolean") {
             const on = ["true", "on", "yes", "1"].includes(t.toLowerCase())
@@ -513,19 +522,39 @@ Item {
                                  "Capitalize": Font.Capitalize }
     })
 
-    // A number kept within what an interface is made of: no size of a
-    // million pixels, no text of none (what is still too much for a
-    // computer is the start guard's to catch, MainCtx.paletteRulesOff)
-    function _clamped(name, number) {
-        if (name === "opacity")
-            return Math.max(0, Math.min(1, number))
-        if (name === "scale")
-            return Math.max(0.05, Math.min(20, number))
+    // A number kept within what an interface is made of, each kind by what
+    // it is: no size of a million pixels, no text of none, no size or gap
+    // below nothing (a list whose rows overlap by more than they are tall
+    // makes every row it has), no element drawn twenty times its size over
+    // the others. What is still too much for a computer is the guard's to
+    // catch (MainCtx.paletteRulesOff).
+    readonly property var _limits: ({
+        "opacity": [0, 1], "scale": [0.25, 4], "rotation": [-360, 360], "z": [-100, 100],
+        "font.letterSpacing": [-64, 256], "font.wordSpacing": [-64, 256], "lineHeight": [0.1, 400],
+        "width": [0, 4096], "height": [0, 4096], "implicitWidth": [0, 4096], "implicitHeight": [0, 4096],
+        "icon.width": [0, 1024], "icon.height": [0, 1024],
+        "radius": [0, 2048], "topLeftRadius": [0, 2048], "topRightRadius": [0, 2048],
+        "bottomLeftRadius": [0, 2048], "bottomRightRadius": [0, 2048], "border.width": [0, 256],
+        "spacing": [0, 512], "rowSpacing": [0, 512], "columnSpacing": [0, 512]
+    })
+    readonly property var _sizes: ["width", "height", "implicitWidth", "implicitHeight"]
+    function _clamped(name, number, item) {
         if (name === "font.pixelSize")
             return Math.max(1, Math.min(400, Math.round(number)))
         if (name === "font.weight")
             return Math.max(1, Math.min(1000, Math.round(number)))
-        return Math.max(-8192, Math.min(8192, number))
+        const limits = _limits[name]
+        if (limits !== undefined) {
+            // (a picture is drawn at its element's size: no larger than the
+            // providers' own ceiling, ThemeIconProvider)
+            const picture = _sizes.includes(name) && item && item.sourceSize !== undefined
+            return Math.max(limits[0], Math.min(picture ? 1024 : limits[1], number))
+        }
+        // a place: anywhere near the window
+        if (name === "x" || name === "y")
+            return Math.max(-8192, Math.min(8192, number))
+        // (the paddings, the margins, the insets)
+        return Math.max(-1024, Math.min(1024, number))
     }
 
     // Where each step of a selector that matches is on the chain, one way of
@@ -616,7 +645,25 @@ Item {
     // rule with :hover go before the plain one wherever it is written.
     function _wanted(item, chain) {
         const wanted = {}
-        for (const rule of _parsed) {
+        // (the rules whose last step names this element's type or its name,
+        // in the order the theme has them)
+        const last = chain[chain.length - 1]
+        const typed = _byType[last.type]
+        const named = last.name !== "" ? _byName[last.name] : undefined
+        let rules = typed !== undefined ? typed : _none
+        if (named !== undefined) {
+            rules = []
+            let t = 0
+            let n = 0
+            const types = typed !== undefined ? typed : _none
+            while (t < types.length || n < named.length) {
+                if (n >= named.length || (t < types.length && types[t].order < named[n].order))
+                    rules.push(types[t++])
+                else
+                    rules.push(named[n++])
+            }
+        }
+        for (const rule of rules) {
             if (!_matches(rule.steps, chain))
                 continue
             let conds = null
@@ -750,6 +797,8 @@ Item {
                 entry.bindings[property] = binding
                 if (follows)
                     entry.follows[property] = true
+                if (!_gave)
+                    _gave = true
             }
         }
     }
@@ -796,7 +845,8 @@ Item {
     }
     function _entry(item) {
         // (nth 0: not numbered yet, see _number)
-        return { item: item, type: typeOf(item), name: "", nth: 0, index: -1, moved: false,
+        // (off: not known yet, see _walk)
+        return { item: item, type: typeOf(item), name: "", nth: 0, index: -1, moved: false, off: undefined,
                  bindings: {}, follows: {}, kids: [] }
     }
     // An entry's kids numbered as they are now: the row each one is (a
@@ -877,7 +927,20 @@ Item {
         const match = again || entry.moved
         entry.moved = false
         chain.push(entry)
-        if (match) {
+        // A question VLC asks (to delete a file, to trust a site, a
+        // password), the update's notice: no rule of a theme is given to it
+        // nor to anything inside it, so a theme made by someone else cannot
+        // hide what is asked or swap its answers. Its colors are the
+        // theme's all the same. Asked once for an entry (an element moved
+        // elsewhere has another entry).
+        if (entry.off === undefined) {
+            entry.off = (chain.length > 1 && chain[chain.length - 2].off === true)
+                        || MainCtx.paletteProtected(entry.item)
+        }
+        if (entry.off) {
+            if (match)
+                _release(entry)
+        } else if (match) {
             // (an element still being made is given nothing: Qt would drop
             // its own binding of the property for good. It stays to be
             // matched, and the watcher tells it once it is whole.)
@@ -904,11 +967,24 @@ Item {
                 _releaseTree(_tree)
             _tree = null
             _applied = text
-            _parsed = rules.map(rule => {
+            const byType = {}
+            const byName = {}
+            _parsed = rules.map((rule, order) => {
                 const steps = parseSelector(rule.selector)
-                return { steps: steps, properties: rule.properties,
-                         stated: steps.some(step => step.states !== undefined) }
+                const parsed = { steps: steps, properties: rule.properties, order: order,
+                                 stated: steps.some(step => step.states !== undefined) }
+                if (steps.length > 0) {
+                    const last = steps[steps.length - 1]
+                    const index = last.name !== undefined ? byName : byType
+                    const key = last.name !== undefined ? last.name : last.type
+                    if (index[key] === undefined)
+                        index[key] = []
+                    index[key].push(parsed)
+                }
+                return parsed
             })
+            _byType = byType
+            _byName = byName
         }
         // (the interface as it is now is the one matched: what changes from
         // here on is the watcher's to tell)
@@ -928,9 +1004,11 @@ Item {
             _walk(_tree, [], false)
         }
         // the first pass done: VLC is up with the theme's rules on it (the
-        // start guard counts from here, MainCtx.paletteRulesApplied)
-        if (!_told) {
+        // guard counts from here, MainCtx.paletteRulesApplied), and again
+        // each time rules are given to elements that came
+        if (!_told || _gave) {
             _told = true
+            _gave = false
             MainCtx.paletteRulesApplied()
         }
         interfaceChanged()
@@ -956,6 +1034,11 @@ Item {
                 console.warn("ThemeStyler: " + e)
                 Qt.callLater(pass)
                 return
+            }
+            // (a page opened, a dialog, a list's new rows: see pass)
+            if (_gave) {
+                _gave = false
+                MainCtx.paletteRulesApplied()
             }
         }
         interfaceChanged()

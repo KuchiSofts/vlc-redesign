@@ -871,6 +871,7 @@ Dialog {
     Widgets.RedesignDialog {
         id: confirmReset
         objectName: "confirmResetAllSettings"
+        themeProtected: true
         title: qsTr("Reset all settings")
         acceptText: qsTr("Reset")
         preferredWidth: root.px(560)

@@ -19,6 +19,8 @@ import VLC.Widgets as Widgets
 Controls.Popup {
     id: root
     objectName: "onboardingDialog"
+    // (it asks what VLC may fetch from the network: see RedesignDialog)
+    readonly property bool themeProtected: true
     modal: true
     focus: true
     padding: 0

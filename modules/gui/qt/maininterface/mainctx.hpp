@@ -38,6 +38,7 @@
 #include <QRectF>
 #include <QMargins>
 #include <QTimer>
+#include <QThreadPool>
 #include <QPointer>
 
 #include <atomic>
@@ -396,9 +397,14 @@ public:
     QVariantList paletteElementRules() const;
     bool paletteRulesOff() const { return m_paletteRulesOff; }
     Q_INVOKABLE void paletteTrustRules();
-    // the theme's rules were applied to the interface for the first time
-    // (ThemeStyler): the guard's clock starts
+    // the theme's rules were given to elements that came (ThemeStyler: the
+    // start, a page opened, a list's new rows): the guard's clock starts
+    // again
     Q_INVOKABLE void paletteRulesApplied();
+    // an element no rule of a theme is given: a question VLC asks, the
+    // update's notice (it says so itself, `themeProtected`, or it is the
+    // window of a dialog that does)
+    Q_INVOKABLE bool paletteProtected(QObject *item) const;
     // what a rule may set of an element (RedesignPalette::elementProperties)
     Q_INVOKABLE QStringList paletteRuleProperties() const;
     Q_INVOKABLE bool paletteRuleProperty(const QString &name) const;
@@ -807,9 +813,15 @@ protected:
     RedesignPalette::Theme m_paletteScheme;
     bool m_paletteRulesOff = false;
     bool m_paletteGuardArmed = false;
-    bool m_paletteGuardTimed = false;
+    // the starts in a row that did not end well, as the settings had them
+    // when this one began
+    int m_paletteGuardBase = 0;
+    QTimer m_paletteGuardTimer;
+    // (one write after the other, off the interface's thread)
+    QThreadPool m_paletteGuardWriter;
     void armPaletteGuard();
     void clearPaletteGuard();
+    void writePaletteGuard(int value);
     unsigned m_paletteRevision = 0;
     // (by the scheme too: the bit 32 is the dark one)
     mutable QHash<quint64, QRgb> m_paletteColors;

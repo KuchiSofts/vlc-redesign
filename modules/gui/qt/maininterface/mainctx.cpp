@@ -256,6 +256,13 @@ MainCtx::MainCtx(qt_intf_t *_p_intf)
     : p_intf(_p_intf)
     , m_csdButtonModel {std::make_unique<CSDButtonModel>(this, this)}
 {
+    // the theme's rules, a while after they were last given to elements
+    // that came: the guard lets go (armPaletteGuard)
+    m_paletteGuardTimer.setSingleShot(true);
+    m_paletteGuardTimer.setInterval(15000);
+    connect(&m_paletteGuardTimer, &QTimer::timeout, this, &MainCtx::clearPaletteGuard);
+    m_paletteGuardWriter.setMaxThreadCount(1);
+
     // If `playlist-autostart` is set, and there are initial files
     // we don't bother loading main display just to unload it
     // immediately after. Instead, we directly load the player
@@ -662,8 +669,16 @@ bool MainCtx::otherWindowsOpen() const
 
 MainCtx::~MainCtx()
 {
-    /* closed properly: the theme's rules did not stop it */
-    clearPaletteGuard();
+    /* closed properly: the theme's rules did not stop it (what is still
+     * being written first: this is the last word) */
+    m_paletteGuardTimer.stop();
+    m_paletteGuardWriter.waitForDone();
+    if (!m_paletteRulesOff && (m_paletteGuardArmed || m_paletteGuardBase != 0))
+    {
+        m_paletteGuardArmed = false;
+        getSettings()->setValue(QStringLiteral("redesign/theme-guard"), 0);
+        getSettings()->sync();
+    }
 
     /* no meter any more: the volume's message on the video again */
     var_SetBool(VLC_OBJECT(vlc_object_instance(p_intf)), "intf-volume-meter", false);
@@ -2294,36 +2309,63 @@ void MainCtx::showPalette(const QString &choice, const QString &theme)
 }
 
 // A theme's element rules change the interface itself (sizes, what is
-// shown): one that stops VLC from starting must not stop it for good. The
-// settings count the starts with rules that did not finish (redesign/
-// theme-guard): one more at each such start, back to none once the rules
-// have been on the interface for a while or VLC closed properly. After two
-// in a row the rules are left off, until the user turns them on again or
-// changes the theme (paletteTrustRules). One unfinished start (a second copy
+// shown): one that stops VLC must not stop it for good. The settings count
+// the times in a row VLC ended badly with rules just given (redesign/
+// theme-guard). The rules are "just given" from the start, and from each
+// time they are given to elements that came (a page opened, a dialog, a
+// list's new rows), until nothing new was given for a while: the number is
+// one more for that long, and back to what it was after. Closed properly, it
+// is none. At two the rules are left off, until the user turns them on again
+// or changes the theme (paletteTrustRules). One bad end (a second copy
 // started meanwhile, the computer turned off) changes nothing.
+//
+// The number is written at once, and as elements come (mid-scroll): off the
+// interface's thread, one write after the other, by a settings object of its
+// own at the same place (Qt keeps the objects of one place in step).
+void MainCtx::writePaletteGuard(int value)
+{
+    const QSettings *const settings = getSettings();
+    m_paletteGuardWriter.start([format = settings->format(), scope = settings->scope(),
+                                 organization = settings->organizationName(),
+                                 application = settings->applicationName(), value]() {
+        QSettings own(format, scope, organization, application);
+        own.setValue(QStringLiteral("redesign/theme-guard"), value);
+        own.sync();
+    });
+}
+
 void MainCtx::armPaletteGuard()
 {
     if (m_paletteGuardArmed)
         return;
-    const int unfinished = getSettings()->value(QStringLiteral("redesign/theme-guard"), 0).toInt();
-    if (unfinished >= 2)
+    m_paletteGuardBase = qBound(0, getSettings()->value(QStringLiteral("redesign/theme-guard"), 0).toInt(), 2);
+    if (m_paletteGuardBase >= 2)
     {
         m_paletteRulesOff = true;
         return;
     }
     m_paletteGuardArmed = true;
-    getSettings()->setValue(QStringLiteral("redesign/theme-guard"), unfinished + 1);
+    // (here and now, before anything of the theme is shown: the start
+    // itself is what is guarded)
+    getSettings()->setValue(QStringLiteral("redesign/theme-guard"), m_paletteGuardBase + 1);
     getSettings()->sync();
 }
 
 void MainCtx::paletteRulesApplied()
 {
-    // (from when the rules are on the interface, not from the start: a slow
-    // start would have spent the time before they were)
-    if (!m_paletteGuardArmed || m_paletteGuardTimed)
+    if (m_paletteRulesOff)
         return;
-    m_paletteGuardTimed = true;
-    QTimer::singleShot(15000, this, &MainCtx::clearPaletteGuard);
+    if (!m_paletteGuardArmed)
+    {
+        // (a theme with no rule for an element has nothing to guard)
+        if ((paletteDark() ? m_paletteScheme.darkElements : m_paletteScheme.lightElements).isEmpty())
+            return;
+        m_paletteGuardArmed = true;
+        writePaletteGuard(m_paletteGuardBase + 1);
+    }
+    // (from when the rules are on the elements, not from the start: a slow
+    // start would have spent the time before they were)
+    m_paletteGuardTimer.start();
 }
 
 void MainCtx::clearPaletteGuard()
@@ -2331,8 +2373,7 @@ void MainCtx::clearPaletteGuard()
     if (!m_paletteGuardArmed)
         return;
     m_paletteGuardArmed = false;
-    getSettings()->setValue(QStringLiteral("redesign/theme-guard"), 0);
-    getSettings()->sync();
+    writePaletteGuard(m_paletteGuardBase);
 }
 
 void MainCtx::paletteTrustRules()
@@ -2340,8 +2381,21 @@ void MainCtx::paletteTrustRules()
     if (!m_paletteRulesOff)
         return;
     m_paletteRulesOff = false;
-    getSettings()->setValue(QStringLiteral("redesign/theme-guard"), 0);
+    m_paletteGuardBase = 0;
+    writePaletteGuard(0);
     emit paletteChanged();
+}
+
+bool MainCtx::paletteProtected(QObject *item) const
+{
+    if (!item)
+        return false;
+    if (item->property("themeProtected").toBool())
+        return true;
+    // (a dialog's window is an item of Qt's own, which belongs to the
+    // dialog: the dialog is the one that says)
+    const QObject *const owner = item->parent();
+    return owner && owner->property("themeProtected").toBool();
 }
 
 bool MainCtx::paletteIconExists(const QString &name, const QString &state) const
@@ -2464,10 +2518,12 @@ void MainCtx::savePalette(const QString &choice, const QString &theme)
     showPalette(kind, theme);
     // (the user's own choice, made now: its rules apply; after it is shown,
     // so the theme left behind is not the one they come back on. The count
-    // of unfinished starts was another theme's: none for this one.)
-    if (!m_paletteGuardArmed)
-        getSettings()->setValue(QStringLiteral("redesign/theme-guard"), 0);
-    paletteTrustRules();
+    // of bad ends was another theme's: none for this one.)
+    m_paletteGuardBase = 0;
+    if (m_paletteRulesOff)
+        paletteTrustRules();
+    else
+        writePaletteGuard(m_paletteGuardArmed ? 1 : 0);
 }
 
 void MainCtx::restorePalette()

@@ -208,7 +208,8 @@ class MainCtx : public QObject
     // "Translucent sidebar" of the settings (discussion #285; off: the design)
     Q_PROPERTY(bool glassSidebar READ glassSidebar NOTIFY glassSidebarChanged FINAL)
     // "Choose pictures for artists" of the settings (discussion #290; off:
-    // an artist's menu has no Change Picture)
+    // an artist's menu has no Change Picture, and no artist is shown with a
+    // chosen picture)
     Q_PROPERTY(bool artistPictures READ artistPictures NOTIFY artistPicturesChanged FINAL)
     // "Transparency effects" of Windows, as they were at the start (true on
     // the other systems): without them the system draws a plain colour

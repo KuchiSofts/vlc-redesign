@@ -10,7 +10,7 @@ Issues with a 👍 from many people move up this list.
 
 Status: ✅ done · 🔨 in progress · 📋 to do · 💡 idea
 
-**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-095-and-after) ·
+**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-096-and-after) ·
 [Each platform](#each-platform) · [Released versions](#released-versions) · [Staying close to VLC](#staying-close-to-vlc)
 
 The full plan, with every Figma frame, its status and the design tokens, is the
@@ -18,44 +18,27 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-07, 0.9.5 test build: the review fixes, every new text translated; the cause of #282's dead mouse found and fixed; Customize Player and the player's library fixed, colors and a theme editor, Delete file, the border around the video).
+Updated as the work moves (last: 2026-12-07, 0.9.5 published for every app, 0.9.6 started).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
-| **Windows x64** | ✅ released 0.9.4 | ██████████ 100 % | — fixes as the issues bring them |
-| **Windows on ARM64** | ✅ released 0.9.4 | ██████████ 100 % | a run by hand on a real ARM64 PC |
-| **Linux** (x86_64, ARM64) | ✅ released 0.9.4 | ██████████ 100 % | the Flatpak on Flathub |
-| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.4 | ██████████ 100 % | tests on a Mac by hand |
-| **Android** (phones) | ✅ released 0.9.1 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
-| **Android** (tablets) | ✅ released 0.9.1 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
-| **Android TV** | ✅ released 0.9.1 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
-| **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.0 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
+| **Windows x64** | ✅ released 0.9.5 | ██████████ 100 % | — fixes as the issues bring them |
+| **Windows on ARM64** | ✅ released 0.9.5 | ██████████ 100 % | a run by hand on a real ARM64 PC |
+| **Linux** (x86_64, ARM64) | ✅ released 0.9.5 | ██████████ 100 % | the Flatpak on Flathub |
+| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.5 | ██████████ 100 % | tests on a Mac by hand |
+| **Android** (phones) | ✅ released 0.9.5 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
+| **Android** (tablets) | ✅ released 0.9.5 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
+| **Android TV** | ✅ released 0.9.5 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
+| **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.5 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
 | **iPhone, iPad** | 💡 later | ░░░░░░░░░░ 0 % | after Android |
 
-## Next: 0.9.5 and after
+## Next: 0.9.6 and after
 
-**0.9.5** is an update release of fixes, made as the issues bring them, and of the next contributions,
+**0.9.6** is an update release of fixes, made as the issues bring them, and of the next contributions,
 each reviewed before it is taken.
 
-- 🟡 macOS: the player stops answering the mouse (#282): a third cause found on 2026-12-07 and fixed for
-  0.9.5 (the first tool tip of a button left the interface deaf to the mouse, the keyboard still working);
-  two others were fixed in 0.9.4
-- ✅ Customize Player: spacers can be removed again; a remove button, Undo and Redo; the library beside the
-  video follows Edit Sidebar
-- 🟡 Colors and a theme editor: Original, Slate or your own theme, every color of the interface as CSS,
-  edited live; any accent color (in a test build)
-- ✅ A Delete file button for the play bar, added in Customize interface: the file playing goes to the
-  Recycle Bin (discussion #288)
-- ✅ The border around the video: its width in pixels, kept or hidden with the controls (discussion #285)
-- 🟡 The window moved by dragging the video, as an option in Settings, off by default (discussion #285; in a
-  test build)
-- 🟡 A picture of your own for an artist, as an option in Settings, off by default (discussion #290; in a
-  test build)
-- 📋 Android: the next release starts with VideoLAN's latest work merged, and brings the thumb that
-  scrolls long lists (discussion #269; ready in the Android repository)
-- 🟡 Translations: every new text in the 72 languages, the Dutch and Estonian ones by volunteers on Weblate
-- 🟡 Safety: a shared theme cannot reach the questions VLC asks; a playlist's guide cannot open a server's
-  share; the updater starts only the file it checked (each change reviewed, then checked on the build)
+- 🟡 macOS: the player stops answering the mouse (#282): three causes fixed in 0.9.4 and 0.9.5; the
+  reporter's confirmation is awaited
 
 And as the issues bring them:
 
@@ -134,6 +117,24 @@ Android and Swift files made from them and a check on every pull request that th
 ## Released versions
 
 Newest first. Every change is in the [changelog](CHANGELOG.md).
+
+### 0.9.5 (2026-12-07)
+
+**An update release** of every app (Windows, Linux, macOS, Android and the Samsung TV app):
+
+- ✅ macOS: the player no longer stops answering the mouse after a button's tool tip (#282, a third cause)
+- ✅ Colors and a theme editor: Original, Slate or your own theme, every color of the interface as CSS,
+  edited live; any accent color
+- ✅ Customize Player: spacers can be removed again; a remove button, Undo and Redo
+- ✅ A Delete file button for the play bar, added in Customize interface (discussion #288)
+- ✅ The border around the video: its width in pixels (discussion #285); the window moved by dragging the
+  video, as an option, off by default (discussion #285)
+- ✅ A picture of your own for an artist, as an option, off by default (discussion #290)
+- ✅ Android: long lists scroll by a thumb you can drag on a touch screen (discussion #269)
+- ✅ Safety: a shared theme cannot reach the questions VLC asks; a playlist's guide cannot open a server's
+  share or, on Android and Samsung TVs, the device's own files; the updater starts only the file it checked
+- ✅ Translations: every new text in the 72 languages
+- ✅ VideoLAN's master merged up to `3526ec09fc`
 
 ### 0.9.4 (2026-12-02)
 

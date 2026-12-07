@@ -303,7 +303,9 @@ void VideoSurface::mouseReleaseEvent(QMouseEvent* event)
 void VideoSurface::mouseMoveEvent(QMouseEvent* event)
 {
     QPointF current_pos = event->position();
-    const bool held = m_mouseHold == MouseHold::Pending || m_mouseHold == MouseHold::Active;
+    // (a press kept back from the video output, in any of its states: waiting, holding for 2x, or its hold
+    // refused or ended)
+    const bool held = m_mouseHold != MouseHold::Idle;
     const bool dragged = held
         && (current_pos - m_leftPressPosition).manhattanLength() >= QGuiApplication::styleHints()->startDragDistance();
     if (dragged && m_dragMovesWindow)

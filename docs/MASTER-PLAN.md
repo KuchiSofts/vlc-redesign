@@ -19,9 +19,10 @@ What is being worked on, updated as it changes (2026-12-03):
   `startSystemMove()` on the main window, PlayerView and MinimalView) and the video output sees none of it.
   Never in fullscreen. A press with a modifier key still goes straight to the video output (a 360° video
   turned with the mouse; the option's description says so). After its review (12-07): the press is given up
-  the moment the drag starts (the item's mouse grab too) and nothing waits for a release, which macOS never
-  sends after a window move (the moves after the drag were swallowed until the next press); a hold for 2x
-  that turns into a drag ends and moves the window too. To check on a build: Windows, Linux (X11, Wayland),
+  the moment the drag starts (the item's mouse grab too) and nothing waits for a release, which may never
+  come after a window move (macOS; the moves after the drag were swallowed until the next press); a hold for
+  2x that turns into a drag ends and moves the window too. Shift is the key named for a drag inside the
+  video: Ctrl+click is the right button on macOS, Alt+drag moves windows on some Linux desktops. To check on a build: Windows, Linux (X11, Wayland),
   macOS.
 
 - 🟢 **The border around the video** (discussion #285, the owner's request): `redesign/video-frame-size`, its

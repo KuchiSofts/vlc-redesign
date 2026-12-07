@@ -493,8 +493,10 @@ QByteArray block(const char *blobs, qsizetype available, qint64 offset, qint64 l
     // would wrap round and pass)
     if (offset < 0 || length < 4 || offset > available || length > available - offset)
         return {};
-    // (its first four bytes say how large it unfolds: room for as much is
-    // taken before anything is unfolded)
+    // (its first four bytes say how large it unfolds: no block says more
+    // than the largest file. Qt takes it as a first guess only, so what it
+    // unfolds is held to that size by the caller; a block comes from a
+    // delta whose checksum is signed.)
     if (qFromBigEndian<quint32>(blobs + offset) > largestFile)
         return {};
     return qUncompress(reinterpret_cast<const uchar *>(blobs + offset), static_cast<qsizetype>(length));
@@ -2062,8 +2064,29 @@ void RedesignUpdater::downloadInstaller(const QString &expectedSha256)
                     }
                     // (no answer: a drive the system has no letter's name
                     // for, as some RAM disks are. The path it was saved by
-                    // then, as before; the file is still the one kept open.)
-                    if (!held.isEmpty())
+                    // then, only while it still leads to the file kept open:
+                    // the same volume and the same file on it.)
+                    bool same = !held.isEmpty();
+                    if (!same) {
+                        const HANDLE byPath = CreateFileW(native.c_str(), FILE_READ_ATTRIBUTES,
+                                                         FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                                                         nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+                        BY_HANDLE_FILE_INFORMATION a, b;
+                        same = byPath != INVALID_HANDLE_VALUE
+                               && GetFileInformationByHandle(lock, &a) && GetFileInformationByHandle(byPath, &b)
+                               && a.dwVolumeSerialNumber == b.dwVolumeSerialNumber
+                               && a.nFileIndexHigh == b.nFileIndexHigh && a.nFileIndexLow == b.nFileIndexLow;
+                        if (byPath != INVALID_HANDLE_VALUE)
+                            CloseHandle(byPath);
+                        if (!same) {
+                            CloseHandle(lock);
+                            saved->lock = nullptr;
+                            QFile::remove(saved->path);
+                            saved->error = qtr("The installer couldn't be started.");
+                            return;
+                        }
+                    }
+                    else
                         saved->path = QDir::fromNativeSeparators(held);
 #endif
                     saved->error = publisherMismatch(saved->path);

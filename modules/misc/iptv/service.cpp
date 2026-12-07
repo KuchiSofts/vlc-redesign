@@ -1274,7 +1274,9 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
             // address: a guide the user turned off stays off)
             const QString kept = asUrl(g) == address ? g : address;
             state.headerGuides << kept;
-            if (kept != g && cfg.epgOff.contains(g))
+            // (not when the user's own guide is written that way too: that
+            // one was turned off)
+            if (kept != g && cfg.epgOff.contains(g) && !cfg.epg.contains(g) && !cfg.autoEpg.contains(g))
                 offRenamed << g << kept;
         }
         // (turned off before 0.9.5 as the playlist writes it, a guide whose
@@ -1286,7 +1288,8 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
             {
                 bool renamed = false;
                 for (int i = 0; i + 1 < offRenamed.size(); i += 2)
-                    if (s->epgOff.removeAll(offRenamed[i]) > 0)
+                    if (!s->epg.contains(offRenamed[i]) && !s->autoEpg.contains(offRenamed[i])
+                        && s->epgOff.removeAll(offRenamed[i]) > 0)
                     {
                         if (!s->epgOff.contains(offRenamed[i + 1]))
                             s->epgOff << offRenamed[i + 1];

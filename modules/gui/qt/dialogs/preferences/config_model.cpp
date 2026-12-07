@@ -424,7 +424,7 @@ const QtSettingOption qtSettingOptions[] = {
     { "redesign/video-drag-window", 'b', 0, 0, 0, N_("Move the window by dragging the video"),
       N_("Drag the video with the left mouse button to move the window, as with its title bar. "
          "Clicks and double clicks on the video work as before. To drag inside the video itself "
-         "(a 360-degree video), hold Ctrl, Shift or Alt. Not in fullscreen.") },
+         "(a 360-degree video), hold Shift. Not in fullscreen.") },
     { "redesign/subtitle-size-mode", 'i', 0, 0, 1, N_("Size values"),
       N_("Choose the size of the subtitles by name (relative to the picture), or in pixels."),
       N_("Relative|Pixels") },

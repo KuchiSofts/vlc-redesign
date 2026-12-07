@@ -38,6 +38,8 @@ T.ToolButton {
 
     property size sourceSize: Qt.size(VLCStyle.icon_normal, VLCStyle.icon_normal)
 
+    flat: true
+
     padding: 0
 
     enabled: !paintOnly

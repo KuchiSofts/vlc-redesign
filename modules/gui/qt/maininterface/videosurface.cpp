@@ -23,9 +23,6 @@
 #include <vlc_window.h>
 
 #include <QQuickRenderControl>
-#ifdef QT_DECLARATIVE_PRIVATE
-#  include <QtGui/qpa/qplatformwindow.h>
-#endif
 
 #include "maininterface/mainctx.hpp"
 #include "player/player_controller.hpp"

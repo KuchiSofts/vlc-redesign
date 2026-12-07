@@ -40,7 +40,7 @@
 
 // (as the other users of Qt Quick's private headers: a build without them
 // still works, see ThemeItemWatcher)
-#ifdef QT_DECLARATIVE_PRIVATE
+#ifdef QT_QUICK_PRIVATE
 #include <private/qqmldata_p.h>
 #include <private/qquickitem_p.h>
 #include <private/qquicktext_p_p.h>
@@ -675,7 +675,7 @@ void ThemeItemWatcher::watchWindow()
         connect(m_window, &QQuickWindow::afterAnimating, this, &ThemeItemWatcher::frame);
         // (the user's input, counted: see input() and eventFilter)
         m_window->installEventFilter(this);
-#ifdef QT_DECLARATIVE_PRIVATE
+#ifdef QT_QUICK_PRIVATE
         // (as they are given: called where it happens, see synced)
         connect(m_window, &QQuickWindow::beforeSynchronizing, this, &ThemeItemWatcher::synced, Qt::DirectConnection);
 #endif
@@ -704,7 +704,7 @@ bool ThemeItemWatcher::hidden(QQuickItem *item) const
 {
     if (!item)
         return true;
-#ifdef QT_DECLARATIVE_PRIVATE
+#ifdef QT_QUICK_PRIVATE
     const QQuickItemPrivate *const d = QQuickItemPrivate::get(item);
     return !d->explicitVisible || d->culled;
 #else
@@ -716,7 +716,7 @@ bool ThemeItemWatcher::unset(QQuickItem *item, const QString &property) const
 {
     if (!item)
         return false;
-#ifdef QT_DECLARATIVE_PRIVATE
+#ifdef QT_QUICK_PRIVATE
     if (property == QLatin1String("width"))
         return !QQuickItemPrivate::get(item)->widthValid();
     if (property == QLatin1String("height"))
@@ -785,7 +785,7 @@ void ThemeItemWatcher::follow(QQuickItem *item, const QString &property, const Q
     const QQmlProperty own(item, property);
     if (!own.isValid() || !own.isResettable())
         return;
-#ifdef QT_DECLARATIVE_PRIVATE
+#ifdef QT_QUICK_PRIVATE
     const QQmlData *const data = QQmlData::get(item);
     if (data && data->hasBindingBit(own.index()))
         return;
@@ -951,7 +951,7 @@ void ThemeItemWatcher::later()
 // to the renderer.
 quint64 ThemeItemWatcher::marks() const
 {
-#ifdef QT_DECLARATIVE_PRIVATE
+#ifdef QT_QUICK_PRIVATE
     const QQuickWindow *const window = m_window.data();
     if (!window)
         return 0;
@@ -993,7 +993,7 @@ void ThemeItemWatcher::frame()
 {
     if (!m_active || !m_seen)
         return;
-#ifdef QT_DECLARATIVE_PRIVATE
+#ifdef QT_QUICK_PRIVATE
     const quint64 marked = marks();
     m_marks.store(marked, std::memory_order_relaxed);
     if (marked != 0)

@@ -38,6 +38,7 @@
 #include <vlc_aout.h>
 #include <unistd.h>
 #include <assert.h>
+#include <stdbit.h>
 
 /*****************************************************************************
  * Module descriptor
@@ -716,7 +717,7 @@ static int VobHeader( unsigned *pi_rate,
     static const vlc_channel_mask lpcm_chans_map[ 1 + 8 ] =
     {
         0,
-        AOUT_CHAN_CENTER,
+        AOUT_CHANS_MONO,
         AOUT_CHANS_2_0,
         AOUT_CHANS_3_0, /* matches From MediaInfoLib / libavutil */
         AOUT_CHANS_4_0,
@@ -943,7 +944,7 @@ static int BdHeader( decoder_sys_t *p_sys,
 
     static const vlc_channel_mask bd_chans_map[1 + 11] = {
         0, // unused
-        AOUT_CHAN_CENTER,
+        AOUT_CHANS_MONO,
         0, // unsupported
         AOUT_CHANS_2_0,
         AOUT_CHANS_3_0,
@@ -960,39 +961,27 @@ static int BdHeader( decoder_sys_t *p_sys,
     switch( h_channels )
     {
     case 1:
-        *pi_channels = 1;
-        break;
     case 3:
-        *pi_channels = 2;
         break;
     case 4:
-        *pi_channels = 3;
         pi_channels_in = pi_3channels_in;
         break;
     case 5:
-        *pi_channels = 3;
-        break;
     case 6:
-        *pi_channels = 4;
         break;
     case 7:
-        *pi_channels = 4;
         pi_channels_in = pi_4channels_in;
         break;
     case 8:
-        *pi_channels = 5;
         pi_channels_in = pi_5channels_in;
         break;
     case 9:
-        *pi_channels = 6;
         pi_channels_in = pi_6channels_in;
         break;
     case 10:
-        *pi_channels = 7;
         pi_channels_in = pi_7channels_in;
         break;
     case 11:
-        *pi_channels = 8;
         pi_channels_in = pi_8channels_in;
         break;
 
@@ -1000,6 +989,7 @@ static int BdHeader( decoder_sys_t *p_sys,
         return -1;
     }
     *pi_original_channels = bd_chans_map[ h_channels ];
+    *pi_channels = stdc_count_ones( *pi_original_channels );
     *pi_channels_padding = *pi_channels & 1;
 
     switch( (h >> 6) & 0x03 )

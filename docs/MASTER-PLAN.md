@@ -10,8 +10,24 @@ page) and the release notes. Last updated: 2026-10-25, build 195 of the `redesig
 
 ## Now
 
-What is being worked on, updated as it changes (2026-12-03):
+What is being worked on, updated as it changes (2026-12-07):
 
+- 🟡 **VideoLAN's master merged up to `277d9be723`** (2026-12-07, 133 commits from `18011914ad`; read
+  commit by commit for anything harmful before it was taken: nothing found). 14 conflicts. Their Qt build
+  changes are carried into the fork's split lists by hand (`buildsystem/qml.am`, `rules.am`,
+  `qml/meson.build`): `ShaderEffectExt` (C++ with Qt Quick's private headers, QML without),
+  `DefaultShaderEffect.qml`, `TexturedPoint2D.vert`, and their rule that makes the types of a QML module
+  again only when they change, taken in place of ours (the same aim; ours used GNU make's filter). Their
+  flag for Qt Quick's private headers has a new name, `QT_QUICK_PRIVATE` (`QT_DECLARATIVE_PRIVATE`
+  before): the theme editor's watcher and two places their rename left (the X11 compositor's
+  accessibility, `accessible_compat_attached.cpp`) use it, or they would have gone quiet. Kept as the
+  redesign has them: the look of the tool buttons (their new `flat` look, no background until hovered, is
+  their design's; the property is there and nothing of ours reads it), See All as a chevron, the tracks
+  panel and its button (ours opens, closes and places the panel itself), the play button without a hover
+  shadow, the mixer's matrix to mono and stereo. Taken: Escape and a second click close the toolbar
+  popups, hotkeys wait while a menu of the control bar is open, PropertyChanges in Qt 6's form. To check
+  on the builds: Windows, Linux and macOS compile, the launch tests, no QML warning, the tool buttons'
+  look against the screenshots of before.
 - 🟡 **The window moved by a drag on the video** (discussion #285, its author's second request, 12-03; written
   2026-12-07): `redesign/video-drag-window`, off by default (Settings > Interface > Window). VideoSurface keeps
   a plain left press (as the hold for 2x does) until it is known what it is: a release is the click the video
@@ -89,7 +105,7 @@ What is being worked on, updated as it changes (2026-12-03):
   it gave no value): the watcher's `follow` resets only a value the theme left there. The watcher reads the marks
   again right before the renderer takes them (`beforeSynchronizing`), so a child that a rule's own value made, or
   one made just before a picture of the window, has its rules at once and not at the two-second look. Built
-  without Qt's private headers (`QT_DECLARATIVE_PRIVATE` not set) the watcher still works: it looks while the
+  without Qt's private headers (`QT_QUICK_PRIVATE` not set) the watcher still works: it looks while the
   window draws. The line numbers are read from the text's own layout (`linesInView`): a line with Hebrew or an
   emoji is drawn in another font and can be taller, and every number under it was off. A theme's picture that
   cannot be scaled and is larger than asked is not drawn (it was cropped, or stretched its element).

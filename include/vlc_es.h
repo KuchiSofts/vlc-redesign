@@ -110,6 +110,7 @@ struct audio_format_t
 #define AOUT_CHAN_MIDDLERIGHT       0x200
 #define AOUT_CHAN_LFE               0x1000
 
+#define AOUT_CHANS_MONO   (AOUT_CHAN_CENTER)
 #define AOUT_CHANS_FRONT  (AOUT_CHAN_LEFT       | AOUT_CHAN_RIGHT)
 #define AOUT_CHANS_MIDDLE (AOUT_CHAN_MIDDLELEFT | AOUT_CHAN_MIDDLERIGHT)
 #define AOUT_CHANS_REAR   (AOUT_CHAN_REARLEFT   | AOUT_CHAN_REARRIGHT)
@@ -140,10 +141,11 @@ struct audio_format_t
 /* Maximum number of unmapped channels */
 #define INPUT_CHAN_MAX              64
 
+/* Default VLC channel layout for a given channel count */
 static const vlc_channel_mask vlc_chan_maps[] =
 {
     0,
-    AOUT_CHAN_CENTER,
+    AOUT_CHANS_MONO,
     AOUT_CHANS_2_0,
     AOUT_CHANS_3_0,
     AOUT_CHANS_4_0,

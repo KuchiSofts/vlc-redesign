@@ -1,3 +1,4 @@
+
 --[[
 
  Copyright © 2009 the VideoLAN team
@@ -22,37 +23,64 @@
 -- Probe function.
 function probe()
     local path = vlc.path:gsub("^www%.", "")
-    return vlc.access == "http"
+    return (vlc.access == "https" or  vlc.access == "http")
         and string.match( path, "^pinkbike%.com/video/%d+" )
 end
 
 -- Parse function.
 function parse()
     p = {}
+    local video_url,name,arturl
+    local prefres = vlc.var.inherit(nil, "preferred-resolution")
+    local bestres = nil
 
-	if string.match ( vlc.path, "pinkbike.com/video/%d+" ) then
-		while true do
-			line = vlc.readline()
-			if not line then break end
-			-- Try to find video id
-			if string.match( line, "video_src.+swf.id=(.*)\"") then
-				_,_,videoid = string.find( line, "video_src.+swf.id=(.*)\"")
-				catalog = math.floor( tonumber( videoid ) / 10000 )
-			end
-			-- Try to find the video's title
-			if string.match( line, "<title>(.*)</title>" ) then
-				_,_,name = string.find (line, "<title>(.*)</title>")
-			end
-			-- Try to find server which has our video
-			if string.match( line, "<link rel=\"videothumbnail\" href=\"http://(.*)/vt/svt-") then
-				_,_,server = string.find (line, '<link rel="videothumbnail" href="http://(.*)/vt/svt-' )
-			end
-			if string.match( line, "<link rel=\"videothumbnail\" href=\"(.*)\" type=\"image/jpeg\"") then
-				_,_,arturl = string.find (line, '<link rel="videothumbnail" href="(.*)" type="image/jpeg"')
-			end
-		end
+    if string.match ( vlc.path, "pinkbike.com/video/%d+" ) then
+        while true do
+            line = vlc.readline()
+            if not line then break end
 
-	end
-	table.insert( p, { path = "http://" .. server .. "/vf/" .. catalog .. "/pbvid-" .. videoid .. ".flv"; name = name; arturl = arturl } )
-	return p
+            -- Try to find video URL
+            if string.match(line, "<source") then
+                -- Extract video URL
+                local quality = tonumber(line:match('data%-quality="(%d+)p"'))
+                local url = line:match('src="(https://[^"]+)"')
+
+                if url and quality and (not video_url or
+                    (not bestres or
+                    ((prefres < 0 or quality <= prefres) and quality > bestres) or
+                    (prefres > -1 and bestres > prefres and quality < bestres))) then
+
+                    video_url = url
+                    bestres = quality
+                end
+            end
+
+            if string.match(line, 'property="og:image"') then
+                local _,_, found_thumbnail_url = string.find(
+                    line,
+                    'content="(https://[^"]+)"'
+                )
+                if found_thumbnail_url then
+                    arturl = found_thumbnail_url
+                end
+            end
+
+            -- Try to find the video's title
+            if string.match( line, "<title>(.*)</title>" ) then
+                _,_,name = string.find (line, "<title>(.*)</title>")
+            end
+        end
+    end
+
+    if video_url then
+        table.insert(p, {
+            path = video_url,
+            name = name or "Pinkbike Video",
+            arturl = arturl
+        })
+    else
+        vlc.msg.err("Pinkbike video not supported")
+    end
+
+    return p
 end

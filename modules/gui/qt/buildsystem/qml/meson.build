@@ -419,6 +419,7 @@ qml_modules += {
     'target' : 'widgets',
     'outdir' : 'VLC/Widgets',
     'sources': files(
+        qml_widgets_extra_files,
         '../../widgets/qml/LabelExt.qml',
         '../../widgets/qml/ActionButtonOverlay.qml',
         '../../widgets/qml/ActionButtonPrimary.qml',
@@ -527,6 +528,7 @@ qml_modules += {
         '../../widgets/qml/DualKawaseBlur.qml',
         '../../widgets/qml/CheckBoxExt.qml',
         '../../widgets/qml/ProgressBarExt.qml',
+        '../../widgets/qml/DefaultShaderEffect.qml',
     ),
 }
 

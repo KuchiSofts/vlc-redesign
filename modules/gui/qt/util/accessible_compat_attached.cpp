@@ -18,7 +18,8 @@
 
 #include "accessible_compat_attached.hpp"
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0) && defined(QT_DECLARATIVE_PRIVATE)
+// (VLC Redesign: the flag by its new name, QT_QUICK_PRIVATE since 2026-11; VideoLAN's rename left this line)
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0) && defined(QT_QUICK_PRIVATE)
 #include <private/qquickaccessibleattached_p.h>
 #define ACCESSIBLE_COMPAT_OK
 #endif

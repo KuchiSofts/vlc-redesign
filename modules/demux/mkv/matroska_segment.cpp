@@ -225,7 +225,7 @@ void matroska_segment_c::LoadCues( KaxCues *cues )
         }
     }
     b_cues = true;
-    msg_Dbg( &sys.demuxer, "|   - loading cues done." );
+    MkvTreeInfo( sys.demuxer, 1, "loading cues done." );
 }
 
 
@@ -265,9 +265,9 @@ static const struct {
                      {vlc_meta_Title,       NULL,            0},
 };
 
-bool matroska_segment_c::ParseSimpleTags( SimpleTag* pout_simple, KaxTagSimple *tag, int target_type )
+bool matroska_segment_c::ParseSimpleTags( SimpleTag & out_simple, const KaxTagSimple &tag, int target_type )
 {
-    msg_Dbg( &sys.demuxer, "|   + Simple Tag ");
+    MkvTree( sys.demuxer, 1, "Simple Tag ");
     struct SimpleTagHandlerPayload
     {
         matroska_segment_c * const obj;
@@ -275,7 +275,7 @@ bool matroska_segment_c::ParseSimpleTags( SimpleTag* pout_simple, KaxTagSimple *
         demux_sys_t        & sys;
         SimpleTag          & out;
         int                target_type;
-    } payload = { this, &ep, sys, *pout_simple, 50 };
+    } payload = { this, &ep, sys, out_simple, 50 };
     MKV_SWITCH_CREATE( EbmlTypeDispatcher, SimpleTagHandler, SimpleTagHandlerPayload )
     {
         MKV_SWITCH_INIT();
@@ -301,13 +301,13 @@ bool matroska_segment_c::ParseSimpleTags( SimpleTag* pout_simple, KaxTagSimple *
             SimpleTag st; // ParseSimpleTags will write to this variable
                           // the SimpleTag is valid if ParseSimpleTags returns `true`
 
-            if (vars.obj->ParseSimpleTags( &st, &simple, vars.target_type ))
+            if (vars.obj->ParseSimpleTags( st, simple, vars.target_type ))
               vars.out.sub_tags.push_back( std::move(st) );
         }
     };
-    SimpleTagHandler::Dispatcher().iterate( tag->begin(), tag->end(), &payload );
+    SimpleTagHandler::Dispatcher().iterate( tag, &payload );
 
-    if( pout_simple->tag_name.empty() )
+    if( out_simple.tag_name.empty() )
     {
         msg_Warn( &sys.demuxer, "Invalid MKV SimpleTag found.");
         return false;
@@ -316,23 +316,23 @@ bool matroska_segment_c::ParseSimpleTags( SimpleTag* pout_simple, KaxTagSimple *
         sys.meta = vlc_meta_New();
     for( int i = 0; metadata_map[i].key; i++ )
     {
-        if( pout_simple->tag_name == metadata_map[i].key &&
+        if( out_simple.tag_name == metadata_map[i].key &&
             (metadata_map[i].target_type == 0 || target_type == metadata_map[i].target_type ) )
         {
-            vlc_meta_Set( sys.meta, metadata_map[i].type, pout_simple->value.c_str () );
-            msg_Dbg( &sys.demuxer, "|   |   + Meta %s: %s", pout_simple->tag_name.c_str (), pout_simple->value.c_str ());
+            vlc_meta_Set( sys.meta, metadata_map[i].type, out_simple.value.c_str () );
+            MkvTree( sys.demuxer, 2, "Meta %s: %s", out_simple.tag_name.c_str (), out_simple.value.c_str ());
             goto done;
         }
     }
-    msg_Dbg( &sys.demuxer, "|   |   + Meta %s: %s", pout_simple->tag_name.c_str (), pout_simple->value.c_str ());
-    vlc_meta_SetExtra( sys.meta, pout_simple->tag_name.c_str (), pout_simple->value.c_str ());
+    MkvTree( sys.demuxer, 2, "Meta %s: %s", out_simple.tag_name.c_str (), out_simple.value.c_str ());
+    vlc_meta_SetExtra( sys.meta, out_simple.tag_name.c_str (), out_simple.value.c_str ());
 done:
     return true;
 }
 
-void matroska_segment_c::LoadTags( KaxTags *tags_ )
+void matroska_segment_c::LoadTags( KaxTags &tags_ )
 {
-    if ( !ReadMaster( *tags_ ) )
+    if ( !ReadMaster( tags_ ) )
         return;
 
     struct TagsHandlerPayload
@@ -347,7 +347,7 @@ void matroska_segment_c::LoadTags( KaxTags *tags_ )
         MKV_SWITCH_INIT();
         E_CASE( KaxTag, entry )
         {
-            msg_Dbg( &vars.sys.demuxer, "+ Tag" );
+            MkvTree( vars.sys.demuxer, 0, "Tag" );
             Tag tag;
             struct TagHandlerPayload
             {
@@ -362,7 +362,7 @@ void matroska_segment_c::LoadTags( KaxTags *tags_ )
                 MKV_SWITCH_INIT();
                 E_CASE( KaxTagTargets, targets )
                 {
-                    msg_Dbg( &vars.sys.demuxer, "|   + Targets" );
+                    MkvTree( vars.sys.demuxer, 1, "Targets" );
 
                     MKV_SWITCH_CREATE( EbmlTypeDispatcher, TargetsHandler, TagHandlerPayload )
                     {
@@ -370,67 +370,67 @@ void matroska_segment_c::LoadTags( KaxTags *tags_ )
                         E_CASE( KaxTagTargetTypeValue, entry )
                         {
                             vars.target_type = static_cast<uint32_t>( entry );
-                            msg_Dbg( &vars.sys.demuxer, "|   |   + TargetTypeValue: %u", vars.target_type);
+                            MkvTree( vars.sys.demuxer, 2, "TargetTypeValue: %u", vars.target_type);
                         }
                         E_CASE( KaxTagTrackUID, entry )
                         {
                             vars.tag.i_tag_type = TRACK_UID;
                             vars.tag.i_uid = static_cast<uint64_t>( entry );
-                            msg_Dbg( &vars.sys.demuxer, "|   |   + TrackUID: %" PRIu64, vars.tag.i_uid);
+                            MkvTree( vars.sys.demuxer, 2, "TrackUID: %" PRIu64, vars.tag.i_uid);
                         }
                         E_CASE( KaxTagEditionUID, entry )
                         {
                             vars.tag.i_tag_type = EDITION_UID;
                             vars.tag.i_uid = static_cast<uint64_t>( entry );
-                            msg_Dbg( &vars.sys.demuxer, "|   |   + EditionUID: %" PRIu64, vars.tag.i_uid);
+                            MkvTree( vars.sys.demuxer, 2, "EditionUID: %" PRIu64, vars.tag.i_uid);
                         }
                         E_CASE( KaxTagChapterUID, entry )
                         {
                             vars.tag.i_tag_type = CHAPTER_UID;
                             vars.tag.i_uid = static_cast<uint64_t>( entry );
-                            msg_Dbg( &vars.sys.demuxer, "|   |   + ChapterUID: %" PRIu64, vars.tag.i_uid);
+                            MkvTree( vars.sys.demuxer, 2, "ChapterUID: %" PRIu64, vars.tag.i_uid);
                         }
                         E_CASE( KaxTagAttachmentUID, entry )
                         {
                             vars.tag.i_tag_type = ATTACHMENT_UID;
                             vars.tag.i_uid = static_cast<uint64_t>( entry );
-                            msg_Dbg( &vars.sys.demuxer, "|   |   + AttachmentUID: %" PRIu64, vars.tag.i_uid);
+                            MkvTree( vars.sys.demuxer, 2, "AttachmentUID: %" PRIu64, vars.tag.i_uid);
                         }
                         E_CASE( KaxTagTargetType, entry )
                         {
-                            msg_Dbg( &vars.sys.demuxer, "|   |   + TargetType: %s", entry.GetValue().c_str());
+                            MkvTree( vars.sys.demuxer, 2, "TargetType: %s", entry.GetValue().c_str());
                         }
                         E_CASE_DEFAULT( el )
                         {
-                            msg_Dbg( &vars.sys.demuxer, "|   |   + Unknown (%s)", EBML_NAME(&el) );
+                            MkvTree( vars.sys.demuxer, 2, "Unknown (%s)", EBML_NAME(&el) );
                         }
                     };
 
-                    TargetsHandler::Dispatcher().iterate( targets.begin(), targets.end(), &vars );
+                    TargetsHandler::Dispatcher().iterate( targets, &vars );
                 }
                 E_CASE( KaxTagSimple, entry )
                 {
                     SimpleTag simple;
 
-                    if (vars.obj->ParseSimpleTags( &simple, &entry, vars.target_type ))
+                    if (vars.obj->ParseSimpleTags( simple, entry, vars.target_type ))
                         vars.tag.simple_tags.push_back( std::move(simple) );
                 }
                 E_CASE_DEFAULT( el )
                 {
-                    msg_Dbg( &vars.sys.demuxer, "|   |   + Unknown (%s)", EBML_NAME(&el) );
+                    MkvTree( vars.sys.demuxer, 2, "Unknown (%s)", EBML_NAME(&el) );
                 }
             };
 
-            TagHandler::Dispatcher().iterate( entry.begin(), entry.end(), &payload );
+            TagHandler::Dispatcher().iterate( entry, &payload );
             vars.obj->tags.push_back(std::move(tag));
         }
         E_CASE_DEFAULT( el )
         {
-            msg_Dbg( &vars.sys.demuxer, "|   + LoadTag Unknown (%s)", EBML_NAME(&el) );
+            MkvTree( vars.sys.demuxer, 1, "LoadTag Unknown (%s)", EBML_NAME(&el) );
         }
     };
 
-    KaxTagsHandler::Dispatcher().iterate( tags_->begin(), tags_->end(), &payload );
+    KaxTagsHandler::Dispatcher().iterate( tags_, &payload );
     msg_Dbg( &sys.demuxer, "loading tags done." );
 }
 
@@ -466,7 +466,7 @@ bool matroska_segment_c::PreloadClusters(uint64_t i_cluster_pos)
     {
         MKV_SWITCH_INIT();
 
-        E_CASE( KaxCluster, kcluster )
+        E_CASE_WRITABLE( KaxCluster, kcluster )
         {
             vars.obj->ParseCluster( &kcluster, false );
         }
@@ -489,7 +489,7 @@ bool matroska_segment_c::PreloadClusters(uint64_t i_cluster_pos)
             if( el == NULL )
                 break;
 
-            ClusterHandler::Dispatcher().send( el, &payload );
+            ClusterHandler::Dispatcher().send( *el, &payload );
         }
     }
 
@@ -564,7 +564,7 @@ bool matroska_segment_c::Preload( )
         {
             /* Multiple allowed */
             /* We bail at 10, to prevent possible recursion */
-            msg_Dbg(  &sys.demuxer, "|   + Seek head" );
+            MkvTree( sys.demuxer, 1, "Seek head" );
             if( i_seekhead_count < 10 )
             {
                 i_seekhead_position = el->GetElementPosition();
@@ -574,7 +574,7 @@ bool matroska_segment_c::Preload( )
         else if( MKV_IS_ID( el, KaxInfo ) )
         {
             /* Multiple allowed, mandatory */
-            msg_Dbg(  &sys.demuxer, "|   + Information" );
+            MkvTree( sys.demuxer, 1, "Information" );
             if( i_info_position < 0 )
             {
                 ParseInfo( static_cast<KaxInfo*>( el ) );
@@ -584,7 +584,7 @@ bool matroska_segment_c::Preload( )
         else if( MKV_CHECKED_PTR_DECL ( kt_ptr, KaxTracks, el ) )
         {
             /* Multiple allowed */
-            msg_Dbg(  &sys.demuxer, "|   + Tracks" );
+            MkvTree( sys.demuxer, 1, "Tracks" );
             if( i_tracks_position < 0 )
             {
                 ParseTracks( kt_ptr );
@@ -597,7 +597,7 @@ bool matroska_segment_c::Preload( )
         }
         else if( MKV_CHECKED_PTR_DECL ( cues, KaxCues, el ) )
         {
-            msg_Dbg(  &sys.demuxer, "|   + Cues" );
+            MkvTree( sys.demuxer, 1, "Cues" );
             if( i_cues_position < 0 )
             {
                 LoadCues( cues );
@@ -612,7 +612,7 @@ bool matroska_segment_c::Preload( )
                 PreloadClusters        ( cluster_->GetElementPosition() );
                 es.I_O().setFilePointer( cluster_->GetElementPosition() );
             }
-            msg_Dbg( &sys.demuxer, "|   + Cluster" );
+            MkvTree( sys.demuxer, 1, "Cluster" );
 
 
             if (EnsureDuration(*cluster_))
@@ -634,7 +634,7 @@ bool matroska_segment_c::Preload( )
         }
         else if( MKV_CHECKED_PTR_DECL ( ka_ptr, KaxAttachments, el ) )
         {
-            msg_Dbg( &sys.demuxer, "|   + Attachments" );
+            MkvTree( sys.demuxer, 1, "Attachments" );
             if( i_attachments_position < 0 )
             {
                 ParseAttachments( ka_ptr );
@@ -643,7 +643,7 @@ bool matroska_segment_c::Preload( )
         }
         else if( MKV_CHECKED_PTR_DECL ( chapters, KaxChapters, el ) )
         {
-            msg_Dbg( &sys.demuxer, "|   + Chapters" );
+            MkvTree( sys.demuxer, 1, "Chapters" );
             if( i_chapters_position < 0 )
             {
                 ParseChapters( chapters );
@@ -652,16 +652,16 @@ bool matroska_segment_c::Preload( )
         }
         else if( MKV_CHECKED_PTR_DECL ( tags_, KaxTags, el ) )
         {
-            msg_Dbg( &sys.demuxer, "|   + Tags" );
+            MkvTree( sys.demuxer, 1, "Tags" );
             if(tags.empty ())
             {
-                LoadTags( tags_ );
+                LoadTags( *tags_ );
             }
         }
         else if( MKV_IS_ID ( el, EbmlVoid ) )
-            msg_Dbg( &sys.demuxer, "|   + Void" );
+            MkvTree( sys.demuxer, 1, "Void" );
         else
-            msg_Dbg( &sys.demuxer, "|   + Preload Unknown (%s)", EBML_NAME(el) );
+            MkvTree( sys.demuxer, 1, "Preload Unknown (%s)", EBML_NAME(el) );
     }
 
     ComputeTrackPriority();
@@ -691,7 +691,7 @@ bool matroska_segment_c::LoadSeekHeadItem( const EbmlCallbacks & ClassInfos, int
     if( MKV_CHECKED_PTR_DECL ( ksh_ptr, KaxSeekHead, el ) )
     {
         /* Multiple allowed */
-        msg_Dbg( &sys.demuxer, "|   + Seek head" );
+        MkvTree( sys.demuxer, 1, "Seek head" );
         if( i_seekhead_count < 10 )
         {
             if ( i_seekhead_position != i_element_position )
@@ -704,7 +704,7 @@ bool matroska_segment_c::LoadSeekHeadItem( const EbmlCallbacks & ClassInfos, int
     else if( MKV_CHECKED_PTR_DECL ( ki_ptr, KaxInfo, el ) ) // FIXME
     {
         /* Multiple allowed, mandatory */
-        msg_Dbg( &sys.demuxer, "|   + Information" );
+        MkvTree( sys.demuxer, 1, "Information" );
         if( i_info_position < 0 )
         {
             ParseInfo( ki_ptr );
@@ -714,7 +714,7 @@ bool matroska_segment_c::LoadSeekHeadItem( const EbmlCallbacks & ClassInfos, int
     else if( MKV_CHECKED_PTR_DECL ( kt_ptr, KaxTracks, el ) ) // FIXME
     {
         /* Multiple allowed */
-        msg_Dbg( &sys.demuxer, "|   + Tracks" );
+        MkvTree( sys.demuxer, 1, "Tracks" );
         if( i_tracks_position < 0 )
             ParseTracks( kt_ptr );
         if ( tracks.size() == 0 )
@@ -728,7 +728,7 @@ bool matroska_segment_c::LoadSeekHeadItem( const EbmlCallbacks & ClassInfos, int
     }
     else if( MKV_CHECKED_PTR_DECL ( kc_ptr, KaxCues, el ) )
     {
-        msg_Dbg( &sys.demuxer, "|   + Cues" );
+        MkvTree( sys.demuxer, 1, "Cues" );
         if( i_cues_position < 0 )
         {
             LoadCues( kc_ptr );
@@ -737,7 +737,7 @@ bool matroska_segment_c::LoadSeekHeadItem( const EbmlCallbacks & ClassInfos, int
     }
     else if( MKV_CHECKED_PTR_DECL ( ka_ptr, KaxAttachments, el ) )
     {
-        msg_Dbg( &sys.demuxer, "|   + Attachments" );
+        MkvTree( sys.demuxer, 1, "Attachments" );
         if( i_attachments_position < 0 )
         {
             ParseAttachments( ka_ptr );
@@ -746,7 +746,7 @@ bool matroska_segment_c::LoadSeekHeadItem( const EbmlCallbacks & ClassInfos, int
     }
     else if( MKV_CHECKED_PTR_DECL ( chapters, KaxChapters, el ) )
     {
-        msg_Dbg( &sys.demuxer, "|   + Chapters" );
+        MkvTree( sys.demuxer, 1, "Chapters" );
         if( i_chapters_position < 0 )
         {
             ParseChapters( chapters );
@@ -755,15 +755,15 @@ bool matroska_segment_c::LoadSeekHeadItem( const EbmlCallbacks & ClassInfos, int
     }
     else if( MKV_CHECKED_PTR_DECL ( tags_, KaxTags, el ) )
     {
-        msg_Dbg( &sys.demuxer, "|   + Tags" );
+        MkvTree( sys.demuxer, 1, "Tags" );
         if(tags.empty ())
         {
-            LoadTags( tags_ );
+            LoadTags( *tags_ );
         }
     }
     else
     {
-        msg_Dbg( &sys.demuxer, "|   + LoadSeekHeadItem Unknown (%s)", EBML_NAME(el) );
+        MkvTree( sys.demuxer, 1, "LoadSeekHeadItem Unknown (%s)", EBML_NAME(el) );
     }
     delete el;
 
@@ -1200,7 +1200,7 @@ int matroska_segment_c::BlockGet( KaxBlock * & pp_block, KaxSimpleBlock * & pp_s
     {
         MKV_SWITCH_INIT();
 
-        E_CASE( KaxCluster, kcluster )
+        E_CASE_WRITABLE( KaxCluster, kcluster )
         {
             vars.obj->cluster = &kcluster;
             vars.b_cluster_timecode = false;
@@ -1221,7 +1221,7 @@ int matroska_segment_c::BlockGet( KaxBlock * & pp_block, KaxSimpleBlock * & pp_s
     {
         MKV_SWITCH_INIT();
 
-        E_CASE( KaxClusterTimestamp, ktimecode )
+        E_CASE_WRITABLE( KaxClusterTimestamp, ktimecode )
         {
             ktimecode.ReadData( vars.obj->es.I_O(), SCOPE_ALL_DATA );
             vars.obj->cluster->InitTimestamp( static_cast<uint64_t>( ktimecode ), vars.obj->i_timescale );
@@ -1245,7 +1245,7 @@ int matroska_segment_c::BlockGet( KaxBlock * & pp_block, KaxSimpleBlock * & pp_s
             vars.obj->i_block_pos = kbgroup.GetElementPosition();
             vars.ep->Down ();
         }
-        E_CASE( KaxSimpleBlock, ksblock )
+        E_CASE_WRITABLE( KaxSimpleBlock, ksblock )
         {
             if( vars.b_cluster_timecode == false )
             {
@@ -1280,7 +1280,7 @@ int matroska_segment_c::BlockGet( KaxBlock * & pp_block, KaxSimpleBlock * & pp_s
     {
         MKV_SWITCH_INIT();
 
-        E_CASE( KaxBlock, kblock )
+        E_CASE_WRITABLE( KaxBlock, kblock )
         {
             filepos_t read = 0;
             try {
@@ -1304,7 +1304,7 @@ int matroska_segment_c::BlockGet( KaxBlock * & pp_block, KaxSimpleBlock * & pp_s
 
             vars.ep->Keep ();
         }
-        E_CASE( KaxBlockAdditions, kadditions )
+        E_CASE_WRITABLE( KaxBlockAdditions, kadditions )
         {
             if ( vars.obj->ReadMaster( kadditions ) )
             {
@@ -1312,12 +1312,12 @@ int matroska_segment_c::BlockGet( KaxBlock * & pp_block, KaxSimpleBlock * & pp_s
                 vars.ep->Keep ();
             }
         }
-        E_CASE( KaxBlockDuration, kduration )
+        E_CASE_WRITABLE( KaxBlockDuration, kduration )
         {
             kduration.ReadData( vars.obj->es.I_O() );
             vars.i_duration = static_cast<uint64_t>( kduration );
         }
-        E_CASE( KaxReferenceBlock, kreference )
+        E_CASE_WRITABLE( KaxReferenceBlock, kreference )
         {
            kreference.ReadData( vars.obj->es.I_O() );
 
@@ -1332,7 +1332,7 @@ int matroska_segment_c::BlockGet( KaxBlock * & pp_block, KaxSimpleBlock * & pp_s
             VLC_UNUSED( vars );
         }
 #if LIBMATROSKA_VERSION >= 0x010401
-        E_CASE( KaxDiscardPadding, kdiscardp )
+        E_CASE_WRITABLE( KaxDiscardPadding, kdiscardp )
         {
             kdiscardp.ReadData( vars.obj->es.I_O() );
             vars.duration_padding = static_cast<int64_t>( kdiscardp );
@@ -1463,7 +1463,7 @@ int matroska_segment_c::BlockGet( KaxBlock * & pp_block, KaxSimpleBlock * & pp_s
                 case 1:
                     {
                         EbmlTypeDispatcher const * dispatcher = dispatchers[i_level - 1];
-                        dispatcher->send( el, &payload );
+                        dispatcher->send( *el, &payload );
                     }
                     break;
 

@@ -269,7 +269,6 @@ modules/audio_output/vlcpulse.c
 modules/audio_output/volume.h
 modules/audio_output/wasapi.c
 modules/audio_output/waveout.c
-modules/audio_output/windows_audio_common.h
 modules/audio_output/winstore.c
 modules/codec/adpcm.c
 modules/codec/aes3.c
@@ -650,6 +649,7 @@ modules/gui/macosx/windows/logging/VLCLogMessage.h
 modules/gui/macosx/windows/logging/VLCLogMessage.m
 modules/gui/macosx/windows/logging/VLCLogWindowController.h
 modules/gui/macosx/windows/logging/VLCLogWindowController.m
+modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m
 modules/gui/macosx/windows/controlsbar/VLCControlsBarCommon.h
 modules/gui/macosx/windows/controlsbar/VLCControlsBarCommon.m
 modules/gui/macosx/windows/controlsbar/VLCMainWindowControlsBar.h

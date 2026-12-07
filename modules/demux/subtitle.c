@@ -43,6 +43,7 @@
 
 #include <vlc_demux.h>
 #include <vlc_charset.h>
+#include <vlc_memstream.h>
 
 #include "../codec/subs_charset.h"
 
@@ -1065,6 +1066,24 @@ static int ParseMicroDvd( vlc_object_t *p_obj, subs_properties_t *p_props,
     return VLC_SUCCESS;
 }
 
+/* TextAtNextCue
+ *  Tells whether psz_line, the first non-blank line read after one or more
+ *  blank lines, starts the next cue: either it is a timing line, or it is
+ *  a line the timing scan would skip (the SubRip cue number) followed by a
+ *  timing line.
+ */
+static bool TextAtNextCue( text_t *txt, const char *psz_line,
+                           int (*pf_parse_timing)(subtitle_t *, const char *) )
+{
+    subtitle_t cue;
+
+    if( pf_parse_timing( &cue, psz_line ) == VLC_SUCCESS )
+        return true;
+
+    return txt->i_line < txt->i_line_count &&
+           pf_parse_timing( &cue, txt->line[txt->i_line] ) == VLC_SUCCESS;
+}
+
 /* ParseSubRipSubViewer
  *  Format SubRip
  *      n
@@ -1088,7 +1107,6 @@ static int ParseSubRipSubViewer( vlc_object_t *p_obj, subs_properties_t *p_props
 {
     VLC_UNUSED(p_obj);
     VLC_UNUSED(p_props);
-    char    *psz_text;
 
     for( ;; )
     {
@@ -1104,46 +1122,67 @@ static int ParseSubRipSubViewer( vlc_object_t *p_obj, subs_properties_t *p_props
         }
     }
 
-    /* Now read text until an empty line */
-    size_t i_old = 0;
-    psz_text = NULL;
+    /* Now read text until an empty line separating this cue from the next */
+    struct vlc_memstream ms;
+    if( vlc_memstream_open( &ms ) )
+        return VLC_EGENERIC;
+    bool b_first_line = true;
     for( ;; )
     {
         const char *s = TextGetLine( txt );
-        size_t i_len;
+        size_t i_blank = 0;
 
-        i_len = s ? strlen( s ) : 0;
-        if( i_len == 0 )
+        /* Blank lines end the cue only at end of file or right before the
+         * next cue: some files use them as line breaks within the cue text,
+         * not only as cue separators (#27950) */
+        while( s != NULL && *s == '\0' )
         {
-            p_subtitle->psz_text = psz_text;
+            i_blank++;
+            s = TextGetLine( txt );
+        }
+
+        if( s == NULL ||
+            ( i_blank > 0 && TextAtNextCue( txt, s, pf_parse_timing ) ) )
+        {
+            if( s != NULL )
+                TextPreviousLine( txt );
+            if( vlc_memstream_close( &ms ) )
+                return VLC_ENOMEM;
+            if( ms.length == 0 ) /* keep empty cues allocation-free */
+            {
+                free( ms.ptr );
+                p_subtitle->psz_text = NULL;
+            }
+            else
+                p_subtitle->psz_text = ms.ptr;
             return VLC_SUCCESS;
         }
 
-        void *r_text = realloc( psz_text, i_old + i_len + 1 + 1 );
-        if( unlikely( r_text == NULL ) )
+        /* join lines (and kept blank lines) with line breaks instead of
+         * ending every line with one */
+        for( ; i_blank > 0; i_blank-- )
         {
-            free( psz_text );
-            return VLC_ENOMEM;
+            if( !b_first_line )
+                vlc_memstream_putc( &ms, '\n' );
+            b_first_line = false;
         }
-        psz_text = r_text;
+        if( !b_first_line )
+            vlc_memstream_putc( &ms, '\n' );
+        b_first_line = false;
 
-        memcpy( &psz_text[i_old], s, i_len );
-        psz_text[i_old + i_len + 0] = '\n';
-        psz_text[i_old + i_len + 1] = '\0';
-        i_old += i_len + 1;
-
-        /* replace [br] by \n */
+        /* append the line, replacing [br] with line breaks */
         if( b_replace_br )
         {
-            char *p;
+            const char *p;
 
-            while( ( p = strstr( psz_text, "[br]" ) ) )
+            while( ( p = strstr( s, "[br]" ) ) != NULL )
             {
-                *p++ = '\n';
-                memmove( p, &p[3], strlen(&p[3])+1 );
-                i_old -= 3;
+                vlc_memstream_write( &ms, s, p - s );
+                vlc_memstream_putc( &ms, '\n' );
+                s = p + 4;
             }
         }
+        vlc_memstream_puts( &ms, s );
     }
 }
 

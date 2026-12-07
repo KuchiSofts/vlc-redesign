@@ -59,6 +59,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   removed from the Matroska reader's start.
 - VideoLAN's master merged up to `046110d848` (2026-12-03, 1 commit): after a seek the decoder shows every
   frame again when frame dropping is off.
+- VideoLAN's master merged up to `277d9be723` (2026-12-07, 133 commits): subtitle, DVD and macOS fixes;
+  the redesign's controls keep their look.
 - VideoLAN's master merged up to `42652fdd24` (2026-12-03, 1 commit): the old macOS preferences do not ask
   for the web interface's password when that interface is not built.
 - VideoLAN's master merged up to `18011914ad` (2026-12-03, 21 commits): channel maps as tables, DVD LPCM 3 and

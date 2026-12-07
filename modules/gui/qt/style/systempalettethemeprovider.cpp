@@ -281,6 +281,16 @@ static int updatePalette(vlc_qt_theme_provider_t* obj)
 
         setQtColor(obj, CS, VQTC_SECTION_FG, VQTC_NAME_SECONDARY, VQTC_STATE_NORMAL, secondaryTextButton);
 
+        QColor toolButtonHover(sys->m_isDark ? Qt::white : Qt::black);
+        toolButtonHover.setAlphaF(0.08);
+        QColor toolButtonNormal(toolButtonHover);
+        toolButtonNormal.setAlphaF(0.05);
+        QColor toolButtonPressed(Qt::black);
+        toolButtonPressed.setAlphaF(0.15);
+        setQtColor(obj, CS, VQTC_SECTION_BG, VQTC_NAME_PRIMARY, VQTC_STATE_NORMAL, toolButtonNormal);
+        setQtColor(obj, CS, VQTC_SECTION_BG, VQTC_NAME_PRIMARY, VQTC_STATE_HOVERED, toolButtonHover);
+        setQtColor(obj, CS, VQTC_SECTION_BG, VQTC_NAME_PRIMARY, VQTC_STATE_PRESSED, toolButtonPressed);
+
         setQtColorSetBorder(obj, CS, QPalette::Button, QPalette::ButtonText, 0.8);
         setQtColor(obj, CS, VQTC_SECTION_DECORATION, VQTC_NAME_BORDER, VQTC_STATE_NORMAL, buttonBgNormal);
 

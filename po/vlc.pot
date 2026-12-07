@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: vlc 4.0.0-dev\n"
 "Report-Msgid-Bugs-To: vlc-devel@videolan.org\n"
-"POT-Creation-Date: 2026-12-07 00:09+0000\n"
+"POT-Creation-Date: 2026-12-07 00:27+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -40,11 +40,11 @@ msgstr ""
 
 #: include/vlc_config_cat.h:39 src/input/es_out.c:4740 src/libvlc-module.c:613
 #: src/libvlc-module.c:1641 modules/access/imem.c:63
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:285
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:1522
-#: modules/gui/macosx/menus/VLCMainMenu.m:419
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:207
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:210
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:284
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:1521
+#: modules/gui/macosx/menus/VLCMainMenu.m:421
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:212
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:211
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:94
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignStatisticsDialog.qml:163
 #: modules/gui/qt/dialogs/extended/qml/EffectsDialog.qml:186
@@ -63,12 +63,12 @@ msgstr ""
 
 #: include/vlc_config_cat.h:40 src/input/es_out.c:4810 src/libvlc-module.c:155
 #: src/libvlc-module.c:1701 modules/access/imem.c:63
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:289
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:1526
-#: modules/gui/macosx/menus/VLCMainMenu.m:432
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:201
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:288
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:1525
+#: modules/gui/macosx/menus/VLCMainMenu.m:434
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:206
 #: modules/gui/macosx/preferences/VLCSimplePrefsController.m:447
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:199
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:200
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:84
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignStatisticsDialog.qml:155
 #: modules/gui/qt/dialogs/extended/qml/EffectsDialog.qml:186
@@ -108,7 +108,7 @@ msgstr ""
 
 #: include/vlc_config_cat.h:44 src/libvlc-module.c:2035
 #: src/libvlc-module.c:2144
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:305
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:315
 #: modules/gui/qt/dialogs/extended/extended.cpp:110
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:82
 #: modules/gui/qt/qt.cpp:413
@@ -129,23 +129,23 @@ msgid "Media Library"
 msgstr ""
 
 #: include/vlc_config_cat.h:53 modules/gui/qt/dialogs/plugins/plugins.cpp:361
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:725
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:726
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:58
 msgid "Interface Settings"
 msgstr ""
 
 #: include/vlc_config_cat.h:54
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:473
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:474
 msgid "Audio Settings"
 msgstr ""
 
 #: include/vlc_config_cat.h:55
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:411
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:412
 msgid "Video Settings"
 msgstr ""
 
 #: include/vlc_config_cat.h:56
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:948
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:957
 msgid "Subtitle & On Screen Display Settings"
 msgstr ""
 
@@ -158,7 +158,7 @@ msgid "Hotkeys Settings"
 msgstr ""
 
 #: include/vlc_config_cat.h:59
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:1039
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:1048
 msgid "Media Library Settings"
 msgstr ""
 
@@ -453,15 +453,15 @@ msgstr ""
 msgid "The maximum number of filters (%u) was reached."
 msgstr ""
 
-#: src/audio_output/output.c:327 modules/gui/macosx/menus/VLCMainMenu.m:429
-#: modules/gui/macosx/menus/VLCMainMenu.m:430
+#: src/audio_output/output.c:327 modules/gui/macosx/menus/VLCMainMenu.m:431
+#: modules/gui/macosx/menus/VLCMainMenu.m:432
 msgid "Visualizations"
 msgstr ""
 
 #: src/audio_output/output.c:329 src/config/core.c:291 src/libvlc-module.c:619
 #: modules/demux/adaptive/adaptive.cpp:123
-#: modules/gui/macosx/menus/VLCMainMenu.m:259
-#: modules/gui/macosx/menus/VLCMainMenu.m:1114
+#: modules/gui/macosx/menus/VLCMainMenu.m:261
+#: modules/gui/macosx/menus/VLCMainMenu.m:1122
 #: modules/video_filter/postproc.c:212
 msgid "Disable"
 msgstr ""
@@ -502,8 +502,8 @@ msgstr ""
 msgid "Replay gain"
 msgstr ""
 
-#: src/audio_output/output.c:400 modules/gui/macosx/menus/VLCMainMenu.m:425
-#: modules/gui/macosx/menus/VLCMainMenu.m:426
+#: src/audio_output/output.c:400 modules/gui/macosx/menus/VLCMainMenu.m:427
+#: modules/gui/macosx/menus/VLCMainMenu.m:428
 msgid "Stereo audio mode"
 msgstr ""
 
@@ -535,9 +535,9 @@ msgstr ""
 #: modules/audio_filter/channel_mixer/remap.c:63 modules/codec/dvbsub.c:116
 #: modules/codec/subsdec.c:169 modules/codec/zvbi.c:92
 #: modules/control/gestures.c:88
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:292
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:365
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:387
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:295
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:368
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:390
 #: modules/gui/qt/dialogs/extended/qml/CropPanel.qml:84
 #: modules/gui/qt/iptv/qml/TvProgrammeDialog.qml:102 modules/spu/common.h:53
 #: modules/spu/mosaic.c:181
@@ -550,9 +550,9 @@ msgstr ""
 #: modules/audio_filter/channel_mixer/remap.c:63 modules/codec/dvbsub.c:116
 #: modules/codec/subsdec.c:169 modules/codec/zvbi.c:92
 #: modules/control/gestures.c:88
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:293
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:367
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:389
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:296
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:370
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:392
 #: modules/gui/qt/dialogs/extended/qml/CropPanel.qml:91 modules/spu/common.h:53
 #: modules/spu/mosaic.c:181
 msgid "Right"
@@ -625,7 +625,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:270
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:275
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:1415
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:422
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:423
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:183
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:184
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:210
@@ -782,7 +782,7 @@ msgid "decoder"
 msgstr ""
 
 #: src/input/decoder.c:2517 src/input/decoder.c:2987
-#: modules/codec/avcodec/encoder.c:404 modules/codec/avcodec/encoder.c:958
+#: modules/codec/avcodec/encoder.c:376 modules/codec/avcodec/encoder.c:930
 #: modules/stream_out/es.c:201 modules/stream_out/es.c:224
 msgid "Streaming / Transcoding failed"
 msgstr ""
@@ -820,8 +820,8 @@ msgid "%s [%s %d]"
 msgstr ""
 
 #: src/input/es_out.c:1968 src/input/es_out.c:1971 src/input/es_out.c:1982
-#: src/libvlc-module.c:643 modules/gui/macosx/menus/VLCMainMenu.m:412
-#: modules/gui/macosx/menus/VLCMainMenu.m:413
+#: src/libvlc-module.c:643 modules/gui/macosx/menus/VLCMainMenu.m:414
+#: modules/gui/macosx/menus/VLCMainMenu.m:415
 msgid "Program"
 msgstr ""
 
@@ -841,8 +841,8 @@ msgid "Yes"
 msgstr ""
 
 #: src/input/es_out.c:4717 src/input/meta.c:58
-#: modules/gui/macosx/menus/VLCMainMenu.m:414
-#: modules/gui/macosx/menus/VLCMainMenu.m:415
+#: modules/gui/macosx/menus/VLCMainMenu.m:416
+#: modules/gui/macosx/menus/VLCMainMenu.m:417
 #: modules/gui/macosx/playqueue/VLCPlayQueueSortingMenuController.m:51
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:244
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:246
@@ -874,8 +874,8 @@ msgid "Title"
 msgstr ""
 
 #: src/input/es_out.c:4722 modules/access/imem.c:66
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:201
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:212
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:202
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:213
 msgid "Codec"
 msgstr ""
 
@@ -887,15 +887,15 @@ msgid "Language"
 msgstr ""
 
 #: src/input/es_out.c:4729 src/input/meta.c:64
-#: modules/gui/macosx/panels/VLCBookmarksWindowController.m:103
+#: modules/gui/macosx/panels/VLCBookmarksWindowController.m:119
 #: modules/gui/qt/dialogs/epg/epg.cpp:54
 #: modules/gui/qt/medialibrary/mlbookmarkmodel.cpp:217
 msgid "Description"
 msgstr ""
 
 #: src/input/es_out.c:4734 modules/access_output/shout.c:92
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:202
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:213
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:203
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:214
 msgid "Bitrate"
 msgstr ""
 
@@ -906,7 +906,7 @@ msgstr ""
 
 #: src/input/es_out.c:4740 src/input/es_out.c:4810 src/input/es_out.c:5029
 #: modules/gui/macosx/windows/addons/VLCAddonsWindowController.m:133
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:224
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:225
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:77
 #: modules/gui/qt/dialogs/plugins/plugins.cpp:1247
 #: modules/gui/qt/dialogs/preferences/expert_model.cpp:304
@@ -914,7 +914,7 @@ msgid "Type"
 msgstr ""
 
 #: src/input/es_out.c:4743 modules/access/jack.c:66
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:214
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:215
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:100
 msgid "Channels"
 msgstr ""
@@ -984,7 +984,7 @@ msgstr ""
 #: modules/access/shm.c:42 modules/access/timecode.c:34
 #: modules/access/v4l2/v4l2.c:70 modules/access/vdr.c:80
 #: modules/access/vnc.c:63 modules/demux/image.c:68
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:203
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:204
 #: modules/video_filter/fps.c:42
 msgid "Frame rate"
 msgstr ""
@@ -1079,8 +1079,8 @@ msgstr ""
 #: src/libvlc-module.c:424 modules/audio_filter/channel_mixer/mono.c:90
 #: modules/audio_filter/channel_mixer/remap.c:63 modules/codec/dvbsub.c:116
 #: modules/codec/subsdec.c:169 modules/codec/zvbi.c:92
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:363
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:385
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:366
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:388
 #: modules/spu/common.h:53 modules/spu/mosaic.c:181
 msgid "Center"
 msgstr ""
@@ -1134,6 +1134,7 @@ msgid "Checkboard"
 msgstr ""
 
 #: src/input/es_out.c:4941
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:507
 msgid "Stereo Mode"
 msgstr ""
 
@@ -1198,7 +1199,7 @@ msgid "Mastering White point"
 msgstr ""
 
 #: src/input/es_out.c:5029 modules/access/imem.c:63
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:216
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:215
 #: modules/gui/qt/menus/menus.cpp:870
 #: modules/gui/qt/player/qml/TracksListPage.qml:80
 msgid "Subtitle"
@@ -1342,8 +1343,8 @@ msgstr ""
 msgid "Compilation"
 msgstr ""
 
-#: src/interface/interface.c:86 modules/gui/macosx/menus/VLCMainMenu.m:350
-#: modules/gui/macosx/menus/VLCMainMenu.m:351
+#: src/interface/interface.c:86 modules/gui/macosx/menus/VLCMainMenu.m:352
+#: modules/gui/macosx/menus/VLCMainMenu.m:353
 msgid "Add Interface"
 msgstr ""
 
@@ -1626,7 +1627,7 @@ msgstr ""
 #: modules/gui/macosx/preferences/VLCSimplePrefsController.m:62
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:213
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:306
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:96
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:97
 #: modules/gui/qt/dialogs/sout/profile_selector.cpp:605
 #: modules/gui/qt/player/hdr_output.cpp:33
 #: modules/text_renderer/freetype/freetype.c:126 modules/video_output/kva.c:63
@@ -1649,6 +1650,9 @@ msgstr ""
 #: src/libvlc-module.c:198 src/libvlc-module.c:374 src/player/osd.c:375
 #: modules/access/dtv/access.c:100 modules/access/v4l2/v4l2.c:137
 #: modules/access/v4l2/v4l2.c:201
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:542
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:675
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:921
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:263
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:1308
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:1785
@@ -1737,7 +1741,7 @@ msgstr ""
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:1343
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:1376
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:1377
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:230
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:231
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:249
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:539
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:1591
@@ -1856,9 +1860,9 @@ msgstr ""
 
 #: src/libvlc-module.c:320 src/libvlc-module.c:419 src/libvlc-module.c:424
 #: modules/codec/dvbsub.c:116 modules/codec/zvbi.c:92
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:291
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:369
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:391
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:294
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:372
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:394
 #: modules/gui/qt/dialogs/extended/qml/CropPanel.qml:41 modules/spu/common.h:53
 #: modules/spu/mosaic.c:181
 msgid "Top"
@@ -1866,9 +1870,9 @@ msgstr ""
 
 #: src/libvlc-module.c:320 src/libvlc-module.c:419 src/libvlc-module.c:424
 #: modules/codec/dvbsub.c:116 modules/codec/zvbi.c:92
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:294
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:371
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:393
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:297
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:374
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:396
 #: modules/gui/qt/dialogs/extended/qml/CropPanel.qml:48
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:290
 #: modules/spu/common.h:53 modules/spu/mosaic.c:181
@@ -1877,32 +1881,32 @@ msgstr ""
 
 #: src/libvlc-module.c:321 src/libvlc-module.c:420 src/libvlc-module.c:425
 #: modules/codec/dvbsub.c:117 modules/codec/zvbi.c:93
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:373
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:395
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:376
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:398
 #: modules/spu/common.h:54 modules/spu/mosaic.c:182
 msgid "Top-Left"
 msgstr ""
 
 #: src/libvlc-module.c:321 src/libvlc-module.c:420 src/libvlc-module.c:425
 #: modules/codec/dvbsub.c:117 modules/codec/zvbi.c:93
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:375
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:397
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:378
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:400
 #: modules/spu/common.h:54 modules/spu/mosaic.c:182
 msgid "Top-Right"
 msgstr ""
 
 #: src/libvlc-module.c:321 src/libvlc-module.c:420 src/libvlc-module.c:425
 #: modules/codec/dvbsub.c:117 modules/codec/zvbi.c:93
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:377
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:399
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:380
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:402
 #: modules/spu/common.h:54 modules/spu/mosaic.c:182
 msgid "Bottom-Left"
 msgstr ""
 
 #: src/libvlc-module.c:321 src/libvlc-module.c:420 src/libvlc-module.c:425
 #: modules/codec/dvbsub.c:117 modules/codec/zvbi.c:93
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:379
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:401
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:382
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:404
 #: modules/spu/common.h:54 modules/spu/mosaic.c:182
 msgid "Bottom-Right"
 msgstr ""
@@ -1996,9 +2000,10 @@ msgid "Hide cursor and fullscreen controller after x milliseconds"
 msgstr ""
 
 #: src/libvlc-module.c:369 src/video_output/interlacing.c:107
-#: modules/gui/macosx/menus/VLCMainMenu.m:448
-#: modules/gui/macosx/menus/VLCMainMenu.m:449
+#: modules/gui/macosx/menus/VLCMainMenu.m:450
+#: modules/gui/macosx/menus/VLCMainMenu.m:451
 #: modules/gui/macosx/preferences/VLCSimplePrefsController.m:445
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:807
 #: modules/gui/qt/dialogs/sout/convert.cpp:123 modules/hw/vdpau/chroma.c:809
 #: modules/video_filter/deinterlace/deinterlace.c:301
 #: share/lua/http/dialogs/create_stream.html:346
@@ -2006,8 +2011,8 @@ msgid "Deinterlace"
 msgstr ""
 
 #: src/libvlc-module.c:377 src/video_output/interlacing.c:123
-#: modules/gui/macosx/menus/VLCMainMenu.m:450
-#: modules/gui/macosx/menus/VLCMainMenu.m:451
+#: modules/gui/macosx/menus/VLCMainMenu.m:452
+#: modules/gui/macosx/menus/VLCMainMenu.m:453
 #: modules/gui/macosx/preferences/VLCSimplePrefsController.m:446
 #: modules/video_filter/deinterlace/deinterlace.c:250
 msgid "Deinterlace mode"
@@ -2222,20 +2227,20 @@ msgstr ""
 msgid "This selects the dimension according to which the video will be scaled."
 msgstr ""
 
-#: src/libvlc-module.c:504 modules/gui/macosx/menus/VLCMainMenu.m:462
+#: src/libvlc-module.c:504 modules/gui/macosx/menus/VLCMainMenu.m:464
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:275
 msgid "Smaller"
 msgstr ""
 
-#: src/libvlc-module.c:504 modules/gui/macosx/menus/VLCMainMenu.m:463
+#: src/libvlc-module.c:504 modules/gui/macosx/menus/VLCMainMenu.m:465
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:276
 msgid "Larger"
 msgstr ""
 
 #: src/libvlc-module.c:504 modules/access/imem.c:82
 #: modules/access/v4l2/v4l2.c:65 modules/demux/rawvid.c:46
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:263
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:206
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:274
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:207
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1379
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:34
 #: modules/spu/mosaic.c:95 modules/video_output/vmem.c:41
@@ -2245,7 +2250,7 @@ msgstr ""
 
 #: src/libvlc-module.c:504 modules/access/imem.c:85
 #: modules/access/v4l2/v4l2.c:66 modules/demux/rawvid.c:50
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:207
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:208
 #: modules/spu/mosaic.c:93 modules/video_output/vmem.c:44
 #: share/lua/http/dialogs/mosaic_window.html:126
 msgid "Height"
@@ -2446,11 +2451,11 @@ msgstr ""
 #: modules/codec/avcodec/avcodec.c:49 modules/codec/avcodec/avcodec.c:53
 #: modules/demux/adaptive/adaptive.cpp:105
 #: modules/gui/macosx/library/VLCLibrarySortingMenuController.m:54
-#: modules/gui/macosx/menus/VLCMainMenu.m:832
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:106
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:354
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:119
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:457
+#: modules/gui/macosx/menus/VLCMainMenu.m:840
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:107
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:364
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:120
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:460
 #: modules/gui/macosx/preferences/VLCSimplePrefsController.m:719
 #: modules/gui/macosx/preferences/prefs_widgets.m:1038
 #: modules/gui/macosx/preferences/prefs_widgets.m:1095
@@ -2465,7 +2470,7 @@ msgid "Default"
 msgstr ""
 
 #: src/libvlc-module.c:619
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:239
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:252
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:942
 msgid "Enable"
 msgstr ""
@@ -3648,7 +3653,7 @@ msgstr ""
 
 #: src/libvlc-module.c:1285
 #: modules/gui/qt/player/qml/controlbarcontrols/LoopButton.qml:35
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:300
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:301
 msgid "Repeat all"
 msgstr ""
 
@@ -3834,8 +3839,8 @@ msgid ""
 msgstr ""
 
 #: src/libvlc-module.c:1368 src/video_output/vout_intf.c:327
-#: modules/gui/macosx/menus/VLCMainMenu.m:437
-#: modules/gui/macosx/menus/VLCMainMenu.m:529
+#: modules/gui/macosx/menus/VLCMainMenu.m:439
+#: modules/gui/macosx/menus/VLCMainMenu.m:531
 #: modules/gui/macosx/windows/controlsbar/VLCControlsBarCommon.m:177
 #: modules/gui/qt/widgets/qml/CSDWindowButtonSet.qml:191
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:40
@@ -3880,7 +3885,7 @@ msgstr ""
 msgid "Select the hotkey to use to play."
 msgstr ""
 
-#: src/libvlc-module.c:1378 modules/gui/macosx/menus/VLCMainMenu.m:396
+#: src/libvlc-module.c:1378 modules/gui/macosx/menus/VLCMainMenu.m:398
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:542
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:39
 #: modules/gui/qt/player/qml/controlbarcontrols/FasterButton.qml:33
@@ -3891,7 +3896,7 @@ msgstr ""
 msgid "Select the hotkey to use for fast forward playback."
 msgstr ""
 
-#: src/libvlc-module.c:1380 modules/gui/macosx/menus/VLCMainMenu.m:394
+#: src/libvlc-module.c:1380 modules/gui/macosx/menus/VLCMainMenu.m:396
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:543
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:38
 #: modules/gui/qt/player/qml/controlbarcontrols/SlowerButton.qml:33
@@ -3918,9 +3923,9 @@ msgstr ""
 msgid "Slower (fine)"
 msgstr ""
 
-#: src/libvlc-module.c:1388 modules/gui/macosx/menus/VLCMainMenu.m:399
-#: modules/gui/macosx/menus/VLCMainMenu.m:510
-#: modules/gui/macosx/menus/VLCMainMenu.m:518
+#: src/libvlc-module.c:1388 modules/gui/macosx/menus/VLCMainMenu.m:401
+#: modules/gui/macosx/menus/VLCMainMenu.m:512
+#: modules/gui/macosx/menus/VLCMainMenu.m:520
 #: modules/gui/macosx/menus/VLCStatusBarIcon.m:104
 #: modules/gui/macosx/windows/VLCHelpWindowController.m:60
 #: modules/gui/macosx/windows/controlsbar/VLCControlsBarCommon.m:175
@@ -3940,9 +3945,9 @@ msgstr ""
 msgid "Select the hotkey to use to skip to the next item in the play queue."
 msgstr ""
 
-#: src/libvlc-module.c:1390 modules/gui/macosx/menus/VLCMainMenu.m:398
-#: modules/gui/macosx/menus/VLCMainMenu.m:511
-#: modules/gui/macosx/menus/VLCMainMenu.m:517
+#: src/libvlc-module.c:1390 modules/gui/macosx/menus/VLCMainMenu.m:400
+#: modules/gui/macosx/menus/VLCMainMenu.m:513
+#: modules/gui/macosx/menus/VLCMainMenu.m:519
 #: modules/gui/macosx/menus/VLCStatusBarIcon.m:97
 #: modules/gui/macosx/windows/VLCHelpWindowController.m:61
 #: modules/gui/macosx/windows/controlsbar/VLCControlsBarCommon.m:174
@@ -3960,9 +3965,9 @@ msgid ""
 "Select the hotkey to use to skip to the previous item in the play queue."
 msgstr ""
 
-#: src/libvlc-module.c:1392 modules/gui/macosx/menus/VLCMainMenu.m:389
-#: modules/gui/macosx/menus/VLCMainMenu.m:509
-#: modules/gui/macosx/menus/VLCMainMenu.m:516
+#: src/libvlc-module.c:1392 modules/gui/macosx/menus/VLCMainMenu.m:391
+#: modules/gui/macosx/menus/VLCMainMenu.m:511
+#: modules/gui/macosx/menus/VLCMainMenu.m:518
 #: modules/gui/macosx/windows/controlsbar/VLCMainWindowControlsBar.m:104
 #: modules/gui/macosx/windows/controlsbar/VLCMainWindowControlsBar.m:115
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:1317
@@ -3977,8 +3982,9 @@ msgid "Select the hotkey to stop playback."
 msgstr ""
 
 #: src/libvlc-module.c:1394
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:361
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:383
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:364
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:386
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:625
 #: modules/gui/macosx/windows/controlsbar/VLCControlsBarCommon.m:153
 #: modules/spu/common.h:32 modules/spu/marq.c:133 modules/spu/rss.c:182
 msgid "Position"
@@ -4219,9 +4225,9 @@ msgid "Select the key to decrease audio volume."
 msgstr ""
 
 #: src/libvlc-module.c:1464 modules/access/v4l2/v4l2.c:181
-#: modules/gui/macosx/menus/VLCMainMenu.m:422
-#: modules/gui/macosx/menus/VLCMainMenu.m:512
-#: modules/gui/macosx/menus/VLCMainMenu.m:521
+#: modules/gui/macosx/menus/VLCMainMenu.m:424
+#: modules/gui/macosx/menus/VLCMainMenu.m:514
+#: modules/gui/macosx/menus/VLCMainMenu.m:523
 #: modules/gui/macosx/windows/controlsbar/VLCControlsBarCommon.m:237
 #: modules/gui/macosx/windows/controlsbar/VLCMainWindowControlsBar.m:112
 #: modules/gui/qt/maininterface/qml/VolumeMeter.qml:188
@@ -4586,7 +4592,7 @@ msgstr ""
 msgid "Takes a video snapshot and writes it to disk."
 msgstr ""
 
-#: src/libvlc-module.c:1559 modules/gui/macosx/menus/VLCMainMenu.m:390
+#: src/libvlc-module.c:1559 modules/gui/macosx/menus/VLCMainMenu.m:392
 #: modules/gui/qt/menus/menus.cpp:623 modules/gui/qt/menus/menus.cpp:841
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:45
 #: modules/gui/qt/player/qml/controlbarcontrols/RecordButton.qml:29
@@ -4606,7 +4612,7 @@ msgstr ""
 msgid "Toggle Normal/Loop/Repeat play queue modes"
 msgstr ""
 
-#: src/libvlc-module.c:1565 modules/gui/macosx/menus/VLCMainMenu.m:400
+#: src/libvlc-module.c:1565 modules/gui/macosx/menus/VLCMainMenu.m:402
 msgid "Random"
 msgstr ""
 
@@ -4615,7 +4621,7 @@ msgid "Toggle random play queue playback"
 msgstr ""
 
 #: src/libvlc-module.c:1568 src/libvlc-module.c:1569
-#: src/video_output/vout_intf.c:233 modules/gui/macosx/menus/VLCMainMenu.m:484
+#: src/video_output/vout_intf.c:233 modules/gui/macosx/menus/VLCMainMenu.m:486
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:188
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:83
 #: modules/gui/qt/player/qml/controlbarcontrols/ZoomWidget.qml:65
@@ -4711,8 +4717,8 @@ msgid "core program"
 msgstr ""
 
 #: src/libvlc-module.c:1754 src/video_output/vout_intf.c:331
-#: modules/gui/macosx/menus/VLCMainMenu.m:439
-#: modules/gui/macosx/menus/VLCMainMenu.m:530
+#: modules/gui/macosx/menus/VLCMainMenu.m:441
+#: modules/gui/macosx/menus/VLCMainMenu.m:532
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:44
 #: modules/gui/qt/player/qml/controlbarcontrols/SnapshotButton.qml:28
 msgid "Snapshot"
@@ -4727,10 +4733,11 @@ msgid "Subpictures"
 msgstr ""
 
 #: src/libvlc-module.c:1847 modules/codec/subsdec.c:184
-#: modules/demux/subtitle.c:69 modules/demux/xiph_metadata.h:46
-#: modules/demux/xiph_metadata.h:59 modules/gui/macosx/menus/VLCMainMenu.m:455
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:197
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:217
+#: modules/demux/subtitle.c:70 modules/demux/xiph_metadata.h:46
+#: modules/demux/xiph_metadata.h:59 modules/gui/macosx/menus/VLCMainMenu.m:457
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:198
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:218
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:621
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignFolderInfoDialog.qml:68
 #: modules/gui/qt/dialogs/preferences/shortcuts_model.cpp:232
 #: modules/gui/qt/dialogs/preferences/shortcuts_model.cpp:248
@@ -4752,7 +4759,7 @@ msgstr ""
 
 #: src/libvlc-module.c:1886 modules/access/avio.h:38
 #: modules/access/v4l2/v4l2.c:59
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:191
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:196
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignStatisticsDialog.qml:140
 msgid "Input"
 msgstr ""
@@ -4816,7 +4823,8 @@ msgid "Performance options"
 msgstr ""
 
 #: src/libvlc-module.c:2267 src/libvlc-module.c:2827
-#: modules/gui/macosx/panels/VLCBookmarksWindowController.m:96
+#: modules/gui/macosx/panels/VLCBookmarksWindowController.m:105
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:1133
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:632
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:100
 #: modules/gui/qt/player/qml/TracksMenu.qml:381
@@ -4835,7 +4843,7 @@ msgid "Jump sizes"
 msgstr ""
 
 #: src/libvlc-module.c:2872
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:271
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:272
 #: modules/stream_out/transcode/transcode.c:217
 msgid "Miscellaneous"
 msgstr ""
@@ -5372,8 +5380,8 @@ msgid "%.1f MiB"
 msgstr ""
 
 #: src/misc/update.c:494
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:275
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:278
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:280
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:283
 #, c-format
 msgid "%.1f KiB"
 msgstr ""
@@ -5395,14 +5403,14 @@ msgstr ""
 #: src/misc/update.c:608 src/misc/update.c:738 modules/access/dvb/scan.c:827
 #: modules/demux/avi/avi.c:2837
 #: modules/gui/macosx/library/VLCLibraryController.m:335
-#: modules/gui/macosx/library/VLCLibraryWindowToolbarDelegate.m:154
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:551
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:606
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:883
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:930
+#: modules/gui/macosx/library/VLCLibraryWindowToolbarDelegate.m:159
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:561
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:616
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:893
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:940
 #: modules/gui/macosx/panels/VLCTimeSelectionPanelController.m:47
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:879
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:938
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:882
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:941
 #: modules/gui/macosx/panels/dialogs/VLCCoreDialogProvider.m:219
 #: modules/gui/macosx/panels/dialogs/VLCCoreDialogProvider.m:223
 #: modules/gui/macosx/panels/dialogs/VLCCoreDialogProvider.m:340
@@ -5415,10 +5423,10 @@ msgstr ""
 #: modules/gui/macosx/windows/VLCConnectToServerDialog.m:113
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:200
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:258
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:192
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:221
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:355
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:502
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:193
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:222
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:356
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:541
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignMessageDialog.qml:77
 #: modules/gui/qt/dialogs/dialogs_provider.cpp:562
 #: modules/gui/qt/dialogs/extended/qml/EffectsDialog.qml:333
@@ -7809,10 +7817,11 @@ msgstr ""
 msgid "video-stereo-output"
 msgstr ""
 
-#: src/video_output/vout_intf.c:260 modules/gui/macosx/menus/VLCMainMenu.m:444
-#: modules/gui/macosx/menus/VLCMainMenu.m:445
-#: modules/gui/macosx/menus/VLCMainMenu.m:2027
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:268
+#: src/video_output/vout_intf.c:260 modules/gui/macosx/menus/VLCMainMenu.m:446
+#: modules/gui/macosx/menus/VLCMainMenu.m:447
+#: modules/gui/macosx/menus/VLCMainMenu.m:2054
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:269
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:805
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:81
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:186
 #: modules/video_filter/croppadd.c:83
@@ -7822,9 +7831,9 @@ msgstr ""
 #: src/video_output/vout_intf.c:283 modules/access/decklink.cpp:108
 #: modules/access/linsys/linsys_hdsdi.c:79
 #: modules/access/linsys/linsys_sdi.c:75 modules/demux/rawvid.c:57
-#: modules/gui/macosx/menus/VLCMainMenu.m:442
-#: modules/gui/macosx/menus/VLCMainMenu.m:443
-#: modules/gui/macosx/menus/VLCMainMenu.m:1849
+#: modules/gui/macosx/menus/VLCMainMenu.m:444
+#: modules/gui/macosx/menus/VLCMainMenu.m:445
+#: modules/gui/macosx/menus/VLCMainMenu.m:1876
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:185
 #: modules/gui/qt/player/qml/controlbarcontrols/AspectRatioWidget.qml:43
 msgid "Aspect ratio"
@@ -9229,13 +9238,13 @@ msgstr ""
 msgid "DVDnav demuxer"
 msgstr ""
 
-#: modules/access/dvdnav.c:414 modules/access/dvdread.c:204
-#: modules/access/dvdread.c:220 modules/access/dvdread.c:713
-#: modules/access/dvdread.c:767
+#: modules/access/dvdnav.c:422 modules/access/dvdread.c:207
+#: modules/access/dvdread.c:223 modules/access/dvdread.c:724
+#: modules/access/dvdread.c:778
 msgid "Playback failure"
 msgstr ""
 
-#: modules/access/dvdnav.c:415
+#: modules/access/dvdnav.c:423
 msgid ""
 "VLC cannot set the DVD's title. It possibly cannot decrypt the entire disc."
 msgstr ""
@@ -9252,21 +9261,21 @@ msgstr ""
 msgid "DVDRead ISO demuxer"
 msgstr ""
 
-#: modules/access/dvdread.c:205
+#: modules/access/dvdread.c:208
 #, c-format
 msgid "DVDRead could not open the disc \"%s\"."
 msgstr ""
 
-#: modules/access/dvdread.c:221
+#: modules/access/dvdread.c:224
 msgid "Cannot play a non-UDF mastered DVD."
 msgstr ""
 
-#: modules/access/dvdread.c:714
+#: modules/access/dvdread.c:725
 #, c-format
 msgid "DVDRead could not read block %d."
 msgstr ""
 
-#: modules/access/dvdread.c:768
+#: modules/access/dvdread.c:779
 #, c-format
 msgid "DVDRead could not read %d/%d blocks at 0x%02x."
 msgstr ""
@@ -9508,8 +9517,8 @@ msgid "Set the category of the elementary stream"
 msgstr ""
 
 #: modules/access/imem.c:63
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:223
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:292
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:222
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:291
 #: modules/gui/macosx/windows/addons/VLCAddonsWindowController.m:357
 #: modules/gui/qt/network/addonsmodel.cpp:516
 #: modules/gui/qt/widgets/qml/DragItem.qml:50
@@ -9594,7 +9603,8 @@ msgid "Address of the release callback function"
 msgstr ""
 
 #: modules/access/imem.c:112
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:260
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:271
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:624
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignFolderInfoDialog.qml:64
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1378
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:33
@@ -9889,7 +9899,7 @@ msgid "Capture the audio stream in stereo."
 msgstr ""
 
 #: modules/access/oss.c:62 modules/access_output/shout.c:95
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:215
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:216
 msgid "Samplerate"
 msgstr ""
 
@@ -10318,7 +10328,7 @@ msgid "Screen Input"
 msgstr ""
 
 #: modules/access/screen/screen.c:100 modules/access/screen/wayland.c:485
-#: modules/access/screen/xcb.c:70 modules/gui/macosx/menus/VLCMainMenu.m:841
+#: modules/access/screen/xcb.c:70 modules/gui/macosx/menus/VLCMainMenu.m:849
 #: modules/gui/macosx/preferences/VLCSimplePrefsController.m:724
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:273
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:275
@@ -10650,7 +10660,7 @@ msgid "Reset controls to defaults."
 msgstr ""
 
 #: modules/access/v4l2/v4l2.c:84
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:281
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:282
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:24
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPicture.qml:19
 msgid "Brightness"
@@ -10669,7 +10679,7 @@ msgid "Automatically adjust the picture brightness."
 msgstr ""
 
 #: modules/access/v4l2/v4l2.c:89
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:280
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:281
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:24
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPicture.qml:20
 msgid "Contrast"
@@ -10680,8 +10690,8 @@ msgid "Picture contrast or luma gain."
 msgstr ""
 
 #: modules/access/v4l2/v4l2.c:91
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:282
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:328
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:283
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:331
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:25
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:36
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPicture.qml:22
@@ -10693,7 +10703,7 @@ msgid "Picture saturation or chroma gain."
 msgstr ""
 
 #: modules/access/v4l2/v4l2.c:93
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:279
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:280
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:24
 #: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml:242
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPicture.qml:18
@@ -10747,7 +10757,7 @@ msgid "Blue chroma balance."
 msgstr ""
 
 #: modules/access/v4l2/v4l2.c:111
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:283
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:284
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:25
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPicture.qml:23
 msgid "Gamma"
@@ -10874,7 +10884,7 @@ msgid "Black & white"
 msgstr ""
 
 #: modules/access/v4l2/v4l2.c:164
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:330
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:333
 #: modules/video_filter/sepia.c:65
 msgid "Sepia"
 msgstr ""
@@ -10908,7 +10918,7 @@ msgid "Vivid"
 msgstr ""
 
 #: modules/access/v4l2/v4l2.c:169 modules/audio_output/apple/auhal.c:44
-#: modules/audio_output/mmdevice.c:1629 modules/audio_output/waveout.c:149
+#: modules/audio_output/mmdevice.c:1629 modules/audio_output/waveout.c:175
 msgid "Audio volume"
 msgstr ""
 
@@ -11615,7 +11625,7 @@ msgid "Dolby Surround decoder"
 msgstr ""
 
 #: modules/audio_filter/channel_mixer/headphone.c:51
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:271
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:282
 msgid ""
 "This effect gives you the feeling that you are standing in a room with a "
 "complete 7.1 speaker set when using only a headphone, providing a more "
@@ -11817,7 +11827,7 @@ msgid "Level of input signal"
 msgstr ""
 
 #: modules/audio_filter/compressor.c:70
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:302
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:312
 #: modules/gui/qt/dialogs/extended/extended.cpp:78
 #: modules/gui/qt/dialogs/extended/qml/EffectsDialog.qml:23
 #: modules/gui/qt/dialogs/preferences/qml/SettingsInlineEffects.qml:116
@@ -11891,7 +11901,7 @@ msgid "Two pass"
 msgstr ""
 
 #: modules/audio_filter/equalizer.c:72
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:241
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:254
 msgid "Filter the audio twice. This provides a more intense effect."
 msgstr ""
 
@@ -11900,7 +11910,7 @@ msgid "Global gain"
 msgstr ""
 
 #: modules/audio_filter/equalizer.c:76
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:244
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:257
 msgid "Set the global gain in dB (-20 ... 20)."
 msgstr ""
 
@@ -11909,7 +11919,7 @@ msgid "Equalizer with 10 bands"
 msgstr ""
 
 #: modules/audio_filter/equalizer.c:80
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:301
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:311
 #: modules/gui/qt/dialogs/extended/extended.cpp:74
 #: modules/gui/qt/dialogs/extended/qml/EffectsDialog.qml:22
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizer.qml:22
@@ -12013,13 +12023,13 @@ msgid "Gain control filter"
 msgstr ""
 
 #: modules/audio_filter/karaoke.c:33 modules/demux/xiph_metadata.h:48
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:284
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:295
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:241
 msgid "Karaoke"
 msgstr ""
 
 #: modules/audio_filter/karaoke.c:34
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:285
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:296
 msgid "Simple Karaoke filter"
 msgstr ""
 
@@ -12039,7 +12049,7 @@ msgid "Maximal volume level"
 msgstr ""
 
 #: modules/audio_filter/normvol.c:73
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:279
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:290
 msgid ""
 "If the average power over the last N buffers is higher than this value, the "
 "volume will be normalized. This value is a positive floating point number. A "
@@ -12047,7 +12057,7 @@ msgid ""
 msgstr ""
 
 #: modules/audio_filter/normvol.c:79 modules/audio_filter/normvol.c:80
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:278
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:289
 msgid "Volume normalizer"
 msgstr ""
 
@@ -12186,12 +12196,12 @@ msgid "Audio pitch changer"
 msgstr ""
 
 #: modules/audio_filter/scaletempo.c:54
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:287
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:298
 msgid "Audio tempo scaler synched with rate"
 msgstr ""
 
 #: modules/audio_filter/scaletempo.c:55
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:286
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:297
 msgid "Scaletempo"
 msgstr ""
 
@@ -12232,7 +12242,7 @@ msgid "Room size"
 msgstr ""
 
 #: modules/audio_filter/spatializer/spatializer.cpp:56
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:261
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:272
 msgid "Defines the virtual surface of the room emulated by the filter."
 msgstr ""
 
@@ -12241,26 +12251,26 @@ msgid "Room width"
 msgstr ""
 
 #: modules/audio_filter/spatializer/spatializer.cpp:60
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:264
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:275
 msgid "Width of the virtual room"
 msgstr ""
 
 #: modules/audio_filter/spatializer/spatializer.cpp:62
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:265
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:276
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1380
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:35
 msgid "Wet"
 msgstr ""
 
 #: modules/audio_filter/spatializer/spatializer.cpp:65
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:266
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:277
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1381
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:36
 msgid "Dry"
 msgstr ""
 
 #: modules/audio_filter/spatializer/spatializer.cpp:68
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:267
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:278
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1382
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:37
 msgid "Damp"
@@ -12271,14 +12281,14 @@ msgid "Audio Spatializer"
 msgstr ""
 
 #: modules/audio_filter/spatializer/spatializer.cpp:73
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:303
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:313
 #: modules/gui/qt/dialogs/extended/extended.cpp:90
 #: modules/gui/qt/dialogs/extended/qml/EffectsDialog.qml:24
 msgid "Spatializer"
 msgstr ""
 
 #: modules/audio_filter/stereo_widen.c:53
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:289
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:300
 msgid ""
 "This filter enhances the stereo effect by suppressing mono (signal common to "
 "both channels) and by delaying the signal of left into right and vice versa, "
@@ -12319,7 +12329,7 @@ msgid "Level of input signal of original channel."
 msgstr ""
 
 #: modules/audio_filter/stereo_widen.c:77
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:288
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:299
 msgid "Stereo Enhancer"
 msgstr ""
 
@@ -12358,11 +12368,11 @@ msgstr ""
 msgid "Audio output device (using ALSA syntax)."
 msgstr ""
 
-#: modules/audio_output/alsa.c:1267 modules/audio_output/waveout.c:144
+#: modules/audio_output/alsa.c:1267 modules/audio_output/waveout.c:170
 msgid "Audio output channels"
 msgstr ""
 
-#: modules/audio_output/alsa.c:1268 modules/audio_output/waveout.c:145
+#: modules/audio_output/alsa.c:1268 modules/audio_output/waveout.c:171
 msgid ""
 "Channels available for audio output. If the input has more channels than the "
 "output, it will be down-mixed. This parameter is ignored when digital pass-"
@@ -12613,11 +12623,11 @@ msgstr ""
 msgid "OpenBSD sndio audio output"
 msgstr ""
 
-#: modules/audio_output/wasapi.c:1008
+#: modules/audio_output/wasapi.c:995
 msgid "Use exclusive mode"
 msgstr ""
 
-#: modules/audio_output/wasapi.c:1010
+#: modules/audio_output/wasapi.c:997
 msgid ""
 "VLC will have a direct connection of the audio endpoint device. This mode "
 "can be used to reduce the audio latency or to assure that the audio stream "
@@ -12625,36 +12635,36 @@ msgid ""
 "soundcard format is not handled by VLC."
 msgstr ""
 
-#: modules/audio_output/wasapi.c:1018
+#: modules/audio_output/wasapi.c:1005
 msgid "Windows Audio Session API output"
 msgstr ""
 
-#: modules/audio_output/waveout.c:139
+#: modules/audio_output/waveout.c:79
+msgid "Use float32 output"
+msgstr ""
+
+#: modules/audio_output/waveout.c:81
+msgid ""
+"The option allows you to enable or disable the high-quality float32 audio "
+"output mode (which is not well supported by some soundcards)."
+msgstr ""
+
+#: modules/audio_output/waveout.c:165
 msgid "Select Audio Device"
 msgstr ""
 
-#: modules/audio_output/waveout.c:140
+#: modules/audio_output/waveout.c:166
 msgid ""
 "Select special Audio device, or let windows decide (default), change needs "
 "VLC restart to apply."
 msgstr ""
 
-#: modules/audio_output/waveout.c:153
+#: modules/audio_output/waveout.c:179
 msgid "WaveOut audio output"
 msgstr ""
 
-#: modules/audio_output/waveout.c:683
+#: modules/audio_output/waveout.c:709
 msgid "Microsoft Soundmapper"
-msgstr ""
-
-#: modules/audio_output/windows_audio_common.h:120
-msgid "Use float32 output"
-msgstr ""
-
-#: modules/audio_output/windows_audio_common.h:122
-msgid ""
-"The option allows you to enable or disable the high-quality float32 audio "
-"output mode (which is not well supported by some soundcards)."
 msgstr ""
 
 #: modules/codec/adpcm.c:47
@@ -12669,7 +12679,7 @@ msgstr ""
 msgid "AES3/SMPTE 302M audio packetizer"
 msgstr ""
 
-#: modules/codec/aom.c:71 modules/gui/macosx/library/VLCLibraryDataTypes.m:204
+#: modules/codec/aom.c:71 modules/gui/macosx/library/VLCLibraryDataTypes.m:203
 msgid "Main"
 msgstr ""
 
@@ -13138,7 +13148,7 @@ msgstr ""
 msgid "DirectX Video Acceleration (DXVA) 2.0"
 msgstr ""
 
-#: modules/codec/avcodec/encoder.c:409
+#: modules/codec/avcodec/encoder.c:381
 #, c-format
 msgid ""
 "It seems your Libav/FFmpeg (libavcodec) installation lacks the following "
@@ -13150,24 +13160,24 @@ msgid ""
 "Do not contact the VideoLAN project about this issue.\n"
 msgstr ""
 
-#: modules/codec/avcodec/encoder.c:945
+#: modules/codec/avcodec/encoder.c:917
 #: modules/gui/qt/dialogs/preferences/expert_model.cpp:222
 msgid "unknown"
 msgstr ""
 
-#: modules/codec/avcodec/encoder.c:945
+#: modules/codec/avcodec/encoder.c:917
 msgid "video"
 msgstr ""
 
-#: modules/codec/avcodec/encoder.c:946
+#: modules/codec/avcodec/encoder.c:918
 msgid "audio"
 msgstr ""
 
-#: modules/codec/avcodec/encoder.c:946
+#: modules/codec/avcodec/encoder.c:918
 msgid "subpicture"
 msgstr ""
 
-#: modules/codec/avcodec/encoder.c:959
+#: modules/codec/avcodec/encoder.c:931
 #, c-format
 msgid "VLC could not open the %4.4s %s encoder."
 msgstr ""
@@ -13439,11 +13449,11 @@ msgstr ""
 msgid "FDK-AAC Audio encoder"
 msgstr ""
 
-#: modules/codec/flac.c:160
+#: modules/codec/flac.c:130
 msgid "Flac audio decoder"
 msgstr ""
 
-#: modules/codec/flac.c:167
+#: modules/codec/flac.c:137
 msgid "Flac audio encoder"
 msgstr ""
 
@@ -13585,8 +13595,8 @@ msgstr ""
 msgid "Maroon"
 msgstr ""
 
-#: modules/codec/kate.c:206 modules/gui/macosx/menus/VLCMainMenu.m:477
-#: modules/gui/macosx/menus/VLCMainMenu.m:1444 modules/spu/marq.c:64
+#: modules/codec/kate.c:206 modules/gui/macosx/menus/VLCMainMenu.m:479
+#: modules/gui/macosx/menus/VLCMainMenu.m:1452 modules/spu/marq.c:64
 #: modules/spu/rss.c:72 modules/text_renderer/freetype/freetype.c:111
 #: modules/video_filter/ball.c:121 modules/video_filter/colorthres.c:64
 #: modules/video_filter/extract.c:61
@@ -13599,8 +13609,8 @@ msgstr ""
 msgid "Fuchsia"
 msgstr ""
 
-#: modules/codec/kate.c:206 modules/gui/macosx/menus/VLCMainMenu.m:479
-#: modules/gui/macosx/menus/VLCMainMenu.m:1448 modules/spu/marq.c:65
+#: modules/codec/kate.c:206 modules/gui/macosx/menus/VLCMainMenu.m:481
+#: modules/gui/macosx/menus/VLCMainMenu.m:1456 modules/spu/marq.c:65
 #: modules/spu/rss.c:73 modules/text_renderer/freetype/freetype.c:111
 #: modules/video_filter/colorthres.c:64
 msgid "Yellow"
@@ -13611,8 +13621,8 @@ msgstr ""
 msgid "Olive"
 msgstr ""
 
-#: modules/codec/kate.c:206 modules/gui/macosx/menus/VLCMainMenu.m:478
-#: modules/gui/macosx/menus/VLCMainMenu.m:1446 modules/spu/marq.c:65
+#: modules/codec/kate.c:206 modules/gui/macosx/menus/VLCMainMenu.m:480
+#: modules/gui/macosx/menus/VLCMainMenu.m:1454 modules/spu/marq.c:65
 #: modules/spu/rss.c:73 modules/text_renderer/freetype/freetype.c:111
 #: modules/video_filter/ball.c:121 modules/video_filter/extract.c:61
 msgid "Green"
@@ -13639,8 +13649,8 @@ msgstr ""
 msgid "Navy"
 msgstr ""
 
-#: modules/codec/kate.c:207 modules/gui/macosx/menus/VLCMainMenu.m:480
-#: modules/gui/macosx/menus/VLCMainMenu.m:1450 modules/spu/marq.c:66
+#: modules/codec/kate.c:207 modules/gui/macosx/menus/VLCMainMenu.m:482
+#: modules/gui/macosx/menus/VLCMainMenu.m:1458 modules/spu/marq.c:66
 #: modules/spu/rss.c:74 modules/text_renderer/freetype/freetype.c:112
 #: modules/video_filter/ball.c:122 modules/video_filter/colorthres.c:64
 #: modules/video_filter/extract.c:61
@@ -13791,15 +13801,15 @@ msgid ""
 "This should take less than a minute."
 msgstr ""
 
-#: modules/codec/lpcm.c:57
+#: modules/codec/lpcm.c:58
 msgid "Linear PCM audio decoder"
 msgstr ""
 
-#: modules/codec/lpcm.c:62
+#: modules/codec/lpcm.c:63
 msgid "Linear PCM audio packetizer"
 msgstr ""
 
-#: modules/codec/lpcm.c:68
+#: modules/codec/lpcm.c:69
 msgid "Linear PCM audio encoder"
 msgstr ""
 
@@ -14136,7 +14146,7 @@ msgid "S/PDIF pass-through decoder"
 msgstr ""
 
 #: modules/codec/speex.c:59 modules/codec/speex.c:1011
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:333
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:336
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:261
 msgid "Mode"
 msgstr ""
@@ -15387,7 +15397,7 @@ msgid "Quiet mode"
 msgstr ""
 
 #: modules/codec/x264.c:390
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:170
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:175
 msgid "Statistics"
 msgstr ""
 
@@ -15468,11 +15478,12 @@ msgid "Strict"
 msgstr ""
 
 #: modules/codec/x264.c:419 modules/codec/x264.c:424
-#: modules/gui/macosx/menus/VLCMainMenu.m:395
+#: modules/gui/macosx/menus/VLCMainMenu.m:397
 #: modules/gui/macosx/preferences/VLCSimplePrefsController.m:759
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:815
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:1556
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:1669
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:696
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:697
 #: modules/misc/gnutls.c:763 modules/text_renderer/freetype/freetype.c:118
 msgid "Normal"
 msgstr ""
@@ -16193,7 +16204,7 @@ msgid "Connect using HTTP access instead of custom HTTP code"
 msgstr ""
 
 #: modules/demux/adaptive/adaptive.cpp:84
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:695
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:696
 msgid "Low latency"
 msgstr ""
 
@@ -16658,9 +16669,9 @@ msgstr ""
 msgid "Software"
 msgstr ""
 
-#: modules/demux/mp4/meta.c:84 modules/demux/mpeg/es.c:510
+#: modules/demux/mp4/meta.c:84 modules/demux/mpeg/es.c:517
 #: modules/demux/xiph_metadata.h:54 modules/demux/xiph_metadata.h:61
-#: modules/gui/macosx/menus/VLCMainMenu.m:403
+#: modules/gui/macosx/menus/VLCMainMenu.m:405
 #: modules/gui/qt/player/qml/AudioContent.qml:465
 #: modules/gui/qt/player/qml/AudioContent.qml:529
 msgid "Lyrics"
@@ -16954,7 +16965,7 @@ msgid "Spoken subtitles for the visually impaired"
 msgstr ""
 
 #: modules/demux/mpeg/ts_descriptions.h:33
-#: modules/gui/macosx/menus/VLCMainMenu.m:474
+#: modules/gui/macosx/menus/VLCMainMenu.m:476
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:68
 #: modules/gui/qt/player/qml/controlbarcontrols/TeletextButton.qml:39
 #: modules/gui/qt/player/qml/controlbarcontrols/TeletextWidget.qml:73
@@ -17033,7 +17044,7 @@ msgstr ""
 
 #: modules/demux/playlist/playlist.c:61 modules/demux/playlist/playlist.c:62
 #: modules/demux/playlist/wpl.c:99
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:212
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:211
 #: modules/gui/macosx/library/media-source/VLCMediaSourceCollectionViewItem.m:87
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:88
 #: modules/gui/qt/medialibrary/mlsubtitleassociations_targets.cpp:27
@@ -17267,25 +17278,25 @@ msgstr ""
 msgid "EBU STL subtitles parser"
 msgstr ""
 
-#: modules/demux/subtitle.c:56
+#: modules/demux/subtitle.c:57
 msgid ""
 "Force the subtitles format. Selecting \"auto\" means autodetection and "
 "should always work."
 msgstr ""
 
-#: modules/demux/subtitle.c:58
+#: modules/demux/subtitle.c:59
 msgid "Override the default track description."
 msgstr ""
 
-#: modules/demux/subtitle.c:70
+#: modules/demux/subtitle.c:71
 msgid "Text subtitle parser"
 msgstr ""
 
-#: modules/demux/subtitle.c:73
+#: modules/demux/subtitle.c:74
 msgid "Subtitle format"
 msgstr ""
 
-#: modules/demux/subtitle.c:76
+#: modules/demux/subtitle.c:77
 msgid "Subtitle description"
 msgstr ""
 
@@ -17412,8 +17423,8 @@ msgid ""
 msgstr ""
 
 #: modules/gui/macosx/library/VLCLibraryController.m:76
-#: modules/gui/macosx/library/VLCLibraryWindowToolbarDelegate.m:167
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:681
+#: modules/gui/macosx/library/VLCLibraryWindowToolbarDelegate.m:172
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:686
 #: modules/gui/macosx/panels/VLCTimeSelectionPanelController.m:48
 #: modules/gui/macosx/panels/dialogs/VLCCoreDialogProvider.m:220
 #: modules/gui/macosx/panels/dialogs/VLCCoreDialogProvider.m:270
@@ -17485,94 +17496,94 @@ msgstr ""
 msgid "Playlist Name"
 msgstr ""
 
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:165
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:164
 msgid "%@ and %@"
 msgstr ""
 
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:168
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:167
 msgid "%@, %@, and %lli other genres"
 msgstr ""
 
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:208
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:207
 msgid "Part"
 msgstr ""
 
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:220
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:219
 #: modules/meta_engine/ID3Genres.h:57
 msgid "Soundtrack"
 msgstr ""
 
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:257
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:256
 msgid "8K"
 msgstr ""
 
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:259
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:258
 msgid "4K"
 msgstr ""
 
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:261
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:260
 msgid "HD"
 msgstr ""
 
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:263
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:262
 msgid "SD"
 msgstr ""
 
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:548
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:547
 #: modules/gui/macosx/library/audio-library/VLCLibraryMusicCompactCarouselCollectionViewItem.m:158
 msgid "Unknown Artist"
 msgstr ""
 
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:690
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:689
 msgid "Unknown Album"
 msgstr ""
 
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:799
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:798
 msgid "Unknown Genre"
 msgstr ""
 
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:953
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:952
 msgid "Unknown Group"
 msgstr ""
 
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:958
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:957
 #, c-format
 msgid "%lu item"
 msgid_plural "%lu items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:1024
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:1023
 msgid "No item"
 msgstr ""
 
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:1530
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:1551
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:1529
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:1550
 msgid "Unknown Media Type"
 msgstr ""
 
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:1539
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:1538
 msgid "Movie"
 msgstr ""
 
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:1543
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:1542
 msgid "Show Episode"
 msgstr ""
 
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:1547
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:1546
 msgid "Album Track"
 msgstr ""
 
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:1558
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:1557
 msgid "Unknown item"
 msgstr ""
 
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:1592
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:1591
 #, c-format
 msgid "Season %u, Episode %u"
 msgstr ""
 
-#: modules/gui/macosx/library/VLCLibraryDataTypes.m:1990
+#: modules/gui/macosx/library/VLCLibraryDataTypes.m:1989
 #, c-format
 msgid "Released in %u"
 msgstr ""
@@ -17598,12 +17609,12 @@ msgstr ""
 
 #: modules/gui/macosx/library/VLCLibraryMenuController.m:85
 #: modules/gui/macosx/library/audio-library/VLCLibraryMusicCompactCarouselCollectionViewItem.m:69
-#: modules/gui/macosx/menus/VLCMainMenu.m:388
-#: modules/gui/macosx/menus/VLCMainMenu.m:508
-#: modules/gui/macosx/menus/VLCMainMenu.m:515
-#: modules/gui/macosx/menus/VLCMainMenu.m:1718
-#: modules/gui/macosx/menus/VLCMainMenu.m:1719
-#: modules/gui/macosx/menus/VLCMainMenu.m:1720
+#: modules/gui/macosx/menus/VLCMainMenu.m:390
+#: modules/gui/macosx/menus/VLCMainMenu.m:510
+#: modules/gui/macosx/menus/VLCMainMenu.m:517
+#: modules/gui/macosx/menus/VLCMainMenu.m:1726
+#: modules/gui/macosx/menus/VLCMainMenu.m:1727
+#: modules/gui/macosx/menus/VLCMainMenu.m:1728
 #: modules/gui/macosx/menus/VLCStatusBarIcon.m:100
 #: modules/gui/macosx/playqueue/VLCPlayQueueMenuController.m:80
 #: modules/gui/macosx/windows/controlsbar/VLCControlsBarCommon.m:133
@@ -17636,7 +17647,7 @@ msgid "Add Media Folder..."
 msgstr ""
 
 #: modules/gui/macosx/library/VLCLibraryMenuController.m:94
-#: modules/gui/macosx/menus/VLCMainMenu.m:375
+#: modules/gui/macosx/menus/VLCMainMenu.m:377
 #: modules/gui/macosx/menus/VLCStatusBarIcon.m:397
 #: modules/gui/macosx/playqueue/VLCPlayQueueMenuController.m:86
 msgid "Reveal in Finder"
@@ -18004,8 +18015,8 @@ msgid "Recents"
 msgstr ""
 
 #: modules/gui/macosx/library/audio-library/VLCLibraryAudioDataSource.m:562
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:318
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:323
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:321
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:326
 #: share/lua/http/dialogs/mosaic_window.html:114
 msgid "Columns"
 msgstr ""
@@ -18074,8 +18085,8 @@ msgid "My Computer"
 msgstr ""
 
 #: modules/gui/macosx/library/media-source/VLCMediaSourceCollectionViewItem.m:83
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:188
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:408
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:189
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:409
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:67
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:196
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:315
@@ -18112,10 +18123,24 @@ msgid "Toggle Play Queue"
 msgstr ""
 
 #: modules/gui/macosx/library/VLCLibraryWindowToolbarDelegate.m:126
-#: modules/gui/macosx/library/VLCLibraryWindowToolbarDelegate.m:129
-#: modules/gui/macosx/library/VLCLibraryWindowToolbarDelegate.m:132
-#: modules/gui/macosx/library/VLCLibraryWindowToolbarDelegate.m:155
-#: modules/gui/macosx/panels/VLCBookmarksWindowController.m:98
+msgid "Clear History"
+msgstr ""
+
+#: modules/gui/macosx/library/VLCLibraryWindowToolbarDelegate.m:143
+msgid "Clear playback history"
+msgstr ""
+
+#: modules/gui/macosx/library/VLCLibraryWindowToolbarDelegate.m:156
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPrivacyActions.qml:91
+msgid "Clear playback history?"
+msgstr ""
+
+#: modules/gui/macosx/library/VLCLibraryWindowToolbarDelegate.m:157
+msgid ""
+"This will clear all playback history and reset saved playback positions."
+msgstr ""
+
+#: modules/gui/macosx/library/VLCLibraryWindowToolbarDelegate.m:160
 #: modules/gui/macosx/preferences/VLCSimplePrefsController.m:358
 #: modules/gui/qt/dialogs/bookmarks/bookmarks.cpp:58
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:403
@@ -18126,25 +18151,7 @@ msgstr ""
 msgid "Clear"
 msgstr ""
 
-#: modules/gui/macosx/library/VLCLibraryWindowToolbarDelegate.m:127
-msgid "Clear History"
-msgstr ""
-
-#: modules/gui/macosx/library/VLCLibraryWindowToolbarDelegate.m:138
-msgid "Clear playback history"
-msgstr ""
-
-#: modules/gui/macosx/library/VLCLibraryWindowToolbarDelegate.m:151
-#: modules/gui/qt/dialogs/preferences/qml/SettingsPrivacyActions.qml:91
-msgid "Clear playback history?"
-msgstr ""
-
-#: modules/gui/macosx/library/VLCLibraryWindowToolbarDelegate.m:152
-msgid ""
-"This will clear all playback history and reset saved playback positions."
-msgstr ""
-
-#: modules/gui/macosx/library/VLCLibraryWindowToolbarDelegate.m:165
+#: modules/gui/macosx/library/VLCLibraryWindowToolbarDelegate.m:170
 msgid "Could not clear playback history"
 msgstr ""
 
@@ -18325,7 +18332,8 @@ msgid ""
 msgstr ""
 
 #: modules/gui/macosx/main/macosx.m:102
-#: modules/gui/macosx/menus/VLCMainMenu.m:1851
+#: modules/gui/macosx/menus/VLCMainMenu.m:1878
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:838
 msgid "Lock Aspect Ratio"
 msgstr ""
 
@@ -18438,25 +18446,25 @@ msgstr ""
 msgid "Video output"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:265
+#: modules/gui/macosx/menus/VLCMainMenu.m:267
 #, c-format
 msgid "Level %i"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:344
+#: modules/gui/macosx/menus/VLCMainMenu.m:346
 msgid "About VLC media player..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:345
+#: modules/gui/macosx/menus/VLCMainMenu.m:347
 msgid "Check for Updates..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:346
+#: modules/gui/macosx/menus/VLCMainMenu.m:348
 msgid "Preferences..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:347
-#: modules/gui/macosx/menus/VLCMainMenu.m:348
+#: modules/gui/macosx/menus/VLCMainMenu.m:349
+#: modules/gui/macosx/menus/VLCMainMenu.m:350
 #: modules/gui/macosx/windows/addons/VLCAddonsWindowController.m:113
 #: modules/gui/macosx/windows/addons/VLCAddonsWindowController.m:355
 #: modules/gui/qt/dialogs/plugins/plugins.cpp:381
@@ -18465,32 +18473,32 @@ msgstr ""
 msgid "Extensions"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:349
+#: modules/gui/macosx/menus/VLCMainMenu.m:351
 #: modules/gui/macosx/windows/addons/VLCAddonsWindowController.m:128
 #: modules/gui/qt/dialogs/plugins/plugins.cpp:88
 msgid "Addons Manager"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:352
+#: modules/gui/macosx/menus/VLCMainMenu.m:354
 #: modules/gui/qt/maininterface/navigationmodel.cpp:291
 #: modules/gui/qt/network/qml/DiscoverDisplay.qml:33
 msgid "Services"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:353
+#: modules/gui/macosx/menus/VLCMainMenu.m:355
 msgid "Hide VLC"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:354
+#: modules/gui/macosx/menus/VLCMainMenu.m:356
 msgid "Hide Others"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:355
+#: modules/gui/macosx/menus/VLCMainMenu.m:357
 #: modules/gui/macosx/preferences/VLCSimplePrefsController.m:460
 msgid "Show All"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:356
+#: modules/gui/macosx/menus/VLCMainMenu.m:358
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:1317
 #: modules/gui/qt/menus/menus.cpp:982
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:52
@@ -18499,82 +18507,82 @@ msgid "Quit VLC"
 msgstr ""
 
 #. xgettext: Label for the macOS main "File" menu
-#: modules/gui/macosx/menus/VLCMainMenu.m:362
+#: modules/gui/macosx/menus/VLCMainMenu.m:364
 msgctxt "macOS MainMenu"
 msgid "File"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:363
+#: modules/gui/macosx/menus/VLCMainMenu.m:365
 msgid "Advanced Open File..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:364
+#: modules/gui/macosx/menus/VLCMainMenu.m:366
 msgid "Open File..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:365
+#: modules/gui/macosx/menus/VLCMainMenu.m:367
 msgid "Open Disc..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:366
+#: modules/gui/macosx/menus/VLCMainMenu.m:368
 msgid "Open Stream..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:367
+#: modules/gui/macosx/menus/VLCMainMenu.m:369
 msgid "Open Capture Device..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:368
+#: modules/gui/macosx/menus/VLCMainMenu.m:370
 msgid "Connect to Server..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:369
+#: modules/gui/macosx/menus/VLCMainMenu.m:371
 #: modules/gui/qt/menus/qml/MainMenu.qml:100
 msgid "Open Recent"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:370
+#: modules/gui/macosx/menus/VLCMainMenu.m:372
 msgid "Recent Streams"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:371
+#: modules/gui/macosx/menus/VLCMainMenu.m:373
 msgid "Close Window"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:372
+#: modules/gui/macosx/menus/VLCMainMenu.m:374
 msgid "Convert / Stream..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:373
+#: modules/gui/macosx/menus/VLCMainMenu.m:375
 msgid "Save Playlist..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:374
+#: modules/gui/macosx/menus/VLCMainMenu.m:376
 msgid "Save Play Queue to Library..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:377
+#: modules/gui/macosx/menus/VLCMainMenu.m:379
 #: modules/gui/qt/iptv/qml/TvSourceDialog.qml:439
 #: modules/gui/qt/iptv/qml/TvSourceDialog.qml:942
 msgid "Edit"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:378
+#: modules/gui/macosx/menus/VLCMainMenu.m:380
 msgid "Cut"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:379
+#: modules/gui/macosx/menus/VLCMainMenu.m:381
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignReportDialog.qml:31
 #: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2175
 msgid "Copy"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:380
+#: modules/gui/macosx/menus/VLCMainMenu.m:382
 #: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2176
 msgid "Paste"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:381
+#: modules/gui/macosx/menus/VLCMainMenu.m:383
 #: modules/gui/qt/dialogs/bookmarks/bookmarks.cpp:55
 #: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:434
 #: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:532
@@ -18594,21 +18602,21 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:382
+#: modules/gui/macosx/menus/VLCMainMenu.m:384
 msgid "Select All"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:383
+#: modules/gui/macosx/menus/VLCMainMenu.m:385
 msgid "Find"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:385
+#: modules/gui/macosx/menus/VLCMainMenu.m:387
 #: modules/gui/qt/menus/menus.cpp:880 modules/gui/qt/menus/menus.cpp:900
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1140
 msgid "View"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:387
+#: modules/gui/macosx/menus/VLCMainMenu.m:389
 #: modules/gui/qt/dialogs/preferences/shortcuts_model.cpp:239
 #: modules/gui/qt/dialogs/preferences/shortcuts_model.cpp:245
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSidebar.qml:24
@@ -18617,7 +18625,8 @@ msgstr ""
 msgid "Playback"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:393
+#: modules/gui/macosx/menus/VLCMainMenu.m:395
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:404
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:76
 #: modules/gui/qt/player/qml/PlaybackSpeed.qml:151
 #: modules/gui/qt/player/qml/TracksListPage.qml:61
@@ -18625,174 +18634,178 @@ msgstr ""
 msgid "Playback Speed"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:397
-#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:83
+#: modules/gui/macosx/menus/VLCMainMenu.m:399
+#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:84
 msgid "Track Synchronization"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:401
-#: modules/gui/macosx/menus/VLCMainMenu.m:1749
+#: modules/gui/macosx/menus/VLCMainMenu.m:403
+#: modules/gui/macosx/menus/VLCMainMenu.m:1757
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:1306
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:153
 #: modules/gui/qt/dialogs/vlm/vlm.cpp:523 modules/gui/qt/menus/menus.cpp:923
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:54
 #: modules/gui/qt/player/qml/controlbarcontrols/LoopButton.qml:35
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:300
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:301
 #: share/lua/http/index.html:260
 msgid "Repeat"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:402
+#: modules/gui/macosx/menus/VLCMainMenu.m:404
 msgid "A→B Loop"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:404
+#: modules/gui/macosx/menus/VLCMainMenu.m:406
 msgid "Library Play Queue Mode"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:405
+#: modules/gui/macosx/menus/VLCMainMenu.m:407
 #: modules/gui/macosx/playqueue/VLCPlayQueueMenuController.m:105
 msgid "Sort Play Queue"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:406
+#: modules/gui/macosx/menus/VLCMainMenu.m:408
 msgid "Quit after Playback"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:407
+#: modules/gui/macosx/menus/VLCMainMenu.m:409
 msgid "Step Forward"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:408
+#: modules/gui/macosx/menus/VLCMainMenu.m:410
 msgid "Step Backward"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:409
+#: modules/gui/macosx/menus/VLCMainMenu.m:411
 #: modules/gui/macosx/panels/VLCTimeSelectionPanelController.m:52
 msgid "Jump to Time"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:410
+#: modules/gui/macosx/menus/VLCMainMenu.m:412
 #: modules/gui/qt/player/qml/controlbarcontrols/RendererButton.qml:35
 msgid "Renderer"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:411
+#: modules/gui/macosx/menus/VLCMainMenu.m:413
 msgid "No renderer"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:416
-#: modules/gui/macosx/menus/VLCMainMenu.m:417
+#: modules/gui/macosx/menus/VLCMainMenu.m:418
+#: modules/gui/macosx/menus/VLCMainMenu.m:419
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:245
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:247
 msgid "Chapter"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:420
+#: modules/gui/macosx/menus/VLCMainMenu.m:422
 msgid "Increase Volume"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:421
+#: modules/gui/macosx/menus/VLCMainMenu.m:423
 msgid "Decrease Volume"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:423
-#: modules/gui/macosx/menus/VLCMainMenu.m:424
-#: modules/gui/macosx/menus/VLCMainMenu.m:522
-#: modules/gui/macosx/menus/VLCMainMenu.m:523
+#: modules/gui/macosx/menus/VLCMainMenu.m:425
+#: modules/gui/macosx/menus/VLCMainMenu.m:426
+#: modules/gui/macosx/menus/VLCMainMenu.m:524
+#: modules/gui/macosx/menus/VLCMainMenu.m:525
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:505
 msgid "Audio Track"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:427
-#: modules/gui/macosx/menus/VLCMainMenu.m:428
+#: modules/gui/macosx/menus/VLCMainMenu.m:429
+#: modules/gui/macosx/menus/VLCMainMenu.m:430
 msgid "Audio Device"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:433
+#: modules/gui/macosx/menus/VLCMainMenu.m:435
 msgid "Half Size"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:434
+#: modules/gui/macosx/menus/VLCMainMenu.m:436
 msgid "Normal Size"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:435
+#: modules/gui/macosx/menus/VLCMainMenu.m:437
 msgid "Double Size"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:436
+#: modules/gui/macosx/menus/VLCMainMenu.m:438
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:825
 msgid "Fit to Screen"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:438
+#: modules/gui/macosx/menus/VLCMainMenu.m:440
 #: modules/gui/macosx/preferences/VLCSimplePrefsController.m:430
 msgid "Float on Top"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:440
-#: modules/gui/macosx/menus/VLCMainMenu.m:441
-#: modules/gui/macosx/menus/VLCMainMenu.m:524
-#: modules/gui/macosx/menus/VLCMainMenu.m:525
+#: modules/gui/macosx/menus/VLCMainMenu.m:442
+#: modules/gui/macosx/menus/VLCMainMenu.m:443
+#: modules/gui/macosx/menus/VLCMainMenu.m:526
+#: modules/gui/macosx/menus/VLCMainMenu.m:527
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:802
 msgid "Video Track"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:446
-#: modules/gui/macosx/menus/VLCMainMenu.m:447
+#: modules/gui/macosx/menus/VLCMainMenu.m:448
+#: modules/gui/macosx/menus/VLCMainMenu.m:449
 #: modules/gui/macosx/preferences/VLCSimplePrefsController.m:437
 msgid "Fullscreen Video Device"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:452
-#: modules/gui/macosx/menus/VLCMainMenu.m:453
+#: modules/gui/macosx/menus/VLCMainMenu.m:454
+#: modules/gui/macosx/menus/VLCMainMenu.m:455
 #: modules/video_filter/postproc.c:179
 msgid "Post processing"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:456
-#: modules/gui/macosx/menus/VLCMainMenu.m:526
+#: modules/gui/macosx/menus/VLCMainMenu.m:458
+#: modules/gui/macosx/menus/VLCMainMenu.m:528
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:655
 msgid "Add Subtitle File..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:457
-#: modules/gui/macosx/menus/VLCMainMenu.m:458
-#: modules/gui/macosx/menus/VLCMainMenu.m:527
-#: modules/gui/macosx/menus/VLCMainMenu.m:528
+#: modules/gui/macosx/menus/VLCMainMenu.m:459
+#: modules/gui/macosx/menus/VLCMainMenu.m:460
+#: modules/gui/macosx/menus/VLCMainMenu.m:529
+#: modules/gui/macosx/menus/VLCMainMenu.m:530
 msgid "Subtitles Track"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:461
+#: modules/gui/macosx/menus/VLCMainMenu.m:463
 msgid "Subtitles Size"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:464
+#: modules/gui/macosx/menus/VLCMainMenu.m:466
 msgid "Text Color"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:465
+#: modules/gui/macosx/menus/VLCMainMenu.m:467
 msgid "Outline Thickness"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:471
-#: modules/gui/macosx/menus/VLCMainMenu.m:472
+#: modules/gui/macosx/menus/VLCMainMenu.m:473
+#: modules/gui/macosx/menus/VLCMainMenu.m:474
 msgid "Background Opacity"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:473
+#: modules/gui/macosx/menus/VLCMainMenu.m:475
 msgid "Background Color"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:475
+#: modules/gui/macosx/menus/VLCMainMenu.m:477
 #: modules/text_renderer/freetype/freetype.c:134
 msgid "Transparent"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:476
-#: modules/gui/macosx/menus/VLCMainMenu.m:1442
+#: modules/gui/macosx/menus/VLCMainMenu.m:478
+#: modules/gui/macosx/menus/VLCMainMenu.m:1450
 #: modules/gui/macosx/windows/VLCHelpWindowController.m:62
 msgid "Index"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:482
+#: modules/gui/macosx/menus/VLCMainMenu.m:484
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:54
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:55
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:57
@@ -18812,114 +18825,114 @@ msgstr ""
 msgid "Window"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:483
+#: modules/gui/macosx/menus/VLCMainMenu.m:485
 #: modules/gui/qt/widgets/qml/CSDWindowButtonSet.qml:89
 #: modules/gui/qt/util/csdmenu.cpp:108
 #: modules/gui/qt/util/redesign_window_frame.cpp:94
 msgid "Minimize"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:485
+#: modules/gui/macosx/menus/VLCMainMenu.m:487
 msgid "Player..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:486
+#: modules/gui/macosx/menus/VLCMainMenu.m:488
 msgid "Main Window..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:487
+#: modules/gui/macosx/menus/VLCMainMenu.m:489
 msgid "Audio Effects..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:488
+#: modules/gui/macosx/menus/VLCMainMenu.m:490
 msgid "Video Effects..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:489
+#: modules/gui/macosx/menus/VLCMainMenu.m:491
 msgid "Bookmarks..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:490
+#: modules/gui/macosx/menus/VLCMainMenu.m:492
 msgid "Play Queue..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:492
+#: modules/gui/macosx/menus/VLCMainMenu.m:494
 msgid "Detached Audio Window..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:493
+#: modules/gui/macosx/menus/VLCMainMenu.m:495
 msgid "Media Information..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:494
+#: modules/gui/macosx/menus/VLCMainMenu.m:496
 msgid "Messages..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:495
+#: modules/gui/macosx/menus/VLCMainMenu.m:497
 msgid "Errors and Warnings..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:497
+#: modules/gui/macosx/menus/VLCMainMenu.m:499
 msgid "Bring All to Front"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:499
+#: modules/gui/macosx/menus/VLCMainMenu.m:501
 #: modules/gui/qt/dialogs/help/help.cpp:58 modules/gui/qt/menus/menus.cpp:884
 #: modules/gui/qt/menus/menus.cpp:901 modules/gui/qt/menus/menus.cpp:1113
 msgid "Help"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:500
+#: modules/gui/macosx/menus/VLCMainMenu.m:502
 msgid "VLC media player Help..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:501
+#: modules/gui/macosx/menus/VLCMainMenu.m:503
 #: modules/gui/macosx/windows/VLCAboutWindowController.m:101
 #: modules/gui/qt/dialogs/help/help.cpp:115
 msgid "License"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:502
+#: modules/gui/macosx/menus/VLCMainMenu.m:504
 msgid "Online Documentation..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:503
+#: modules/gui/macosx/menus/VLCMainMenu.m:505
 msgid "VideoLAN Website..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:504
+#: modules/gui/macosx/menus/VLCMainMenu.m:506
 msgid "Make a donation..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:505
+#: modules/gui/macosx/menus/VLCMainMenu.m:507
 msgid "Online Forum..."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:519
+#: modules/gui/macosx/menus/VLCMainMenu.m:521
 msgid "Volume Up"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:520
+#: modules/gui/macosx/menus/VLCMainMenu.m:522
 msgid "Volume Down"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:1498
+#: modules/gui/macosx/menus/VLCMainMenu.m:1506
 msgid "File Format:"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:1511
+#: modules/gui/macosx/menus/VLCMainMenu.m:1519
 msgid "Save Playlist"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:1512
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:552
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:884
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:880
+#: modules/gui/macosx/menus/VLCMainMenu.m:1520
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:562
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:894
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:883
 #: modules/gui/macosx/preferences/VLCSimplePrefsController.m:382
 #: modules/gui/macosx/preferences/VLCSimplePrefsController.m:463
 #: modules/gui/macosx/preferences/prefs.m:189
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:393
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:503
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:394
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:542
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:415
 #: modules/gui/qt/dialogs/dialogs/qml/NetworkStreamDialog.qml:67
 #: modules/gui/qt/dialogs/dialogs_provider.cpp:556
@@ -18936,22 +18949,22 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:1514
+#: modules/gui/macosx/menus/VLCMainMenu.m:1522
 #: modules/gui/qt/iptv/qml/TvGuideView.qml:608
 msgid "Untitled"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:1535
+#: modules/gui/macosx/menus/VLCMainMenu.m:1543
 msgid "Play Queue is Empty"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:1536
+#: modules/gui/macosx/menus/VLCMainMenu.m:1544
 msgid "There are no items in the play queue to save."
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:1727
-#: modules/gui/macosx/menus/VLCMainMenu.m:1728
-#: modules/gui/macosx/menus/VLCMainMenu.m:1729
+#: modules/gui/macosx/menus/VLCMainMenu.m:1735
+#: modules/gui/macosx/menus/VLCMainMenu.m:1736
+#: modules/gui/macosx/menus/VLCMainMenu.m:1737
 #: modules/gui/macosx/menus/VLCStatusBarIcon.m:102
 #: modules/gui/macosx/windows/controlsbar/VLCControlsBarCommon.m:162
 #: modules/gui/macosx/windows/controlsbar/VLCControlsBarCommon.m:163
@@ -18962,30 +18975,31 @@ msgstr ""
 msgid "Pause"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:1737
+#: modules/gui/macosx/menus/VLCMainMenu.m:1745
 #: modules/gui/qt/menus/menus.cpp:928
 msgid "Repeat One"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:1743
+#: modules/gui/macosx/menus/VLCMainMenu.m:1751
 #: modules/gui/qt/menus/menus.cpp:927
 msgid "Repeat All"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:1992
+#: modules/gui/macosx/menus/VLCMainMenu.m:2020
 #: modules/gui/macosx/preferences/VLCSimplePrefsController.m:753
 #: modules/gui/macosx/preferences/VLCSimplePrefsController.m:781
 #: modules/gui/macosx/preferences/VLCSimplePrefsController.m:1304
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:1055
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:1094
 #: modules/gui/qt/dialogs/extended/qml/EqualizerPanel.qml:37
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:1557
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:693
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:694
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:293
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizer.qml:69
 msgid "Custom"
 msgstr ""
 
-#: modules/gui/macosx/menus/VLCMainMenu.m:2022
+#: modules/gui/macosx/menus/VLCMainMenu.m:2054
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:804
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:71
 #: modules/stream_out/sdi/sdiout.cpp:45 modules/video_output/decklink.cpp:88
 msgid "Aspect Ratio"
@@ -19005,7 +19019,7 @@ msgstr ""
 #: modules/gui/qt/player/qml/CompactLibrary.qml:947
 #: modules/gui/qt/player/qml/CompactLibrary.qml:966
 #: modules/gui/qt/player/qml/controlbarcontrols/RandomButton.qml:28
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:312
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:313
 #: share/lua/http/index.html:258
 msgid "Shuffle"
 msgstr ""
@@ -19045,32 +19059,14 @@ msgstr ""
 msgid "Copy URL to Clipboard"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:235
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:274
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:236
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:275
 msgid "Apply profile at next launch"
 msgstr ""
 
 #: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:240
-msgid "2 Pass"
-msgstr ""
-
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:243
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1155
-#: modules/gui/qt/dialogs/extended/qml/EqualizerPanel.qml:126
-#: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizer.qml:192
-#: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizerPanel.qml:30
-msgid "Preamp"
-msgstr ""
-
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:247
-msgid "Enable dynamic range compressor"
-msgstr ""
-
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:248
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:259
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:295
-#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:84
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:284
+#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:86
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:286
 #: modules/gui/qt/dialogs/extended/qml/EqualizerPanel.qml:192
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:91
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:153
@@ -19090,14 +19086,30 @@ msgstr ""
 msgid "Reset"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:249
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:253
+msgid "2 Pass"
+msgstr ""
+
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:256
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1155
+#: modules/gui/qt/dialogs/extended/qml/EqualizerPanel.qml:126
+#: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizer.qml:192
+#: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizerPanel.qml:30
+msgid "Preamp"
+msgstr ""
+
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:260
+msgid "Enable dynamic range compressor"
+msgstr ""
+
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:261
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1312
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1334
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1356
 msgid "RMS/peak"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:250
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:262
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1313
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1335
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1357
@@ -19105,7 +19117,7 @@ msgstr ""
 msgid "Attack"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:251
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:263
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1314
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1336
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1358
@@ -19113,7 +19125,7 @@ msgstr ""
 msgid "Release"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:252
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:264
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1315
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1337
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1359
@@ -19121,7 +19133,7 @@ msgstr ""
 msgid "Threshold"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:253
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:265
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1316
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1338
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1360
@@ -19129,100 +19141,99 @@ msgstr ""
 msgid "Ratio"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:254
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:266
 msgid "Knee radius"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:255
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:267
 msgid "Makeup gain"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:258
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:270
 msgid "Enable Spatializer"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:270
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:281
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:236
 msgid "Headphone virtualization"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:277
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:288
 msgid "Volume normalization"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:283
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:294
 msgid "Maximum level"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:296
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:306
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1415
 msgid "Adjust pitch"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:297
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:307
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1424
 msgid "Adjust pan"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:304
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:314
 #: modules/gui/qt/widgets/qml/SearchBox.qml:84
 msgid "Filter"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:307
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:317
 #: modules/gui/macosx/preferences/VLCSimplePrefsController.m:343
 #: modules/gui/qt/dialogs/extended/extended.cpp:114
 msgid "Audio Effects"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:359
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:462
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:369
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:465
 msgid "Duplicate current profile..."
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:364
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:1057
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:374
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:1096
 msgid "Organize Profiles..."
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:549
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:877
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:559
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:880
 msgid "Duplicate current profile for a new profile"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:550
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:878
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:501
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:560
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:881
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:540
 msgid "Enter a name for the new profile:"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:572
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:900
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:582
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:903
 msgid "Please enter a unique name for the new profile."
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:573
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:901
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:583
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:904
 msgid "Multiple profiles with the same name are not allowed."
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:603
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:927
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:935
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:613
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:937
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:938
 msgid "Remove a preset"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:604
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:928
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:936
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:614
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:938
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:939
 msgid "Select the preset you would like to remove:"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:605
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:929
-#: modules/gui/macosx/panels/VLCBookmarksWindowController.m:99
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:937
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:354
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:615
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:939
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:940
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:355
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleLanguages.qml:327
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:296
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:298
@@ -19239,34 +19250,39 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:678
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:688
 msgid "Add new Preset..."
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:683
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:693
 msgid "Organize Presets..."
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:881
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:891
 msgid "Save current selection as new preset"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:882
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:892
 msgid "Enter a name for the new preset:"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCBookmarksWindowController.m:97
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1398
-#: modules/gui/qt/dialogs/preferences/qml/SettingsExtensions.qml:207
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1304
-#: modules/gui/qt/player/qml/TracksListPage.qml:103
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1358
-msgid "Add"
+#: modules/gui/macosx/panels/VLCBookmarksWindowController.m:106
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:1166
+msgid "Add Bookmark"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCBookmarksWindowController.m:101
+#: modules/gui/macosx/panels/VLCBookmarksWindowController.m:108
+msgid "Remove Bookmark"
+msgstr ""
+
+#: modules/gui/macosx/panels/VLCBookmarksWindowController.m:110
+msgid "Clear All Bookmarks"
+msgstr ""
+
+#: modules/gui/macosx/panels/VLCBookmarksWindowController.m:117
 #: modules/gui/macosx/preferences/VLCSimplePrefsController.m:454
 #: modules/gui/macosx/windows/addons/VLCAddonsWindowController.m:131
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:1138
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignPluginsDialog.qml:72
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignPluginsDialog.qml:114
 #: modules/gui/qt/dialogs/plugins/plugins.cpp:130
@@ -19291,7 +19307,8 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCBookmarksWindowController.m:105
+#: modules/gui/macosx/panels/VLCBookmarksWindowController.m:121
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:1147
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignGoToTimeDialog.qml:86
 #: modules/gui/qt/iptv/qml/TvProgrammeDialog.qml:93
 #: modules/gui/qt/medialibrary/mlbookmarkmodel.cpp:215
@@ -19309,105 +19326,109 @@ msgstr ""
 msgid "Location"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:166
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:164
+msgid "Copy Location"
+msgstr ""
+
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:171
 msgid "Save Metadata"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:168
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:173
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSidebar.qml:19
 #: modules/visualization/visual/visual.c:123
 msgid "General"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:169
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:174
 msgid "Codec Details"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:177
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:182
 msgid "Track Total"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:192
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:197
 msgid "Read at media"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:193
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:198
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignStatisticsDialog.qml:78
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignStatisticsDialog.qml:142
 #: modules/gui/qt/dialogs/mediainfo/info_panels.cpp:589
 msgid "Input bitrate"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:194
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:199
 msgid "Read packets"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:195
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:200
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignStatisticsDialog.qml:143
 msgid "Demuxed"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:196
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:201
 msgid "Demuxed packets"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:197
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:202
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignStatisticsDialog.qml:144
 msgid "Stream bitrate"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:198
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:203
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignStatisticsDialog.qml:145
 msgid "Corrupted"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:199
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:204
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignStatisticsDialog.qml:146
 msgid "Discontinuities"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:202
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:208
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:207
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:213
 msgid "Decoded blocks"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:203
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:208
 msgid "Displayed frames"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:204
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:209
 msgid "Lost frames"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:205
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:210
 msgid "Late frames"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:209
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:214
 msgid "Played buffers"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:210
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:215
 msgid "Lost buffers"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:240
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:245
 msgid "Copy MRL"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:514
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:519
 msgid "(Multiple values)"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:679
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:684
 msgid "Error while saving meta"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:680
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:685
 msgid "VLC was unable to save the meta data."
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCInformationWindowController.m:696
+#: modules/gui/macosx/panels/VLCInformationWindowController.m:701
 #: modules/gui/macosx/preferences/VLCSimplePrefsController.m:1212
 #: modules/gui/macosx/preferences/VLCSimplePrefsController.m:1316
 msgid "Choose"
@@ -19425,19 +19446,19 @@ msgstr ""
 msgid "hr"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:85
+#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:88
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1485
 #: modules/gui/qt/qt.cpp:430
 msgid "Audio/Video"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:86
+#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:89
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1489
 msgid "Audio track synchronization:"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:87
-#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:91
+#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:90
+#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:94
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:291
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:316
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:317
@@ -19446,53 +19467,53 @@ msgstr ""
 msgid "s"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:88
+#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:91
 msgid "A positive value means that the audio is ahead of the video"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:89
+#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:92
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1497
 msgid "Subtitles/Video"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:90
+#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:93
 msgid "Subtitle track synchronization:"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:92
+#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:95
 msgid "A positive value means that the subtitles are ahead of the video"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:93
+#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:96
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1517
 msgid "Subtitle speed:"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:94
+#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:97
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:292
 msgid "fps"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:95
+#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:98
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1531
 msgid "Subtitle duration factor:"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:103
+#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:106
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1665
 msgid ""
 "Extend subtitle duration by this value.\n"
 "Set 0 to disable."
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:107
+#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:110
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1670
 msgid ""
 "Multiply subtitle duration by this value.\n"
 "Set 0 to disable."
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:111
+#: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:114
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1675
 msgid ""
 "Recalculate subtitle duration according\n"
@@ -19500,245 +19521,245 @@ msgid ""
 "Set 0 to disable."
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:263
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:264
 #: modules/gui/qt/dialogs/extended/extended.cpp:126
 msgid "Video Effects"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:267
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:268
 #: modules/gui/qt/dialogs/preferences/shortcuts_model.cpp:228
 #: modules/gui/qt/dialogs/preferences/shortcuts_model.cpp:244
 msgid "Basic"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:269
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:270
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:82
 msgid "Geometry"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:270
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:326
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:344
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:271
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:329
 #: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:347
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:350
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:42
 #: modules/spu/marq.c:111 modules/spu/rss.c:149
 #: modules/video_filter/colorthres.c:54
 msgid "Color"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:278
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:279
 msgid "Image Adjust"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:285
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:288
 #: modules/video_filter/sharpen.c:67
 msgid "Sharpen"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:286
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:289
 msgid "Sigma"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:287
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:290
 msgid "Banding removal"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:288
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:291
 #: modules/video_filter/gradfun.c:48
 msgid "Radius"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:289
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:292
 msgid "Film Grain"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:290
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:293
 #: modules/video_filter/grain.c:52
 msgid "Variance"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:295
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:298
 msgid "Synchronize top and bottom"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:296
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:299
 msgid "Synchronize left and right"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:298
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:301
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:47
 msgid "Transform"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:300
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:303
 #: modules/video_filter/transform.c:109
 msgid "Rotate by 90 degrees"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:303
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:306
 #: modules/video_filter/transform.c:110
 msgid "Rotate by 180 degrees"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:306
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:309
 #: modules/video_filter/transform.c:110
 msgid "Rotate by 270 degrees"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:309
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:312
 #: modules/video_filter/transform.c:111
 msgid "Flip horizontally"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:312
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:315
 #: modules/video_filter/transform.c:111
 msgid "Flip vertically"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:315
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:318
 msgid "Magnification/Zoom"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:316
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:319
 msgid "Puzzle game"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:317
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:322
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:320
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:325
 #: share/lua/http/dialogs/mosaic_window.html:96
 msgid "Rows"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:319
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:322
 #: modules/gui/qt/dialogs/toolbar/qml/ProfilesMenu.qml:147
 #: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:556
 #: modules/video_splitter/clone.c:57
 msgid "Clone"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:320
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:323
 #: modules/video_splitter/clone.c:39
 msgid "Number of clones"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:321
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:324
 msgid "Wall"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:325
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:328
 #: modules/video_filter/colorthres.c:70
 msgid "Color threshold"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:329
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:332
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:37
 msgid "Similarity"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:331
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:334
 msgid "Intensity"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:332
 #: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:335
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:338
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:41
 #: modules/video_filter/gradient.c:74 modules/video_filter/gradient.c:80
 msgid "Gradient"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:338
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:341
 #: modules/video_filter/gradient.c:74
 msgid "Edge"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:341
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:344
 #: modules/video_filter/gradient.c:74
 msgid "Hough"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:345
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:348
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:43
 msgid "Cartoon"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:346
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:349
 msgid "Color extraction"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:349
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:352
 msgid "Invert colors"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:350
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:353
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:39
 #: modules/video_filter/posterize.c:68
 msgid "Posterize"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:351
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:354
 #: modules/video_filter/posterize.c:60
 msgid "Posterize level"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:352
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:355
 #: modules/video_filter/motionblur.c:61
 msgid "Motion blur"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:353
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:356
 msgid "Factor"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:354
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:357
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:63
 #: modules/video_filter/motiondetect.c:48
 msgid "Motion Detect"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:355
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:358
 msgid "Water effect"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:356
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:359
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:61
 msgid "Waves"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:357
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:360
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:60
 #: modules/meta_engine/ID3Genres.h:100 modules/video_filter/psychedelic.c:52
 msgid "Psychedelic"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:358
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:361
 #: modules/video_filter/anaglyph.c:70
 msgid "Anaglyph"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:359
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:362
 msgid "Add text"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:360
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:363
 #: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:548
 #: modules/logger/file.c:215 modules/spu/marq.c:91
 msgid "Text"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:381
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:384
 msgid "Add logo"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:382
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:385
 msgid "Logo"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:403
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:406
 #: modules/spu/mosaic.c:88 modules/stream_out/mosaic_bridge.c:696
 msgid "Transparency"
 msgstr ""
 
-#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:467
+#: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:470
 msgid "Organize profiles..."
 msgstr ""
 
@@ -19747,8 +19768,8 @@ msgid "Remember"
 msgstr ""
 
 #: modules/gui/macosx/panels/dialogs/VLCCustomCropArWindowController.m:42
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:191
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:220
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:192
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:221
 #: modules/gui/qt/dialogs/dialogs_provider.cpp:557
 #: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2187
 msgid "Apply"
@@ -19787,7 +19808,7 @@ msgstr ""
 msgid "HTML playlist"
 msgstr ""
 
-#: modules/gui/macosx/playqueue/VLCPlayQueueDataSource.m:245
+#: modules/gui/macosx/playqueue/VLCPlayQueueDataSource.m:237
 #: modules/gui/macosx/playqueue/VLCPlayQueueMenuController.m:83
 msgid "Remove from Play Queue"
 msgstr ""
@@ -19878,11 +19899,11 @@ msgstr ""
 #: modules/gui/macosx/preferences/prefs_widgets.m:948
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:213
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:328
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:184
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:236
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:185
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:237
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:69
 #: modules/gui/qt/dialogs/preferences/preferences_widgets.cpp:308
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:508
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:509
 #: modules/gui/qt/dialogs/sout/sout_widgets.cpp:134
 msgid "Browse..."
 msgstr ""
@@ -20365,7 +20386,7 @@ msgstr ""
 
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:251
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:253
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:228
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:229
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:71
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:330
 #: modules/gui/qt/dialogs/sout/sout_widgets.cpp:186
@@ -20419,7 +20440,7 @@ msgid "Protocol"
 msgstr ""
 
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:263
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:225
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:226
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:70
 #: modules/gui/qt/dialogs/sout/sout_widgets.cpp:240
 #: modules/gui/qt/dialogs/sout/sout_widgets.cpp:327
@@ -20515,7 +20536,7 @@ msgstr ""
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:553
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:636
 #: modules/gui/macosx/windows/VLCOpenWindowController.m:1274
-#: modules/gui/qt/maininterface/qml/NoMedialibHome.qml:160
+#: modules/gui/qt/maininterface/qml/NoMedialibHome.qml:156
 #: modules/gui/qt/maininterface/qml/OpenFileSplitButton.qml:28
 msgid "Open File"
 msgstr ""
@@ -20594,190 +20615,190 @@ msgstr ""
 msgid "Skins"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:175
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:176
 msgid "Convert & Stream"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:176
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:177
 msgid "Go!"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:177
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:178
 msgid "Drop media here"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:178
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:179
 msgid "Open media..."
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:179
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:180
 msgid "Choose Profile"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:180
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:181
 msgid "Customize..."
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:181
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:182
 msgid "Choose Destination"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:182
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:183
 msgid "Choose an output location"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:185
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:186
 msgid "Setup Streaming..."
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:186
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:420
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:187
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:421
 msgid "Select Streaming Method"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:187
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:188
 msgid "Save as File"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:193
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:194
 msgid "Save as new Profile..."
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:194
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:195
 msgid "Encapsulation"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:195
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:196
 #: share/lua/http/dialogs/create_stream.html:160
 msgid "Video codec"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:196
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:197
 #: share/lua/http/dialogs/create_stream.html:178
 msgid "Audio codec"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:200
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:201
 msgid "Keep original video track"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:204
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:205
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:82
 msgid "Resolution"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:205
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:206
 msgid ""
 "You just need to fill one of the three following parameters, VLC will "
 "autodetect the other using the original aspect ratio"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:208
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:209
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:90
 msgid "Scale"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:211
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:212
 msgid "Keep original audio track"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:218
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:219
 msgid "Overlay subtitles on the video"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:222
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:223
 msgid "Stream Destination"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:223
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:224
 msgid "Stream Announcement"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:226
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:227
 msgid "TTL"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:229
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:230
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:105
 msgid "SAP Announcement"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:231
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:232
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:107
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:507
 msgid "HTTP Announcement"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:232
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:233
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:106
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:503
 msgid "RTSP Announcement"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:233
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:234
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:108
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:511
 msgid "Export SDP as file"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:237
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:238
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:110
 msgid "Channel Name"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:238
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:239
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:111
 msgid "SDP URL"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:296
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:297
 msgid "Invalid container format for HTTP streaming"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:297
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:298
 msgid ""
 "Media encapsulated as %@ cannot be streamed through the HTTP protocol for "
 "technical reasons."
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:352
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:353
 msgid "Remove a profile"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:353
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:354
 msgid "Select the profile you would like to remove:"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:500
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:539
 msgid "Save as new profile"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:549
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:588
 msgid "%@ stream to %@:%@"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:560
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:599
 msgid "No Address given"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:561
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:600
 msgid "In order to stream, a valid destination address is required."
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:570
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:609
 msgid "No Channel Name given"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:571
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:610
 msgid ""
 "SAP stream announcement is enabled. However, no channel name is provided."
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:580
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:619
 msgid "No SDP URL given"
 msgstr ""
 
-#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:581
+#: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:620
 msgid "A SDP export is requested, but no URL is provided."
 msgstr ""
 
@@ -20857,6 +20878,157 @@ msgstr ""
 #: modules/gui/macosx/windows/logging/VLCLogWindowController.m:200
 #, c-format
 msgid "VLC Debug Log (%s).txt"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:247
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1313
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1314
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1335
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1336
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1357
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1358
+#: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:27
+#: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:28
+#: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:38
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:243
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:352
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:353
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:354
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:355
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:363
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:381
+msgid "ms"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:506
+#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:576
+#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:706
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:175
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:176
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:180
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:181
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:204
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:208
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:209
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:210
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:247
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:248
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:250
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:253
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:255
+#: share/lua/http/dialogs/create_stream.html:156
+msgid "Output"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:508
+#: share/lua/http/dialogs/offset_window.html:72
+msgid "Audio Delay"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:513
+msgid "Reset Audio Delay"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:530
+msgid "No audio tracks"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:558
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:953
+msgid "Unavailable"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:622
+msgid "Secondary Subtitles"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:623
+#: share/lua/http/dialogs/offset_window.html:76
+msgid "Subtitle Delay"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:629
+msgid "Reset Subtitle Delay"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:637
+msgid "Subtitle Size"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:646
+msgid "Subtitle Position"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:647
+#: modules/gui/qt/dialogs/extended/qml/CropInput.qml:89
+msgid "px"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:648
+msgid "Reset Subtitle Position"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:654
+msgid "Positive values move subtitles up"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:803
+msgid "Window Size"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:806
+#: modules/gui/qt/dialogs/open/open_panels.cpp:1439
+#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:736
+#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:750
+msgid "Advanced Options"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:808
+msgid "Deinterlace Mode"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:809
+msgid "Post-Processing"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:810
+msgid "Fullscreen Display"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:814
+msgid "Half"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:816
+msgid "Double"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:817
+msgid "Fit"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:843
+msgid "Take Snapshot"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:917
+msgid "No video tracks"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:950
+msgid "Custom…"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:1167
+msgid "Manage Bookmarks…"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:1234
+msgid "No bookmarks yet"
+msgstr ""
+
+#: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:1234
+msgid "Bookmarks are unavailable for this media"
 msgstr ""
 
 #: modules/gui/macosx/windows/controlsbar/VLCControlsBarCommon.m:136
@@ -21521,13 +21693,13 @@ msgid "Also on: %1"
 msgstr ""
 
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:432
-#: modules/gui/qt/menus/qml/MainMenu.qml:181 modules/gui/qt/qt.cpp:1906
+#: modules/gui/qt/menus/qml/MainMenu.qml:181 modules/gui/qt/qt.cpp:1915
 msgid "Suggest an idea"
 msgstr ""
 
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:434
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignReportDialog.qml:28
-#: modules/gui/qt/menus/qml/MainMenu.qml:186 modules/gui/qt/qt.cpp:1910
+#: modules/gui/qt/menus/qml/MainMenu.qml:186 modules/gui/qt/qt.cpp:1919
 msgid "Report a problem"
 msgstr ""
 
@@ -21880,12 +22052,12 @@ msgid "Media Files"
 msgstr ""
 
 #: modules/gui/qt/dialogs/dialogs_provider.hpp:61
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:1665
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:1674
 msgid "Video Files"
 msgstr ""
 
 #: modules/gui/qt/dialogs/dialogs_provider.hpp:62
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:1664
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:1673
 msgid "Audio Files"
 msgstr ""
 
@@ -21894,7 +22066,7 @@ msgid "Image Files"
 msgstr ""
 
 #: modules/gui/qt/dialogs/dialogs_provider.hpp:64
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:1666
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:1675
 msgid "Playlist Files"
 msgstr ""
 
@@ -22151,25 +22323,6 @@ msgstr ""
 msgid "8 KHz"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1313
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1314
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1335
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1336
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1357
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1358
-#: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:27
-#: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:28
-#: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:38
-#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:243
-#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:352
-#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:353
-#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:354
-#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:355
-#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:363
-#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:381
-msgid "ms"
-msgstr ""
-
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1317
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1339
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1361
@@ -22280,10 +22433,6 @@ msgstr ""
 
 #: modules/gui/qt/dialogs/extended/qml/CropInput.qml:66
 msgid "%1 crop in pixels"
-msgstr ""
-
-#: modules/gui/qt/dialogs/extended/qml/CropInput.qml:89
-msgid "px"
 msgstr ""
 
 #: modules/gui/qt/dialogs/extended/qml/CropPanel.qml:60
@@ -22921,7 +23070,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/podcast/podcast_configuration.cpp:38
 #: modules/gui/qt/dialogs/preferences/expert_view.cpp:237
 #: modules/gui/qt/dialogs/preferences/preferences.cpp:91
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:1733
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:1742
 #: modules/gui/qt/dialogs/sout/convert.cpp:137
 msgid "&Cancel"
 msgstr ""
@@ -23288,12 +23437,6 @@ msgstr ""
 #. xgettext: frames per second
 #: modules/gui/qt/dialogs/open/open_panels.cpp:1224
 msgid " f/s"
-msgstr ""
-
-#: modules/gui/qt/dialogs/open/open_panels.cpp:1439
-#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:736
-#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:750
-msgid "Advanced Options"
 msgstr ""
 
 #: modules/gui/qt/dialogs/open/openurl.cpp:45
@@ -23992,7 +24135,7 @@ msgid ""
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:1556
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:694
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:695
 msgid "Lowest latency"
 msgstr ""
 
@@ -24415,16 +24558,16 @@ msgid ""
 "the configuration file."
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:484
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:500
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:485
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:501
 msgid "Device:"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:631
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:632
 msgid "Input & Codecs Settings"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:636
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:637
 msgid ""
 "If this property is blank, different values\n"
 "for DVD, VCD, and CDDA are set.\n"
@@ -24432,45 +24575,45 @@ msgid ""
 "individually in the advanced preferences."
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:697
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:698
 msgid "High latency"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:698
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:699
 msgid "Higher latency"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:740
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:741
 msgid "This is VLC's skinnable interface. You can download other skins at"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:742
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:743
 msgid "VLC skins website"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:770
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:771
 msgid "System's default (%1)"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:1002
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:1011
 msgid "Configure Hotkeys"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:1444
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:1449
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:1453
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:1458
 msgid "%1 (partial)"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:1655
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:1664
 msgid "File associations"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:1732
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:1741
 msgid "&Apply"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:1866
-#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:1876
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:1875
+#: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:1885
 msgid "Please choose an entry point folder"
 msgstr ""
 
@@ -24641,6 +24784,14 @@ msgstr ""
 #: modules/gui/qt/dialogs/preferences/qml/ShortcutsDialog.qml:361
 #: modules/gui/qt/player/qml/ControlRepeater.qml:286
 msgid "Remove %1"
+msgstr ""
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1398
+#: modules/gui/qt/dialogs/preferences/qml/SettingsExtensions.qml:207
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1304
+#: modules/gui/qt/player/qml/TracksListPage.qml:103
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1358
+msgid "Add"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1413
@@ -25001,25 +25152,6 @@ msgstr[1] ""
 msgid "Show all"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:576
-#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:706
-#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:175
-#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:176
-#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:180
-#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:181
-#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:204
-#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:208
-#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:209
-#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:210
-#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:247
-#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:248
-#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:250
-#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:253
-#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:255
-#: share/lua/http/dialogs/create_stream.html:156
-msgid "Output"
-msgstr ""
-
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:586
 #: modules/gui/qt/dialogs/preferences/qml/SettingsLastfm.qml:93
 #: modules/gui/qt/dialogs/preferences/qml/SettingsLastfm.qml:109
@@ -25124,7 +25256,7 @@ msgstr ""
 #: modules/gui/qt/medialibrary/qml/MusicGenres.qml:311
 #: modules/gui/qt/medialibrary/qml/MusicTracksDisplay.qml:134
 #: modules/gui/qt/medialibrary/qml/VideoAll.qml:259
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:691
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:692
 msgid "No results"
 msgstr ""
 
@@ -25936,7 +26068,7 @@ msgid "Audio delay"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:245
-#: modules/gui/qt/player/qml/PlayerView.qml:927
+#: modules/gui/qt/player/qml/PlayerView.qml:925
 #: modules/gui/qt/player/qml/AudioContent.qml:518
 #: modules/visualization/visual/visual.c:120
 msgid "Visualizer"
@@ -26922,7 +27054,7 @@ msgid "&Open Media"
 msgstr ""
 
 #: modules/gui/qt/dialogs/systray/systray.cpp:233
-#: modules/gui/qt/menus/menus.cpp:242 modules/gui/qt/qt.cpp:1885
+#: modules/gui/qt/menus/menus.cpp:242 modules/gui/qt/qt.cpp:1894
 msgid "&Quit"
 msgstr ""
 
@@ -28075,7 +28207,7 @@ msgstr ""
 msgid "Home View"
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/NoMedialibHome.qml:184
+#: modules/gui/qt/maininterface/qml/NoMedialibHome.qml:180
 #: modules/gui/qt/maininterface/qml/OpenFileSplitButton.qml:36
 #: modules/gui/qt/menus/menus.cpp:963 modules/gui/qt/menus/qml/MainMenu.qml:71
 msgid "Open Disc"
@@ -29094,8 +29226,8 @@ msgstr[1] ""
 #: modules/gui/qt/medialibrary/qml/PlaylistPropertiesDialog.qml:49
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1010
 #: modules/gui/qt/player/qml/MiniPlayerQueue.qml:109
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:208
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:232
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:209
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:233
 #: modules/gui/qt/widgets/qml/DragItem.qml:618
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:440
 msgid "%1 item"
@@ -29517,7 +29649,7 @@ msgstr ""
 
 #: modules/gui/qt/menus/menus.cpp:567
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:335
-#: modules/gui/qt/menus/qml_menu_wrapper.cpp:410 modules/gui/qt/qt.cpp:1900
+#: modules/gui/qt/menus/qml_menu_wrapper.cpp:410 modules/gui/qt/qt.cpp:1909
 msgid "&Help"
 msgstr ""
 
@@ -29591,18 +29723,18 @@ msgstr ""
 
 #: modules/gui/qt/menus/menus.cpp:1028
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:319
-#: modules/gui/qt/menus/qml_menu_wrapper.cpp:402 modules/gui/qt/qt.cpp:1888
+#: modules/gui/qt/menus/qml_menu_wrapper.cpp:402 modules/gui/qt/qt.cpp:1897
 msgid "&Audio"
 msgstr ""
 
 #: modules/gui/qt/menus/menus.cpp:1036
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:322
-#: modules/gui/qt/menus/qml_menu_wrapper.cpp:400 modules/gui/qt/qt.cpp:1889
+#: modules/gui/qt/menus/qml_menu_wrapper.cpp:400 modules/gui/qt/qt.cpp:1898
 msgid "&Video"
 msgstr ""
 
 #: modules/gui/qt/menus/menus.cpp:1044
-#: modules/gui/qt/menus/qml_menu_wrapper.cpp:325 modules/gui/qt/qt.cpp:1890
+#: modules/gui/qt/menus/qml_menu_wrapper.cpp:325 modules/gui/qt/qt.cpp:1899
 msgid "Subti&tle"
 msgstr ""
 
@@ -29617,13 +29749,13 @@ msgid "Open skin..."
 msgstr ""
 
 #: modules/gui/qt/menus/menus.cpp:1093
-#: modules/gui/qt/menus/qml_menu_wrapper.cpp:328 modules/gui/qt/qt.cpp:1891
+#: modules/gui/qt/menus/qml_menu_wrapper.cpp:328 modules/gui/qt/qt.cpp:1900
 msgid "Tool&s"
 msgstr ""
 
 #: modules/gui/qt/menus/menus.cpp:1097
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:332
-#: modules/gui/qt/menus/qml_menu_wrapper.cpp:408 modules/gui/qt/qt.cpp:1892
+#: modules/gui/qt/menus/qml_menu_wrapper.cpp:408 modules/gui/qt/qt.cpp:1901
 msgid "V&iew"
 msgstr ""
 
@@ -29683,11 +29815,11 @@ msgid "Album sections"
 msgstr ""
 
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:312
-#: modules/gui/qt/menus/qml_menu_wrapper.cpp:396 modules/gui/qt/qt.cpp:1883
+#: modules/gui/qt/menus/qml_menu_wrapper.cpp:396 modules/gui/qt/qt.cpp:1892
 msgid "&Media"
 msgstr ""
 
-#: modules/gui/qt/menus/qml_menu_wrapper.cpp:316 modules/gui/qt/qt.cpp:1887
+#: modules/gui/qt/menus/qml_menu_wrapper.cpp:316 modules/gui/qt/qt.cpp:1896
 msgid "P&layback"
 msgstr ""
 
@@ -30254,7 +30386,7 @@ msgid "Close navigation"
 msgstr ""
 
 #: modules/gui/qt/player/qml/MinimalView.qml:217
-#: modules/gui/qt/player/qml/PlayerView.qml:961
+#: modules/gui/qt/player/qml/PlayerView.qml:959
 msgid "2× speed"
 msgstr ""
 
@@ -30270,72 +30402,72 @@ msgstr ""
 msgid "Player"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:970
+#: modules/gui/qt/player/qml/PlayerView.qml:968
 #, no-c-format
 msgid "Subtitle size %1%"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1161
+#: modules/gui/qt/player/qml/PlayerView.qml:1159
 msgid "Subtitles on the TV: %1"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1161
+#: modules/gui/qt/player/qml/PlayerView.qml:1159
 msgid "Subtitles off on the TV"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1273
+#: modules/gui/qt/player/qml/PlayerView.qml:1271
 msgid "Not playing on %1"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1275
-#: modules/gui/qt/player/qml/PlayerView.qml:1403
+#: modules/gui/qt/player/qml/PlayerView.qml:1273
+#: modules/gui/qt/player/qml/PlayerView.qml:1401
 msgid "Connecting to %1…"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1277
+#: modules/gui/qt/player/qml/PlayerView.qml:1275
 msgid "Playing on %1"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1278
+#: modules/gui/qt/player/qml/PlayerView.qml:1276
 msgid "The sound plays on %1"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1304
+#: modules/gui/qt/player/qml/PlayerView.qml:1302
 msgid "Pause, seek and change the subtitles here: the TV follows."
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1321
+#: modules/gui/qt/player/qml/PlayerView.qml:1319
 msgid ""
 "Windows Firewall doesn't let %1 connect to this computer to read the media."
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1333
+#: modules/gui/qt/player/qml/PlayerView.qml:1331
 msgid "Waiting for Windows…"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1334
+#: modules/gui/qt/player/qml/PlayerView.qml:1332
 msgid "Allow on public networks too"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1335
+#: modules/gui/qt/player/qml/PlayerView.qml:1333
 msgid "Allow on private networks"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1347
+#: modules/gui/qt/player/qml/PlayerView.qml:1345
 msgid "Try again"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1352
-#: modules/gui/qt/player/qml/PlayerView.qml:1362
+#: modules/gui/qt/player/qml/PlayerView.qml:1350
+#: modules/gui/qt/player/qml/PlayerView.qml:1360
 msgid "Play here"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1362
-#: modules/gui/qt/player/qml/PlayerView.qml:1413
+#: modules/gui/qt/player/qml/PlayerView.qml:1360
+#: modules/gui/qt/player/qml/PlayerView.qml:1411
 msgid "Stop casting"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1404
+#: modules/gui/qt/player/qml/PlayerView.qml:1402
 msgid "Also on %1"
 msgstr ""
 
@@ -30556,7 +30688,7 @@ msgid "Open in the library"
 msgstr ""
 
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1082
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:244
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:245
 #: modules/gui/qt/playlist/qml/QueueHeader.qml:74
 #: modules/gui/qt/widgets/qml/GridSortFilterControls.qml:42
 #: modules/gui/qt/widgets/qml/SortControl.qml:64
@@ -30655,7 +30787,7 @@ msgstr ""
 
 #: modules/gui/qt/player/qml/MiniPlayerQueue.qml:77
 #: modules/gui/qt/player/qml/QueueCard.qml:76
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:179
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:180
 #: modules/gui/qt/playlist/qml/QueueHeader.qml:63
 msgid "Queue"
 msgstr ""
@@ -31033,7 +31165,7 @@ msgid "HDR output"
 msgstr ""
 
 #: modules/gui/qt/player/qml/controlbarcontrols/LoopButton.qml:34
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:299
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:300
 msgid "Repeat one"
 msgstr ""
 
@@ -31173,28 +31305,28 @@ msgstr ""
 msgid "Media cover"
 msgstr ""
 
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:207
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:227
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:208
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:228
 msgid "No items"
 msgstr ""
 
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:324
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:325
 msgid "Remove selected items"
 msgstr ""
 
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:340
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:341
 msgid "Add files to the queue"
 msgstr ""
 
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:692
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:693
 msgid "No content yet"
 msgstr ""
 
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:710
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:711
 msgid "Drag & Drop some content here!"
 msgstr ""
 
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:775
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:776
 msgid "Play queue"
 msgstr ""
 
@@ -38468,14 +38600,6 @@ msgstr ""
 
 #: share/lua/http/dialogs/offset_window.html:68
 msgid "Playback Rate"
-msgstr ""
-
-#: share/lua/http/dialogs/offset_window.html:72
-msgid "Audio Delay"
-msgstr ""
-
-#: share/lua/http/dialogs/offset_window.html:76
-msgid "Subtitle Delay"
 msgstr ""
 
 #: share/lua/http/dialogs/stream_window.html:65

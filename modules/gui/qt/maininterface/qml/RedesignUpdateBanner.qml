@@ -85,6 +85,8 @@ Rectangle {
                 // rules could stay on it here (the banner takes none)
                 HoverHandler { id: titleHover }
                 Widgets.ToolTipExt {
+                    // (the shared one's colours: nothing above it holds any)
+                    colorContext.palette: VLCStyle.palette
                     visible: titleHover.hovered && titleText.truncated
                     text: titleText.text
                     delay: VLCStyle.delayToolTipAppear

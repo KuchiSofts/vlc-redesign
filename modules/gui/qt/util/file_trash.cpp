@@ -63,8 +63,8 @@ bool hasTrash(const QString &localPath)
     DWORD number = 0;
     static const wchar_t policy[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer";
     // (the policy is the user's or the computer's)
-    for (const HKEY root : { HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE })
-        if (registryNumber(root, policy, L"NoRecycleFiles", number) && number != 0)
+    for (const HKEY hive : { HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE })
+        if (registryNumber(hive, policy, L"NoRecycleFiles", number) && number != 0)
             return false;
     wchar_t volume[64];
     if (GetVolumeNameForVolumeMountPointW(root, volume, 64))

@@ -39,6 +39,9 @@ constexpr int maxTries = 40;
 // (Windows) tries refused with nothing holding the file, before it is taken
 // as a file the Recycle Bin does not take
 constexpr int refusedTries = 3;
+// (Windows) tries with a program holding the file, before the next item
+// plays: a second for it to let go
+constexpr int heldTries = 4;
 
 #ifdef _WIN32
 constexpr bool windows = true;
@@ -67,8 +70,8 @@ bool askDelete(DialogsProvider *dialogs, const QString &question, const QString 
     RedesignMessage message;
     message.title = QFileInfo(path).fileName();
     message.heading = question;
-    // (as it is: it can be selected and copied. The dialog wraps a long one
-    // anywhere.)
+    // (as it is, no break characters put in: the question is asked from the
+    // player's own button, in VLC's dialog, which wraps a long path anywhere)
     message.text = QDir::toNativeSeparators(path);
     message.acceptText = TrashState::tr("Delete");
     message.cancelText = TrashState::tr("Cancel");
@@ -184,10 +187,12 @@ private:
         }
         else
         {
-            // a program has it open for itself alone, VLC perhaps: the next
-            // item plays, the file is let go
+            // a program has it open for itself alone (VLC's own reading lets
+            // a file be moved; a decoder of the system may not): after a
+            // second the next item plays, should it be the one holding it
             m_refused = 0;
-            moveOn();
+            if (++m_held >= heldTries)
+                moveOn();
         }
         if (m_tries >= maxTries)
             finish(Failed);
@@ -291,6 +296,7 @@ private:
     int m_tries = 0;
     int m_refused = 0;
     bool m_moved = false;
+    int m_held = 0;
 };
 }
 

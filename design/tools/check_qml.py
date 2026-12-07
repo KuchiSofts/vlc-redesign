@@ -334,8 +334,13 @@ def meson_modules():
         for key, body in re.findall(r"'(\w+)'\s*:\s*files\((.*?)\)", block, flags=re.S):
             for path in re.findall(r"'([^']+\.qml)'", body):
                 files[re.sub(r"^(\.\./)+", "", path)] = (target.group(1), key == "singletons")
-    # (a file built only with an option: qml_<module>_extra_files += '...')
-    for target, path in re.findall(r"qml_(\w+?)_extra_files\s*\+=\s*'([^']+\.qml)'", text):
+    # (a file built only with an option: qml_<module>_extra_files += '...',
+    # in this list or in the Qt module's own meson.build, which decides it
+    # before the list is read and names the file through files())
+    top = (QT / "meson.build").read_text(encoding="utf-8")
+    top = re.sub(r"(?m)^((?:[^'#\n]|'[^'\n]*')*)#.*$", r"\1", top)
+    extra = r"qml_(\w+?)_extra_files\s*\+=\s*(?:files\(\s*)?'([^']+\.qml)'"
+    for target, path in re.findall(extra, text) + re.findall(extra, top):
         files[re.sub(r"^(\.\./)+", "", path)] = (target, False)
     return files, uris
 

@@ -10,7 +10,7 @@ Status: ✅ done · 🔨 in progress · 📋 to do · 💡 idea
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-07, 0.9.5 published for every app, 0.9.6 started).
+Updated as the work moves (last: 2026-12-07, 0.9.5 published for every app and its in-app update checked, 0.9.6 started).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|

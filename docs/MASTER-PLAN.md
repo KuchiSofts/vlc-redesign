@@ -12,6 +12,22 @@ page) and the release notes. Last updated: 2026-10-25, build 195 of the `redesig
 
 What is being worked on, updated as it changes (2026-12-07):
 
+- 🟡 **Safety pass before 0.9.5** (2026-12-07): the new code of this version read again for what a
+  shared theme, a playlist's server or a damaged download could do. Changed: the questions VLC asks and
+  the update's notice take a theme's colours and none of its rules (`themeProtected`,
+  `MainCtx::paletteProtected`); each kind of number a rule sets has its own limits; a theme's PNG is
+  walked chunk by chunk (pixels only, 8 bits, nothing compressed beside them) and a picture picked in
+  the editor keeps its pixels alone; the theme guard counts from each time rules are given to elements
+  that came, so a page that breaks later is counted, and its number is written off the interface's
+  thread. Delete file: no button for an archive's entry, the Recycle Bin's own settings read first, the
+  queue untouched until the file is held or gone, the disk never read on the interface's thread. Live TV
+  downloads follow a redirection to the web only (`redesign-web-redirects-only`, a variable the core's
+  `access.c` reads: kept on merges), write no address in the log, and keep their folders to the user.
+  Updater: the delta's numbers compared without sums, a small update over 256 MB not taken, `APPIMAGE`
+  trusted only from inside its image, the installer started by the path of the handle that holds it, the
+  CI's test switches in the macOS build only. Theme editor: the code's lines newly in view are drawn when
+  its panel grows (Qt's text field cuts its text to the view when it draws, and draws again on a scroll
+  or a change, not when the view grows). Each change has its own review; builds and tests follow.
 - 🟡 **VideoLAN's master merged up to `277d9be723`** (2026-12-07, 133 commits from `18011914ad`; read
   commit by commit for anything harmful before it was taken: nothing found). 14 conflicts. Their Qt build
   changes are carried into the fork's split lists by hand (`buildsystem/qml.am`, `rules.am`,

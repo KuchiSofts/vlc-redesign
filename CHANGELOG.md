@@ -26,6 +26,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Theme code**: the CSS beside the visual side, with completion; a rule's elements light up in VLC.
 - **Theme states**: a rule can hold only while an element is hovered, pressed, focused, checked, selected or disabled.
 - **Sharing themes**: Copy, Paste, Import, Export; a theme can only set numbers, colors, fonts and icons.
+- **A shared theme cannot hide a question**: what VLC asks and the update's notice take its colors, none of its rules.
 - **A theme costs nothing at rest**: its rules are matched only where the interface's elements changed.
 - **Any accent color**: a tenth accent cell opens a color picker.
 - **Delete file on the play bar** (discussion #288): a button you can add in Customize interface. It asks,
@@ -42,6 +43,13 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - The library beside the video follows Edit Sidebar: the rows hidden there no longer come back.
 - A tooltip in a second window made that window ignore the mouse.
 - Hide UI: the video follows the window's size after it was hidden (started in Hide UI, it kept its first size).
+
+### Security
+
+- Live TV: a playlist's download follows a redirection to a web address only, and its address stays out of the log.
+- Updater: a damaged small update is refused before it is unpacked; on Linux the AppImage replaced is the one running.
+- Themes: a PNG icon is checked chunk by chunk; sizes, gaps and scale have limits of their own.
+- A subtitle's language code is checked before it becomes part of a file name.
 
 ### Technical
 

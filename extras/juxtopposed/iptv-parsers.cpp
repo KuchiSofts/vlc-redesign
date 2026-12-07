@@ -132,6 +132,11 @@ int main(int argc, char** argv)
                                 "file:///C:/x/COM1%3A", "C:\\x\\con:.xml" })
         if (!guideAddress(device, true, true).isEmpty())
             std::fprintf(stderr, "FAIL: a device taken as a guide: %s\n", device), ++failures;
+    // (no scheme without its //, nothing that is not a full path)
+    for (const char* other : { "javascript:alert(1)", "data:text/xml,x", "http:g.xml", "TV/g.xml", "" })
+        for (const bool windows : { true, false })
+            if (!guideAddress(other, true, windows).isEmpty())
+                std::fprintf(stderr, "FAIL: taken as a guide: %s\n", other), ++failures;
     CHECK(guideAddress("C:\\x\\COM10.xml", true, true) == "file:///C:/x/COM10.xml");
     CHECK(guideAddress("C:\\x\\console.xml", true, true) == "file:///C:/x/console.xml");
     CHECK(guideAddress("/home/me/nul.xml", true, false) == "file:///home/me/nul.xml");

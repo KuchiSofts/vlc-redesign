@@ -373,6 +373,8 @@ qt_plugin_sources = files(
     '../../util/redesign_window_frame.hpp',
     '../../util/file_trash.cpp',
     '../../util/file_trash.hpp',
+    '../../util/theme_guard_mark.cpp',
+    '../../util/theme_guard_mark.hpp',
     '../../util/redesign_accent.cpp',
     '../../util/redesign_accent.hpp',
     '../../util/redesign_palette.cpp',

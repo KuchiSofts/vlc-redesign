@@ -50,6 +50,12 @@ Item {
     // never styled nor listed: the theme editor's own layers over the interface
     property var skip: []
 
+    // The item whose children are the window's layers (the interface, what
+    // is shown over it): no rule is given to it, nor puts one of them over
+    // another (z). And the ones a rule is not given either, what is in them
+    // apart: what a notice of VLC takes its place from.
+    property Item layers: null
+    property var fixed: []
     readonly property var rules: MainCtx.paletteElementRules
     property string _applied: ""
     // the rules read once for each change: [{ steps, properties, stated,
@@ -57,8 +63,9 @@ Item {
     // step names (its type, or its name): an element is matched against
     // those alone, not against every rule of the theme
     property var _parsed: []
-    property var _byType: ({})
-    property var _byName: ({})
+    // (objects with nothing of their own: a rule may be named "constructor")
+    property var _byType: Object.create(null)
+    property var _byName: Object.create(null)
     readonly property var _none: []
     // rules were given to elements that came, since MainCtx was last told
     property bool _gave: false
@@ -223,10 +230,15 @@ Item {
     // and is left out with what is inside it (unless `everything`). It is
     // counted, as when the rules are applied: they are given to it too,
     // ready for when it shows.
+    function _fixed(item) {
+        return item === root.layers || root.fixed.includes(item)
+    }
     function _each(visit, everything) {
-        const walk = (item, chain, type, nth, index) => {
+        // (notItself: the layer the dialogs are in takes no rule, what is in
+        // it does)
+        const walk = (item, chain, type, nth, index, notItself) => {
             chain.push({ type: type, name: item.objectName ?? "", nth: nth, index: index })
-            if (visit(item, chain) !== false) {
+            if (notItself || visit(item, chain) !== false) {
                 const children = item.children
                 if (children.length > 0) {
                     const counts = {}
@@ -239,18 +251,23 @@ Item {
                         const key = _countKey(childType, childIndex)
                         const childNth = (counts[key] ?? 0) + 1
                         counts[key] = childNth
+                        if (root.skip.includes(child))
+                            continue
                         // (nor a question VLC asks: no rule is given there)
-                        if (root.skip.includes(child) || MainCtx.paletteProtected(child)
+                        const kind = MainCtx.paletteRuleScope(child)
+                        if ((kind & MainCtx.ThemeRulesNone) !== 0
                                 || (everything !== true && childIndex >= 0 && watcher.hidden(child)))
                             continue
-                        walk(child, chain, childType, childNth, childIndex)
+                        walk(child, chain, childType, childNth, childIndex,
+                             (kind & MainCtx.ThemeRulesNotItself) !== 0 || root._fixed(child))
                     }
                 }
             }
             chain.pop()
         }
+        // (nor the window itself, what everything is in)
         if (scope && !root.skip.includes(scope))
-            walk(scope, [], typeOf(scope), 1, -1)
+            walk(scope, [], typeOf(scope), 1, -1, true)
     }
 
     // The elements a selector names now (at most `limit`); with `everything`,
@@ -687,6 +704,10 @@ Item {
                 // the one from before, wherever the list has moved it since)
                 if (conds !== null && (property === "x" || property === "y"))
                     continue
+                // (the window's layers, the dialogs: none is put over a
+                // question VLC asks)
+                if (property === "z" && last.flat === true)
+                    continue
                 let target = item
                 let name = property
                 // a group that is an object of its own (border.width: the
@@ -781,6 +802,12 @@ Item {
             // to give back, it follows again (below)
             const follows = (property === "width" || property === "height" || property === "horizontalAlignment")
                             && watcher.unset(item, property)
+            // (the guard is told before the first rule of a pass is on an
+            // element: one that stops VLC there and then is counted)
+            if (!_gave) {
+                _gave = true
+                MainCtx.paletteRulesApplied()
+            }
             let binding
             if (stated) {
                 const made = { target: given.target, property: given.name, cascade: given.cascade, follows: follows }
@@ -797,8 +824,6 @@ Item {
                 entry.bindings[property] = binding
                 if (follows)
                     entry.follows[property] = true
-                if (!_gave)
-                    _gave = true
             }
         }
     }
@@ -847,7 +872,7 @@ Item {
         // (nth 0: not numbered yet, see _number)
         // (off: not known yet, see _walk)
         return { item: item, type: typeOf(item), name: "", nth: 0, index: -1, moved: false, off: undefined,
-                 bindings: {}, follows: {}, kids: [] }
+                 bare: false, flat: false, bindings: {}, follows: {}, kids: [] }
     }
     // An entry's kids numbered as they are now: the row each one is (a
     // list's), which of its type it is in that row (or among those that are
@@ -931,13 +956,22 @@ Item {
         // password), the update's notice: no rule of a theme is given to it
         // nor to anything inside it, so a theme made by someone else cannot
         // hide what is asked or swap its answers. Its colors are the
-        // theme's all the same. Asked once for an entry (an element moved
-        // elsewhere has another entry).
+        // theme's all the same. Nor is one given to the layer the dialogs
+        // are in (bare: what is in it takes them), and no rule puts a dialog
+        // or one of the window's layers over another (flat). Asked once for
+        // an entry (an element moved elsewhere has another entry, and so
+        // has a dialog each time it opens).
         if (entry.off === undefined) {
-            entry.off = (chain.length > 1 && chain[chain.length - 2].off === true)
-                        || MainCtx.paletteProtected(entry.item)
+            const kind = (chain.length > 1 && chain[chain.length - 2].off === true)
+                         ? MainCtx.ThemeRulesNone : MainCtx.paletteRuleScope(entry.item)
+            entry.off = (kind & MainCtx.ThemeRulesNone) !== 0
+            // (nor to the window itself, what everything is in)
+            entry.bare = (kind & MainCtx.ThemeRulesNotItself) !== 0 || chain.length === 1 || _fixed(entry.item)
+            entry.flat = (kind & MainCtx.ThemeRulesNoOrder) !== 0
+                         || (root.layers !== null && chain.length > 1
+                             && chain[chain.length - 2].item === root.layers)
         }
-        if (entry.off) {
+        if (entry.off || entry.bare) {
             if (match)
                 _release(entry)
         } else if (match) {
@@ -966,9 +1000,8 @@ Item {
             if (_tree)
                 _releaseTree(_tree)
             _tree = null
-            _applied = text
-            const byType = {}
-            const byName = {}
+            const byType = Object.create(null)
+            const byName = Object.create(null)
             _parsed = rules.map((rule, order) => {
                 const steps = parseSelector(rule.selector)
                 const parsed = { steps: steps, properties: rule.properties, order: order,
@@ -985,6 +1018,8 @@ Item {
             })
             _byType = byType
             _byName = byName
+            // (once they are read: a pass that failed reads them again)
+            _applied = text
         }
         // (the interface as it is now is the one matched: what changes from
         // here on is the watcher's to tell)

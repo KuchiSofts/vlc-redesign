@@ -61,6 +61,7 @@
 #include "style/systempalette.hpp"
 #include "util/redesign_accent.hpp"
 #include "util/redesign_palette.hpp"
+#include "util/theme_guard_mark.hpp"
 #include "util/model_recovery_agent.hpp"
 
 #include "widgets/native/interface_widgets.hpp"     // bgWidget, videoWidget
@@ -261,7 +262,6 @@ MainCtx::MainCtx(qt_intf_t *_p_intf)
     m_paletteGuardTimer.setSingleShot(true);
     m_paletteGuardTimer.setInterval(15000);
     connect(&m_paletteGuardTimer, &QTimer::timeout, this, &MainCtx::clearPaletteGuard);
-    m_paletteGuardWriter.setMaxThreadCount(1);
 
     // If `playlist-autostart` is set, and there are initial files
     // we don't bother loading main display just to unload it
@@ -669,13 +669,13 @@ bool MainCtx::otherWindowsOpen() const
 
 MainCtx::~MainCtx()
 {
-    /* closed properly: the theme's rules did not stop it (what is still
-     * being written first: this is the last word) */
+    /* closed properly: the theme's rules did not stop it. Its mark goes,
+     * and the bad ends counted before it are none again. */
     m_paletteGuardTimer.stop();
-    m_paletteGuardWriter.waitForDone();
-    if (!m_paletteRulesOff && (m_paletteGuardArmed || m_paletteGuardBase != 0))
+    m_paletteGuardArmed = false;
+    m_paletteGuardMark.reset();
+    if (!m_paletteRulesOff && m_paletteGuardBase != 0)
     {
-        m_paletteGuardArmed = false;
         getSettings()->setValue(QStringLiteral("redesign/theme-guard"), 0);
         getSettings()->sync();
     }
@@ -2309,36 +2309,44 @@ void MainCtx::showPalette(const QString &choice, const QString &theme)
 }
 
 // A theme's element rules change the interface itself (sizes, what is
-// shown): one that stops VLC must not stop it for good. The settings count
-// the times in a row VLC ended badly with rules just given (redesign/
-// theme-guard). The rules are "just given" from the start, and from each
-// time they are given to elements that came (a page opened, a dialog, a
-// list's new rows), until nothing new was given for a while: the number is
-// one more for that long, and back to what it was after. Closed properly, it
-// is none. At two the rules are left off, until the user turns them on again
-// or changes the theme (paletteTrustRules). One bad end (a second copy
-// started meanwhile, the computer turned off) changes nothing.
-//
-// The number is written at once, and as elements come (mid-scroll): off the
-// interface's thread, one write after the other, by a settings object of its
-// own at the same place (Qt keeps the objects of one place in step).
-void MainCtx::writePaletteGuard(int value)
+// shown): one that stops VLC must not stop it for good. A VLC whose rules
+// were just given holds a mark up (ThemeGuardMark, a small file of its own
+// beside the settings): from the start, and from each time rules are given
+// to elements that came (a page opened, a dialog, a list's new rows), until
+// nothing new was given for a while. One that ends badly with its mark up
+// leaves it behind, and the next start counts it into the settings
+// (redesign/theme-guard: the bad ends in a row). At two the rules are left
+// off, until the user turns them on again or changes the theme
+// (paletteTrustRules). Closed properly, the count is none again. One bad
+// end (the computer turned off) changes nothing; a second VLC open
+// meanwhile is no bad end, its mark is held.
+void MainCtx::setPaletteGuardMark(bool up)
 {
-    const QSettings *const settings = getSettings();
-    m_paletteGuardWriter.start([format = settings->format(), scope = settings->scope(),
-                                 organization = settings->organizationName(),
-                                 application = settings->applicationName(), value]() {
-        QSettings own(format, scope, organization, application);
-        own.setValue(QStringLiteral("redesign/theme-guard"), value);
-        own.sync();
-    });
+    if (!m_paletteGuardMark)
+    {
+        if (!up)
+            return;
+        char *dir = config_GetUserDir(VLC_CONFIG_DIR);
+        if (dir == nullptr)
+            return;
+        m_paletteGuardMark = std::make_unique<ThemeGuardMark>(QString::fromUtf8(dir));
+        free(dir);
+    }
+    m_paletteGuardMark->set(up);
 }
 
-void MainCtx::armPaletteGuard()
+void MainCtx::armPaletteGuard(int badEnds)
 {
     if (m_paletteGuardArmed)
         return;
-    m_paletteGuardBase = qBound(0, getSettings()->value(QStringLiteral("redesign/theme-guard"), 0).toInt(), 2);
+    const int kept = qBound(0, getSettings()->value(QStringLiteral("redesign/theme-guard"), 0).toInt(), 2);
+    m_paletteGuardBase = qBound(0, kept + badEnds, 2);
+    if (m_paletteGuardBase != kept)
+    {
+        // (after a bad end only: written now, whole)
+        getSettings()->setValue(QStringLiteral("redesign/theme-guard"), m_paletteGuardBase);
+        getSettings()->sync();
+    }
     if (m_paletteGuardBase >= 2)
     {
         m_paletteRulesOff = true;
@@ -2347,8 +2355,7 @@ void MainCtx::armPaletteGuard()
     m_paletteGuardArmed = true;
     // (here and now, before anything of the theme is shown: the start
     // itself is what is guarded)
-    getSettings()->setValue(QStringLiteral("redesign/theme-guard"), m_paletteGuardBase + 1);
-    getSettings()->sync();
+    setPaletteGuardMark(true);
 }
 
 void MainCtx::paletteRulesApplied()
@@ -2361,7 +2368,7 @@ void MainCtx::paletteRulesApplied()
         if ((paletteDark() ? m_paletteScheme.darkElements : m_paletteScheme.lightElements).isEmpty())
             return;
         m_paletteGuardArmed = true;
-        writePaletteGuard(m_paletteGuardBase + 1);
+        setPaletteGuardMark(true);
     }
     // (from when the rules are on the elements, not from the start: a slow
     // start would have spent the time before they were)
@@ -2373,7 +2380,7 @@ void MainCtx::clearPaletteGuard()
     if (!m_paletteGuardArmed)
         return;
     m_paletteGuardArmed = false;
-    writePaletteGuard(m_paletteGuardBase);
+    setPaletteGuardMark(false);
 }
 
 void MainCtx::paletteTrustRules()
@@ -2382,20 +2389,71 @@ void MainCtx::paletteTrustRules()
         return;
     m_paletteRulesOff = false;
     m_paletteGuardBase = 0;
-    writePaletteGuard(0);
+    setSettingValue(QStringLiteral("redesign/theme-guard"), 0);
     emit paletteChanged();
+}
+
+namespace
+{
+bool themeMarked(const QObject *object, const char *mark)
+{
+    return object && object->property(mark).toBool();
+}
+
+// A dialog's window (a menu's, a tip's) is an item of Qt's own in the layer
+// over the interface, and belongs to the dialog: the dialog an item is the
+// window of (or was written in), none for any other item
+const QObject *themePopupOf(const QQuickItem *item)
+{
+    const QObject *const owner = item ? item->parent() : nullptr;
+    return owner && owner->inherits("QQuickPopup") ? owner : nullptr;
+}
+}
+
+int MainCtx::paletteRuleScope(QObject *object) const
+{
+    if (themeMarked(object, "themeProtected"))
+        return ThemeRulesNone;
+    const QQuickItem *const item = qobject_cast<const QQuickItem *>(object);
+    if (!item)
+        return 0;
+    // The dialog says, or what it was opened from: the list of a choice, a
+    // menu, a tip of a question VLC asks is part of the question (it is
+    // drawn over it)
+    const QObject *popup = themePopupOf(item);
+    for (int opened = 0; popup && opened < 16; ++opened)
+    {
+        if (themeMarked(popup, "themeProtected"))
+            return ThemeRulesNone;
+        const QQuickItem *from = popup->property("parent").value<QQuickItem *>();
+        popup = nullptr;
+        for (int depth = 0; from && depth < 1024; ++depth)
+        {
+            if (themeMarked(from, "themeProtected"))
+                return ThemeRulesNone;
+            popup = themePopupOf(from);
+            if (popup)
+                break;
+            from = from->parentItem();
+        }
+    }
+
+    int scope = 0;
+    // The layer the dialogs, the menus and the tips are in: a rule on it
+    // would hide or turn every one of them, the questions too (they take
+    // their place from it)
+    if (item->inherits("QQuickOverlay"))
+        scope |= ThemeRulesNotItself;
+    // What is in that layer: no dialog is put over another by a rule
+    const QQuickItem *const holder = item->parentItem();
+    if (holder && holder->inherits("QQuickOverlay"))
+        scope |= ThemeRulesNoOrder;
+    return scope;
 }
 
 bool MainCtx::paletteProtected(QObject *item) const
 {
-    if (!item)
-        return false;
-    if (item->property("themeProtected").toBool())
-        return true;
-    // (a dialog's window is an item of Qt's own, which belongs to the
-    // dialog: the dialog is the one that says)
-    const QObject *const owner = item->parent();
-    return owner && owner->property("themeProtected").toBool();
+    return (paletteRuleScope(item) & ThemeRulesNone) != 0;
 }
 
 bool MainCtx::paletteIconExists(const QString &name, const QString &state) const
@@ -2523,7 +2581,7 @@ void MainCtx::savePalette(const QString &choice, const QString &theme)
     if (m_paletteRulesOff)
         paletteTrustRules();
     else
-        writePaletteGuard(m_paletteGuardArmed ? 1 : 0);
+        setSettingValue(QStringLiteral("redesign/theme-guard"), 0);
 }
 
 void MainCtx::restorePalette()
@@ -2531,11 +2589,19 @@ void MainCtx::restorePalette()
     const QString choice = getSettings()->value(QStringLiteral("redesign/palette"),
                                                 RedesignPalette::originalChoice()).toString();
     const QString theme = getSettings()->value(QStringLiteral("redesign/theme")).toString();
-    // the first time (the start): the guard
-    if (m_paletteRevision == 0 && choice == RedesignPalette::customChoice()
-        && RedesignPalette::parse(theme).hasElements())
+    // the first time (the start): the guard. The marks of the VLCs that
+    // ended badly are taken at every start, whatever the theme is now, and
+    // counted only against one with rules.
+    if (m_paletteRevision == 0)
     {
-        armPaletteGuard();
+        int badEnds = 0;
+        if (char *dir = config_GetUserDir(VLC_CONFIG_DIR))
+        {
+            badEnds = ThemeGuardMark::takeBadEnds(QString::fromUtf8(dir));
+            free(dir);
+        }
+        if (choice == RedesignPalette::customChoice() && RedesignPalette::parse(theme).hasElements())
+            armPaletteGuard(badEnds);
     }
     showPalette(choice, theme);
 }

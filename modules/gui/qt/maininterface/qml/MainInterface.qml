@@ -98,7 +98,7 @@ Item {
 
     // (on the interface: not over the margin of the extended frame elsewhere
     // than on Windows, where they are the same)
-    SetupDialogs { anchors.fill: g_mainInterface; z: 20 }
+    SetupDialogs { id: setupDialogs; anchors.fill: g_mainInterface; z: 20 }
 
     // The theme editor: a window of its own beside this one, made when first
     // asked for (Settings > Appearance > Colors > Edit theme), on the palette
@@ -126,6 +126,11 @@ Item {
     ThemeStyler {
         scope: root.Window.contentItem
         skip: [themeElementPicker, themeHighlight]
+        // (the interface, the dialogs over it, the update's notice: no
+        // rule of a theme puts one over another, nor moves what the notice
+        // and the dialogs take their place from)
+        layers: root
+        fixed: [g_mainInterface, setupDialogs]
     }
     // the elements a rule of the theme names, while the editor shows them
     ThemeHighlight {

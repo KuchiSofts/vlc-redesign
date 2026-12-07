@@ -1,5 +1,6 @@
 /* Copyright (C) 2026 VLC authors and VideoLAN. GPL version 2 or later. */
 import QtQuick
+import QtQuick.Templates as T
 import VLC.Dialogs
 import VLC.MainInterface
 import VLC.Player
@@ -89,8 +90,10 @@ Item {
     }
     // The messages and questions of the C++ side (the play queue to restore
     // after a crash, the confirmations, a text to type), in the window (it
-    // tells DialogsProvider it shows them)
-    RedesignMessageDialog { id: messages; parent: root }
+    // tells DialogsProvider it shows them). Placed in the layer over the
+    // interface, as every question VLC asks: no rule of a theme moves that
+    // layer (MainCtx.paletteRuleScope).
+    RedesignMessageDialog { id: messages }
     Connections {
         target: DialogsProvider
         function onRedesignMessageRequested(host, id, message) {
@@ -144,7 +147,9 @@ Item {
         anchors.fill: parent
         active: false
         source: "qrc:/qt/qml/VLC/Dialogs/OnboardingDialog.qml"
-        onLoaded: { item.parent = root; item.open() }
+        // (in the layer over the interface, as every question VLC asks: no
+        // rule of a theme moves that layer, MainCtx.paletteRuleScope)
+        onLoaded: { item.parent = T.Overlay.overlay ?? root; item.open() }
     }
     Loader {
         id: whatsNew

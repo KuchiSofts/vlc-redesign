@@ -44,6 +44,8 @@ MouseArea {
 
     // the item drawn at a point, the topmost of the deepest (z, then the
     // order of the children)
+    // (root: a question VLC asks is there, which takes no rule. Nothing is
+    // picked, nor what is under it.)
     function _deepest(item, x, y) {
         const styler = VLCStyle.themeStyler
         const children = Array.from(item.children)
@@ -60,6 +62,8 @@ MouseArea {
             const p = item.mapToItem(child, x, y)
             if (p.x < 0 || p.y < 0 || p.x >= child.width || p.y >= child.height)
                 continue
+            if (MainCtx.paletteProtected(child))
+                return root
             // (what draws nothing, a mouse area, an empty item: what is under it)
             const found = _deepest(child, p.x, p.y) ?? (_draws(child) ? child : null)
             if (found)
@@ -83,7 +87,8 @@ MouseArea {
 
     function _find(x, y) {
         const p = root.mapToItem(scope, x, y)
-        return _deepest(scope, p.x, p.y)
+        const found = _deepest(scope, p.x, p.y)
+        return found === root ? null : found
     }
 
     // a QML component's name, "SideNavigationPane" as "Side navigation pane"

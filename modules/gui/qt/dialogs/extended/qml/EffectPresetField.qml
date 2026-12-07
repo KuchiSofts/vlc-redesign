@@ -524,6 +524,7 @@ ColumnLayout {
     Widgets.RedesignDialog {
         id: deleteConfirmation
         objectName: "effectPresetDeleteConfirmation"
+        themeProtected: true
 
         property string name: ""
         property string failure: ""

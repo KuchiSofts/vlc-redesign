@@ -302,6 +302,7 @@ libqt_plugin_la_SOURCES = \
 	util/redesign_widget_theme.cpp util/redesign_widget_theme.hpp \
 	util/redesign_window_frame.cpp util/redesign_window_frame.hpp \
 	util/file_trash.cpp util/file_trash.hpp \
+	util/theme_guard_mark.cpp util/theme_guard_mark.hpp \
 	util/redesign_accent.cpp util/redesign_accent.hpp \
 	util/redesign_palette.cpp util/redesign_palette.hpp \
 	util/covergenerator.cpp \

@@ -789,7 +789,9 @@ Widgets.RedesignDialog {
     ShortcutsResetPopup {
         id: resetConfirmation
         objectName: "shortcutsResetConfirmation"
-        parent: root.contentItem
+        // (in the layer over the interface, as every question VLC asks: no
+        // rule of a theme moves that layer)
+        parent: T.Overlay.overlay
         // centred on whole pixels: the text stays crisp (from the width it
         // is given, not its own: setting x makes the popup lay out again,
         // which was a binding loop)

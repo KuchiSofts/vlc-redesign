@@ -612,6 +612,7 @@ Controls.Popup {
         Widgets.RedesignDialog {
             id: deleteConfirmation
             objectName: "toolbarEditorDeleteConfirmation"
+            themeProtected: true
 
             property string failure: ""
             readonly property string profileName: MainCtx.controlbarProfileModel.currentModel

@@ -38,7 +38,6 @@
 #include <QRectF>
 #include <QMargins>
 #include <QTimer>
-#include <QThreadPool>
 #include <QPointer>
 
 #include <atomic>
@@ -65,6 +64,7 @@ Q_MOC_INCLUDE( "dialogs/help/help.hpp" )
 #endif
 
 class CSDButtonModel;
+class ThemeGuardMark;
 class QSettings;
 class QCloseEvent;
 class QKeyEvent;
@@ -401,6 +401,18 @@ public:
     // start, a page opened, a list's new rows): the guard's clock starts
     // again
     Q_INVOKABLE void paletteRulesApplied();
+    // What a theme's rules may not do to an element (ThemeStyler.qml), a sum
+    // of PaletteRuleScope: a question VLC asks and what is opened from it
+    // take none; the layer the dialogs are in takes none itself; the
+    // dialogs keep their place over one another.
+    enum PaletteRuleScope
+    {
+        ThemeRulesNotItself = 1, // none to the element (what is in it takes them)
+        ThemeRulesNone = 2,       // none to it nor to anything in it
+        ThemeRulesNoOrder = 4,   // not its place over or under its like (z)
+    };
+    Q_ENUM(PaletteRuleScope)
+    Q_INVOKABLE int paletteRuleScope(QObject *item) const;
     // an element no rule of a theme is given: a question VLC asks, the
     // update's notice (it says so itself, `themeProtected`, or it is the
     // window of a dialog that does)
@@ -817,11 +829,12 @@ protected:
     // when this one began
     int m_paletteGuardBase = 0;
     QTimer m_paletteGuardTimer;
-    // (one write after the other, off the interface's thread)
-    QThreadPool m_paletteGuardWriter;
-    void armPaletteGuard();
+    // this VLC's mark, up while the rules were just given (made when first
+    // raised)
+    std::unique_ptr<ThemeGuardMark> m_paletteGuardMark;
+    void armPaletteGuard(int badEnds);
     void clearPaletteGuard();
-    void writePaletteGuard(int value);
+    void setPaletteGuardMark(bool up);
     unsigned m_paletteRevision = 0;
     // (by the scheme too: the bit 32 is the dark one)
     mutable QHash<quint64, QRgb> m_paletteColors;

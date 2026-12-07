@@ -414,6 +414,12 @@ qml_modules += {
     ),
 }
 
+qml_widgets_extra_files = []
+
+if not qt_quick_private
+    qml_widgets_extra_files += '../../widgets/qml/ShaderEffectExt.qml'
+endif
+
 qml_modules += {
     'name' : 'VLC.Widgets',
     'target' : 'widgets',

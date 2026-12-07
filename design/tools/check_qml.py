@@ -503,6 +503,42 @@ def check_qml_lists():
     return problems
 
 
+def check_tool_button_palette():
+    """The palettes give a tool button no background colour of their own
+    while it is hovered or pressed, and none at rest but the transparent one:
+    the redesign's buttons draw their own states. VideoLAN's palettes have
+    such colours since 2026-12, for buttons their QML draws "flat"; merged
+    in without that QML, each plain button got a box under the pointer (and,
+    with the System colours, a box at rest)."""
+    problems = []
+
+    def code(rel):
+        return re.sub(r"//[^\n]*", "", (QT / rel).read_text(encoding="utf-8"))
+
+    rel = "style/systempalette.cpp"
+    blocks = re.findall(r"C::ColorSet CS = C::ToolButton;(.*?)\n    \}", code(rel), flags=re.S)
+    if len(blocks) != 2:
+        problems.append(f"{rel}: the tool button of the two palettes not found ({len(blocks)})")
+    for block in blocks:
+        for state in re.findall(r"setColor\(CS, C::Bg, C::Primary, C::(Hovered|Pressed)\b", block):
+            problems.append(f"{rel}: a background for the {state.lower()} tool button")
+        for value in re.findall(r"setColor\(CS, C::Bg, C::Primary, C::Normal,\s*([^;]*?)\);", block):
+            if value != "Qt::transparent":
+                problems.append(f"{rel}: the tool button at rest is {value}, not Qt::transparent")
+    for rel, call, rest in (("style/systempalettethemeprovider.cpp", "setQtColor", ("buttonBgNormal",)),
+                            ("style/gtkthemeprovider/gtkthemeprovider.cpp", "setGtkColor", ())):
+        block = re.search(r"auto CS = VQTC_SET_TOOL_BUTTON;(.*?)\n    \}", code(rel), flags=re.S)
+        if not block:
+            problems.append(f"{rel}: the tool button not found")
+            continue
+        for state, value in re.findall(call + r"\(obj, CS, VQTC_SECTION_BG, VQTC_NAME_PRIMARY, VQTC_STATE_(\w+),\s*(\w+)\)",
+                                       block.group(1)):
+            if state in ("NORMAL", "DISABLED") and value in rest:
+                continue
+            problems.append(f"{rel}: a background of its own ({value}) for the {state.lower()} tool button")
+    return problems
+
+
 def check_tokens(tokens):
     problems, checked, unchecked, refs = [], 0, [], 0
     for path, token, kind in walk(tokens):
@@ -529,16 +565,18 @@ def main():
     assets = sync_assets.compare()
     build = export.compare()
     lists = check_qml_lists()
+    palette = check_tool_button_palette()
     for title, items in (("tokens and code", problems), ("accents", accent), ("light colours", light),
                          ("icons and fonts (run design/tools/sync_assets.py)", assets),
                          ("design/build (run design/tools/export.py)", build),
-                         ("QML files of both build systems, and their imports", lists)):
+                         ("QML files of both build systems, and their imports", lists),
+                         ("tool buttons: no background from the palettes", palette)):
         print(f"{title}: {'ok' if not items else f'{len(items)} difference(s)'}")
         for p in items:
             print(f"  {p}")
     print(f"{checked} tokens checked against {refs} places in the code; "
           f"{len(unchecked)} design-only tokens (no single place in the code holds them)")
-    return 1 if problems or accent or light or assets or build or lists else 0
+    return 1 if problems or accent or light or assets or build or lists or palette else 0
 
 
 if __name__ == "__main__":

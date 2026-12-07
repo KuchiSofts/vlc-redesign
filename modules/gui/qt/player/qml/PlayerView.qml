@@ -141,7 +141,13 @@ FocusScope {
 
     // Events
 
-    Component.onCompleted: MainCtx.preferHotkeys = Qt.binding(() => !controlBar.menu)
+    // (VLC Redesign: the hotkeys stay on while a panel of the control bar is
+    // open, as before. VideoLAN turns them off there since 2026-12, for the
+    // keyboard to walk their small menus; here the panels are whole pages
+    // (Effects, Settings, HDR, Languages and tracks, Speed): Space pressed
+    // one of their switches again and the film played on, and the arrows,
+    // F and M did nothing)
+    Component.onCompleted: MainCtx.preferHotkeys = true
     Component.onDestruction: MainCtx.preferHotkeys = false
 
     Keys.priority: Keys.AfterItem

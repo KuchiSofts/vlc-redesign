@@ -24,10 +24,16 @@ What is being worked on, updated as it changes (2026-12-07):
   redesign has them: the look of the tool buttons (their new `flat` look, no background until hovered, is
   their design's; the property is there and nothing of ours reads it), See All as a chevron, the tracks
   panel and its button (ours opens, closes and places the panel itself), the play button without a hover
-  shadow, the mixer's matrix to mono and stereo. Taken: Escape and a second click close the toolbar
-  popups, hotkeys wait while a menu of the control bar is open, PropertyChanges in Qt 6's form. To check
-  on the builds: Windows, Linux and macOS compile, the launch tests, no QML warning, the tool buttons'
-  look against the screenshots of before.
+  shadow, the mixer's matrix to mono and stereo. Taken: a second click closes a toolbar popup,
+  PropertyChanges in Qt 6's form, an arrow key with nowhere to go is left to the hotkeys. The review of
+  the merge found two halves of their `flat` change that had merged in without a conflict, both taken out
+  again: the palettes' new colours for a hovered and a pressed tool button (`systempalette.cpp`, the
+  System and the GTK palettes: a box under the pointer of every plain button of the bars, and with the
+  System colours a 5 % box at rest), kept out by a new check in `design/tools/check_qml.py`; and the
+  player's hotkeys going off while a panel of the control bar is open (Space pressed a switch of the
+  Effects panel again and the film played on): they stay on, as before. Windows (x64, ARM64), Linux
+  (x64, ARM64) and the tests built and passed on the merge; macOS and the look against the build of
+  before are checked on the build with these fixes.
 - 🟡 **The window moved by a drag on the video** (discussion #285, its author's second request, 12-03; written
   2026-12-07): `redesign/video-drag-window`, off by default (Settings > Interface > Window). VideoSurface keeps
   a plain left press (as the hold for 2x does) until it is known what it is: a release is the click the video

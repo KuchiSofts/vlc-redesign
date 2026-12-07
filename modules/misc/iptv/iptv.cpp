@@ -19,6 +19,9 @@
 #include <vlc_interrupt.h>
 #include <vlc_iptv.h>
 #include <vlc_keystore.h>
+#include <vlc_messages.h>
+#include <vlc_objects.h>
+#include <vlc_variables.h>
 #include <vlc_stream.h>
 #include <vlc_fs.h>
 #include <vlc_network.h>
@@ -46,6 +49,8 @@
 #include <atomic>
 #include <chrono>
 
+#include <cstdarg>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <condition_variable>
@@ -128,6 +133,34 @@ private:
     std::unique_ptr<iptv::IdleWatch::Transfer> m_transfer;
 };
 
+// The log of the downloads. The accesses and the HTTP module under them write
+// whole addresses and requests, with a source's token or password in them:
+// dropped. Only an error or a warning with no address in it goes on (a host
+// that has no answer, a certificate refused): none of '/', '?', '=', '@'.
+struct QuietLogger
+{
+    // (first: the core gives this member's address back)
+    struct vlc_logger logger;
+    struct vlc_logger* next;
+};
+
+void QuietLog(void* data, int type, const vlc_log_t* item, const char* format, va_list args)
+{
+    auto* const self = reinterpret_cast<QuietLogger*>(data);
+    if (!self->next || (type != VLC_MSG_ERR && type != VLC_MSG_WARN))
+        return;
+    char text[512];
+    va_list copy;
+    va_copy(copy, args);
+    const int length = vsnprintf(text, sizeof(text), format, copy);
+    va_end(copy);
+    if (length < 0 || size_t(length) >= sizeof(text) || strpbrk(text, "/?=@") != nullptr)
+        return;
+    self->next->ops->log(self->next, type, item, format, args);
+}
+
+const struct vlc_logger_operations quietLogOperations = { QuietLog, nullptr };
+
 // What the service needs of VLC. The links of the sources hold personal
 // tokens: they are never written to the log, only their host.
 class VlcHost : public iptv::Host
@@ -137,6 +170,19 @@ public:
         : m_obj(obj)
         , m_folder(QFileInfo(QString::fromStdString(keystoreFile)).absolutePath())
     {
+        // The downloads' own object: its log is the quiet one, and an address
+        // of the web is followed to addresses of the web only (a server's
+        // answer cannot send a download to a file or a share of this
+        // computer; read in src/input/access.c)
+        m_quiet.logger.ops = &quietLogOperations;
+        m_quiet.next = VLC_OBJECT(obj)->logger;
+        m_downloads = static_cast<vlc_object_t*>(vlc_object_create(VLC_OBJECT(obj), sizeof(vlc_object_t)));
+        if (m_downloads)
+        {
+            m_downloads->logger = &m_quiet.logger;
+            var_Create(m_downloads, "redesign-web-redirects-only", VLC_VAR_BOOL);
+            var_SetBool(m_downloads, "redesign-web-redirects-only", true);
+        }
         // a keystore that keeps the secrets (not the one in memory), made at
         // its first use, on the worker (not here, on the interface's thread:
         // opening a wallet may ask for its password)
@@ -154,6 +200,8 @@ public:
             vlc_keystore_release(m_keystore);
         if (m_interrupt)
             vlc_interrupt_destroy(m_interrupt);
+        if (m_downloads)
+            vlc_object_delete(m_downloads);
     }
 
     bool download(const QString& url, const QString& path, QString* error, qint64 limit, int idleSecs,
@@ -172,7 +220,7 @@ public:
             *error = QStringLiteral("cancelled");
             return false;
         }
-        stream_t* s = vlc_access_NewMRL(VLC_OBJECT(m_obj), url.toUtf8().constData());
+        stream_t* s = m_downloads ? vlc_access_NewMRL(m_downloads, url.toUtf8().constData()) : nullptr;
         if (!s)
         {
             *error = reading.cancelled() ? QStringLiteral("cancelled")
@@ -275,7 +323,7 @@ public:
             *error = QStringLiteral("cancelled");
             return QByteArray();
         }
-        stream_t* s = vlc_access_NewMRL(VLC_OBJECT(m_obj), url.toUtf8().constData());
+        stream_t* s = m_downloads ? vlc_access_NewMRL(m_downloads, url.toUtf8().constData()) : nullptr;
         if (!s)
         {
             *error = reading.cancelled() ? QStringLiteral("cancelled")
@@ -597,6 +645,8 @@ public:
 
 private:
     vlc_iptv_t* m_obj;
+    QuietLogger m_quiet {};
+    vlc_object_t* m_downloads = nullptr;
     std::atomic<bool> m_detached { false };
     // the calls of the servers in progress (killWorker() cancels them)
     std::mutex m_callsLock;

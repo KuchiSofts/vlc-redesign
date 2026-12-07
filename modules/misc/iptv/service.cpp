@@ -80,14 +80,36 @@ QByteArray readAll(const QString& path)
     return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
 }
 
-bool writeAll(const QString& path, const QByteArray& data)
+// ownerOnly: the file for this user alone from its first byte (the sources'
+// addresses, passwords and keys when no keystore keeps them)
+bool writeAll(const QString& path, const QByteArray& data, bool ownerOnly = false)
 {
     // (a file of its own, put in place at once: two threads writing the same
     // file never mix their parts, and a reader never finds it missing)
     QSaveFile file(path);
-    if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size())
+    if (!file.open(QIODevice::WriteOnly))
+        return false;
+#ifndef _WIN32
+    if (ownerOnly)
+        file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+#else
+    Q_UNUSED(ownerOnly);
+#endif
+    if (file.write(data) != data.size())
         return false;
     return file.commit();
+}
+
+// (outside Windows, where a profile is its user's alone) A folder only this
+// user opens: the sources and the lists read from them hold personal tokens,
+// in their addresses too
+void keepPrivate(const QString& folder)
+{
+#ifndef _WIN32
+    QFile::setPermissions(folder, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+#else
+    Q_UNUSED(folder);
+#endif
 }
 
 // What a server answered is kept when it reads as JSON (not one cut short)
@@ -535,6 +557,8 @@ Service::Service(Host& host, const QString& dataDir, const QString& cacheDir,
     QDir().mkpath(m_dataDir);
     QDir().mkpath(m_cacheDir + QStringLiteral("/guides"));
     QDir().mkpath(m_cacheDir + QStringLiteral("/logos"));
+    keepPrivate(m_dataDir);
+    keepPrivate(m_cacheDir);
     loadConfig();
     m_thread = std::thread([this]() { run(); });
 }
@@ -707,7 +731,7 @@ void Service::saveConfig()
     root.insert(QLatin1String("version"), 1);
     root.insert(QLatin1String("sources"), list);
     root.insert(QLatin1String("options"), options);
-    if (!writeAll(m_dataDir + QStringLiteral("/sources.json"), QJsonDocument(root).toJson()))
+    if (!writeAll(m_dataDir + QStringLiteral("/sources.json"), QJsonDocument(root).toJson(), true))
         m_host.log(QStringLiteral("the TV sources could not be saved"));
 }
 

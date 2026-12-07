@@ -53,6 +53,9 @@ SettingsSectionTitle {
                                 username: credentials.username, password: credentials.password,
                                 email: credentials.email, result: "", who: "", checking: false }
             initial[service.id] = Object.assign({}, all[service.id])
+            // (as it was when the page opened: a check that works turns on
+            // a service never switched)
+            initial[service.id].switched = service.switched
         }
         states = all
         _initial = initial
@@ -103,7 +106,11 @@ SettingsSectionTitle {
     // the fields it needs are filled
     function complete(service) {
         const values = typed(service.id)
-        return service.required.every(field => String(values[field]).trim().length > 0)
+        // (a password as typed, spaces too: as the services are asked)
+        return service.required.every(field => {
+            const value = String(values[field])
+            return (field === "password" ? value : value.trim()).length > 0
+        })
     }
 
     Connections {
@@ -112,11 +119,12 @@ SettingsSectionTitle {
         function onServiceChecked(id, result, who) {
             if (!(id in root.states))
                 return
-            const service = SubtitleFinder.services.find(s => s.id === id)
+            const initial = root._initial[id]
             const changes = { result: result, who: who, checking: false }
-            // working the first time: on by itself
-            if ((result === "works" || result === "signedIn") && service && !service.switched
-                && root.states[id] && root._initial[id] && root.states[id].on === root._initial[id].on)
+            // working the first time: on by itself (saved with its key when
+            // the page closes)
+            if ((result === "works" || result === "signedIn") && initial && !initial.switched
+                && root.states[id] && root.states[id].on === initial.on)
                 changes.on = true
             root.update(id, changes)
         }

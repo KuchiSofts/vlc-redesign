@@ -854,9 +854,12 @@ void SubtitleFinder::checkService(const QString &id, const QVariantMap &credenti
         using SubtitleProviders::Check;
         static const char *const names[] = { "works", "signedIn", "keyRefused", "loginRefused", "noAnswer", "busy" };
         msg_Dbg(m_intf, "online subtitles: %s: the credentials checked: %s", qtu(id), names[int(check)]);
-        // working the first time: the service turns on by itself
+        // working the first time: the service turns on by itself, when what
+        // was checked is what is kept (typed and not saved yet: Settings
+        // turns its switch on and saves both together)
         QSettings *settings = m_intf->mainSettings;
-        if ((check == Check::Works || check == Check::SignedIn) && !SubtitleSearch::serviceSwitched(settings, id))
+        if ((check == Check::Works || check == Check::SignedIn) && !SubtitleSearch::serviceSwitched(settings, id)
+            && typed == SubtitleSearch::credentials(settings, id))
         {
             SubtitleSearch::setServiceEnabled(settings, id, true);
             emit providersChanged();

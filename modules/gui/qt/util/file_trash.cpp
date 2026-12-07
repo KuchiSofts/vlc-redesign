@@ -35,8 +35,8 @@ std::wstring nativePath(const QString &localPath)
     if (native.length() < MAX_PATH - 12 || native.startsWith(QLatin1String("\\\\?\\")))
         return native.toStdWString();
     if (native.startsWith(QLatin1String("\\\\")))
-        return (QStringLiteral("\\\\?\\UNC\\") + native.mid(2)).toStdWString();
-    return (QStringLiteral("\\\\?\\") + native).toStdWString();
+        return QString(QStringLiteral("\\\\?\\UNC\\") + native.mid(2)).toStdWString();
+    return QString(QStringLiteral("\\\\?\\") + native).toStdWString();
 }
 
 bool registryNumber(const wchar_t *key, const wchar_t *name, DWORD &value)

@@ -44,6 +44,8 @@ What is being worked on, updated as it changes (2026-12-07):
   test); device names ending in ":" refused. A Settings sweep (94 switches on the build) found one bug:
   a subtitle service that needs a key was saved on without it; fixed and checked on the build. Android
   5.1 emulator: the dropdown thumb works. Memory soak 30 min: flat at the end.
+- 🟡 **VideoLAN's master merged up to `3526ec09fc`** (2026-12-07, 2 commits, checked first: a D3D11
+  texture leak; their Android channel-order fix was already here, ours kept).
 - 🟡 **VideoLAN's master merged up to `277d9be723`** (2026-12-07, 133 commits from `18011914ad`; read
   commit by commit for anything harmful before it was taken: nothing found). 14 conflicts. Their Qt build
   changes are carried into the fork's split lists by hand (`buildsystem/qml.am`, `rules.am`,

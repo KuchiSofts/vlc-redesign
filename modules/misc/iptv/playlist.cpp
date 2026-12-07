@@ -495,9 +495,15 @@ QString guideAddress(const QString& address, bool localList, bool windowsPaths)
     if (windowsPaths)
     {
         // (a name Windows keeps for a device in any folder, COM1, NUL,
-        // "con.xml": the guide's reading would wait on the device)
+        // "con.xml", "COM3:": the guide's reading would wait on the device)
         QString name = path.mid(path.lastIndexOf(QLatin1Char('/')) + 1);
-        name = name.left(name.indexOf(QLatin1Char('.'))).trimmed().toUpper();
+        for (int i = 0; i < name.size(); ++i)
+            if (name[i] == QLatin1Char('.') || name[i] == QLatin1Char(':'))
+            {
+                name.truncate(i);
+                break;
+            }
+        name = name.trimmed().toUpper();
         static const QRegularExpression device(QStringLiteral("^(CON|PRN|AUX|NUL|CONIN\\$|CONOUT\\$|(COM|LPT)[0-9\\x{B9}\\x{B2}\\x{B3}])$"));
         if (device.match(name).hasMatch())
             return {};

@@ -1263,14 +1263,40 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
         state.headerGuides << QUrl::fromLocalFile(dir + QStringLiteral("/guide.xml")).toString(QUrl::FullyEncoded);
     }
     else
+    {
+        QStringList offRenamed;   // pairs: as the playlist writes it, the address
         for (const QString& g : list.guideUrls)
         {
             const QString address = guideAddress(g, localList, windowsPaths);
+            if (address.isEmpty())
+                continue;
             // (kept as the playlist writes it when it is opened as that very
             // address: a guide the user turned off stays off)
-            if (!address.isEmpty())
-                state.headerGuides << (asUrl(g) == address ? g : address);
+            const QString kept = asUrl(g) == address ? g : address;
+            state.headerGuides << kept;
+            if (kept != g && cfg.epgOff.contains(g))
+                offRenamed << g << kept;
         }
+        // (turned off before 0.9.5 as the playlist writes it, a guide whose
+        // address is written another way stays off under its address: once)
+        if (!offRenamed.isEmpty())
+        {
+            std::lock_guard<std::mutex> guard(m_lock);
+            if (SourceConfig* s = findSource(cfg.id))
+            {
+                bool renamed = false;
+                for (int i = 0; i + 1 < offRenamed.size(); i += 2)
+                    if (s->epgOff.removeAll(offRenamed[i]) > 0)
+                    {
+                        if (!s->epgOff.contains(offRenamed[i + 1]))
+                            s->epgOff << offRenamed[i + 1];
+                        renamed = true;
+                    }
+                if (renamed)
+                    saveConfig();
+            }
+        }
+    }
     state.playlistUpdated = QFileInfo(path).lastModified().toSecsSinceEpoch();
     return true;
 }

@@ -128,7 +128,8 @@ int main(int argc, char** argv)
     CHECK(guideAddress("file:///C:/TV/g.xml?x#y", true, true) == "file:///C:/TV/g.xml?x#y");
     CHECK(guideAddress("file:///C:/../../g.xml", true, true) == "file:///C:/../../g.xml");
     for (const char* device : { "C:\\x\\COM1", "C:\\x\\nul.xml", "C:\\x\\Con .xml", "file:///C:/x/LPT9",
-                                "file:///C:/x/aux.tar.gz", "D:\\conout$" })
+                                "file:///C:/x/aux.tar.gz", "D:\\conout$", "C:\\x\\COM3:", "file:///C:/x/nul:s",
+                                "file:///C:/x/COM1%3A", "C:\\x\\con:.xml" })
         if (!guideAddress(device, true, true).isEmpty())
             std::fprintf(stderr, "FAIL: a device taken as a guide: %s\n", device), ++failures;
     CHECK(guideAddress("C:\\x\\COM10.xml", true, true) == "file:///C:/x/COM10.xml");

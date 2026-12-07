@@ -532,9 +532,16 @@ T.ProgressBar {
                 states:[
                     State {
                         name: "visible"
+                        // (VLC Redesign: the seek bar is named as a target, the form of
+                        // before. It is the root of the file, another component than this
+                        // delegate, and Qt 6.8 refuses VideoLAN's form of 2026-12 there,
+                        // control._currentChapterHovered: "Cannot assign to non-existent
+                        // property", at each chapter the pointer went over)
                         PropertyChanges {
-                            control._currentChapterHovered: seekpointsRect._currentChapter === 0 ? false : control._currentChapterHovered
-
+                            target: control
+                            _currentChapterHovered: seekpointsRect._currentChapter === 0 ? false : control._currentChapterHovered
+                        }
+                        PropertyChanges {
                             seekpointsRect.height: control.barHeight
                             seekpointsRect.y: 0
                             seekpointsRect.radius: control._seekPointsRadius
@@ -543,8 +550,10 @@ T.ProgressBar {
                     State {
                         name: "visibleLarge"
                         PropertyChanges {
-                            control._currentChapterHovered: seekpointsRect._currentChapter === 0 ? true : control._currentChapterHovered
-
+                            target: control
+                            _currentChapterHovered: seekpointsRect._currentChapter === 0 ? true : control._currentChapterHovered
+                        }
+                        PropertyChanges {
                             seekpointsRect.height: control._scaledBarHeight
                             seekpointsRect.y: control._scaledY
                             seekpointsRect.radius: control._scaledSeekPointsRadius

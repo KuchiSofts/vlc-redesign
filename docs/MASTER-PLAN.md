@@ -135,6 +135,25 @@ What is being worked on, updated as it changes (2026-12-03):
   platform compositor it set the video window while the video output was opening, and the picture stayed 10 px
   short in 8 of 17 Hide UI starts (0 of 17 without it).
 
+- 🟡 **A picture of the user's for an artist** (discussion #290, "Ability to change profile picture for
+  artists"; written 2026-12-07): `redesign/artist-pictures`, off by default (Settings > Library > Metadata &
+  Artwork > Choose pictures for artists). On: the menu of an artist in Music > Artists has Change Picture…
+  (the system's file window: PNG, JPEG, BMP) and Remove Picture. The library keeps one picture per artist,
+  taken from an album, and no way back to it once another is set (IArtist::setThumbnail), so the chosen ones
+  are kept beside it, by the artist's name: `<user data>/artist-pictures/<32 digits of the name's
+  SHA-1>-<time>.png`, at most 1024 px (a rebuilt library keeps them; Remove gives the album's back).
+  MLArtist reads the folder once (a table in memory: an artist costs nothing while no picture is chosen);
+  the file is written on the library's thread, whole or not at all. After its review (12-07): a list read
+  again shows nothing new (it is compared with the one on screen by the ids of its rows), so the picture is
+  no longer kept in the artist: the lists read it when they show the artist (`MLArtistModel`, the `cover`
+  role) and the views are told that the pictures of their rows changed (`dataChanged`: place and selection
+  kept). The option off is the feature off: the pictures are kept, not shown, and the folder is not read
+  (one flag read per artist shown). Unknown Artist and Various Artist keep theirs across languages (a fixed
+  name, their own being a label). Save and remove run one after the other and belong to the library, not
+  to the page; a file that cannot be removed stays the picture; a picture that is no JPEG is refused above
+  64 million pixels (read whole, it would take 256 MB and more). The store checked alone on Qt 6.8.3 with
+  the build's Qt defines (39 checks). To check on a build: the menu, the grid, the list and the banner.
+
 - 🟢 **Screenshot pass of the desktop, second round** (10 Nov): Artists/Albums/Genres/Recent on the redesign's cards,
   lists in the design's type (max 1200 wide), the TV guide's Update + empty state (D08), TV header at 1024, Settings
   labels that wrap, the scroll fade of dialogs, light folder cards, the cards' growth ramp beside the design width.

@@ -37,14 +37,32 @@ public:
         ARTIST_SHORT_BIO,
         ARTIST_COVER,
         ARTIST_NB_ALBUMS,
-        ARTIST_NB_TRACKS
+        ARTIST_NB_TRACKS,
+        // the cover is a picture the user chose (discussion #290)
+        ARTIST_COVER_CHOSEN
     };
 
 public:
     explicit MLArtistModel(QObject *parent = nullptr);
-    virtual ~MLArtistModel() = default;
+    virtual ~MLArtistModel();
 
     QHash<int, QByteArray> roleNames() const override;
+
+    // VLC Redesign (discussion #290): "Change Picture" and "Remove Picture"
+    // of an artist's menu. The picture is kept by the artist's name beside
+    // the library (MLArtist::chosenPicture()); its file is read and written
+    // on the media library's thread, then every list of artists shows its
+    // artists' pictures again. A file that is no picture: a message says so.
+    Q_INVOKABLE void setArtistPicture(const MLItemId &artistId, const QString &artistName, const QUrl &picture);
+    Q_INVOKABLE void removeArtistPicture(const MLItemId &artistId, const QString &artistName);
+
+    // "Choose pictures for artists" of the settings, at the start and when
+    // it changes (MainCtx): off, every artist has the library's picture
+    static void showChosenPictures(bool shown);
+
+signals:
+    // an artist's picture was chosen or removed, in any list of artists
+    void artistPicturesChanged();
 
 protected:
     QVariant itemRoleData(const MLItem *item, int role) const override;

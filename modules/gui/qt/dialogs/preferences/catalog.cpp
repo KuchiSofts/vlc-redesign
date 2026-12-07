@@ -170,7 +170,10 @@ static const Option entries[] = {
     {"library", "one-instance-when-started-from-file"},
     {"library", "playlist-enqueue"},
     {"library", "recursive"}, {"library", "show-hiddenfiles"},
-    {"library", "x:x-fetch-metadata"}, {"library", "media-library-enabled"},
+    {"library", "x:x-fetch-metadata"},
+    // a picture of the user's for an artist (discussion #290): an option, off
+    {"library", "qt:redesign/artist-pictures"},
+    {"library", "media-library-enabled"},
     {"library", "auto-preparse"}, {"library", "ignore-filetypes"},
     // Network page of the design: Buffering, Proxy, Security, then Advanced
     // Options

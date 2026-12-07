@@ -45,6 +45,7 @@
 #include "playlist/media.hpp"
 #include "mainctx_submodels.hpp"
 #include "medialibrary/mlhelper.hpp"
+#include "medialibrary/mlartistmodel.hpp"
 
 #include "compositor.hpp"
 #include "live_settings.hpp"
@@ -964,6 +965,17 @@ void MainCtx::loadPrefs(const bool callSignals)
         m_glassSidebar = glassSidebar;
         if( callSignals )
             emit glassSidebarChanged();
+    }
+
+    /* "Choose pictures for artists" of the settings (discussion #290): the
+     * menu's actions (QML) and the pictures themselves (the lists of artists) */
+    const bool artistPictures = getSettings()->value( "redesign/artist-pictures", false ).toBool();
+    if( artistPictures != m_artistPictures )
+    {
+        m_artistPictures = artistPictures;
+        MLArtistModel::showChosenPictures( artistPictures );
+        if( callSignals )
+            emit artistPicturesChanged();
     }
 
     /* "Increase text contrast" of the settings */

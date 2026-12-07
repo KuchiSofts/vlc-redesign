@@ -341,6 +341,8 @@ readonly property var items: ({
                         "expand": qsTr("Include and expand subfolders") }, { info: true }],
         "show-hiddenfiles": [qsTr("Opening Files"), qsTr("Show hidden files"), "", null, { info: true }],
         "x-fetch-metadata": [qsTr("Metadata & Artwork"), qsTr("Fetch titles and artwork"), "", null, { info: true }],
+        // not in the design (discussion #290)
+        "redesign/artist-pictures": [qsTr("Metadata & Artwork"), qsTr("Choose pictures for artists"), "", null, { info: true }],
         // made by VLC when it starts, the interface built with it or without
         "media-library-enabled": [qsTr("Metadata & Artwork"), qsTr("Use the media library"), "", null, { info: true, restart: true }],
         "auto-preparse": [qsTr("Metadata & Artwork"), qsTr("Read media information automatically"), "", null, { advanced: true }],

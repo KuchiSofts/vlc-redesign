@@ -394,6 +394,11 @@ const QtSettingOption qtSettingOptions[] = {
     { "redesign/always-show-player-bar", 'b', 1, 0, 0, N_("Always show the player bar"),
       N_("Keeps the player bar at the bottom of the library while nothing plays: Play starts "
          "the play queue, or opens files when it is empty.") },
+    // (discussion #290: off, an artist's picture is the library's)
+    { "redesign/artist-pictures", 'b', 0, 0, 0, N_("Choose pictures for artists"),
+      N_("Adds Change Picture and Remove Picture to the menu of an artist in Music > Artists (right click): "
+         "the artist is shown with a picture of yours in place of the album cover. "
+         "Turned off, the pictures are kept and not shown.") },
     { "redesign/glass-sidebar", 'b', 0, 0, 0, N_("Translucent sidebar"),
       N_("Shows what is behind the window through the sidebar, blurred.") },
     { "redesign/increase-contrast", 'b', 0, 0, 0, N_("Increase text contrast"),

@@ -86,7 +86,40 @@ MainViewLoader {
         id: contextMenu
 
         model: artistModel
+
+        // "Choose pictures for artists" of the settings (discussion #290;
+        // off: the menu as it was). The picture is the artist's by name
+        // (the library's Unknown Artist and Various Artist: by what they
+        // are, their names change with the language).
+        extraActions: MainCtx.artistPictures ? [{
+            "text": qsTr("Change Picture…"),
+            "icon": "profile",
+            "action": (dataList) => {
+                const id = dataList[0].id
+                const name = dataList[0].name
+                // (once the menu has closed: the system's file window waits
+                // for its answer inside this call)
+                Qt.callLater(() => {
+                    const chosen = filePicker.chooseImage(qsTr("Choose a picture for %1").arg(name))
+                    if (chosen.toString() !== "")
+                        artistModel.setArtistPicture(id, name, chosen)
+                })
+            },
+            "enabled": (dataList) => dataList.length === 1 && !!dataList[0].name
+        }, {
+            "text": qsTr("Remove Picture"),
+            "icon": "remove",
+            "action": (dataList) => {
+                for (const artist of dataList) {
+                    if (artist.cover_chosen === true)
+                        artistModel.removeArtistPicture(artist.id, artist.name)
+                }
+            },
+            "visible": (dataList) => dataList.some(artist => artist.cover_chosen === true)
+        }] : []
     }
+
+    Widgets.FilePicker { id: filePicker; ctx: MainCtx }
 
     MLDragItem {
         id: artistsDragItem

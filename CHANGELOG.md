@@ -46,6 +46,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - Theme editor: the code lines newly in view are drawn when its panel grows.
 - Theme editor: a picture chosen for an icon (a file named @2x too) fills the icon at its full size.
 - Delete file: a file another program holds is retried, then the next item plays; the path in the question copies whole.
+- Live TV: Jellyfin, Emby, Tvheadend, NextPVR, Channels DVR and HDHomeRun sources show their guide again.
+- Subtitle services: a service that needs a key is saved on only with its key, as its switch shows it.
 
 ### Security
 
@@ -58,6 +60,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - Live TV: a guide named by a playlist on this computer opens only a file of this computer, never a server's share.
 - Updater: the installer is started only by a path that leads to the very file that was checked.
 - Windows: VLC's messages go to the system's debugger output in debug builds only.
+- Themes: no rule can stretch the title bar's drag strip over a question, or follow a tooltip into one.
+- Live TV: a guide named after a Windows device (COM1, NUL, "COM3:") is never opened.
 
 ### Technical
 

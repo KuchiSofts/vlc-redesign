@@ -37,6 +37,13 @@ What is being worked on, updated as it changes (2026-12-07):
   the build: a `server/share` guide is never opened); the installer path is checked to lead to the
   held file when Windows gives no final path; a theme's picture is decoded once; Translations: 59 new
   texts in the 72 languages (Weblate 159,651 strings of 160,000, 39 same-everywhere texts left out).
+  Third round: the title bar's drag strip over dialogs takes no rule (a stretched one took every click:
+  reproduced and fixed on the build); tooltips inside what takes no rules are their own, with their
+  colours; server sources (Jellyfin to HDHomeRun) have their guide again (lost in 0.9.0; checked with a
+  made-up Channels DVR server); a guide turned off before stays off under its new address (a service
+  test); device names ending in ":" refused. A Settings sweep (94 switches on the build) found one bug:
+  a subtitle service that needs a key was saved on without it; fixed and checked on the build. Android
+  5.1 emulator: the dropdown thumb works. Memory soak 30 min: flat at the end.
 - 🟡 **VideoLAN's master merged up to `277d9be723`** (2026-12-07, 133 commits from `18011914ad`; read
   commit by commit for anything harmful before it was taken: nothing found). 14 conflicts. Their Qt build
   changes are carried into the fork's split lists by hand (`buildsystem/qml.am`, `rules.am`,

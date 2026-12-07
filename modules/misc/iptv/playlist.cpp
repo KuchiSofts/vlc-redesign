@@ -468,4 +468,29 @@ bool looksAdult(const QString& group, const QString& name)
     return adultText(group) || adultText(name);
 }
 
+QString guideAddress(const QString& address, bool localList, bool windowsPaths)
+{
+    const QString a = address.trimmed();
+    // (a path written as it is: "C:\TV\guide.xml", "/home/me/guide.xml")
+    const QUrl url = a.contains(QLatin1String("://"))
+                         ? QUrl(a)
+                         : QUrl::fromLocalFile(QString(a).replace(QLatin1Char('\\'), QLatin1Char('/')));
+    if (!url.isValid())
+        return {};
+    const QString scheme = url.scheme().toLower();
+    if (scheme == QLatin1String("http") || scheme == QLatin1String("https"))
+        return url.host().isEmpty() ? QString() : url.toString(QUrl::FullyEncoded);
+    if (!localList || !url.isLocalFile() || !url.authority().isEmpty())
+        return {};
+    // what VLC reads: the decoded path, either separator
+    QString path = url.path(QUrl::FullyDecoded);
+    path.replace(QLatin1Char('\\'), QLatin1Char('/'));
+    const bool full = windowsPaths
+        ? path.size() >= 4 && path[0] == QLatin1Char('/') && path[1].isLetter() && path[1].unicode() < 128
+              && path[2] == QLatin1Char(':') && path[3] == QLatin1Char('/')
+        : path.startsWith(QLatin1Char('/')) && !path.startsWith(QLatin1String("//"));
+    // (what is opened is the address checked, written out the same way)
+    return full ? url.toString(QUrl::FullyEncoded) : QString();
+}
+
 }

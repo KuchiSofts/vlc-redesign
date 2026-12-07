@@ -95,7 +95,9 @@ static void vlc_vaLogCallback(vlc_logger_t *logger, int type,
 #if defined(_WIN32) && !defined(NDEBUG)
         /* (a debug build only: a release does not send every message, the
          * addresses of what it opens among them, to whatever listens to the
-         * system's debugger output) */
+         * system's debugger output. NDEBUG is defined by configure's
+         * --disable-debug, as the releases are built; a Meson build defines
+         * it only with -Db_ndebug=true or if-release.) */
         va_list dol;
 
         va_copy (dol, ap);

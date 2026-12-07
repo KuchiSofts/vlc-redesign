@@ -141,8 +141,10 @@ struct QuietLogger
 {
     // (first: the core gives this member's address back)
     struct vlc_logger logger;
-    // (none once the service was let go: the interface's log may be gone
-    // before a download that could not be stopped says its last word)
+    // (none once the service was let go: a download that could not be
+    // stopped says nothing more. The interface's log is VLC's own, which
+    // goes only when VLC ends: a message being written at that moment is
+    // the one case left.)
     std::atomic<struct vlc_logger*> next;
 };
 

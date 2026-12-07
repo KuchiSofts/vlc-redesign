@@ -594,7 +594,7 @@ QString SubtitleSearch::cacheRoot()
 bool SubtitleSearch::serviceEnabled(QSettings *settings, const QString &id)
 {
     // on at first: the free services without an account; the others once
-    // turned on (or their credentials checked)
+    // turned on (or a check that works, in Settings)
     const SubtitleProviders::Provider *provider = SubtitleProviders::provider(id);
     return settings->value(QString::fromLatin1(keyService) + id, provider && provider->fields == 0).toBool();
 }

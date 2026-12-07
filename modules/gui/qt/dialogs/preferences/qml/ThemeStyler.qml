@@ -872,7 +872,7 @@ Item {
         // (nth 0: not numbered yet, see _number)
         // (off: not known yet, see _walk)
         return { item: item, type: typeOf(item), name: "", nth: 0, index: -1, moved: false, off: undefined,
-                 bare: false, flat: false, bindings: {}, follows: {}, kids: [] }
+                 bare: false, flat: false, popup: false, bindings: {}, follows: {}, kids: [] }
     }
     // An entry's kids numbered as they are now: the row each one is (a
     // list's), which of its type it is in that row (or among those that are
@@ -948,9 +948,24 @@ Item {
     // not seen yet, one that is not what it was (a list's row given another
     // index, another place among its like, another name), and everything
     // inside such a one (a rule can name the row a text is in).
+    // An entry and what is inside it asked again (see _walk), its rules given back
+    function _forget(entry) {
+        _release(entry)
+        entry.off = undefined
+        for (const kid of entry.kids)
+            _forget(kid)
+    }
     function _walk(entry, chain, again) {
-        const match = again || entry.moved
+        let match = again || entry.moved
         entry.moved = false
+        // (a popup is asked again each time: a tool tip is one popup shown
+        // for one element and then another, a question's among them, with
+        // no new entry)
+        if (entry.popup === true
+            && ((MainCtx.paletteRuleScope(entry.item) & MainCtx.ThemeRulesNone) !== 0) !== entry.off) {
+            _forget(entry)
+            match = true
+        }
         chain.push(entry)
         // A question VLC asks (to delete a file, to trust a site, a
         // password), the update's notice: no rule of a theme is given to it
@@ -967,7 +982,8 @@ Item {
             entry.off = (kind & MainCtx.ThemeRulesNone) !== 0
             // (nor to the window itself, what everything is in)
             entry.bare = (kind & MainCtx.ThemeRulesNotItself) !== 0 || chain.length === 1 || _fixed(entry.item)
-            entry.flat = (kind & MainCtx.ThemeRulesNoOrder) !== 0
+            entry.popup = (kind & MainCtx.ThemeRulesNoOrder) !== 0
+            entry.flat = entry.popup
                          || (root.layers !== null && chain.length > 1
                              && chain[chain.length - 2].item === root.layers)
         }

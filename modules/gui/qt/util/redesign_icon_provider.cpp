@@ -301,8 +301,13 @@ QImage ThemeIconProvider::requestImage(const QString &id, QSize *size, const QSi
     return image;
 }
 
-QImage RedesignIconProvider::requestImage(const QString &id, QSize *size, const QSize &requestedSize)
+QImage RedesignIconProvider::requestImage(const QString &id, QSize *size, const QSize &asked)
 {
+    // (an icon is drawn at its element's size: up to a ceiling, as a theme's
+    // own pictures are. An element a theme makes thousands of pixels wide
+    // must not make a picture of as many.)
+    constexpr int ceiling = 1024;
+    const QSize requestedSize(qMin(asked.width(), ceiling), qMin(asked.height(), ceiling));
     // The id is the path below the icons, without a query: "<name>/<state>"
     // with ".svg" (drawn from the SVG at the size asked) or ".png"
     QString path = id.section(QLatin1Char('?'), 0, 0);

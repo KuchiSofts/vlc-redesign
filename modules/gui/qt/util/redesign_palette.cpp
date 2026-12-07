@@ -161,6 +161,13 @@ QColor parseColor(QString value)
             else if (text.endsWith(QLatin1String("deg")))
                 text.chop(3);
             const double v = text.toDouble(ok);
+            // ("nan" and "inf" are numbers to the reader, and no part of a
+            // color)
+            if (!std::isfinite(v))
+            {
+                *ok = false;
+                return 0.0;
+            }
             return percent ? v / 100.0 : v / scale;
         };
         bool ok1 = false, ok2 = false, ok3 = false, ok4 = true;
@@ -175,6 +182,11 @@ QColor parseColor(QString value)
         else
         {
             double h = parts[0].trimmed().remove(QLatin1String("deg")).toDouble(&ok1);
+            if (!std::isfinite(h))
+            {
+                ok1 = false;
+                h = 0.0;
+            }
             h = std::fmod(std::fmod(h, 360.0) + 360.0, 360.0) / 360.0;
             color = QColor::fromHslF(static_cast<float>(h),
                                      static_cast<float>(std::clamp(number(parts[1], 100.0, &ok2), 0.0, 1.0)),
@@ -406,13 +418,64 @@ bool safeIconValue(const QString &value)
     if (png.size() < 33 || !png.startsWith(QByteArray::fromRawData(signature, 8))
         || png.mid(12, 4) != QByteArray("IHDR"))
         return false;
-    const auto number = [&png](int at) {
+    const auto number = [&png](qsizetype at) {
         return (quint32(quint8(png.at(at))) << 24) | (quint32(quint8(png.at(at + 1))) << 16)
                | (quint32(quint8(png.at(at + 2))) << 8) | quint32(quint8(png.at(at + 3)));
     };
     const quint32 width = number(16);
     const quint32 height = number(20);
-    return width >= 1 && height >= 1 && width <= 512 && height <= 512;
+    if (number(8) != 13 || width < 1 || height < 1 || width > 512 || height > 512)
+        return false;
+    // (8 bits a sample at most: 16 would double what the decoder holds)
+    if (quint8(png.at(24)) > 8)
+        return false;
+    // Then every chunk, by its length: the header, the palette and its
+    // transparency, the pixels, the end, and the few small ones of a fixed
+    // size that programs add (the density, the gamma...). Nothing else: the
+    // others are texts, profiles and private data (some compressed: a few
+    // bytes that unfold into megabytes in the decoder), none of which an
+    // icon needs. The pixels unfold to the size the header gives, never more.
+    struct Small
+    {
+        const char *type;
+        quint32 most;
+    };
+    static const Small small[] = { { "pHYs", 9 }, { "gAMA", 4 }, { "sRGB", 1 }, { "cHRM", 32 },
+                                   { "bKGD", 6 }, { "sBIT", 4 }, { "tIME", 7 } };
+    bool pixels = false;
+    bool ended = false;
+    qsizetype at = 8;
+    while (at + 12 <= png.size())
+    {
+        const quint32 length = number(at);
+        if (length > quint32(png.size() - at - 12))
+            return false;
+        const QByteArray type = png.mid(at + 4, 4);
+        if (type == "IHDR")
+        {
+            if (at != 8)
+                return false;
+        }
+        else if (type == "IDAT")
+            pixels = true;
+        else if (type == "IEND")
+        {
+            ended = true;
+            at += 12 + qsizetype(length);
+            break;
+        }
+        else if (type != "PLTE" && type != "tRNS")
+        {
+            bool known = false;
+            for (const Small &one : small)
+                known = known || (type == one.type && length <= one.most);
+            if (!known)
+                return false;
+        }
+        at += 12 + qsizetype(length);
+    }
+    // (nothing after the end: what follows it is not the picture's)
+    return pixels && ended && at == png.size();
 }
 
 namespace
@@ -824,6 +887,8 @@ QString themeText(const Tint &tint, const QColor &accent)
         "   :pressed, :focus, :checked, :selected, :disabled)\n"
         "   --glass: on;  makes the side bar translucent where the system can.\n"
         "   A theme only sets numbers, colors, fonts and icons: it is safe to share.\n"
+        "   What VLC asks (to delete a file, a password, an update) takes a theme's\n"
+        "   colors and none of its rules.\n"
         "   Ctrl+Alt+Shift+T puts VLC's own look back if a theme hides something. */\n\n");
     text += QStringLiteral(":root {\n    --accent: %1;\n}\n\n").arg(hex(accent.isValid() ? accent : QColor(0xD3, 0x79, 0x18)));
     text += QStringLiteral("@media (prefers-color-scheme: dark) {\n  :root {\n") + block(true)

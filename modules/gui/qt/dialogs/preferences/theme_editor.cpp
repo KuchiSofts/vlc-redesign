@@ -27,6 +27,7 @@
 #include <QAbstractTextDocumentLayout>
 #include <QJSValue>
 #include <QMetaProperty>
+#include <QPainter>
 #include <QQmlProperty>
 #include <QQuickItem>
 #include <QQuickTextDocument>
@@ -428,9 +429,22 @@ QString ThemeEditorController::iconData(const QString &path) const
     const int side = 96;
     if (size.width() > side || size.height() > side)
         reader.setScaledSize(size.scaled(side, side, Qt::KeepAspectRatio).expandedTo(QSize(1, 1)));
-    const QImage image = reader.read();
+    const QImage read = reader.read();
+    if (read.isNull())
+        return {};
+    // Its pixels only, on a picture made here: the one read keeps what its
+    // file said beside them (texts: the program, the author, a comment; a
+    // color profile), which would go with the theme to whoever it is shared
+    // with.
+    QImage image(read.size(), QImage::Format_ARGB32);
     if (image.isNull())
         return {};
+    image.fill(Qt::transparent);
+    {
+        QPainter painter(&image);
+        painter.setCompositionMode(QPainter::CompositionMode_Source);
+        painter.drawImage(0, 0, read);
+    }
     QByteArray png;
     QBuffer buffer(&png);
     if (!buffer.open(QIODevice::WriteOnly) || !image.save(&buffer, "PNG"))

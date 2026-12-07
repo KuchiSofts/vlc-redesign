@@ -103,6 +103,44 @@ int main(int argc, char** argv)
     CHECK(displayGroup("02) News") == "News" && displayGroup("2026 Olympics") == "2026 Olympics");
     CHECK(guideKey("BBC One +1") == "bbc one" && guideKey("UK| Sky-News FHD") == "sky news");
 
+    // the guides a playlist names: web addresses, and files of this computer
+    // only for a playlist of this computer, never a share of a server
+    CHECK(guideAddress("https://epg.example/g.xml.gz", false, true) == "https://epg.example/g.xml.gz");
+    CHECK(guideAddress(" http://epg.example/a b.xml ", false, false) == "http://epg.example/a%20b.xml");
+    CHECK(guideAddress("http:///g.xml", true, true).isEmpty());
+    CHECK(guideAddress("C:\\TV\\guide.xml", true, true) == "file:///C:/TV/guide.xml");
+    CHECK(guideAddress("file:///C:/TV/guide.xml", true, true) == "file:///C:/TV/guide.xml");
+    CHECK(guideAddress("file:///C:/TV/guide.xml", false, true).isEmpty());
+    CHECK(guideAddress("/home/me/guide.xml", true, false) == "file:///home/me/guide.xml");
+    for (const char* share : { "evil.example/share/g.xml", "\\\\evil.example\\share\\g.xml", "//evil.example/s/g.xml",
+                               "file://evil.example/s/g.xml", "file:///%5C%5Cevil.example%5Cs%5Cg.xml",
+                               "file://///evil.example/s/g.xml", "file:////evil.example/s/g.xml",
+                               "file://%5C%5C%5Cevil.example/s/g.xml", "file://\\\\\\evil.example/s/g.xml",
+                               "file:///%2F%2Fevil.example/s/g.xml", "file:evil.example/s/g.xml",
+                               "\\\\?\\UNC\\evil.example\\s\\g.xml", "\\\\.\\pipe\\g",
+                               "smb://evil.example/s/g.xml", "ftp://evil.example/g.xml" })
+    {
+        if (!guideAddress(share, true, true).isEmpty() || !guideAddress(share, true, false).isEmpty())
+            std::fprintf(stderr, "FAIL: a share taken as a guide: %s\n", share), ++failures;
+    }
+    // (a drive's file only on Windows; a name Windows keeps for a device in any folder)
+    CHECK(guideAddress("file:///C:g.xml", true, true).isEmpty());
+    CHECK(guideAddress("file:///C:/TV/g.xml?x#y", true, true) == "file:///C:/TV/g.xml?x#y");
+    CHECK(guideAddress("file:///C:/../../g.xml", true, true) == "file:///C:/../../g.xml");
+    for (const char* device : { "C:\\x\\COM1", "C:\\x\\nul.xml", "C:\\x\\Con .xml", "file:///C:/x/LPT9",
+                                "file:///C:/x/aux.tar.gz", "D:\\conout$", "C:\\x\\COM3:", "file:///C:/x/nul:s",
+                                "file:///C:/x/COM1%3A", "C:\\x\\con:.xml" })
+        if (!guideAddress(device, true, true).isEmpty())
+            std::fprintf(stderr, "FAIL: a device taken as a guide: %s\n", device), ++failures;
+    // (no scheme without its //, nothing that is not a full path)
+    for (const char* other : { "javascript:alert(1)", "data:text/xml,x", "http:g.xml", "TV/g.xml", "" })
+        for (const bool windows : { true, false })
+            if (!guideAddress(other, true, windows).isEmpty())
+                std::fprintf(stderr, "FAIL: taken as a guide: %s\n", other), ++failures;
+    CHECK(guideAddress("C:\\x\\COM10.xml", true, true) == "file:///C:/x/COM10.xml");
+    CHECK(guideAddress("C:\\x\\console.xml", true, true) == "file:///C:/x/console.xml");
+    CHECK(guideAddress("/home/me/nul.xml", true, false) == "file:///home/me/nul.xml");
+
     // catch-up addresses: an hour from 18:00, two hours later
     const QDateTime start = QDateTime::fromSecsSinceEpoch(utc(2026, 10, 25, 18, 0), QTimeZone::utc());
     const QDateTime now = start.addSecs(7200);

@@ -1,9 +1,11 @@
 moc_headers = files(
     '../../dialogs/preferences/audio_output_preview.hpp',
+    '../../dialogs/preferences/theme_editor.hpp',
 
     '../../player/hdr_output.hpp',
     '../../player/media_details.hpp',
     '../../player/favorite_state.hpp',
+    '../../player/trash_state.hpp',
     '../../medialibrary/mlopensubtitles.hpp',
     '../../medialibrary/mlsubtitlebatch.hpp',
 

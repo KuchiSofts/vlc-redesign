@@ -82,6 +82,17 @@ static stream_t *accessNewAttachment(vlc_object_t *parent,
     return stream;
 }
 
+/* (VLC Redesign) Whether an object above the access asked for redirections
+ * to web addresses only (the variable is made by who asks: it is no option
+ * of the configuration, so it is looked for, not inherited). */
+static bool access_WebRedirectsOnly(vlc_object_t *obj)
+{
+    for (; obj != NULL; obj = vlc_object_parent(obj))
+        if (var_Type(obj, "redesign-web-redirects-only") != 0)
+            return var_GetBool(obj, "redesign-web-redirects-only");
+    return false;
+}
+
 /*****************************************************************************
  * access_New:
  *****************************************************************************/
@@ -154,6 +165,18 @@ static stream_t *access_New(vlc_object_t *parent, input_thread_t *input,
         /* redirection */
         msg_Dbg(access, "redirecting to: %s", access->psz_url);
         redirv[redirc++] = url;
+
+        /* (VLC Redesign) A download that asked for it follows an address of
+         * the web to addresses of the web only: what a server answers cannot
+         * make it open a file, a network share or a device of this computer.
+         */
+        if (access_WebRedirectsOnly(parent)
+         && strncasecmp(access->psz_url, "http://", 7)
+         && strncasecmp(access->psz_url, "https://", 8))
+        {
+            msg_Err(access, "redirection out of the web refused");
+            goto error;
+        }
 
         for (unsigned j = 0; j < redirc; j++)
             if (!strcmp(redirv[j], access->psz_url))

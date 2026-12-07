@@ -60,10 +60,18 @@ readonly property var items: ({
         "qt-titlebar": [qsTr("Window"), qsTr("Show window decorations"), "", null, { info: true }],
         "qt-name-in-title": [qsTr("Window"), qsTr("Show the file name in the title bar"), "", null, { info: true }],
         "qt-fullscreen-screennumber": [qsTr("Window"), qsTr("Open fullscreen on"), "", null, { info: true }],
+        // not in the design (discussion #285)
+        "redesign/video-drag-window": [qsTr("Window"), qsTr("Move the window by dragging the video"), "", null,
+                                       { info: true }],
         "qt-minimal-view": [qsTr("Playback Controls"), qsTr("Start in compact mode"), "", null, { info: true }],
         "qt-pin-controls": [qsTr("Playback Controls"), qsTr("Auto-hide the controls"), "boolchoice",
                             { false: qsTr("Always"), true: qsTr("In fullscreen only") }, { info: true }],
         "mouse-hide-timeout": [qsTr("Playback Controls"), qsTr("Hide after"), "slider", null, { info: false, labelsBaseline: 44, rowHeight: 57, controlTop: 1 }],
+        // not in the design (discussion #285): the border around the video
+        "redesign/video-frame-size": [qsTr("Playback Controls"), qsTr("Border around the video"), "", null,
+                                      { info: true, unit: "px", rowHeight: 48 }],
+        "redesign/video-frame-autohide": [qsTr("Playback Controls"), qsTr("Hide the border with the controls"), "", null,
+                                          { info: true }],
         "qt-fs-controller": [qsTr("Playback Controls"), qsTr("Show controls in fullscreen"), "", null, { info: true }],
         // what a key of VLC shows in fullscreen (issue #72; ShortcutFeedback.qml);
         // the line under it: SettingsOptionList
@@ -333,6 +341,8 @@ readonly property var items: ({
                         "expand": qsTr("Include and expand subfolders") }, { info: true }],
         "show-hiddenfiles": [qsTr("Opening Files"), qsTr("Show hidden files"), "", null, { info: true }],
         "x-fetch-metadata": [qsTr("Metadata & Artwork"), qsTr("Fetch titles and artwork"), "", null, { info: true }],
+        // not in the design (discussion #290)
+        "redesign/artist-pictures": [qsTr("Metadata & Artwork"), qsTr("Choose pictures for artists"), "", null, { info: true }],
         // made by VLC when it starts, the interface built with it or without
         "media-library-enabled": [qsTr("Metadata & Artwork"), qsTr("Use the media library"), "", null, { info: true, restart: true }],
         "auto-preparse": [qsTr("Metadata & Artwork"), qsTr("Read media information automatically"), "", null, { advanced: true }],

@@ -624,10 +624,17 @@ fi
 # After the crash reports were looked at (a throw that is not caught leaves one): an exception thrown in the
 # interface is caught. On Apple silicon none was, with AArch64 branch protection on (issue #283: the one of the
 # play queue's recovery ended the second copy). The interface throws and catches one at its start when asked to.
-VLC_REDESIGN_TEST_EXCEPTIONS=1 "$exe" --verbose=2 --file-logging --logfile="$work/exceptions.log" --no-qt-privacy-ask \
-    --aout=dummy --no-media-library > "$work/exceptions.out" 2>&1 &
+# (the same run shows a tool tip inside the interface: VLC_REDESIGN_TEST_TOOLTIP, looked at below)
+VLC_REDESIGN_TEST_EXCEPTIONS=1 VLC_REDESIGN_TEST_TOOLTIP=1 "$exe" --verbose=2 --file-logging --logfile="$work/exceptions.log" \
+    --no-qt-privacy-ask --aout=dummy --no-media-library > "$work/exceptions.out" 2>&1 &
 canary=$!
 sleep 12
+# (the tool tip is shown a second after the interface loaded, and looked at a second later)
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+    has exceptions 'tool tip test:' && break
+    kill -0 "$canary" 2>/dev/null || break
+    sleep 2
+done
 if has exceptions 'exceptions: a throw in the interface is caught'; then
     note "ok: an exception thrown in the interface is caught"
 elif kill -0 "$canary" 2>/dev/null; then
@@ -640,6 +647,20 @@ else
     mkdir -p "$work/crashes"
     comm -13 <(echo "$reports_after") <(ls ~/Library/Logs/DiagnosticReports 2>/dev/null | sort) | grep -iE 'VLC|vlc-' \
         | while IFS= read -r c; do cp ~/Library/Logs/DiagnosticReports/"$c" "$work/crashes/" 2>/dev/null; done
+fi
+# Issue #282. A tool tip drawn inside the interface leaves the interface taking the mouse: here the interface is a
+# child window of the main one, and until 0.9.4 the first such tool tip marked it transparent for input (no click
+# or move of the mouse reached it from then on, the keyboard still working).
+if has exceptions "tool tip test: shown inside the interface, the interface's window takes the mouse as before"; then
+    note "ok: a tool tip shown inside the interface leaves it taking the mouse"
+elif has exceptions 'tool tip test:'; then
+    fail "the tool tip test: $(grep -F 'tool tip test:' "$work/exceptions.log" | tail -n 1 | sed 's/.*tool tip test: //')"
+else
+    fail "the tool tip test: its line is not in the log (exceptions.log)"
+fi
+# (the compositor's own guard took the mark off before the test looked: something marked the interface)
+if has exceptions "the interface's window was marked transparent for input"; then
+    fail "the interface was marked transparent for input (exceptions.log)"
 fi
 kill "$canary" 2>/dev/null
 sleep 2

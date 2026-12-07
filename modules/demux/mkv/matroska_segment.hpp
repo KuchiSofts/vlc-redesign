@@ -188,17 +188,17 @@ public:
 
 private:
     void LoadCues( KaxCues *cues );
-    void LoadTags( KaxTags *tags );
+    void LoadTags( KaxTags &tags );
     bool LoadSeekHeadItem( const EbmlCallbacks & ClassInfos, int64_t i_element_position );
     void ParseInfo( KaxInfo *info );
     void ParseAttachments( KaxAttachments *attachments );
     void ParseChapters( KaxChapters *chapters );
     void ParseSeekHead( KaxSeekHead *seekhead );
     void ParseTracks( KaxTracks *tracks );
-    void ParseChapterAtom( int i_level, KaxChapterAtom *ca, chapter_item_c & chapters );
+    void ParseChapterAtom( int i_level, const KaxChapterAtom &ca, chapter_item_c & chapters );
     void ParseTrackEntry( const KaxTrackEntry* m );
     bool ParseCluster( KaxCluster *cluster, bool b_update_start_time = true, ScopeMode read_fully = SCOPE_ALL_DATA );
-    bool ParseSimpleTags( SimpleTag* out, KaxTagSimple *tag, int level = 50 );
+    bool ParseSimpleTags( SimpleTag & out, const KaxTagSimple &tag, int level = 50 );
     bool TrackInit( mkv_track_t * p_tk );
     void ComputeTrackPriority();
     bool EnsureDuration(KaxCluster &);

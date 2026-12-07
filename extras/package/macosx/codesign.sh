@@ -91,7 +91,8 @@ fi
 
 SCRIPTDIR=$(dirname "$0")
 if [ ! -z "$RUNTIME" ]; then
-    RUNTIME_FLAGS="--options runtime --entitlements $SCRIPTDIR/vlc-hardening.entitlements"
+    RUNTIME_FLAGS="--options runtime"
+    ENTITLEMENTS_FLAGS="--entitlements $SCRIPTDIR/vlc-hardening.entitlements"
 fi
 
 # Call with $1 = file or folder
@@ -99,7 +100,17 @@ sign()
 {
     # info "Signing file $1 with identifier $IDENTIFIER"
 
+    codesign --force --verbose -s "$IDENTITY" "$1"
+}
+
+sign_executable()
+{
     codesign --force --verbose $RUNTIME_FLAGS -s "$IDENTITY" "$1"
+}
+
+sign_main_executable()
+{
+    codesign --force --verbose $RUNTIME_FLAGS $ENTITLEMENTS_FLAGS -s "$IDENTITY" "$1"
 }
 
 
@@ -110,14 +121,14 @@ find VLC.app/Contents/Frameworks -type f -name "*.txt" -exec rm '{}' \;
 
 info "Signing frameworks"
 
-sign "VLC.app/Contents/Frameworks/Sparkle.framework/Versions/B/Autoupdate"
-sign "VLC.app/Contents/Frameworks/Sparkle.framework/Versions/B/Updater.app"
+sign_executable "VLC.app/Contents/Frameworks/Sparkle.framework/Versions/B/Autoupdate"
+sign_executable "VLC.app/Contents/Frameworks/Sparkle.framework/Versions/B/Updater.app"
 sign "VLC.app/Contents/Frameworks/Sparkle.framework/"
 
 if [ -e "VLC.app/Contents/Frameworks/Breakpad.framework" ]; then
     sign "VLC.app/Contents/Frameworks/Breakpad.framework/Resources/breakpadUtilities.dylib"
-    sign "VLC.app/Contents/Frameworks/Breakpad.framework/Resources/Inspector"
-    sign "VLC.app/Contents/Frameworks/Breakpad.framework/Resources/crash_report_sender.app"
+    sign_executable "VLC.app/Contents/Frameworks/Breakpad.framework/Resources/Inspector"
+    sign_executable "VLC.app/Contents/Frameworks/Breakpad.framework/Resources/crash_report_sender.app"
     sign "VLC.app/Contents/Frameworks/Breakpad.framework/Versions/A"
 fi
 
@@ -148,8 +159,8 @@ do
 done
 
 info "Signing the executables"
-sign "VLC.app/Contents/MacOS/vlc-preparser"
-sign "VLC.app"
+sign_main_executable "VLC.app/Contents/MacOS/vlc-preparser"
+sign_main_executable "VLC.app"
 
 
 info "all items signed, validating..."

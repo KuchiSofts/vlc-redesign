@@ -42,6 +42,101 @@ Controls.Popup {
     // up their parent items, and without one they draw in magenta
     readonly property ColorContext colorContext: scene.colorContext
 
+    // Undo and Redo: each layout of the profile's bars before a change (as
+    // the controls are dropped, moved, removed); Cancel still leaves them all
+    QtObject {
+        id: history
+        property var undoStack: []
+        property var redoStack: []
+        property var current: null
+        readonly property var profile: MainCtx.controlbarProfileModel.currentModel
+        readonly property bool canUndo: undoStack.length > 0
+        readonly property bool canRedo: redoStack.length > 0
+
+        function _same(a, b) {
+            return JSON.stringify(a) === JSON.stringify(b)
+        }
+        function reset() {
+            undoStack = []
+            redoStack = []
+            current = profile ? profile.layout() : null
+            toolbarEditor.usedControls = used()
+        }
+        // after a change (later: the drops change the models after their
+        // event; an undo puts the layout back bar after bar)
+        function changed() {
+            if (!profile)
+                return
+            const now = profile.layout()
+            toolbarEditor.usedControls = used()
+            if (current === null || _same(now, current))
+                return
+            undoStack = undoStack.concat([current]).slice(-100)
+            redoStack = []
+            current = now
+        }
+        function undo() {
+            if (!canUndo || !profile)
+                return
+            redoStack = redoStack.concat([current])
+            current = undoStack[undoStack.length - 1]
+            undoStack = undoStack.slice(0, -1)
+            profile.setLayout(current)
+            toolbarEditor.usedControls = used()
+        }
+        function redo() {
+            if (!canRedo || !profile)
+                return
+            undoStack = undoStack.concat([current])
+            current = redoStack[redoStack.length - 1]
+            redoStack = redoStack.slice(0, -1)
+            profile.setLayout(current)
+            toolbarEditor.usedControls = used()
+        }
+        // every control of the bar edited (the player view's)
+        function used() {
+            const layout = profile ? profile.layout() : {}
+            const zones = layout[String(VLCStyle.customizedBar)] ?? []
+            let ids = []
+            for (const zone of zones)
+                ids = ids.concat(zone)
+            return ids
+        }
+    }
+    Connections {
+        target: VLCStyle
+        enabled: root.opened
+        function onCustomizedBarChanged() { toolbarEditor.usedControls = history.used() }
+    }
+    Connections {
+        target: history.profile
+        enabled: root.opened
+        function onControlListChanged() { Qt.callLater(history.changed) }
+    }
+    Connections {
+        target: MainCtx.controlbarProfileModel
+        enabled: root.opened
+        // another profile chosen: its own history
+        function onSelectedProfileChanged() { Qt.callLater(history.reset) }
+    }
+    // (not while a control is dragged: its zone would be made again under it;
+    // Ctrl+Y is Redo's key on Windows already: two matches of one key come as
+    // "ambiguous")
+    readonly property bool _historyKeys: root.opened && !namePrompt.visible && !deleteConfirmation.visible
+                                         && !VLCStyle.customizeDragging && !toolbarEditor.dragActive
+    Shortcut {
+        enabled: root._historyKeys
+        sequences: [StandardKey.Undo]
+        onActivated: history.undo()
+        onActivatedAmbiguously: history.undo()
+    }
+    Shortcut {
+        enabled: root._historyKeys
+        sequences: [StandardKey.Redo, "Ctrl+Y"]
+        onActivated: history.redo()
+        onActivatedAmbiguously: history.redo()
+    }
+
     onOpened: {
         VLCStyle.customizing = true
         saved = false
@@ -54,6 +149,7 @@ Controls.Popup {
         // "New profile", or Rename, Clone, Delete of a profile, opened the
         // editor: the name or the confirmation first
         root.profileAction(MainCtx.controlbarProfileModel.takeProfileAction())
+        history.reset()
     }
     onVisibleChanged: if (!visible && opened) close()
     onClosed: {
@@ -61,6 +157,7 @@ Controls.Popup {
         namePrompt.close()
         deleteConfirmation.close()
         VLCStyle.customizing = false
+        VLCStyle.customizeDragging = false
         MainCtx.controlbarProfileModel.editing = false
         if (!saved)
             MainCtx.controlbarProfileModel.reload()
@@ -183,8 +280,8 @@ Controls.Popup {
                         id: titleText
                         x: LayoutMirroring.enabled ? parent.width - width - VLCStyle.dp(10, VLCStyle.scale)
                                                    : VLCStyle.dp(10, VLCStyle.scale)
-                        width: Math.max(0, parent.width - closeButton.width - VLCStyle.dp(10, VLCStyle.scale)
-                                           - VLCStyle.dp(16, VLCStyle.scale))
+                        width: Math.max(0, parent.width - closeButton.width - historyButtons.width
+                                           - VLCStyle.dp(10, VLCStyle.scale) - VLCStyle.dp(16, VLCStyle.scale))
                         height: parent.height
                         elide: Text.ElideRight
                         horizontalAlignment: Text.AlignLeft
@@ -202,6 +299,50 @@ Controls.Popup {
                         FontMetrics {
                             id: titleMetrics
                             font: titleText.font
+                        }
+                    }
+
+                    // Undo and Redo, before the close button (Ctrl+Z, Ctrl+Y)
+                    Row {
+                        id: historyButtons
+                        anchors.right: closeButton.left
+                        anchors.rightMargin: VLCStyle.dp(4, VLCStyle.scale)
+                        spacing: VLCStyle.dp(2, VLCStyle.scale)
+                        Repeater {
+                            model: [{ icon: "undo", text: qsTr("Undo"), redo: false },
+                                    { icon: "redo", text: qsTr("Redo"), redo: true }]
+                            delegate: T.Button {
+                                id: historyButton
+                                required property var modelData
+                                width: VLCStyle.dp(32, VLCStyle.scale)
+                                height: VLCStyle.dp(32, VLCStyle.scale)
+                                padding: VLCStyle.dp(4, VLCStyle.scale)
+                                enabled: (modelData.redo ? history.canRedo : history.canUndo)
+                                         && !VLCStyle.customizeDragging && !toolbarEditor.dragActive
+                                activeFocusOnTab: true
+                                Accessible.name: modelData.text
+                                onClicked: modelData.redo ? history.redo() : history.undo()
+                                Controls.ToolTip.visible: hovered
+                                Controls.ToolTip.text: modelData.text
+                                Controls.ToolTip.delay: 650
+                                background: Rectangle {
+                                    radius: VLCStyle.dp(4, VLCStyle.scale)
+                                    color: historyButton.enabled && (historyButton.hovered || historyButton.down)
+                                           ? VLCStyle.redesign.color(VLCStyle.redesign.controlHoverBackground, "#9c9c9b")
+                                           : "transparent"
+                                    border.width: historyButton.visualFocus ? 1 : 0
+                                    border.color: VLCStyle.redesign.focusColor
+                                }
+                                contentItem: Image {
+                                    // (mirrored right to left: undo points to the start)
+                                    mirror: historyButton.LayoutMirroring.enabled
+                                    source: "qrc:///redesign/icons/" + historyButton.modelData.icon + "/default.svg"
+                                    sourceSize: Qt.size(VLCStyle.redesign.iconSize, VLCStyle.redesign.iconSize)
+                                    fillMode: Image.Pad
+                                    smooth: true
+                                    opacity: historyButton.enabled ? 1 : 0.35
+                                }
+                            }
                         }
                     }
 
@@ -471,6 +612,7 @@ Controls.Popup {
         Widgets.RedesignDialog {
             id: deleteConfirmation
             objectName: "toolbarEditorDeleteConfirmation"
+            themeProtected: true
 
             property string failure: ""
             readonly property string profileName: MainCtx.controlbarProfileModel.currentModel

@@ -40996,3 +40996,239 @@ msgstr "Menunjukkan apa yang ada di belakang tetingkap melalui bar sisi, secara 
 #: modules/gui/qt/util/redesign_updater.cpp
 msgid "Close the other VLC windows first, then update."
 msgstr "Tutup tetingkap VLC yang lain dahulu, kemudian kemas kini."
+
+#: src/libvlc-module.c
+msgid "Sub-pictures display area"
+msgstr "Kawasan paparan subgambar"
+
+#: src/libvlc-module.c
+msgid "Area to use to position and scale sub-pictures."
+msgstr "Kawasan yang digunakan untuk meletakkan dan menskala subgambar."
+
+#: src/libvlc-module.c
+msgid "Inside Video"
+msgstr "Di dalam video"
+
+#: src/libvlc-module.c
+msgid "In Full Window"
+msgstr "Di seluruh tetingkap"
+
+#: src/libvlc-module.c
+msgid "Inside Cropped Video"
+msgstr "Di dalam video yang dipangkas"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Choose pictures for artists"
+msgstr "Pilih gambar untuk artis"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Adds Change Picture and Remove Picture to the menu of an artist in Music > Artists (right click): the artist is shown with a picture of yours in place of the album cover. Turned off, the pictures are kept and not shown."
+msgstr "Menambah Ubah gambar dan Buang gambar pada menu artis dalam Muzik > Artis (klik kanan): artis dipaparkan dengan gambar pilihan anda dan bukan kulit album. Jika dimatikan, gambar disimpan tetapi tidak dipaparkan."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Border around the video"
+msgstr "Bingkai di sekeliling video"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "The width of the border between the video and the edges of the window, in pixels (0 to 40). 0 removes it; the original design uses 10. In fullscreen the video always fills the screen."
+msgstr "Lebar bingkai antara video dan tepi tetingkap, dalam piksel (0 hingga 40). 0 membuangnya; reka bentuk asal menggunakan 10. Dalam skrin penuh video sentiasa memenuhi skrin."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Hide the border with the controls"
+msgstr "Sembunyikan bingkai bersama kawalan"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "When the controls hide over the video, the border goes too and the video fills the window."
+msgstr "Apabila kawalan di atas video disembunyikan, bingkai juga hilang dan video memenuhi tetingkap."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Move the window by dragging the video"
+msgstr "Alihkan tetingkap dengan menyeret video"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
+msgstr "Seret video dengan butang kiri tetikus untuk mengalihkan tetingkap, seperti bar tajuk. Klik dan klik dua kali pada video berfungsi seperti dahulu. Untuk menyeret di dalam video itu sendiri (video 360 darjah), tahan Shift. Bukan dalam skrin penuh."
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Edit theme…"
+msgstr "Sunting tema…"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Slate"
+msgstr "Batu loh"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "VLC did not start properly with your theme last time, so its element rules are off. Its colors are kept."
+msgstr "Kali lepas VLC tidak bermula dengan betul dengan tema anda, jadi peraturan elemennya dimatikan. Warnanya dikekalkan."
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Turn on again"
+msgstr "Hidupkan semula"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "That element is gone. Pick it again."
+msgstr "Elemen itu sudah tiada. Pilih semula."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Choose a picture…"
+msgstr "Pilih gambar…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The file could not be read."
+msgstr "Fail tidak dapat dibaca."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Copied. Paste it in a post to share it."
+msgstr "Disalin. Tampalkan dalam hantaran untuk berkongsi."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The clipboard does not hold a theme."
+msgstr "Papan keratan tidak mengandungi tema."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Import…"
+msgstr "Import…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Export…"
+msgstr "Eksport…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The file could not be saved."
+msgstr "Fail tidak dapat disimpan."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Panels"
+msgstr "Panel"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Hover"
+msgstr "Semasa dilalui"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Fields"
+msgstr "Medan"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Lines"
+msgstr "Garisan"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Secondary text"
+msgstr "Teks sekunder"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Muted text"
+msgstr "Teks malap"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Disabled text"
+msgstr "Teks dilumpuhkan"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml
+msgid "Theme editor"
+msgstr "Penyunting tema"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Pick an element"
+msgstr "Pilih elemen"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Move to the other side"
+msgstr "Alihkan ke sisi lain"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "This element"
+msgstr "Elemen ini"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "All alike"
+msgstr "Semua yang serupa"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Themes"
+msgstr "Tema"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Start from"
+msgstr "Mula dari"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "From a color…"
+msgstr "Daripada warna…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Code"
+msgstr "Kod"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Line %1"
+msgstr "Baris %1"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Not a color"
+msgstr "Bukan warna"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Unknown property"
+msgstr "Sifat tidak diketahui"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Not allowed in a theme"
+msgstr "Tidak dibenarkan dalam tema"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Too large"
+msgstr "Terlalu besar"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Cannot be read"
+msgstr "Tidak dapat dibaca"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Saturation and brightness"
+msgstr "Ketepuan dan kecerahan"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Hex color"
+msgstr "Warna heks"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Shown slightly adjusted to stay readable."
+msgstr "Dipaparkan dengan sedikit pelarasan supaya kekal mudah dibaca."
+
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorButtonList.qml
+msgid "In the player"
+msgstr "Dalam pemain"
+
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml
+msgid "Redo"
+msgstr "Buat semula"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "Change Picture"
+msgstr "Ubah gambar"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "This picture could not be used"
+msgstr "Gambar ini tidak dapat digunakan"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "The file chosen for %1 is not a picture this player reads, or it could not be saved."
+msgstr "Fail yang dipilih untuk %1 bukan gambar yang boleh dibaca oleh pemain ini, atau ia tidak dapat disimpan."
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Change Picture…"
+msgstr "Ubah gambar…"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Choose a picture for %1"
+msgstr "Pilih gambar untuk %1"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Remove Picture"
+msgstr "Buang gambar"
+
+#: modules/gui/qt/player/trash_state.cpp
+msgid "The file could not be deleted."
+msgstr "Fail tidak dapat dipadam."

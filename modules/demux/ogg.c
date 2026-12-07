@@ -199,21 +199,14 @@ static void fill_channels_info(audio_format_t *audio)
     static const vlc_channel_mask pi_channels_map[9] =
     {
         0,
-        AOUT_CHAN_CENTER,
-        AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT,
-        AOUT_CHAN_CENTER | AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT,
-        AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_REARLEFT
-            | AOUT_CHAN_REARRIGHT,
-        AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-            | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT,
-        AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-            | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT | AOUT_CHAN_LFE,
-        AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-            | AOUT_CHAN_REARCENTER | AOUT_CHAN_MIDDLELEFT
-            | AOUT_CHAN_MIDDLERIGHT | AOUT_CHAN_LFE,
-        AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER | AOUT_CHAN_REARLEFT
-            | AOUT_CHAN_REARRIGHT | AOUT_CHAN_MIDDLELEFT | AOUT_CHAN_MIDDLERIGHT
-            | AOUT_CHAN_LFE,
+        AOUT_CHANS_MONO,
+        AOUT_CHANS_2_0,
+        AOUT_CHANS_3_0,
+        AOUT_CHANS_4_0,
+        AOUT_CHANS_5_0,
+        AOUT_CHANS_5_1,
+        AOUT_CHANS_6_1_MIDDLE,
+        AOUT_CHANS_7_1,
     };
 
     unsigned chans = audio->i_channels;

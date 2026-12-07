@@ -47,7 +47,7 @@ Rectangle {
 
     radius: VLCStyle.dp(12, VLCStyle.scale)
     // Menu surface of the design: #191919 at 95%
-    color: root.darkTheme ? "#F2191919" : "#F2ABABAA"
+    color: root.darkTheme ? VLCStyle.redesign.tinted("#F2191919") : VLCStyle.redesign.tinted("#F2ABABAA")
 
     // the frame of the main window
     Widgets.RedesignWindowBorder { darkTheme: root.darkTheme }
@@ -78,7 +78,7 @@ Rectangle {
         width: root.frameWidth
         height: root.frameHeight
         radius: VLCStyle.dp(3, VLCStyle.scale)
-        backgroundColor: "#0E0E0E"
+        backgroundColor: VLCStyle.redesign.tinted("#0E0E0E")
         fillMode: Image.PreserveAspectCrop
         textureProviderItem: frameSource
     }

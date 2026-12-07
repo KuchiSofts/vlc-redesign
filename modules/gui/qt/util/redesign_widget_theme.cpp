@@ -612,7 +612,7 @@ QColor mix(const QColor &from, const QColor &to, float amount)
 // The tokens of VLCStyle.redesign; in light, the values of Figma "Player -
 // Light" (VLCStyle.redesign.color(): #8F8F8F reads #2E2E2E, #6B6B6B and
 // #404040 stay), the menus' ones where RedesignMenuStyle has them
-Colors colors(bool dark, const QColor &accent)
+Colors colors(bool dark, const QColor &accent, const MainCtx *ctx)
 {
     Colors c;
     if (dark)
@@ -655,7 +655,8 @@ Colors colors(bool dark, const QColor &accent)
                              : QColor::fromRgbF(accent.redF() * 0.26f, accent.greenF() * 0.26f,
                                                 accent.blueF() * 0.26f);
     else
-        c.accentBackground = mix(QColor(0xDE, 0xDE, 0xDE), accent, 0.35f);
+        c.accentBackground = mix(ctx ? ctx->paletteColorFor(QColor(0xDE, 0xDE, 0xDE), dark)
+                                     : QColor(0xDE, 0xDE, 0xDE), accent, 0.35f);
     c.accentHover = dark ? c.accentBackground.lighter(140) : c.accentBackground.darker(110);
     // the accent reads 1.8:1 on the light theme's pale tint of it: darkened
     // there to the 4.5:1 of WCAG AA (5.1 to 6.4:1 for the 9 accents)
@@ -664,6 +665,12 @@ Colors colors(bool dark, const QColor &accent)
     // in the light theme) has the frame of the window around it, so it never
     // melts into its panel (docs/MASTER-PLAN.md §6)
     c.windowBorder = QColor(0x4C, 0x4A, 0x48);
+
+    // the palette of Settings > Appearance > Colors (the greys only)
+    if (ctx)
+        for (QColor *grey : { &c.window, &c.raised, &c.hover, &c.field, &c.separator, &c.text, &c.bright,
+                              &c.muted, &c.disabled, &c.outline, &c.handle, &c.handleHover, &c.titleBar })
+            *grey = ctx->paletteColorFor(*grey, dark);
     return c;
 }
 
@@ -817,6 +824,8 @@ ThemeController::ThemeController(MainCtx *ctx)
         if (key == QLatin1String("redesign/accent"))
             updateAll();
     });
+    // the palette, previewed or saved
+    connect(ctx, &MainCtx::paletteChanged, this, changed);
     // a profile brings its own accent
     if (ControlbarProfileModel *profiles = ctx->controlbarProfileModel())
         connect(profiles, &ControlbarProfileModel::selectedProfileChanged, this, changed);
@@ -855,9 +864,9 @@ void ThemeController::refresh()
     const QColor accent = RedesignMenuStyle::accentColor(m_ctx);
     const auto *contrast = RedesignMenuStyle::contrastSource(m_ctx);
     const double scale = m_ctx->getIntfScaleFactor();
-    QString key = QStringLiteral("%1 %2 %3")
+    QString key = QStringLiteral("%1 %2 %3 %4")
                             .arg(dark ? QStringLiteral("dark") : QStringLiteral("light"), accent.name(),
-                                 QString::number(scale, 'f', 3));
+                                 QString::number(scale, 'f', 3), QString::number(m_ctx->paletteRevision()));
     if (contrast)
         key += QStringLiteral(" %1").arg(m_contrastRevision);
     if (key == m_key)
@@ -865,7 +874,7 @@ void ThemeController::refresh()
     m_key = key;
 
     const QPalette system = contrast ? contrast->contrastPalette() : QPalette();
-    const Colors c = contrast ? contrastColors(system) : colors(dark, accent);
+    const Colors c = contrast ? contrastColors(system) : colors(dark, accent, m_ctx);
     m_palette = windowPalette(c, dark);
     if (contrast)
     {

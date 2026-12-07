@@ -1,8 +1,10 @@
 nodist_libqt_plugin_la_SOURCES = \
 	dialogs/preferences/audio_output_preview.moc.cpp \
+	dialogs/preferences/theme_editor.moc.cpp \
 	player/hdr_output.moc.cpp \
 	player/media_details.moc.cpp \
 	player/favorite_state.moc.cpp \
+	player/trash_state.moc.cpp \
 	medialibrary/mlopensubtitles.moc.cpp \
 	medialibrary/mlsubtitlebatch.moc.cpp \
 	dialogs/extended/video_effects.moc.cpp \

@@ -25,6 +25,7 @@ qml_modules += {
         '../../dialogs/firstrun/qml/WhatsNewDialog.qml',
         '../../dialogs/firstrun/qml/ShortcutsStep.qml',
         '../../dialogs/firstrun/qml/SubtitleLanguagesStep.qml',
+        '../../dialogs/preferences/qml/ColorPickerPopup.qml',
         '../../dialogs/preferences/qml/SettingsAppearance.qml',
         '../../dialogs/preferences/qml/SettingsSubtitleLanguages.qml',
         '../../dialogs/preferences/qml/SettingsSubtitleServices.qml',
@@ -38,6 +39,10 @@ qml_modules += {
         '../../dialogs/preferences/qml/ActionButton.qml',
         '../../dialogs/preferences/qml/ShortcutsCapturePopup.qml',
         '../../dialogs/preferences/qml/ShortcutsResetPopup.qml',
+        '../../dialogs/preferences/qml/ThemeEditor.qml',
+        '../../dialogs/preferences/qml/ThemeElementPicker.qml',
+        '../../dialogs/preferences/qml/ThemeHighlight.qml',
+        '../../dialogs/preferences/qml/ThemeStyler.qml',
         '../../dialogs/preferences/qml/SettingsExtensions.qml',
         '../../dialogs/preferences/qml/SettingsDialog.qml',
         '../../dialogs/preferences/qml/SettingsOptionRow.qml',
@@ -253,6 +258,7 @@ qml_modules += {
        '../../player/qml/PlayerPlaylistVisibilityFSM.qml',
        '../../player/qml/PlayerToolbarVisibilityFSM.qml',
        '../../player/qml/MinimalView.qml',
+       '../../player/qml/VideoBorder.qml',
        '../../player/qml/ResumeDialog.qml',
        '../../player/qml/QueueCard.qml',
        '../../player/qml/SliderBar.qml',
@@ -288,6 +294,7 @@ qml_modules += {
         '../../player/qml/controlbarcontrols/ResolutionWidget.qml',
         '../../player/qml/controlbarcontrols/ZoomWidget.qml',
         '../../player/qml/controlbarcontrols/FavoriteButton.qml',
+        '../../player/qml/controlbarcontrols/TrashButton.qml',
         '../../player/qml/controlbarcontrols/DividerWidget.qml',
         '../../player/qml/controlbarcontrols/SkipForward10Button.qml',
         '../../player/qml/controlbarcontrols/SkipBack10Button.qml',
@@ -407,11 +414,18 @@ qml_modules += {
     ),
 }
 
+qml_widgets_extra_files = []
+
+if not qt_quick_private
+    qml_widgets_extra_files += '../../widgets/qml/ShaderEffectExt.qml'
+endif
+
 qml_modules += {
     'name' : 'VLC.Widgets',
     'target' : 'widgets',
     'outdir' : 'VLC/Widgets',
     'sources': files(
+        qml_widgets_extra_files,
         '../../widgets/qml/LabelExt.qml',
         '../../widgets/qml/ActionButtonOverlay.qml',
         '../../widgets/qml/ActionButtonPrimary.qml',
@@ -520,6 +534,7 @@ qml_modules += {
         '../../widgets/qml/DualKawaseBlur.qml',
         '../../widgets/qml/CheckBoxExt.qml',
         '../../widgets/qml/ProgressBarExt.qml',
+        '../../widgets/qml/DefaultShaderEffect.qml',
     ),
 }
 

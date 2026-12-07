@@ -24,6 +24,7 @@ libqml_module_dialogs_a_QML = \
 	dialogs/firstrun/qml/WhatsNewDialog.qml \
 	dialogs/firstrun/qml/ShortcutsStep.qml \
 	dialogs/firstrun/qml/SubtitleLanguagesStep.qml \
+	dialogs/preferences/qml/ColorPickerPopup.qml \
 	dialogs/preferences/qml/SettingsAppearance.qml \
 	dialogs/preferences/qml/SettingsSubtitleLanguages.qml \
 	dialogs/preferences/qml/SettingsSubtitleServices.qml \
@@ -37,6 +38,10 @@ libqml_module_dialogs_a_QML = \
 	dialogs/preferences/qml/ActionButton.qml \
 	dialogs/preferences/qml/ShortcutsCapturePopup.qml \
 	dialogs/preferences/qml/ShortcutsResetPopup.qml \
+	dialogs/preferences/qml/ThemeEditor.qml \
+	dialogs/preferences/qml/ThemeElementPicker.qml \
+	dialogs/preferences/qml/ThemeHighlight.qml \
+	dialogs/preferences/qml/ThemeStyler.qml \
 	dialogs/preferences/qml/SettingsExtensions.qml \
 	dialogs/preferences/qml/SettingsDialog.qml \
 	dialogs/preferences/qml/SettingsOptionRow.qml \
@@ -256,6 +261,7 @@ libqml_module_player_a_QML = \
 	player/qml/PlayerPlaylistVisibilityFSM.qml \
 	player/qml/PlayerToolbarVisibilityFSM.qml \
 	player/qml/MinimalView.qml \
+	player/qml/VideoBorder.qml \
 	player/qml/ResumeDialog.qml \
 	player/qml/QueueCard.qml \
 	player/qml/WaveformSlider.qml \
@@ -293,6 +299,7 @@ libqml_module_playercontrols_a_QML = \
 	player/qml/controlbarcontrols/ResolutionWidget.qml \
 	player/qml/controlbarcontrols/ZoomWidget.qml \
 	player/qml/controlbarcontrols/FavoriteButton.qml \
+	player/qml/controlbarcontrols/TrashButton.qml \
 	player/qml/controlbarcontrols/DividerWidget.qml \
 	player/qml/controlbarcontrols/SkipForward10Button.qml \
 	player/qml/controlbarcontrols/SkipBack10Button.qml \
@@ -528,7 +535,20 @@ libqml_module_widgets_a_QML = \
 	widgets/qml/VoronoiSnow.qml \
 	widgets/qml/DualKawaseBlur.qml \
 	widgets/qml/CheckBoxExt.qml \
-	widgets/qml/ProgressBarExt.qml
+	widgets/qml/ProgressBarExt.qml \
+	widgets/qml/DefaultShaderEffect.qml
+
+if HAVE_QT_QUICK_PRIVATE
+libqt_plugin_la_CXXFLAGS += -DQT_QUICK_PRIVATE
+
+libqt_plugin_la_SOURCES += \
+	widgets/native/shadereffectext.hpp
+nodist_libqt_plugin_la_SOURCES += \
+	widgets/native/shadereffectext.moc.cpp
+else
+libqml_module_widgets_a_QML += widgets/qml/ShaderEffectExt.qml
+endif
+
 libqml_module_widgets_a_Singleton_QML =
 libqml_module_widgets_a_SOURCES = $(QML_MODULE_widgets_SRC)
 nodist_libqml_module_widgets_a_SOURCES = widgets/qmlassets.cpp $(QML_MODULE_widgets_NODIST_EXTRA)

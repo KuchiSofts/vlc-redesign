@@ -7,9 +7,9 @@
  * (at your option) any later version.
  *****************************************************************************/
 import QtQuick
-import QtQuick.Templates as T
 
 import VLC.Style
+import VLC.Widgets as Widgets
 
 // Basic shortcuts of the onboarding (Figma 1902:6770): two columns (at 62
 // and 605) of six rows 82 apart from 154, the action (220 wide) and its keys
@@ -146,9 +146,13 @@ Item {
                 horizontalAlignment: Text.AlignLeft
                 text: row.modelData.action
                 HoverHandler { id: actionHover }
-                T.ToolTip.visible: actionHover.hovered && actionText.truncated
-                T.ToolTip.text: actionText.text
-                T.ToolTip.delay: 650
+                // (a tool tip of its own: the shared one takes a theme's rules)
+                Widgets.ToolTipExt {
+                    colorContext.palette: VLCStyle.palette
+                    visible: actionHover.hovered && actionText.truncated
+                    text: actionText.text
+                    delay: 650
+                }
             }
 
             // The keys read left to right, as on the keyboard and in the
@@ -200,7 +204,7 @@ Item {
         elide: Text.ElideRight
         horizontalAlignment: Text.AlignLeft
         text: qsTr("Find the full list in the menu.")
-        color: "#6b6b6b"
+        color: VLCStyle.redesign.tinted("#6b6b6b")
         font.weight: Font.Normal
     }
 }

@@ -1,0 +1,35 @@
+/* @name Ocean
+   @description Deep sea blues and teals with an aqua accent.
+   @author KuchiSofts
+   A theme of VLC Media Player Redesign: Settings > Appearance > Colors > Edit theme. */
+
+:root {
+    --accent: #22b8cf;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #08151c;
+    --surface: #0e2029;
+    --surface-hover: #152c38;
+    --field: #050f14;
+    --border: #21404f;
+    --text: #e3f1f6;
+    --text-secondary: #8fb0bd;
+    --text-muted: #7fa2b0;
+    --text-disabled: #2f4b57;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #d6e7ee;
+    --surface: #c1d9e3;
+    --surface-hover: #afccd8;
+    --field: #eef6f9;
+    --border: #92b4c2;
+    --text: #0b2530;
+    --text-secondary: #2d4d5a;
+    --text-disabled: #8aa9b5;
+  }
+}

@@ -113,7 +113,7 @@ void matroska_segment_c::ParseSeekHead( KaxSeekHead *seekhead )
             int64_t i_pos = -1;
 
 #ifdef MKV_DEBUG
-            msg_Dbg( &sys.demuxer, "|   |   + Seek" );
+            MkvTree( sys.demuxer, 2, "Seek" );
 #endif
             eparser.Down();
             try
@@ -140,7 +140,7 @@ void matroska_segment_c::ParseSeekHead( KaxSeekHead *seekhead )
                     else if ( !MKV_IS_ID( l, EbmlVoid ) && !MKV_IS_ID( l, EbmlCrc32 ))
                     {
                         /* Many mkvmerge files hit this case. It seems to be a broken SeekHead */
-                        msg_Dbg( &sys.demuxer, "|   |   + Unknown (%s)", EBML_NAME(l) );
+                        MkvTree( sys.demuxer, 2, "Unknown (%s)", EBML_NAME(l) );
                     }
                 }
             }
@@ -158,48 +158,48 @@ void matroska_segment_c::ParseSeekHead( KaxSeekHead *seekhead )
                 }
                 else if( id == EBML_ID(KaxCues) )
                 {
-                    msg_Dbg( &sys.demuxer, "|   - cues at %" PRId64, i_pos );
+                    MkvTreeInfo( sys.demuxer, 1, "cues at %" PRId64, i_pos );
                     LoadSeekHeadItem( EBML_INFO(KaxCues), i_pos );
                 }
                 else if( id == EBML_ID(KaxInfo) )
                 {
-                    msg_Dbg( &sys.demuxer, "|   - info at %" PRId64, i_pos );
+                    MkvTreeInfo( sys.demuxer, 1, "info at %" PRId64, i_pos );
                     LoadSeekHeadItem( EBML_INFO(KaxInfo), i_pos );
                 }
                 else if( id == EBML_ID(KaxChapters) )
                 {
-                    msg_Dbg( &sys.demuxer, "|   - chapters at %" PRId64, i_pos );
+                    MkvTreeInfo( sys.demuxer, 1, "chapters at %" PRId64, i_pos );
                     LoadSeekHeadItem( EBML_INFO(KaxChapters), i_pos );
                 }
                 else if( id == EBML_ID(KaxTags) )
                 {
-                    msg_Dbg( &sys.demuxer, "|   - tags at %" PRId64, i_pos );
+                    MkvTreeInfo( sys.demuxer, 1, "tags at %" PRId64, i_pos );
                     LoadSeekHeadItem( EBML_INFO(KaxTags), i_pos );
                 }
                 else if( id == EBML_ID(KaxSeekHead) )
                 {
-                    msg_Dbg( &sys.demuxer, "|   - chained seekhead at %" PRId64, i_pos );
+                    MkvTreeInfo( sys.demuxer, 1, "chained seekhead at %" PRId64, i_pos );
                     LoadSeekHeadItem( EBML_INFO(KaxSeekHead), i_pos );
                 }
                 else if( id == EBML_ID(KaxTracks) )
                 {
-                    msg_Dbg( &sys.demuxer, "|   - tracks at %" PRId64, i_pos );
+                    MkvTreeInfo( sys.demuxer, 1, "tracks at %" PRId64, i_pos );
                     LoadSeekHeadItem( EBML_INFO(KaxTracks), i_pos );
                 }
                 else if( id == EBML_ID(KaxAttachments) )
                 {
-                    msg_Dbg( &sys.demuxer, "|   - attachments at %" PRId64, i_pos );
+                    MkvTreeInfo( sys.demuxer, 1, "attachments at %" PRId64, i_pos );
                     LoadSeekHeadItem( EBML_INFO(KaxAttachments), i_pos );
                 }
 #ifdef MKV_DEBUG
                 else if( id != EBML_ID(KaxCluster) && id != EBML_ID(EbmlVoid) &&
                          id != EBML_ID(EbmlCrc32))
-                    msg_Dbg( &sys.demuxer, "|   - unknown seekhead reference at %" PRId64, i_pos );
+                    MkvTreeInfo( sys.demuxer, 1, "unknown seekhead reference at %" PRId64, i_pos );
 #endif
             }
         }
         else if ( !MKV_IS_ID( l, EbmlVoid ) && !MKV_IS_ID( l, EbmlCrc32 ))
-            msg_Dbg( &sys.demuxer, "|   |   + ParseSeekHead Unknown (%s)", EBML_NAME(l) );
+            MkvTree( sys.demuxer, 2, "ParseSeekHead Unknown (%s)", EBML_NAME(l) );
     }
 }
 
@@ -245,11 +245,10 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
     MkvTree( sys.demuxer, 2, "Track Entry" );
 
     struct MetaDataCapture {
-      matroska_segment_c * obj;
       mkv_track_t        * tk;
-      demux_t            * p_demuxer;
+      vlc_object_t       * p_demuxer;
       bool&                bSupported;
-      int                  level;
+      int                  log_depth;
       std::string          lang;
       bool                 lang_is_ietf;
       struct {
@@ -271,28 +270,36 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
           float roll;
       } pose;
 
+      void debug (char const * fmt, ...) VLC_FORMAT( 2, 3 )
+      {
+          va_list args; va_start( args, fmt );
+          MkvTree_va( &p_demuxer->logger, log_depth, false, fmt, args);
+          va_end( args );
+      }
+
+      void dispatch( const EbmlMaster & m, EbmlTypeDispatcher & dispatcher )
+      {
+          log_depth += 1;
+          dispatcher.iterate( m, this );
+          log_depth -= 1;
+      }
+
     } metadata_payload = {
-      this, p_track, &sys.demuxer, bSupported, 3, "eng", false, { }, { }
+      p_track, VLC_OBJECT(&sys.demuxer), bSupported, 3, "eng", false, { }, { }
     };
 
     MKV_SWITCH_CREATE( EbmlTypeDispatcher, MetaDataHandlers, MetaDataCapture )
     {
         MKV_SWITCH_INIT();
 
-        static void debug (MetaDataCapture const& vars, char const * fmt, ...) VLC_FORMAT( 2, 3 )
-        {
-            va_list args; va_start( args, fmt );
-            MkvTree_va( *vars.p_demuxer, vars.level, fmt, args);
-            va_end( args );
-        }
         E_CASE( KaxTrackNumber, tnum )
         {
             vars.tk->i_number = static_cast<uint32_t>( tnum );
-            debug( vars, "Track Number=%u", vars.tk->i_number );
+            vars.debug( "Track Number=%u", vars.tk->i_number );
         }
         E_CASE( KaxTrackUID, tuid )
         {
-            debug( vars, "Track UID=%x", static_cast<uint32_t>( tuid ) );
+            vars.debug( "Track UID=%x", static_cast<uint32_t>( tuid ) );
         }
         E_CASE( KaxTrackType, ttype )
         {
@@ -317,50 +324,50 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
                     break;
             }
 
-            debug( vars, "Track Type=%s", psz_type ) ;
+            vars.debug( "Track Type=%s", psz_type ) ;
         }
         E_CASE( KaxTrackFlagEnabled, fenb ) // UNUSED
         {
             vars.tk->b_enabled = static_cast<uint32_t>( fenb );
-            debug( vars, "Track Enabled=%u", vars.tk->b_enabled );
+            vars.debug( "Track Enabled=%u", vars.tk->b_enabled );
         }
         E_CASE( KaxTrackFlagDefault, fdef )
         {
             vars.tk->b_default = static_cast<uint32_t>( fdef );
-            debug( vars, "Track Default=%u", vars.tk->b_default );
+            vars.debug( "Track Default=%u", vars.tk->b_default );
         }
         E_CASE( KaxTrackFlagForced, ffor ) // UNUSED
         {
             vars.tk->b_forced = static_cast<uint32_t>( ffor );
 
-            debug( vars, "Track Forced=%u", vars.tk->b_forced );
+            vars.debug( "Track Forced=%u", vars.tk->b_forced );
         }
         E_CASE( KaxTrackFlagLacing, lac ) // UNUSED
         {
-            debug( vars, "Track Lacing=%d", static_cast<uint32_t>( lac ) ) ;
+            vars.debug( "Track Lacing=%d", static_cast<uint32_t>( lac ) ) ;
         }
         E_CASE( KaxTrackMinCache, cmin ) // UNUSED
         {
-            debug( vars, "Track MinCache=%d", static_cast<uint32_t>( cmin ) ) ;
+            vars.debug( "Track MinCache=%d", static_cast<uint32_t>( cmin ) ) ;
         }
         E_CASE( KaxTrackMaxCache, cmax ) // UNUSED
         {
-            debug( vars, "Track MaxCache=%d", static_cast<uint32_t>( cmax ) ) ;
+            vars.debug( "Track MaxCache=%d", static_cast<uint32_t>( cmax ) ) ;
         }
         E_CASE( KaxTrackDefaultDuration, defd )
         {
             vars.tk->i_default_duration = VLC_TICK_FROM_NS(static_cast<uint64_t>(defd));
-            debug( vars, "Track Default Duration=%" PRId64, vars.tk->i_default_duration );
+            vars.debug( "Track Default Duration=%" PRId64, vars.tk->i_default_duration );
         }
         E_CASE( KaxTrackTimestampScale, ttcs )
         {
             vars.tk->f_timecodescale = static_cast<float>( ttcs );
             if ( vars.tk->f_timecodescale <= 0 ) vars.tk->f_timecodescale = 1.0;
-            debug( vars, "Track TimeCodeScale=%f", vars.tk->f_timecodescale ) ;
+            vars.debug( "Track TimeCodeScale=%f", vars.tk->f_timecodescale ) ;
         }
         E_CASE( KaxMaxBlockAdditionID, mbl ) // UNUSED
         {
-            debug( vars, "Track Max BlockAdditionID=%d", static_cast<uint32_t>( mbl ) ) ;
+            vars.debug( "Track Max BlockAdditionID=%d", static_cast<uint32_t>( mbl ) ) ;
         }
 #if LIBMATROSKA_VERSION >= 0x010600
         E_CASE( KaxBlockAdditionMapping, bam )
@@ -372,7 +379,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
                 return;
 
             const vlc_fourcc_t fcc = hton32( static_cast<uint32_t>( *type ) );
-            debug( vars, "Track BlockAdditionMapping type=%4.4s",
+            vars.debug( "Track BlockAdditionMapping type=%4.4s",
                    reinterpret_cast<const char *>( &fcc ) );
             if( fcc != VLC_FOURCC('d','v','c','C') &&
                 fcc != VLC_FOURCC('d','v','v','C') &&
@@ -401,14 +408,14 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
             free(vars.tk->fmt.psz_description);
             vars.tk->fmt.psz_description = nullptr;
             vars.tk->fmt.psz_description = ToUTF8( UTFstring( tname ) );
-            debug( vars, "Track Name=%s", vars.tk->fmt.psz_description ? vars.tk->fmt.psz_description : "(null)" );
+            vars.debug( "Track Name=%s", vars.tk->fmt.psz_description ? vars.tk->fmt.psz_description : "(null)" );
         }
         E_CASE( KaxTrackLanguage, lang )
         {
             const std::string slang ( lang );
             size_t pos = slang.find_first_of( '-' );
             const std::string l = std::string::npos ? slang.substr(0, pos) : slang;
-            debug( vars, "Track Language=`%s'", !l.empty() ? l.c_str() : "(null)" );
+            vars.debug( "Track Language=`%s'", !l.empty() ? l.c_str() : "(null)" );
             if (!vars.lang_is_ietf)
             {
                 vars.lang = l;
@@ -421,13 +428,13 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
             const std::string slang ( lang );
             size_t pos = slang.find_first_of( '-' );
             vars.lang = pos != std::string::npos ? slang.substr(0, pos) : slang;
-            debug( vars, "IETF Track Language=`%s'", !vars.lang.empty() ? vars.lang.c_str() : "(null)" );
+            vars.debug( "IETF Track Language=`%s'", !vars.lang.empty() ? vars.lang.c_str() : "(null)" );
         }
 #endif
         E_CASE( KaxCodecID, codecid )
         {
             vars.tk->codec = std::string( codecid );
-            debug( vars, "Track CodecId=%s", std::string( codecid ).c_str() ) ;
+            vars.debug( "Track CodecId=%s", std::string( codecid ).c_str() ) ;
         }
         E_CASE( KaxCodecPrivate, cpriv )
         {
@@ -443,38 +450,37 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
                 else
                     throw std::bad_alloc{};
             }
-            debug( vars, "Track CodecPrivate size=%" PRId64, cpriv.GetSize() );
+            vars.debug( "Track CodecPrivate size=%" PRId64, cpriv.GetSize() );
         }
         E_CASE( KaxCodecName, cname )
         {
             vars.tk->str_codec_name = static_cast<UTFstring const&>( cname ).GetUTF8();
-            debug( vars, "Track Codec Name=%s", vars.tk->str_codec_name.c_str() ) ;
+            vars.debug( "Track Codec Name=%s", vars.tk->str_codec_name.c_str() ) ;
         }
         //AttachmentLink
         E_CASE( KaxCodecDecodeAll, cdall ) // UNUSED
         {
-            debug( vars, "Track Codec Decode All=%u", static_cast<uint8_t>( cdall ) ) ;
+            vars.debug( "Track Codec Decode All=%u", static_cast<uint8_t>( cdall ) ) ;
         }
         E_CASE( KaxTrackOverlay, tovr ) // UNUSED
         {
-            debug( vars, "Track Overlay=%u", static_cast<uint32_t>( tovr ) ) ;
+            vars.debug( "Track Overlay=%u", static_cast<uint32_t>( tovr ) ) ;
         }
 #if LIBMATROSKA_VERSION >= 0x010401
         E_CASE( KaxCodecDelay, codecdelay )
         {
             vars.tk->i_codec_delay = VLC_TICK_FROM_NS(static_cast<uint64_t>( codecdelay ));
-            msg_Dbg( vars.p_demuxer, "|   |   |   + Track Codec Delay=%" PRIu64,
-                     vars.tk->i_codec_delay );
+            vars.debug( "Track Codec Delay=%" PRIu64, vars.tk->i_codec_delay );
         }
         E_CASE( KaxSeekPreRoll, spr )
         {
             vars.tk->i_seek_preroll = VLC_TICK_FROM_NS(static_cast<uint64_t>( spr ));
-            debug( vars, "Track Seek Preroll=%" PRIu64, vars.tk->i_seek_preroll );
+            vars.debug( "Track Seek Preroll=%" PRIu64, vars.tk->i_seek_preroll );
         }
 #endif
         E_CASE( KaxContentEncodings, cencs )
         {
-            debug( vars, "Content Encodings" );
+            vars.debug( "Content Encodings" );
 
             if ( cencs.ListSize () > 1 )
             {
@@ -482,45 +488,39 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
                 vars.bSupported = false;
             }
 
-            vars.level += 1;
-            dispatcher.iterate( cencs.begin(), cencs.end(), &vars );
-            vars.level -= 1;
+            vars.dispatch( cencs, dispatcher );
         }
         E_CASE( KaxContentEncoding, cenc )
         {
-            debug( vars, "Content Encoding" );
+            vars.debug( "Content Encoding" );
 
-            vars.level += 1;
-            dispatcher.iterate( cenc.begin(), cenc.end(), &vars );
-            vars.level -= 1;
+            vars.dispatch( cenc, dispatcher );
         }
         E_CASE( KaxContentEncodingOrder, encord )
         {
-            debug( vars, "Order: %i", static_cast<uint32_t>( encord ) );
+            vars.debug( "Order: %i", static_cast<uint32_t>( encord ) );
         }
         E_CASE( KaxContentEncodingScope, encscope )
         {
             vars.tk->i_encoding_scope = static_cast<uint32_t>( encscope );
-            debug( vars, "Scope: %i", vars.tk->i_encoding_scope );
+            vars.debug( "Scope: %i", vars.tk->i_encoding_scope );
         }
         E_CASE( KaxContentEncodingType, enctype )
         {
-            debug( vars, "Type: %i", static_cast<uint32_t>( enctype ) );
+            vars.debug( "Type: %i", static_cast<uint32_t>( enctype ) );
         }
         E_CASE( KaxContentCompression, compr )
         {
-            debug( vars, "Content Compression" );
+            vars.debug( "Content Compression" );
             //Default compression type is 0 (Zlib)
             vars.tk->i_compression_type = MATROSKA_COMPRESSION_ZLIB;
 
-            vars.level += 1;
-            dispatcher.iterate( compr.begin(), compr.end(), &vars );
-            vars.level -= 1;
+            vars.dispatch( compr, dispatcher );
         }
         E_CASE( KaxContentCompAlgo, compalg )
         {
             vars.tk->i_compression_type = static_cast<uint32_t>( compalg );
-            debug( vars, "Compression Algorithm: %i", vars.tk->i_compression_type );
+            vars.debug( "Compression Algorithm: %i", vars.tk->i_compression_type );
             if ( ( vars.tk->i_compression_type != MATROSKA_COMPRESSION_ZLIB ) &&
                  ( vars.tk->i_compression_type != MATROSKA_COMPRESSION_LZOX ) &&
                  ( vars.tk->i_compression_type != MATROSKA_COMPRESSION_HEADER ) )
@@ -531,13 +531,13 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
         }
         E_CASE( KaxContentCompSettings, kccs )
         {
-            debug( vars, "Compression Settings" );
+            vars.debug( "Compression Settings" );
             vars.tk->p_compression_data = std::make_unique<KaxContentCompSettings>( kccs );
         }
         E_CASE( KaxTrackVideo, tkv )
         {
             ONLY_FMT(VIDEO);
-            debug( vars, "Track Video");
+            vars.debug( "Track Video");
 
             mkv_track_t *tk = vars.tk;
 
@@ -549,9 +549,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
                 tk->fmt.video.i_frame_rate = 1000000;
             }
 
-            vars.level += 1;
-            dispatcher.iterate (tkv.begin (), tkv.end (), &vars );
-            vars.level -= 1;
+            vars.dispatch( tkv, dispatcher );
 
             unsigned int i_crop_top    = vars.track_video_info.i_crop_top;
             unsigned int i_crop_right  = vars.track_video_info.i_crop_right;
@@ -573,7 +571,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
                     else if (vars.track_video_info.chroma_sit_horizontal == 2) // half
                         tk->fmt.video.chroma_location = CHROMA_LOCATION_CENTER;
                     else
-                        debug( vars, "unsupported chroma Siting %u/%u",
+                        vars.debug( "unsupported chroma Siting %u/%u",
                                vars.track_video_info.chroma_sit_horizontal,
                                vars.track_video_info.chroma_sit_vertical);
                     break;
@@ -583,7 +581,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
                     else if (vars.track_video_info.chroma_sit_horizontal == 2) // half
                         tk->fmt.video.chroma_location = CHROMA_LOCATION_TOP_CENTER;
                     else
-                        debug( vars, "unsupported chroma Siting %u/%u",
+                        vars.debug( "unsupported chroma Siting %u/%u",
                                vars.track_video_info.chroma_sit_horizontal,
                                vars.track_video_info.chroma_sit_vertical);
                     break;
@@ -593,13 +591,13 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
             unsigned int h_crop;
             if (add_overflow(i_crop_left, i_crop_right, &h_crop))
             {
-                debug( vars, "invalid horizontal crop %u+%u",
+                vars.debug( "invalid horizontal crop %u+%u",
                               i_crop_left, i_crop_right );
                 i_crop_left = i_crop_right = 0;
             }
             else if (unlikely(h_crop >= tk->fmt.video.i_width))
             {
-                debug( vars, "Horizontal crop (left=%u, right=%u) "
+                vars.debug( "Horizontal crop (left=%u, right=%u) "
                              "greater than the picture width (%u)",
                               i_crop_left, i_crop_right, tk->fmt.video.i_width );
                 i_crop_left = i_crop_right = 0;
@@ -608,13 +606,13 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
             unsigned int v_crop;
             if (add_overflow(i_crop_top, i_crop_bottom, &v_crop))
             {
-                debug( vars, "invalid vertical crop %u+%u",
+                vars.debug( "invalid vertical crop %u+%u",
                               i_crop_top, i_crop_bottom);
                 i_crop_top = i_crop_bottom = 0;
             }
             if (unlikely(v_crop >= tk->fmt.video.i_height))
             {
-                debug( vars, "Vertical crop (top=%u, bottom=%u) "
+                vars.debug( "Vertical crop (top=%u, bottom=%u) "
                              "greater than the picture height (%u)",
                               i_crop_top, i_crop_bottom, tk->fmt.video.i_height );
                 i_crop_top = i_crop_bottom = 0;
@@ -655,7 +653,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
         E_CASE( KaxVideoAlphaMode, mode )
         {
             ONLY_FMT(VIDEO);
-            debug( vars, "Track Video Alpha Mode %u", static_cast<uint8_t>( mode ) ) ;
+            vars.debug( "Track Video Alpha Mode %u", static_cast<uint8_t>( mode ) ) ;
             vars.tk->b_has_alpha = static_cast<uint8_t>( mode ) == 1;
         }
 #endif
@@ -663,11 +661,9 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
         E_CASE( KaxVideoProjection, proj )
         {
             ONLY_FMT(VIDEO);
-            debug( vars, "Track Video Projection" ) ;
+            vars.debug( "Track Video Projection" ) ;
 
-            vars.level += 1;
-            dispatcher.iterate (proj.begin (), proj.end (), &vars );
-            vars.level -= 1;
+            vars.dispatch( proj, dispatcher );
         }
         E_CASE( KaxVideoProjectionType, fint )
         {
@@ -684,7 +680,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
                 vars.tk->fmt.video.projection_mode = PROJECTION_MODE_CUBEMAP_LAYOUT_STANDARD;
                 break;
             default:
-                debug( vars, "Track Video Projection %u not supported", static_cast<uint8_t>( fint ) ) ;
+                vars.debug( "Track Video Projection %u not supported", static_cast<uint8_t>( fint ) ) ;
                 break;
             }
         }
@@ -707,7 +703,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
         E_CASE( KaxVideoFlagInterlaced, fint ) // UNUSED
         {
             ONLY_FMT(VIDEO);
-            debug( vars, "Track Video Interlaced=%u", static_cast<uint8_t>( fint ) ) ;
+            vars.debug( "Track Video Interlaced=%u", static_cast<uint8_t>( fint ) ) ;
         }
         E_CASE( KaxVideoStereoMode, stereo ) // UNUSED
         {
@@ -736,57 +732,57 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
                     vars.tk->fmt.video.b_multiview_right_eye_first = true;    break;
             default:
             case 10: case 12:
-                debug( vars, " unsupported Stereo Mode=%u", static_cast<uint8_t>( stereo ) ) ;
+                vars.debug( " unsupported Stereo Mode=%u", static_cast<uint8_t>( stereo ) ) ;
             }
-            debug( vars, "Track Video Stereo Mode=%u", static_cast<uint8_t>( stereo ) ) ;
+            vars.debug( "Track Video Stereo Mode=%u", static_cast<uint8_t>( stereo ) ) ;
         }
         E_CASE( KaxVideoPixelWidth, vwidth )
         {
             ONLY_FMT(VIDEO);
             vars.tk->fmt.video.i_width += static_cast<uint32_t>( vwidth );
-            debug( vars, "width=%u", vars.tk->fmt.video.i_width );
+            vars.debug( "width=%u", vars.tk->fmt.video.i_width );
         }
         E_CASE( KaxVideoPixelHeight, vheight )
         {
             ONLY_FMT(VIDEO);
             vars.tk->fmt.video.i_height += static_cast<uint32_t>( vheight );
-            debug( vars, "height=%u", vars.tk->fmt.video.i_height );
+            vars.debug( "height=%u", vars.tk->fmt.video.i_height );
         }
         E_CASE( KaxVideoDisplayWidth, vwidth )
         {
             ONLY_FMT(VIDEO);
             vars.track_video_info.i_display_width = static_cast<uint32_t>( vwidth );
-            debug( vars, "display width=%u", vars.track_video_info.i_display_width );
+            vars.debug( "display width=%u", vars.track_video_info.i_display_width );
         }
         E_CASE( KaxVideoDisplayHeight, vheight )
         {
             ONLY_FMT(VIDEO);
             vars.track_video_info.i_display_height = static_cast<uint32_t>( vheight );
-            debug( vars, "display height=%u", vars.track_video_info.i_display_height );
+            vars.debug( "display height=%u", vars.track_video_info.i_display_height );
         }
         E_CASE( KaxVideoPixelCropBottom, cropval )
         {
             ONLY_FMT(VIDEO);
             vars.track_video_info.i_crop_bottom = static_cast<uint32_t>( cropval );
-            debug( vars, "crop pixel bottom=%u", vars.track_video_info.i_crop_bottom );
+            vars.debug( "crop pixel bottom=%u", vars.track_video_info.i_crop_bottom );
         }
         E_CASE( KaxVideoPixelCropTop, cropval )
         {
             ONLY_FMT(VIDEO);
             vars.track_video_info.i_crop_top = static_cast<uint32_t>( cropval );
-            debug( vars, "crop pixel top=%u", vars.track_video_info.i_crop_top );
+            vars.debug( "crop pixel top=%u", vars.track_video_info.i_crop_top );
         }
         E_CASE( KaxVideoPixelCropRight, cropval )
         {
             ONLY_FMT(VIDEO);
             vars.track_video_info.i_crop_right = static_cast<uint32_t>( cropval );
-            debug( vars, "crop pixel right=%u", vars.track_video_info.i_crop_right );
+            vars.debug( "crop pixel right=%u", vars.track_video_info.i_crop_right );
         }
         E_CASE( KaxVideoPixelCropLeft, cropval )
         {
             ONLY_FMT(VIDEO);
             vars.track_video_info.i_crop_left = static_cast<uint32_t>( cropval );
-            debug( vars, "crop pixel left=%u", vars.track_video_info.i_crop_left );
+            vars.debug( "crop pixel left=%u", vars.track_video_info.i_crop_left );
         }
         E_CASE( KaxVideoDisplayUnit, vdmode )
         {
@@ -801,18 +797,18 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
             case 3:  psz_unit = "dar"; break;
             default: psz_unit = "unknown"; break;
             }
-            debug( vars, "Track Video Display Unit=%s", psz_unit );
+            vars.debug( "Track Video Display Unit=%s", psz_unit );
         }
         E_CASE( KaxVideoAspectRatio, ratio ) // UNUSED
         {
             ONLY_FMT(VIDEO);
-            debug( vars, "Track Video Aspect Ratio Type=%u", static_cast<uint8_t>( ratio ) ) ;
+            vars.debug( "Track Video Aspect Ratio Type=%u", static_cast<uint8_t>( ratio ) ) ;
         }
         E_CASE( KaxVideoFrameRate, vfps )
         {
             ONLY_FMT(VIDEO);
             vars.tk->f_fps = std::max( static_cast<float>(vfps) , 1.0f );
-            debug( vars, "fps=%f", vars.tk->f_fps );
+            vars.debug( "fps=%f", vars.tk->f_fps );
         }
         E_CASE( KaxVideoColourSpace, colourspace )
         {
@@ -820,20 +816,18 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
             if ( colourspace.ValidateSize() )
             {
                 vars.tk->uncompressed_fourcc = GetFOURCC( colourspace.GetBuffer() );
-                debug( vars, "Colour Space=%4.4s", (const char*)&vars.tk->uncompressed_fourcc );
+                vars.debug( "Colour Space=%4.4s", (const char*)&vars.tk->uncompressed_fourcc );
             }
         }
 #if LIBMATROSKA_VERSION >= 0x010405
         E_CASE( KaxVideoColour, colours)
         {
-            debug( vars, "Video Colors");
+            vars.debug( "Video Colors");
             if (vars.tk->fmt.i_cat != VIDEO_ES ) {
                 msg_Err( vars.p_demuxer, "Video colors elements not allowed for this track" );
                 return;
             }
-            vars.level += 1;
-            dispatcher.iterate (colours.begin (), colours.end (), &vars );
-            vars.level -= 1;
+            vars.dispatch( colours, dispatcher );
         }
         E_CASE( KaxVideoColourRange, range )
         {
@@ -851,9 +845,9 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
                 break;
             case 3: // Matrix coefficients + Transfer characteristics
             default:
-                debug( vars, "Unsupported Colour Range=%d", static_cast<uint8_t>(range) );
+                vars.debug( "Unsupported Colour Range=%d", static_cast<uint8_t>(range) );
             }
-            if (name != nullptr) debug( vars, "Range=%s", name );
+            if (name != nullptr) vars.debug( "Range=%s", name );
         }
         E_CASE( KaxVideoColourTransferCharacter, transfer )
         {
@@ -891,11 +885,11 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
                 break;
             }
             if (vars.tk->fmt.video.transfer == TRANSFER_FUNC_UNDEF)
-                debug( vars, "Unsupported Colour Transfer=%d", static_cast<uint8_t>(transfer) );
+                vars.debug( "Unsupported Colour Transfer=%d", static_cast<uint8_t>(transfer) );
             else if (name == nullptr)
-                debug( vars, "Colour Transfer=%d", static_cast<uint8_t>(transfer) );
+                vars.debug( "Colour Transfer=%d", static_cast<uint8_t>(transfer) );
             else
-                debug( vars, "Colour Transfer=%s", name );
+                vars.debug( "Colour Transfer=%s", name );
         }
         E_CASE( KaxVideoColourPrimaries, primaries )
         {
@@ -923,11 +917,11 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
                 break;
             }
             if (vars.tk->fmt.video.primaries == COLOR_PRIMARIES_UNDEF)
-                debug( vars, "Unsupported Colour Primaries=%d", static_cast<uint8_t>(primaries) );
+                vars.debug( "Unsupported Colour Primaries=%d", static_cast<uint8_t>(primaries) );
             else if (name == nullptr)
-                debug( vars, "Colour Primaries=%" PRIu8, static_cast<uint8_t>(primaries) );
+                vars.debug( "Colour Primaries=%" PRIu8, static_cast<uint8_t>(primaries) );
             else
-                debug( vars, "Colour Primaries=%s", name );
+                vars.debug( "Colour Primaries=%s", name );
         }
         E_CASE( KaxVideoColourMatrix, matrix )
         {
@@ -960,11 +954,11 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
                 break;
             }
             if (vars.tk->fmt.video.space == COLOR_SPACE_UNDEF)
-                debug( vars, "Unsupported Colour Matrix=%d", static_cast<uint8_t>(matrix) );
+                vars.debug( "Unsupported Colour Matrix=%d", static_cast<uint8_t>(matrix) );
             else if (name == nullptr)
-                debug( vars, "Colour Matrix=%d", static_cast<uint8_t>(matrix) );
+                vars.debug( "Colour Matrix=%d", static_cast<uint8_t>(matrix) );
             else
-                debug( vars, "Colour Matrix=%s", name );
+                vars.debug( "Colour Matrix=%s", name );
         }
         E_CASE( KaxVideoChromaSitHorz, chroma_hor )
         {
@@ -977,9 +971,9 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
             case 1: name = "left";        break;
             case 2: name = "center";      break;
             default:
-                debug( vars, "Unsupported Horizontal Chroma Siting=%d", static_cast<uint8_t>(chroma_hor) );
+                vars.debug( "Unsupported Horizontal Chroma Siting=%d", static_cast<uint8_t>(chroma_hor) );
             }
-            if (name != nullptr) debug( vars, "Chroma Siting Horizontal=%s", name);
+            if (name != nullptr) vars.debug( "Chroma Siting Horizontal=%s", name);
         }
         E_CASE( KaxVideoChromaSitVert, chroma_ver )
         {
@@ -992,100 +986,96 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
             case 1: name = "left";        break;
             case 2: name = "center";      break;
             default:
-                debug( vars, "Unsupported Vertical Chroma Siting=%d", static_cast<uint8_t>(chroma_ver) );
+                vars.debug( "Unsupported Vertical Chroma Siting=%d", static_cast<uint8_t>(chroma_ver) );
             }
-            if (name != nullptr) debug( vars, "Chroma Siting Vertical=%s", name);
+            if (name != nullptr) vars.debug( "Chroma Siting Vertical=%s", name);
         }
         E_CASE( KaxVideoColourMaxCLL, maxCLL )
         {
             ONLY_FMT(VIDEO);
-            debug( vars, "Video Max Pixel Brightness");
+            vars.debug( "Video Max Pixel Brightness");
             vars.tk->fmt.video.lighting.MaxCLL = static_cast<uint16_t>(maxCLL);
         }
         E_CASE( KaxVideoColourMaxFALL, maxFALL )
         {
             ONLY_FMT(VIDEO);
-            debug( vars, "Video Max Frame Brightness");
+            vars.debug( "Video Max Frame Brightness");
             vars.tk->fmt.video.lighting.MaxFALL = static_cast<uint16_t>(maxFALL);
         }
         E_CASE( KaxVideoColourMasterMeta, mastering )
         {
-            debug( vars, "Video Mastering Metadata");
+            vars.debug( "Video Mastering Metadata");
             if (vars.tk->fmt.i_cat != VIDEO_ES ) {
                 msg_Err( vars.p_demuxer, "Video metadata elements not allowed for this track" );
                 return;
             }
-            vars.level += 1;
-            dispatcher.iterate (mastering.begin (), mastering.end (), &vars );
-            vars.level -= 1;
+            vars.dispatch( mastering, dispatcher );
         }
         E_CASE( KaxVideoLuminanceMax, maxLum )
         {
             ONLY_FMT(VIDEO);
-            debug( vars, "Video Luminance Max");
+            vars.debug( "Video Luminance Max");
             vars.tk->fmt.video.mastering.max_luminance = static_cast<float>(maxLum) * 10000.f;
         }
         E_CASE( KaxVideoLuminanceMin, minLum )
         {
             ONLY_FMT(VIDEO);
-            debug( vars, "Video Luminance Min");
+            vars.debug( "Video Luminance Min");
             vars.tk->fmt.video.mastering.min_luminance = static_cast<float>(minLum) * 10000.f;
         }
         E_CASE( KaxVideoGChromaX, chroma )
         {
             ONLY_FMT(VIDEO);
-            debug( vars, "Video Green Chroma X");
+            vars.debug( "Video Green Chroma X");
             vars.tk->fmt.video.mastering.primaries[0] = static_cast<float>(chroma) * 50000.f;
         }
         E_CASE( KaxVideoGChromaY, chroma )
         {
             ONLY_FMT(VIDEO);
-            debug( vars, "Video Green Chroma Y");
+            vars.debug( "Video Green Chroma Y");
             vars.tk->fmt.video.mastering.primaries[1] = static_cast<float>(chroma) * 50000.f;
         }
         E_CASE( KaxVideoBChromaX, chroma )
         {
             ONLY_FMT(VIDEO);
-            debug( vars, "Video Blue Chroma X");
+            vars.debug( "Video Blue Chroma X");
             vars.tk->fmt.video.mastering.primaries[2] = static_cast<float>(chroma) * 50000.f;
         }
         E_CASE( KaxVideoBChromaY, chroma )
         {
             ONLY_FMT(VIDEO);
-            debug( vars, "Video Blue Chroma Y");
+            vars.debug( "Video Blue Chroma Y");
             vars.tk->fmt.video.mastering.primaries[3] = static_cast<float>(chroma) * 50000.f;
         }
         E_CASE( KaxVideoRChromaX, chroma )
         {
             ONLY_FMT(VIDEO);
-            debug( vars, "Video Red Chroma X");
+            vars.debug( "Video Red Chroma X");
             vars.tk->fmt.video.mastering.primaries[4] = static_cast<float>(chroma) * 50000.f;
         }
         E_CASE( KaxVideoRChromaY, chroma )
         {
             ONLY_FMT(VIDEO);
-            debug( vars, "Video Red Chroma Y");
+            vars.debug( "Video Red Chroma Y");
             vars.tk->fmt.video.mastering.primaries[5] = static_cast<float>(chroma) * 50000.f;
         }
         E_CASE( KaxVideoWhitePointChromaX, white )
         {
             ONLY_FMT(VIDEO);
-            debug( vars, "Video WhitePoint X");
+            vars.debug( "Video WhitePoint X");
             vars.tk->fmt.video.mastering.white_point[0] = static_cast<float>(white) * 50000.f;
         }
         E_CASE( KaxVideoWhitePointChromaY, white )
         {
             ONLY_FMT(VIDEO);
-            debug( vars, "Video WhitePoint Y");
+            vars.debug( "Video WhitePoint Y");
             vars.tk->fmt.video.mastering.white_point[1] = static_cast<float>(white) * 50000.f;
         }
 #endif
         E_CASE( KaxTrackAudio, tka ) {
             ONLY_FMT(AUDIO);
-            debug( vars, "Track Audio");
-            vars.level += 1;
-            dispatcher.iterate( tka.begin(), tka.end(), &vars );
-            vars.level -= 1;
+            vars.debug( "Track Audio");
+            vars.dispatch( tka, dispatcher );
         }
         E_CASE( KaxAudioSamplingFreq, afreq )
         {
@@ -1095,37 +1085,37 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
             vars.tk->i_original_rate  = value;
             vars.tk->fmt.audio.i_rate = value;
 
-            debug( vars, "afreq=%d", vars.tk->fmt.audio.i_rate ) ;
+            vars.debug( "afreq=%d", vars.tk->fmt.audio.i_rate ) ;
         }
         E_CASE( KaxAudioOutputSamplingFreq, afreq )
         {
             ONLY_FMT(AUDIO);
             vars.tk->fmt.audio.i_rate = static_cast<float>( afreq );
-            debug( vars, "aoutfreq=%d", vars.tk->fmt.audio.i_rate ) ;
+            vars.debug( "aoutfreq=%d", vars.tk->fmt.audio.i_rate ) ;
         }
         E_CASE( KaxAudioChannels, achan )
         {
             ONLY_FMT(AUDIO);
             vars.tk->fmt.audio.i_channels = static_cast<uint8_t>( achan );
-            debug( vars, "achan=%u", vars.tk->fmt.audio.i_channels );
+            vars.debug( "achan=%u", vars.tk->fmt.audio.i_channels );
         }
         E_CASE( KaxAudioBitDepth, abits )
         {
             ONLY_FMT(AUDIO);
             vars.tk->fmt.audio.i_bitspersample = static_cast<uint8_t>( abits );
-            debug( vars, "abits=%u", vars.tk->fmt.audio.i_bitspersample);
+            vars.debug( "abits=%u", vars.tk->fmt.audio.i_bitspersample);
         }
         E_CASE ( EbmlVoid, ) {
           VLC_UNUSED( vars );
         }
         E_CASE_DEFAULT(element) {
-            debug( vars, "Unknown (%s)", EBML_NAME(&element) );
+            vars.debug( "Unknown (%s)", EBML_NAME(&element) );
         }
     };
 
     auto & dispatcher = MetaDataHandlers::Dispatcher();
     try {
-        dispatcher.iterate ( m->begin(), m->end(), &metadata_payload );
+        dispatcher.iterate ( *m, &metadata_payload );
     }
     catch (std::exception const& e)
     {
@@ -1233,7 +1223,7 @@ void matroska_segment_c::ParseTracks( KaxTracks *tracks )
         }
     };
 
-    TrackHandlers::Dispatcher().iterate( tracks->begin(), tracks->end(), &payload );
+    TrackHandlers::Dispatcher().iterate( *tracks, &payload );
 
     for (auto &track : matroska_segment_c::tracks)
     {
@@ -1257,25 +1247,26 @@ void matroska_segment_c::ParseInfo( KaxInfo *info )
         EbmlMaster        *&   m;
         double             f_duration;
 
+        void debug (char const * fmt, ...) VLC_FORMAT( 2, 3 )
+        {
+            va_list args; va_start( args, fmt );
+            MkvTree_va( &VLC_OBJECT(p_demuxer)->logger, 2, false, fmt, args);
+            va_end( args );
+        }
+
     } captures = { &sys.demuxer, this, m, -1. };
 
     MKV_SWITCH_CREATE(EbmlTypeDispatcher, InfoHandlers, InfoHandlerPayload)
     {
         MKV_SWITCH_INIT();
 
-        static void debug (InfoHandlerPayload& vars, char const * fmt, ...) VLC_FORMAT( 2, 3 )
-        {
-            va_list args; va_start( args, fmt );
-            MkvTree_va( *vars.p_demuxer, 2, fmt, args);
-            va_end( args );
-        }
         E_CASE( KaxSegmentUID, uid )
         {
             if ( vars.obj->p_segment_uid == NULL )
             {
                 vars.obj->p_segment_uid = new KaxSegmentUID( uid );
             }
-            debug( vars, "UID=%" PRIx64, *reinterpret_cast<uint64_t*>( vars.obj->p_segment_uid->GetBuffer() ) );
+            vars.debug( "UID=%" PRIx64, *reinterpret_cast<uint64_t*>( vars.obj->p_segment_uid->GetBuffer() ) );
         }
         E_CASE( KaxPrevUID, uid )
         {
@@ -1284,7 +1275,7 @@ void matroska_segment_c::ParseInfo( KaxInfo *info )
                 vars.obj->p_prev_segment_uid = new KaxPrevUID( uid );
                 vars.obj->b_ref_external_segments = true;
             }
-            debug( vars, "PrevUID=%" PRIx64, *reinterpret_cast<uint64_t*>( vars.obj->p_prev_segment_uid->GetBuffer() ) );
+            vars.debug( "PrevUID=%" PRIx64, *reinterpret_cast<uint64_t*>( vars.obj->p_prev_segment_uid->GetBuffer() ) );
         }
         E_CASE( KaxNextUID, uid )
         {
@@ -1293,47 +1284,47 @@ void matroska_segment_c::ParseInfo( KaxInfo *info )
                 vars.obj->p_next_segment_uid = new KaxNextUID( uid );
                 vars.obj->b_ref_external_segments = true;
             }
-            debug( vars, "NextUID=%" PRIx64, *reinterpret_cast<uint64_t*>( vars.obj->p_next_segment_uid->GetBuffer() ) );
+            vars.debug( "NextUID=%" PRIx64, *reinterpret_cast<uint64_t*>( vars.obj->p_next_segment_uid->GetBuffer() ) );
         }
         E_CASE( KaxTimestampScale, tcs )
         {
             vars.obj->i_timescale = static_cast<uint64_t>( tcs );
-            debug( vars, "TimecodeScale=%" PRId64, vars.obj->i_timescale );
+            vars.debug( "TimecodeScale=%" PRId64, vars.obj->i_timescale );
         }
         E_CASE( KaxDuration, dur )
         {
             vars.f_duration = static_cast<double>( dur );
-            debug( vars, "Duration=%.0f", vars.f_duration );
+            vars.debug( "Duration=%.0f", vars.f_duration );
         }
         E_CASE( KaxMuxingApp, mapp )
         {
             free(vars.obj->psz_muxing_application);
             vars.obj->psz_muxing_application = nullptr;
             vars.obj->psz_muxing_application = ToUTF8( UTFstring( mapp ) );
-            debug( vars, "Muxing Application=%s", vars.obj->psz_muxing_application );
+            vars.debug( "Muxing Application=%s", vars.obj->psz_muxing_application );
         }
         E_CASE( KaxWritingApp, wapp )
         {
             free(vars.obj->psz_writing_application);
             vars.obj->psz_muxing_application = nullptr;
             vars.obj->psz_writing_application = ToUTF8( UTFstring( wapp ) );
-            debug( vars, "Writing Application=%s", vars.obj->psz_writing_application );
+            vars.debug( "Writing Application=%s", vars.obj->psz_writing_application );
         }
         E_CASE( KaxSegmentFilename, sfn )
         {
-            debug( vars, "Segment Filename=%s", ToUTF8Const( UTFstring( sfn ) ) );
+            vars.debug( "Segment Filename=%s", ToUTF8Const( UTFstring( sfn ) ) );
         }
         E_CASE( KaxTitle, title )
         {
             free(vars.obj->psz_title);
             vars.obj->psz_title = nullptr;
             vars.obj->psz_title = ToUTF8( UTFstring( title ) );
-            debug( vars, "Title=%s", vars.obj->psz_title );
+            vars.debug( "Title=%s", vars.obj->psz_title );
         }
         E_CASE( KaxSegmentFamily, uid )
         {
             vars.obj->families.push_back( new KaxSegmentFamily(uid) );
-            debug( vars, "Family=%" PRIx64, *reinterpret_cast<uint64_t*>( uid.GetBuffer() ) );
+            vars.debug( "Family=%" PRIx64, *reinterpret_cast<uint64_t*>( uid.GetBuffer() ) );
         }
         E_CASE( KaxDateUTC, date )
         {
@@ -1345,10 +1336,10 @@ void matroska_segment_c::ParseInfo( KaxInfo *info )
                 strftime( buffer, sizeof(buffer), "%a %b %d %H:%M:%S %Y",
                           &tmres ) )
             {
-                debug( vars, "Date=%s", buffer );
+                vars.debug( "Date=%s", buffer );
             }
         }
-        E_CASE( KaxChapterTranslate, trans )
+        E_CASE_WRITABLE( KaxChapterTranslate, trans )
         {
             MKV_SWITCH_CREATE( EbmlTypeDispatcher, TranslationHandler, chapter_translation_c* )
             {
@@ -1376,7 +1367,7 @@ void matroska_segment_c::ParseInfo( KaxInfo *info )
                 chapter_translation_c *p_translate = new chapter_translation_c();
 
                 TranslationHandler::Dispatcher().iterate(
-                    trans.begin(), trans.end(), &p_translate
+                    trans, &p_translate
                 );
 
                 if (p_translate->isValid())
@@ -1395,11 +1386,11 @@ void matroska_segment_c::ParseInfo( KaxInfo *info )
         }
         E_CASE_DEFAULT(element)
         {
-            debug( vars, "Unknown (%s)", EBML_NAME(&element) );
+            vars.debug( "Unknown (%s)", EBML_NAME(&element) );
         }
     };
 
-    InfoHandlers::Dispatcher().iterate( m->begin(), m->end(), &captures );
+    InfoHandlers::Dispatcher().iterate( *m, &captures );
 
     if( captures.f_duration != -1. )
         i_duration = VLC_TICK_FROM_NS( captures.f_duration * i_timescale );
@@ -1409,20 +1400,34 @@ void matroska_segment_c::ParseInfo( KaxInfo *info )
 /*****************************************************************************
  * ParseChapterAtom
  *****************************************************************************/
-void matroska_segment_c::ParseChapterAtom( int i_level, KaxChapterAtom *ca, chapter_item_c & chapters )
+void matroska_segment_c::ParseChapterAtom( int i_level, const KaxChapterAtom &ca, chapter_item_c & chapters )
 {
     MkvTree( sys.demuxer, 3, "ChapterAtom (level=%d)", i_level );
 
     struct ChapterPayload {
         matroska_segment_c * const       obj;
-        demux_t            * const p_demuxer;
+        vlc_object_t       * const p_demuxer;
         chapter_item_c     &        chapters;
 
         int& i_level;
-        int level;
+        int log_depth;
+
+        void debug (char const * fmt, ...) VLC_FORMAT( 2, 3 )
+        {
+            va_list args; va_start( args, fmt );
+            MkvTree_va( &p_demuxer->logger, log_depth, false, fmt, args);
+            va_end( args );
+        }
+
+        void dispatch( const EbmlMaster & m, EbmlTypeDispatcher & dispatcher )
+        {
+            log_depth += 1;
+            dispatcher.iterate( m, this );
+            log_depth -= 1;
+        }
 
     } payload = {
-        this, &sys.demuxer, chapters,
+        this, VLC_OBJECT(&sys.demuxer), chapters,
         i_level, 4
     };
 
@@ -1430,21 +1435,15 @@ void matroska_segment_c::ParseChapterAtom( int i_level, KaxChapterAtom *ca, chap
     {
         MKV_SWITCH_INIT();
 
-        static void debug (ChapterPayload const& vars, char const * fmt, ...) VLC_FORMAT( 2, 3 )
-        {
-            va_list args; va_start( args, fmt );
-            MkvTree_va( *vars.p_demuxer, vars.level, fmt, args);
-            va_end( args );
-        }
         E_CASE( KaxChapterUID, uid )
         {
             vars.chapters.i_uid = static_cast<uint64_t>( uid );
-            debug( vars, "ChapterUID=%" PRIx64, vars.chapters.i_uid );
+            vars.debug( "ChapterUID=%" PRIx64, vars.chapters.i_uid );
         }
         E_CASE( KaxChapterFlagHidden, flag )
         {
             vars.chapters.b_display_seekpoint = static_cast<uint8_t>( flag ) == 0;
-            debug( vars, "ChapterFlagHidden=%s", vars.chapters.b_display_seekpoint ? "no" : "yes" );
+            vars.debug( "ChapterFlagHidden=%s", vars.chapters.b_display_seekpoint ? "no" : "yes" );
         }
         E_CASE( KaxChapterSegmentUID, uid )
         {
@@ -1452,14 +1451,14 @@ void matroska_segment_c::ParseChapterAtom( int i_level, KaxChapterAtom *ca, chap
             vars.chapters.p_segment_uid = new KaxChapterSegmentUID( uid );
             vars.obj->b_ref_external_segments = true;
 
-            debug( vars, "ChapterSegmentUID=%" PRIx64, *reinterpret_cast<uint64_t*>( vars.chapters.p_segment_uid->GetBuffer() ) );
+            vars.debug( "ChapterSegmentUID=%" PRIx64, *reinterpret_cast<uint64_t*>( vars.chapters.p_segment_uid->GetBuffer() ) );
         }
         E_CASE( KaxChapterSegmentEditionUID, euid )
         {
             delete vars.chapters.p_segment_edition_uid;
             vars.chapters.p_segment_edition_uid = new KaxChapterSegmentEditionUID( euid );
 
-            debug( vars, "ChapterSegmentEditionUID=%x",
+            vars.debug( "ChapterSegmentEditionUID=%x",
 #if LIBMATROSKA_VERSION < 0x010300
               *reinterpret_cast<uint32_t*>( vars.chapters.p_segment_edition_uid->GetBuffer() )
 #else
@@ -1470,20 +1469,18 @@ void matroska_segment_c::ParseChapterAtom( int i_level, KaxChapterAtom *ca, chap
         E_CASE( KaxChapterTimeStart, start )
         {
             vars.chapters.i_start_time = VLC_TICK_FROM_NS(static_cast<uint64_t>( start ));
-            debug( vars, "ChapterTimeStart=%" PRId64, vars.chapters.i_start_time );
+            vars.debug( "ChapterTimeStart=%" PRId64, vars.chapters.i_start_time );
         }
         E_CASE( KaxChapterTimeEnd, end )
         {
             vars.chapters.i_end_time = VLC_TICK_FROM_NS(static_cast<uint64_t>( end ));
-            debug( vars, "ChapterTimeEnd=%" PRId64, *vars.chapters.i_end_time );
+            vars.debug( "ChapterTimeEnd=%" PRId64, *vars.chapters.i_end_time );
         }
         E_CASE( KaxChapterDisplay, chapter_display )
         {
-            debug( vars, "ChapterDisplay" );
+            vars.debug( "ChapterDisplay" );
 
-            vars.level += 1;
-            dispatcher.iterate( chapter_display.begin(), chapter_display.end(), &vars );
-            vars.level -= 1;
+            vars.dispatch( chapter_display, dispatcher );
         }
         E_CASE( KaxChapterString, name )
         {
@@ -1496,20 +1493,20 @@ void matroska_segment_c::ParseChapterAtom( int i_level, KaxChapterAtom *ca, chap
             vars.chapters.str_name += str_name;
             vars.chapters.b_user_display = true;
 
-            debug( vars, "ChapterString=%s", str_name.c_str() );
+            vars.debug( "ChapterString=%s", str_name.c_str() );
         }
         E_CASE( KaxChapterLanguage, lang )
         {
-            debug( vars, "ChapterLanguage=%s", static_cast<std::string const&>( lang ).c_str() );
+            vars.debug( "ChapterLanguage=%s", static_cast<std::string const&>( lang ).c_str() );
         }
         E_CASE( KaxChapterCountry, ct )
         {
-            debug( vars, "ChapterCountry=%s", static_cast<std::string const&>( ct ).c_str() );
+            vars.debug( "ChapterCountry=%s", static_cast<std::string const&>( ct ).c_str() );
         }
 
         E_CASE( KaxChapterProcess, cp )
         {
-            debug( vars, "ChapterProcess" );
+            vars.debug( "ChapterProcess" );
 
             if ( !var_InheritBool( vars.p_demuxer, "mkv-use-chapter-codec") )
                 return;
@@ -1524,7 +1521,7 @@ void matroska_segment_c::ParseChapterAtom( int i_level, KaxChapterAtom *ca, chap
                     {
                        auto interpreter = vars.obj->sys.GetMatroskaScriptInterpreter();
                        if (unlikely(interpreter == nullptr))
-                            debug( vars, "failed to get the Matroska Script interpreter ");
+                            vars.debug( "failed to get the Matroska Script interpreter ");
                        else
                             p_ccodec = new matroska_script_codec_c(
                             vlc_object_logger( &vars.obj->sys.demuxer ),
@@ -1535,7 +1532,7 @@ void matroska_segment_c::ParseChapterAtom( int i_level, KaxChapterAtom *ca, chap
                     {
                         auto interepreter = vars.obj->sys.GetDVDInterpretor();
                         if (unlikely(interepreter == nullptr))
-                            debug( vars, "failed to get the DVD interpreter ");
+                            vars.debug( "failed to get the DVD interpreter ");
                         else
                             p_ccodec = new dvd_chapter_codec_c( vlc_object_logger( &vars.obj->sys.demuxer ), vars.obj->sys, *interepreter );
                     }
@@ -1564,12 +1561,12 @@ void matroska_segment_c::ParseChapterAtom( int i_level, KaxChapterAtom *ca, chap
             chapter_item_c *new_sub_chapter = new chapter_item_c();
             new_sub_chapter->p_parent = &vars.chapters;
 
-            vars.obj->ParseChapterAtom( vars.i_level+1, &atom, *new_sub_chapter );
+            vars.obj->ParseChapterAtom( vars.i_level+1, atom, *new_sub_chapter );
             vars.chapters.sub_chapters.push_back( new_sub_chapter );
         }
     };
 
-    ChapterAtomHandlers::Dispatcher().iterate( ca->begin(), ca->end(), &payload );
+    ChapterAtomHandlers::Dispatcher().iterate( ca, &payload );
 }
 
 /*****************************************************************************
@@ -1595,7 +1592,7 @@ void matroska_segment_c::ParseAttachments( KaxAttachments *attachments )
                                                             img_data.GetSize() );
             if (new_attachment)
             {
-                msg_Dbg( &sys.demuxer, "|   |   - %s (%s)", new_attachment->psz_name,
+                MkvTreeInfo( sys.demuxer, 2, "%s (%s)", new_attachment->psz_name,
                         new_attachment->psz_mime );
 
                 if( !strncmp( new_attachment->psz_mime, "image/", 6 ) )
@@ -1646,7 +1643,7 @@ void matroska_segment_c::ParseChapters( KaxChapters *chapters )
                 E_CASE( KaxChapterAtom, chapter_atom )
                 {
                     chapter_item_c *new_sub_chapter = new chapter_item_c();
-                    vars.obj->ParseChapterAtom( 0, &chapter_atom, *new_sub_chapter );
+                    vars.obj->ParseChapterAtom( 0, chapter_atom, *new_sub_chapter );
                     vars.p_edition->sub_chapters.push_back( new_sub_chapter );
                 }
                 E_CASE( KaxEditionUID, euid )
@@ -1673,10 +1670,10 @@ void matroska_segment_c::ParseChapters( KaxChapters *chapters )
                 }
                 E_CASE_DEFAULT( el )
                 {
-                    msg_Dbg( vars.p_demuxer, "|   |   |   + Unknown (%s)", EBML_NAME(&el) );
+                    MkvTree( *vars.p_demuxer, 3, "Unknown (%s)", EBML_NAME(&el) );
                 }
             };
-            KaxEditionHandler::Dispatcher().iterate( entry.begin(), entry.end(), &data );
+            KaxEditionHandler::Dispatcher().iterate( entry, &data );
 
             data.obj->stored_editions.push_back( data.p_edition );
         }
@@ -1686,11 +1683,11 @@ void matroska_segment_c::ParseChapters( KaxChapters *chapters )
         }
         E_CASE_DEFAULT( el )
         {
-            msg_Dbg( &vars.sys.demuxer, "|   |   + Unknown (%s)", EBML_NAME(&el) );
+            MkvTree( vars.sys.demuxer, 2, "Unknown (%s)", EBML_NAME(&el) );
         }
     };
 
-    KaxChapterHandler::Dispatcher().iterate( chapters->begin(), chapters->end(), this );
+    KaxChapterHandler::Dispatcher().iterate( *chapters, this );
 }
 
 bool matroska_segment_c::ParseCluster( KaxCluster *cluster, bool b_update_start_time, ScopeMode read_fully )
@@ -1756,6 +1753,10 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
                 vars.p_fmt->video.i_width = GetDWLE( &p_bih->biWidth );
                 vars.p_fmt->video.i_height= GetDWLE( &p_bih->biHeight );
                 vars.p_fmt->i_codec       = GetFOURCC( &p_bih->biCompression );
+
+                if ( vars.p_fmt->i_codec == VLC_CODEC_COOK ||
+                     vars.p_fmt->i_codec == VLC_CODEC_ATRAC3 )
+                    throw std::runtime_error ("Unsupported Cook codec in V_MS/VFW/FOURCC");
 
                 /* Very unlikely yet possible: bug #5659*/
                 const size_t min_extra = std::min(static_cast<size_t>(GetDWLE(&p_bih->biSize)),
@@ -2036,7 +2037,8 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
                             i_channel_mask = getChannelMask( &wfextcm,
                                                              i_channels,
                                                              &match );
-
+                            if( wfextcm )
+                                msg_Warn( vars.p_demuxer, "Some channels are unrecognized or uselessly specified (0x%x)", wfextcm );
                             if( match < i_channels )
                             {
                                 unsigned i_missing = i_channels - match;
@@ -2091,7 +2093,7 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
                                 // the channel may not be mapped according to
                                 // https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ksmedia/ns-ksmedia-waveformatextensible#remarks
                                 // but we map it as a mono track for backward compatibility
-                                i_channel_mask = AOUT_CHAN_CENTER;
+                                i_channel_mask = AOUT_CHANS_MONO;
                             else
                             for( unsigned i = 0; i < i_channels &&
                                  i < ARRAY_SIZE(pi_default_channels);
@@ -2133,6 +2135,9 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
 
                 if( p_fmt->i_codec == VLC_CODEC_UNKNOWN )
                     msg_Err( vars.p_demuxer, "Unrecognized wf tag: 0x%x", wFormatTag );
+
+                if ( p_fmt->i_codec == VLC_CODEC_COOK || p_fmt->i_codec == VLC_CODEC_ATRAC3 )
+                    throw std::runtime_error ("Unsupported Cook codec in A_MS/ACM");
             }
             p_fmt->b_packetized = !p_fmt->audio.i_blockalign;
         }
@@ -2387,6 +2392,10 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
 
             vars.p_fmt->i_cat = AUDIO_ES;
             vars.p_fmt->i_codec = GetFOURCC(vars.p_tk->p_extra_data);
+
+            if ( vars.p_fmt->i_codec == VLC_CODEC_COOK ||
+                 vars.p_fmt->i_codec == VLC_CODEC_ATRAC3 )
+                throw std::runtime_error ("Unsupported Cook codec in A_QUICKTIME/*");
 
             fill_extra_data( vars.p_tk, 0 );
         }

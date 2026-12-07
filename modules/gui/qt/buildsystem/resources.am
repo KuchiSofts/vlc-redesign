@@ -47,6 +47,25 @@ libqt_plugin_la_RES = \
 	pixmaps/redesign/icons/ui/default-grey.svg \
 	pixmaps/redesign/icons/ui/default-accent.svg \
 	pixmaps/redesign/icons/close/default.svg \
+	pixmaps/redesign/icons/pick/default.svg \
+	pixmaps/redesign/icons/dock/default.svg \
+	themes/01-midnight.css \
+	themes/02-graphite.css \
+	themes/03-oled-black.css \
+	themes/04-ocean.css \
+	themes/05-forest.css \
+	themes/06-rose.css \
+	themes/07-sandstone.css \
+	themes/08-paper.css \
+	themes/09-aurora.css \
+	themes/10-neon.css \
+	themes/11-indigo.css \
+	themes/12-synthwave.css \
+	themes/13-cyber.css \
+	themes/14-matrix.css \
+	themes/15-crimson.css \
+	themes/16-sunset.css \
+	themes/17-arctic.css \
 	pixmaps/redesign/icons/home/selected.svg \
 	pixmaps/redesign/icons/chevron-right/default.svg \
 	pixmaps/redesign/icons/chevron-down/default.svg \
@@ -128,6 +147,9 @@ libqt_plugin_la_RES = \
 	pixmaps/redesign/icons/plugins/active.svg \
 	pixmaps/redesign/icons/snapshot/default.svg \
 	pixmaps/redesign/icons/favorite/default.svg \
+	pixmaps/redesign/icons/undo/default.svg \
+	pixmaps/redesign/icons/redo/default.svg \
+	pixmaps/redesign/icons/trash/default.svg \
 	pixmaps/redesign/icons/forward-10-sec/default.svg \
 	pixmaps/redesign/icons/playback-settings/active.svg \
 	pixmaps/redesign/icons/expand-sidebar/default.svg \

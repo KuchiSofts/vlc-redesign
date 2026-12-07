@@ -285,7 +285,7 @@ public enum VLCTokens {
         public static let controlBarVolumeHeight = 28
         /// Time label width.
         public static let controlBarTimeWidth = 76
-        /// The video frame from the window's sides (none in fullscreen).
+        /// The video frame from the window's sides in the design (none in fullscreen). In the app its width is a setting, 1px unless changed (discussion #285).
         public static let videoInset = 10
         /// Between the top bar and the video frame.
         public static let videoUnderTopBar = 1

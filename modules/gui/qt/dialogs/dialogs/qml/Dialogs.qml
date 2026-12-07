@@ -380,6 +380,7 @@ Item {
         id: loginDialog
 
         objectName: "vlcLoginDialog"
+        themeProtected: true
 
         //use var here as DialogId is a QGadget and passed by value
         property var dialogId: null
@@ -478,6 +479,7 @@ Item {
         id: progressDialog
 
         objectName: "vlcProgressDialog"
+        themeProtected: true
 
         property var dialogId: null
 
@@ -553,6 +555,7 @@ Item {
         id: questionDialog
 
         objectName: "vlcQuestionDialog"
+        themeProtected: true
 
         //use var here as DialogId is a QGadget and passed by value
         property var dialogId: null
@@ -605,6 +608,8 @@ Item {
 
     CustomDialog {
         id: customDialog
+        // (what an extension asks: as the questions above, see RedesignDialog)
+        readonly property bool themeProtected: true
         rootWindow: root.bgContent
         onAboutToHide: restoreFocus()
     }

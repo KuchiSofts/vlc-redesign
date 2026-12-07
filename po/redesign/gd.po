@@ -48,17 +48,9 @@ msgstr "Modh measgachadh na fuaime"
 msgid "Binaural"
 msgstr "Dà-chluasach"
 
-#: src/audio_output/output.c:631
-msgid "4.0"
-msgstr "4.0"
-
 #: src/audio_output/output.c:640
 msgid "5.1"
 msgstr "5.1"
-
-#: src/audio_output/output.c:649
-msgid "7.1"
-msgstr "7.1"
 
 #: src/input/es_out.c:1974
 #, c-format
@@ -422,25 +414,25 @@ msgstr ""
 "cionn an àite àbhaisteach aca (fodha ma tha e àicheil). Bidh e co-ionann air "
 "sgrìn sam bith 's aig meud uinneige sam bith."
 
-#: src/libvlc-module.c:834
+#: src/libvlc-module.c
 msgid "Sub-pictures display area"
-msgstr ""
+msgstr "Raon-taisbeanaidh nam fo-dhealbhan"
 
-#: src/libvlc-module.c:836
+#: src/libvlc-module.c
 msgid "Area to use to position and scale sub-pictures."
-msgstr ""
+msgstr "An raon a chleachdar airson fo-dhealbhan a shuidheachadh is a sgèileadh."
 
-#: src/libvlc-module.c:841
+#: src/libvlc-module.c
 msgid "Inside Video"
-msgstr ""
+msgstr "Am broinn a’ video"
 
-#: src/libvlc-module.c:841
+#: src/libvlc-module.c
 msgid "In Full Window"
-msgstr ""
+msgstr "Air feadh na h-uinneige"
 
-#: src/libvlc-module.c:841
+#: src/libvlc-module.c
 msgid "Inside Cropped Video"
-msgstr ""
+msgstr "Am broinn a’ video bhearrte"
 
 #: src/libvlc-module.c:838
 msgid "Position of secondary subtitles"
@@ -1051,130 +1043,15 @@ msgctxt "key"
 msgid "F12"
 msgstr "F12"
 
-#: src/misc/actions.c:74
-msgctxt "key"
-msgid "F13"
-msgstr "F13"
-
-#: src/misc/actions.c:75
-msgctxt "key"
-msgid "F14"
-msgstr "F14"
-
-#: src/misc/actions.c:76
-msgctxt "key"
-msgid "F15"
-msgstr "F15"
-
-#: src/misc/actions.c:77
-msgctxt "key"
-msgid "F16"
-msgstr "F16"
-
-#: src/misc/actions.c:78
-msgctxt "key"
-msgid "F17"
-msgstr "F17"
-
-#: src/misc/actions.c:79
-msgctxt "key"
-msgid "F18"
-msgstr "F18"
-
-#: src/misc/actions.c:80
-msgctxt "key"
-msgid "F19"
-msgstr "F19"
-
 #: src/misc/actions.c:81
 msgctxt "key"
 msgid "F2"
 msgstr "F2"
 
-#: src/misc/actions.c:82
-msgctxt "key"
-msgid "F20"
-msgstr "F20"
-
-#: src/misc/actions.c:83
-msgctxt "key"
-msgid "F21"
-msgstr "F21"
-
-#: src/misc/actions.c:84
-msgctxt "key"
-msgid "F22"
-msgstr "F22"
-
-#: src/misc/actions.c:85
-msgctxt "key"
-msgid "F23"
-msgstr "F23"
-
-#: src/misc/actions.c:86
-msgctxt "key"
-msgid "F24"
-msgstr "F24"
-
-#: src/misc/actions.c:87
-msgctxt "key"
-msgid "F25"
-msgstr "F25"
-
-#: src/misc/actions.c:88
-msgctxt "key"
-msgid "F26"
-msgstr "F26"
-
-#: src/misc/actions.c:89
-msgctxt "key"
-msgid "F27"
-msgstr "F27"
-
-#: src/misc/actions.c:90
-msgctxt "key"
-msgid "F28"
-msgstr "F28"
-
-#: src/misc/actions.c:91
-msgctxt "key"
-msgid "F29"
-msgstr "F29"
-
 #: src/misc/actions.c:92
 msgctxt "key"
 msgid "F3"
 msgstr "F3"
-
-#: src/misc/actions.c:93
-msgctxt "key"
-msgid "F30"
-msgstr "F30"
-
-#: src/misc/actions.c:94
-msgctxt "key"
-msgid "F31"
-msgstr "F31"
-
-#: src/misc/actions.c:95
-msgctxt "key"
-msgid "F32"
-msgstr "F32"
-
-#: src/misc/actions.c:96
-msgctxt "key"
-msgid "F33"
-msgstr "F33"
-
-#: src/misc/actions.c:97
-msgctxt "key"
-msgid "F34"
-msgstr "F34"
-
-#: src/misc/actions.c:98
-msgctxt "key"
-msgid "F35"
-msgstr "F35"
 
 #: src/misc/actions.c:99
 msgctxt "key"
@@ -2083,10 +1960,6 @@ msgstr "Video an ath-dhealbhaidh"
 msgid "Figma file"
 msgstr "Faidhle Figma"
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:354
-msgid "CC BY 4.0"
-msgstr "CC BY 4.0"
-
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:364
 msgid "First implementation by"
 msgstr "A' chiad bhuileachadh le"
@@ -2128,10 +2001,6 @@ msgstr ""
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:408
 msgid "Licenses & authors"
 msgstr "Ceadachasan & ùghdaran"
-
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:412
-msgid "GitHub"
-msgstr "GitHub"
 
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignFolderInfoDialog.qml:26
 msgid "Folder information"
@@ -2717,10 +2586,6 @@ msgstr "Leudaich na roghainnean"
 msgid "RMS / Peak"
 msgstr "RMS / Bàrr"
 
-#: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:30
-msgid ": 1"
-msgstr ": 1"
-
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:31
 msgid "Knee Radius"
 msgstr "Rèideas na glùine"
@@ -3090,10 +2955,6 @@ msgstr "Falamhaich na mearachdan"
 msgid "Video camera"
 msgstr "Camara video"
 
-#: modules/gui/qt/dialogs/open/open_panels.cpp:945
-msgid "JACK Audio Connection Kit"
-msgstr "JACK Audio Connection Kit"
-
 #: modules/gui/qt/dialogs/playlists/playlists.cpp:64
 msgid "Existing Playlist"
 msgstr "Liosta-chluich a tha ann"
@@ -3260,6 +3121,14 @@ msgstr ""
 "faidhlichean ma tha e falamh."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Choose pictures for artists"
+msgstr "Tagh dealbhan dhan luchd-ealain"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Adds Change Picture and Remove Picture to the menu of an artist in Music > Artists (right click): the artist is shown with a picture of yours in place of the album cover. Turned off, the pictures are kept and not shown."
+msgstr "Cuiridh seo Atharraich an dealbh agus Thoir air falbh an dealbh ri clàr-taice neach-ealain ann an Ceòl > Luchd-ealain (briogadh deas): thèid an neach-ealain a shealltainn le dealbh a thagh thu an àite còmhdach an albaim. Nuair a bhios e dheth, thèid na dealbhan a chumail ach cha tèid an sealltainn."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
 msgid "Translucent sidebar"
 msgstr "Bàr-taoibh trìd-shoillseach"
@@ -3333,6 +3202,30 @@ msgstr "Na nì briogadh dùbailte air a' video."
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"
 msgstr "Chan eil dad|Toglaich an làn-sgrìn"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Border around the video"
+msgstr "Iomall timcheall air a’ video"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "The width of the border between the video and the edges of the window, in pixels (0 to 40). 0 removes it; the original design uses 10. In fullscreen the video always fills the screen."
+msgstr "Leud an iomaill eadar a’ video is oirean na h-uinneige, ann am piogsailean (0 gu 40). Bheir 0 air falbh e; cleachdaidh an dealbhadh tùsail 10. Air làn-sgrìn, lìonaidh a’ video an sgrìn an-còmhnaidh."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Hide the border with the controls"
+msgstr "Falaich an t-iomall leis na h-uidheaman-smachd"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "When the controls hide over the video, the border goes too and the video fills the window."
+msgstr "Nuair a thèid na h-uidheaman-smachd thar a’ video am falach, falbhaidh an t-iomall cuideachd agus lìonaidh a’ video an uinneag."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Move the window by dragging the video"
+msgstr "Gluais an uinneag le slaodadh a’ video"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
+msgstr "Slaod a’ video le putan clì na luchaige airson an uinneag a ghluasad, mar le bàr an tiotail. Obraichidh briogaidhean is briogaidhean dùbailte air a’ video mar a b’ àbhaist. Airson slaodadh am broinn a’ video fhèin (video 360 ceum), cùm Shift sìos. Chan ann air làn-sgrìn."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
@@ -3873,11 +3766,31 @@ msgstr "Comhair na co-dhealbhachd"
 msgid "Theme"
 msgstr "Ùrlar"
 
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Edit theme…"
+msgstr "Deasaich an t-ùrlar…"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Slate"
+msgstr "Sglèat"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "VLC did not start properly with your theme last time, so its element rules are off. Its colors are kept."
+msgstr "Cha do thòisich VLC mar bu chòir leis an ùrlar agad an turas mu dheireadh, mar sin tha na riaghailtean eileamaid aige dheth. Thèid na dathan aige a chumail."
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Turn on again"
+msgstr "Cuir air a-rithist"
+
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:192
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:430
 #: modules/gui/qt/qt.cpp:349
 msgid "Accent color"
 msgstr "Dath soillearachaidh"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionRow.qml:617
+msgid "Choose a color"
+msgstr "Tagh dath"
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:269
 msgid "Follow the Windows accent color"
@@ -3890,6 +3803,142 @@ msgstr "Lean dath soillearachaidh an t-siostaim"
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:287
 msgid "VLC follows the system language."
 msgstr "Leanaidh VLC cànan an t-siostaim."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "That element is gone. Pick it again."
+msgstr "Chan eil an eileamaid sin ann tuilleadh. Tagh a-rithist i."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Choose a picture…"
+msgstr "Tagh dealbh…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The file could not be read."
+msgstr "Cha b’ urrainn dhuinn am faidhle a leughadh."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Copied. Paste it in a post to share it."
+msgstr "Air lethbhreac a dhèanamh. Cuir ann am post e airson a cho-roinneadh."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The clipboard does not hold a theme."
+msgstr "Chan eil ùrlar air an stòr-bhòrd."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Import…"
+msgstr "Ion-phortaich…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Export…"
+msgstr "Às-phortaich…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The file could not be saved."
+msgstr "Cha b’ urrainn dhuinn am faidhle a shàbhaladh."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Panels"
+msgstr "Panailean"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Hover"
+msgstr "Le faighneachd na luchaige"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Fields"
+msgstr "Raointean"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Lines"
+msgstr "Loidhnichean"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Secondary text"
+msgstr "Teacsa dàrnach"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Muted text"
+msgstr "Teacsa diùid"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Disabled text"
+msgstr "Teacsa à comas"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml
+msgid "Theme editor"
+msgstr "Deasaiche nan ùrlar"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Pick an element"
+msgstr "Tagh eileamaid"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Move to the other side"
+msgstr "Gluais dhan taobh eile"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "This element"
+msgstr "An eileamaid seo"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "All alike"
+msgstr "Gach tè coltach rithe"
+
+#: modules/gui/qt/dialogs/preferences/qml/ShortcutsDialog.qml:361
+msgid "Remove %1"
+msgstr "Thoir air falbh %1"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Themes"
+msgstr "Ùrlaran"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Start from"
+msgstr "Tòisich le"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "From a color…"
+msgstr "O dhath…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Code"
+msgstr "Còd"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Line %1"
+msgstr "Loidhne %1"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Not a color"
+msgstr "Chan e dath a th’ ann"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Unknown property"
+msgstr "Buadh nach aithne dhuinn"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Not allowed in a theme"
+msgstr "Chan eil seo ceadaichte ann an ùrlar"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Too large"
+msgstr "Ro mhòr"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Cannot be read"
+msgstr "Cha ghabh a leughadh"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Saturation and brightness"
+msgstr "Sàthachd is soilleireachd"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Hex color"
+msgstr "Dath heics"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Shown slightly adjusted to stay readable."
+msgstr "Ga shealltainn air a chur air gleus beagan ach am bi e furasta a leughadh."
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleLanguages.qml:22
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:583
@@ -4241,10 +4290,6 @@ msgstr "Fo-thiotalan dùbailte"
 msgid "Second language"
 msgstr "An dàrna cànan"
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:584
-msgid "OpenSubtitles"
-msgstr "OpenSubtitles"
-
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:674
 msgid "No matching settings"
 msgstr "Chan eil roghainn a' freagairt ris"
@@ -4543,10 +4588,6 @@ msgstr "1 s"
 #: modules/gui/qt/dialogs/preferences/qml/SettingsOptionRow.qml:125
 msgid "10 s"
 msgstr "10 s"
-
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionRow.qml:617
-msgid "Choose a color"
-msgstr "Tagh dath"
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPicture.qml:84
 msgid "Reset picture"
@@ -5759,10 +5800,6 @@ msgstr "%1. Brùth gus iuchair a chur ris"
 msgid "No key. Press to add one"
 msgstr "Gun iuchair. Brùth gus tè a chur ris"
 
-#: modules/gui/qt/dialogs/preferences/qml/ShortcutsDialog.qml:361
-msgid "Remove %1"
-msgstr "Thoir air falbh %1"
-
 #: modules/gui/qt/dialogs/preferences/qml/ShortcutsDialog.qml:443
 msgid "Search Keyboard Shortcuts..."
 msgstr "Lorg ath-ghoiridean a' mheur-chlàir..."
@@ -5915,11 +5952,23 @@ msgstr "D   E   A   S"
 msgid "Drop here to remove from the player"
 msgstr "Leig às an-seo gus a thoirt air falbh on chluicheadair"
 
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorButtonList.qml
+msgid "In the player"
+msgstr "Sa chluicheadair"
+
 #: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:106
 #: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:195
 #: modules/gui/qt/menus/qml/MainMenu.qml:161
 msgid "Customize Player"
 msgstr "Gnàthaich an cluicheadair"
+
+#: modules/gui/qt/iptv/qml/TvToast.qml:102
+msgid "Undo"
+msgstr "Neo-dhèan"
+
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml
+msgid "Redo"
+msgstr "Ath-dhèan"
 
 #: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:215
 msgid "Cancel and close"
@@ -6532,10 +6581,6 @@ msgstr "Ùraich na h-uile"
 msgid "Playlist (M3U)"
 msgstr "Liosta-chluiche (M3U)"
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:472
-msgid "Xtream Codes"
-msgstr "Xtream Codes"
-
 #: modules/gui/qt/iptv/qml/TvSourceDialog.qml:473
 msgid "Guide (XMLTV)"
 msgstr "Treòir (XMLTV)"
@@ -6844,10 +6889,6 @@ msgstr "Cha deach treòir an-asgaidh a lorg airson seanailean %1"
 msgid "%1 starts now on %2"
 msgstr "Tha %1 a' tòiseachadh an-dràsta air %2"
 
-#: modules/gui/qt/iptv/qml/TvToast.qml:102
-msgid "Undo"
-msgstr "Neo-dhèan"
-
 #. xgettext: The step of a jump in seconds shown in full screen
 #. * ("+10 s"); a minute and more are written 1:10
 #: modules/gui/qt/maininterface/mainctx.cpp:936
@@ -6881,10 +6922,6 @@ msgstr "Cuir sa chiutha"
 msgctxt "layout direction"
 msgid "LTR"
 msgstr "LTR"
-
-#: modules/gui/qt/maininterface/navigationmodel.cpp:264
-msgid "MC"
-msgstr "MC"
 
 #: modules/gui/qt/maininterface/navigationmodel.cpp:290
 msgid "Discover"
@@ -7084,6 +7121,18 @@ msgstr "Sealladh falamh"
 #: modules/gui/qt/medialibrary/medialib.cpp
 msgid "Could not load the playlist media for export."
 msgstr "Cha b' urrainn dhuinn meadhanan na liosta-chluich a luchdadh airson às-phortadh."
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "Change Picture"
+msgstr "Atharraich an dealbh"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "This picture could not be used"
+msgstr "Cha b’ urrainn dhuinn an dealbh seo a chleachdadh"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "The file chosen for %1 is not a picture this player reads, or it could not be saved."
+msgstr "Chan e dealbh a th’ anns an fhaidhle a chaidh a thaghadh airson %1 as urrainn dhan chluicheadair seo a leughadh, no cha b’ urrainn dhuinn a shàbhaladh."
 
 #: modules/gui/qt/medialibrary/mlbookmarkmodel.cpp:269
 msgid "Bookmark at %1"
@@ -7471,18 +7520,21 @@ msgstr[3] "%1 traca"
 msgid "Close Panel"
 msgstr "Dùin an panail"
 
-#: modules/gui/qt/medialibrary/qml/MusicAlbumsGridExpandDelegate.qml:279
-msgid "%1 - %2 - %3 - %4"
-msgstr "%1 - %2 - %3 - %4"
-
-#: modules/gui/qt/medialibrary/qml/MusicAlbumsGridExpandDelegate.qml:406
-#: modules/gui/qt/medialibrary/qml/MusicArtist.qml:942
-msgid "#"
-msgstr "#"
-
 #: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml:78
 msgid "Tracks Count"
 msgstr "Àireamh nan tracaichean"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Change Picture…"
+msgstr "Atharraich an dealbh…"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Choose a picture for %1"
+msgstr "Tagh dealbh airson %1"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Remove Picture"
+msgstr "Thoir air falbh an dealbh"
 
 #: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml:144
 #: modules/gui/qt/medialibrary/qml/PlaylistPropertiesDialog.qml:45
@@ -8448,6 +8500,10 @@ msgstr "Sgòr: %1/5  Luchdaidhean a-nuas: %2"
 msgid "Could not update this favorite."
 msgstr "Cha b' urrainn dhuinn an annsachd seo ùrachadh."
 
+#: modules/gui/qt/player/trash_state.cpp
+msgid "The file could not be deleted."
+msgstr "Cha b’ urrainn dhuinn am faidhle a sguabadh às."
+
 #: modules/gui/qt/player/hdr_output.cpp:40
 msgid "Windows offers no way for a player to send this format to a display."
 msgstr ""
@@ -8712,10 +8768,6 @@ msgstr "Gearr leum gu cluicheadair eile"
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:72
 msgid "Artwork Info"
 msgstr "Fiosrachadh na h-obrach-ealain"
-
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:74
-msgid "HDR"
-msgstr "HDR"
 
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:75
 msgid "File Name"
@@ -8989,12 +9041,6 @@ msgstr "%1 ms"
 msgid "Primary subtitle delay"
 msgstr "Dàil nam prìomh fo-thiotalan"
 
-#: modules/gui/qt/player/qml/TracksListPage.qml:54
-#: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:75
-#, no-c-format
-msgid "%1x"
-msgstr "%1x"
-
 #: modules/gui/qt/player/qml/TracksListPage.qml:100
 msgid "Video Tracks"
 msgstr "Tracaichean video"
@@ -9131,10 +9177,6 @@ msgstr "Uidheaman-smachd a' chluicheadair"
 #: modules/gui/qt/player/qml/ControlBar.qml
 msgid "This time is not in the media"
 msgstr "Chan eil an t-àm seo sa mheadhan"
-
-#: modules/gui/qt/player/qml/ControlBar.qml:437
-msgid "%1 (%2x)"
-msgstr "%1 (%2x)"
 
 #: modules/gui/qt/player/qml/ControlBar.qml:452
 msgid "Progress"
@@ -9493,16 +9535,6 @@ msgstr "Chan eil an neach-ealain ri fhaighinn"
 msgid "Open player"
 msgstr "Fosgail an cluicheadair"
 
-#: modules/gui/qt/player/qml/controlbarcontrols/ArtworkInfoWidget.qml:186
-msgid ""
-"%1\n"
-"%2\n"
-"%3"
-msgstr ""
-"%1\n"
-"%2\n"
-"%3"
-
 #: modules/gui/qt/player/qml/controlbarcontrols/AtoBButton.qml:29
 msgid "A to B Loop"
 msgstr "Lùb o A gu B"
@@ -9546,10 +9578,6 @@ msgstr "Ath-chluich aonan"
 #: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:36
 msgid "change playback speed"
 msgstr "atharraich astar na cluiche"
-
-#: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:76
-msgid "1x"
-msgstr "1x"
 
 #: modules/gui/qt/player/qml/controlbarcontrols/PlaylistNameWidget.qml:24
 msgid "Play Queue (%1/%2)"
@@ -10177,16 +10205,16 @@ msgstr ""
 msgid "The installer couldn't be saved to %1."
 msgstr "Cha b' urrainn dhuinn an stàlaichear a shàbhaladh gu %1."
 
+#: modules/gui/qt/util/redesign_updater.cpp:1398
+#: modules/gui/qt/util/redesign_updater.cpp:1436
+msgid "The installer couldn't be started."
+msgstr "Cha b' urrainn dhuinn an stàlaichear a thòiseachadh."
+
 #: modules/gui/qt/util/redesign_updater.cpp:1635
 msgid ""
 "The update couldn't be prepared on this Mac. Download it from the release "
 "page."
 msgstr "Cha b' urrainn dhuinn an t-ùrachadh ullachadh air a' choimpiutair Mac seo. Luchdaich a-nuas e o dhuilleag an sgaoilidh."
-
-#: modules/gui/qt/util/redesign_updater.cpp:1398
-#: modules/gui/qt/util/redesign_updater.cpp:1436
-msgid "The installer couldn't be started."
-msgstr "Cha b' urrainn dhuinn an stàlaichear a thòiseachadh."
 
 #: modules/gui/qt/util/renderer_manager.cpp:896
 msgid ""

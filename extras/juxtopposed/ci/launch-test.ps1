@@ -127,9 +127,17 @@ function Wait-Exit($process, [int]$seconds, [string]$what, [string]$name) {
     else { Note "ok: $what ended (exit code 0)" }
 }
 
-# 1. The interface: its window, then quit over the rc interface
+# 1. The interface: its window, then quit over the rc interface. Meanwhile it
+# shows a tool tip inside itself (VLC_REDESIGN_TEST_TOOLTIP, issue #282: where
+# the interface is a child window of the main one, the first such tool tip
+# left it deaf to the mouse; that layout is run 1a); looked for in the log below
 $port = 4212
-$process = Start-Vlc 'interface' @('--extraintf=rc', "--rc-host=127.0.0.1:$port")
+$env:VLC_REDESIGN_TEST_TOOLTIP = '1'
+try {
+    $process = Start-Vlc 'interface' @('--extraintf=rc', "--rc-host=127.0.0.1:$port")
+} finally {
+    Remove-Item Env:VLC_REDESIGN_TEST_TOOLTIP -ErrorAction SilentlyContinue
+}
 $watch = [Diagnostics.Stopwatch]::StartNew()
 $window = $false
 while ($watch.Elapsed.TotalSeconds -lt 60 -and -not $process.HasExited) {
@@ -139,7 +147,15 @@ while ($watch.Elapsed.TotalSeconds -lt 60 -and -not $process.HasExited) {
 }
 if ($window) { Note ("ok: window after {0:N1} s" -f $watch.Elapsed.TotalSeconds) }
 else { Fail 'no window within 60 s' }
-Start-Sleep 3
+# (the tool tip is shown a second after the interface loaded and looked at a
+# second later: up to 10 s for its line)
+$interfaceLog = Join-Path $work 'interface.log'
+$watch.Restart()
+while ($watch.Elapsed.TotalSeconds -lt 10 -and -not $process.HasExited) {
+    if ($watch.Elapsed.TotalSeconds -ge 3 -and (Test-Path $interfaceLog) -and
+        (Select-String -Path $interfaceLog -Pattern 'tool tip test:' -SimpleMatch -Quiet)) { break }
+    Start-Sleep -Milliseconds 500
+}
 try {
     $client = New-Object Net.Sockets.TcpClient('127.0.0.1', $port)
     $writer = New-Object IO.StreamWriter($client.GetStream())
@@ -150,6 +166,67 @@ try {
     Fail "rc interface: $_"
 }
 Wait-Exit $process 20 'the interface' 'interface'
+$toolTip = if (Test-Path $interfaceLog) { Select-String -Path $interfaceLog -Pattern 'tool tip test:' -SimpleMatch | Select-Object -Last 1 }
+if (-not $toolTip) {
+    Fail 'the tool tip test: its line is not in the log (interface.log)'
+} elseif ($toolTip.Line -like "*shown inside the interface, the interface's window takes the mouse as before*") {
+    Note 'ok: a tool tip shown inside the interface leaves it taking the mouse'
+} else {
+    Fail ("the tool tip test: " + ($toolTip.Line -replace '^.*tool tip test: ', ''))
+}
+# (the compositor's own guard took the mark off: something marked the interface)
+$marked = "the interface's window was marked transparent for input"
+if ((Test-Path $interfaceLog) -and (Select-String -Path $interfaceLog -Pattern $marked -SimpleMatch -Quiet)) {
+    Fail "the interface: $marked (interface.log)"
+}
+
+# 1a. The same where the interface is a child window of the main one, the
+# layout of macOS (issue #282): on Windows the software renderer has it
+# (QT_QUICK_BACKEND=software, the platform compositor). The released 0.9.4
+# fails here: the tool tip marked the interface transparent for input. Where
+# this renderer shows no interface, or its line never comes, the run says so
+# and counts for nothing: only a marked interface fails it.
+$port = 4213
+$env:VLC_REDESIGN_TEST_TOOLTIP = '1'
+$env:QT_QUICK_BACKEND = 'software'
+try {
+    $process = Start-Vlc 'interface-child' @('--extraintf=rc', "--rc-host=127.0.0.1:$port")
+} finally {
+    Remove-Item Env:VLC_REDESIGN_TEST_TOOLTIP -ErrorAction SilentlyContinue
+    Remove-Item Env:QT_QUICK_BACKEND -ErrorAction SilentlyContinue
+}
+$childLog = Join-Path $work 'interface-child.log'
+$watch = [Diagnostics.Stopwatch]::StartNew()
+while ($watch.Elapsed.TotalSeconds -lt 40 -and -not $process.HasExited) {
+    if ($watch.Elapsed.TotalSeconds -ge 3 -and (Test-Path $childLog) -and
+        (Select-String -Path $childLog -Pattern 'tool tip test:' -SimpleMatch -Quiet)) { break }
+    Start-Sleep -Milliseconds 500
+}
+try {
+    $client = New-Object Net.Sockets.TcpClient('127.0.0.1', $port)
+    $writer = New-Object IO.StreamWriter($client.GetStream())
+    $writer.Write("quit`n"); $writer.Flush()
+    Start-Sleep 1
+    $client.Close()
+} catch {
+    Note "  the interface as a child window: no rc interface ($_)"
+}
+if (-not $process.WaitForExit(20000)) {
+    Note '  the interface as a child window: it did not end within 20 s, ended here'
+    try { $process.Kill() } catch { }
+}
+$toolTip = if (Test-Path $childLog) { Select-String -Path $childLog -Pattern 'tool tip test:' -SimpleMatch | Select-Object -Last 1 }
+$child = $toolTip -and $toolTip.Line -like '*(the interface is a child window)*'
+if ((Test-Path $childLog) -and (Select-String -Path $childLog -Pattern $marked -SimpleMatch -Quiet)) {
+    Fail "the interface as a child window: $marked (interface-child.log)"
+} elseif ($toolTip -and $toolTip.Line -like "*no longer takes the mouse*") {
+    Fail ("the interface as a child window, the tool tip test: " + ($toolTip.Line -replace '^.*tool tip test: ', ''))
+} elseif ($toolTip -and $toolTip.Line -like "*shown inside the interface, the interface's window takes the mouse as before*") {
+    Note ("ok: a tool tip shown inside the interface leaves it taking the mouse, the interface " +
+          $(if ($child) { 'a child window' } else { 'NOT a child window here (another compositor)' }))
+} else {
+    Note '  the interface as a child window: the tool tip test gave no line (interface-child.log), not counted'
+}
 
 # 1b. The same with a graphics driver that takes long to start: closing must
 # not wait for it (the interface once ended only when the driver had started:

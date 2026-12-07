@@ -10,6 +10,10 @@ Popup {
     id: root
     signal confirmed()
 
+    // (a question VLC asks: no rule of a theme is given to it,
+    // MainCtx.paletteRuleScope)
+    readonly property bool themeProtected: true
+
     modal: true
     focus: true
     closePolicy: Popup.CloseOnEscape

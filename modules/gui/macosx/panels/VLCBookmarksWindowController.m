@@ -80,23 +80,39 @@
     [NSNotificationCenter.defaultCenter removeObserver:self];
 }
 
+- (VLCBookmarksTableViewDataSource *)bookmarksDataSource
+{
+    if (_tableViewDataSource == nil) {
+        _tableViewDataSource = [[VLCBookmarksTableViewDataSource alloc] init];
+    }
+    return _tableViewDataSource;
+}
+
 - (void)windowDidLoad
 {
     [self.window setCollectionBehavior: NSWindowCollectionBehaviorFullScreenAuxiliary];
 
-    _tableViewDataSource = [[VLCBookmarksTableViewDataSource alloc] initWithTableView:_dataTable];
+    VLCBookmarksTableViewDataSource * const dataSource = self.bookmarksDataSource;
+    dataSource.tableView = _dataTable;
     _tableViewDelegate = [[VLCBookmarksTableViewDelegate alloc] initWithBookmarksWindowController:self];
 
-    _dataTable.dataSource = _tableViewDataSource;
+    _dataTable.dataSource = dataSource;
     _dataTable.delegate = _tableViewDelegate;
     _dataTable.action = @selector(goToBookmark:);
     _dataTable.target = self;
 
     /* main window */
     [self.window setTitle: _NS("Bookmarks")];
-    [_addButton setTitle: _NS("Add")];
-    [_clearButton setTitle: _NS("Clear")];
-    [_removeButton setTitle: _NS("Remove")];
+    _addButton.toolTip = _NS("Add Bookmark");
+    _addButton.accessibilityLabel = _addButton.toolTip;
+    _removeButton.toolTip = _NS("Remove Bookmark");
+    _removeButton.accessibilityLabel = _removeButton.toolTip;
+    _clearButton.toolTip = _NS("Clear All Bookmarks");
+    _clearButton.accessibilityLabel = _clearButton.toolTip;
+    [_clearButton bind:NSEnabledBinding
+              toObject:dataSource
+           withKeyPath:@"bookmarks.@count"
+               options:nil];
     [[[_dataTable tableColumnWithIdentifier:VLCBookmarksTableViewNameTableColumnIdentifier] headerCell]
      setStringValue: _NS("Name")];
     [[[_dataTable tableColumnWithIdentifier:VLCBookmarksTableViewDescriptionTableColumnIdentifier] headerCell]
@@ -114,12 +130,17 @@
 
 - (IBAction)toggleWindow:(id)sender
 {
-    if ([self.window isVisible])
+    if (self.window.isVisible) {
         [self.window orderOut:sender];
-    else {
-        [self.window setLevel: VLCMain.sharedInstance.voutProvider.currentStatusWindowLevel];
-        [self.window makeKeyAndOrderFront:sender];
+    } else {
+        [self showWindow:sender];
     }
+}
+
+- (void)showWindow:(id)sender
+{
+    self.window.level = VLCMain.sharedInstance.voutProvider.currentStatusWindowLevel;
+    [self.window makeKeyAndOrderFront:sender];
 }
 
 -(void)inputChangedEvent:(NSNotification *)o_notification

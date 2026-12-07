@@ -74,6 +74,11 @@
 #include "util/sgmanipulator.hpp"
 #include "util/pointingtooltipattached.hpp"
 #include "util/accessible_compat_attached.hpp"
+#ifdef QT_QUICK_PRIVATE
+#include "widgets/native/shadereffectext.hpp"
+#else
+#warning "Qt Quick private headers are not available, batch rendering will not be applicable in some cases."
+#endif
 
 #include "dialogs/help/aboutmodel.hpp"
 #include "dialogs/dialogs_provider.hpp"
@@ -264,6 +269,8 @@ bool MainUI::setup(QQmlEngine* engine)
                              new ThumbnailImageProvider(m_intf));
     // Icons of the redesign in the light theme
     engine->addImageProvider(QLatin1String(RedesignIconProvider::providerId), new RedesignIconProvider());
+    // a custom theme's own icons (a PNG written in the theme)
+    engine->addImageProvider(QLatin1String(ThemeIconProvider::providerId), new ThemeIconProvider());
     engine->addUrlInterceptor(new RedesignIconInterceptor(m_mainCtx, engine));
 
     // (the start-up's steps in the log: where a slow start spends its time)
@@ -560,6 +567,9 @@ void MainUI::registerQMLTypes()
         qmlRegisterTypesAndRevisions<RoundedCornerMask>( uri, versionMajor );
         qmlRegisterTypesAndRevisions<FadingEdgeMask>( uri, versionMajor );
         qmlRegisterTypesAndRevisions<PointingToolTipAttached>( uri, versionMajor );
+#ifdef QT_QUICK_PRIVATE
+        qmlRegisterTypesAndRevisions<ShaderEffectExt>(uri, versionMajor);
+#endif
 
         qmlRegisterModule(uri, versionMajor, versionMinor);
         qmlProtectModule(uri, versionMajor);

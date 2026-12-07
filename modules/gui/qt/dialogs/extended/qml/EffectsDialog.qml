@@ -374,7 +374,7 @@ T.Popup {
                 contentItem: Text {
                     textFormat: Text.PlainText
                     text: parent.text
-                    color: parent.enabled ? "#0E0E0E" : root.c(VLCStyle.redesign.textDisabled)
+                    color: parent.enabled ? VLCStyle.redesign.tinted("#0E0E0E") : root.c(VLCStyle.redesign.textDisabled)
                     font.family: VLCStyle.redesign.fontFamily
                     font.pixelSize: VLCStyle.dp(14, VLCStyle.scale)
                     font.weight: Font.Medium

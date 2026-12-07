@@ -51,7 +51,7 @@ T.Control {
         color: VLCStyle.redesign.color(VLCStyle.redesign.playerControlBackground, "#ababaa")
         radius: VLCStyle.dp(14, VLCStyle.scale)
         border.width: root.lightTheme || VLCStyle.redesign.highContrast ? 1 : 0
-        border.color: VLCStyle.redesign.highContrast ? VLCStyle.redesign.border : "#858585"
+        border.color: VLCStyle.redesign.highContrast ? VLCStyle.redesign.border : VLCStyle.redesign.tinted("#858585")
 
         // Figma: drop shadow 0 0, blur 11.8, #000000 38 %
         Widgets.RoundedRectangleShadow {
@@ -233,7 +233,7 @@ T.Control {
             height: VLCStyle.dp(19, VLCStyle.scale)
             textFormat: Text.PlainText
             text: Player.name
-            color: VLCStyle.redesign.highContrast || !root.lightTheme ? VLCStyle.redesign.textSecondary : "#4d4d4d"
+            color: VLCStyle.redesign.highContrast || !root.lightTheme ? VLCStyle.redesign.textSecondary : VLCStyle.redesign.tinted("#4d4d4d")
             elide: Text.ElideRight
             // (from the right in a right to left layout)
             horizontalAlignment: Text.AlignLeft
@@ -299,7 +299,7 @@ T.Control {
                         height: VLCStyle.dp(19, VLCStyle.scale)
                         textFormat: Text.PlainText
                         text: detail.modelData.label
-                        color: VLCStyle.redesign.highContrast || !root.lightTheme ? VLCStyle.redesign.textSecondary : "#4d4d4d"
+                        color: VLCStyle.redesign.highContrast || !root.lightTheme ? VLCStyle.redesign.textSecondary : VLCStyle.redesign.tinted("#4d4d4d")
                         elide: Text.ElideRight
                         font.family: VLCStyle.redesign.fontFamily
                         font.pixelSize: VLCStyle.dp(16, VLCStyle.scale)

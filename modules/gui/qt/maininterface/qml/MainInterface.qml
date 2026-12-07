@@ -66,7 +66,9 @@ Item {
                                                  g_mainInterface.width, g_mainInterface.height)
     function _fitOverlay() {
         const overlay = Overlay.overlay
-        if (!overlay || Qt.platform.os === "windows")
+        // (Windows: the same rectangle, until the theme editor takes a side
+        // of the window: the dialogs keep to the interface then too)
+        if (!overlay || (Qt.platform.os === "windows" && !_insetUsed))
             return
         const r = _overlayRect
         if (overlay.x !== r.x) overlay.x = r.x
@@ -75,10 +77,19 @@ Item {
         if (overlay.height !== r.height) overlay.height = r.height
     }
     on_OverlayRectChanged: _fitOverlay()
+    property bool _insetUsed: false
+    Connections {
+        target: VLCStyle
+        function onThemeEditorInsetChanged() {
+            if (VLCStyle.themeEditorInset > 0)
+                root._insetUsed = true
+            root._fitOverlay()
+        }
+    }
     Component.onCompleted: _fitOverlay()
     Connections {
         // Qt puts it back on the whole window when the window is resized
-        target: Qt.platform.os === "windows" ? null : Overlay.overlay
+        target: (Qt.platform.os === "windows" && !root._insetUsed) ? null : Overlay.overlay
         function onXChanged() { root._fitOverlay() }
         function onYChanged() { root._fitOverlay() }
         function onWidthChanged() { root._fitOverlay() }
@@ -87,7 +98,52 @@ Item {
 
     // (on the interface: not over the margin of the extended frame elsewhere
     // than on Windows, where they are the same)
-    SetupDialogs { anchors.fill: g_mainInterface; z: 20 }
+    SetupDialogs { id: setupDialogs; anchors.fill: g_mainInterface; z: 20 }
+
+    // The theme editor: a window of its own beside this one, made when first
+    // asked for (Settings > Appearance > Colors > Edit theme), on the palette
+    // shown; and its element picker, over the whole interface while it picks
+    Loader {
+        id: themeEditorLoader
+        active: false
+        sourceComponent: ThemeEditor {}
+    }
+    Connections {
+        target: VLCStyle
+        function onThemeEditorRequested() {
+            themeEditorLoader.active = true
+            themeEditorLoader.item.openWith(MainCtx.paletteChoice, MainCtx.paletteTheme, VLCStyle.redesign.accent)
+        }
+    }
+    ThemeElementPicker {
+        id: themeElementPicker
+        anchors.fill: g_mainInterface
+        scope: g_mainInterface
+        z: 300
+    }
+    // the theme's rules for the elements (any property of any of them),
+    // applied to the whole window: the interface, its dialogs and menus
+    ThemeStyler {
+        scope: root.Window.contentItem
+        skip: [themeElementPicker, themeHighlight]
+        // (the interface, the dialogs over it, the update's notice: no
+        // rule of a theme puts one over another, nor moves what the notice
+        // and the dialogs take their place from)
+        layers: root
+        fixed: [g_mainInterface, setupDialogs]
+    }
+    // the elements a rule of the theme names, while the editor shows them
+    ThemeHighlight {
+        id: themeHighlight
+        anchors.fill: g_mainInterface
+        z: 299
+    }
+    // a theme that hid or broke the interface: back to the design's own look
+    Shortcut {
+        sequence: "Ctrl+Alt+Shift+T"
+        context: Qt.ApplicationShortcut
+        onActivated: MainCtx.savePalette("original", MainCtx.paletteTheme)
+    }
 
     RedesignUpdateBanner {
         z: 19
@@ -113,8 +169,14 @@ Item {
 
         anchors.fill: parent
         anchors.topMargin: MainCtx.windowExtendedMargin
-        anchors.leftMargin: MainCtx.windowExtendedMargin
-        anchors.rightMargin: MainCtx.windowExtendedMargin
+        // (the theme editor over a side of the window, when there is no room
+        // beside it, maximized or full screen: the interface beside it)
+        // (the margins are mirrored with the interface, right to left: the
+        // side is the window's)
+        readonly property bool _insetAtLeftAnchor: VLCStyle.themeEditorInsetOnLeft
+                                                   !== (Qt.application.layoutDirection === Qt.RightToLeft)
+        anchors.leftMargin: MainCtx.windowExtendedMargin + (_insetAtLeftAnchor ? VLCStyle.themeEditorInset : 0)
+        anchors.rightMargin: MainCtx.windowExtendedMargin + (_insetAtLeftAnchor ? 0 : VLCStyle.themeEditorInset)
         anchors.bottomMargin: MainCtx.windowExtendedMargin
 
         Binding {

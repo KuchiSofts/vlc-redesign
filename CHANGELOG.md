@@ -7,7 +7,7 @@ For changes to VLC itself, see [NEWS](NEWS).
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each section groups changes by
 what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `725c70cd13` (2026-12-02).
 
-**Contents:** [Unreleased](#unreleased) · [0.9.4](#094--2026-12-02) · [0.9.3](#093--2026-11-30) · [0.9.2](#092--2026-11-30) · [0.9.1](#091--2026-11-29) · [0.9.0](#090--2026-11-28) · [0.8.9](#089--2026-11-27) · [0.8.8](#088--2026-11-26) · [0.8.7](#087--2026-11-26) · [0.8.6](#086--2026-11-26) · [0.8.5](#085--2026-11-26) · [0.8.4](#084--2026-11-26) · [0.8.3](#083--2026-11-25) · [0.8.2](#082--2026-11-23) · [0.8.1](#081--2026-11-23) · [0.8.0](#080--2026-11-23) · [0.7.8](#078--2026-11-22) · [0.7.7](#077--2026-11-22) · [0.7.6](#076--2026-11-22) · [0.7.5](#075--2026-11-18) · [0.7.4](#074--2026-11-17) · [0.7.3](#073--2026-11-17) · [0.7.2](#072--2026-11-16) · [0.7.1](#071--2026-11-16) · [0.7.0](#070--2026-11-16) · [0.6.9](#069--2026-11-15) · [0.6.8](#068--2026-11-15) · [0.6.7](#067--2026-11-15) · [0.6.6](#066--2026-11-14) · [0.6.5](#065--2026-11-14) · [0.6.4](#064--2026-11-14) · [0.6.3](#063--2026-11-13) · [0.6.2](#062--2026-11-12) · [0.6.1](#061--2026-11-12) · [0.6.0](#060--2026-11-11) · [0.5.8](#058--2026-11-08) · [0.5.7](#057--2026-11-08) · [0.5.6](#056--2026-11-07) · [0.5.5](#055--2026-11-07) · [0.5.4](#054--2026-11-06) · [0.5.3](#053--2026-11-06) · [0.5.2](#052--2026-11-02) · [0.5.1](#051--2026-11-01) · [0.5.0](#050--2026-10-31) · [0.4.1](#041--2026-10-30) · [0.4.0](#040--2026-10-30) · [0.3.1](#031--2026-10-25) · [0.3.0](#030--2026-10-25) · [0.2.6](#026--2026-10-22) · [0.2.5](#025--2026-10-22) · [0.2.4](#024--2026-10-22) · [0.2.3](#023--2026-10-20) · [0.2.2](#022--2026-10-20) · [0.2.1](#021--2026-10-20) · [0.2.0](#020--2026-10-20) · [0.1.0](#010--2026-10-20) · [M3](#m3--dialogs-settings-and-playback-tools--2026-10-13) ·
+**Contents:** [Unreleased](#unreleased) · [0.9.5](#095--2026-12-07) · [0.9.4](#094--2026-12-02) · [0.9.3](#093--2026-11-30) · [0.9.2](#092--2026-11-30) · [0.9.1](#091--2026-11-29) · [0.9.0](#090--2026-11-28) · [0.8.9](#089--2026-11-27) · [0.8.8](#088--2026-11-26) · [0.8.7](#087--2026-11-26) · [0.8.6](#086--2026-11-26) · [0.8.5](#085--2026-11-26) · [0.8.4](#084--2026-11-26) · [0.8.3](#083--2026-11-25) · [0.8.2](#082--2026-11-23) · [0.8.1](#081--2026-11-23) · [0.8.0](#080--2026-11-23) · [0.7.8](#078--2026-11-22) · [0.7.7](#077--2026-11-22) · [0.7.6](#076--2026-11-22) · [0.7.5](#075--2026-11-18) · [0.7.4](#074--2026-11-17) · [0.7.3](#073--2026-11-17) · [0.7.2](#072--2026-11-16) · [0.7.1](#071--2026-11-16) · [0.7.0](#070--2026-11-16) · [0.6.9](#069--2026-11-15) · [0.6.8](#068--2026-11-15) · [0.6.7](#067--2026-11-15) · [0.6.6](#066--2026-11-14) · [0.6.5](#065--2026-11-14) · [0.6.4](#064--2026-11-14) · [0.6.3](#063--2026-11-13) · [0.6.2](#062--2026-11-12) · [0.6.1](#061--2026-11-12) · [0.6.0](#060--2026-11-11) · [0.5.8](#058--2026-11-08) · [0.5.7](#057--2026-11-08) · [0.5.6](#056--2026-11-07) · [0.5.5](#055--2026-11-07) · [0.5.4](#054--2026-11-06) · [0.5.3](#053--2026-11-06) · [0.5.2](#052--2026-11-02) · [0.5.1](#051--2026-11-01) · [0.5.0](#050--2026-10-31) · [0.4.1](#041--2026-10-30) · [0.4.0](#040--2026-10-30) · [0.3.1](#031--2026-10-25) · [0.3.0](#030--2026-10-25) · [0.2.6](#026--2026-10-22) · [0.2.5](#025--2026-10-22) · [0.2.4](#024--2026-10-22) · [0.2.3](#023--2026-10-20) · [0.2.2](#022--2026-10-20) · [0.2.1](#021--2026-10-20) · [0.2.0](#020--2026-10-20) · [0.1.0](#010--2026-10-20) · [M3](#m3--dialogs-settings-and-playback-tools--2026-10-13) ·
 [M2](#m2--library-playlists-and-subtitles--2026-10-13) · [M1](#m1--first-native-shell-and-player--2026-10-12) ·
 [M0](#m0--baseline-and-build--2026-10-12) · [Differences from upstream VLC](#differences-from-upstream-vlc)
 
@@ -15,15 +15,99 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+## [0.9.5] · 2026-12-07
+
+An update release of every app: the theme editor (17 themes to start from, your own colors, fonts and icons
+for any element, shared as text that can only set looks), Customize Player with Undo, a Delete file button,
+your own picture for an artist, a thin border around the video and moving the window by its video (options,
+off). Live TV is safer on all of them: a playlist from the internet can no longer make an app read the
+device's own files. Android 0.9.5 adds a fast-scroll thumb to long drop-down lists. With VideoLAN's latest
+fixes.
+
+### Added
+
+- **Customize Player**: a remove button on each control, Undo and Redo (Ctrl+Z, Ctrl+Y), and a dot on
+  the palette's items the player already has.
+- **Colors** (Settings > General > Appearance): the design's own greys, Slate (a cool blue-grey), or a
+  theme of your own.
+- **Theme editor**: on the side of VLC's window. Pick any single element and change its colors, size, font or icon.
+- **Themes**: 17 to start from (Indigo, the neons), shown live as you edit.
+- **Theme code**: the CSS beside the visual side, with completion; a rule's elements light up in VLC.
+- **Theme states**: a rule can hold only while an element is hovered, pressed, focused, checked, selected or disabled.
+- **Sharing themes**: Copy, Paste, Import, Export; a theme can only set numbers, colors, fonts and icons.
+- **A shared theme cannot hide a question**: what VLC asks and the update's notice take its colors, none of its rules.
+- **A theme costs nothing at rest**: its rules are matched only where the interface's elements changed.
+- **Any accent color**: a tenth accent cell opens a color picker.
+- **Delete file on the play bar** (discussion #288): a button you can add in Customize interface. It asks,
+  plays the next item and moves the file to the Recycle Bin (the Trash on macOS and Linux).
+- **Border around the video** (discussion #285): its width in pixels in Settings, kept or hidden with the controls
+  (Settings > Interface > Playback Controls). 1 pixel by default; Hide UI draws the same border.
+- **Move the window by dragging the video** (discussion #285): an option, off (Settings > Interface > Window).
+- **A picture of your own for an artist** (discussion #290): an option, off (Settings > Library > Metadata & Artwork).
+- **Android: a fast-scroll thumb** on long drop-down lists (discussion #269).
+
+### Fixed
+
+- **macOS: the player no longer stops answering the mouse** (#282): a button's tooltip caused it.
+- A spacer added in Customize Player can be removed again.
+- The library beside the video follows Edit Sidebar: the rows hidden there no longer come back.
+- A tooltip in a second window made that window ignore the mouse.
+- Hide UI: the video follows the window's size after it was hidden (started in Hide UI, it kept its first size).
+- Theme editor: the code lines newly in view are drawn when its panel grows.
+- Theme editor: a picture chosen for an icon (a file named @2x too) fills the icon at its full size.
+- Delete file: a file another program holds is retried, then the next item plays; the path in the question copies whole.
+- Live TV: Jellyfin, Emby, Tvheadend, NextPVR, Channels DVR and HDHomeRun sources show their guide again.
+- Subtitle services: a service that needs a key is saved on only with its key, as its switch shows it.
+- Android: Live TV: a source given another address no longer shows the channels of the old one.
+
+### Security
+
+- Live TV: a playlist's download follows a redirection to a web address only, and its address stays out of the log.
+- Updater: a damaged small update is refused before it is unpacked; on Linux the AppImage replaced is the one running.
+- Themes: a PNG icon is checked chunk by chunk; sizes, gaps and scale have limits of their own.
+- A subtitle's language code is checked before it becomes part of a file name.
+- Themes: no rule reaches the layer VLC's questions are in or puts anything over them; a crash while a theme's
+  rules were new is counted even with two VLC windows open.
+- Live TV: a guide named by a playlist on this computer opens only a file of this computer, never a server's share.
+- Updater: the installer is started only by a path that leads to the very file that was checked.
+- Windows: VLC's messages go to the system's debugger output in debug builds only.
+- Themes: no rule can stretch the title bar's drag strip over a question, or follow a tooltip into one.
+- Android and Samsung TV: Live TV: a playlist from the internet or a server can no longer make the app read
+  the device's own files as its guide (on Android, as a channel's logo either).
+- Live TV: a guide named after a Windows device (COM1, NUL, "COM3:") is never opened.
+
 ### Technical
 
+- Launch tests on every platform: a tool tip is shown inside the interface, and the interface must take
+  the mouse as before (`VLC_REDESIGN_TEST_TOOLTIP`, #282).
 - Version 0.9.5 started (VLC_REDESIGN_VERSION).
 - Translations: Swedish, by a volunteer on Weblate (five texts of the subtitles' display area).
+- Translations: the new texts (theme editor, artist pictures, border, window drag, Delete file) in all 72
+  languages; Dutch and Estonian by volunteers on Weblate.
+- Weblate: 39 texts that read the same in every language (key names, brands) stay out of it.
 - VideoLAN's master merged up to `3c535bf7b7` (2026-12-02, 7 commits): the MKV demuxer handles the
   exceptions of its track parsing; zvbi without its GPL-2-only parts.
 - Weblate: the catalogs exported against VideoLAN's master as merged here (`3c535bf7b7`).
+- VideoLAN's master merged up to `f3db8b2206` (2026-12-02, 1 commit): FFmpeg 9.1 in the contribs.
+- VideoLAN's master merged up to `a446f1d592` (2026-12-03, 2 commits): macOS code signing applies the
+  entitlements and the hardened runtime to executables only.
+- VideoLAN's master merged up to `dbfa2e7382` (2026-12-03, 2 commits): the game music library 0.6.6, a lock
+  removed from the Matroska reader's start.
+- VideoLAN's master merged up to `046110d848` (2026-12-03, 1 commit): after a seek the decoder shows every
+  frame again when frame dropping is off.
+- VideoLAN's master merged up to `3526ec09fc` (2026-12-07, 2 commits): a D3D11 texture leak fixed.
+- VideoLAN's master merged up to `277d9be723` (2026-12-07, 133 commits): subtitle, DVD and macOS fixes;
+  the redesign's controls keep their look.
+- VideoLAN's master merged up to `42652fdd24` (2026-12-03, 1 commit): the old macOS preferences do not ask
+  for the web interface's password when that interface is not built.
+- VideoLAN's master merged up to `18011914ad` (2026-12-03, 21 commits): channel maps as tables, DVD LPCM 3 and
+  5 channels with a centre, VideoToolbox 4:2:2 and 4:4:4 output, Liquid Glass for the macOS video title bar.
+  Two of its slips fixed here: Android's channel order skipped every second channel; PSP ATRAC3plus 5.1,
+  6.1 and 7.1 had one channel too few.
 - The release publisher also asks each workflow's own list of runs when GitHub's list by commit
   leaves a run out (it left out the Windows build of the 0.9.4 release commit).
+- The design check fails on a QML file that uses another module's type or singleton without its import.
+- Linux builds: the package and Flathub downloads of the images and the Flatpak are tried again when they fail (up to four times).
 
 ## [0.9.4] · 2026-12-02
 

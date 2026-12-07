@@ -73,6 +73,7 @@
 #include <cstring>
 #include <math.h>
 #ifdef _WIN32
+#include <QOperatingSystemVersion>
 #include <wrl/client.h>
 #endif
 
@@ -771,6 +772,14 @@ SPrefsPanel::SPrefsPanel( qt_intf_t *_p_intf, QWidget *_parent,
                 const QStringList& styles = QStyleFactory::keys();
                 for ( const auto& i : styles )
                 {
+#ifdef _WIN32
+                    if( QOperatingSystemVersion::current() < QOperatingSystemVersion::Windows10 )
+                    {
+                        // Windows 11 style is broken on Windows < 10:
+                        if( i == QLatin1String( "windows11" ) )
+                            continue;
+                    }
+#endif
                     ui.stylesCombo->addItem( i, i );
                 }
                 const auto style = getSettings()->value( styleSettingsKey );

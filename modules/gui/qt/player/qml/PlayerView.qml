@@ -105,10 +105,21 @@ FocusScope {
     // of the bar color on its sides (none next to the compact library), 1 px
     // under the top bar, corners of 9 px (19 less half the border)
     // Without the bars (Figma "Player - hide UI") the frame is 10 px on
-    // every side
+    // every side, unless it hides with them (below)
     // In fullscreen the video fills the screen: no frame, no corners
+    // Its width is a setting (discussion #285), in pixels: 1 unless changed,
+    // 0 for none, the design's 10; the corners follow it. It stays when the
+    // controls hide over the video (the picture keeps its size), unless a
+    // second setting says it goes with them: the video fills the window then
     readonly property bool _fullscreen: MainCtx.intfMainWindow.visibility === Window.FullScreen
-    readonly property real _videoInset: (MainCtx.hasEmbededVideo && !_fullscreen) ? VLCStyle.dp(10, VLCStyle.scale) : 0
+    readonly property real _frameWidth: VLCStyle.dp(MainCtx.videoFrame, VLCStyle.scale)
+    // Where the pointer last moved in the window, on the video or on its
+    // border: one place for both, so the border coming or going under a
+    // still pointer (it changes which of the two is under it) is no move
+    property point _pointerPlace: Qt.point(-1, -1)
+    readonly property bool _frameHidden: MainCtx.videoFrameAutoHide && !_controlsUnderVideo
+                                         && playerToolbarVisibilityFSM.started && !playerToolbarVisibilityFSM.isVisible
+    readonly property real _videoInset: (MainCtx.hasEmbededVideo && !_fullscreen && !_frameHidden) ? _frameWidth : 0
     readonly property real _videoTopInset: (!MainCtx.hasEmbededVideo || _fullscreen) ? 0
                                            : _controlsUnderVideo ? VLCStyle.dp(1, VLCStyle.scale)
                                                                  : _videoInset
@@ -117,7 +128,6 @@ FocusScope {
     readonly property bool _castTrouble: Player.rendererManager.useRenderer
                                          && (Player.rendererManager.castStatus === RendererManager.CastFailed
                                              || Player.rendererManager.firewallBlocked)
-    readonly property real _videoRadius: VLCStyle.dp(9, VLCStyle.scale)
 
     // Right to left (Hebrew, Arabic...): the player mirrored, the library
     // and the queue on the other sides; the bar keeps its order (ControlBar)
@@ -131,6 +141,13 @@ FocusScope {
 
     // Events
 
+    // (VLC Redesign: set for as long as the player is shown, as before.
+    // VideoLAN binds it to "no menu of the control bar is open" since
+    // 2026-12, for the keyboard to walk their small menus. The redesign's
+    // panels (Effects, Settings, HDR, Languages and tracks) turn the
+    // shortcuts off themselves while they are open, with
+    // MainCtx.useGlobalShortcuts; the binding would only reach the two small
+    // popups left, of the speed and the teletext buttons)
     Component.onCompleted: MainCtx.preferHotkeys = true
     Component.onDestruction: MainCtx.preferHotkeys = false
 
@@ -257,65 +274,29 @@ FocusScope {
     }
 
 
-    // Drawn beside the video only: anything over it would hide the video
-    // layer, which is under the interface
-    // left, right, top, bottom
-    Repeater {
-        model: rootPlayer._videoInset > 0 ? 4 : 0
+    // The border around the video (VideoBorder: the same in Hide UI)
+    VideoBorder {
+        video: playerSpecializationLoader
+        visible: rootPlayer._videoInset > 0 || rootPlayer._videoTopInset > 0
+        sideWidth: rootPlayer._videoInset
+        topWidth: rootPlayer._videoTopInset
+        bottomWidth: rootPlayer._videoBottomInset
+        // none on the side of the library (the right one in a right to left
+        // layout)
+        leftBand: !(compactLibrary.visible && !rootPlayer._mirrored)
+        rightBand: !(compactLibrary.visible && rootPlayer._mirrored)
 
-        Rectangle {
-            required property int index
-
-            x: {
-                if (index === 0)
-                    return playerSpecializationLoader.x - width
-                if (index === 1)
-                    return playerSpecializationLoader.x + playerSpecializationLoader.width
-                return playerSpecializationLoader.x - rootPlayer._videoInset
-            }
-            y: index === 3 ? playerSpecializationLoader.y + playerSpecializationLoader.height
-                           : playerSpecializationLoader.y - rootPlayer._videoTopInset
-            width: {
-                if (index >= 2)
-                    return playerSpecializationLoader.width + 2 * rootPlayer._videoInset
-                // none on the side of the library (the right one in a
-                // right to left layout)
-                return (index === (rootPlayer._mirrored ? 1 : 0) && compactLibrary.visible) ? 0 : rootPlayer._videoInset
-            }
-            height: {
-                if (index === 2)
-                    return rootPlayer._videoTopInset
-                if (index === 3)
-                    return rootPlayer._videoBottomInset
-                return playerSpecializationLoader.height + rootPlayer._videoTopInset + rootPlayer._videoBottomInset
-            }
-            color: VLCStyle.redesign.color(VLCStyle.redesign.playerControlBackground, "#ababaa", VLCStyle.palette.isDark)
-        }
-    }
-
-    // The rounded corners of the frame of the video (radius 9): the bar color
-    // outside the quarter circle, its coverage as Figma draws it
-    Repeater {
-        model: rootPlayer._videoInset > 0 ? 4 : 0
-
-        // drawn 1:1 (a coloured icon is filtered half a pixel off)
-        Image {
-            // drawn at the size shown (an SVG: sharp at any scale and zoom)
-            sourceSize: Qt.size(width, height)
-            required property int index
-
-            readonly property bool atRight: index === 1 || index === 3
-            readonly property bool atBottom: index >= 2
-
-            x: atRight ? playerSpecializationLoader.x + playerSpecializationLoader.width - width
-                       : playerSpecializationLoader.x
-            y: atBottom ? playerSpecializationLoader.y + playerSpecializationLoader.height - height
-                        : playerSpecializationLoader.y
-            width: rootPlayer._videoRadius
-            height: width
-            smooth: false
-            source: "qrc:///redesign/player/corner-" + (atBottom ? "b" : "t") + (atRight ? "r" : "l")
-                    + (VLCStyle.palette.isDark ? "-dark" : "-light") + ".svg"
+        // The border is part of the player for the pointer: a move on it
+        // shows the controls that float over the video, as a move on the
+        // video does. A move is a new place in the window: the border
+        // coming back under a still pointer is none.
+        onPointerMoved: (p) => {
+            if (Math.abs(p.x - rootPlayer._pointerPlace.x) < 0.5 && Math.abs(p.y - rootPlayer._pointerPlace.y) < 0.5)
+                return
+            rootPlayer._pointerPlace = Qt.point(p.x, p.y)
+            // (the controls under the video are always there)
+            if (!rootPlayer._controlsUnderVideo)
+                playerToolbarVisibilityFSM.mouseMove()
         }
     }
 
@@ -389,6 +370,11 @@ FocusScope {
                     doubleClickEnabled: MainCtx.doubleClickAction !== 0
                     holdSpeedPlayer: MainCtx.useGlobalShortcuts ? Player : null
 
+                    // "Move the window by dragging the video" of the settings
+                    // (discussion #285), as a drag of the title bar
+                    dragMovesWindow: MainCtx.videoDragWindow && !rootPlayer._fullscreen
+                    onWindowDragRequested: MainCtx.intfMainWindow.startSystemMove()
+
                     // A visualization of a music file: the audio output made
                     // its picture, the core gives it no menu: the player's
                     TapHandler {
@@ -400,7 +386,21 @@ FocusScope {
                     // "Fullscreen controls sensitivity": in fullscreen, the
                     // controls show once the mouse moved that many pixels
                     property point lastMove: Qt.point(-1, -1)
+                    // where the pointer was in the window: the video moved
+                    // under a still pointer (its frame hidden or shown with
+                    // the controls) is no move of the mouse, which would show
+                    // the controls again as they hide
                     function onMouseMove(x, y) {
+                        // (the window's ratio, as VideoSurface multiplied by it:
+                        // the screen's differs with fractional scaling on Wayland)
+                        const dpr = MainCtx.effectiveDevicePixelRatio(Window.window) || 1
+                        const inWindow = mapToItem(null, x / dpr, y / dpr)
+                        const last = rootPlayer._pointerPlace
+                        const still = last.x >= 0 && Math.abs(inWindow.x - last.x) < 0.01
+                                      && Math.abs(inWindow.y - last.y) < 0.01
+                        if (still)
+                            return
+                        rootPlayer._pointerPlace = Qt.point(inWindow.x, inWindow.y)
                         const threshold = MainCtx.fsSensitivity
                         if (MainCtx.intfMainWindow.visibility === Window.FullScreen && threshold > 1
                                 && lastMove.x >= 0
@@ -750,16 +750,14 @@ FocusScope {
             State {
                 name: "expanded"
                 PropertyChanges {
-                    target: playlistpopup
-                    width: playlistpopup.implicitWidth
-                    visible: true
+                    playlistpopup.width: playlistpopup.implicitWidth
+                    playlistpopup.visible: true
                 }
            }, State {
                 name: "retracted"
                 PropertyChanges {
-                    target: playlistpopup
-                    width: 0
-                    visible: false
+                    playlistpopup.width: 0
+                    playlistpopup.visible: false
                 }
            }
         ]
@@ -1072,6 +1070,14 @@ FocusScope {
         identifier: (Player.hasVideoOutput || (Player.rendererManager.useRenderer && Player.rendererManager.rendererVideo
                                                && Player.videoTracks.count > 0))
                     ? PlayerControlbarModel.Videoplayer : PlayerControlbarModel.Audioplayer
+        // the bar Customize Player edits (its palette marks what it holds)
+        Binding {
+            target: VLCStyle
+            property: "customizedBar"
+            value: controlBar.identifier
+            when: VLCStyle.customizing
+            restoreMode: Binding.RestoreNone
+        }
 
         background: Rectangle {
             id: controlBarBackground

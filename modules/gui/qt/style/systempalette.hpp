@@ -119,6 +119,7 @@ public:
     COLOR_DEFINITION(orange400, "#f89a06"); //FIXME name have been chosen randomly by me
     COLOR_DEFINITION(orange200, "#e29a06"); //FIXME name have been chosen randomly by me
 
+    COLOR_DEFINITION(darkGrey100, "#0F0F0F");
     COLOR_DEFINITION(darkGrey200, "#1E1E1E");
     COLOR_DEFINITION(darkGrey300, "#212121");
     COLOR_DEFINITION(darkGrey400, "#242424");
@@ -154,6 +155,9 @@ public:
                   ColorContext::ColorName name, ColorContext::ColorState state, QColor color);
     QColor getColor(ColorContext::ColorSet colorSet,  ColorContext::ColorSection section,
                     ColorContext::ColorName name, ColorContext::ColorState state) const;
+    // (as the palette has it, before the palette of Settings > Appearance > Colors)
+    QColor rawColor(ColorContext::ColorSet colorSet,  ColorContext::ColorSection section,
+                    ColorContext::ColorName name, ColorContext::ColorState state) const;
 
     void classBegin() override { }
     void componentComplete() override;
@@ -166,6 +170,9 @@ public slots:
 signals:
     void sourceChanged();
     void paletteChanged();
+    // the palette of Settings > Appearance > Colors changed: the same colors
+    // are drawn in another one (ColorContext)
+    void tintChanged();
     void hasCSDImageChanged();
     void ctxChanged();
     void CSDMetricsChanged();

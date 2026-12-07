@@ -159,7 +159,7 @@ Item {
                         sourceSize: Qt.size(width, height)
                         source: root._dark ? "qrc:/redesign/volume-background.svg"
                                            : SVGColorImage.colorize("qrc:/redesign/volume-background.svg")
-                                                          .any({ "#090909": "#888888" }).uri()
+                                                          .any({ "#090909": VLCStyle.redesign.tinted("#888888") }).uri()
                     }
                     Item {
                         x: root.dp(1.5)

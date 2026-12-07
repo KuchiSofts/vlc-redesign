@@ -8,6 +8,7 @@
  *****************************************************************************/
 #include "playlist.hpp"
 
+#include <QRegularExpression>
 #include <QSet>
 #include <QUrl>
 #include <QUrlQuery>
@@ -466,6 +467,49 @@ bool adultText(const QString& text)
 bool looksAdult(const QString& group, const QString& name)
 {
     return adultText(group) || adultText(name);
+}
+
+QString guideAddress(const QString& address, bool localList, bool windowsPaths)
+{
+    const QString a = address.trimmed();
+    // (a path written as it is: "C:\TV\guide.xml", "/home/me/guide.xml")
+    const QUrl url = a.contains(QLatin1String("://"))
+                         ? QUrl(a)
+                         : QUrl::fromLocalFile(QString(a).replace(QLatin1Char('\\'), QLatin1Char('/')));
+    if (!url.isValid())
+        return {};
+    const QString scheme = url.scheme().toLower();
+    if (scheme == QLatin1String("http") || scheme == QLatin1String("https"))
+        return url.host().isEmpty() ? QString() : url.toString(QUrl::FullyEncoded);
+    if (!localList || !url.isLocalFile() || !url.authority().isEmpty())
+        return {};
+    // what VLC reads: the decoded path, either separator
+    QString path = url.path(QUrl::FullyDecoded);
+    path.replace(QLatin1Char('\\'), QLatin1Char('/'));
+    const bool full = windowsPaths
+        ? path.size() >= 4 && path[0] == QLatin1Char('/') && path[1].isLetter() && path[1].unicode() < 128
+              && path[2] == QLatin1Char(':') && path[3] == QLatin1Char('/')
+        : path.startsWith(QLatin1Char('/')) && !path.startsWith(QLatin1String("//"));
+    if (!full)
+        return {};
+    if (windowsPaths)
+    {
+        // (a name Windows keeps for a device in any folder, COM1, NUL,
+        // "con.xml", "COM3:": the guide's reading would wait on the device)
+        QString name = path.mid(path.lastIndexOf(QLatin1Char('/')) + 1);
+        for (int i = 0; i < name.size(); ++i)
+            if (name[i] == QLatin1Char('.') || name[i] == QLatin1Char(':'))
+            {
+                name.truncate(i);
+                break;
+            }
+        name = name.trimmed().toUpper();
+        static const QRegularExpression device(QStringLiteral("^(CON|PRN|AUX|NUL|CONIN\\$|CONOUT\\$|(COM|LPT)[0-9\\x{B9}\\x{B2}\\x{B3}])$"));
+        if (device.match(name).hasMatch())
+            return {};
+    }
+    // (what is opened is the address checked, written out the same way)
+    return url.toString(QUrl::FullyEncoded);
 }
 
 }

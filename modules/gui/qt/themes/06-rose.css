@@ -1,0 +1,35 @@
+/* @name Rose
+   @description Warm plum panels with a rose accent.
+   @author KuchiSofts
+   A theme of VLC Media Player Redesign: Settings > Appearance > Colors > Edit theme. */
+
+:root {
+    --accent: #ff6b9a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #170c10;
+    --surface: #231318;
+    --surface-hover: #2f1b22;
+    --field: #10080b;
+    --border: #452932;
+    --text: #f6e8ec;
+    --text-secondary: #c39aa6;
+    --text-muted: #b48b97;
+    --text-disabled: #4e3139;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #f0dde3;
+    --surface: #e5c9d2;
+    --surface-hover: #d9b7c3;
+    --field: #fbf2f5;
+    --border: #c99aab;
+    --text: #2a0f18;
+    --text-secondary: #5a3341;
+    --text-disabled: #b18c99;
+  }
+}

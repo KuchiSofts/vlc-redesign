@@ -48,17 +48,9 @@ msgstr "オーディオミックスモード"
 msgid "Binaural"
 msgstr "バイノーラル"
 
-#: src/audio_output/output.c:631
-msgid "4.0"
-msgstr "4.0"
-
 #: src/audio_output/output.c:640
 msgid "5.1"
 msgstr "5.1"
-
-#: src/audio_output/output.c:649
-msgid "7.1"
-msgstr "7.1"
 
 #: src/input/es_out.c:1974
 #, c-format
@@ -415,25 +407,25 @@ msgstr ""
 "指定します(負の値では下に表示)。どの画面やウィンドウサイズでも同じ位置になり"
 "ます。"
 
-#: src/libvlc-module.c:834
+#: src/libvlc-module.c
 msgid "Sub-pictures display area"
-msgstr ""
+msgstr "サブピクチャーの表示領域"
 
-#: src/libvlc-module.c:836
+#: src/libvlc-module.c
 msgid "Area to use to position and scale sub-pictures."
-msgstr ""
+msgstr "サブピクチャーの配置と拡大縮小に使う領域です。"
 
-#: src/libvlc-module.c:841
+#: src/libvlc-module.c
 msgid "Inside Video"
-msgstr ""
+msgstr "映像の内側"
 
-#: src/libvlc-module.c:841
+#: src/libvlc-module.c
 msgid "In Full Window"
-msgstr ""
+msgstr "ウィンドウ全体"
 
-#: src/libvlc-module.c:841
+#: src/libvlc-module.c
 msgid "Inside Cropped Video"
-msgstr ""
+msgstr "切り抜いた映像の内側"
 
 #: src/libvlc-module.c:838
 msgid "Position of secondary subtitles"
@@ -1014,130 +1006,15 @@ msgctxt "key"
 msgid "F12"
 msgstr "F12"
 
-#: src/misc/actions.c:74
-msgctxt "key"
-msgid "F13"
-msgstr "F13"
-
-#: src/misc/actions.c:75
-msgctxt "key"
-msgid "F14"
-msgstr "F14"
-
-#: src/misc/actions.c:76
-msgctxt "key"
-msgid "F15"
-msgstr "F15"
-
-#: src/misc/actions.c:77
-msgctxt "key"
-msgid "F16"
-msgstr "F16"
-
-#: src/misc/actions.c:78
-msgctxt "key"
-msgid "F17"
-msgstr "F17"
-
-#: src/misc/actions.c:79
-msgctxt "key"
-msgid "F18"
-msgstr "F18"
-
-#: src/misc/actions.c:80
-msgctxt "key"
-msgid "F19"
-msgstr "F19"
-
 #: src/misc/actions.c:81
 msgctxt "key"
 msgid "F2"
 msgstr "F2"
 
-#: src/misc/actions.c:82
-msgctxt "key"
-msgid "F20"
-msgstr "F20"
-
-#: src/misc/actions.c:83
-msgctxt "key"
-msgid "F21"
-msgstr "F21"
-
-#: src/misc/actions.c:84
-msgctxt "key"
-msgid "F22"
-msgstr "F22"
-
-#: src/misc/actions.c:85
-msgctxt "key"
-msgid "F23"
-msgstr "F23"
-
-#: src/misc/actions.c:86
-msgctxt "key"
-msgid "F24"
-msgstr "F24"
-
-#: src/misc/actions.c:87
-msgctxt "key"
-msgid "F25"
-msgstr "F25"
-
-#: src/misc/actions.c:88
-msgctxt "key"
-msgid "F26"
-msgstr "F26"
-
-#: src/misc/actions.c:89
-msgctxt "key"
-msgid "F27"
-msgstr "F27"
-
-#: src/misc/actions.c:90
-msgctxt "key"
-msgid "F28"
-msgstr "F28"
-
-#: src/misc/actions.c:91
-msgctxt "key"
-msgid "F29"
-msgstr "F29"
-
 #: src/misc/actions.c:92
 msgctxt "key"
 msgid "F3"
 msgstr "F3"
-
-#: src/misc/actions.c:93
-msgctxt "key"
-msgid "F30"
-msgstr "F30"
-
-#: src/misc/actions.c:94
-msgctxt "key"
-msgid "F31"
-msgstr "F31"
-
-#: src/misc/actions.c:95
-msgctxt "key"
-msgid "F32"
-msgstr "F32"
-
-#: src/misc/actions.c:96
-msgctxt "key"
-msgid "F33"
-msgstr "F33"
-
-#: src/misc/actions.c:97
-msgctxt "key"
-msgid "F34"
-msgstr "F34"
-
-#: src/misc/actions.c:98
-msgctxt "key"
-msgid "F35"
-msgstr "F35"
 
 #: src/misc/actions.c:99
 msgctxt "key"
@@ -2038,10 +1915,6 @@ msgstr "リデザイン動画"
 msgid "Figma file"
 msgstr "Figmaファイル"
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:354
-msgid "CC BY 4.0"
-msgstr "CC BY 4.0"
-
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:364
 msgid "First implementation by"
 msgstr "最初の実装:"
@@ -2082,10 +1955,6 @@ msgstr ""
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:408
 msgid "Licenses & authors"
 msgstr "ライセンスと作者"
-
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:412
-msgid "GitHub"
-msgstr "GitHub"
 
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignFolderInfoDialog.qml:26
 msgid "Folder information"
@@ -2655,10 +2524,6 @@ msgstr "設定を展開"
 msgid "RMS / Peak"
 msgstr "RMS / ピーク"
 
-#: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:30
-msgid ": 1"
-msgstr ": 1"
-
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:31
 msgid "Knee Radius"
 msgstr "ニー半径"
@@ -3017,10 +2882,6 @@ msgstr "エラーをクリア"
 msgid "Video camera"
 msgstr "ビデオカメラ"
 
-#: modules/gui/qt/dialogs/open/open_panels.cpp:945
-msgid "JACK Audio Connection Kit"
-msgstr "JACK Audio Connection Kit"
-
 #: modules/gui/qt/dialogs/playlists/playlists.cpp:64
 msgid "Existing Playlist"
 msgstr "既存のプレイリスト"
@@ -3179,6 +3040,14 @@ msgstr ""
 "ボタンで再生キューを開始し、キューが空の場合はファイルを開きます。"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Choose pictures for artists"
+msgstr "アーティストの画像を選ぶ"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Adds Change Picture and Remove Picture to the menu of an artist in Music > Artists (right click): the artist is shown with a picture of yours in place of the album cover. Turned off, the pictures are kept and not shown."
+msgstr "ミュージック > アーティスト でアーティストのメニュー (右クリック) に「画像を変更」と「画像を削除」を追加します。アーティストはアルバムカバーの代わりに選んだ画像で表示されます。オフにすると、画像は保持されますが表示されません。"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
 msgid "Translucent sidebar"
 msgstr "半透明のサイドバー"
@@ -3250,6 +3119,30 @@ msgstr "ビデオをダブルクリックしたときの動作です。"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"
 msgstr "何もしない|全画面表示の切り替え"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Border around the video"
+msgstr "映像の周りの枠"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "The width of the border between the video and the edges of the window, in pixels (0 to 40). 0 removes it; the original design uses 10. In fullscreen the video always fills the screen."
+msgstr "映像とウィンドウの端の間の枠の幅 (ピクセル、0〜40)。0 で枠をなくします。元のデザインは 10 です。全画面表示では映像が常に画面全体に表示されます。"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Hide the border with the controls"
+msgstr "コントロールと一緒に枠を隠す"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "When the controls hide over the video, the border goes too and the video fills the window."
+msgstr "映像の上のコントロールが隠れると、枠も消えて映像がウィンドウ全体に表示されます。"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Move the window by dragging the video"
+msgstr "映像をドラッグしてウィンドウを移動"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
+msgstr "マウスの左ボタンで映像をドラッグすると、タイトルバーと同じようにウィンドウを移動できます。映像のクリックとダブルクリックはこれまでどおり動作します。映像そのものの中をドラッグするには (360 度映像)、Shift を押したままにします。全画面表示では使えません。"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
@@ -3766,11 +3659,31 @@ msgstr "レイアウトの方向"
 msgid "Theme"
 msgstr "テーマ"
 
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Edit theme…"
+msgstr "テーマを編集…"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Slate"
+msgstr "スレート"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "VLC did not start properly with your theme last time, so its element rules are off. Its colors are kept."
+msgstr "前回、このテーマで VLC が正しく起動しなかったため、要素のルールをオフにしました。色はそのままです。"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Turn on again"
+msgstr "再びオンにする"
+
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:192
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:430
 #: modules/gui/qt/qt.cpp:349
 msgid "Accent color"
 msgstr "アクセントカラー"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionRow.qml:617
+msgid "Choose a color"
+msgstr "色を選択"
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:269
 msgid "Follow the Windows accent color"
@@ -3783,6 +3696,142 @@ msgstr "システムのアクセントカラーに従う"
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:287
 msgid "VLC follows the system language."
 msgstr "VLCはシステムの言語に従います。"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "That element is gone. Pick it again."
+msgstr "その要素はもうありません。もう一度選んでください。"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Choose a picture…"
+msgstr "画像を選ぶ…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The file could not be read."
+msgstr "ファイルを読み込めませんでした。"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Copied. Paste it in a post to share it."
+msgstr "コピーしました。投稿に貼り付けて共有できます。"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The clipboard does not hold a theme."
+msgstr "クリップボードにテーマがありません。"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Import…"
+msgstr "インポート…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Export…"
+msgstr "エクスポート…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The file could not be saved."
+msgstr "ファイルを保存できませんでした。"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Panels"
+msgstr "パネル"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Hover"
+msgstr "ホバー"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Fields"
+msgstr "入力欄"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Lines"
+msgstr "線"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Secondary text"
+msgstr "補助テキスト"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Muted text"
+msgstr "控えめなテキスト"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Disabled text"
+msgstr "無効なテキスト"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml
+msgid "Theme editor"
+msgstr "テーマエディター"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Pick an element"
+msgstr "要素を選ぶ"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Move to the other side"
+msgstr "反対側に移動"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "This element"
+msgstr "この要素"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "All alike"
+msgstr "同じ種類すべて"
+
+#: modules/gui/qt/dialogs/preferences/qml/ShortcutsDialog.qml:361
+msgid "Remove %1"
+msgstr "%1を削除"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Themes"
+msgstr "テーマ"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Start from"
+msgstr "元にするテーマ"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "From a color…"
+msgstr "色から…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Code"
+msgstr "コード"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Line %1"
+msgstr "%1 行目"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Not a color"
+msgstr "色ではありません"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Unknown property"
+msgstr "不明なプロパティ"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Not allowed in a theme"
+msgstr "テーマでは使えません"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Too large"
+msgstr "大きすぎます"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Cannot be read"
+msgstr "読み込めません"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Saturation and brightness"
+msgstr "彩度と明るさ"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Hex color"
+msgstr "16 進数の色"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Shown slightly adjusted to stay readable."
+msgstr "読みやすさを保つため、少し調整して表示しています。"
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleLanguages.qml:22
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:583
@@ -4127,10 +4176,6 @@ msgstr "二重字幕"
 msgid "Second language"
 msgstr "第2言語"
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:584
-msgid "OpenSubtitles"
-msgstr "OpenSubtitles"
-
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:674
 msgid "No matching settings"
 msgstr "一致する設定はありません"
@@ -4423,10 +4468,6 @@ msgstr "1秒"
 #: modules/gui/qt/dialogs/preferences/qml/SettingsOptionRow.qml:125
 msgid "10 s"
 msgstr "10秒"
-
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionRow.qml:617
-msgid "Choose a color"
-msgstr "色を選択"
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPicture.qml:84
 msgid "Reset picture"
@@ -5617,10 +5658,6 @@ msgstr "%1。押してキーを追加"
 msgid "No key. Press to add one"
 msgstr "キーなし。押して追加"
 
-#: modules/gui/qt/dialogs/preferences/qml/ShortcutsDialog.qml:361
-msgid "Remove %1"
-msgstr "%1を削除"
-
 #: modules/gui/qt/dialogs/preferences/qml/ShortcutsDialog.qml:443
 msgid "Search Keyboard Shortcuts..."
 msgstr "キーボードショートカットを検索..."
@@ -5767,11 +5804,23 @@ msgstr "右"
 msgid "Drop here to remove from the player"
 msgstr "ここにドロップしてプレイヤーから削除"
 
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorButtonList.qml
+msgid "In the player"
+msgstr "プレーヤー内"
+
 #: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:106
 #: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:195
 #: modules/gui/qt/menus/qml/MainMenu.qml:161
 msgid "Customize Player"
 msgstr "プレイヤーをカスタマイズ"
+
+#: modules/gui/qt/iptv/qml/TvToast.qml:102
+msgid "Undo"
+msgstr "元に戻す"
+
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml
+msgid "Redo"
+msgstr "やり直し"
 
 #: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:215
 msgid "Cancel and close"
@@ -6341,10 +6390,6 @@ msgstr "すべて更新"
 msgid "Playlist (M3U)"
 msgstr "プレイリスト (M3U)"
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:472
-msgid "Xtream Codes"
-msgstr "Xtream Codes"
-
 #: modules/gui/qt/iptv/qml/TvSourceDialog.qml:473
 msgid "Guide (XMLTV)"
 msgstr "ガイド (XMLTV)"
@@ -6637,10 +6682,6 @@ msgstr "%1 のチャンネルの無料ガイドが見つかりませんでした
 msgid "%1 starts now on %2"
 msgstr "%1 が %2 で始まります"
 
-#: modules/gui/qt/iptv/qml/TvToast.qml:102
-msgid "Undo"
-msgstr "元に戻す"
-
 #. xgettext: The step of a jump in seconds shown in full screen
 #. * ("+10 s"); a minute and more are written 1:10
 #: modules/gui/qt/maininterface/mainctx.cpp:936
@@ -6674,10 +6715,6 @@ msgstr "キューに追加"
 msgctxt "layout direction"
 msgid "LTR"
 msgstr "LTR"
-
-#: modules/gui/qt/maininterface/navigationmodel.cpp:264
-msgid "MC"
-msgstr "MC"
 
 #: modules/gui/qt/maininterface/navigationmodel.cpp:290
 msgid "Discover"
@@ -6873,6 +6910,18 @@ msgstr "空のビュー"
 #: modules/gui/qt/medialibrary/medialib.cpp
 msgid "Could not load the playlist media for export."
 msgstr "エクスポートするプレイリストのメディアを読み込めませんでした。"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "Change Picture"
+msgstr "画像を変更"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "This picture could not be used"
+msgstr "この画像は使えませんでした"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "The file chosen for %1 is not a picture this player reads, or it could not be saved."
+msgstr "%1 に選んだファイルは、このプレーヤーで読める画像ではないか、保存できませんでした。"
 
 #: modules/gui/qt/medialibrary/mlbookmarkmodel.cpp:269
 msgid "Bookmark at %1"
@@ -7247,18 +7296,21 @@ msgstr[0] "%1 トラック"
 msgid "Close Panel"
 msgstr "パネルを閉じる"
 
-#: modules/gui/qt/medialibrary/qml/MusicAlbumsGridExpandDelegate.qml:279
-msgid "%1 - %2 - %3 - %4"
-msgstr "%1 - %2 - %3 - %4"
-
-#: modules/gui/qt/medialibrary/qml/MusicAlbumsGridExpandDelegate.qml:406
-#: modules/gui/qt/medialibrary/qml/MusicArtist.qml:942
-msgid "#"
-msgstr "#"
-
 #: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml:78
 msgid "Tracks Count"
 msgstr "トラック数"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Change Picture…"
+msgstr "画像を変更…"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Choose a picture for %1"
+msgstr "%1 の画像を選ぶ"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Remove Picture"
+msgstr "画像を削除"
 
 #: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml:144
 #: modules/gui/qt/medialibrary/qml/PlaylistPropertiesDialog.qml:45
@@ -8185,6 +8237,10 @@ msgstr "評価: %1/5  ダウンロード数: %2"
 msgid "Could not update this favorite."
 msgstr "このお気に入りを更新できませんでした。"
 
+#: modules/gui/qt/player/trash_state.cpp
+msgid "The file could not be deleted."
+msgstr "ファイルを削除できませんでした。"
+
 #: modules/gui/qt/player/hdr_output.cpp:40
 msgid "Windows offers no way for a player to send this format to a display."
 msgstr ""
@@ -8437,10 +8493,6 @@ msgstr "プレイヤーの切り替え"
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:72
 msgid "Artwork Info"
 msgstr "アートワーク情報"
-
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:74
-msgid "HDR"
-msgstr "HDR"
 
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:75
 msgid "File Name"
@@ -8713,12 +8765,6 @@ msgstr "%1 ms"
 msgid "Primary subtitle delay"
 msgstr "第1字幕の遅延"
 
-#: modules/gui/qt/player/qml/TracksListPage.qml:54
-#: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:75
-#, no-c-format
-msgid "%1x"
-msgstr "%1x"
-
 #: modules/gui/qt/player/qml/TracksListPage.qml:100
 msgid "Video Tracks"
 msgstr "ビデオトラック"
@@ -8855,10 +8901,6 @@ msgstr "プレイヤーのコントロール"
 #: modules/gui/qt/player/qml/ControlBar.qml
 msgid "This time is not in the media"
 msgstr "この時間はメディア内にありません"
-
-#: modules/gui/qt/player/qml/ControlBar.qml:437
-msgid "%1 (%2x)"
-msgstr "%1 (%2x)"
 
 #: modules/gui/qt/player/qml/ControlBar.qml:452
 msgid "Progress"
@@ -9211,16 +9253,6 @@ msgstr "アーティストを取得できません"
 msgid "Open player"
 msgstr "プレイヤーを開く"
 
-#: modules/gui/qt/player/qml/controlbarcontrols/ArtworkInfoWidget.qml:186
-msgid ""
-"%1\n"
-"%2\n"
-"%3"
-msgstr ""
-"%1\n"
-"%2\n"
-"%3"
-
 #: modules/gui/qt/player/qml/controlbarcontrols/AtoBButton.qml:29
 msgid "A to B Loop"
 msgstr "A-Bループ"
@@ -9264,10 +9296,6 @@ msgstr "1曲リピート"
 #: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:36
 msgid "change playback speed"
 msgstr "再生速度を変更"
-
-#: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:76
-msgid "1x"
-msgstr "1x"
 
 #: modules/gui/qt/player/qml/controlbarcontrols/PlaylistNameWidget.qml:24
 msgid "Play Queue (%1/%2)"
@@ -9860,16 +9888,16 @@ msgstr ""
 msgid "The installer couldn't be saved to %1."
 msgstr "インストーラーを%1に保存できませんでした。"
 
+#: modules/gui/qt/util/redesign_updater.cpp:1398
+#: modules/gui/qt/util/redesign_updater.cpp:1436
+msgid "The installer couldn't be started."
+msgstr "インストーラーを起動できませんでした。"
+
 #: modules/gui/qt/util/redesign_updater.cpp:1635
 msgid ""
 "The update couldn't be prepared on this Mac. Download it from the release "
 "page."
 msgstr "この Mac ではアップデートを準備できませんでした。リリースページからダウンロードしてください。"
-
-#: modules/gui/qt/util/redesign_updater.cpp:1398
-#: modules/gui/qt/util/redesign_updater.cpp:1436
-msgid "The installer couldn't be started."
-msgstr "インストーラーを起動できませんでした。"
 
 #: modules/gui/qt/util/renderer_manager.cpp:896
 msgid ""

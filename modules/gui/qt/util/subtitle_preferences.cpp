@@ -203,7 +203,19 @@ QString SubtitlePreferences::iso639_2(const QString &code)
     if (code == QLatin1String("es-419"))
         return QStringLiteral("spa");
     if (code.size() == 3)
+    {
+        // (three letters, nothing else: the code is part of a saved
+        // subtitle's file name, and a service may answer anything)
+        for (const QChar c : code)
+        {
+            // (the letter as it is: some signs of other alphabets become
+            // one of these when made small)
+            const char16_t letter = c.unicode();
+            if (!((letter >= u'a' && letter <= u'z') || (letter >= u'A' && letter <= u'Z')))
+                return QString();
+        }
         return code;
+    }
     const iso639_lang_t *l = vlc_find_iso639(qtu(code), false);
     return l ? QString::fromLatin1(l->psz_iso639_2T) : QString();
 }

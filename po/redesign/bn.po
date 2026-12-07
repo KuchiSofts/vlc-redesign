@@ -57,17 +57,9 @@ msgstr "অডিও মিক্স মোড"
 msgid "Binaural"
 msgstr "বাইনরাল"
 
-#: src/audio_output/output.c:631
-msgid "4.0"
-msgstr "4.0"
-
 #: src/audio_output/output.c:640
 msgid "5.1"
 msgstr "৫.১"
-
-#: src/audio_output/output.c:649
-msgid "7.1"
-msgstr "7.1"
 
 #: src/input/es_out.c:1974
 #, c-format
@@ -421,25 +413,25 @@ msgstr ""
 "সাবটাইটেল তার স্বাভাবিক জায়গা থেকে কতটা উপরে থাকবে, ছবির উচ্চতার শতাংশে "
 "(ঋণাত্মক হলে নিচে)। যেকোনো স্ক্রিনে এবং যেকোনো উইন্ডোর আকারে একই থাকে।"
 
-#: src/libvlc-module.c:834
+#: src/libvlc-module.c
 msgid "Sub-pictures display area"
-msgstr ""
+msgstr "উপ-ছবি দেখানোর এলাকা"
 
-#: src/libvlc-module.c:836
+#: src/libvlc-module.c
 msgid "Area to use to position and scale sub-pictures."
-msgstr ""
+msgstr "উপ-ছবি বসানো ও আকার বদলানোর জন্য ব্যবহৃত এলাকা।"
 
-#: src/libvlc-module.c:841
+#: src/libvlc-module.c
 msgid "Inside Video"
-msgstr ""
+msgstr "ভিডিওর ভেতরে"
 
-#: src/libvlc-module.c:841
+#: src/libvlc-module.c
 msgid "In Full Window"
-msgstr ""
+msgstr "পুরো উইন্ডো জুড়ে"
 
-#: src/libvlc-module.c:841
+#: src/libvlc-module.c
 msgid "Inside Cropped Video"
-msgstr ""
+msgstr "কাটা ভিডিওর ভেতরে"
 
 #: src/libvlc-module.c:838
 msgid "Position of secondary subtitles"
@@ -1018,130 +1010,15 @@ msgctxt "key"
 msgid "F12"
 msgstr "F12"
 
-#: src/misc/actions.c:74
-msgctxt "key"
-msgid "F13"
-msgstr "F13"
-
-#: src/misc/actions.c:75
-msgctxt "key"
-msgid "F14"
-msgstr "F14"
-
-#: src/misc/actions.c:76
-msgctxt "key"
-msgid "F15"
-msgstr "F15"
-
-#: src/misc/actions.c:77
-msgctxt "key"
-msgid "F16"
-msgstr "F16"
-
-#: src/misc/actions.c:78
-msgctxt "key"
-msgid "F17"
-msgstr "F17"
-
-#: src/misc/actions.c:79
-msgctxt "key"
-msgid "F18"
-msgstr "F18"
-
-#: src/misc/actions.c:80
-msgctxt "key"
-msgid "F19"
-msgstr "F19"
-
 #: src/misc/actions.c:81
 msgctxt "key"
 msgid "F2"
 msgstr "F2"
 
-#: src/misc/actions.c:82
-msgctxt "key"
-msgid "F20"
-msgstr "F20"
-
-#: src/misc/actions.c:83
-msgctxt "key"
-msgid "F21"
-msgstr "F21"
-
-#: src/misc/actions.c:84
-msgctxt "key"
-msgid "F22"
-msgstr "F22"
-
-#: src/misc/actions.c:85
-msgctxt "key"
-msgid "F23"
-msgstr "F23"
-
-#: src/misc/actions.c:86
-msgctxt "key"
-msgid "F24"
-msgstr "F24"
-
-#: src/misc/actions.c:87
-msgctxt "key"
-msgid "F25"
-msgstr "F25"
-
-#: src/misc/actions.c:88
-msgctxt "key"
-msgid "F26"
-msgstr "F26"
-
-#: src/misc/actions.c:89
-msgctxt "key"
-msgid "F27"
-msgstr "F27"
-
-#: src/misc/actions.c:90
-msgctxt "key"
-msgid "F28"
-msgstr "F28"
-
-#: src/misc/actions.c:91
-msgctxt "key"
-msgid "F29"
-msgstr "F29"
-
 #: src/misc/actions.c:92
 msgctxt "key"
 msgid "F3"
 msgstr "F3"
-
-#: src/misc/actions.c:93
-msgctxt "key"
-msgid "F30"
-msgstr "F30"
-
-#: src/misc/actions.c:94
-msgctxt "key"
-msgid "F31"
-msgstr "F31"
-
-#: src/misc/actions.c:95
-msgctxt "key"
-msgid "F32"
-msgstr "F32"
-
-#: src/misc/actions.c:96
-msgctxt "key"
-msgid "F33"
-msgstr "F33"
-
-#: src/misc/actions.c:97
-msgctxt "key"
-msgid "F34"
-msgstr "F34"
-
-#: src/misc/actions.c:98
-msgctxt "key"
-msgid "F35"
-msgstr "F35"
 
 #: src/misc/actions.c:99
 msgctxt "key"
@@ -2040,10 +1917,6 @@ msgstr "রিডিজাইনের ভিডিও"
 msgid "Figma file"
 msgstr "Figma ফাইল"
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:354
-msgid "CC BY 4.0"
-msgstr "CC BY 4.0"
-
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:364
 msgid "First implementation by"
 msgstr "প্রথম বাস্তবায়নকারী"
@@ -2084,10 +1957,6 @@ msgstr ""
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:408
 msgid "Licenses & authors"
 msgstr "লাইসেন্স ও লেখকগণ"
-
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:412
-msgid "GitHub"
-msgstr "GitHub"
 
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignFolderInfoDialog.qml:26
 msgid "Folder information"
@@ -2648,10 +2517,6 @@ msgstr "সেটিংস প্রসারিত করুন"
 msgid "RMS / Peak"
 msgstr "RMS / পিক"
 
-#: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:30
-msgid ": 1"
-msgstr ": 1"
-
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:31
 msgid "Knee Radius"
 msgstr "নী ব্যাসার্ধ"
@@ -3010,10 +2875,6 @@ msgstr "ত্রুটিগুলো মুছুন"
 msgid "Video camera"
 msgstr "ভিডিও ক্যামেরা"
 
-#: modules/gui/qt/dialogs/open/open_panels.cpp:945
-msgid "JACK Audio Connection Kit"
-msgstr "JACK Audio Connection Kit"
-
 #: modules/gui/qt/dialogs/playlists/playlists.cpp:64
 msgid "Existing Playlist"
 msgstr "বিদ্যমান প্লেলিস্ট"
@@ -3167,6 +3028,14 @@ msgstr ""
 "অথবা কিউ খালি থাকলে ফাইল খোলে।"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Choose pictures for artists"
+msgstr "শিল্পীদের জন্য ছবি বেছে নিন"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Adds Change Picture and Remove Picture to the menu of an artist in Music > Artists (right click): the artist is shown with a picture of yours in place of the album cover. Turned off, the pictures are kept and not shown."
+msgstr "মিউজিক > শিল্পী অংশে কোনো শিল্পীর মেনুতে (ডান ক্লিক) ছবি বদলান ও ছবি সরান যোগ করে: শিল্পীকে অ্যালবাম কভারের বদলে আপনার বেছে নেওয়া ছবি দিয়ে দেখানো হয়। বন্ধ থাকলে ছবিগুলো রাখা থাকে কিন্তু দেখানো হয় না।"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
 msgid "Translucent sidebar"
 msgstr "অর্ধস্বচ্ছ সাইডবার"
@@ -3235,6 +3104,30 @@ msgstr "ভিডিওতে ডাবল ক্লিক করলে কী �
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"
 msgstr "কিছুই না|পূর্ণ স্ক্রিন টগল করুন"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Border around the video"
+msgstr "ভিডিওর চারপাশে কিনারা"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "The width of the border between the video and the edges of the window, in pixels (0 to 40). 0 removes it; the original design uses 10. In fullscreen the video always fills the screen."
+msgstr "ভিডিও আর উইন্ডোর প্রান্তের মধ্যে কিনারার প্রস্থ, পিক্সেলে (0 থেকে 40)। 0 এটি সরিয়ে দেয়; মূল নকশায় 10 ব্যবহার হয়। পর্দা জুড়ে প্রদর্শনে ভিডিও সবসময় পর্দা ভরে দেয়।"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Hide the border with the controls"
+msgstr "নিয়ন্ত্রণের সাথে কিনারা লুকান"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "When the controls hide over the video, the border goes too and the video fills the window."
+msgstr "ভিডিওর ওপরের নিয়ন্ত্রণ লুকালে কিনারাও হারিয়ে যায় এবং ভিডিও উইন্ডো ভরে দেয়।"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Move the window by dragging the video"
+msgstr "ভিডিও টেনে উইন্ডো সরান"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
+msgstr "উইন্ডো সরাতে ভিডিওটি মাউসের বাম বোতাম দিয়ে টানুন, শিরোনাম বারের মতো। ভিডিওতে ক্লিক ও ডাবল ক্লিক আগের মতোই কাজ করে। ভিডিওর ভেতরেই টানতে (360-ডিগ্রি ভিডিও) Shift চেপে ধরে রাখুন। পর্দা জুড়ে প্রদর্শনে নয়।"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
@@ -3744,11 +3637,31 @@ msgstr "লেআউটের দিক"
 msgid "Theme"
 msgstr "থিম"
 
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Edit theme…"
+msgstr "থিম সম্পাদনা করুন…"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Slate"
+msgstr "স্লেট"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "VLC did not start properly with your theme last time, so its element rules are off. Its colors are kept."
+msgstr "গতবার VLC আপনার থিম নিয়ে ঠিকমতো চালু হয়নি, তাই এর উপাদান নিয়মগুলো বন্ধ রাখা হয়েছে। এর রংগুলো রাখা আছে।"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Turn on again"
+msgstr "আবার চালু করুন"
+
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:192
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:430
 #: modules/gui/qt/qt.cpp:349
 msgid "Accent color"
 msgstr "অ্যাকসেন্ট রং"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionRow.qml:617
+msgid "Choose a color"
+msgstr "একটি রং বেছে নিন"
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:269
 msgid "Follow the Windows accent color"
@@ -3761,6 +3674,142 @@ msgstr "সিস্টেমের অ্যাকসেন্ট রং অন
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:287
 msgid "VLC follows the system language."
 msgstr "VLC সিস্টেমের ভাষা অনুসরণ করে।"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "That element is gone. Pick it again."
+msgstr "ওই উপাদানটি আর নেই। আবার বেছে নিন।"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Choose a picture…"
+msgstr "ছবি বেছে নিন…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The file could not be read."
+msgstr "ফাইলটি পড়া যায়নি।"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Copied. Paste it in a post to share it."
+msgstr "কপি হয়েছে। শেয়ার করতে কোনো পোস্টে পেস্ট করুন।"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The clipboard does not hold a theme."
+msgstr "ক্লিপবোর্ডে কোনো থিম নেই।"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Import…"
+msgstr "আমদানি…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Export…"
+msgstr "রপ্তানি…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The file could not be saved."
+msgstr "ফাইলটি সংরক্ষণ করা যায়নি।"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Panels"
+msgstr "প্যানেল"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Hover"
+msgstr "হোভার করলে"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Fields"
+msgstr "ঘর"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Lines"
+msgstr "রেখা"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Secondary text"
+msgstr "গৌণ লেখা"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Muted text"
+msgstr "ম্লান লেখা"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Disabled text"
+msgstr "নিষ্ক্রিয় লেখা"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml
+msgid "Theme editor"
+msgstr "থিম সম্পাদক"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Pick an element"
+msgstr "উপাদান বেছে নিন"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Move to the other side"
+msgstr "অন্য পাশে সরান"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "This element"
+msgstr "এই উপাদান"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "All alike"
+msgstr "একই রকম সব"
+
+#: modules/gui/qt/dialogs/preferences/qml/ShortcutsDialog.qml:361
+msgid "Remove %1"
+msgstr "%1 সরান"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Themes"
+msgstr "থিম"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Start from"
+msgstr "যেখান থেকে শুরু"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "From a color…"
+msgstr "একটি রং থেকে…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Code"
+msgstr "কোড"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Line %1"
+msgstr "লাইন %1"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Not a color"
+msgstr "রং নয়"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Unknown property"
+msgstr "অজানা বৈশিষ্ট্য"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Not allowed in a theme"
+msgstr "থিমে অনুমোদিত নয়"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Too large"
+msgstr "খুব বড়"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Cannot be read"
+msgstr "পড়া যায় না"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Saturation and brightness"
+msgstr "সম্পৃক্ততা ও উজ্জ্বলতা"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Hex color"
+msgstr "হেক্স রং"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Shown slightly adjusted to stay readable."
+msgstr "পড়ার উপযোগী রাখতে সামান্য বদলে দেখানো হয়েছে।"
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleLanguages.qml:22
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:583
@@ -4105,10 +4154,6 @@ msgstr "দ্বৈত সাবটাইটেল"
 msgid "Second language"
 msgstr "দ্বিতীয় ভাষা"
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:584
-msgid "OpenSubtitles"
-msgstr "OpenSubtitles"
-
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:674
 msgid "No matching settings"
 msgstr "মেলে এমন কোনো সেটিং নেই"
@@ -4400,10 +4445,6 @@ msgstr "1 s"
 #: modules/gui/qt/dialogs/preferences/qml/SettingsOptionRow.qml:125
 msgid "10 s"
 msgstr "10 s"
-
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionRow.qml:617
-msgid "Choose a color"
-msgstr "একটি রং বেছে নিন"
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPicture.qml:84
 msgid "Reset picture"
@@ -5597,10 +5638,6 @@ msgstr "%1। একটি কী যোগ করতে চাপুন"
 msgid "No key. Press to add one"
 msgstr "কোনো কী নেই। একটি যোগ করতে চাপুন"
 
-#: modules/gui/qt/dialogs/preferences/qml/ShortcutsDialog.qml:361
-msgid "Remove %1"
-msgstr "%1 সরান"
-
 #: modules/gui/qt/dialogs/preferences/qml/ShortcutsDialog.qml:443
 msgid "Search Keyboard Shortcuts..."
 msgstr "কীবোর্ড শর্টকাট খুঁজুন..."
@@ -5747,11 +5784,23 @@ msgstr "ডা   ন"
 msgid "Drop here to remove from the player"
 msgstr "প্লেয়ার থেকে সরাতে এখানে ছাড়ুন"
 
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorButtonList.qml
+msgid "In the player"
+msgstr "প্লেয়ারে"
+
 #: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:106
 #: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:195
 #: modules/gui/qt/menus/qml/MainMenu.qml:161
 msgid "Customize Player"
 msgstr "প্লেয়ার কাস্টমাইজ করুন"
+
+#: modules/gui/qt/iptv/qml/TvToast.qml:102
+msgid "Undo"
+msgstr "পূর্বাবস্থায় ফেরান"
+
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml
+msgid "Redo"
+msgstr "পুনরায় করুন"
 
 #: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:215
 msgid "Cancel and close"
@@ -6331,10 +6380,6 @@ msgstr "সব হালনাগাদ করুন"
 msgid "Playlist (M3U)"
 msgstr "প্লেলিস্ট (M3U)"
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:472
-msgid "Xtream Codes"
-msgstr "Xtream Codes"
-
 #: modules/gui/qt/iptv/qml/TvSourceDialog.qml:473
 msgid "Guide (XMLTV)"
 msgstr "গাইড (XMLTV)"
@@ -6625,10 +6670,6 @@ msgstr "%1-এর চ্যানেলের জন্য কোনো বি�
 msgid "%1 starts now on %2"
 msgstr "%1 এখন %2-এ শুরু হচ্ছে"
 
-#: modules/gui/qt/iptv/qml/TvToast.qml:102
-msgid "Undo"
-msgstr "পূর্বাবস্থায় ফেরান"
-
 #. xgettext: The step of a jump in seconds shown in full screen
 #. * ("+10 s"); a minute and more are written 1:10
 #: modules/gui/qt/maininterface/mainctx.cpp:936
@@ -6662,10 +6703,6 @@ msgstr "কিউতে যোগ করুন"
 msgctxt "layout direction"
 msgid "LTR"
 msgstr "LTR"
-
-#: modules/gui/qt/maininterface/navigationmodel.cpp:264
-msgid "MC"
-msgstr "MC"
 
 #: modules/gui/qt/maininterface/navigationmodel.cpp:290
 msgid "Discover"
@@ -6860,6 +6897,18 @@ msgstr "খালি দৃশ্য"
 #: modules/gui/qt/medialibrary/medialib.cpp
 msgid "Could not load the playlist media for export."
 msgstr "রপ্তানির জন্য প্লেলিস্টের মিডিয়া লোড করা যায়নি।"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "Change Picture"
+msgstr "ছবি বদলান"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "This picture could not be used"
+msgstr "এই ছবিটি ব্যবহার করা যায়নি"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "The file chosen for %1 is not a picture this player reads, or it could not be saved."
+msgstr "%1-এর জন্য বেছে নেওয়া ফাইলটি এমন ছবি নয় যা এই প্লেয়ার পড়তে পারে, অথবা এটি সংরক্ষণ করা যায়নি।"
 
 #: modules/gui/qt/medialibrary/mlbookmarkmodel.cpp:269
 msgid "Bookmark at %1"
@@ -7225,18 +7274,21 @@ msgstr[1] "%1টি ট্র্যাক"
 msgid "Close Panel"
 msgstr "প্যানেল বন্ধ করুন"
 
-#: modules/gui/qt/medialibrary/qml/MusicAlbumsGridExpandDelegate.qml:279
-msgid "%1 - %2 - %3 - %4"
-msgstr "%1 - %2 - %3 - %4"
-
-#: modules/gui/qt/medialibrary/qml/MusicAlbumsGridExpandDelegate.qml:406
-#: modules/gui/qt/medialibrary/qml/MusicArtist.qml:942
-msgid "#"
-msgstr "#"
-
 #: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml:78
 msgid "Tracks Count"
 msgstr "ট্র্যাকের সংখ্যা"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Change Picture…"
+msgstr "ছবি বদলান…"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Choose a picture for %1"
+msgstr "%1-এর জন্য ছবি বেছে নিন"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Remove Picture"
+msgstr "ছবি সরান"
 
 #: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml:144
 #: modules/gui/qt/medialibrary/qml/PlaylistPropertiesDialog.qml:45
@@ -8163,6 +8215,10 @@ msgstr "স্কোর: %1/5  ডাউনলোড: %2"
 msgid "Could not update this favorite."
 msgstr "এই প্রিয়টি হালনাগাদ করা যায়নি।"
 
+#: modules/gui/qt/player/trash_state.cpp
+msgid "The file could not be deleted."
+msgstr "ফাইলটি মোছা যায়নি।"
+
 #: modules/gui/qt/player/hdr_output.cpp:40
 msgid "Windows offers no way for a player to send this format to a display."
 msgstr "কোনো প্লেয়ারের জন্য এই ফরম্যাট ডিসপ্লেতে পাঠানোর কোনো উপায় Windows দেয় না।"
@@ -8415,10 +8471,6 @@ msgstr "প্লেয়ার বদলান"
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:72
 msgid "Artwork Info"
 msgstr "আর্টওয়ার্ক তথ্য"
-
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:74
-msgid "HDR"
-msgstr "HDR"
 
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:75
 msgid "File Name"
@@ -8690,12 +8742,6 @@ msgstr "%1 ms"
 msgid "Primary subtitle delay"
 msgstr "প্রধান সাবটাইটেল বিলম্ব"
 
-#: modules/gui/qt/player/qml/TracksListPage.qml:54
-#: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:75
-#, no-c-format
-msgid "%1x"
-msgstr "%1x"
-
 #: modules/gui/qt/player/qml/TracksListPage.qml:100
 msgid "Video Tracks"
 msgstr "ভিডিও ট্র্যাক"
@@ -8832,10 +8878,6 @@ msgstr "প্লেয়ার নিয়ন্ত্রণ"
 #: modules/gui/qt/player/qml/ControlBar.qml
 msgid "This time is not in the media"
 msgstr "এই সময়টি মিডিয়ায় নেই"
-
-#: modules/gui/qt/player/qml/ControlBar.qml:437
-msgid "%1 (%2x)"
-msgstr "%1 (%2x)"
 
 #: modules/gui/qt/player/qml/ControlBar.qml:452
 msgid "Progress"
@@ -9184,16 +9226,6 @@ msgstr "শিল্পীর নাম উপলব্ধ নেই"
 msgid "Open player"
 msgstr "প্লেয়ার খুলুন"
 
-#: modules/gui/qt/player/qml/controlbarcontrols/ArtworkInfoWidget.qml:186
-msgid ""
-"%1\n"
-"%2\n"
-"%3"
-msgstr ""
-"%1\n"
-"%2\n"
-"%3"
-
 #: modules/gui/qt/player/qml/controlbarcontrols/AtoBButton.qml:29
 msgid "A to B Loop"
 msgstr "A থেকে B লুপ"
@@ -9237,10 +9269,6 @@ msgstr "একটি পুনরাবৃত্তি"
 #: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:36
 msgid "change playback speed"
 msgstr "প্লেব্যাকের গতি পরিবর্তন করুন"
-
-#: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:76
-msgid "1x"
-msgstr "1x"
 
 #: modules/gui/qt/player/qml/controlbarcontrols/PlaylistNameWidget.qml:24
 msgid "Play Queue (%1/%2)"
@@ -9819,16 +9847,16 @@ msgstr "ডাউনলোড করা ইনস্টলারটি তার
 msgid "The installer couldn't be saved to %1."
 msgstr "ইনস্টলারটি %1-এ সংরক্ষণ করা যায়নি।"
 
+#: modules/gui/qt/util/redesign_updater.cpp:1398
+#: modules/gui/qt/util/redesign_updater.cpp:1436
+msgid "The installer couldn't be started."
+msgstr "ইনস্টলারটি চালু করা যায়নি।"
+
 #: modules/gui/qt/util/redesign_updater.cpp:1635
 msgid ""
 "The update couldn't be prepared on this Mac. Download it from the release "
 "page."
 msgstr "এই Mac-এ আপডেট প্রস্তুত করা যায়নি। রিলিজ পৃষ্ঠা থেকে এটি ডাউনলোড করুন।"
-
-#: modules/gui/qt/util/redesign_updater.cpp:1398
-#: modules/gui/qt/util/redesign_updater.cpp:1436
-msgid "The installer couldn't be started."
-msgstr "ইনস্টলারটি চালু করা যায়নি।"
 
 #: modules/gui/qt/util/renderer_manager.cpp:896
 msgid ""

@@ -46,7 +46,9 @@ class ItemKeyEventFilter : public QQuickItem
     Q_OBJECT
 public:
     Q_PROPERTY(QObject * target MEMBER m_target WRITE setTarget FINAL)
-    Q_PROPERTY(bool enabled MEMBER m_enabled FINAL)
+    // (QQuickItem's own change signal: a binding that reads it, a theme's
+    // :disabled, is told)
+    Q_PROPERTY(bool enabled MEMBER m_enabled NOTIFY enabledChanged FINAL)
 
 public:
     ItemKeyEventFilter(QQuickItem *parent = nullptr);

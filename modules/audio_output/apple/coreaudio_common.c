@@ -23,8 +23,8 @@
  *****************************************************************************/
 
 #include "coreaudio_common.h"
-#include "channel_layout.h"
 #include <CoreAudio/CoreAudioTypes.h>
+#include "channel_layout.h"
 
 #define TIMING_REPORT_DELAY_TICKS VLC_TICK_FROM_MS(1000)
 
@@ -534,50 +534,13 @@ GetLayoutDescription(audio_output_t *p_aout,
     return reslayout;
 }
 
-static vlc_channel_mask
-AudioChannelLabelToVlcChan(AudioChannelLabel chan, bool swap_rear_surround)
-{
-    /* maps auhal channels to vlc ones */
-    switch (chan)
-    {
-        case kAudioChannelLabel_Left:
-            return AOUT_CHAN_LEFT;
-        case kAudioChannelLabel_Right:
-            return AOUT_CHAN_RIGHT;
-        case kAudioChannelLabel_Center:
-            return AOUT_CHAN_CENTER;
-        case kAudioChannelLabel_LFEScreen:
-            return AOUT_CHAN_LFE;
-        case kAudioChannelLabel_LeftSurround:
-            return swap_rear_surround ? AOUT_CHAN_MIDDLELEFT
-                                      : AOUT_CHAN_REARLEFT;
-        case kAudioChannelLabel_RightSurround:
-            return swap_rear_surround ? AOUT_CHAN_MIDDLERIGHT
-                                      : AOUT_CHAN_REARRIGHT;
-        case kAudioChannelLabel_RearSurroundLeft:
-            return swap_rear_surround ? AOUT_CHAN_REARLEFT
-                                      : AOUT_CHAN_MIDDLELEFT;
-        case kAudioChannelLabel_RearSurroundRight:
-            return swap_rear_surround ? AOUT_CHAN_REARRIGHT
-                                      : AOUT_CHAN_MIDDLERIGHT;
-        case kAudioChannelLabel_CenterSurround:
-            return AOUT_CHAN_REARCENTER;
-        case kAudioChannelLabel_LeftSurroundDirect:
-            return AOUT_CHAN_MIDDLELEFT;
-        case kAudioChannelLabel_RightSurroundDirect:
-            return AOUT_CHAN_MIDDLERIGHT;
-        default:
-            return 0;
-    }
-}
-
 static int
 MapOutputLayout(audio_output_t *p_aout, audio_sample_format_t *fmt,
                 const AudioChannelLayout *outlayout, bool *warn_configuration)
 {
     struct aout_sys_common *p_sys = (struct aout_sys_common *) p_aout->sys;
     /* Fill VLC physical_channels from output layout */
-    uint32_t i_original = fmt->i_physical_channels;
+    vlc_channel_mask i_original = fmt->i_physical_channels;
     fmt->i_physical_channels = 0;
     AudioChannelLayout *reslayout = NULL;
     assert(outlayout != NULL);
@@ -591,11 +554,11 @@ MapOutputLayout(audio_output_t *p_aout, audio_sample_format_t *fmt,
         outlayout = reslayout;
     }
 
-    if (i_original == AOUT_CHAN_CENTER
+    if (i_original == AOUT_CHANS_MONO
      || outlayout->mNumberChannelDescriptions < 2)
     {
         /* We only need Mono or cannot output more than 1 channel */
-        fmt->i_physical_channels = AOUT_CHAN_CENTER;
+        fmt->i_physical_channels = AOUT_CHANS_MONO;
         msg_Dbg(p_aout, "output layout of AUHAL has 1 channel");
     }
     else if (i_original == (AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT)

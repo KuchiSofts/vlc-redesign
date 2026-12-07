@@ -269,7 +269,6 @@ modules/audio_output/vlcpulse.c
 modules/audio_output/volume.h
 modules/audio_output/wasapi.c
 modules/audio_output/waveout.c
-modules/audio_output/windows_audio_common.h
 modules/audio_output/winstore.c
 modules/codec/adpcm.c
 modules/codec/aes3.c
@@ -650,6 +649,7 @@ modules/gui/macosx/windows/logging/VLCLogMessage.h
 modules/gui/macosx/windows/logging/VLCLogMessage.m
 modules/gui/macosx/windows/logging/VLCLogWindowController.h
 modules/gui/macosx/windows/logging/VLCLogWindowController.m
+modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m
 modules/gui/macosx/windows/controlsbar/VLCControlsBarCommon.h
 modules/gui/macosx/windows/controlsbar/VLCControlsBarCommon.m
 modules/gui/macosx/windows/controlsbar/VLCMainWindowControlsBar.h
@@ -777,6 +777,8 @@ modules/gui/qt/dialogs/preferences/shortcuts_model.cpp
 modules/gui/qt/dialogs/preferences/simple_preferences.cpp
 modules/gui/qt/dialogs/preferences/simple_preferences.hpp
 modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
 modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleLanguages.qml
 modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml
 modules/gui/qt/dialogs/preferences/qml/SettingsAudioOutput.qml
@@ -860,6 +862,7 @@ modules/gui/qt/widgets/qml/CheckButton.qml
 modules/gui/qt/widgets/qml/EmptyLabelButton.qml
 modules/gui/qt/widgets/qml/EmptyLabel.qml
 modules/gui/qt/medialibrary/medialib.cpp
+modules/gui/qt/medialibrary/mlartistmodel.cpp
 modules/gui/qt/medialibrary/mlbookmarkmodel.cpp
 modules/gui/qt/medialibrary/mlbookmarkmodel.hpp
 modules/gui/qt/medialibrary/mlfolder.cpp
@@ -953,6 +956,7 @@ modules/gui/qt/network/qml/ServicesManage.qml
 modules/gui/qt/player/control_list_filter.cpp
 modules/gui/qt/player/control_list_filter.hpp
 modules/gui/qt/player/favorite_state.cpp
+modules/gui/qt/player/trash_state.cpp
 modules/gui/qt/player/hdr_output.cpp
 modules/gui/qt/player/input_models.cpp
 modules/gui/qt/player/local_folder_model.cpp
@@ -981,6 +985,7 @@ modules/gui/qt/player/qml/AudioContent.qml
 modules/gui/qt/player/qml/AudioVisualizationDialog.qml
 modules/gui/qt/player/qml/CompactLibrary.qml
 modules/gui/qt/player/qml/ControlBar.qml
+modules/gui/qt/player/qml/ControlRepeater.qml
 modules/gui/qt/player/qml/HdrOutputDialog.qml
 modules/gui/qt/player/qml/HideUIAction.qml
 modules/gui/qt/player/qml/LibraryMiniPlayer.qml
@@ -1010,6 +1015,7 @@ modules/gui/qt/player/qml/controlbarcontrols/ExtendedSettingsButton.qml
 modules/gui/qt/player/qml/controlbarcontrols/Fallback.qml
 modules/gui/qt/player/qml/controlbarcontrols/FasterButton.qml
 modules/gui/qt/player/qml/controlbarcontrols/FavoriteButton.qml
+modules/gui/qt/player/qml/controlbarcontrols/TrashButton.qml
 modules/gui/qt/player/qml/controlbarcontrols/FileNameWidget.qml
 modules/gui/qt/player/qml/controlbarcontrols/FolderNameWidget.qml
 modules/gui/qt/player/qml/controlbarcontrols/FrameNextButton.qml

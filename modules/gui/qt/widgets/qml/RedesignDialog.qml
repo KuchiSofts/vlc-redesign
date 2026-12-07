@@ -23,6 +23,13 @@ import VLC.Widgets as Widgets
 T.Popup {
     id: root
 
+    // A dialog that asks something that matters (to delete, to trust a
+    // site, a password, to reset): no rule of a theme is given to it, so a
+    // theme made by someone else cannot hide what is asked or swap its
+    // answers (MainCtx.paletteProtected). Its colors are the theme's all the
+    // same.
+    property bool themeProtected: false
+
     property string title
     property string acceptText: qsTr("Save")
     // the button on the left (a question: No, Don't restore...)

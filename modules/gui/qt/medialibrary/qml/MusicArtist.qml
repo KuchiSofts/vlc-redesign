@@ -508,6 +508,10 @@ FocusScope {
             if (!loading)
                 fetchArtistData()
         }
+
+        // a picture chosen or removed for an artist (discussion #290): the
+        // banner's is read again
+        onArtistPicturesChanged: fetchArtistData()
     }
 
     MLAlbumModel {

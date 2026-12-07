@@ -76,6 +76,7 @@ Item {
     Widgets.RedesignDialog {
         id: confirmClear
         objectName: "confirmClearRecentHistory"
+        themeProtected: true
         title: qsTr("Clear history now")
         acceptText: qsTr("Clear")
         preferredWidth: VLCStyle.dp(560, VLCStyle.scale)

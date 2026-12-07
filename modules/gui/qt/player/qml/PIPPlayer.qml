@@ -150,7 +150,7 @@ T.Control {
         Rectangle {
             anchors.fill: parent
             visible: !MainCtx.hasEmbededVideo || !Player.hasVideoOutput
-            color: "#090909"
+            color: VLCStyle.redesign.tinted("#090909")
 
             Image {
                 anchors.fill: parent
@@ -192,7 +192,7 @@ T.Control {
                 width: VLCStyle.dp(32, VLCStyle.scale)
                 height: VLCStyle.dp(48, VLCStyle.scale)
                 contentItem: Impl.IconImage {
-                    color: "#eaeaea"
+                    color: VLCStyle.redesign.tinted("#eaeaea")
                     source: "qrc:///redesign/icons/previous/default.svg"
                     fillMode: Image.PreserveAspectFit
                     sourceSize: Qt.size(VLCStyle.dp(24, VLCStyle.scale), VLCStyle.dp(24, VLCStyle.scale))
@@ -209,7 +209,7 @@ T.Control {
                 width: VLCStyle.dp(48, VLCStyle.scale)
                 height: width
                 contentItem: Impl.IconImage {
-                    color: "#eaeaea"
+                    color: VLCStyle.redesign.tinted("#eaeaea")
                     source: "qrc:///redesign/icons/" +
                             (Player.playingState === Player.PLAYING_STATE_PLAYING ? "pause" : "play") +
                             "/default.svg"
@@ -238,7 +238,7 @@ T.Control {
                 width: VLCStyle.dp(32, VLCStyle.scale)
                 height: VLCStyle.dp(48, VLCStyle.scale)
                 contentItem: Impl.IconImage {
-                    color: "#eaeaea"
+                    color: VLCStyle.redesign.tinted("#eaeaea")
                     source: "qrc:///redesign/icons/next/default.svg"
                     fillMode: Image.PreserveAspectFit
                     sourceSize: Qt.size(VLCStyle.dp(24, VLCStyle.scale), VLCStyle.dp(24, VLCStyle.scale))

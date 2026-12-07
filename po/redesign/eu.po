@@ -52,17 +52,9 @@ msgstr "Audio-nahasketaren modua"
 msgid "Binaural"
 msgstr "Binaurala"
 
-#: src/audio_output/output.c:631
-msgid "4.0"
-msgstr "4.0"
-
 #: src/audio_output/output.c:640
 msgid "5.1"
 msgstr "5.1"
-
-#: src/audio_output/output.c:649
-msgid "7.1"
-msgstr "7.1"
 
 #: src/input/es_out.c:1974
 #, c-format
@@ -425,25 +417,25 @@ msgstr ""
 "ehunekotan (negatiboa bada, beherago). Berdina da edozein pantailatan eta "
 "edozein leiho-tamainatan."
 
-#: src/libvlc-module.c:834
+#: src/libvlc-module.c
 msgid "Sub-pictures display area"
-msgstr ""
+msgstr "Azpi-irudien bistaratze-eremua"
 
-#: src/libvlc-module.c:836
+#: src/libvlc-module.c
 msgid "Area to use to position and scale sub-pictures."
-msgstr ""
+msgstr "Azpi-irudiak kokatzeko eta eskalatzeko erabiltzen den eremua."
 
-#: src/libvlc-module.c:841
+#: src/libvlc-module.c
 msgid "Inside Video"
-msgstr ""
+msgstr "Bideoaren barruan"
 
-#: src/libvlc-module.c:841
+#: src/libvlc-module.c
 msgid "In Full Window"
-msgstr ""
+msgstr "Leiho osoan"
 
-#: src/libvlc-module.c:841
+#: src/libvlc-module.c
 msgid "Inside Cropped Video"
-msgstr ""
+msgstr "Moztutako bideoaren barruan"
 
 #: src/libvlc-module.c:838
 msgid "Position of secondary subtitles"
@@ -1056,130 +1048,15 @@ msgctxt "key"
 msgid "F12"
 msgstr "F12"
 
-#: src/misc/actions.c:74
-msgctxt "key"
-msgid "F13"
-msgstr "F13"
-
-#: src/misc/actions.c:75
-msgctxt "key"
-msgid "F14"
-msgstr "F14"
-
-#: src/misc/actions.c:76
-msgctxt "key"
-msgid "F15"
-msgstr "F15"
-
-#: src/misc/actions.c:77
-msgctxt "key"
-msgid "F16"
-msgstr "F16"
-
-#: src/misc/actions.c:78
-msgctxt "key"
-msgid "F17"
-msgstr "F17"
-
-#: src/misc/actions.c:79
-msgctxt "key"
-msgid "F18"
-msgstr "F18"
-
-#: src/misc/actions.c:80
-msgctxt "key"
-msgid "F19"
-msgstr "F19"
-
 #: src/misc/actions.c:81
 msgctxt "key"
 msgid "F2"
 msgstr "F2"
 
-#: src/misc/actions.c:82
-msgctxt "key"
-msgid "F20"
-msgstr "F20"
-
-#: src/misc/actions.c:83
-msgctxt "key"
-msgid "F21"
-msgstr "F21"
-
-#: src/misc/actions.c:84
-msgctxt "key"
-msgid "F22"
-msgstr "F22"
-
-#: src/misc/actions.c:85
-msgctxt "key"
-msgid "F23"
-msgstr "F23"
-
-#: src/misc/actions.c:86
-msgctxt "key"
-msgid "F24"
-msgstr "F24"
-
-#: src/misc/actions.c:87
-msgctxt "key"
-msgid "F25"
-msgstr "F25"
-
-#: src/misc/actions.c:88
-msgctxt "key"
-msgid "F26"
-msgstr "F26"
-
-#: src/misc/actions.c:89
-msgctxt "key"
-msgid "F27"
-msgstr "F27"
-
-#: src/misc/actions.c:90
-msgctxt "key"
-msgid "F28"
-msgstr "F28"
-
-#: src/misc/actions.c:91
-msgctxt "key"
-msgid "F29"
-msgstr "F29"
-
 #: src/misc/actions.c:92
 msgctxt "key"
 msgid "F3"
 msgstr "F3"
-
-#: src/misc/actions.c:93
-msgctxt "key"
-msgid "F30"
-msgstr "F30"
-
-#: src/misc/actions.c:94
-msgctxt "key"
-msgid "F31"
-msgstr "F31"
-
-#: src/misc/actions.c:95
-msgctxt "key"
-msgid "F32"
-msgstr "F32"
-
-#: src/misc/actions.c:96
-msgctxt "key"
-msgid "F33"
-msgstr "F33"
-
-#: src/misc/actions.c:97
-msgctxt "key"
-msgid "F34"
-msgstr "F34"
-
-#: src/misc/actions.c:98
-msgctxt "key"
-msgid "F35"
-msgstr "F35"
 
 #: src/misc/actions.c:99
 msgctxt "key"
@@ -2082,10 +1959,6 @@ msgstr "Birdiseinuaren bideoa"
 msgid "Figma file"
 msgstr "Figma fitxategia"
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:354
-msgid "CC BY 4.0"
-msgstr "CC BY 4.0"
-
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:364
 msgid "First implementation by"
 msgstr "Lehen inplementazioaren egilea"
@@ -2127,10 +2000,6 @@ msgstr ""
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:408
 msgid "Licenses & authors"
 msgstr "Lizentziak eta egileak"
-
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:412
-msgid "GitHub"
-msgstr "GitHub"
 
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignFolderInfoDialog.qml:26
 msgid "Folder information"
@@ -2700,10 +2569,6 @@ msgstr "Zabaldu ezarpenak"
 msgid "RMS / Peak"
 msgstr "RMS / Gailurra"
 
-#: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:30
-msgid ": 1"
-msgstr ": 1"
-
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:31
 msgid "Knee Radius"
 msgstr "Knee erradioa"
@@ -3068,10 +2933,6 @@ msgstr "Garbitu erroreak"
 msgid "Video camera"
 msgstr "Bideo-kamera"
 
-#: modules/gui/qt/dialogs/open/open_panels.cpp:945
-msgid "JACK Audio Connection Kit"
-msgstr "JACK Audio Connection Kit"
-
 #: modules/gui/qt/dialogs/playlists/playlists.cpp:64
 msgid "Existing Playlist"
 msgstr "Lehendik dagoen erreprodukzio-zerrenda"
@@ -3235,6 +3096,14 @@ msgstr ""
 "abiarazten du, edo fitxategiak irekitzen ditu hutsik dagoenean."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Choose pictures for artists"
+msgstr "Aukeratu irudiak artistentzat"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Adds Change Picture and Remove Picture to the menu of an artist in Music > Artists (right click): the artist is shown with a picture of yours in place of the album cover. Turned off, the pictures are kept and not shown."
+msgstr "Aldatu irudia eta Kendu irudia gehitzen ditu artista baten menuan, Musika > Artistak atalean (eskuineko klika): artista zuk aukeratutako irudi batekin erakusten da, albumaren azalaren ordez. Desaktibatuta, irudiak gordetzen dira baina ez dira erakusten."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
 msgid "Translucent sidebar"
 msgstr "Alboko barra zeharrargia"
@@ -3306,6 +3175,30 @@ msgstr "Bideoan klik bikoitza egiteak zer egiten duen."
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"
 msgstr "Ezer ez|Txandakatu pantaila osoa"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Border around the video"
+msgstr "Bideoaren inguruko ertza"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "The width of the border between the video and the edges of the window, in pixels (0 to 40). 0 removes it; the original design uses 10. In fullscreen the video always fills the screen."
+msgstr "Bideoaren eta leihoaren ertzen arteko ertzaren zabalera, pixeletan (0tik 40ra). 0k kentzen du; jatorrizko diseinuak 10 erabiltzen du. Pantaila osoan bideoak beti betetzen du pantaila."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Hide the border with the controls"
+msgstr "Ezkutatu ertza kontrolekin batera"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "When the controls hide over the video, the border goes too and the video fills the window."
+msgstr "Bideoaren gaineko kontrolak ezkutatzen direnean, ertza ere desagertzen da eta bideoak leihoa betetzen du."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Move the window by dragging the video"
+msgstr "Mugitu leihoa bideoa arrastatuz"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
+msgstr "Arrastatu bideoa saguaren ezkerreko botoiarekin leihoa mugitzeko, titulu-barrarekin bezala. Bideoko klikek eta klik bikoitzek lehen bezala funtzionatzen dute. Bideoaren beraren barruan arrastatzeko (360 graduko bideoa), eutsi Maius tekla sakatuta. Ez pantaila osoan."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
@@ -3830,11 +3723,31 @@ msgstr "Diseinuaren norabidea"
 msgid "Theme"
 msgstr "Gaia"
 
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Edit theme…"
+msgstr "Editatu gaia…"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Slate"
+msgstr "Arbela"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "VLC did not start properly with your theme last time, so its element rules are off. Its colors are kept."
+msgstr "Azken aldian VLC ez zen behar bezala abiarazi zure gaiarekin, beraz bere elementu-arauak desaktibatuta daude. Bere koloreak mantentzen dira."
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Turn on again"
+msgstr "Aktibatu berriro"
+
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:192
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:430
 #: modules/gui/qt/qt.cpp:349
 msgid "Accent color"
 msgstr "Nabarmentze-kolorea"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionRow.qml:617
+msgid "Choose a color"
+msgstr "Aukeratu kolore bat"
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:269
 msgid "Follow the Windows accent color"
@@ -3847,6 +3760,142 @@ msgstr "Jarraitu sistemaren nabarmentze-kolorea"
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:287
 msgid "VLC follows the system language."
 msgstr "VLCk sistemaren hizkuntza erabiltzen du."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "That element is gone. Pick it again."
+msgstr "Elementu hori ez dago jada. Aukeratu berriro."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Choose a picture…"
+msgstr "Aukeratu irudi bat…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The file could not be read."
+msgstr "Ezin izan da fitxategia irakurri."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Copied. Paste it in a post to share it."
+msgstr "Kopiatuta. Itsatsi argitalpen batean partekatzeko."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The clipboard does not hold a theme."
+msgstr "Arbelak ez du gairik."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Import…"
+msgstr "Inportatu…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Export…"
+msgstr "Esportatu…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The file could not be saved."
+msgstr "Ezin izan da fitxategia gorde."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Panels"
+msgstr "Panelak"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Hover"
+msgstr "Sagua gainean"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Fields"
+msgstr "Eremuak"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Lines"
+msgstr "Lerroak"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Secondary text"
+msgstr "Bigarren mailako testua"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Muted text"
+msgstr "Testu apala"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Disabled text"
+msgstr "Testu desgaitua"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml
+msgid "Theme editor"
+msgstr "Gai-editorea"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Pick an element"
+msgstr "Aukeratu elementu bat"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Move to the other side"
+msgstr "Eraman beste aldera"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "This element"
+msgstr "Elementu hau"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "All alike"
+msgstr "Berdin guztiak"
+
+#: modules/gui/qt/dialogs/preferences/qml/ShortcutsDialog.qml:361
+msgid "Remove %1"
+msgstr "Kendu %1"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Themes"
+msgstr "Gaiak"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Start from"
+msgstr "Hasi hemendik"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "From a color…"
+msgstr "Kolore batetik…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Code"
+msgstr "Kodea"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Line %1"
+msgstr "%1. lerroa"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Not a color"
+msgstr "Ez da kolorea"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Unknown property"
+msgstr "Propietate ezezaguna"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Not allowed in a theme"
+msgstr "Ez da onartzen gai batean"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Too large"
+msgstr "Handiegia"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Cannot be read"
+msgstr "Ezin da irakurri"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Saturation and brightness"
+msgstr "Saturazioa eta distira"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Hex color"
+msgstr "Kolore hamaseitarra"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Shown slightly adjusted to stay readable."
+msgstr "Apur bat doituta erakusten da irakurgarri izan dadin."
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleLanguages.qml:22
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:583
@@ -4193,10 +4242,6 @@ msgstr "Azpititulu bikoitzak"
 msgid "Second language"
 msgstr "Bigarren hizkuntza"
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:584
-msgid "OpenSubtitles"
-msgstr "OpenSubtitles"
-
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:674
 msgid "No matching settings"
 msgstr "Ez dago bat datorren ezarpenik"
@@ -4490,10 +4535,6 @@ msgstr "1 s"
 #: modules/gui/qt/dialogs/preferences/qml/SettingsOptionRow.qml:125
 msgid "10 s"
 msgstr "10 s"
-
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionRow.qml:617
-msgid "Choose a color"
-msgstr "Aukeratu kolore bat"
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPicture.qml:84
 msgid "Reset picture"
@@ -5692,10 +5733,6 @@ msgstr "%1. Sakatu tekla bat gehitzeko"
 msgid "No key. Press to add one"
 msgstr "Teklarik ez. Sakatu bat gehitzeko"
 
-#: modules/gui/qt/dialogs/preferences/qml/ShortcutsDialog.qml:361
-msgid "Remove %1"
-msgstr "Kendu %1"
-
 #: modules/gui/qt/dialogs/preferences/qml/ShortcutsDialog.qml:443
 msgid "Search Keyboard Shortcuts..."
 msgstr "Bilatu teklatuko laster-bideak..."
@@ -5844,11 +5881,23 @@ msgstr "E   S   K   U   I   N   A"
 msgid "Drop here to remove from the player"
 msgstr "Jaregin hemen erreproduzigailutik kentzeko"
 
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorButtonList.qml
+msgid "In the player"
+msgstr "Erreproduzigailuan"
+
 #: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:106
 #: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:195
 #: modules/gui/qt/menus/qml/MainMenu.qml:161
 msgid "Customize Player"
 msgstr "Pertsonalizatu erreproduzigailua"
+
+#: modules/gui/qt/iptv/qml/TvToast.qml:102
+msgid "Undo"
+msgstr "Desegin"
+
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml
+msgid "Redo"
+msgstr "Berregin"
 
 #: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:215
 msgid "Cancel and close"
@@ -6436,10 +6485,6 @@ msgstr "Eguneratu guztiak"
 msgid "Playlist (M3U)"
 msgstr "Erreprodukzio-zerrenda (M3U)"
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:472
-msgid "Xtream Codes"
-msgstr "Xtream Codes"
-
 #: modules/gui/qt/iptv/qml/TvSourceDialog.qml:473
 msgid "Guide (XMLTV)"
 msgstr "Gida (XMLTV)"
@@ -6737,10 +6782,6 @@ msgstr "Ez da doako gidarik aurkitu %1(r)en kanaletarako"
 msgid "%1 starts now on %2"
 msgstr "%1 orain hasten da %2 kanalean"
 
-#: modules/gui/qt/iptv/qml/TvToast.qml:102
-msgid "Undo"
-msgstr "Desegin"
-
 #. xgettext: The step of a jump in seconds shown in full screen
 #. * ("+10 s"); a minute and more are written 1:10
 #: modules/gui/qt/maininterface/mainctx.cpp:936
@@ -6774,10 +6815,6 @@ msgstr "Jarri ilaran"
 msgctxt "layout direction"
 msgid "LTR"
 msgstr "LTR"
-
-#: modules/gui/qt/maininterface/navigationmodel.cpp:264
-msgid "MC"
-msgstr "MC"
 
 #: modules/gui/qt/maininterface/navigationmodel.cpp:290
 msgid "Discover"
@@ -6972,6 +7009,18 @@ msgstr "Ikuspegi hutsa"
 #: modules/gui/qt/medialibrary/medialib.cpp
 msgid "Could not load the playlist media for export."
 msgstr "Ezin izan dira erreprodukzio-zerrendako multimedia-elementuak kargatu esportatzeko."
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "Change Picture"
+msgstr "Aldatu irudia"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "This picture could not be used"
+msgstr "Ezin izan da irudi hau erabili"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "The file chosen for %1 is not a picture this player reads, or it could not be saved."
+msgstr "%1(r)entzat aukeratutako fitxategia ez da erreproduzigailu honek irakur dezakeen irudi bat, edo ezin izan da gorde."
 
 #: modules/gui/qt/medialibrary/mlbookmarkmodel.cpp:269
 msgid "Bookmark at %1"
@@ -7346,18 +7395,21 @@ msgstr[1] "%1 pista"
 msgid "Close Panel"
 msgstr "Itxi panela"
 
-#: modules/gui/qt/medialibrary/qml/MusicAlbumsGridExpandDelegate.qml:279
-msgid "%1 - %2 - %3 - %4"
-msgstr "%1 - %2 - %3 - %4"
-
-#: modules/gui/qt/medialibrary/qml/MusicAlbumsGridExpandDelegate.qml:406
-#: modules/gui/qt/medialibrary/qml/MusicArtist.qml:942
-msgid "#"
-msgstr "#"
-
 #: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml:78
 msgid "Tracks Count"
 msgstr "Pista kopurua"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Change Picture…"
+msgstr "Aldatu irudia…"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Choose a picture for %1"
+msgstr "Aukeratu irudi bat: %1"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Remove Picture"
+msgstr "Kendu irudia"
 
 #: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml:144
 #: modules/gui/qt/medialibrary/qml/PlaylistPropertiesDialog.qml:45
@@ -8293,6 +8345,10 @@ msgstr "Puntuazioa: %1/5  Deskargak: %2"
 msgid "Could not update this favorite."
 msgstr "Ezin izan da gogoko hau eguneratu."
 
+#: modules/gui/qt/player/trash_state.cpp
+msgid "The file could not be deleted."
+msgstr "Ezin izan da fitxategia ezabatu."
+
 #: modules/gui/qt/player/hdr_output.cpp:40
 msgid "Windows offers no way for a player to send this format to a display."
 msgstr ""
@@ -8552,10 +8608,6 @@ msgstr "Aldatu erreproduzigailua"
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:72
 msgid "Artwork Info"
 msgstr "Azalaren informazioa"
-
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:74
-msgid "HDR"
-msgstr "HDR"
 
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:75
 msgid "File Name"
@@ -8829,12 +8881,6 @@ msgstr "%1 ms"
 msgid "Primary subtitle delay"
 msgstr "Azpititulu nagusien atzerapena"
 
-#: modules/gui/qt/player/qml/TracksListPage.qml:54
-#: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:75
-#, no-c-format
-msgid "%1x"
-msgstr "%1x"
-
 #: modules/gui/qt/player/qml/TracksListPage.qml:100
 msgid "Video Tracks"
 msgstr "Bideo-pistak"
@@ -8971,10 +9017,6 @@ msgstr "Erreproduzigailuaren kontrolak"
 #: modules/gui/qt/player/qml/ControlBar.qml
 msgid "This time is not in the media"
 msgstr "Denbora hau ez dago multimedian"
-
-#: modules/gui/qt/player/qml/ControlBar.qml:437
-msgid "%1 (%2x)"
-msgstr "%1 (%2x)"
 
 #: modules/gui/qt/player/qml/ControlBar.qml:452
 msgid "Progress"
@@ -9327,16 +9369,6 @@ msgstr "Artista ez dago erabilgarri"
 msgid "Open player"
 msgstr "Ireki erreproduzigailua"
 
-#: modules/gui/qt/player/qml/controlbarcontrols/ArtworkInfoWidget.qml:186
-msgid ""
-"%1\n"
-"%2\n"
-"%3"
-msgstr ""
-"%1\n"
-"%2\n"
-"%3"
-
 #: modules/gui/qt/player/qml/controlbarcontrols/AtoBButton.qml:29
 msgid "A to B Loop"
 msgstr "A-tik B-ra begizta"
@@ -9380,10 +9412,6 @@ msgstr "Errepikatu bat"
 #: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:36
 msgid "change playback speed"
 msgstr "aldatu erreprodukzio-abiadura"
-
-#: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:76
-msgid "1x"
-msgstr "1x"
 
 #: modules/gui/qt/player/qml/controlbarcontrols/PlaylistNameWidget.qml:24
 msgid "Play Queue (%1/%2)"
@@ -9991,16 +10019,16 @@ msgstr ""
 msgid "The installer couldn't be saved to %1."
 msgstr "Ezin izan da instalatzailea hemen gorde: %1."
 
+#: modules/gui/qt/util/redesign_updater.cpp:1398
+#: modules/gui/qt/util/redesign_updater.cpp:1436
+msgid "The installer couldn't be started."
+msgstr "Ezin izan da instalatzailea abiarazi."
+
 #: modules/gui/qt/util/redesign_updater.cpp:1635
 msgid ""
 "The update couldn't be prepared on this Mac. Download it from the release "
 "page."
 msgstr "Ezin izan da eguneratzea prestatu Mac honetan. Deskargatu argitalpenaren orritik."
-
-#: modules/gui/qt/util/redesign_updater.cpp:1398
-#: modules/gui/qt/util/redesign_updater.cpp:1436
-msgid "The installer couldn't be started."
-msgstr "Ezin izan da instalatzailea abiarazi."
 
 #: modules/gui/qt/util/renderer_manager.cpp:896
 msgid ""

@@ -282,6 +282,9 @@ static int updatePalette(vlc_qt_theme_provider_t* obj)
         auto CS = VQTC_SET_TOOL_BUTTON;
         setGtkColorSetBg(obj, CS, VQTC_NAME_PRIMARY, TOOLBUTTON_SELECTOR);
         setGtkColorSetFg(obj, CS, VQTC_NAME_PRIMARY, TOOLBUTTON_SELECTOR);
+        // (VLC Redesign: the theme's own colours and border of a tool button,
+        // as before. VideoLAN's fixed tints of 2026-12, 5 % at rest, go with
+        // their "flat" buttons; the redesign's would show the one at rest)
         setGtkColorSetBorder(obj, CS, TOOLBUTTON_SELECTOR);
 
         setGtkColorSetBg(obj, CS, VQTC_NAME_NEGATIVE, TOOLBUTTON_SELECTOR ".error.destructive-action");

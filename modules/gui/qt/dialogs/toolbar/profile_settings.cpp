@@ -19,6 +19,7 @@
 #include "maininterface/mainctx.hpp"
 #include "util/color_scheme_model.hpp"
 #include "util/redesign_accent.hpp"
+#include "util/redesign_palette.hpp"
 #include "qt.hpp"
 
 #include <QSettings>
@@ -212,6 +213,9 @@ QVariantMap ProfileSettings::capture(MainCtx *ctx, QSettings *settings)
     }
     return {{"version", 1}, {"config", values}, {"qt", qtValues},
             {"accent", settings->value("redesign/accent", "#D37918")},
+            // the palette of Settings > Appearance > Colors, and the custom theme
+            {"palette", settings->value("redesign/palette", "original")},
+            {"paletteTheme", settings->value("redesign/theme", QString())},
             // the ini gives "true" / "false" back as text
             {"developerMode", settings->value("redesign/developer-mode", false).toBool()},
             {"theme", ctx ? ctx->getColorScheme()->currentIndex() : 0}};
@@ -241,27 +245,38 @@ bool ProfileSettings::apply(MainCtx *ctx, QSettings *settings,
         }
     }
     const QVariant oldAccent = settings->value("redesign/accent", "#D37918");
+    const QVariant oldPalette = settings->value("redesign/palette", "original");
+    const QVariant oldPaletteTheme = settings->value("redesign/theme", QString());
+    // (a profile saved before the palettes has none: the current one stays)
+    const QString palette = target.contains("palette") ? target.value("palette").toString() : oldPalette.toString();
+    const QString paletteTheme = target.contains("paletteTheme") ? target.value("paletteTheme").toString()
+                                                                  : oldPaletteTheme.toString();
     const QVariant oldDeveloperMode = settings->value("redesign/developer-mode", false);
     const int oldTheme = ctx->getColorScheme()->currentIndex();
     const QString accent = target.value("accent").toString();
     const int theme = target.value("theme").toInt();
     // (a color, or "system": the Windows accent)
-    if (!RedesignAccent::isValidChoice(accent) || theme < 0
+    if (!RedesignAccent::isValidChoice(accent) || !RedesignPalette::isValidChoice(palette) || theme < 0
         || theme >= ctx->getColorScheme()->rowCount(QModelIndex())) {
         if (error) *error = qtr("Profile appearance is invalid.");
         return false;
     }
 
     const bool appearanceChanged = oldAccent.toString() != accent
+        || oldPalette.toString() != palette || oldPaletteTheme.toString() != paletteTheme
         || oldTheme != theme
         || oldDeveloperMode.toBool() != target.value("developerMode", false).toBool();
     if (appearanceChanged) {
         settings->setValue("redesign/accent", accent);
+        settings->setValue("redesign/palette", palette);
+        settings->setValue("redesign/theme", paletteTheme);
         settings->setValue("redesign/developer-mode", target.value("developerMode", false).toBool());
         settings->setValue("MainWindow/color-scheme-index", theme);
         // (judged by this write alone: nothing written, nothing failed)
         if (!syncSettings(settings)) {
             settings->setValue("redesign/accent", oldAccent);
+            settings->setValue("redesign/palette", oldPalette);
+            settings->setValue("redesign/theme", oldPaletteTheme);
             settings->setValue("redesign/developer-mode", oldDeveloperMode);
             settings->setValue("MainWindow/color-scheme-index", oldTheme);
             if (error) *error = qtr("Could not save profile appearance.");
@@ -279,6 +294,8 @@ bool ProfileSettings::apply(MainCtx *ctx, QSettings *settings,
         applyLive(ctx, before);
         config_SaveConfigFile(ctx->getIntf());
         settings->setValue("redesign/accent", oldAccent);
+        settings->setValue("redesign/palette", oldPalette);
+        settings->setValue("redesign/theme", oldPaletteTheme);
         settings->setValue("redesign/developer-mode", oldDeveloperMode);
         settings->setValue("MainWindow/color-scheme-index", oldTheme);
         settings->sync();

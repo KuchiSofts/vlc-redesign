@@ -27,6 +27,9 @@
 #include "qt.hpp"
 
 #include <QLockFile>
+#include <QHash>
+
+#include "util/redesign_palette.hpp"
 #include <QtQuick/QQuickView>
 #include <QApplication>
 #include <QQuickItem>
@@ -61,6 +64,7 @@ Q_MOC_INCLUDE( "dialogs/help/help.hpp" )
 #endif
 
 class CSDButtonModel;
+class ThemeGuardMark;
 class QSettings;
 class QCloseEvent;
 class QKeyEvent;
@@ -143,6 +147,22 @@ class MainCtx : public QObject
     // The accent of the system, made readable (RedesignAccent): the one of
     // "Follow the Windows accent color" of Settings > Appearance, followed live
     Q_PROPERTY(QColor systemAccent READ systemAccent NOTIFY systemAccentChanged FINAL)
+    // The palette of the surfaces and texts (RedesignPalette, Settings >
+    // General > Appearance > Colors): the one shown (Settings and the theme
+    // editor preview one before it is saved), the custom theme's text, and
+    // whether it changes any color (the QML colors follow paletteChanged)
+    Q_PROPERTY(QString paletteChoice READ paletteChoice NOTIFY paletteChanged FINAL)
+    Q_PROPERTY(QString paletteTheme READ paletteTheme NOTIFY paletteChanged FINAL)
+    Q_PROPERTY(bool paletteTinted READ paletteTinted NOTIFY paletteChanged FINAL)
+    // the custom theme's rules for the elements of the interface, in the
+    // scheme shown: [{ selector, properties: { name: value } }] (ThemeStyler),
+    // and its glass switch
+    Q_PROPERTY(QVariantList paletteElementRules READ paletteElementRules NOTIFY paletteChanged FINAL)
+    // the custom theme's element rules left off: a start with them did not
+    // finish (the colors stay; Settings tells; a change of the theme or
+    // paletteTrustRules() brings them back)
+    Q_PROPERTY(bool paletteRulesOff READ paletteRulesOff NOTIFY paletteChanged FINAL)
+    Q_PROPERTY(bool paletteGlass READ paletteGlass NOTIFY paletteChanged FINAL)
     Q_PROPERTY(bool hasVLM READ hasVLM CONSTANT FINAL)
     Q_PROPERTY(bool clientSideDecoration READ useClientSideDecoration NOTIFY useClientSideDecorationChanged FINAL)
     Q_PROPERTY(bool hasFirstrun READ hasFirstrun CONSTANT FINAL)
@@ -192,6 +212,14 @@ class MainCtx : public QObject
     Q_PROPERTY(bool playlistTree READ playlistTree NOTIFY playlistTreeChanged FINAL)
     // "Double click on the video" of the settings: 0 nothing, 1 fullscreen
     Q_PROPERTY(int doubleClickAction READ doubleClickAction NOTIFY doubleClickActionChanged FINAL)
+    // the border around the video in the window (discussion #285): its width
+    // in pixels of the design (0: none; 1 unless changed; the design's 10);
+    // gone with the controls when they auto-hide if videoFrameAutoHide
+    Q_PROPERTY(int videoFrame READ videoFrame NOTIFY videoFrameChanged FINAL)
+    Q_PROPERTY(bool videoFrameAutoHide READ videoFrameAutoHide NOTIFY videoFrameChanged FINAL)
+    // "Move the window by dragging the video" of the settings (discussion
+    // #285; off unless turned on)
+    Q_PROPERTY(bool videoDragWindow READ videoDragWindow NOTIFY videoDragWindowChanged FINAL)
     Q_PROPERTY(int volumeMeterPosition READ volumeMeterPosition NOTIFY volumeMeterPositionChanged FINAL)
     // a volume slider in sight is used (under the pointer, dragged): it shows
     // the volume itself, the meter (VolumeMeter.qml) does not
@@ -207,6 +235,10 @@ class MainCtx : public QObject
     Q_PROPERTY(bool increaseContrast READ increaseContrast NOTIFY increaseContrastChanged FINAL)
     // "Translucent sidebar" of the settings (discussion #285; off: the design)
     Q_PROPERTY(bool glassSidebar READ glassSidebar NOTIFY glassSidebarChanged FINAL)
+    // "Choose pictures for artists" of the settings (discussion #290; off:
+    // an artist's menu has no Change Picture, and no artist is shown with a
+    // chosen picture)
+    Q_PROPERTY(bool artistPictures READ artistPictures NOTIFY artistPicturesChanged FINAL)
     // "Transparency effects" of Windows, as they were at the start (true on
     // the other systems): without them the system draws a plain colour
     // where the blur behind the window would be
@@ -360,6 +392,46 @@ public:
     SystemPalette* stylePalette() const { return m_stylePalette; }
     QColor systemAccent() const;
     RedesignAccent* redesignAccent() const { return m_redesignAccent; }
+    QString paletteChoice() const { return m_paletteChoice; }
+    QString paletteTheme() const { return m_paletteTheme; }
+    QVariantList paletteElementRules() const;
+    bool paletteRulesOff() const { return m_paletteRulesOff; }
+    Q_INVOKABLE void paletteTrustRules();
+    // the theme's rules were given to elements that came (ThemeStyler: the
+    // start, a page opened, a list's new rows): the guard's clock starts
+    // again
+    Q_INVOKABLE void paletteRulesApplied();
+    // What a theme's rules may not do to an element (ThemeStyler.qml), a sum
+    // of PaletteRuleScope: a question VLC asks and what is opened from it
+    // take none; the layer the dialogs are in takes none itself; the
+    // dialogs keep their place over one another.
+    enum PaletteRuleScope
+    {
+        ThemeRulesNotItself = 1, // none to the element (what is in it takes them)
+        ThemeRulesNone = 2,       // none to it nor to anything in it
+        ThemeRulesNoOrder = 4,   // not its place over or under its like (z)
+    };
+    Q_ENUM(PaletteRuleScope)
+    Q_INVOKABLE int paletteRuleScope(QObject *item) const;
+    // an element no rule of a theme is given: a question VLC asks, the
+    // update's notice (it says so itself, `themeProtected`, or it is the
+    // window of a dialog that does)
+    Q_INVOKABLE bool paletteProtected(QObject *item) const;
+    // what a rule may set of an element (RedesignPalette::elementProperties)
+    Q_INVOKABLE QStringList paletteRuleProperties() const;
+    Q_INVOKABLE bool paletteRuleProperty(const QString &name) const;
+    // whether a property of an element can be written at all (some of its
+    // colors are read-only: a rule leaves those alone)
+    Q_INVOKABLE bool paletteWritable(QObject *object, const QString &name) const;
+    // VLC's own icons by their names (a theme's icon(name))
+    Q_INVOKABLE QStringList paletteIconNames() const;
+    Q_INVOKABLE bool paletteIconExists(const QString &name, const QString &state) const;
+    bool paletteGlass() const { return m_paletteScheme.glass; }
+    bool paletteTinted() const { return !m_paletteTint.isNeutral() || !m_paletteScheme.isEmpty(); }
+    // changes with every palette shown (the native dialogs key on it)
+    unsigned paletteRevision() const { return m_paletteRevision; }
+    // a color as the palette shown draws it in the dark or the light scheme
+    Q_INVOKABLE QColor paletteColorFor(const QColor &color, bool dark) const;
     bool hasVLM() const;
     bool useClientSideDecoration() const;
     bool hasFirstrun() const;
@@ -417,6 +489,9 @@ public:
     void setShortcutFeedbackActive(bool active);
     bool playlistTree() const { return m_playlistTree; }
     int doubleClickAction() const { return m_doubleClickAction; }
+    int videoFrame() const { return m_videoFrame; }
+    bool videoFrameAutoHide() const { return m_videoFrameAutoHide; }
+    bool videoDragWindow() const { return m_videoDragWindow; }
     // where the volume meter shows: 0 by the direction of the language,
     // 1 right side, 2 left side, 3 top right corner, 4 top left corner
     int volumeMeterPosition() const { return m_volumeMeterPosition; }
@@ -424,6 +499,7 @@ public:
     bool showErrorDialogs() const { return m_showErrorDialogs; }
     bool alwaysShowPlayerBar() const { return m_alwaysShowPlayerBar; }
     bool glassSidebar() const { return m_glassSidebar; }
+    bool artistPictures() const { return m_artistPictures; }
     // another copy of the program was running when this one started (it
     // holds the play queue's recovery file): this is one more window
     bool otherCopyRuns() const { return m_otherCopyRuns; }
@@ -616,6 +692,27 @@ public:
 
     Q_INVOKABLE QVariant settingValue(const QString &key, const QVariant &defaultValue) const;
     Q_INVOKABLE void setSettingValue(const QString &key, const QVariant &value);
+    // The palette (RedesignPalette): a color as the palette shown draws it,
+    // the grey of the design a color it drew came from, a grey of the design
+    // in another palette (Settings shows each one's own), and the palette
+    // previewed (not saved), saved, or the saved one shown again
+    Q_INVOKABLE QColor paletteColor(const QColor &color) const;
+    Q_INVOKABLE QColor paletteDesignColor(const QColor &color) const;
+    // a color drawn in a scheme told back to its grey of the design (the
+    // theme editor's element picker); itself when it is none
+    Q_INVOKABLE QColor paletteDesignColorFor(const QColor &color, bool dark) const;
+    Q_INVOKABLE QColor paletteSample(const QString &choice, const QString &theme, const QColor &grey, bool dark) const;
+    Q_INVOKABLE void previewPalette(const QString &choice, const QString &theme);
+    Q_INVOKABLE void savePalette(const QString &choice, const QString &theme);
+    Q_INVOKABLE void restorePalette();
+    // the text of a theme that draws the interface as a palette does (the
+    // theme editor starts from it), and one from the hue of a color
+    Q_INVOKABLE QString paletteThemeText(const QString &choice, const QColor &accent) const;
+    Q_INVOKABLE QString paletteThemeFromColor(const QColor &color, const QColor &accent) const;
+    // A color made as readable as the accents of the design (a custom
+    // accent, RedesignAccent), and the accent Slate comes with
+    Q_INVOKABLE QColor readableAccent(const QColor &color) const;
+    Q_INVOKABLE QColor slateAccent() const;
     // the setting back to its default: gone from the settings file
     Q_INVOKABLE void removeSettingValue(const QString &key);
 
@@ -720,6 +817,30 @@ protected:
     ColorSchemeModel*    m_colorScheme = nullptr;
     SystemPalette*       m_stylePalette = nullptr;
     RedesignAccent*      m_redesignAccent = nullptr;
+    // the palette shown, and the colors it drew (from the greys of the
+    // design) with the greys they came from, both ways
+    QString m_paletteChoice;
+    QString m_paletteTheme;
+    RedesignPalette::Tint m_paletteTint;
+    RedesignPalette::Theme m_paletteScheme;
+    bool m_paletteRulesOff = false;
+    bool m_paletteGuardArmed = false;
+    // the starts in a row that did not end well, as the settings had them
+    // when this one began
+    int m_paletteGuardBase = 0;
+    QTimer m_paletteGuardTimer;
+    // this VLC's mark, up while the rules were just given (made when first
+    // raised)
+    std::unique_ptr<ThemeGuardMark> m_paletteGuardMark;
+    void armPaletteGuard(int badEnds);
+    void clearPaletteGuard();
+    void setPaletteGuardMark(bool up);
+    unsigned m_paletteRevision = 0;
+    // (by the scheme too: the bit 32 is the dark one)
+    mutable QHash<quint64, QRgb> m_paletteColors;
+    mutable QHash<quint64, QRgb> m_paletteGreys;
+    bool paletteDark() const;
+    void showPalette(const QString &choice, const QString &theme);
     bool                 m_windowTitlebar = true;
     QMargins             m_windowButtonsInset;
     // NOTE: Ideally this should be a QVLCBool.
@@ -778,12 +899,16 @@ protected:
     void giveShortcutFeedback(int vlcKey);
     bool m_playlistTree = false;
     int m_doubleClickAction = 1;
+    int m_videoFrame = 1;
+    bool m_videoFrameAutoHide = false;
+    bool m_videoDragWindow = false;
     int m_volumeMeterPosition = 0;
     bool m_volumeSliderActive = false;
     bool m_clickPauses = true;
     bool m_showErrorDialogs = true;
     bool m_alwaysShowPlayerBar = true;
     bool m_glassSidebar = false;
+    bool m_artistPictures = false;
     bool m_otherCopyRuns = false;
     int m_windowSlot = -1;
     std::unique_ptr<QLockFile> m_windowSlotLock;
@@ -969,12 +1094,15 @@ signals:
     void shortcutMessage(const QString &text);
     void playlistTreeChanged();
     void doubleClickActionChanged();
+    void videoFrameChanged();
+    void videoDragWindowChanged();
     void volumeMeterPositionChanged();
     void volumeSliderActiveChanged();
     void clickPausesChanged();
     void showErrorDialogsChanged();
     void alwaysShowPlayerBarChanged();
     void glassSidebarChanged();
+    void artistPicturesChanged();
     void increaseContrastChanged();
     void contrastPaletteChanged();
     void nameInTitleChanged();
@@ -997,6 +1125,9 @@ signals:
 
     /// the accent of the system changed (Follow the Windows accent color)
     void systemAccentChanged();
+
+    /// the palette shown changed (previewed, saved, restored, a profile's)
+    void paletteChanged();
 
 private:
 #ifdef _WIN32

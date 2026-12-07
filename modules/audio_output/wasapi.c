@@ -39,6 +39,7 @@
 #include "mmdevice.h"
 
 #include <vlc_codecs.h> // GUID_FMT/GUID_PRINT
+#include "../demux/windows_audio_commons.h"
 
 #define TIMING_REPORT_DELAY VLC_TICK_FROM_MS(1000)
 /* Right after a start, the first reports come sooner: the clock and the time
@@ -400,20 +401,6 @@ static HRESULT Flush(aout_stream_t *s)
 }
 
 
-/*** Initialization / deinitialization **/
-static const uint32_t chans_out[] = {
-    SPEAKER_FRONT_LEFT, SPEAKER_FRONT_RIGHT,
-    SPEAKER_FRONT_CENTER, SPEAKER_LOW_FREQUENCY,
-    SPEAKER_BACK_LEFT, SPEAKER_BACK_RIGHT, SPEAKER_BACK_CENTER,
-    SPEAKER_SIDE_LEFT, SPEAKER_SIDE_RIGHT, 0
-};
-static const uint32_t chans_in[] = {
-    SPEAKER_FRONT_LEFT, SPEAKER_FRONT_RIGHT,
-    SPEAKER_SIDE_LEFT, SPEAKER_SIDE_RIGHT,
-    SPEAKER_BACK_LEFT, SPEAKER_BACK_RIGHT, SPEAKER_BACK_CENTER,
-    SPEAKER_FRONT_CENTER, SPEAKER_LOW_FREQUENCY, 0
-};
-
 static void vlc_HdmiToWave(WAVEFORMATEXTENSIBLE_IEC61937 *restrict wf_iec61937,
                            audio_sample_format_t *restrict audio)
 {
@@ -533,7 +520,7 @@ static void vlc_ToWave(WAVEFORMATEXTENSIBLE *restrict wf,
     wf->dwChannelMask = 0;
     for (unsigned i = 0; pi_vlc_chan_order_wg4[i]; i++)
         if (audio->i_physical_channels & pi_vlc_chan_order_wg4[i])
-            wf->dwChannelMask |= chans_in[i];
+            wf->dwChannelMask |= pi_channels_in[i];
 }
 
 static void LogWaveFormat(struct vlc_logger *l, const WAVEFORMATEX *restrict wf)
@@ -602,8 +589,8 @@ static int vlc_FromWave(const WAVEFORMATEX *restrict wf,
         if (wfe->Samples.wValidBitsPerSample != wf->wBitsPerSample)
             return -1;
 
-        for (unsigned i = 0; chans_in[i]; i++)
-            if (wfe->dwChannelMask & chans_in[i])
+        for (unsigned i = 0; pi_channels_in[i]; i++)
+            if (wfe->dwChannelMask & pi_channels_in[i])
                 physical_channels |= pi_vlc_chan_order_wg4[i];
     }
     else
@@ -630,7 +617,7 @@ static unsigned vlc_CheckWaveOrder (const WAVEFORMATEX *restrict wf,
 
         mask = wfe->dwChannelMask;
     }
-    return aout_CheckChannelReorder(chans_in, chans_out, mask, table);
+    return aout_CheckChannelReorder(pi_channels_in, pi_channels_wfex, mask, table);
 }
 
 static void Stop(aout_stream_t *s)

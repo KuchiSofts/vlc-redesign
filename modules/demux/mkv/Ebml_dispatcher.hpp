@@ -33,7 +33,7 @@
 
 namespace {
   struct EbmlProcessorEntry {
-    typedef void (*EbmlProcessor) (EbmlElement*, void*);
+    typedef void (*EbmlProcessor) (const EbmlElement&, void*);
 
     EbmlId         const* p_ebmlid;
     EbmlProcessor         callback;
@@ -67,12 +67,14 @@ namespace {
         std::sort (_processors.begin(), _processors.end());
       }
 
-      bool send (EbmlElement * const& element, void* payload) const
-      {
-        if ( element == nullptr )
-            return false;
+      void iterate (const EbmlMaster & master, void* const& payload) const {
+        for (auto & child : master)
+            send (*child, payload);
+      }
 
-        EbmlProcessorEntry eb(static_cast<EbmlId const&> (*element), NULL);
+      bool send (EbmlElement & element, void* payload) const
+      {
+        EbmlProcessorEntry eb(static_cast<EbmlId const&> (element), nullptr);
 
         // --------------------------------------------------------------
         // Find the appropriate callback for the received EbmlElement
@@ -104,14 +106,26 @@ namespace {
 } /* end-of-namespace */
 
 #define EBML_ELEMENT_CASE_DEF(EbmlType_, ClassName_, VariableName_, InitializationExpr_) \
-    MKV_SWITCH_CASE_DEFINITION( ClassName_, EbmlType_, EbmlElement*, VariableName_, vars,          \
-      InitializationExpr_, static_cast<EbmlType_&> (*data)                            \
+    MKV_SWITCH_CASE_DEFINITION( ClassName_, const EbmlType_, const EbmlElement &, VariableName_, vars,          \
+      InitializationExpr_, static_cast<const EbmlType_&> (data)                          \
     )
 
 #define E_CASE(EbmlType_, VariableName_)            \
     EBML_ELEMENT_CASE_DEF(EbmlType_, EbmlType_, VariableName_, \
-      (dispatcher.insert( EbmlProcessorEntry( EBML_ID(EbmlType_), &EbmlType_ ## _callback) ) ) \
+      dispatcher.insert( EbmlProcessorEntry( EBML_ID(EbmlType_), &EbmlType_ ## _callback) ) \
     )
+
+
+#define EBML_ELEMENT_CASE_DEF_WRITABLE(EbmlType_, ClassName_, VariableName_, InitializationExpr_) \
+    MKV_SWITCH_CASE_DEFINITION( ClassName_, EbmlType_, const EbmlElement &, VariableName_, vars,         \
+      InitializationExpr_, static_cast<EbmlType_&>(const_cast<EbmlElement&> (data ) )              \
+    )
+
+#define E_CASE_WRITABLE(EbmlType_, VariableName_)            \
+    EBML_ELEMENT_CASE_DEF_WRITABLE(EbmlType_, EbmlType_, VariableName_, \
+      dispatcher.insert( EbmlProcessorEntry( EBML_ID(EbmlType_), &EbmlType_ ## _callback) ) \
+    )
+
 
 #define E_CASE_DEFAULT(VariableName_)                    \
     EBML_ELEMENT_CASE_DEF(EbmlElement, ebml_default, VariableName_, \

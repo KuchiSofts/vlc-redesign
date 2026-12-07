@@ -119,45 +119,30 @@ static const vlc_channel_mask valid_channels[] = {
     AOUT_CHAN_LEFT,
     AOUT_CHAN_RIGHT,
     AOUT_CHAN_CENTER,
-    AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT,
-    AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER,
-    AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_REARCENTER,
-    AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_REARCENTER,
-    AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT
-          | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT,
-    AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT
-          | AOUT_CHAN_MIDDLELEFT | AOUT_CHAN_MIDDLERIGHT,
-    AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT,
-    AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_MIDDLELEFT | AOUT_CHAN_MIDDLERIGHT,
+    AOUT_CHANS_2_0,
+    AOUT_CHANS_3_0,
+    AOUT_CHANS_FRONT | AOUT_CHAN_REARCENTER,
+    AOUT_CHANS_4_CENTER_REAR,
+    AOUT_CHANS_4_0,
+    AOUT_CHANS_FRONT | AOUT_CHANS_MIDDLE,
+    AOUT_CHANS_5_0,
+    AOUT_CHANS_3_0 | AOUT_CHANS_MIDDLE,
     AOUT_CHAN_CENTER | AOUT_CHAN_LFE,
-    AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_LFE,
-    AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER | AOUT_CHAN_LFE,
-    AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_REARCENTER
-          | AOUT_CHAN_LFE,
-    AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_REARCENTER | AOUT_CHAN_LFE,
-    AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT
-          | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT | AOUT_CHAN_LFE,
-    AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT
-          | AOUT_CHAN_MIDDLELEFT | AOUT_CHAN_MIDDLERIGHT | AOUT_CHAN_LFE,
-    AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT | AOUT_CHAN_LFE,
-    AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_MIDDLELEFT | AOUT_CHAN_MIDDLERIGHT | AOUT_CHAN_LFE,
-    AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT | AOUT_CHAN_MIDDLELEFT
-          | AOUT_CHAN_MIDDLERIGHT,
-    AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT | AOUT_CHAN_MIDDLELEFT
-          | AOUT_CHAN_MIDDLERIGHT | AOUT_CHAN_LFE,
+    AOUT_CHANS_2_1,
+    AOUT_CHANS_3_1,
+    AOUT_CHANS_2_1 | AOUT_CHAN_REARCENTER,
+    AOUT_CHANS_4_CENTER_REAR | AOUT_CHAN_LFE,
+    AOUT_CHANS_4_1,
+    AOUT_CHANS_4_0_MIDDLE | AOUT_CHAN_LFE,
+    AOUT_CHANS_5_1,
+    AOUT_CHANS_5_0_MIDDLE | AOUT_CHAN_LFE,
+    AOUT_CHANS_7_0,
+    AOUT_CHANS_7_1,
 };
 
-static inline vlc_channel_mask CanonicaliseChannels( uint32_t i_physical_channels )
+static inline vlc_channel_mask CanonicaliseChannels( vlc_channel_mask i_physical_channels )
 {
-    for( unsigned i = 0; i < sizeof( valid_channels )/sizeof( valid_channels[0] ); i++ )
+    for( unsigned i = 0; i < ARRAY_SIZE( valid_channels ); i++ )
         if( (i_physical_channels & ~valid_channels[i]) == 0 )
             return valid_channels[i];
 
@@ -225,7 +210,7 @@ DEFINE_REMAP( FL64, double   )
 
 #undef DEFINE_REMAP
 
-static inline remap_fun_t GetRemapFun( audio_format_t *p_format, bool b_add )
+static inline remap_fun_t GetRemapFun( const audio_format_t *p_format, bool b_add )
 {
     if( b_add )
     {
@@ -272,7 +257,7 @@ static int OpenFilter( vlc_object_t *p_this )
     filter_t *p_filter = (filter_t *)p_this;
     filter_sys_t *p_sys;
 
-    audio_format_t *audio_in  = &p_filter->fmt_in.audio;
+    const audio_format_t *audio_in  = &p_filter->fmt_in.audio;
     audio_format_t *audio_out = &p_filter->fmt_out.audio;
 
     /* Allocate the memory needed to store the module's structure */
@@ -340,7 +325,7 @@ static int OpenFilter( vlc_object_t *p_this )
         while( ( i_output_physical & pi_vlc_chan_order_wg4[ wg4_i ] ) == 0 )
         {
             wg4_i++;
-            assert( wg4_i < sizeof( pi_vlc_chan_order_wg4 )/sizeof( pi_vlc_chan_order_wg4[0] ) );
+            assert( wg4_i < ARRAY_SIZE( pi_vlc_chan_order_wg4 ) );
         }
         out_ch_sorted[ i ] = wg4_i;
     }

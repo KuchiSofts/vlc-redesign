@@ -25,8 +25,11 @@
 #include "util/color_scheme_model.hpp"
 #include "menus/redesign_menu_style.hpp"
 #include "util/imagehelper.hpp"
+#include "util/redesign_palette.hpp"
 
 #include <QApplication>
+#include <QCache>
+#include <QCryptographicHash>
 #include <QFile>
 #include <QHash>
 #include <QIconEngine>
@@ -241,8 +244,115 @@ RedesignIconProvider::RedesignIconProvider()
 {
 }
 
-QImage RedesignIconProvider::requestImage(const QString &id, QSize *size, const QSize &requestedSize)
+ThemeIconProvider::ThemeIconProvider()
+    : QQuickImageProvider(QQuickImageProvider::Image)
 {
+}
+
+namespace
+{
+// A theme's pictures as they were decoded (512 pixels a side at most), by
+// what their bytes hash to: a picture is decoded once, not once for each
+// size an element asks it at. Its pixels can be written so that the decoder
+// works long for a small picture; a theme asking one picture at hundreds of
+// sizes would stop the interface for as many times that. One that cannot be
+// decoded is kept too, as a picture of nothing.
+struct ThemePictures
+{
+    QMutex mutex;
+    QCache<QByteArray, QImage> decoded { 16 * 1024 * 1024 };
+};
+
+ThemePictures &themePictures()
+{
+    static ThemePictures pictures;
+    return pictures;
+}
+}
+
+QImage ThemeIconProvider::requestImage(const QString &id, QSize *size, const QSize &requestedSize)
+{
+    // (what cannot be drawn: one clear pixel, not an error told for each
+    // image with an address of a hundred thousand letters)
+    const auto nothing = [size] {
+        QImage clear(1, 1, QImage::Format_ARGB32_Premultiplied);
+        clear.fill(Qt::transparent);
+        if (size)
+            *size = clear.size();
+        return clear;
+    };
+    if (id.size() > RedesignPalette::maxIconValueLength)
+        return nothing();
+    const QByteArray letters = id.toLatin1();
+    const QByteArray key = QCryptographicHash::hash(letters, QCryptographicHash::Sha1);
+    ThemePictures &pictures = themePictures();
+    QImage image;
+    bool known = false;
+    {
+        QMutexLocker locker(&pictures.mutex);
+        if (const QImage *const kept = pictures.decoded.object(key))
+        {
+            image = *kept;
+            known = true;
+        }
+    }
+    if (!known)
+    {
+        const QByteArray png = QByteArray::fromBase64(letters,
+                                                      QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
+        if (RedesignPalette::safeIconValue(QStringLiteral("data:image/png;base64,")
+                                           + QString::fromLatin1(png.toBase64())))
+        {
+            image = QImage::fromData(png, "PNG");
+        }
+        QMutexLocker locker(&pictures.mutex);
+        pictures.decoded.insert(key, new QImage(image), qMax(qsizetype(1024), image.sizeInBytes()));
+    }
+    if (image.isNull())
+        return nothing();
+    // the size asked (one side can be left free: the other one decides), its
+    // shape kept: an icon takes its size from its picture's, so a small
+    // picture on a dense screen is drawn at the size asked, as VLC's own
+    // icons are. Up to a ceiling: an element of thousands of pixels must not
+    // make a picture of as many.
+    if (requestedSize.width() > 0 || requestedSize.height() > 0)
+    {
+        constexpr int ceiling = 1024;
+        const QSize box(requestedSize.width() > 0 ? requestedSize.width() : ceiling,
+                        requestedSize.height() > 0 ? requestedSize.height() : ceiling);
+        const QSize target = image.size().scaled(box.boundedTo(QSize(ceiling, ceiling)), Qt::KeepAspectRatio)
+                                 .expandedTo(QSize(1, 1));
+        if (target != image.size())
+        {
+            // (no memory for it: once more the plain way, which needs room
+            // for the result alone. Then a picture no larger than asked
+            // stays as it is, drawn small; a larger one would be cut by its
+            // element or push the ones beside it: nothing is drawn. Qt keeps
+            // what is given here for as long as an element shows it at this
+            // size, memory back or not.)
+            QImage scaled = image.scaled(target, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+            if (scaled.isNull())
+                scaled = image.scaled(target, Qt::IgnoreAspectRatio, Qt::FastTransformation);
+            if (!scaled.isNull())
+                image = scaled;
+            else if (image.width() > target.width() || image.height() > target.height())
+                return nothing();
+        }
+    }
+    if (size)
+        *size = image.size();
+    return image;
+}
+
+QImage RedesignIconProvider::requestImage(const QString &id, QSize *size, const QSize &asked)
+{
+    // (an icon is drawn at its element's size: up to a ceiling, as a theme's
+    // own pictures are. An element a theme makes thousands of pixels wide
+    // must not make a picture of as many. Only the light scheme's icons are
+    // drawn here: the dark one's are Qt's to draw, and what keeps them small
+    // is the size a rule may give a picture, ThemeStyler's _limits.)
+    constexpr int ceiling = 1024;
+    const QSize requestedSize(qMin(asked.width(), ceiling), qMin(asked.height(), ceiling));
     // The id is the path below the icons, without a query: "<name>/<state>"
     // with ".svg" (drawn from the SVG at the size asked) or ".png"
     QString path = id.section(QLatin1Char('?'), 0, 0);

@@ -30,6 +30,9 @@ T.Popup {
     id: root
 
     required property T.Popup dialog
+    // (no rule of a theme: it draws nothing, and stretched it would lie over
+    // the dialog and its questions and take their clicks)
+    readonly property bool themeProtected: true
 
     parent: T.Overlay.overlay
     // The overlay lets the topmost popup under the pointer handle the press

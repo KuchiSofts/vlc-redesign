@@ -10,7 +10,218 @@ page) and the release notes. Last updated: 2026-10-25, build 195 of the `redesig
 
 ## Now
 
-What is being worked on, updated as it changes (2026-11-10):
+What is being worked on, updated as it changes (2026-12-07):
+
+- 🟡 **Safety pass before 0.9.5** (2026-12-07): the new code of this version read again for what a
+  shared theme, a playlist's server or a damaged download could do. Changed: the questions VLC asks and
+  the update's notice take a theme's colours and none of its rules (`themeProtected`,
+  `MainCtx::paletteProtected`); each kind of number a rule sets has its own limits; a theme's PNG is
+  walked chunk by chunk (pixels only, 8 bits, nothing compressed beside them) and a picture picked in
+  the editor keeps its pixels alone; the theme guard counts from each time rules are given to elements
+  that came, so a page that breaks later is counted, and its number is written off the interface's
+  thread. Delete file: no button for an archive's entry, the Recycle Bin's own settings read first, the
+  queue untouched until the file is held or gone, the disk never read on the interface's thread. Live TV
+  downloads follow a redirection to the web only (`redesign-web-redirects-only`, a variable the core's
+  `access.c` reads: kept on merges), write no address in the log, and keep their folders to the user.
+  Updater: the delta's numbers compared without sums, a small update over 256 MB not taken, `APPIMAGE`
+  trusted only from inside its image, the installer started by the path of the handle that holds it, the
+  CI's test switches in the macOS build only. Theme editor: the code's lines newly in view are drawn when
+  its panel grows (Qt's text field cuts its text to the view when it draws, and draws again on a scroll
+  or a change, not when the view grows). Each change has its own review; builds and tests follow.
+  Second round (the reviews of these fixes): no rule reaches the dialogs' layer, the window or the
+  places the questions are put (`MainCtx::paletteRuleScope`), the questions are placed in that layer
+  and checked on the build against backdrop, order, turn and opacity rules; the guard's mark is one
+  file per running VLC, held open (`util/theme_guard_mark.cpp`), so a second window is never taken for
+  a crash and a killed one is counted at the next start (checked); a guide named by a local playlist
+  must be a full path of this computer (`iptv::guideAddress`, a table in the parser tests; checked on
+  the build: a `server/share` guide is never opened); the installer path is checked to lead to the
+  held file when Windows gives no final path; a theme's picture is decoded once; Translations: 59 new
+  texts in the 72 languages (Weblate 159,651 strings of 160,000, 39 same-everywhere texts left out).
+  Third round: the title bar's drag strip over dialogs takes no rule (a stretched one took every click:
+  reproduced and fixed on the build); tooltips inside what takes no rules are their own, with their
+  colours; server sources (Jellyfin to HDHomeRun) have their guide again (lost in 0.9.0; checked with a
+  made-up Channels DVR server); a guide turned off before stays off under its new address (a service
+  test); device names ending in ":" refused. A Settings sweep (94 switches on the build) found one bug:
+  a subtitle service that needs a key was saved on without it; fixed and checked on the build. Android
+  5.1 emulator: the dropdown thumb works. Memory soak 30 min: flat at the end.
+- 🟡 **VideoLAN's master merged up to `3526ec09fc`** (2026-12-07, 2 commits, checked first: a D3D11
+  texture leak; their Android channel-order fix was already here, ours kept).
+- 🟡 **VideoLAN's master merged up to `277d9be723`** (2026-12-07, 133 commits from `18011914ad`; read
+  commit by commit for anything harmful before it was taken: nothing found). 14 conflicts. Their Qt build
+  changes are carried into the fork's split lists by hand (`buildsystem/qml.am`, `rules.am`,
+  `qml/meson.build`): `ShaderEffectExt` (C++ with Qt Quick's private headers, QML without),
+  `DefaultShaderEffect.qml`, `TexturedPoint2D.vert`, and their rule that makes the types of a QML module
+  again only when they change, taken in place of ours (the same aim; ours used GNU make's filter). Their
+  flag for Qt Quick's private headers has a new name, `QT_QUICK_PRIVATE` (`QT_DECLARATIVE_PRIVATE`
+  before): the theme editor's watcher and two places their rename left (the X11 compositor's
+  accessibility, `accessible_compat_attached.cpp`) use it, or they would have gone quiet. Kept as the
+  redesign has them: the look of the tool buttons (their new `flat` look, no background until hovered, is
+  their design's; the property is there and nothing of ours reads it), See All as a chevron, the tracks
+  panel and its button (ours opens, closes and places the panel itself), the play button without a hover
+  shadow, the mixer's matrix to mono and stereo. Taken: a second click closes a toolbar popup,
+  PropertyChanges in Qt 6's form (but for a chapter's two states in `SliderBar.qml`: they name the seek
+  bar, the root of another component, and Qt 6.8 answered "Cannot assign to non-existent property" each
+  time the pointer went over a chapter, so those name it as a target again), an arrow key with nowhere to
+  go is left to the hotkeys. The review of
+  the merge found two halves of their `flat` change that had merged in without a conflict, both taken out
+  again: the palettes' new colours for a hovered and a pressed tool button (`systempalette.cpp`, the
+  System and the GTK palettes: a box under the pointer of every plain button of the bars, and with the
+  System colours a 5 % box at rest), kept out by a new check in `design/tools/check_qml.py`; and the
+  player view's hotkey flag bound to "no menu of the control bar is open": it is set for as long as the
+  player is shown, as before. (The redesign's own panels, Effects, Settings, HDR and the tracks, turn the
+  shortcuts off themselves while they are open, so the line only reaches the speed and teletext popups;
+  with the Effects or the tracks panel open Space does nothing on the build of before, on the merge as
+  first made and on this one.) Checked on the builds of
+  `9d799d663f`: Windows (x64, ARM64), Linux (x64, ARM64), macOS (x64, arm64) and the tests green, the
+  launch tests without a QML warning; on Windows the player is the same picture, pixel for pixel, as the
+  build of before the merge, at rest, with the pointer on Next and with it on a chapter of the seek bar
+  (the merge as first made drew a box there and logged the warning); 8 starts each in turns, the window
+  after 0.6-1.4 s (before: 0.7-2.2 s on the same busy PC); a 6 minute soak of clip changes and seeks
+  +4.5 MB and no more handles (before: +4.9 MB, +3 handles); playing 5 %, paused and stopped under 1 % of
+  one core.
+- 🟡 **The window moved by a drag on the video** (discussion #285, its author's second request, 12-03; written
+  2026-12-07): `redesign/video-drag-window`, off by default (Settings > Interface > Window). VideoSurface keeps
+  a plain left press (as the hold for 2x does) until it is known what it is: a release is the click the video
+  output always got, a move past the drag distance asks for the window to be moved (`windowDragRequested`,
+  `startSystemMove()` on the main window, PlayerView and MinimalView) and the video output sees none of it.
+  Never in fullscreen. A press with a modifier key still goes straight to the video output (a 360° video
+  turned with the mouse; the option's description says so). After its review (12-07): the press is given up
+  the moment the drag starts (the item's mouse grab too) and nothing waits for a release, which may never
+  come after a window move (macOS; the moves after the drag were swallowed until the next press); a hold for
+  2x that turns into a drag ends and moves the window too. Shift is the key named for a drag inside the
+  video: Ctrl+click is the right button on macOS, Alt+drag moves windows on some Linux desktops. To check on a build: Windows, Linux (X11, Wayland),
+  macOS.
+- 🟢 **Customize Player and the player's library** (the owner's reports, 0.9.5): a spacer had no width in the bar
+  it was added to (only the palette drew it), so it could not be dragged away; while customizing it now shows with
+  its glyph (`SpacerWidget.shown`), the design's lone center spacer excepted (`centerDesignSpacer`). Each control
+  gets a remove button; Undo and Redo through the session (`ControlbarProfile::layout()`/`setLayout()`); the
+  palette marks what the player has. The rail of the library beside the video was a fixed list: it is now the
+  sidebar's (`SidebarItems.shown`: order, rows hidden, pins).
+- 🟡 **Colors and a theme editor** (0.9.5, in a test build for the owner): Settings > Appearance > Colors offers
+  Original, Slate (each grey of the design given a cool hue, its OKLab lightness kept: every contrast stays) and
+  Custom, a theme written as CSS custom properties (`--background`, `--surface`, `--text`... and any single color
+  of the design as `--design-rrggbb`), the greys between the roles mixed in OKLab. The theme editor docks on the
+  end side, Settings hidden behind it, the interface drawn live: a visual side (a sample, palettes to start from,
+  each role with a color picker, its hex and its text contrast) and a code side (colors, line numbers, the lines
+  it cannot read), import and export. QML, the native dialogs and the menus follow. A tenth accent cell takes any
+  color. v2 (the owner's 12-03 list): the editor is a window of its own stuck to VLC's side (follows it, the other
+  side when there is no room, dragged away it stays, back near the side it sticks), Pick (ThemeElementPicker
+  over the interface: the element under the pointer outlined and named, a click opens its background and text
+  colors: its role, or that color alone as --design-rrggbb), 10 built-in themes (themes/*.css: Midnight, Graphite,
+  OLED Black, Ocean, Forest, Rose, Sandstone, Paper, Aurora, Neon). v3 (12-03, the owner's "everything
+  editable"): element rules in the theme (`PlayButton { scale: 1.2; }`, `Sidebar Text { ... }`,
+  `#name { ... }`: any property of any element; `ElementRule`, `withElementProperty`), applied by
+  `ThemeStyler.qml` through Bindings that give each property back when the rule goes; Pick shows the element and
+  what holds it with their properties, each editable, and any other by its name. VLC's older color system
+  (ColorContext, the player bar and 225 other places) is drawn in the theme too (`SystemPalette::getColor`). The
+  editor is always on the main window's side with its title bar and card look; maximized or full screen, the
+  interface makes room for it inside (`VLCStyle.themeEditorInset`). 17 themes (Indigo, Synthwave, Cyber, Matrix,
+  Crimson, Sunset, Arctic added), vivid accents in the picker, `--glass: on`, Ctrl+Alt+Shift+T puts the design's
+  look back. Next: sharing (a Themes gallery from the repository), glass for more than the side bar. Engine: `util/redesign_palette.*`, editor: `dialogs/preferences/theme_editor.*`, `ThemeEditor.qml`,
+  `ColorPickerPopup.qml`. 25 new texts, not sent to Weblate until the owner chooses it. v4 (12-03): a rule names one element (`A > B`,
+  `:nth(n)`, `:index(n)`; ThemeStyler writes the selector of what is picked, "All alike" keeps the rule of its
+  kind); the code sits under the visual side and changes with it, with completion (elements on screen, their
+  properties and values, VLC's icons) and the elements of the rule under the pointer shown in VLC
+  (ThemeHighlight); icons (`source: icon(name)` or a PNG of 512 px at most written in the theme); Copy and Paste
+  for sharing. A theme is a shared file: 512 KB, 300 rules, 48 properties a rule, numbers kept in range, no
+  text, address or file; a start that did not finish with element rules leaves them off the next time
+  (`redesign/theme-guard`, Settings tells). Fixed on the way: ToolTipExt marked any window but the main one
+  transparent for input (meant for its own popup window), so the first tooltip in the editor made it ignore the
+  mouse. v5 (12-03, no work at rest): the rules were matched against the whole interface every 350 ms (0.8 % of
+  one core with nothing happening, and a page opened showed up to 350 ms without its theme). `ThemeItemWatcher`
+  (theme_editor.*) keeps the interface as it last saw it and looks when the window draws a frame (20 times a
+  second at most, 2 s apart when nothing is drawn, a row's new index is a reason too); it tells ThemeStyler the
+  elements that changed, and only those are matched (`passAt`), before that frame is drawn. A 6,100-element
+  interface: a look 0.2 to 0.4 ms, a changed part of four elements 0.01 ms, everything 10 to 30 ms (once, when
+  the rules change). ThemeHighlight finds its elements when they change and only places them at each look.
+  v6 (12-03, after three reviews): the watcher looks only at a frame in which Qt marked an element's children
+  as changed (the window's list of marked elements, read before the renderer takes it), so an interface that
+  only moves (a film playing, a spinner) is not looked at: 20 looks a second had come back there. `:nth(n)`
+  counts the elements that are no row of a list (a fixed element after a list's rows changed number with the
+  rows), `:index(n):nth(k)` the ones of a row; a row its list keeps hidden to use again is not a second row of
+  that number for Pick. A rule never binds a read-only property (the side bar's `color`, a cover's `padding`:
+  Qt warned once an element and took the property's own binding off). A width, a height or a text's side
+  that had no value of its own follows again when the rule goes (asked of Qt, not guessed from the numbers: a
+  centered text went left, a Hebrew one changed side). A theme's picture asked with one side is drawn at that
+  size. The editor writes and completes `AlignHCenter` by its name.
+  The code's line numbers stay at the view's edge when the code is moved sideways (they went with it), and only
+  the lines in view have one (each line had its item: a pasted text of half a million lines, as many). Each number
+  sits on its line at every size (the step was the font's line spacing, 16.92 pixels where the text field uses 17:
+  a line off 200 lines down); in a right-to-left interface the numbers keep their side and the scroll bar stays
+  off them.
+  v7 (12-03, after the fourth review): an element still being made is given nothing until it is whole (a list's
+  row beyond its edge is among its parent's children before its own bindings are on it: a rule's width set then
+  made Qt drop the row's own width for good); the watcher tells it once it is whole. A value given back never
+  takes the element's own binding off (`width: wide ? 300 : undefined` lost its binding when the rule went while
+  it gave no value): the watcher's `follow` resets only a value the theme left there. The watcher reads the marks
+  again right before the renderer takes them (`beforeSynchronizing`), so a child that a rule's own value made, or
+  one made just before a picture of the window, has its rules at once and not at the two-second look. Built
+  without Qt's private headers (`QT_QUICK_PRIVATE` not set) the watcher still works: it looks while the
+  window draws. The line numbers are read from the text's own layout (`linesInView`): a line with Hebrew or an
+  emoji is drawn in another font and can be taller, and every number under it was off. A theme's picture that
+  cannot be scaled and is larger than asked is not drawn (it was cropped, or stretched its element).
+  State rules (12-03, branch work/states): a step of a selector can end in `:hover`, `:pressed`, `:focus`,
+  `:checked`, `:selected` or `:disabled` (`PlayButton:hover { scale: 1.25; }`, `SideNavigationDelegate:hover
+  Label { color: #fff; }`). The state is read on the element its step names (`hovered` or `containsMouse`,
+  `pressed` or `down`, `activeFocus`, `checked`, `selected`, `enabled`), a rule with a state goes before one
+  without, and the value is switched by one object for a property (`stateBinding`: a plain `Binding` inside an
+  object that holds the state; properties declared on a `Binding` itself are set late and its `when` has no
+  change signal). Nothing is matched again when a state changes: only that property's value is switched. The
+  editor completes the state names after a colon. After the review: the value is given on the next turn of the
+  event loop (given while Qt set the state, `:pressed { visible: false }` looped and stayed hidden); more than 8
+  changes in a row (each within 1.5 s) that the value caused itself (a `:hover` that shrinks the element under the pointer
+  flips every frame; a change counts only when no mouse, key, wheel or touch input came since the value was
+  given, `ThemeItemWatcher::input()`) and the states are let go until the user changes the state, so fast
+  clicks always show their state; a forward-only clock; no `x`/`y` in a state rule, nor offered by the
+  completion there. Tests: made.cpp section 4 (the flipper, the hider, 8 fast clicks on a hover+pressed pair).
+- 📋 **Move to the Recycle Bin** (discussion #288): a play bar button, off until added in Customize interface; it
+  asks, stops the file, moves it to the Recycle Bin (the Trash on macOS and Linux) and plays the next item.
+- 🟢 **Delete file on the play bar** (discussion #288, 0.9.5): `TRASH_BUTTON` (id 0x52), off until added in
+  Customize interface. It asks with the library's texts, plays the next item (or stops on the last one), takes
+  the file out of the queue and moves it to the Recycle Bin, trying again for ten seconds while Windows still has
+  it open; a drive without a Recycle Bin deletes it only after a second yes. The library's Recycle Bin check is
+  shared (`util/file_trash.*`), the helper is `player/trash_state.*`.
+- 🟢 **The border around the video** (discussion #285, the owner's request): `redesign/video-frame-size`, its
+  width in pixels (0 to 40; 1 by default (the owner, 12-03), Figma "Player" Frame 312 uses 10), and `redesign/video-frame-autohide`
+  (off by default: the border stays when the controls hide, as Figma "Player - hide UI" keeps it, so the picture
+  does not change size each time they show; on: it goes with them and the video fills the window). The corners
+  follow the width (one more than it, 9 at most, none without a border). Hide UI (Ctrl+\\, MinimalView) had its
+  own 12 px: it follows the same two settings. MainCtx videoFrame/videoFrameAutoHide, PlayerView, MinimalView.
+  One drawing for both (12-03, the owner: Hide UI's border was not the player's): `VideoBorder.qml` draws the
+  bands and the corners for PlayerView and MinimalView (Hide UI had square corners). The corners stay the
+  SVG pictures drawn 1:1: drawn as a ring cut to its square they stepped at 125 % and 150 % (Qt cuts a clip to
+  whole pixels), and a ring without the cut reaches under the control bar, 70 % opaque with transparency
+  effects. In Hide UI the border comes after the VideoSurface (it clears its own rectangle; the player's does
+  not). A bar colour other than the pictures' #1B1B1B / #ABABAA (high contrast, a theme) recolours them through
+  `image://svgcolor` (VLC.Util's SVGColorImage); the default look keeps the plain pictures. A Canvas corner was
+  tried and dropped: up to 171 levels off the pictures at 125/150/175 %. design/tools/check_qml.py now checks
+  that qml.am and qml/meson.build list the same QML files and that a file using another module's singleton
+  or type (C++ or QML) imports it (the review caught both in this change; neither shows before the app runs).
+  Hide UI started with the video kept its first size: Qt does not call updatePaintNode() when an item is only
+  shown again, so the video surface now asks for a full resync then. One more frame asked for after it (where
+  the size is sent at afterAnimating: X11, the platform compositor, Windows 7) was tried and dropped: on the
+  platform compositor it set the video window while the video output was opening, and the picture stayed 10 px
+  short in 8 of 17 Hide UI starts (0 of 17 without it).
+
+- 🟡 **A picture of the user's for an artist** (discussion #290, "Ability to change profile picture for
+  artists"; written 2026-12-07): `redesign/artist-pictures`, off by default (Settings > Library > Metadata &
+  Artwork > Choose pictures for artists). On: the menu of an artist in Music > Artists has Change Picture…
+  (the system's file window: PNG, JPEG, BMP) and Remove Picture. The library keeps one picture per artist,
+  taken from an album, and no way back to it once another is set (IArtist::setThumbnail), so the chosen ones
+  are kept beside it, by the artist's name: `<user data>/artist-pictures/<32 digits of the name's
+  SHA-1>-<time>.png`, at most 1024 px (a rebuilt library keeps them; Remove gives the album's back).
+  The folder is read once, on the library's thread (a table in memory: an artist costs nothing while no
+  picture is chosen);
+  the file is written on the library's thread, whole or not at all. After its review (12-07): a list read
+  again shows nothing new (it is compared with the one on screen by the ids of its rows), so the picture is
+  no longer kept in the artist: the lists read it when they show the artist (`MLArtistModel`, the `cover`
+  role) and the views are told that the pictures of their rows changed (`dataChanged`: place and selection
+  kept). The option off is the feature off: the pictures are kept, not shown, and the folder is not read
+  (one flag read per artist shown). Unknown Artist and Various Artist keep theirs across languages (a fixed
+  name, their own being a label). Save and remove run one after the other and belong to the library, not
+  to the page; a file that cannot be removed stays the picture; a picture that is no JPEG is refused above
+  64 million pixels (read whole, it would take 256 MB and more). The store checked alone on Qt 6.8.3 with
+  the build's Qt defines (39 checks). To check on a build: the menu, the grid, the list and the banner.
 
 - 🟢 **Screenshot pass of the desktop, second round** (10 Nov): Artists/Albums/Genres/Recent on the redesign's cards,
   lists in the design's type (max 1200 wide), the TV guide's Update + empty state (D08), TV header at 1024, Settings
@@ -153,7 +364,17 @@ What is being worked on, updated as it changes (2026-11-10):
   it needs real input, i.e. Windows Sandbox, which was busy. Checked later the same day in Windows Sandbox (real
   mouse and keys inside it only: qa\sandbox\d124.wsb): a Home card dragged into the empty queue is added, Space
   plays the queue, S stops, Ctrl+1 plays the media played last.
-- 🟡 **0.9.5** (started 2026-12-02): fixes as the issues bring them. Waiting: #282's reporter (both macOS
+- ✅ **0.9.5** (2026-12-07, an update release of every app: desktop, Android 0.9.5, Samsung TV 0.9.5): fixes as the issues bring them. #282 THIRD CAUSE (2026-12-07; the
+  reporter wrote on 12-04 that it came back, with a recording: the mouse dead, the keyboard and the drawing
+  alive, the seek bar's tool tip moving only when the application comes back): the interface's window was
+  marked transparent for input by the first tool tip drawn inside it. ToolTipExt.qml marks a window that is
+  not `intfMainWindow`, meant for a tool tip's own window; with the platform compositor (macOS; Windows only
+  when started with QT_QUICK_BACKEND=software) `intfMainWindow` is the root window and the interface a child of it, and Qt's
+  cocoa view passes every click and move of such a window on. Shown with the released file on Qt 6.8.3 in
+  that window layout (the interface no longer takes the mouse), gone with the fix (only a window of the
+  tool tip's own, by its type). Also: the compositor takes the mark off at a click that reached the root
+  window and when the application comes back; the launch tests of the four platforms show a tool tip inside
+  the interface (`VLC_REDESIGN_TEST_TOOLTIP`). Waiting: #282's reporter (two other macOS
   causes fixed in 0.9.4), #266 and discussion #280 for their authors; the Android release starts with
   VideoLAN's latest work merged (587 commits behind on 12-02) and brings PR #32.
 - ✅ **0.9.4** (2026-12-02, published 19:58 local, tag v0.9.4 = 4d5bbd0fe4, PR #281 merged as 1eef4c2463, 17

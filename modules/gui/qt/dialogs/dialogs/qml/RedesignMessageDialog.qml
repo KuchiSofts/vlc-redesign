@@ -22,6 +22,7 @@ Widgets.RedesignDialog {
     id: root
 
     objectName: "redesignMessageDialog"
+    themeProtected: true
     // over the dialog that asked (Settings, the effects...)
     z: 100
 

@@ -37,11 +37,18 @@ Item {
     property bool dragActive: !!_viewThatContainsDrag || buttonDragItem.Drag.active
 
     property alias removeInfoRectVisible: buttonList.removeInfoRectVisible
+    property alias usedControls: buttonList.usedControls
 
     property EditorDNDView _viewThatContainsDrag: null
 
     signal dragStarted(int controlId)
     signal dragStopped(int controlId)
+
+    // A bar changed and not saved yet: its tab's name with a mark (the
+    // dialog that held this function is gone: the editor is in the player)
+    function _markDirty(text) {
+        return text + " *"
+    }
 
     readonly property ColorContext colorContext: ColorContext {
         id: theme

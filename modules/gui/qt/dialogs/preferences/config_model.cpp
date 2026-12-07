@@ -394,6 +394,11 @@ const QtSettingOption qtSettingOptions[] = {
     { "redesign/always-show-player-bar", 'b', 1, 0, 0, N_("Always show the player bar"),
       N_("Keeps the player bar at the bottom of the library while nothing plays: Play starts "
          "the play queue, or opens files when it is empty.") },
+    // (discussion #290: off, an artist's picture is the library's)
+    { "redesign/artist-pictures", 'b', 0, 0, 0, N_("Choose pictures for artists"),
+      N_("Adds Change Picture and Remove Picture to the menu of an artist in Music > Artists (right click): "
+         "the artist is shown with a picture of yours in place of the album cover. "
+         "Turned off, the pictures are kept and not shown.") },
     { "redesign/glass-sidebar", 'b', 0, 0, 0, N_("Translucent sidebar"),
       N_("Shows what is behind the window through the sidebar, blurred.") },
     { "redesign/increase-contrast", 'b', 0, 0, 0, N_("Increase text contrast"),
@@ -409,6 +414,17 @@ const QtSettingOption qtSettingOptions[] = {
       N_("Automatic|Right side|Left side|Top right corner|Top left corner") },
     { "redesign/double-click-action", 'i', 1, 0, 1, N_("Double click on the video"),
       N_("What a double click on the video does."), N_("Nothing|Toggle fullscreen") },
+    // (discussion #285: the design's border is 10 pixels)
+    { "redesign/video-frame-size", 'i', 1, 0, 40, N_("Border around the video"),
+      N_("The width of the border between the video and the edges of the window, in pixels (0 to 40). "
+         "0 removes it; the original design uses 10. In fullscreen the video always fills the screen.") },
+    { "redesign/video-frame-autohide", 'b', 0, 0, 0, N_("Hide the border with the controls"),
+      N_("When the controls hide over the video, the border goes too and the video fills the window.") },
+    // (discussion #285: off, a drag on the video is the video's)
+    { "redesign/video-drag-window", 'b', 0, 0, 0, N_("Move the window by dragging the video"),
+      N_("Drag the video with the left mouse button to move the window, as with its title bar. "
+         "Clicks and double clicks on the video work as before. To drag inside the video itself "
+         "(a 360-degree video), hold Shift. Not in fullscreen.") },
     { "redesign/subtitle-size-mode", 'i', 0, 0, 1, N_("Size values"),
       N_("Choose the size of the subtitles by name (relative to the picture), or in pixels."),
       N_("Relative|Pixels") },

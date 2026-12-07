@@ -73,6 +73,23 @@ ui_sources = files(
     'dialogs/vlm/vlm.ui',
 )
 
+# (VLC Redesign: the QML file that stands in for the C++ ShaderEffectExt is
+# named in buildsystem/qml/meson.build, by this answer: VideoLAN's own lines
+# give files() a file object when the private headers are missing)
+qt_quick_private = false
+
+if qt6_dep.found()
+    #check private headers
+    if cpp.has_header('private/qquickitem_p.h', dependencies: qt6_dep) \
+      and cpp.has_header('private/qquickwindow_p.h', dependencies: qt6_dep)
+        qt_quick_private = true
+        qt_extra_flags += '-DQT_QUICK_PRIVATE'
+
+        qt_plugin_sources += files('widgets/native/shadereffectext.hpp')
+        moc_headers += files('widgets/native/shadereffectext.hpp')
+    endif
+endif
+
 subdir('buildsystem/qml')
 
 if qt6_dep.found()
@@ -248,12 +265,6 @@ if qt6_dep.found()
 
     if get_option('qt_qml_debug')
         qt_extra_flags += '-DQT_QML_DEBUG'
-    endif
-
-    #check private headers
-    if cpp.has_header('private/qquickitem_p.h', dependencies: qt6_dep) \
-      and cpp.has_header('private/qquickwindow_p.h', dependencies: qt6_dep)
-        qt_extra_flags += '-DQT_DECLARATIVE_PRIVATE'
     endif
 
     if cpp.has_header('qpa/qplatformnativeinterface.h', dependencies: qt6_dep)

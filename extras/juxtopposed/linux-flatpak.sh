@@ -30,6 +30,27 @@ fp="$out/flatpak"
 [ -f "$tarball" ] && [ -f "$fp/$id.desktop" ] \
     || { echo "no $tarball or $fp/$id.desktop: run linux-packages.sh first" >&2; exit 1; }
 
+# A step that downloads, tried up to four times, a minute apart: Flathub's servers answered 503 for minutes
+# at a time on 2026-12-04 (the runtime's download stopped the build), and a package mirror being updated
+# answers 404 for a package its list names. $1 names the step in the log, the rest is its command.
+again() {
+    what=$1
+    shift
+    attempt=1
+    until "$@"; do
+        [ "$attempt" -lt 4 ] || { echo "$what: failed $attempt times" >&2; return 1; }
+        echo "$what: failed (attempt $attempt), trying again in 60 s" >&2
+        attempt=$((attempt + 1))
+        sleep 60
+    done
+}
+# (the lists are read again at every try)
+packages() {
+    apt-get update -qq \
+        && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+            flatpak flatpak-builder ca-certificates xz-utils librsvg2-common > /dev/null
+}
+
 # (librsvg: appstream compose reads the SVG icon through gdk-pixbuf)
 if ! command -v flatpak-builder > /dev/null; then
     if command -v apt-get > /dev/null; then
@@ -37,14 +58,13 @@ if ! command -v flatpak-builder > /dev/null; then
         if [ -n "${UBUNTU_MIRROR:-}" ] && [ -f /etc/apt/sources.list.d/ubuntu.sources ]; then
             sed -i "s|http://archive.ubuntu.com/ubuntu|$UBUNTU_MIRROR|g; s|http://security.ubuntu.com/ubuntu|$UBUNTU_MIRROR|g" /etc/apt/sources.list.d/ubuntu.sources
         fi
-        apt-get update -qq
-        DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
-            flatpak flatpak-builder ca-certificates xz-utils librsvg2-common > /dev/null
+        again "the packages of the Flatpak build" packages
     else
         dnf install -y -q flatpak flatpak-builder xz librsvg2
     fi
 fi
-flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+again "Flathub, its address added" \
+    flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
 stage=${STAGE:-/tmp/vlc-redesign-flatpak}
 rm -rf "$stage"
@@ -115,8 +135,12 @@ modules:
         path: $id.svg
 EOF
 cd "$stage"
-flatpak-builder --user --install-deps-from=flathub --disable-rofiles-fuse --force-clean \
-    --arch="$arch" --repo=repo build "$id.yml"
+# The runtime and the SDK from Flathub first, on their own: only that download is tried again. The build
+# that follows reads no network (its sources are the files above), so a failure of it is the build's own,
+# shown once and never passed over by a second try.
+again "Flathub, the runtime of the Flatpak build" \
+    flatpak-builder --user --install-deps-from=flathub --install-deps-only --arch="$arch" build "$id.yml"
+flatpak-builder --user --disable-rofiles-fuse --force-clean --arch="$arch" --repo=repo build "$id.yml"
 bundle="vlc-redesign-$version-$arch.flatpak"
 flatpak build-bundle --arch="$arch" --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
     repo "$out/$bundle" "$id"

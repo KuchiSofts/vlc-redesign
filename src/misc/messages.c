@@ -49,7 +49,7 @@
 extern const char CONFIGURE_LINE[];
 #endif
 
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(NDEBUG)
 static const char msg_type[4][9] = { "", " error", " warning", " debug" };
 
 static void Win32DebugOutputMsg (int type, const vlc_log_t *p_item,
@@ -92,7 +92,12 @@ static void vlc_vaLogCallback(vlc_logger_t *logger, int type,
                               va_list ap)
 {
     if (logger != NULL) {
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(NDEBUG)
+        /* (a debug build only: a release does not send every message, the
+         * addresses of what it opens among them, to whatever listens to the
+         * system's debugger output. NDEBUG is defined by configure's
+         * --disable-debug, as the releases are built; a Meson build defines
+         * it only with -Db_ndebug=true or if-release.) */
         va_list dol;
 
         va_copy (dol, ap);

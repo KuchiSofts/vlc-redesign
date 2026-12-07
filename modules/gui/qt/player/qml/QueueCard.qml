@@ -50,7 +50,7 @@ T.Pane {
 
     background: Rectangle {
         radius: root.windowed ? 0 : VLCStyle.dp(6, VLCStyle.scale)
-        color: root.windowed ? "transparent" : (root.darkTheme ? "#F2191919" : "#F2ABABAA")
+        color: root.windowed ? "transparent" : (root.darkTheme ? VLCStyle.redesign.tinted("#F2191919") : VLCStyle.redesign.tinted("#F2ABABAA"))
         // the frame of the main window
         border.width: root.windowed ? 0 : 1
         border.color: VLCStyle.redesign.color(VLCStyle.redesign.windowBorder, undefined, root.darkTheme)

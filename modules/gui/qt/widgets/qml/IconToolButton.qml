@@ -58,6 +58,8 @@ T.ToolButton {
 
     // Settings
 
+    flat: true
+
     padding: 0
 
     enabled: !paintOnly

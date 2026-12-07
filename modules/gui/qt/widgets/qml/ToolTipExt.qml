@@ -63,6 +63,11 @@ T.ToolTip {
     //       tool tip is shown (single event loop cycle).
     delay: 1
 
+    // (its colours come from a ColorContext above it; one of its own outside
+    // the main interface, in the update notice or a question that takes no
+    // theme rules, needs `colorContext.palette: VLCStyle.palette`, or it is
+    // magenta. A tool tip in what takes no theme rules is one of its own,
+    // not the shared attached one, which a theme's rules reach.)
     readonly property ColorContext colorContext: ColorContext {
         id: theme
         colorSet: ColorContext.Tooltip
@@ -81,7 +86,16 @@ T.ToolTip {
 
         Component.onCompleted: {
             Window.windowChanged.connect(this, () => {
-                if (Window.window && (Window.window !== MainCtx.intfMainWindow)) { // Only relevant when `popupType` is `Popup.Window`
+                // Only the tool tip's own window (`popupType` is `Popup.Window`). A tool tip drawn as an item is
+                // inside a window of the application, and that window is not always `intfMainWindow`: where the
+                // interface is a child window of the main one (macOS; Windows started with
+                // QT_QUICK_BACKEND=software) it is the interface itself, and a detached window (the play queue's,
+                // the theme editor's) is another. Marking it transparent for input made the whole window ignore
+                // the mouse from the first tool tip on, the keyboard still working (issue #282).
+                const window = Window.window
+                const type = window ? (window.flags & 0xff) : 0 // Qt::WindowType_Mask
+                if (window && (window !== MainCtx.intfMainWindow) && (control.popupType === T.Popup.Window)
+                        && (type === Qt.ToolTip || type === Qt.Popup)) {
 
                     // Although Qt uses `Qt.ToolTip` window type, the platform plugins (or the platforms themselves) do not treat it
                     // implicitly as transparent for input. For that reason, we manually set it here. This fixes flickering when the

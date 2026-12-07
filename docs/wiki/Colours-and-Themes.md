@@ -77,6 +77,72 @@ system accent (the desktop's, or orange). Profiles keep the choice.
 > **Good to know.** With *System*, VLC Redesign follows Windows' *Choose your default app mode*, not the Windows
 > mode: a Windows with a dark taskbar and light apps gives the light theme.
 
+## Your own theme
+
+New in 0.9.5. Under the Theme row, **Settings → General → Appearance → Colors** chooses the greys the interface is
+drawn in:
+
+| Colors | What it does |
+|---|---|
+| **Original** (default) | The greys of the design. |
+| **Slate** | The same greys with a cool blue tint. Every contrast of the design is kept. |
+| **Custom** | A theme of your own, made in the theme editor. |
+
+**Edit theme…** opens the theme editor on the side of VLC's window. Everything you change is drawn on VLC at once;
+**Apply** keeps it, **Cancel** puts back what was there.
+
+| In the editor | What it does |
+|---|---|
+| Themes | 17 themes come with VLC (Midnight, Indigo, Neon, Paper…). Click one to start from it. |
+| Colors | Background, Panels, Hover, Fields, Lines, the texts and the accent, each with a colour picker and its hex value. The shades between them follow by themselves, and a badge tells when a text is hard to read on its background. |
+| Pick | Click the pick button, then any element of VLC. Its properties open in the editor: colour, size, corners, opacity, font, its icon. *This element* changes that one element, *All alike* every element of its kind. |
+| Code | The theme is CSS, shown under the visual side and changed with it. Type in it and VLC follows. It completes element names, their properties and values, and the elements of the rule under the pointer light up in VLC, as in a browser's inspector. A line it cannot read is listed under the code, and the rest of the theme still applies. |
+
+```css
+:root {
+    --accent: #6366f1;
+    --glass: on;                       /* the side bar translucent, where the system can */
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0d0f1a;
+    --surface: #15182a;
+    --text: #e8eaf6;
+  }
+}
+PlayButton { scale: 1.1; }                                   /* every play button */
+Sidebar SideNavigationDelegate:index(2) Label {              /* one label of one row */
+    color: #ff5fa2;
+    font.pixelSize: 15px;
+}
+PlayButton:hover { scale: 1.25; }                            /* while the pointer is on it */
+SideNavigationDelegate:hover Label { color: #ffffff; }       /* a row's label, the pointer on the row */
+```
+
+| In a theme | Meaning |
+|---|---|
+| `--background`, `--surface`, `--surface-hover`, `--field`, `--border`, `--text`, `--text-secondary`, `--text-muted`, `--text-disabled`, `--accent` | The colours of the interface, by what they are for. |
+| `--design-191919: #20232a;` | One single colour of the design, by its hex. |
+| `--glass: on;` | The side bar translucent. |
+| `Type { property: value; }` | A rule for the elements of that type. `A B`: a B inside an A. `A > B`: directly inside. `#name`: by its name. `:nth(2)`: the second of its type there (a list's rows are not counted). `:index(0)`: a row of a list. |
+| `Type:hover { property: value; }` | The rule holds while the element is in that state: `:hover` (the pointer on it), `:pressed`, `:focus` (it has the keyboard), `:checked`, `:selected` (a chosen row), `:disabled`. The state is read on the element it is written on, which must be one that reacts (a button, a row, a field). A rule with a state goes before one without. It cannot move an element (`x`, `y`: a list places its rows itself); and a value that ends its own state (a hover that makes the element smaller than the pointer's place) is let go until the state ends, so nothing flickers. |
+| Values | A number (`12`, `12px`, `90%`), `true` or `false`, a colour, a font's name, and for an icon `source: icon(play);` or a small PNG written in the theme. |
+
+### Sharing a theme
+
+A theme is text. **Copy** puts it on the clipboard: paste it in a post of the
+[Discussions](https://github.com/KuchiSofts/vlc-redesign/discussions), between two lines of three backticks, with a
+screenshot. To try someone's theme, copy it from the post and press **Paste** in the editor. Nothing is kept until
+you press Apply. **Export…** and **Import…** do the same with a `.css` file.
+
+A theme you did not write is safe to try. It can set numbers, colours, fonts and icons, and nothing else: it cannot
+run anything, read a file or open an address. It holds at most 512 KB, 300 rules and 48 properties a rule, and an
+icon in it is a PNG of 512 × 512 pixels at most.
+
+If a theme hides something you need, <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> puts the Original
+colours back. If VLC did not finish starting with a theme's rules, the next start leaves them off and Settings says
+so; the colours stay.
+
 ## Increase text contrast
 
 Some texts of the design are dim on purpose (hints, descriptions, watched videos). **Settings → Interface →

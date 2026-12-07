@@ -114,10 +114,43 @@ QtObject {
         readonly property bool followsSystemAccent: accentChoice === systemAccentChoice
         readonly property color systemAccent: MainCtx.systemAccent
         readonly property color accent: highContrast ? _contrastView.accent
-                                                     : followsSystemAccent ? systemAccent : accentChoice
-        // The color a choice stands for
+                                                     : followsSystemAccent ? systemAccent
+                                                                           : MainCtx.readableAccent(accentChoice)
+        // The color a choice stands for (a custom one made as readable as
+        // the design's, which come out as they are: RedesignAccent)
         function accentOf(choice) {
-            return choice === systemAccentChoice ? systemAccent : choice
+            return choice === systemAccentChoice ? systemAccent : MainCtx.readableAccent(choice)
+        }
+
+        // The palette of the surfaces and texts (Settings > General >
+        // Appearance > Colors; RedesignPalette, MainCtx): the greys of the
+        // design given a hue, each keeping its lightness. tinted() draws a
+        // grey in it (a binding that calls it follows the palette); color()
+        // does it for what it gives. Anything that is not a grey of the
+        // design comes out as it is.
+        function tinted(value) {
+            return MainCtx.paletteTinted && !highContrast ? MainCtx.paletteColor(value) : value
+        }
+        // in the dark or the light scheme
+        function _tint(value, isDark) {
+            return MainCtx.paletteTinted && !highContrast ? MainCtx.paletteColorFor(value, isDark) : value
+        }
+        // the tokens below: greys of the dark design, drawn in the dark scheme
+        // (where color() tells them back to their grey)
+        // (in the light theme, as they are: color() maps them by their grey,
+        // and two roles of one dark color can't be mixed up then)
+        function _token(value) {
+            // (no palette yet while the style starts: the dark one)
+            return (vlc_style.palette?.isDark ?? true) ? _tint(value, true) : value
+        }
+        // (a grey already drawn in the palette, a token passed to color():
+        // its grey of the design, for the maps of the light theme and of
+        // "Increase text contrast")
+        function _designGrey(value) {
+            // (a literal is a grey of the design already: only a token, a
+            // color, is told back)
+            return MainCtx.paletteTinted && !highContrast && value !== undefined && typeof value !== "string"
+                   ? MainCtx.paletteDesignColor(value) : value
         }
         readonly property Connections accentSettingsSync: Connections {
             target: MainCtx
@@ -148,19 +181,19 @@ QtObject {
         // it, a ColorImage tints them with the others (transparent: no tint)
         readonly property bool defaultAccent: !highContrast && Qt.colorEqual(accent, "#D37918")
         readonly property color accentTint: defaultAccent ? "transparent" : accent
-        readonly property color windowBackground: highContrast ? _contrastView.bg.primary : "#0E0E0E"
-        readonly property color sidebarBackground: highContrast ? windowBackground : "#191919"
-        readonly property color controlBackground: highContrast ? buttonBackground : "#191919"
-        readonly property color playerControlBackground: highContrast ? windowBackground : "#1B1B1B"
-        readonly property color playerTopbarBackground: highContrast ? windowBackground : "#1B1B1B"
-        readonly property color controlHoverBackground: highContrast ? buttonBackground : "#222222"
+        readonly property color windowBackground: highContrast ? _contrastView.bg.primary : _token("#0E0E0E")
+        readonly property color sidebarBackground: highContrast ? windowBackground : _token("#191919")
+        readonly property color controlBackground: highContrast ? buttonBackground : _token("#191919")
+        readonly property color playerControlBackground: highContrast ? windowBackground : _token("#1B1B1B")
+        readonly property color playerTopbarBackground: highContrast ? windowBackground : _token("#1B1B1B")
+        readonly property color controlHoverBackground: highContrast ? buttonBackground : _token("#222222")
         readonly property color selectionBackground: highContrast ? _contrastView.bg.highlight : accentBackground
-        readonly property color textPrimary: highContrast ? _contrastView.fg.primary : "#EAEAEA"
-        readonly property color textSecondary: highContrast ? _contrastView.fg.secondary : "#969696"
-        readonly property color textMuted: highContrast ? textSecondary : "#8F8F8F"
-        readonly property color textDisabled: highContrast ? _contrastDisabled.fg.primary : "#404040"
-        readonly property color separator: highContrast ? _contrastView.separator : "#222222"
-        readonly property color border: highContrast ? _contrastView.border : "#373737"
+        readonly property color textPrimary: highContrast ? _contrastView.fg.primary : _token("#EAEAEA")
+        readonly property color textSecondary: highContrast ? _contrastView.fg.secondary : _token("#969696")
+        readonly property color textMuted: highContrast ? textSecondary : _token("#8F8F8F")
+        readonly property color textDisabled: highContrast ? _contrastDisabled.fg.primary : _token("#404040")
+        readonly property color separator: highContrast ? _contrastView.separator : _token("#222222")
+        readonly property color border: highContrast ? _contrastView.border : _token("#373737")
         // The 1 px frame of a window (the main window's, which the system
         // draws: RedesignMenuStyle::windowBorder), around every dialog, menu
         // and card opened over the interface (Widgets.RedesignWindowBorder)
@@ -184,7 +217,7 @@ QtObject {
         readonly property int seekHeight: MainCtx.dp(28, vlc_style.scale)
         readonly property int seekHandleWidth: MainCtx.dp(8, vlc_style.scale)
         readonly property int seekInset: MainCtx.dp(2, vlc_style.scale)
-        readonly property color seekBackground: highContrast ? _contrastView.bg.secondary : "#090909"
+        readonly property color seekBackground: highContrast ? _contrastView.bg.secondary : _token("#090909")
         readonly property color seekFill: highContrast ? accent : accentBackground
         readonly property int volumeWidth: MainCtx.dp(88, vlc_style.scale)
         readonly property int volumeHeight: MainCtx.dp(28, vlc_style.scale)
@@ -289,10 +322,15 @@ QtObject {
                 if (role !== undefined)
                     return role
             }
-            const value = _themed(darkValue, lightValue, isDark)
-            if (!increaseContrast)
+            const value = _themed(isDark ? _designGrey(darkValue) : darkValue,
+                                  isDark ? _designGrey(lightValue) : lightValue, isDark)
+            // (the light value itself, given as a color and not a text: a
+            // ColorContext's, drawn in the palette already)
+            if (!isDark && lightValue !== undefined && typeof lightValue !== "string" && value === lightValue)
                 return value
-            return (isDark ? _contrastDark : _contrastLight)[value.toString().toLowerCase()] ?? value
+            if (!increaseContrast)
+                return _tint(value, isDark)
+            return _tint((isDark ? _contrastDark : _contrastLight)[value.toString().toLowerCase()] ?? value, isDark)
         }
         function _themed(darkValue, lightValue, isDark) {
             if (isDark) return darkValue
@@ -301,7 +339,7 @@ QtObject {
             if (Qt.colorEqual(darkValue, accent)) return accent
             if (Qt.colorEqual(darkValue, accentDim)) return accentDim
             if (Qt.colorEqual(darkValue, accentBackground))
-                return Qt.tint("#dedede", Qt.rgba(accent.r, accent.g, accent.b, 0.35))
+                return Qt.tint(_tint("#dedede", false), Qt.rgba(accent.r, accent.g, accent.b, 0.35))
             if (lightValue !== undefined) return lightValue
             return _lightColors[darkValue.toString().toLowerCase()] || darkValue
         }
@@ -544,6 +582,28 @@ QtObject {
     property bool customizeRequested: false
     // ... and closing the editor goes back to the library
     property bool customizeFromLibrary: false
+    // the bar Customize Player edits (PlayerControlbarModel's identifier:
+    // the player view's), and a control of it being dragged
+    property int customizedBar: -1
+    property bool customizeDragging: false
+    // The theme editor, a window beside the main one (ThemeEditor.qml, made
+    // by MainInterface when asked), and its element picker over the
+    // interface while it picks (ThemeElementPicker.qml)
+    signal themeEditorRequested()
+    // the width the editor takes of the main window's side when there is no
+    // room beside it (MainInterface leaves it free), and which side
+    property real themeEditorInset: 0
+    property bool themeEditorInsetOnLeft: false
+    property bool themePicking: false
+    signal themeElementPicked(var element)
+    // the theme's element rules applied to the interface (ThemeStyler.qml):
+    // what a selector names, an element's own selector and properties
+    property var themeStyler: null
+    // a selector whose elements are shown in the interface (the editor's
+    // pointer on a rule of its code, ThemeHighlight.qml), and how many it
+    // names (-1: none asked)
+    property string themeHighlight: ""
+    property int themeHighlightCount: -1
 
     readonly property bool isScreenSmall: appWidth <= smallWidth
     readonly property bool isScreenReallySmall: appWidth <= MainCtx.dp(380, scale)

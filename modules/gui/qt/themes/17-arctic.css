@@ -1,0 +1,35 @@
+/* @name Arctic
+   @description Polar blue-grey panels with a frost blue accent.
+   @author KuchiSofts
+   A theme of VLC Media Player Redesign: Settings > Appearance > Colors > Edit theme. */
+
+:root {
+    --accent: #88c0d0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #1b2028;
+    --surface: #232a35;
+    --surface-hover: #2c3542;
+    --field: #161a21;
+    --border: #3b4656;
+    --text: #eceff4;
+    --text-secondary: #aab4c4;
+    --text-muted: #9aa5b6;
+    --text-disabled: #4a5567;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #e5e9f0;
+    --surface: #d8dee9;
+    --surface-hover: #c9d1df;
+    --field: #f5f7fa;
+    --border: #aeb9cb;
+    --text: #1f2633;
+    --text-secondary: #434e61;
+    --text-disabled: #a0abbd;
+  }
+}

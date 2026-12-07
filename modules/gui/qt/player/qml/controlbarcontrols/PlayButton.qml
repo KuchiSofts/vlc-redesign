@@ -57,14 +57,15 @@ T.Control {
     // Aliases
 
     property alias cursorInside: mouseArea.cursorInside
+    // pressed as it looks pressed (a theme's PlayButton:pressed)
+    readonly property bool pressed: _keyOkPressed || (mouseArea.pressed && cursorInside)
 
     // Settings
 
     implicitWidth: implicitBackgroundWidth + leftInset + rightInset
     implicitHeight: implicitBackgroundHeight + topInset + bottomInset
 
-    scale: (_keyOkPressed || (mouseArea.pressed && cursorInside)) ? 0.95
-                                                                  : 1.00
+    scale: pressed ? 0.95 : 1.00
 
     Accessible.role: Accessible.Button
     Accessible.name: qsTr("Play/Pause")

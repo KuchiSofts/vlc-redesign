@@ -532,23 +532,32 @@ T.ProgressBar {
                 states:[
                     State {
                         name: "visible"
+                        // (VLC Redesign: the seek bar is named as a target, the form of
+                        // before. It is the root of the file, another component than this
+                        // delegate, and Qt 6.8 refuses VideoLAN's form of 2026-12 there,
+                        // control._currentChapterHovered: "Cannot assign to non-existent
+                        // property", at each chapter the pointer went over)
                         PropertyChanges {
-                            target: control;
+                            target: control
                             _currentChapterHovered: seekpointsRect._currentChapter === 0 ? false : control._currentChapterHovered
                         }
-                        PropertyChanges { target: seekpointsRect; height: control.barHeight }
-                        PropertyChanges { target: seekpointsRect; y: 0 }
-                        PropertyChanges { target: seekpointsRect; radius: control._seekPointsRadius }
+                        PropertyChanges {
+                            seekpointsRect.height: control.barHeight
+                            seekpointsRect.y: 0
+                            seekpointsRect.radius: control._seekPointsRadius
+                        }
                     },
                     State {
                         name: "visibleLarge"
                         PropertyChanges {
-                            target: control;
+                            target: control
                             _currentChapterHovered: seekpointsRect._currentChapter === 0 ? true : control._currentChapterHovered
                         }
-                        PropertyChanges { target: seekpointsRect; height: control._scaledBarHeight }
-                        PropertyChanges { target: seekpointsRect; y: control._scaledY }
-                        PropertyChanges { target: seekpointsRect; radius: control._scaledSeekPointsRadius }
+                        PropertyChanges {
+                            seekpointsRect.height: control._scaledBarHeight
+                            seekpointsRect.y: control._scaledY
+                            seekpointsRect.radius: control._scaledSeekPointsRadius
+                        }
                     }
                 ]
 
@@ -587,7 +596,8 @@ T.ProgressBar {
                         && Player.seekable && Player.length.valid()
                 // Dark/FG/A3 of the design (#5A5A59 in the light theme)
                 color: VLCStyle.redesign.highContrast ? VLCStyle.redesign.textPrimary
-                       : (theme.palette?.isDark ?? VLCStyle.darkPalette.isDark) ? "#6B6B6B" : "#5A5A59"
+                       : (theme.palette?.isDark ?? VLCStyle.darkPalette.isDark) ? VLCStyle.redesign._tint("#6B6B6B", true)
+                                                                                 : VLCStyle.redesign._tint("#5A5A59", false)
                 minimumWidth: VLCStyle.dp(1, VLCStyle.scale)
                 // closer lines are one mark
                 mergeDistance: VLCStyle.dp(2, VLCStyle.scale)
@@ -666,11 +676,10 @@ T.ProgressBar {
                     name: "hidden"
                     when: !control.visible
                     PropertyChanges {
-                        target: bufferRect
-                        width: bufferAnimWidth
-                        visible: false
-                        x: 0
-                        animateLoading: false
+                        bufferRect.width: bufferRect.bufferAnimWidth
+                        bufferRect.visible: false
+                        bufferRect.x: 0
+                        bufferRect.animateLoading: false
                     }
                 },
                 // nothing plays (the bar kept shown): nothing loads, no
@@ -690,33 +699,30 @@ T.ProgressBar {
                     name: "buffering not started"
                     when: control.visible && Player.isStarted && Player.buffering === 0
                     PropertyChanges {
-                        target: bufferRect
-                        width: bufferAnimWidth
-                        visible: true
-                        x: (bufferAnimPosition / bufferFrames) * (parent.width - bufferAnimWidth)
-                        animateLoading: true
+                        bufferRect.width: bufferRect.bufferAnimWidth
+                        bufferRect.visible: true
+                        bufferRect.x: (bufferRect.bufferAnimPosition / bufferRect.bufferFrames) * (bufferRect.parent.width - bufferRect.bufferAnimWidth)
+                        bufferRect.animateLoading: true
                     }
                 },
                 State {
                     name: "time to start playing known"
                     when: control.visible && bufferRect.display
                     PropertyChanges {
-                        target: bufferRect
-                        width: Player.buffering * parent.width
-                        visible: true
-                        x: 0
-                        animateLoading: false
+                        bufferRect.width: Player.buffering * bufferRect.parent.width
+                        bufferRect.visible: true
+                        bufferRect.x: 0
+                        bufferRect.animateLoading: false
                     }
                 },
                 State {
                     name: "playing from buffer"
                     when: control.visible && !bufferRect.display
                     PropertyChanges {
-                        target: bufferRect
-                        width: Player.buffering * parent.width
-                        visible: false
-                        x: 0
-                        animateLoading: false
+                        bufferRect.width: Player.buffering * bufferRect.parent.width
+                        bufferRect.visible: false
+                        bufferRect.x: 0
+                        bufferRect.animateLoading: false
                     }
                 }
             ]

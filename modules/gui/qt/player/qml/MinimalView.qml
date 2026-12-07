@@ -42,15 +42,18 @@ FocusScope {
         colorSet: ColorContext.Window
     }
 
-    // In a window, the video keeps the 12px frame of the player (Figma
-    // "Player - hide UI"); fullscreen fills the screen
+    // In a window, the video keeps the border of the player (Figma "Player -
+    // hide UI"). Its width is the player's setting (discussion #285: Border
+    // around the video, 0 for none), and it goes when the setting says the
+    // border hides with the controls: there are none here. Fullscreen fills
+    // the screen.
     readonly property bool _framed: MainCtx.intfMainWindow.visibility !== Window.FullScreen
-
-    Rectangle {
-        anchors.fill: parent
-        visible: MainCtx.hasEmbededVideo && root._framed
-        color: VLCStyle.redesign.color(VLCStyle.redesign.playerControlBackground, "#ababaa", VLCStyle.palette.isDark)
-    }
+    // (never more than a quarter of the window: a wide border in a tiny
+    // window would leave the video no size)
+    readonly property real _frameWidth: (_framed && !MainCtx.videoFrameAutoHide)
+                                        ? Math.min(VLCStyle.dp(MainCtx.videoFrame, VLCStyle.scale),
+                                                   Math.floor(Math.min(width, height) / 4))
+                                        : 0
 
     VideoSurface {
         id: videoSurface
@@ -61,10 +64,15 @@ FocusScope {
         doubleClickEnabled: MainCtx.doubleClickAction !== 0
         holdSpeedPlayer: MainCtx.useGlobalShortcuts ? Player : null
 
+        // "Move the window by dragging the video" of the settings
+        // (discussion #285), as a drag of the title bar
+        dragMovesWindow: MainCtx.videoDragWindow && root._framed
+        onWindowDragRequested: MainCtx.intfMainWindow.startSystemMove()
+
         visible: MainCtx.hasEmbededVideo
 
         anchors.fill: parent
-        anchors.margins: root._framed ? VLCStyle.dp(12, VLCStyle.scale) : 0
+        anchors.margins: root._frameWidth
 
         onMouseMoved: {
             mouseAutoHide.restart()
@@ -90,6 +98,29 @@ FocusScope {
                 videoSurface.cursorShape = Qt.BlankCursor
                 root._csdOnVideo = false
             }
+        }
+    }
+
+    // the player's own border (VideoBorder), on every side: no bars here.
+    // After the video: VideoSurface clears its own rectangle, and the corners
+    // are drawn over the video's.
+    VideoBorder {
+        video: videoSurface
+        visible: MainCtx.hasEmbededVideo && root._frameWidth > 0
+        sideWidth: root._frameWidth
+
+        // (the pointer on the border: the window's buttons show as they do
+        // for a move on the video. A move is a new place: the buttons hiding
+        // redraw the window, which tells the pointer's place again without
+        // it having moved.)
+        property point last: Qt.point(-1, -1)
+        onPointerMoved: (p) => {
+            if (Math.abs(p.x - last.x) < 0.5 && Math.abs(p.y - last.y) < 0.5)
+                return
+            last = Qt.point(p.x, p.y)
+            mouseAutoHide.restart()
+            videoSurface.cursorShape = Qt.ArrowCursor
+            root._csdOnVideo = true
         }
     }
 

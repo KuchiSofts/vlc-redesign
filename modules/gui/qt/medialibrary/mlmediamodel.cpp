@@ -25,35 +25,7 @@
 #include <QFile>
 #include <QFileInfo>
 
-#ifdef _WIN32
-#include <windows.h>
-#include <shellapi.h>
-#endif
-
-namespace {
-
-// Whether the file's drive has a Recycle Bin. A network share has none, and
-// Windows would then delete the file for good without a word, so it is asked
-// first. Elsewhere QFile::moveToTrash fails by itself when there is no trash.
-bool hasTrash(const QString &localPath)
-{
-#ifdef _WIN32
-    const std::wstring path = QDir::toNativeSeparators(localPath).toStdWString();
-    wchar_t root[MAX_PATH + 1];
-    if (!GetVolumePathNameW(path.c_str(), root, MAX_PATH + 1))
-        return false;
-    if (GetDriveTypeW(root) == DRIVE_REMOTE)
-        return false;
-    SHQUERYRBINFO info = {};
-    info.cbSize = sizeof(info);
-    return SUCCEEDED(SHQueryRecycleBinW(root, &info));
-#else
-    Q_UNUSED(localPath);
-    return true;
-#endif
-}
-
-}
+#include "util/file_trash.hpp"
 
 MLMediaModel::MLMediaModel(QObject *par)
     : MLBaseModel(par)
@@ -140,7 +112,7 @@ void MLMediaModel::deleteFileFromSource(MLItemId id, const QString &expectedMrl,
             if (localPath.isEmpty() || !QFileInfo(localPath).isFile())
                 return;
 
-            const bool removed = toTrash ? (hasTrash(localPath) && QFile::moveToTrash(localPath))
+            const bool removed = toTrash ? (FileTrash::hasTrash(localPath) && QFile::moveToTrash(localPath))
                                          : QFile::remove(localPath);
             if (removed)
                 vlc_ml_reload_folder(ml, qtu(getParentURLFromURL(mrl).toString()));

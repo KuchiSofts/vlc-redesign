@@ -39675,3 +39675,239 @@ msgstr "කවුළුවට පිටුපස ඇති දේ පැති �
 #: modules/gui/qt/util/redesign_updater.cpp
 msgid "Close the other VLC windows first, then update."
 msgstr "පළමුව VLC හි අනෙක් කවුළු වසන්න, ඉන්පසු යාවත්කාලීන කරන්න."
+
+#: src/libvlc-module.c
+msgid "Sub-pictures display area"
+msgstr "උප-රූප පෙන්වන ප්‍රදේශය"
+
+#: src/libvlc-module.c
+msgid "Area to use to position and scale sub-pictures."
+msgstr "උප-රූප තැබීමට සහ ඒවායේ ප්‍රමාණය වෙනස් කිරීමට භාවිත කරන ප්‍රදේශය."
+
+#: src/libvlc-module.c
+msgid "Inside Video"
+msgstr "වීඩියෝව ඇතුළත"
+
+#: src/libvlc-module.c
+msgid "In Full Window"
+msgstr "මුළු කවුළුව පුරා"
+
+#: src/libvlc-module.c
+msgid "Inside Cropped Video"
+msgstr "කැපූ වීඩියෝව ඇතුළත"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Choose pictures for artists"
+msgstr "කලාකරුවන් සඳහා රූප තෝරන්න"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Adds Change Picture and Remove Picture to the menu of an artist in Music > Artists (right click): the artist is shown with a picture of yours in place of the album cover. Turned off, the pictures are kept and not shown."
+msgstr "සංගීතය > කලාකරුවන් හි කලාකරුවෙකුගේ මෙනුවට (දකුණු ක්ලික්) රූපය වෙනස් කරන්න සහ රූපය ඉවත් කරන්න එක් කරයි: කලාකරුවා ඇල්බම කවරය වෙනුවට ඔබ තෝරාගත් රූපයක් සමඟ පෙන්වයි. අක්‍රිය විට රූප තබා ගනී, නමුත් නොපෙන්වයි."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Border around the video"
+msgstr "වීඩියෝව වටා කඩඉම"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "The width of the border between the video and the edges of the window, in pixels (0 to 40). 0 removes it; the original design uses 10. In fullscreen the video always fills the screen."
+msgstr "වීඩියෝව සහ කවුළුවේ දාර අතර කඩඉමේ පළල, පික්සල වලින් (0 සිට 40 දක්වා). 0 එය ඉවත් කරයි; මුල් සැලසුම 10 භාවිත කරයි. පුන් තිරයේ වීඩියෝව සැමවිටම තිරය පුරවයි."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Hide the border with the controls"
+msgstr "පාලන සමඟ කඩඉම සඟවන්න"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "When the controls hide over the video, the border goes too and the video fills the window."
+msgstr "වීඩියෝව මත ඇති පාලන සැඟවෙන විට කඩඉමද අතුරුදහන් වී වීඩියෝව කවුළුව පුරවයි."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Move the window by dragging the video"
+msgstr "වීඩියෝව ඇදගෙන කවුළුව ගෙනයන්න"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
+msgstr "කවුළුව ගෙනයාමට, මාතෘකා තීරුව මෙන්, වීඩියෝව මූසිකයේ වම් බොත්තමෙන් අදින්න. වීඩියෝව මත ක්ලික් සහ ද්විත්ව ක්ලික් පෙර පරිදිම ක්‍රියා කරයි. වීඩියෝව ඇතුළතම ඇදීමට (අංශක 360 වීඩියෝවක්) Shift ඔබාගෙන සිටින්න. පුන් තිරයේ නොවේ."
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Edit theme…"
+msgstr "තේමාව සංස්කරණය කරන්න…"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Slate"
+msgstr "ස්ලේට්"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "VLC did not start properly with your theme last time, so its element rules are off. Its colors are kept."
+msgstr "පසුගිය වතාවේ ඔබේ තේමාව සමඟ VLC නිවැරදිව ආරම්භ නොවූ නිසා, එහි මූලද්‍රව්‍ය නීති අක්‍රිය කර ඇත. එහි වර්ණ තබා ඇත."
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Turn on again"
+msgstr "නැවත සක්‍රිය කරන්න"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "That element is gone. Pick it again."
+msgstr "එම මූලද්‍රව්‍යය තවදුරටත් නැත. එය නැවත තෝරන්න."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Choose a picture…"
+msgstr "රූපයක් තෝරන්න…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The file could not be read."
+msgstr "ගොනුව කියවීමට නොහැකි විය."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Copied. Paste it in a post to share it."
+msgstr "පිටපත් කළා. බෙදා ගැනීමට එය පළ කිරීමක අලවන්න."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The clipboard does not hold a theme."
+msgstr "පසුරු පුවරුවේ තේමාවක් නැත."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Import…"
+msgstr "ආයාත කරන්න…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Export…"
+msgstr "නිර්යාත කරන්න…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The file could not be saved."
+msgstr "ගොනුව සුරැකීමට නොහැකි විය."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Panels"
+msgstr "පුවරු"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Hover"
+msgstr "මූසිකය උඩින් ඇති විට"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Fields"
+msgstr "ක්ෂේත්‍ර"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Lines"
+msgstr "රේඛා"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Secondary text"
+msgstr "ද්විතීයික පෙළ"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Muted text"
+msgstr "මඳ පෙළ"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Disabled text"
+msgstr "අබල කළ පෙළ"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml
+msgid "Theme editor"
+msgstr "තේමා සංස්කාරකය"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Pick an element"
+msgstr "මූලද්‍රව්‍යයක් තෝරන්න"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Move to the other side"
+msgstr "අනෙක් පැත්තට ගෙනයන්න"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "This element"
+msgstr "මෙම මූලද්‍රව්‍යය"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "All alike"
+msgstr "මේ වගේ සියල්ල"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Themes"
+msgstr "තේමා"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Start from"
+msgstr "මෙතැනින් අරඹන්න"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "From a color…"
+msgstr "වර්ණයකින්…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Code"
+msgstr "කේතය"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Line %1"
+msgstr "පේළිය %1"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Not a color"
+msgstr "වර්ණයක් නොවේ"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Unknown property"
+msgstr "නොදන්නා ගුණාංගය"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Not allowed in a theme"
+msgstr "තේමාවක ඉඩ නැත"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Too large"
+msgstr "ඉතා විශාලයි"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Cannot be read"
+msgstr "කියවිය නොහැක"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Saturation and brightness"
+msgstr "සංතෘප්තිය සහ දීප්තිය"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Hex color"
+msgstr "හෙක්ස් වර්ණය"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Shown slightly adjusted to stay readable."
+msgstr "කියවිය හැකි ලෙස තබා ගැනීමට මඳක් සකසා පෙන්වා ඇත."
+
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorButtonList.qml
+msgid "In the player"
+msgstr "වාදකයේ"
+
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml
+msgid "Redo"
+msgstr "නැවත කරන්න"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "Change Picture"
+msgstr "රූපය වෙනස් කරන්න"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "This picture could not be used"
+msgstr "මෙම රූපය භාවිත කිරීමට නොහැකි විය"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "The file chosen for %1 is not a picture this player reads, or it could not be saved."
+msgstr "%1 සඳහා තෝරාගත් ගොනුව මෙම වාදකයට කියවිය හැකි රූපයක් නොවේ, නැතහොත් එය සුරැකීමට නොහැකි විය."
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Change Picture…"
+msgstr "රූපය වෙනස් කරන්න…"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Choose a picture for %1"
+msgstr "%1 සඳහා රූපයක් තෝරන්න"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Remove Picture"
+msgstr "රූපය ඉවත් කරන්න"
+
+#: modules/gui/qt/player/trash_state.cpp
+msgid "The file could not be deleted."
+msgstr "ගොනුව මැකීමට නොහැකි විය."

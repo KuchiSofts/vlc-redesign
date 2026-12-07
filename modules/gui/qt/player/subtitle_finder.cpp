@@ -784,6 +784,8 @@ QVariantList SubtitleFinder::services() const
             { QStringLiteral("name"), provider.name },
             { QStringLiteral("detail"), qfut(provider.detail) },
             { QStringLiteral("enabled"), serviceEnabled(provider.id) && (!provider.required || complete) },
+            // (as saved: Settings clears an "on" kept without what it needs)
+            { QStringLiteral("saved"), serviceEnabled(provider.id) },
             { QStringLiteral("switched"), SubtitleSearch::serviceSwitched(settings, provider.id) },
             { QStringLiteral("removed"), SubtitleSearch::serviceRemoved(settings, provider.id) },
             { QStringLiteral("asked"), SubtitleSearch::serviceAsked(settings, provider, searched) },
@@ -814,6 +816,14 @@ void SubtitleFinder::setServiceEnabled(const QString &id, bool enabled)
     if (serviceEnabled(id) == enabled)
         return;
     SubtitleSearch::setServiceEnabled(m_intf->mainSettings, id, enabled);
+    emit providersChanged();
+}
+
+void SubtitleFinder::forgetServiceSwitch(const QString &id)
+{
+    if (!SubtitleSearch::serviceSwitched(m_intf->mainSettings, id))
+        return;
+    SubtitleSearch::forgetServiceSwitch(m_intf->mainSettings, id);
     emit providersChanged();
 }
 
@@ -852,14 +862,10 @@ void SubtitleFinder::checkService(const QString &id, const QVariantMap &credenti
         using SubtitleProviders::Check;
         static const char *const names[] = { "works", "signedIn", "keyRefused", "loginRefused", "noAnswer", "busy" };
         msg_Dbg(m_intf, "online subtitles: %s: the credentials checked: %s", qtu(id), names[int(check)]);
-        // working the first time: the service turns on by itself
         QSettings *settings = m_intf->mainSettings;
-        if ((check == Check::Works || check == Check::SignedIn) && !SubtitleSearch::serviceSwitched(settings, id))
-        {
-            SubtitleSearch::setServiceEnabled(settings, id, true);
-            emit providersChanged();
-        }
-        // (those kept: what is known of them follows)
+        // (those kept: what is known of them follows; read once, each read
+        // unseals them. The switch is Settings' alone: it turns a service on
+        // when its key works, as the user sees it, and saves it so.)
         if (typed == SubtitleSearch::credentials(settings, id))
         {
             using SubtitleProviders::Problem;

@@ -89,4 +89,13 @@ QString displayGroup(const QString& group);
 // Adult content by its group or name ("XXX", "18+", "Adult"...)
 bool looksAdult(const QString& group, const QString& name);
 
+// A guide a playlist names in its header (url-tvg), as the address it is
+// opened by, or empty when it is not opened: a web address (http, https),
+// or a file of this computer for a playlist of this computer (localList).
+// A file must be one by every reading: an address with a host, one that is
+// not a full path (on Windows a drive's, windowsPaths), or one whose path
+// starts with two separators, written out or percent-encoded, names a share
+// of a server, and Windows signs in to that server by itself.
+QString guideAddress(const QString& address, bool localList, bool windowsPaths);
+
 }

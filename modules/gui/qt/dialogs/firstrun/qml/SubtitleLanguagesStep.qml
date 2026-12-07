@@ -151,9 +151,13 @@ Item {
         font.family: VLCStyle.redesign.fontFamily
         font.pixelSize: 14
         HoverHandler { id: pickerLabelHover }
-        T.ToolTip.visible: pickerLabelHover.hovered && pickerLabel.truncated
-        T.ToolTip.text: pickerLabel.text
-        T.ToolTip.delay: 650
+        // (a tool tip of its own: the shared one takes a theme's rules)
+        Widgets.ToolTipExt {
+            colorContext.palette: VLCStyle.palette
+            visible: pickerLabelHover.hovered && pickerLabel.truncated
+            text: pickerLabel.text
+            delay: 650
+        }
     }
 
     // a switch of the redesign and its text (right to left: the switch on
@@ -180,7 +184,7 @@ Item {
                 width: 18
                 height: 18
                 radius: 9
-                color: "#eaeaea"
+                color: VLCStyle.redesign.tinted("#eaeaea")
                 Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
             }
         }

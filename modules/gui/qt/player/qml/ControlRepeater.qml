@@ -18,6 +18,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
+import QtQuick.Controls.Basic as Controls
 
 import VLC.MainInterface
 import VLC.PlayerControls
@@ -31,6 +32,23 @@ Repeater {
     property int alignment: Qt.AlignVCenter
 
     property real availableWidth: Number.MAX_VALUE
+    // the first spacer stays of no width while customizing: the center's,
+    // the design's (it keeps the timeline on a row of its own, Figma
+    // 2160:6137: PlayerControlLayout)
+    property bool hideFirstSpacer: false
+
+    // The center's first spacer is the design's, of no width while
+    // customizing: a spacer the user puts first gets one before it (so it
+    // shows, and can be removed; both have no width outside customizing, the
+    // bar is the same). hadDesign: the zone began with a spacer before the drop
+    function keepFirstSpacer(zone, hadDesign) {
+        if (!hideFirstSpacer || hadDesign || !zone || zone.count < 2)
+            return
+        const spacer = ControlListModel.WIDGET_SPACER
+        if (zone.data(zone.index(0, 0), ControlListModel.ID_ROLE) === spacer
+                && zone.data(zone.index(1, 0), ControlListModel.ID_ROLE) !== spacer)
+            zone.insert(0, { "id": spacer })
+    }
     property real availableHeight: Number.MAX_VALUE
 
     // In a row too narrow for every control, they show while they fit in
@@ -177,6 +195,8 @@ Repeater {
                 id: editOverlay
                 // not the spacers of no width (the empty center of 2160:6137)
                 visible: VLCStyle.customizing && loader.status === Loader.Ready && loader.width > 0
+                // (its control gone mid-drag, the bar made again: Undo back)
+                Component.onDestruction: if (dragArea.drag.active) VLCStyle.customizeDragging = false
 
                 // the frame of the play component of the design (54 x 34)
                 readonly property bool isPlay: loader.controlId === ControlListModel.PLAY_BUTTON
@@ -205,10 +225,28 @@ Repeater {
                     color: VLCStyle.redesign.accent
                 }
 
+                // one click takes it out of the player (dragging it to the
+                // palette does too)
+                function removeControl() {
+                    const zone = loader.zoneModel
+                    const row = loader.currentSourceRow()
+                    if (!zone || row < 0)
+                        return
+                    Qt.callLater(() => {
+                        if (row < zone.count)
+                            zone.remove(row)
+                    })
+                }
+
                 MouseArea {
                     id: dragArea
                     anchors.fill: parent
+                    hoverEnabled: true
                     cursorShape: drag.active ? Qt.DragMoveCursor : Qt.OpenHandCursor
+                    // the control's name (its own tooltip is under this)
+                    Controls.ToolTip.visible: containsMouse && !drag.active && !removeButton.hovered
+                    Controls.ToolTip.text: PlayerControlbarControls.control(loader.controlId).text ?? ""
+                    Controls.ToolTip.delay: 650
                     drag.target: dragProxy
                     drag.smoothed: false
                     onPressed: (mouse) => {
@@ -216,6 +254,7 @@ Repeater {
                         dragProxy.y = mouse.y - dragProxy.height / 2
                     }
                     drag.onActiveChanged: {
+                        VLCStyle.customizeDragging = drag.active
                         if (drag.active) {
                             dragProxy.sourceRow = loader.currentSourceRow()
                             dragProxy.Drag.start()
@@ -223,6 +262,49 @@ Repeater {
                             dragProxy.Drag.drop()
                             dragProxy.x = 0
                             dragProxy.y = 0
+                        }
+                    }
+                }
+
+                // the remove button: on the end corner of each control while
+                // customizing (always there: the pointer's hover does not
+                // reach the bar under the dialog, nor a touch screen)
+                T.AbstractButton {
+                    id: removeButton
+                    objectName: "playerControlRemove"
+                    readonly property real size: VLCStyle.dp(16, VLCStyle.scale)
+                    visible: !dragArea.drag.active
+                    opacity: hovered || dragArea.containsMouse ? 1 : 0.75
+                    z: 2
+                    width: size
+                    height: size
+                    x: (editOverlay.LayoutMirroring.enabled ? -size / 2 : parent.width - size / 2)
+                       + (editOverlay.isVolume ? (editOverlay.LayoutMirroring.enabled ? -1 : 1) * editOverlay.volumeInflate : 0)
+                    y: -size / 2 + VLCStyle.dp(2, VLCStyle.scale)
+                    hoverEnabled: true
+                    focusPolicy: Qt.NoFocus
+                    Accessible.name: qsTr("Remove %1").arg(PlayerControlbarControls.control(loader.controlId).text ?? "")
+                    onClicked: editOverlay.removeControl()
+                    background: Rectangle {
+                        radius: width / 2
+                        color: removeButton.hovered ? VLCStyle.redesign.accent
+                                                    : VLCStyle.redesign.color("#373737", "#8e8e8d")
+                        border.width: 1
+                        border.color: VLCStyle.redesign.color("#0e0e0e", "#c2c2c1")
+                    }
+                    contentItem: Item {
+                        // an x of two lines
+                        Repeater {
+                            model: [45, -45]
+                            Rectangle {
+                                required property var modelData
+                                anchors.centerIn: parent
+                                width: removeButton.size * 0.5
+                                height: Math.max(1, VLCStyle.dp(1.5, VLCStyle.scale))
+                                rotation: modelData
+                                color: removeButton.hovered ? "#0e0e0e"
+                                                            : VLCStyle.redesign.color("#eaeaea", "#2e2e2e")
+                            }
                         }
                     }
                 }
@@ -254,12 +336,23 @@ Repeater {
                         color: VLCStyle.redesign.accent
                     }
                     Image {
+                        id: dragIcon
                         anchors.centerIn: parent
                         width: VLCStyle.redesign.iconSize
                         height: width
                         source: PlayerControlbarControls.control(loader.controlId).icon ?? ""
                         sourceSize: Qt.size(width, height)
                         smooth: !VLCStyle.redesign.svgExact(width, height, Screen.devicePixelRatio)
+                    }
+                    // (no icon, a spacer: its glyph)
+                    Text {
+                        anchors.centerIn: parent
+                        visible: dragIcon.source.toString().length === 0
+                        textFormat: Text.PlainText
+                        text: PlayerControlbarControls.control(loader.controlId).label ?? ""
+                        font.family: VLCIcons.fontFamily
+                        font.pixelSize: VLCStyle.icon_toolbar
+                        color: VLCStyle.redesign.color("#969696", "#4d4d4d")
                     }
                 }
 
@@ -287,11 +380,17 @@ Repeater {
                         if (row < 0)
                             return
                         let dest = row + (after ? 1 : 0)
+                        const hadDesign = zone.count > 0
+                            && zone.data(zone.index(0, 0), ControlListModel.ID_ROLE) === ControlListModel.WIDGET_SPACER
+                        const rep = repeater
                         // the models change after the event: a zone left empty
                         // deletes its controls, the dragged one among them
                         if (source.objectName === "buttonsList") {
                             const id = source.mIndex
-                            Qt.callLater(() => zone.insert(Math.min(dest, zone.count), { "id": id }))
+                            Qt.callLater(() => {
+                                zone.insert(Math.min(dest, zone.count), { "id": id })
+                                rep.keepFirstSpacer(zone, hadDesign)
+                            })
                             drop.accept(Qt.CopyAction)
                         } else if (source.objectName === "playerControl" && source.zoneModel === zone) {
                             const from = source.sourceRow
@@ -299,8 +398,10 @@ Repeater {
                                 --dest
                             if (from >= 0 && from !== dest)
                                 Qt.callLater(() => {
-                                    if (from < zone.count && dest < zone.count)
+                                    if (from < zone.count && dest < zone.count) {
                                         zone.move(from, dest)
+                                        rep.keepFirstSpacer(zone, hadDesign)
+                                    }
                                 })
                             drop.accept(Qt.MoveAction)
                         } else if (source.objectName === "playerControl" && source.zoneModel) {
@@ -312,6 +413,7 @@ Repeater {
                                     return
                                 fromZone.remove(from)
                                 zone.insert(Math.min(dest, zone.count), { "id": id })
+                                rep.keepFirstSpacer(zone, hadDesign)
                             })
                             drop.accept(Qt.MoveAction)
                         }
@@ -388,6 +490,13 @@ Repeater {
         }
 
         onLoaded: {
+            // a spacer, seen and grabbed while customizing
+            if (typeof item.shown === "boolean")
+                item.shown = Qt.binding(() => VLCStyle.customizing
+                                              && !(repeater.hideFirstSpacer && index === 0
+                                                   && loader.controlId === ControlListModel.WIDGET_SPACER
+                                                   && loader.currentSourceRow() === 0))
+
             // labels and dividers only show something: no focus, no Tab stop
             const indicator = (item.Accessible.role === Accessible.Indicator)
 

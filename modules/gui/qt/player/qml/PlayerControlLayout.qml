@@ -387,6 +387,10 @@ FocusScope {
         sourceComponent: ControlLayout {
             id: centerControlLayout
 
+            // (its first spacer: the design's, of no width while customizing
+            // too; any other spacer is grabbed, and removed)
+            hideFirstSpacer: true
+
             model: ControlListFilter {
                 sourceModel: playerControlLayout.model.center
 

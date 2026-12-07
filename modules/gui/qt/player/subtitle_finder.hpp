@@ -132,6 +132,8 @@ public slots:
     void loadAlongside(const QString &id);
     // a service asked or not (kept)
     void setServiceEnabled(const QString &id, bool enabled);
+    // back to never switched (its default; a key that works turns it on)
+    void forgetServiceSwitch(const QString &id);
     // a service removed from the list (never asked), or back in it
     void setServiceRemoved(const QString &id, bool removed);
 

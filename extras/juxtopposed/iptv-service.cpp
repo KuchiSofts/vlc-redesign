@@ -846,6 +846,60 @@ void testRemoveSource(const QString& dir)
               .value(QLatin1String("error")).toString() == QStringLiteral("no such source"));
 }
 
+// 20: a playlist's guide turned off before 0.9.5 as the playlist writes it
+// ("HTTPS://..."), now listed under its address: it stays off (moved to its
+// address once, never fetched); the user's own guide written the same way
+// keeps its own choice
+void testGuideOffCarried(const QString& dir)
+{
+    const QString raw = QStringLiteral("HTTPS://EPG.Example/g.xml");
+    const QString address = iptv::guideAddress(raw, false, false);
+    CHECK(!address.isEmpty() && address != raw);
+    const auto epgOffOf = [](const QString& file) {
+        QFile f(file);
+        if (!f.open(QIODevice::ReadOnly))
+            return QStringList();
+        QStringList out;
+        const QJsonArray sources = QJsonDocument::fromJson(f.readAll()).object().value(QLatin1String("sources")).toArray();
+        for (const QJsonValue& v : sources.at(0).toObject().value(QLatin1String("epgOff")).toArray())
+            out << v.toString();
+        return out;
+    };
+    for (const bool own : { false, true })
+    {
+        const QString d = dir + (own ? QStringLiteral("/own") : QStringLiteral("/header"));
+        const QString file = d + QStringLiteral("/data/sources.json");
+        CHECK(QDir().mkpath(d + QStringLiteral("/data")));
+        CHECK(writeFile(file, QByteArray(R"({"version":1,"sources":[{"id":"s1","kind":"m3u","name":"One",)"
+                                         R"("url":"https://lists.example/list.m3u",)")
+                                  + (own ? QByteArray(R"("epg":["HTTPS://EPG.Example/g.xml"],)") : QByteArray())
+                                  + R"("epgOff":["HTTPS://EPG.Example/g.xml"]}],"options":{"catalogChecked":0}})"));
+        FakeHost host;
+        std::atomic<int> guideReads{ 0 };
+        host.onDownload = [&guideReads](const QString& url, const QString& path) {
+            if (url.endsWith(QLatin1String("/g.xml")))
+                ++guideReads;
+            return url.endsWith(QLatin1String("/list.m3u"))
+                   && writeFile(path, "#EXTM3U url-tvg=\"HTTPS://EPG.Example/g.xml\"\n#EXTINF:-1,A\nhttp://s/a\n");
+        };
+        Tv tv(host, d);
+        CHECK(waitFor([&]() { return tv.channels().size() == 1; }));
+        if (!own)
+        {
+            CHECK(waitFor([&]() { return epgOffOf(file) == QStringList{ address }; }));
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
+            CHECK(guideReads == 0);
+        }
+        else
+        {
+            // (the user's own guide stays off; the playlist's, the same
+            // guide under its address, is on and read)
+            CHECK(waitFor([&]() { return guideReads >= 1; }));
+            CHECK(epgOffOf(file) == QStringList{ raw });
+        }
+    }
+}
+
 // 19: the files of a guide no source has anymore (100 MB for a big free
 // guide) go at the next reading; the guide in use and other files stay
 void testStaleGuides(const QString& dir)
@@ -1143,6 +1197,7 @@ int main(int argc, char** argv)
     testAutoGuideRemovedMeanwhile(root + QStringLiteral("/autoguide"));
     testRemoveSource(root + QStringLiteral("/remove"));
     testStaleGuides(root + QStringLiteral("/stale"));
+    testGuideOffCarried(root + QStringLiteral("/guideoff"));
     testDiscover(root + QStringLiteral("/discover"));
     testNoAnswer(root + QStringLiteral("/noanswer"));
     testKeystore(root + QStringLiteral("/keystore"));

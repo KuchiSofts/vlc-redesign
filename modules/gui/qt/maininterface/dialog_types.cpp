@@ -9,6 +9,7 @@
 #include "dialogs/preferences/config_model.hpp"
 #include "dialogs/preferences/audio_output_preview.hpp"
 #include "dialogs/preferences/shortcuts_model.hpp"
+#include "dialogs/preferences/theme_editor.hpp"
 #include "dialogs/firstrun/onboarding.hpp"
 #include "dialogs/firstrun/whats_new.hpp"
 #include "dialogs/extended/audio_effects.hpp"
@@ -40,6 +41,8 @@ void MainUI::registerDialogTypes()
         qmlRegisterType<AudioEffects>(uri, versionMajor, versionMinor, "AudioEffects");
         qmlRegisterType<SleepTimerController>(uri, versionMajor, versionMinor, "SleepTimerController");
         qmlRegisterType<ShortcutsModel>(uri, versionMajor, versionMinor, "ShortcutsModel");
+        qmlRegisterType<ThemeEditorController>(uri, versionMajor, versionMinor, "ThemeEditorController");
+        qmlRegisterType<ThemeItemWatcher>(uri, versionMajor, versionMinor, "ThemeItemWatcher");
         qmlRegisterType<VideoEffects>(uri, versionMajor, versionMinor, "VideoEffects");
         qmlRegisterType<HdrOutput>(uri, versionMajor, versionMinor, "HdrOutput");
         // the small tool windows redrawn in QML

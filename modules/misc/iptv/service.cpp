@@ -80,14 +80,36 @@ QByteArray readAll(const QString& path)
     return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
 }
 
-bool writeAll(const QString& path, const QByteArray& data)
+// ownerOnly: the file for this user alone from its first byte (the sources'
+// addresses, passwords and keys when no keystore keeps them)
+bool writeAll(const QString& path, const QByteArray& data, bool ownerOnly = false)
 {
     // (a file of its own, put in place at once: two threads writing the same
     // file never mix their parts, and a reader never finds it missing)
     QSaveFile file(path);
-    if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size())
+    if (!file.open(QIODevice::WriteOnly))
+        return false;
+#ifndef _WIN32
+    if (ownerOnly)
+        file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+#else
+    Q_UNUSED(ownerOnly);
+#endif
+    if (file.write(data) != data.size())
         return false;
     return file.commit();
+}
+
+// (outside Windows, where a profile is its user's alone) A folder only this
+// user opens: the sources and the lists read from them hold personal tokens,
+// in their addresses too
+void keepPrivate(const QString& folder)
+{
+#ifndef _WIN32
+    QFile::setPermissions(folder, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+#else
+    Q_UNUSED(folder);
+#endif
 }
 
 // What a server answered is kept when it reads as JSON (not one cut short)
@@ -535,6 +557,8 @@ Service::Service(Host& host, const QString& dataDir, const QString& cacheDir,
     QDir().mkpath(m_dataDir);
     QDir().mkpath(m_cacheDir + QStringLiteral("/guides"));
     QDir().mkpath(m_cacheDir + QStringLiteral("/logos"));
+    keepPrivate(m_dataDir);
+    keepPrivate(m_cacheDir);
     loadConfig();
     m_thread = std::thread([this]() { run(); });
 }
@@ -707,7 +731,7 @@ void Service::saveConfig()
     root.insert(QLatin1String("version"), 1);
     root.insert(QLatin1String("sources"), list);
     root.insert(QLatin1String("options"), options);
-    if (!writeAll(m_dataDir + QStringLiteral("/sources.json"), QJsonDocument(root).toJson()))
+    if (!writeAll(m_dataDir + QStringLiteral("/sources.json"), QJsonDocument(root).toJson(), true))
         m_host.log(QStringLiteral("the TV sources could not be saved"));
 }
 
@@ -1226,14 +1250,55 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
     // computer, never on another one (a network path or file://server link
     // would have Windows sign in to that server by itself)
     const bool localList = QUrl(asUrl(cfg.url)).isLocalFile();
+#ifdef _WIN32
+    const bool windowsPaths = true;
+#else
+    const bool windowsPaths = false;
+#endif
     state.headerGuides.clear();
-    for (const QString& g : list.guideUrls)
+    if (isServerKind(cfg.kind))
     {
-        const QUrl u(asUrl(g));
-        const QString scheme = u.scheme().toLower();
-        if (scheme == QLatin1String("http") || scheme == QLatin1String("https")
-            || (localList && u.isLocalFile() && u.host().isEmpty()))
-            state.headerGuides << g;
+        // (the guide VLC wrote itself beside the playlist it wrote, from the
+        // server's answers: what the playlist names is not read)
+        state.headerGuides << QUrl::fromLocalFile(dir + QStringLiteral("/guide.xml")).toString(QUrl::FullyEncoded);
+    }
+    else
+    {
+        QStringList offRenamed;   // pairs: as the playlist writes it, the address
+        for (const QString& g : list.guideUrls)
+        {
+            const QString address = guideAddress(g, localList, windowsPaths);
+            if (address.isEmpty())
+                continue;
+            // (kept as the playlist writes it when it is opened as that very
+            // address: a guide the user turned off stays off)
+            const QString kept = asUrl(g) == address ? g : address;
+            state.headerGuides << kept;
+            // (not when the user's own guide is written that way too: that
+            // one was turned off)
+            if (kept != g && cfg.epgOff.contains(g) && !cfg.epg.contains(g) && !cfg.autoEpg.contains(g))
+                offRenamed << g << kept;
+        }
+        // (turned off before 0.9.5 as the playlist writes it, a guide whose
+        // address is written another way stays off under its address: once)
+        if (!offRenamed.isEmpty())
+        {
+            std::lock_guard<std::mutex> guard(m_lock);
+            if (SourceConfig* s = findSource(cfg.id))
+            {
+                bool renamed = false;
+                for (int i = 0; i + 1 < offRenamed.size(); i += 2)
+                    if (!s->epg.contains(offRenamed[i]) && !s->autoEpg.contains(offRenamed[i])
+                        && s->epgOff.removeAll(offRenamed[i]) > 0)
+                    {
+                        if (!s->epgOff.contains(offRenamed[i + 1]))
+                            s->epgOff << offRenamed[i + 1];
+                        renamed = true;
+                    }
+                if (renamed)
+                    saveConfig();
+            }
+        }
     }
     state.playlistUpdated = QFileInfo(path).lastModified().toSecsSinceEpoch();
     return true;

@@ -46,6 +46,11 @@ public:
     void setModelData(int identifier, const std::array<QVector<int>, 3>& data);
     std::array<QVector<int>, 3> getModelData(int identifier) const;
 
+    // Every bar of the profile: { identifier: [left, center, right] }, each
+    // zone a list of control ids (Undo and Redo of Customize Player)
+    Q_INVOKABLE QVariantMap layout() const;
+    Q_INVOKABLE void setLayout(const QVariantMap &layout);
+
     void deleteModel(int identifier);
 
     bool dirty() const;

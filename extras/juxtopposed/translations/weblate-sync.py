@@ -17,7 +17,8 @@ catalogs po/<lang>.po.
       replace those of the full catalogs (the source references stay).
   weblate-sync.py stats [--upstream REF]
       How much of the texts of VLC Redesign each language has, and how many
-      Weblate strings each would cost.
+      Weblate strings each would cost. It fails when a text left out of
+      Weblate (SAME_EVERYWHERE) differs from the English in a language.
 
 Run export after po/vlc.pot and the catalogs were updated (potgen, msgmerge),
 and import before a build when Weblate pushed new translations. Python only:
@@ -32,6 +33,27 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 PO = os.path.join(ROOT, 'po')
 OUT = os.path.join(PO, 'redesign')
+
+# Texts with nothing to translate: the name of a key that reads the same on
+# every keyboard, a brand, a bare format. Every language of po/redesign has
+# them as they are, so they stay in the full catalogs and are not offered on
+# Weblate, whose plan counts each text once a language. A text goes here only
+# when no catalog of po/redesign differs from the English (checked by
+# `stats`, which names the ones that do).
+SAME_EVERYWHERE = {
+    ('', '#'), ('', '%1 (%2x)'), ('', '%1 - %2 - %3 - %4'), ('', '%1\\n%2\\n%3'), ('', '%1x'), ('', '1x'),
+    ('', '4.0'), ('', '7.1'), ('', ': 1'), ('', 'CC BY 4.0'), ('', 'GitHub'), ('', 'HDR'),
+    ('', 'JACK Audio Connection Kit'), ('', 'MC'), ('', 'OpenSubtitles'), ('', 'Xtream Codes'),
+}
+
+
+def same_everywhere(key):
+    """A text left out of po/redesign: one of SAME_EVERYWHERE, or a key F13 to F35."""
+    context, text = key[0] or '', key[1]
+    if context == 'key':
+        m = re.fullmatch(r'F(\d+)', text)
+        return bool(m) and 13 <= int(m.group(1)) <= 35
+    return (context, text) in SAME_EVERYWHERE
 
 
 class Entry:
@@ -118,7 +140,8 @@ def redesign_keys(upstream):
     changed = set(subprocess.run(['git', '-C', ROOT, 'diff', '--name-only', '%s...HEAD' % upstream],
                                  capture_output=True, check=True, text=True).stdout.split())
     header, pot = read(os.path.join(PO, 'vlc.pot'))
-    return header, [e for e in pot if e.key not in known and changed.intersection(e.files())]
+    return header, [e for e in pot if e.key not in known and changed.intersection(e.files())
+                    and not same_everywhere(e.key)]
 
 
 def languages():
@@ -193,6 +216,21 @@ def stats(args):
         done = coverage(lang, keys)[1]
         print('%-8s %5.1f%%  %d/%d' % (lang, done * 100.0 / len(keys), done, len(keys)))
     print('%d texts; each language costs %d Weblate strings' % (len(keys), len(keys)))
+    # A text left out must read the same in every language offered
+    left = [e for e in read(os.path.join(PO, 'vlc.pot'))[1] if same_everywhere(e.key)]
+    wrong = 0
+    for name in sorted(os.listdir(OUT)):
+        if not name.endswith('.po'):
+            continue
+        have = {e.key: e for e in read(os.path.join(PO, name))[1]}
+        for e in left:
+            h = have.get(e.key)
+            if h is None or not h.translated() or h._field('msgstr') != e.key[1]:
+                print('left out but not the English in %s: %s' % (name[:-3], e.key[1]))
+                wrong += 1
+    print('%d texts left out of Weblate (the same in every language)%s' % (len(left), '' if not wrong else
+                                                                           ': %d to look at' % wrong))
+    return 1 if wrong else 0
 
 
 def main():
@@ -206,7 +244,7 @@ def main():
     s = sub.add_parser('stats')
     s.add_argument('--upstream', default='master')
     a = p.parse_args()
-    {'export': export, 'import': import_, 'stats': stats}[a.cmd](a)
+    return {'export': export, 'import': import_, 'stats': stats}[a.cmd](a)
 
 
 if __name__ == '__main__':

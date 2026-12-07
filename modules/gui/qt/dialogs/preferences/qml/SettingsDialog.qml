@@ -188,6 +188,14 @@ Dialog {
         return shortcutsLoader.item
     }
 
+    // The theme editor (Appearance > Colors > Edit theme): a window of its own
+    // beside VLC's (MainInterface makes it); Settings closes first, keeping
+    // its changes, and opens again when the editor closes
+    function openThemeEditor() {
+        if (root.requestClose())
+            VLCStyle.themeEditorRequested()
+    }
+
     // The keyboard shortcuts a search finds (by the name of their action)
     ShortcutsModel {
         id: shortcutSearch
@@ -441,8 +449,8 @@ Dialog {
                 anchors.rightMargin: root.px(4)
                 policy: ScrollBar.AsNeeded
                 // Basic's handle is light grey: darker in the light theme
-                palette.mid: VLCStyle.palette.isDark ? undefined : "#6b6b6b"
-                palette.dark: VLCStyle.palette.isDark ? undefined : "#2e2e2e"
+                palette.mid: VLCStyle.palette.isDark ? undefined : VLCStyle.redesign.tinted("#6b6b6b")
+                palette.dark: VLCStyle.palette.isDark ? undefined : VLCStyle.redesign.tinted("#2e2e2e")
             }
 
             Column {
@@ -453,6 +461,7 @@ Dialog {
                 SettingsAppearance {
                     id: appearance
                     width: parent.width
+                    onEditThemeRequested: root.openThemeEditor()
                     // (in a search, with its page as the groups of the list)
                     text: searchField.text.length > 0 && root.categoryNames["general"]
                           ? root.categoryNames["general"] + " › " + qsTr("Appearance")
@@ -460,6 +469,7 @@ Dialog {
                     visible: searchField.text.length === 0
                              ? root.selectedCategory === "general"
                              : root.searchMatches([qsTr("Appearance"), qsTr("Theme"), qsTr("Accent color"),
+                                                   qsTr("Colors"), qsTr("Theme editor"),
                                                    qsTr("Interface language"), qsTr("Dark"), qsTr("Light"),
                                                    qsTr("System")])
                 }
@@ -861,6 +871,7 @@ Dialog {
     Widgets.RedesignDialog {
         id: confirmReset
         objectName: "confirmResetAllSettings"
+        themeProtected: true
         title: qsTr("Reset all settings")
         acceptText: qsTr("Reset")
         preferredWidth: root.px(560)

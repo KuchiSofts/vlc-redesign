@@ -45,6 +45,7 @@
 #include "playlist/media.hpp"
 #include "mainctx_submodels.hpp"
 #include "medialibrary/mlhelper.hpp"
+#include "medialibrary/mlartistmodel.hpp"
 
 #include "compositor.hpp"
 #include "live_settings.hpp"
@@ -59,6 +60,8 @@
 #include "util/color_scheme_model.hpp"
 #include "style/systempalette.hpp"
 #include "util/redesign_accent.hpp"
+#include "util/redesign_palette.hpp"
+#include "util/theme_guard_mark.hpp"
 #include "util/model_recovery_agent.hpp"
 
 #include "widgets/native/interface_widgets.hpp"     // bgWidget, videoWidget
@@ -254,6 +257,12 @@ MainCtx::MainCtx(qt_intf_t *_p_intf)
     : p_intf(_p_intf)
     , m_csdButtonModel {std::make_unique<CSDButtonModel>(this, this)}
 {
+    // the theme's rules, a while after they were last given to elements
+    // that came: the guard lets go (armPaletteGuard)
+    m_paletteGuardTimer.setSingleShot(true);
+    m_paletteGuardTimer.setInterval(15000);
+    connect(&m_paletteGuardTimer, &QTimer::timeout, this, &MainCtx::clearPaletteGuard);
+
     // If `playlist-autostart` is set, and there are initial files
     // we don't bother loading main display just to unload it
     // immediately after. Instead, we directly load the player
@@ -370,12 +379,29 @@ MainCtx::MainCtx(qt_intf_t *_p_intf)
 
     /* Controlbar Profile Model Creation */
     m_controlbarProfileModel = new ControlbarProfileModel(p_intf->mainSettings, this);
+    // a profile brings its own palette (ProfileSettings::apply wrote it)
+    connect(m_controlbarProfileModel, &ControlbarProfileModel::selectedProfileChanged, this, &MainCtx::restorePalette);
 
     m_stylePalette = new SystemPalette(this);
     m_stylePalette->setObjectName(QStringLiteral("themePalette"));
     m_stylePalette->setSource(m_colorScheme->currentScheme());
     m_stylePalette->setCtx(this);
     m_stylePalette->componentComplete();
+    // a custom theme has a dark and a light scheme: drawn again when the
+    // scheme shown changes (the tokens read only the palette)
+    // (only when the scheme itself changed: the palette also says
+    // paletteChanged when this one does, see SystemPalette::setCtx)
+    connect(m_stylePalette, &SystemPalette::paletteChanged, this,
+            [this, wasDark = m_stylePalette->isDark()]() mutable {
+        const bool dark = m_stylePalette->isDark();
+        if (dark == wasDark)
+            return;
+        wasDark = dark;
+        if (m_paletteScheme.isEmpty() && !m_paletteScheme.hasElements())
+            return;
+        ++m_paletteRevision;
+        emit paletteChanged();
+    });
     connect(m_colorScheme, &ColorSchemeModel::currentChanged, m_stylePalette, [this]() {
         m_stylePalette->setSource(m_colorScheme->currentScheme());
     });
@@ -643,6 +669,17 @@ bool MainCtx::otherWindowsOpen() const
 
 MainCtx::~MainCtx()
 {
+    /* closed properly: the theme's rules did not stop it. Its mark goes,
+     * and the bad ends counted before it are none again. */
+    m_paletteGuardTimer.stop();
+    m_paletteGuardArmed = false;
+    m_paletteGuardMark.reset();
+    if (!m_paletteRulesOff && m_paletteGuardBase != 0)
+    {
+        getSettings()->setValue(QStringLiteral("redesign/theme-guard"), 0);
+        getSettings()->sync();
+    }
+
     /* no meter any more: the volume's message on the video again */
     var_SetBool(VLC_OBJECT(vlc_object_instance(p_intf)), "intf-volume-meter", false);
     /* nor the feedback of the keys: the core's messages, at once */
@@ -945,6 +982,17 @@ void MainCtx::loadPrefs(const bool callSignals)
             emit glassSidebarChanged();
     }
 
+    /* "Choose pictures for artists" of the settings (discussion #290): the
+     * menu's actions (QML) and the pictures themselves (the lists of artists) */
+    const bool artistPictures = getSettings()->value( "redesign/artist-pictures", false ).toBool();
+    if( artistPictures != m_artistPictures )
+    {
+        m_artistPictures = artistPictures;
+        MLArtistModel::showChosenPictures( artistPictures );
+        if( callSignals )
+            emit artistPicturesChanged();
+    }
+
     /* "Increase text contrast" of the settings */
     const bool increaseContrast = getSettings()->value( "redesign/increase-contrast", false ).toBool();
     if( increaseContrast != m_increaseContrast )
@@ -971,6 +1019,26 @@ void MainCtx::loadPrefs(const bool callSignals)
         m_doubleClickAction = doubleClick;
         if( callSignals )
             emit doubleClickActionChanged();
+    }
+
+    /* "Border around the video" (pixels) and "Hide the border with the
+     * controls" of the settings (discussion #285) */
+    const int videoFrame = qBound( 0, getSettings()->value( "redesign/video-frame-size", 1 ).toInt(), 40 );
+    const bool videoFrameAutoHide = getSettings()->value( "redesign/video-frame-autohide", false ).toBool();
+    if( videoFrame != m_videoFrame || videoFrameAutoHide != m_videoFrameAutoHide )
+    {
+        m_videoFrame = videoFrame;
+        m_videoFrameAutoHide = videoFrameAutoHide;
+        if( callSignals )
+            emit videoFrameChanged();
+    }
+    /* "Move the window by dragging the video" of the settings (discussion #285) */
+    const bool videoDragWindow = getSettings()->value( "redesign/video-drag-window", false ).toBool();
+    if( videoDragWindow != m_videoDragWindow )
+    {
+        m_videoDragWindow = videoDragWindow;
+        if( callSignals )
+            emit videoDragWindowChanged();
     }
     {
         char *policy = config_GetPsz( "mouse-pause-policy" );
@@ -1070,6 +1138,9 @@ void MainCtx::loadFromSettingsImpl(const bool callSignals)
 
     const auto colorSchemeIndex = getSettings()->value( "MainWindow/color-scheme-index", 0 ).toInt();
     m_colorScheme->setCurrentIndex(colorSchemeIndex);
+
+    // VLC Redesign: the palette of the surfaces and texts
+    restorePalette();
 
     // Reset clears the stored accent directly, bypassing setSettingValue().
     if (callSignals)
@@ -2215,6 +2286,352 @@ bool MainCtx::languageRightToLeft() const
             code = QLocale::system().name();
     }
     return QLocale(code).textDirection() == Qt::RightToLeft;
+}
+
+bool MainCtx::paletteDark() const
+{
+    return m_stylePalette ? m_stylePalette->isDark() : true;
+}
+
+void MainCtx::showPalette(const QString &choice, const QString &theme)
+{
+    const QString kind = RedesignPalette::isValidChoice(choice) ? choice : RedesignPalette::originalChoice();
+    if (kind == m_paletteChoice && theme == m_paletteTheme && m_paletteRevision > 0)
+        return;
+    m_paletteChoice = kind;
+    m_paletteTheme = theme;
+    m_paletteTint = kind == RedesignPalette::slateChoice() ? RedesignPalette::slateTint() : RedesignPalette::Tint();
+    m_paletteScheme = kind == RedesignPalette::customChoice() ? RedesignPalette::parse(theme) : RedesignPalette::Theme();
+    m_paletteColors.clear();
+    m_paletteGreys.clear();
+    ++m_paletteRevision;
+    emit paletteChanged();
+}
+
+// A theme's element rules change the interface itself (sizes, what is
+// shown): one that stops VLC must not stop it for good. A VLC whose rules
+// were just given holds a mark up (ThemeGuardMark, a small file of its own
+// beside the settings): from the start, and from each time rules are given
+// to elements that came (a page opened, a dialog, a list's new rows), until
+// nothing new was given for a while. One that ends badly with its mark up
+// leaves it behind, and the next start counts it into the settings
+// (redesign/theme-guard: the bad ends in a row). At two the rules are left
+// off, until the user turns them on again or changes the theme
+// (paletteTrustRules). Closed properly, the count is none again. One bad
+// end (the computer turned off) changes nothing; a second VLC open
+// meanwhile is no bad end, its mark is held.
+void MainCtx::setPaletteGuardMark(bool up)
+{
+    if (!m_paletteGuardMark)
+    {
+        if (!up)
+            return;
+        char *dir = config_GetUserDir(VLC_CONFIG_DIR);
+        if (dir == nullptr)
+            return;
+        m_paletteGuardMark = std::make_unique<ThemeGuardMark>(QString::fromUtf8(dir));
+        free(dir);
+    }
+    m_paletteGuardMark->set(up);
+}
+
+void MainCtx::armPaletteGuard(int badEnds)
+{
+    if (m_paletteGuardArmed)
+        return;
+    const int kept = qBound(0, getSettings()->value(QStringLiteral("redesign/theme-guard"), 0).toInt(), 2);
+    m_paletteGuardBase = qBound(0, kept + badEnds, 2);
+    if (m_paletteGuardBase != kept)
+    {
+        // (after a bad end only: written now, whole)
+        getSettings()->setValue(QStringLiteral("redesign/theme-guard"), m_paletteGuardBase);
+        getSettings()->sync();
+    }
+    if (m_paletteGuardBase >= 2)
+    {
+        m_paletteRulesOff = true;
+        return;
+    }
+    m_paletteGuardArmed = true;
+    // (here and now, before anything of the theme is shown: the start
+    // itself is what is guarded)
+    setPaletteGuardMark(true);
+}
+
+void MainCtx::paletteRulesApplied()
+{
+    if (m_paletteRulesOff)
+        return;
+    if (!m_paletteGuardArmed)
+    {
+        // (a theme with no rule for an element has nothing to guard)
+        if ((paletteDark() ? m_paletteScheme.darkElements : m_paletteScheme.lightElements).isEmpty())
+            return;
+        m_paletteGuardArmed = true;
+        setPaletteGuardMark(true);
+    }
+    // (from when the rules are on the elements, not from the start: a slow
+    // start would have spent the time before they were)
+    m_paletteGuardTimer.start();
+}
+
+void MainCtx::clearPaletteGuard()
+{
+    if (!m_paletteGuardArmed)
+        return;
+    m_paletteGuardArmed = false;
+    setPaletteGuardMark(false);
+}
+
+void MainCtx::paletteTrustRules()
+{
+    if (!m_paletteRulesOff)
+        return;
+    m_paletteRulesOff = false;
+    m_paletteGuardBase = 0;
+    setSettingValue(QStringLiteral("redesign/theme-guard"), 0);
+    emit paletteChanged();
+}
+
+namespace
+{
+bool themeMarked(const QObject *object, const char *mark)
+{
+    return object && object->property(mark).toBool();
+}
+
+// A dialog's window (a menu's, a tip's) is an item of Qt's own in the layer
+// over the interface, and belongs to the dialog: the dialog an item is the
+// window of (or was written in), none for any other item
+const QObject *themePopupOf(const QQuickItem *item)
+{
+    const QObject *const owner = item ? item->parent() : nullptr;
+    return owner && owner->inherits("QQuickPopup") ? owner : nullptr;
+}
+}
+
+int MainCtx::paletteRuleScope(QObject *object) const
+{
+    if (themeMarked(object, "themeProtected"))
+        return ThemeRulesNone;
+    const QQuickItem *const item = qobject_cast<const QQuickItem *>(object);
+    if (!item)
+        return 0;
+    // The dialog says, or what it was opened from: the list of a choice, a
+    // menu, a tip of a question VLC asks is part of the question (it is
+    // drawn over it)
+    const QObject *popup = themePopupOf(item);
+    for (int opened = 0; popup && opened < 16; ++opened)
+    {
+        if (themeMarked(popup, "themeProtected"))
+            return ThemeRulesNone;
+        const QQuickItem *from = popup->property("parent").value<QQuickItem *>();
+        popup = nullptr;
+        for (int depth = 0; from && depth < 1024; ++depth)
+        {
+            if (themeMarked(from, "themeProtected"))
+                return ThemeRulesNone;
+            popup = themePopupOf(from);
+            if (popup)
+                break;
+            from = from->parentItem();
+        }
+    }
+
+    int scope = 0;
+    // The layer the dialogs, the menus and the tips are in: a rule on it
+    // would hide or turn every one of them, the questions too (they take
+    // their place from it)
+    if (item->inherits("QQuickOverlay"))
+        scope |= ThemeRulesNotItself;
+    // What is in that layer: no dialog is put over another by a rule
+    const QQuickItem *const holder = item->parentItem();
+    if (holder && holder->inherits("QQuickOverlay"))
+        scope |= ThemeRulesNoOrder;
+    return scope;
+}
+
+bool MainCtx::paletteProtected(QObject *item) const
+{
+    return (paletteRuleScope(item) & ThemeRulesNone) != 0;
+}
+
+bool MainCtx::paletteIconExists(const QString &name, const QString &state) const
+{
+    return RedesignPalette::safeIconValue(QStringLiteral("icon(%1/%2)").arg(name, state));
+}
+
+QStringList MainCtx::paletteRuleProperties() const
+{
+    return RedesignPalette::elementProperties();
+}
+
+bool MainCtx::paletteRuleProperty(const QString &name) const
+{
+    return RedesignPalette::isElementProperty(name);
+}
+
+bool MainCtx::paletteWritable(QObject *object, const QString &name) const
+{
+    return object && QQmlProperty(object, name).isWritable();
+}
+
+QStringList MainCtx::paletteIconNames() const
+{
+    QStringList names;
+    const QDir icons(QStringLiteral(":/redesign/icons"));
+    for (const QString &name : icons.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name))
+        if (QFile::exists(icons.filePath(name) + QStringLiteral("/default.svg")))
+            names.append(name);
+    return names;
+}
+
+QVariantList MainCtx::paletteElementRules() const
+{
+    QVariantList rules;
+    if (m_paletteRulesOff)
+        return rules;
+    const QList<RedesignPalette::ElementRule> &list = paletteDark() ? m_paletteScheme.darkElements
+                                                                    : m_paletteScheme.lightElements;
+    for (const RedesignPalette::ElementRule &rule : list)
+    {
+        QVariantMap properties;
+        for (const auto &property : rule.properties)
+            properties.insert(property.first, property.second);
+        rules.append(QVariantMap { { QStringLiteral("selector"), rule.selector },
+                                   { QStringLiteral("properties"), properties } });
+    }
+    return rules;
+}
+
+QColor MainCtx::paletteColorFor(const QColor &color, bool dark) const
+{
+    if (!color.isValid() || !paletteTinted())
+        return color;
+    // (8-bit: a color drawn is told back to its grey exactly)
+    const QRgb rgba = color.rgba();
+    const quint64 key = (quint64(dark) << 32) | rgba;
+    const auto it = m_paletteColors.constFind(key);
+    if (it != m_paletteColors.constEnd())
+        return QColor::fromRgba(*it);
+    const QColor in = QColor::fromRgba(rgba);
+    const QRgb value = (!m_paletteTint.isNeutral()
+                            ? RedesignPalette::apply(in, m_paletteTint)
+                            : RedesignPalette::apply(in, dark ? m_paletteScheme.dark : m_paletteScheme.light)).rgba();
+    m_paletteColors.insert(key, value);
+    if (value != rgba)
+        m_paletteGreys.insert((quint64(dark) << 32) | value, rgba);
+    return QColor::fromRgba(value);
+}
+
+QColor MainCtx::paletteColor(const QColor &color) const
+{
+    return paletteColorFor(color, paletteDark());
+}
+
+QColor MainCtx::paletteDesignColor(const QColor &color) const
+{
+    if (!color.isValid() || !paletteTinted())
+        return color;
+    // (the tokens of VLCStyle are greys of the dark design, drawn in the dark
+    // scheme: told back there, where a theme's light scheme, darker greys
+    // all made black, can't mix them up)
+    const auto it = m_paletteGreys.constFind((quint64(1) << 32) | color.rgba());
+    return it != m_paletteGreys.constEnd() ? QColor::fromRgba(*it) : color;
+}
+
+QColor MainCtx::paletteDesignColorFor(const QColor &color, bool dark) const
+{
+    if (!color.isValid() || !paletteTinted())
+        return color;
+    const auto it = m_paletteGreys.constFind((quint64(dark) << 32) | color.rgba());
+    return it != m_paletteGreys.constEnd() ? QColor::fromRgba(*it) : color;
+}
+
+QColor MainCtx::paletteSample(const QString &choice, const QString &theme, const QColor &grey, bool dark) const
+{
+    if (choice == RedesignPalette::slateChoice())
+        return RedesignPalette::apply(grey, RedesignPalette::slateTint());
+    if (choice == RedesignPalette::customChoice())
+    {
+        const RedesignPalette::Theme parsed = RedesignPalette::parse(theme);
+        return RedesignPalette::apply(grey, dark ? parsed.dark : parsed.light);
+    }
+    return grey;
+}
+
+void MainCtx::previewPalette(const QString &choice, const QString &theme)
+{
+    showPalette(choice, theme);
+}
+
+void MainCtx::savePalette(const QString &choice, const QString &theme)
+{
+    const QString kind = RedesignPalette::isValidChoice(choice) ? choice : RedesignPalette::originalChoice();
+    setSettingValue(QStringLiteral("redesign/palette"), kind);
+    // (the custom theme is kept when another palette is chosen: choosing
+    // Custom again brings it back)
+    if (kind == RedesignPalette::customChoice())
+        setSettingValue(QStringLiteral("redesign/theme"), theme);
+    showPalette(kind, theme);
+    // (the user's own choice, made now: its rules apply; after it is shown,
+    // so the theme left behind is not the one they come back on. The count
+    // of bad ends was another theme's: none for this one.)
+    m_paletteGuardBase = 0;
+    if (m_paletteRulesOff)
+        paletteTrustRules();
+    else
+        setSettingValue(QStringLiteral("redesign/theme-guard"), 0);
+}
+
+void MainCtx::restorePalette()
+{
+    const QString choice = getSettings()->value(QStringLiteral("redesign/palette"),
+                                                RedesignPalette::originalChoice()).toString();
+    const QString theme = getSettings()->value(QStringLiteral("redesign/theme")).toString();
+    // the first time (the start): the guard. The marks of the VLCs that
+    // ended badly are taken at every start, whatever the theme is now, and
+    // counted only against one with rules.
+    if (m_paletteRevision == 0)
+    {
+        int badEnds = 0;
+        if (char *dir = config_GetUserDir(VLC_CONFIG_DIR))
+        {
+            badEnds = ThemeGuardMark::takeBadEnds(QString::fromUtf8(dir));
+            free(dir);
+        }
+        if (choice == RedesignPalette::customChoice() && RedesignPalette::parse(theme).hasElements())
+            armPaletteGuard(badEnds);
+    }
+    showPalette(choice, theme);
+}
+
+QString MainCtx::paletteThemeText(const QString &choice, const QColor &accent) const
+{
+    if (choice == RedesignPalette::customChoice())
+    {
+        const QString theme = getSettings()->value(QStringLiteral("redesign/theme")).toString();
+        if (!theme.trimmed().isEmpty())
+            return theme;
+    }
+    return RedesignPalette::themeText(choice == RedesignPalette::slateChoice() ? RedesignPalette::slateTint()
+                                                                              : RedesignPalette::Tint(),
+                                      accent);
+}
+
+QString MainCtx::paletteThemeFromColor(const QColor &color, const QColor &accent) const
+{
+    return RedesignPalette::themeText(RedesignPalette::tintFrom(color), accent);
+}
+
+QColor MainCtx::readableAccent(const QColor &color) const
+{
+    return RedesignAccent::readable(color);
+}
+
+QColor MainCtx::slateAccent() const
+{
+    return RedesignPalette::slateAccent();
 }
 
 QColor MainCtx::systemAccent() const

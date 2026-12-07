@@ -40879,3 +40879,239 @@ msgstr "വിൻഡോയ്ക്ക് പിന്നിലുള്ളത�
 #: modules/gui/qt/util/redesign_updater.cpp
 msgid "Close the other VLC windows first, then update."
 msgstr "ആദ്യം VLC-യുടെ മറ്റ് വിൻഡോകൾ അടയ്ക്കുക, എന്നിട്ട് അപ്ഡേറ്റ് ചെയ്യുക."
+
+#: src/libvlc-module.c
+msgid "Sub-pictures display area"
+msgstr "ഉപ-ചിത്രങ്ങൾ കാണിക്കുന്ന ഭാഗം"
+
+#: src/libvlc-module.c
+msgid "Area to use to position and scale sub-pictures."
+msgstr "ഉപ-ചിത്രങ്ങൾ സ്ഥാപിക്കാനും വലുപ്പം മാറ്റാനും ഉപയോഗിക്കുന്ന ഭാഗം."
+
+#: src/libvlc-module.c
+msgid "Inside Video"
+msgstr "വീഡിയോയ്ക്കുള്ളിൽ"
+
+#: src/libvlc-module.c
+msgid "In Full Window"
+msgstr "മുഴുവൻ ജാലകത്തിലും"
+
+#: src/libvlc-module.c
+msgid "Inside Cropped Video"
+msgstr "മുറിച്ച വീഡിയോയ്ക്കുള്ളിൽ"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Choose pictures for artists"
+msgstr "ആർട്ടിസ്റ്റുകൾക്ക് ചിത്രങ്ങൾ തിരഞ്ഞെടുക്കുക"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Adds Change Picture and Remove Picture to the menu of an artist in Music > Artists (right click): the artist is shown with a picture of yours in place of the album cover. Turned off, the pictures are kept and not shown."
+msgstr "സംഗീതം > ആർട്ടിസ്റ്റുകൾ എന്നതിൽ ഒരു ആർട്ടിസ്റ്റിന്റെ മെനുവിൽ (വലത് ക്ലിക്ക്) ചിത്രം മാറ്റുക, ചിത്രം നീക്കം ചെയ്യുക എന്നിവ ചേർക്കുന്നു: ആൽബം കവറിനു പകരം നിങ്ങൾ തിരഞ്ഞെടുത്ത ചിത്രത്തോടെ ആർട്ടിസ്റ്റിനെ കാണിക്കും. ഓഫ് ആയിരിക്കുമ്പോൾ ചിത്രങ്ങൾ സൂക്ഷിക്കും, പക്ഷേ കാണിക്കില്ല."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Border around the video"
+msgstr "വീഡിയോയ്ക്കു ചുറ്റുമുള്ള ബോർഡർ"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "The width of the border between the video and the edges of the window, in pixels (0 to 40). 0 removes it; the original design uses 10. In fullscreen the video always fills the screen."
+msgstr "വീഡിയോയ്ക്കും ജാലകത്തിന്റെ അരികുകൾക്കും ഇടയിലുള്ള ബോർഡറിന്റെ വീതി, പിക്സലുകളിൽ (0 മുതൽ 40 വരെ). 0 അത് നീക്കം ചെയ്യുന്നു; യഥാർത്ഥ രൂപകൽപ്പന 10 ഉപയോഗിക്കുന്നു. മുഴുവൻ സ്ക്രീനിൽ വീഡിയോ എപ്പോഴും സ്ക്രീൻ നിറയ്ക്കും."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Hide the border with the controls"
+msgstr "നിയന്ത്രണങ്ങൾക്കൊപ്പം ബോർഡർ മറയ്ക്കുക"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "When the controls hide over the video, the border goes too and the video fills the window."
+msgstr "വീഡിയോയ്ക്കു മുകളിലെ നിയന്ത്രണങ്ങൾ മറയുമ്പോൾ ബോർഡറും അപ്രത്യക്ഷമാകുകയും വീഡിയോ ജാലകം നിറയ്ക്കുകയും ചെയ്യും."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Move the window by dragging the video"
+msgstr "വീഡിയോ വലിച്ച് ജാലകം നീക്കുക"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
+msgstr "ജാലകം നീക്കാൻ, തലക്കെട്ട് ബാർ പോലെ, വീഡിയോ മൗസിന്റെ ഇടത് ബട്ടൺ കൊണ്ട് വലിക്കുക. വീഡിയോയിലെ ക്ലിക്കുകളും ഡബിൾ ക്ലിക്കുകളും മുമ്പത്തെപ്പോലെ പ്രവർത്തിക്കും. വീഡിയോയ്ക്കുള്ളിൽ തന്നെ വലിക്കാൻ (360 ഡിഗ്രി വീഡിയോ) Shift അമർത്തിപ്പിടിക്കുക. മുഴുവൻ സ്ക്രീനിൽ അല്ല."
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Edit theme…"
+msgstr "തീം തിരുത്തുക…"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Slate"
+msgstr "സ്ലേറ്റ്"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "VLC did not start properly with your theme last time, so its element rules are off. Its colors are kept."
+msgstr "കഴിഞ്ഞ തവണ നിങ്ങളുടെ തീമിനൊപ്പം VLC ശരിയായി ആരംഭിച്ചില്ല, അതിനാൽ അതിന്റെ ഘടക നിയമങ്ങൾ ഓഫാണ്. അതിന്റെ നിറങ്ങൾ നിലനിർത്തിയിട്ടുണ്ട്."
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Turn on again"
+msgstr "വീണ്ടും ഓൺ ചെയ്യുക"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "That element is gone. Pick it again."
+msgstr "ആ ഘടകം ഇപ്പോൾ ഇല്ല. അത് വീണ്ടും തിരഞ്ഞെടുക്കുക."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Choose a picture…"
+msgstr "ചിത്രം തിരഞ്ഞെടുക്കുക…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The file could not be read."
+msgstr "ഫയൽ വായിക്കാൻ കഴിഞ്ഞില്ല."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Copied. Paste it in a post to share it."
+msgstr "പകർത്തി. പങ്കിടാൻ ഒരു പോസ്റ്റിൽ ഒട്ടിക്കുക."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The clipboard does not hold a theme."
+msgstr "ക്ലിപ്ബോർഡിൽ തീം ഇല്ല."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Import…"
+msgstr "ഇംപോർട്ട്…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Export…"
+msgstr "എക്സ്പോർട്ട്…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The file could not be saved."
+msgstr "ഫയൽ സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Panels"
+msgstr "പാനലുകൾ"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Hover"
+msgstr "ഹോവർ ചെയ്യുമ്പോൾ"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Fields"
+msgstr "ഫീൽഡുകൾ"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Lines"
+msgstr "വരകൾ"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Secondary text"
+msgstr "രണ്ടാംതര വാചകം"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Muted text"
+msgstr "മങ്ങിയ വാചകം"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Disabled text"
+msgstr "പ്രവർത്തനരഹിതമായ വാചകം"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml
+msgid "Theme editor"
+msgstr "തീം എഡിറ്റർ"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Pick an element"
+msgstr "ഘടകം തിരഞ്ഞെടുക്കുക"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Move to the other side"
+msgstr "മറുവശത്തേക്ക് നീക്കുക"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "This element"
+msgstr "ഈ ഘടകം"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "All alike"
+msgstr "ഇതുപോലുള്ളവയെല്ലാം"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Themes"
+msgstr "തീമുകൾ"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Start from"
+msgstr "ഇവിടെനിന്ന് തുടങ്ങുക"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "From a color…"
+msgstr "ഒരു നിറത്തിൽ നിന്ന്…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Code"
+msgstr "കോഡ്"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Line %1"
+msgstr "വരി %1"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Not a color"
+msgstr "നിറമല്ല"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Unknown property"
+msgstr "അജ്ഞാത ഗുണം"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Not allowed in a theme"
+msgstr "തീമിൽ അനുവദനീയമല്ല"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Too large"
+msgstr "വളരെ വലുത്"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Cannot be read"
+msgstr "വായിക്കാൻ കഴിയില്ല"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Saturation and brightness"
+msgstr "സാച്ചുറേഷനും തെളിച്ചവും"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Hex color"
+msgstr "ഹെക്സ് നിറം"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Shown slightly adjusted to stay readable."
+msgstr "വായിക്കാൻ കഴിയുന്ന രീതിയിൽ അല്പം ക്രമീകരിച്ച് കാണിക്കുന്നു."
+
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorButtonList.qml
+msgid "In the player"
+msgstr "പ്ലെയറിൽ"
+
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml
+msgid "Redo"
+msgstr "വീണ്ടും ചെയ്യുക"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "Change Picture"
+msgstr "ചിത്രം മാറ്റുക"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "This picture could not be used"
+msgstr "ഈ ചിത്രം ഉപയോഗിക്കാൻ കഴിഞ്ഞില്ല"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "The file chosen for %1 is not a picture this player reads, or it could not be saved."
+msgstr "%1 നായി തിരഞ്ഞെടുത്ത ഫയൽ ഈ പ്ലെയറിന് വായിക്കാൻ കഴിയുന്ന ചിത്രമല്ല, അല്ലെങ്കിൽ അത് സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല."
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Change Picture…"
+msgstr "ചിത്രം മാറ്റുക…"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Choose a picture for %1"
+msgstr "%1 നായി ചിത്രം തിരഞ്ഞെടുക്കുക"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Remove Picture"
+msgstr "ചിത്രം നീക്കം ചെയ്യുക"
+
+#: modules/gui/qt/player/trash_state.cpp
+msgid "The file could not be deleted."
+msgstr "ഫയൽ ഇല്ലാതാക്കാൻ കഴിഞ്ഞില്ല."

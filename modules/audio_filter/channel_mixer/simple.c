@@ -227,8 +227,8 @@ static int OpenFilter( vlc_object_t *p_this )
     if( unlikely(p_sys == NULL) )
         return VLC_ENOMEM;
 
-    if( output == AOUT_CHAN_CENTER || output == AOUT_CHANS_2_0 )
-        SetupMatrix( p_sys, input, output == AOUT_CHAN_CENTER );
+    if( output == AOUT_CHANS_MONO || output == AOUT_CHANS_2_0 )
+        SetupMatrix( p_sys, input, output == AOUT_CHANS_MONO );
     else
         p_sys->work = NULL;
 

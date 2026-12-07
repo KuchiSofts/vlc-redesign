@@ -25,7 +25,10 @@ It also checks:
     the map, so one that differs from the map's value fails unless it is a
     listed exception (LIGHT_EXCEPTIONS, design/light-theme.md),
   - design/icons and design/fonts against the app's files (sync_assets.py),
-  - design/build against what export.py generates now.
+  - design/build against what export.py generates now,
+  - the QML files of buildsystem/qml.am against qml/meson.build, and that a
+    file using a singleton of another module (SVGColorImage, Player...)
+    imports that module.
 
     python design/tools/check_qml.py        # exit 1 on any difference
 
@@ -288,6 +291,273 @@ def check_light_calls(style):
     return problems
 
 
+QT = ROOT / "modules" / "gui" / "qt"
+BACKSLASH = chr(92)
+
+
+def qml_owners():
+    """{file: (module, singleton)} of buildsystem/qml.am: its lists
+    libqml_module_<module>_a_QML and _a_Singleton_QML"""
+    owners, current, single = {}, None, False
+    for line in (QT / "buildsystem" / "qml.am").read_text(encoding="utf-8").splitlines():
+        start = re.match(r"libqml_module_(\w+?)_a_(Singleton_)?QML\s*\+?=\s*(.*)", line)
+        if start:
+            current, single, rest = start.group(1), bool(start.group(2)), start.group(3)
+        elif current:
+            rest = line
+        else:
+            continue
+        # (make takes a comment on to the end of the joined lines: what
+        # follows it in the list is no part of it)
+        commented = "#" in rest
+        rest = rest.split("#", 1)[0]
+        for name in re.findall(r"[\w/.-]+\.qml", rest):
+            owners[name] = (current, single)
+        if commented or not rest.rstrip().endswith(BACKSLASH):
+            current = None
+    return owners
+
+
+def meson_modules():
+    """{file: (module, singleton)} and {module: URI} of qml/meson.build"""
+    text = (QT / "buildsystem" / "qml" / "meson.build").read_text(encoding="utf-8")
+    # (a commented line lists nothing; a # inside quotes is no comment)
+    text = re.sub(r"(?m)^((?:[^'#\n]|'[^'\n]*')*)#.*$", r"\1", text)
+    files, uris = {}, {}
+    for block in re.split(r"qml_modules\s*\+=\s*\{", text)[1:]:
+        block = re.split(r"\n\}", block, maxsplit=1)[0]
+        name = re.search(r"'name'\s*:\s*'([^']+)'", block)
+        target = re.search(r"'target'\s*:\s*'([^']+)'", block)
+        if not name or not target:
+            continue
+        uris[target.group(1)] = name.group(1)
+        for key, body in re.findall(r"'(\w+)'\s*:\s*files\((.*?)\)", block, flags=re.S):
+            for path in re.findall(r"'([^']+\.qml)'", body):
+                files[re.sub(r"^(\.\./)+", "", path)] = (target.group(1), key == "singletons")
+    # (a file built only with an option: qml_<module>_extra_files += '...',
+    # in this list only: one named in the Qt module's own meson.build is not
+    # counted, this list starts each of those variables empty)
+    for target, path in re.findall(r"qml_(\w+?)_extra_files\s*\+=\s*'([^']+\.qml)'", text):
+        files[re.sub(r"^(\.\./)+", "", path)] = (target, False)
+    return files, uris
+
+
+def cpp_names():
+    """({name: URI} of the singletons, {name: {URI}} of the other types)
+    registered from C++ in a block with `const char* uri = "..."`:
+    qmlRegisterSingleton*, qmlRegisterType, qmlRegisterUncreatableType,
+    qmlRegisterUncreatableMetaObject, and the QML_ELEMENT / QML_NAMED_ELEMENT
+    classes given to qmlRegisterTypesAndRevisions there (QML_SINGLETON ones
+    are singletons)"""
+    classes, single_classes = {}, set()
+    for header in list(QT.rglob("*.hpp")) + list(QT.rglob("*.h")):
+        text = header.read_text(encoding="utf-8", errors="replace")
+        if "QML_" not in text:
+            continue
+        # (an export macro may stand before the name; `final` after it)
+        starts = [(m.start(), m.group(1) or m.group(2)) for m in re.finditer(
+            r"\b(?:class|struct)\s+(?:\w+\s+)??(\w+)\s*(?:final\s*)?[:{]|\bnamespace\s+(?:\w+\s*::\s*)*(\w+)\s*\{", text)]
+        for macro in re.finditer(r"\bQML_(SINGLETON|ELEMENT|NAMED_ELEMENT)\b", text):
+            owner = [s for s in starts if s[0] < macro.start()]
+            if not owner:
+                continue
+            start, cls = owner[-1]
+            following = [s[0] for s in starts if s[0] > start]
+            end = following[0] if following else len(text)
+            named = re.search(r"QML_NAMED_ELEMENT\(\s*(\w+)\s*\)", text[start:end])
+            classes[cls] = named.group(1) if named else cls
+            if macro.group(1) == "SINGLETON":
+                single_classes.add(cls)
+    singletons, types = {}, {}
+    for source in QT.rglob("*.cpp"):
+        text = source.read_text(encoding="utf-8", errors="replace")
+        if "uri" not in text:
+            continue
+        # (a call in a comment registers nothing; raw strings, numbers (their
+        # digit separators), strings and character literals are kept whole, so
+        # a quote or a // in one does not start or end anything; a // comment
+        # goes on after a backslash at the end of its line)
+        text = re.sub(r'(?<!\w)(?:u8|[uUL])?R"([^()\\\s]{0,16})\(.*?\)\1"'
+                      r"|(?<![\w.])\.?\d(?:'?[\w.]|[eEpP][+-])*"
+                      r"|'(?:[^'\\\n]|\\.)+'"
+                      r'|"(?:[^"\\\n]|\\.)*"'
+                      r"|//(?:\\[ \t]*\n|[^\n])*|/\*.*?\*/",
+                      lambda m: " " if m.group().startswith("/") else m.group(), text, flags=re.S)
+        for block in re.split(r"const\s+char\s*\*\s*uri\s*=\s*", text)[1:]:
+            uri = re.match(r'"([^"]+)"', block)
+            if not uri:
+                continue
+            uri = uri.group(1)
+            for name in re.findall(r'qmlRegisterSingleton\w*\s*(?:<[^>]*>)?\s*\(\s*uri\s*,[^;]*?"(\w+)"', block):
+                singletons.setdefault(name, uri)
+            for name in re.findall(r'qmlRegister(?:Uncreatable)?(?:Type|MetaObject)\s*(?:<[^>]*>)?\s*\([^;]*?\buri\b[^;]*?"(\w+)"',
+                                   block):
+                types.setdefault(name, set()).add(uri)
+            # (any call of that form but a singleton's: a qmlRegisterType kept
+            # in a variable, FlickableScrollHandler; nested template
+            # arguments; qmlRegisterExtendedType)
+            for callee, name in re.findall(r'\b(\w+)\s*(?:<[^;(]*>)?\s*\(\s*uri\s*,\s*\w+\s*,\s*\w+\s*,\s*"(\w+)"', block):
+                if not callee.startswith("qmlRegisterSingleton"):
+                    types.setdefault(name, set()).add(uri)
+            for cls in re.findall(r"qmlRegisterTypesAndRevisions\s*<\s*(?:[\w:]+::)?(\w+)\s*>\s*\(\s*uri", block):
+                if cls in single_classes:
+                    singletons.setdefault(classes[cls], uri)
+                elif cls in classes:
+                    types.setdefault(classes[cls], set()).add(uri)
+    return singletons, types
+
+
+# comments, regular expressions (after an operator or an opening bracket)
+# and strings of the three kinds: a name inside one is no use of it, but
+# what a template string puts in with ${...} is code
+NOT_CODE = re.compile(r"//[^\n]*|/\*.*?\*/"
+                      r"|(?<=[(,=:\[!&|?{};])[ \t]*/(?![/*])(?:[^/\\\n\[]|\\.|\[(?:[^\]\\\n]|\\.)*\])+/[a-z]*"
+                      r"|\"(?:[^\"\\\n]|\\.)*\"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`", re.S)
+
+
+def without_strings(text):
+    return NOT_CODE.sub(lambda m: " ".join(re.findall(r"\$\{([^}]*)\}", m.group()))
+                        if m.group().startswith("`") else " ", text)
+
+
+def check_qml_lists():
+    """The two build systems list the same QML files, in the same modules
+    (one left out of qml.am is missing from the module in the autotools
+    builds, the desktop ones, and only shows when the app runs); a file that
+    uses a singleton or a type of another module imports that module (a
+    singleton it cannot find stops the binding that uses it, a type the
+    whole file, again only when the app runs)."""
+    problems = []
+    owners = qml_owners()
+    meson, uris = meson_modules()
+    meson = {name: place for name, place in meson.items() if not name.startswith("tests/")}
+    for name in sorted(set(meson) - set(owners)):
+        problems.append(f"{name}: in qml/meson.build, not in qml.am")
+    for name in sorted(set(owners) - set(meson)):
+        problems.append(f"{name}: in qml.am, not in qml/meson.build")
+    for name in sorted(set(owners) & set(meson)):
+        if owners[name] != meson[name]:
+            problems.append(f"{name}: qml.am has it in {owners[name]}, qml/meson.build in {meson[name]}"
+                            " (module, singleton)")
+    singletons, types = cpp_names()
+    for name, (module, single) in owners.items():
+        if module not in uris:
+            continue
+        if single:
+            singletons.setdefault(Path(name).stem, uris[module])
+        else:
+            types.setdefault(Path(name).stem, set()).add(uris[module])
+    # every name, with the modules that give it (lowercase ones are not types)
+    given = {name: {uri} for name, uri in singletons.items()}
+    for name, where in types.items():
+        if name[:1].isupper():
+            given.setdefault(name, set()).update(where)
+    # (IconLabel, which QtQuick.Controls.impl gives too, is found there as
+    # well: Menubar.qml uses Qt's one. SystemPalette, which QtQuick gives too,
+    # counts as VLC's only, or almost every file would pass: a file that wants
+    # Qt's one names it through an alias, QQ.SystemPalette)
+    if "IconLabel" in given:
+        given["IconLabel"].add("QtQuick.Controls.impl")
+    for name, (module, single) in sorted(owners.items()):
+        path = QT / name
+        if not path.exists():
+            problems.append(f"{name}: listed in qml.am, not in the tree")
+            continue
+        text = path.read_text(encoding="utf-8-sig", errors="replace")
+        if bool(re.search(r"^\s*pragma\s+Singleton\b", text, flags=re.M)) != single:
+            problems.append(f"{name}: " + ("listed as a singleton without pragma Singleton" if single
+                                           else "pragma Singleton, not listed as a singleton"))
+        code = without_strings(text)
+        imports, aliases = set(), set()
+        for line in code.splitlines():
+            for part in line.split(";"):
+                found = re.match(r"\s*import\s+([\w.]+)(?:\s+[\d.]+)?(?:\s+as\s+(\w+))?\s*$", part)
+                if found and found.group(2):
+                    aliases.add(found.group(2))
+                elif found:
+                    imports.add(found.group(1))
+        # (names the file gives itself: its inline components and functions;
+        # its enums' declarations are left out, their values are only reached
+        # after a dot)
+        local = set(re.findall(r"\b(?:component|function)\s+(\w+)\s*[:(]", code))
+        code = re.sub(r"\benum\s+\w+\s*\{[^}]*\}", " ", code)
+        own = uris.get(module)
+        # (the names the file has, once: a search for each of some 600 names
+        # in each of some 500 files took half a minute)
+        words = set(re.findall(r"(?<![\w.])([A-Z]\w*)", code))
+        for used in sorted(words & given.keys()):
+            where = given[used]
+            if (own in where or where & imports or used in aliases or Path(name).stem == used
+                    or used in local):
+                continue
+            for use in re.finditer(r"(?<![\w.])" + used + r"(?!\w)", code):
+                # (an object's key, { Name: ... }, is no use of it)
+                before = code[:use.start()].rstrip()[-1:]
+                if before in ("{", ",") and re.match(r"\s*:(?!:)", code[use.end():]):
+                    continue
+                problems.append(f"{name}: uses {used} without import " + " or ".join(sorted(where, key=lambda m: (not m.startswith("VLC."), m))))
+                break
+    return problems
+
+
+def check_tool_button_palette():
+    """The palettes give a tool button no background colour of their own
+    while it is hovered or pressed, and none at rest but the transparent one:
+    the redesign's buttons draw their own states. VideoLAN's palettes have
+    such colours since 2026-12, for buttons their QML draws "flat"; merged
+    in without that QML, each plain button got a box under the pointer (and,
+    with the System colours, a box at rest)."""
+    problems = []
+
+    def code(rel):
+        return re.sub(r"//[^\n]*", "", (QT / rel).read_text(encoding="utf-8"))
+
+    rel = "style/systempalette.cpp"
+    blocks = re.findall(r"C::ColorSet CS = C::ToolButton;(.*?)\n    \}", code(rel), flags=re.S)
+    if len(blocks) != 2:
+        problems.append(f"{rel}: the tool button of the two palettes not found ({len(blocks)})")
+    for block in blocks:
+        for section, state, value in re.findall(
+                r"setColor\(\s*CS,\s*C::(Bg|Fg),\s*C::Primary,\s*C::(\w+),\s*([^;]*?)\);", block):
+            if section == "Bg" and state != "Normal":
+                problems.append(f"{rel}: a background for the {state.lower()} tool button")
+            elif section == "Bg" and value != "Qt::transparent":
+                problems.append(f"{rel}: the tool button at rest is {value}, not Qt::transparent")
+            elif section == "Fg" and state == "Pressed":
+                # (without it a pressed icon keeps the colour at rest, 60 %)
+                problems.append(f"{rel}: a colour of its own for the pressed tool button's icon")
+
+    own = r"\(\s*obj,\s*CS,\s*VQTC_SECTION_BG,\s*VQTC_NAME_PRIMARY,\s*VQTC_STATE_(\w+),\s*([^;]*?)\);"
+    # the System colours: the system's button colour for every state, then the
+    # fork's two lines that take it away at rest (and from a disabled button)
+    rel = "style/systempalettethemeprovider.cpp"
+    block = re.search(r"auto CS = VQTC_SET_TOOL_BUTTON;(.*?)\n    \}", code(rel), flags=re.S)
+    if not block:
+        problems.append(f"{rel}: the tool button not found")
+    else:
+        text = block.group(1)
+        found = re.findall("setQtColor" + own, text)
+        for state, value in found:
+            if not (state in ("NORMAL", "DISABLED") and value == "buttonBgNormal"):
+                problems.append(f"{rel}: a background of its own ({value}) for the {state.lower()} tool button")
+        for state in ("NORMAL", "DISABLED"):
+            if (state, "buttonBgNormal") not in found:
+                problems.append(f"{rel}: the {state.lower()} tool button is not given buttonBgNormal"
+                                " (the system's button colour shows behind every icon)")
+        last = max((m.end() for m in re.finditer("setQtColor" + own, text)), default=0)
+        if re.search(r"setQtColorSetBg\(\s*obj,\s*CS,\s*VQTC_NAME_PRIMARY", text[last:]):
+            problems.append(f"{rel}: the system's button colour is written after the lines that take it away at rest")
+    # GTK: the theme's own colours, none written over them
+    rel = "style/gtkthemeprovider/gtkthemeprovider.cpp"
+    block = re.search(r"auto CS = VQTC_SET_TOOL_BUTTON;(.*?)\n    \}", code(rel), flags=re.S)
+    if not block:
+        problems.append(f"{rel}: the tool button not found")
+    else:
+        for state, value in re.findall("setGtkColor" + own, block.group(1)):
+            problems.append(f"{rel}: a background of its own ({value}) for the {state.lower()} tool button")
+    return problems
+
+
 def check_tokens(tokens):
     problems, checked, unchecked, refs = [], 0, [], 0
     for path, token, kind in walk(tokens):
@@ -313,15 +583,19 @@ def main():
     light = check_light_map(tokens, style) + check_light_calls(style)
     assets = sync_assets.compare()
     build = export.compare()
+    lists = check_qml_lists()
+    palette = check_tool_button_palette()
     for title, items in (("tokens and code", problems), ("accents", accent), ("light colours", light),
                          ("icons and fonts (run design/tools/sync_assets.py)", assets),
-                         ("design/build (run design/tools/export.py)", build)):
+                         ("design/build (run design/tools/export.py)", build),
+                         ("QML files of both build systems, and their imports", lists),
+                         ("tool buttons: no background from the palettes", palette)):
         print(f"{title}: {'ok' if not items else f'{len(items)} difference(s)'}")
         for p in items:
             print(f"  {p}")
     print(f"{checked} tokens checked against {refs} places in the code; "
           f"{len(unchecked)} design-only tokens (no single place in the code holds them)")
-    return 1 if problems or accent or light or assets or build else 0
+    return 1 if problems or accent or light or assets or build or lists or palette else 0
 
 
 if __name__ == "__main__":

@@ -533,7 +533,7 @@ FocusScope {
                         anchors.centerIn: parent
                         textFormat: Text.PlainText
                         text: bannerPill.label
-                        color: bannerPill.live ? "#0E0E0E" : banner.c("#EAEAEA", "#191919")
+                        color: bannerPill.live ? VLCStyle.redesign.tinted("#0E0E0E") : banner.c("#EAEAEA", "#191919")
                         font.family: VLCStyle.redesign.fontFamily
                         font.pixelSize: root.px(12)
                         font.weight: Font.Bold

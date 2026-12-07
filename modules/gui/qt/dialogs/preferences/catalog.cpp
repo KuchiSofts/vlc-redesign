@@ -39,6 +39,8 @@ static const Option entries[] = {
     {"interface", "video-on-top"},
     {"interface", "qt-titlebar"}, {"interface", "qt-name-in-title"},
     {"interface", "qt-fullscreen-screennumber"},
+    // the window moved by a drag on the video (discussion #285): an option, off
+    {"interface", "qt:redesign/video-drag-window"},
 #if !defined(__APPLE__)
     // a glass side bar (discussion #285): an option, off (SideNavigationPane.qml);
     // where a window can have a blurred backdrop (not on macOS: no provider)
@@ -46,6 +48,8 @@ static const Option entries[] = {
 #endif
     {"interface", "qt-minimal-view"}, {"interface", "qt-pin-controls"},
     {"interface", "mouse-hide-timeout"},
+    // the frame around the video (discussion #285)
+    {"interface", "qt:redesign/video-frame-size"}, {"interface", "qt:redesign/video-frame-autohide"},
     // the mouse shows the controls in fullscreen (Player.qml), the skins
     // read it too
     {"interface", "qt-fs-controller"},
@@ -166,7 +170,10 @@ static const Option entries[] = {
     {"library", "one-instance-when-started-from-file"},
     {"library", "playlist-enqueue"},
     {"library", "recursive"}, {"library", "show-hiddenfiles"},
-    {"library", "x:x-fetch-metadata"}, {"library", "media-library-enabled"},
+    {"library", "x:x-fetch-metadata"},
+    // a picture of the user's for an artist (discussion #290): an option, off
+    {"library", "qt:redesign/artist-pictures"},
+    {"library", "media-library-enabled"},
     {"library", "auto-preparse"}, {"library", "ignore-filetypes"},
     // Network page of the design: Buffering, Proxy, Security, then Advanced
     // Options

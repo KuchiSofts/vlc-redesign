@@ -281,6 +281,11 @@ static int updatePalette(vlc_qt_theme_provider_t* obj)
 
         setQtColor(obj, CS, VQTC_SECTION_FG, VQTC_NAME_SECONDARY, VQTC_STATE_NORMAL, secondaryTextButton);
 
+        // (VLC Redesign: VideoLAN's tints of 2026-12 for the tool button, 5 %
+        // at rest, 8 % hovered and 15 % pressed, are not taken: their QML
+        // hides the one at rest with "flat", the redesign's buttons would
+        // show it, the box behind every icon that the lines above removed)
+
         setQtColorSetBorder(obj, CS, QPalette::Button, QPalette::ButtonText, 0.8);
         setQtColor(obj, CS, VQTC_SECTION_DECORATION, VQTC_NAME_BORDER, VQTC_STATE_NORMAL, buttonBgNormal);
 

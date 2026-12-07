@@ -32,8 +32,6 @@ public:
     QString getName() const;
     QString getShortBio() const;
     QString getCover() const;
-    // the cover is a picture the user chose (chosenPicture())
-    bool hasChosenCover() const { return m_coverChosen; }
     unsigned int getNbAlbums() const;
     unsigned int getNbTracks() const;
 
@@ -43,21 +41,32 @@ public:
     // once another is set; so the chosen ones are kept beside the library,
     // by the artist's name (they stay when the library is built again):
     // <user data>/artist-pictures/<key of the name>-<time written>.png.
-    // Any thread. The last two read and write files: not for the UI thread.
+    // A list of artists reads the picture when it shows the artist
+    // (MLArtistModel, the "cover" role), so a change shows at once and
+    // nothing is kept in the artist. Any thread. The last two read and write
+    // files: not for the UI thread.
 
+    // The name an artist's picture is kept by: the artist's name; a fixed
+    // one for the library's "Unknown Artist" and "Various Artist", whose
+    // names are labels in the interface's language.
+    static QString pictureName(qint64 artistId, const QString &artistName);
+    QString pictureName() const;
+    // "Choose pictures for artists" of the settings: off (as at the start),
+    // no artist has a chosen picture and the folder is not read
+    static void showChosenPictures(bool shown);
     // The address of the picture chosen for the artist (file:///), or empty
-    static QString chosenPicture(const QString &artistName);
+    static QString chosenPicture(const QString &pictureName);
     // The picture file kept for the artist, at most 1024 pixels wide and
     // high. False when the file is no picture, or cannot be written.
-    static bool saveChosenPicture(const QString &artistName, const QString &sourceFile);
-    // The artist's picture is the library's again
-    static void removeChosenPicture(const QString &artistName);
+    static bool saveChosenPicture(const QString &pictureName, const QString &sourceFile);
+    // The artist's picture is the library's again. False when its file
+    // could not be removed (open in another program): it stays chosen.
+    static bool removeChosenPicture(const QString &pictureName);
 
 private:
     QString m_name;
     QString m_shortBio;
     QString m_cover;
-    bool m_coverChosen = false;
     unsigned int m_nbAlbums;
     unsigned int m_nbTracks;
 };

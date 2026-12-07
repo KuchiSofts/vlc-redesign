@@ -16,6 +16,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
  *****************************************************************************/
 
+#include <atomic>
 #include <cassert>
 #include <cstdlib>
 #include "mlartist.hpp"
@@ -38,8 +39,11 @@ namespace
 {
 
 // The pictures chosen for artists (MLArtist::chosenPicture()): the folder is
-// listed once, at the first artist read; with no picture chosen an artist
-// costs one test of an empty table.
+// listed once, at the first artist shown with the option on; with no picture
+// chosen an artist costs one test of an empty table, with the option off
+// one read of a flag.
+std::atomic<bool> chosenPicturesShown { false };
+
 struct ChosenPictures
 {
     QMutex mutex;
@@ -57,6 +61,14 @@ ChosenPictures &chosenPictures()
 
 constexpr int PICTURE_KEY_LENGTH = 32;
 constexpr int PICTURE_SIZE = 1024;
+// The largest picture read. A JPEG is decoded at about the size kept, so
+// any photo of a camera passes; another format is read whole and scaled as
+// 32 bits a pixel, which is 256 MB at this many pixels.
+constexpr qint64 PICTURE_PIXELS_JPEG = 400000000;
+constexpr qint64 PICTURE_PIXELS = 64000000;
+// medialibrary::UnknownArtistID and VariousArtistID
+constexpr qint64 UNKNOWN_ARTIST_ID = 1;
+constexpr qint64 VARIOUS_ARTIST_ID = 2;
 
 // A name of any length and any characters as a file name: 32 hexadecimal
 // digits of its SHA-1
@@ -90,9 +102,33 @@ void listChosenPictures(ChosenPictures &pictures)
 
 } // anonymous namespace
 
+QString MLArtist::pictureName(const qint64 artistId, const QString &artistName)
+{
+    // (a control character: no artist of the library is named so)
+    switch (artistId)
+    {
+    case UNKNOWN_ARTIST_ID:
+        return QChar(1) + QStringLiteral("unknown artist");
+    case VARIOUS_ARTIST_ID:
+        return QChar(1) + QStringLiteral("various artists");
+    default:
+        return artistName;
+    }
+}
+
+QString MLArtist::pictureName() const
+{
+    return pictureName(getId().id, m_name);
+}
+
+void MLArtist::showChosenPictures(const bool shown)
+{
+    chosenPicturesShown.store(shown, std::memory_order_relaxed);
+}
+
 QString MLArtist::chosenPicture(const QString &artistName)
 {
-    if (artistName.isEmpty())
+    if (!chosenPicturesShown.load(std::memory_order_relaxed) || artistName.isEmpty())
         return {};
 
     ChosenPictures &pictures = chosenPictures();
@@ -115,6 +151,9 @@ bool MLArtist::saveChosenPicture(const QString &artistName, const QString &sourc
     QImageReader reader(sourceFile);
     reader.setAutoTransform(true);
     const QSize size = reader.size();
+    if (size.isValid() && qint64(size.width()) * size.height()
+                              > (reader.format() == "jpeg" ? PICTURE_PIXELS_JPEG : PICTURE_PIXELS))
+        return false;
     if (size.isValid() && (size.width() > PICTURE_SIZE || size.height() > PICTURE_SIZE))
         reader.setScaledSize(size.scaled(PICTURE_SIZE, PICTURE_SIZE, Qt::KeepAspectRatio));
     QImage image = reader.read();
@@ -158,10 +197,10 @@ bool MLArtist::saveChosenPicture(const QString &artistName, const QString &sourc
     return true;
 }
 
-void MLArtist::removeChosenPicture(const QString &artistName)
+bool MLArtist::removeChosenPicture(const QString &artistName)
 {
     if (artistName.isEmpty())
-        return;
+        return true;
 
     ChosenPictures &pictures = chosenPictures();
     const QString key = pictureKey(artistName);
@@ -173,12 +212,24 @@ void MLArtist::removeChosenPicture(const QString &artistName)
         folder = pictures.folder;
     }
     if (folder.isEmpty())
-        return;
+        return true;
 
+    // A file that stays (open in another program) would be the artist's
+    // picture again at the next start: it stays the picture now too, and
+    // Remove Picture with it.
     QDir dir(folder);
-    const QStringList names = dir.entryList({ key + QStringLiteral("-*.png") }, QDir::Files);
+    QString left;
+    const QStringList names = dir.entryList({ key + QStringLiteral("-*.png") }, QDir::Files, QDir::Name);
     for (const QString &name : names)
-        dir.remove(name);
+    {
+        if (!dir.remove(name) && dir.exists(name))
+            left = name;
+    }
+    if (left.isEmpty())
+        return true;
+    QMutexLocker locker(&pictures.mutex);
+    pictures.files.insert(key, left);
+    return false;
 }
 
 MLArtist::MLArtist(const vlc_ml_artist_t* _data)
@@ -190,15 +241,6 @@ MLArtist::MLArtist(const vlc_ml_artist_t* _data)
     , m_nbTracks( _data->i_nb_tracks )
 {
     assert( _data );
-
-    // VLC Redesign (discussion #290): the picture chosen for the artist, in
-    // place of the library's
-    const QString chosen = chosenPicture( m_name );
-    if( !chosen.isEmpty() )
-    {
-        m_cover = chosen;
-        m_coverChosen = true;
-    }
 }
 
 QString MLArtist::getName() const

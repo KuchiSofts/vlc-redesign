@@ -36,18 +36,32 @@ QList<MLArtistModel *> &artistModels()
     return models;
 }
 
+// The lists read an artist's picture when they show it (itemRoleData()), so
+// nothing is loaded again: the views are told that the pictures of their
+// rows changed, and they keep their place and their selection. (Reading the
+// artists again would change nothing on screen: a list read again is
+// compared with the one shown by the ids of its rows.)
 void artistPicturesChangedEverywhere()
 {
-    // (a copy: a list that reads its artists again may end another)
+    // (a copy: a view that draws its rows again may end another list)
     const QList<MLArtistModel *> models = artistModels();
     for (MLArtistModel *model : models)
     {
         if (!artistModels().contains(model))
             continue;
-        emit model->resetRequested();
+        const int rows = model->rowCount();
+        if (rows > 0)
+            emit model->dataChanged(model->index(0), model->index(rows - 1),
+                                    { MLArtistModel::ARTIST_COVER, MLArtistModel::ARTIST_COVER_CHOSEN });
+        if (!artistModels().contains(model))
+            continue;
         emit model->artistPicturesChanged();
     }
 }
+
+// one after the other: a picture removed while it is still being saved
+// would come back
+const char *const ARTIST_PICTURES_QUEUE = "artist-pictures";
 
 } // anonymous namespace
 
@@ -62,9 +76,20 @@ MLArtistModel::~MLArtistModel()
     artistModels().removeAll(this);
 }
 
-void MLArtistModel::setArtistPicture(const QString &artistName, const QUrl &picture)
+void MLArtistModel::showChosenPictures(const bool shown)
 {
-    if (!m_mediaLib || artistName.isEmpty() || !picture.isLocalFile())
+    static bool current = false;
+    if (shown == current)
+        return;
+    current = shown;
+    MLArtist::showChosenPictures(shown);
+    artistPicturesChangedEverywhere();
+}
+
+void MLArtistModel::setArtistPicture(const MLItemId &artistId, const QString &artistName, const QUrl &picture)
+{
+    const QString pictureName = MLArtist::pictureName(artistId.id, artistName);
+    if (!m_mediaLib || pictureName.isEmpty() || !picture.isLocalFile())
         return;
 
     struct Ctx {
@@ -72,11 +97,13 @@ void MLArtistModel::setArtistPicture(const QString &artistName, const QUrl &pict
     };
     const QString file = picture.toLocalFile();
 
-    m_mediaLib->runOnMLThread<Ctx>(this,
+    // (the task is the library's, not this list's: it ends, and the other
+    // lists are told, when the page of this list was left meanwhile)
+    m_mediaLib->runOnMLThread<Ctx>(m_mediaLib,
     //ML thread
-    [artistName, file](vlc_medialibrary_t *, Ctx &ctx)
+    [pictureName, file](vlc_medialibrary_t *, Ctx &ctx)
     {
-        ctx.saved = MLArtist::saveChosenPicture(artistName, file);
+        ctx.saved = MLArtist::saveChosenPicture(pictureName, file);
     },
     //UI thread
     [artistName](quint64, Ctx &ctx)
@@ -97,25 +124,28 @@ void MLArtistModel::setArtistPicture(const QString &artistName, const QUrl &pict
         message.acceptText = qtr("OK");
         message.cancelVisible = false;
         dialogs->showRedesignMessage(message, nullptr, nullptr);
-    });
+    }, ARTIST_PICTURES_QUEUE);
 }
 
-void MLArtistModel::removeArtistPicture(const QString &artistName)
+void MLArtistModel::removeArtistPicture(const MLItemId &artistId, const QString &artistName)
 {
-    if (!m_mediaLib || artistName.isEmpty())
+    const QString pictureName = MLArtist::pictureName(artistId.id, artistName);
+    if (!m_mediaLib || pictureName.isEmpty())
         return;
 
-    m_mediaLib->runOnMLThread(this,
+    m_mediaLib->runOnMLThread(m_mediaLib,
     //ML thread
-    [artistName](vlc_medialibrary_t *)
+    [pictureName](vlc_medialibrary_t *)
     {
-        MLArtist::removeChosenPicture(artistName);
+        // (a file that could not be removed stays the artist's picture,
+        // with Remove Picture in its menu)
+        MLArtist::removeChosenPicture(pictureName);
     },
     //UI thread
     []()
     {
         artistPicturesChangedEverywhere();
-    });
+    }, ARTIST_PICTURES_QUEUE);
 }
 
 QVariant MLArtistModel::itemRoleData(const MLItem *item, const int role) const
@@ -132,13 +162,18 @@ QVariant MLArtistModel::itemRoleData(const MLItem *item, const int role) const
     case ARTIST_SHORT_BIO :
         return QVariant::fromValue( ml_artist->getShortBio() );
     case ARTIST_COVER :
-        return QVariant::fromValue( ml_artist->getCover() );
+    {
+        // VLC Redesign (discussion #290): the picture chosen for the artist,
+        // in place of the library's; read here, so it is the one of now
+        const QString chosen = MLArtist::chosenPicture( ml_artist->pictureName() );
+        return QVariant::fromValue( chosen.isEmpty() ? ml_artist->getCover() : chosen );
+    }
     case ARTIST_NB_ALBUMS :
         return QVariant::fromValue( ml_artist->getNbAlbums() );
     case ARTIST_NB_TRACKS :
         return QVariant::fromValue( ml_artist->getNbTracks() );
     case ARTIST_COVER_CHOSEN :
-        return QVariant::fromValue( ml_artist->hasChosenCover() );
+        return QVariant::fromValue( !MLArtist::chosenPicture( ml_artist->pictureName() ).isEmpty() );
     default :
         return QVariant();
     }

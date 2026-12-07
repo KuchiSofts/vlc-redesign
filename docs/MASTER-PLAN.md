@@ -20,10 +20,16 @@ What is being worked on, updated as it changes (2026-11-10):
   are kept beside it, by the artist's name: `<user data>/artist-pictures/<32 digits of the name's
   SHA-1>-<time>.png`, at most 1024 px (a rebuilt library keeps them; Remove gives the album's back).
   MLArtist reads the folder once (a table in memory: an artist costs nothing while no picture is chosen);
-  the file is written on the library's thread, whole or not at all; every list of artists then reads its
-  artists again, and the artist's page its banner. The store checked alone on Qt 6.8.3 (22 checks: the size,
-  the newest of two files, replace, remove, a file that is no picture). To check on a build: the menu, the
-  grid, the list and the banner.
+  the file is written on the library's thread, whole or not at all. After its review (12-07): a list read
+  again shows nothing new (it is compared with the one on screen by the ids of its rows), so the picture is
+  no longer kept in the artist: the lists read it when they show the artist (`MLArtistModel`, the `cover`
+  role) and the views are told that the pictures of their rows changed (`dataChanged`: place and selection
+  kept). The option off is the feature off: the pictures are kept, not shown, and the folder is not read
+  (one flag read per artist shown). Unknown Artist and Various Artist keep theirs across languages (a fixed
+  name, their own being a label). Save and remove run one after the other and belong to the library, not
+  to the page; a file that cannot be removed stays the picture; a picture that is no JPEG is refused above
+  64 million pixels (read whole, it would take 256 MB and more). The store checked alone on Qt 6.8.3 with
+  the build's Qt defines (39 checks). To check on a build: the menu, the grid, the list and the banner.
 
 - 🟢 **Screenshot pass of the desktop, second round** (10 Nov): Artists/Albums/Genres/Recent on the redesign's cards,
   lists in the design's type (max 1200 wide), the TV guide's Update + empty state (D08), TV header at 1024, Settings

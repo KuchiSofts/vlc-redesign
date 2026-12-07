@@ -80,11 +80,15 @@ Rectangle {
                 // whatever the language of the text
                 horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
-                // the whole title when it is cut
+                // the whole title when it is cut, in a tool tip of its own:
+                // the shared one goes from element to element, and a theme's
+                // rules could stay on it here (the banner takes none)
                 HoverHandler { id: titleHover }
-                T.ToolTip.visible: titleHover.hovered && titleText.truncated
-                T.ToolTip.text: titleText.text
-                T.ToolTip.delay: VLCStyle.delayToolTipAppear
+                Widgets.ToolTipExt {
+                    visible: titleHover.hovered && titleText.truncated
+                    text: titleText.text
+                    delay: VLCStyle.delayToolTipAppear
+                }
                 color: VLCStyle.redesign.color(VLCStyle.redesign.textPrimary, "#2e2e2e", root.darkTheme)
                 font.family: VLCStyle.redesign.fontFamily
                 font.pixelSize: VLCStyle.dp(15, VLCStyle.scale)

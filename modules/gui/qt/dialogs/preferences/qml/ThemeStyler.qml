@@ -958,9 +958,10 @@ Item {
     function _walk(entry, chain, again) {
         let match = again || entry.moved
         entry.moved = false
-        // (a popup is asked again each time: a tool tip is one popup shown
-        // for one element and then another, a question's among them, with
-        // no new entry)
+        // (a popup that takes rules is asked again at each walk: one opened
+        // for an element and then moved into a question has no new entry.
+        // Once it takes none it stays so until it closes; the tool tips of
+        // what takes no rules are their own popups, not the shared one.)
         if (entry.popup === true
             && ((MainCtx.paletteRuleScope(entry.item) & MainCtx.ThemeRulesNone) !== 0) !== entry.off) {
             _forget(entry)

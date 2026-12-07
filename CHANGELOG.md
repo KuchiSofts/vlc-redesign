@@ -43,6 +43,9 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - The library beside the video follows Edit Sidebar: the rows hidden there no longer come back.
 - A tooltip in a second window made that window ignore the mouse.
 - Hide UI: the video follows the window's size after it was hidden (started in Hide UI, it kept its first size).
+- Theme editor: the code lines newly in view are drawn when its panel grows.
+- Theme editor: a picture chosen for an icon (a file named @2x too) fills the icon at its full size.
+- Delete file: a file another program holds is retried, then the next item plays; the path in the question copies whole.
 
 ### Security
 
@@ -50,6 +53,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - Updater: a damaged small update is refused before it is unpacked; on Linux the AppImage replaced is the one running.
 - Themes: a PNG icon is checked chunk by chunk; sizes, gaps and scale have limits of their own.
 - A subtitle's language code is checked before it becomes part of a file name.
+- Themes: no rule reaches the layer VLC's questions are in or puts anything over them; a crash while a theme's
+  rules were new is counted even with two VLC windows open.
+- Live TV: a guide named by a playlist on this computer opens only a file of this computer, never a server's share.
+- Updater: the installer is started only by a path that leads to the very file that was checked.
+- Windows: VLC's messages go to the system's debugger output in debug builds only.
 
 ### Technical
 
@@ -57,6 +65,9 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   the mouse as before (`VLC_REDESIGN_TEST_TOOLTIP`, #282).
 - Version 0.9.5 started (VLC_REDESIGN_VERSION).
 - Translations: Swedish, by a volunteer on Weblate (five texts of the subtitles' display area).
+- Translations: the new texts (theme editor, artist pictures, border, window drag, Delete file) in all 72
+  languages; Dutch and Estonian by volunteers on Weblate.
+- Weblate: 39 texts that read the same in every language (key names, brands) stay out of it.
 - VideoLAN's master merged up to `3c535bf7b7` (2026-12-02, 7 commits): the MKV demuxer handles the
   exceptions of its track parsing; zvbi without its GPL-2-only parts.
 - Weblate: the catalogs exported against VideoLAN's master as merged here (`3c535bf7b7`).

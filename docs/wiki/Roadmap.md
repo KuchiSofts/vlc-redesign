@@ -10,7 +10,7 @@ Status: ✅ done · 🔨 in progress · 📋 to do · 💡 idea
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-07, 0.9.5 test build: the cause of #282's dead mouse found and fixed; Customize Player and the player's library fixed, colors and a theme editor, Delete file, the border around the video).
+Updated as the work moves (last: 2026-12-07, 0.9.5 test build: the review fixes, every new text translated; the cause of #282's dead mouse found and fixed; Customize Player and the player's library fixed, colors and a theme editor, Delete file, the border around the video).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -36,7 +36,6 @@ each reviewed before it is taken.
   video follows Edit Sidebar
 - 🟡 Colors and a theme editor: Original, Slate or your own theme, every color of the interface as CSS,
   edited live; any accent color (in a test build)
-- 📋 A play bar button that moves the file playing to the Recycle Bin, off until added (discussion #288)
 - ✅ A Delete file button for the play bar, added in Customize interface: the file playing goes to the
   Recycle Bin (discussion #288)
 - ✅ The border around the video: its width in pixels, kept or hidden with the controls (discussion #285)
@@ -46,6 +45,9 @@ each reviewed before it is taken.
   test build)
 - 📋 Android: the next release starts with VideoLAN's latest work merged, and brings the thumb that
   scrolls long lists (discussion #269; ready in the Android repository)
+- 🟡 Translations: every new text in the 72 languages, the Dutch and Estonian ones by volunteers on Weblate
+- 🟡 Safety: a shared theme cannot reach the questions VLC asks; a playlist's guide cannot open a server's
+  share; the updater starts only the file it checked (each change reviewed, then checked on the build)
 
 And as the issues bring them:
 

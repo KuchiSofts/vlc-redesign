@@ -28,6 +28,15 @@ What is being worked on, updated as it changes (2026-12-07):
   CI's test switches in the macOS build only. Theme editor: the code's lines newly in view are drawn when
   its panel grows (Qt's text field cuts its text to the view when it draws, and draws again on a scroll
   or a change, not when the view grows). Each change has its own review; builds and tests follow.
+  Second round (the reviews of these fixes): no rule reaches the dialogs' layer, the window or the
+  places the questions are put (`MainCtx::paletteRuleScope`), the questions are placed in that layer
+  and checked on the build against backdrop, order, turn and opacity rules; the guard's mark is one
+  file per running VLC, held open (`util/theme_guard_mark.cpp`), so a second window is never taken for
+  a crash and a killed one is counted at the next start (checked); a guide named by a local playlist
+  must be a full path of this computer (`iptv::guideAddress`, a table in the parser tests; checked on
+  the build: a `server/share` guide is never opened); the installer path is checked to lead to the
+  held file when Windows gives no final path; a theme's picture is decoded once; Translations: 59 new
+  texts in the 72 languages (Weblate 159,651 strings of 160,000, 39 same-everywhere texts left out).
 - 🟡 **VideoLAN's master merged up to `277d9be723`** (2026-12-07, 133 commits from `18011914ad`; read
   commit by commit for anything harmful before it was taken: nothing found). 14 conflicts. Their Qt build
   changes are carried into the fork's split lists by hand (`buildsystem/qml.am`, `rules.am`,

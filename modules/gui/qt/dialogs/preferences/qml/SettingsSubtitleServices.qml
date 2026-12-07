@@ -67,12 +67,18 @@ SettingsSectionTitle {
     function save() {
         if (!_begun)
             return
+        const services = SubtitleFinder.services
         for (const id in states) {
             const entry = states[id]
             const initial = _initial[id] || {}
+            const service = services.find(s => s.id === id)
+            // on only with what it needs (its key, its account), as the
+            // switch shows it the next time: an "on" saved without them
+            // started the service once they were typed, its switch off
+            const on = entry.on === true && (!service || complete(service))
             // (only what changed: a service never switched keeps its default)
-            if (entry.on !== initial.on)
-                SubtitleFinder.setServiceEnabled(id, entry.on)
+            if (on !== initial.on || (service !== undefined && on !== service.saved))
+                SubtitleFinder.setServiceEnabled(id, on)
             if (entry.removed !== initial.removed)
                 SubtitleFinder.setServiceRemoved(id, entry.removed)
             SubtitleFinder.setServiceCredentials(id, { key: entry.key, username: entry.username,

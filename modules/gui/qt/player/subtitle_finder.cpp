@@ -784,6 +784,8 @@ QVariantList SubtitleFinder::services() const
             { QStringLiteral("name"), provider.name },
             { QStringLiteral("detail"), qfut(provider.detail) },
             { QStringLiteral("enabled"), serviceEnabled(provider.id) && (!provider.required || complete) },
+            // (as saved: Settings clears an "on" kept without what it needs)
+            { QStringLiteral("saved"), serviceEnabled(provider.id) },
             { QStringLiteral("switched"), SubtitleSearch::serviceSwitched(settings, provider.id) },
             { QStringLiteral("removed"), SubtitleSearch::serviceRemoved(settings, provider.id) },
             { QStringLiteral("asked"), SubtitleSearch::serviceAsked(settings, provider, searched) },

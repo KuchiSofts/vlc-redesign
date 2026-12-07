@@ -50,17 +50,9 @@ msgstr "Audiomixmodus"
 msgid "Binaural"
 msgstr "Binauraal"
 
-#: src/audio_output/output.c:631
-msgid "4.0"
-msgstr "4.0"
-
 #: src/audio_output/output.c:640
 msgid "5.1"
 msgstr "5.1"
-
-#: src/audio_output/output.c:649
-msgid "7.1"
-msgstr "7.1"
 
 #: src/input/es_out.c:1974
 #, c-format
@@ -422,25 +414,25 @@ msgstr ""
 "de beeldhoogte (eronder bij een negatieve waarde). Hetzelfde op elk scherm "
 "en bij elke venstergrootte."
 
-#: src/libvlc-module.c:834
+#: src/libvlc-module.c
 msgid "Sub-pictures display area"
-msgstr ""
+msgstr "Weergavegebied voor subafbeeldingen"
 
-#: src/libvlc-module.c:836
+#: src/libvlc-module.c
 msgid "Area to use to position and scale sub-pictures."
-msgstr ""
+msgstr "Gebied dat wordt gebruikt voor het positioneren en schalen van subafbeeldingen."
 
-#: src/libvlc-module.c:841
+#: src/libvlc-module.c
 msgid "Inside Video"
-msgstr ""
+msgstr "Binnen video"
 
-#: src/libvlc-module.c:841
+#: src/libvlc-module.c
 msgid "In Full Window"
-msgstr ""
+msgstr "In volledig venster"
 
-#: src/libvlc-module.c:841
+#: src/libvlc-module.c
 msgid "Inside Cropped Video"
-msgstr ""
+msgstr "Binnen bijgesneden video"
 
 #: src/libvlc-module.c:838
 msgid "Position of secondary subtitles"
@@ -1039,130 +1031,15 @@ msgctxt "key"
 msgid "F12"
 msgstr "F12"
 
-#: src/misc/actions.c:74
-msgctxt "key"
-msgid "F13"
-msgstr "F13"
-
-#: src/misc/actions.c:75
-msgctxt "key"
-msgid "F14"
-msgstr "F14"
-
-#: src/misc/actions.c:76
-msgctxt "key"
-msgid "F15"
-msgstr "F15"
-
-#: src/misc/actions.c:77
-msgctxt "key"
-msgid "F16"
-msgstr "F16"
-
-#: src/misc/actions.c:78
-msgctxt "key"
-msgid "F17"
-msgstr "F17"
-
-#: src/misc/actions.c:79
-msgctxt "key"
-msgid "F18"
-msgstr "F18"
-
-#: src/misc/actions.c:80
-msgctxt "key"
-msgid "F19"
-msgstr "F19"
-
 #: src/misc/actions.c:81
 msgctxt "key"
 msgid "F2"
 msgstr "F2"
 
-#: src/misc/actions.c:82
-msgctxt "key"
-msgid "F20"
-msgstr "F20"
-
-#: src/misc/actions.c:83
-msgctxt "key"
-msgid "F21"
-msgstr "F21"
-
-#: src/misc/actions.c:84
-msgctxt "key"
-msgid "F22"
-msgstr "F22"
-
-#: src/misc/actions.c:85
-msgctxt "key"
-msgid "F23"
-msgstr "F23"
-
-#: src/misc/actions.c:86
-msgctxt "key"
-msgid "F24"
-msgstr "F24"
-
-#: src/misc/actions.c:87
-msgctxt "key"
-msgid "F25"
-msgstr "F25"
-
-#: src/misc/actions.c:88
-msgctxt "key"
-msgid "F26"
-msgstr "F26"
-
-#: src/misc/actions.c:89
-msgctxt "key"
-msgid "F27"
-msgstr "F27"
-
-#: src/misc/actions.c:90
-msgctxt "key"
-msgid "F28"
-msgstr "F28"
-
-#: src/misc/actions.c:91
-msgctxt "key"
-msgid "F29"
-msgstr "F29"
-
 #: src/misc/actions.c:92
 msgctxt "key"
 msgid "F3"
 msgstr "F3"
-
-#: src/misc/actions.c:93
-msgctxt "key"
-msgid "F30"
-msgstr "F30"
-
-#: src/misc/actions.c:94
-msgctxt "key"
-msgid "F31"
-msgstr "F31"
-
-#: src/misc/actions.c:95
-msgctxt "key"
-msgid "F32"
-msgstr "F32"
-
-#: src/misc/actions.c:96
-msgctxt "key"
-msgid "F33"
-msgstr "F33"
-
-#: src/misc/actions.c:97
-msgctxt "key"
-msgid "F34"
-msgstr "F34"
-
-#: src/misc/actions.c:98
-msgctxt "key"
-msgid "F35"
-msgstr "F35"
 
 #: src/misc/actions.c:99
 msgctxt "key"
@@ -2067,10 +1944,6 @@ msgstr "De redesignvideo"
 msgid "Figma file"
 msgstr "Figma-bestand"
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:354
-msgid "CC BY 4.0"
-msgstr "CC BY 4.0"
-
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:364
 msgid "First implementation by"
 msgstr "Eerste implementatie door"
@@ -2111,10 +1984,6 @@ msgstr ""
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:408
 msgid "Licenses & authors"
 msgstr "Licenties & auteurs"
-
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:412
-msgid "GitHub"
-msgstr "GitHub"
 
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignFolderInfoDialog.qml:26
 msgid "Folder information"
@@ -2687,10 +2556,6 @@ msgstr "Instellingen uitvouwen"
 msgid "RMS / Peak"
 msgstr "RMS / piek"
 
-#: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:30
-msgid ": 1"
-msgstr ": 1"
-
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:31
 msgid "Knee Radius"
 msgstr "Knee radius"
@@ -3052,10 +2917,6 @@ msgstr "De fouten wissen"
 msgid "Video camera"
 msgstr "Videocamera"
 
-#: modules/gui/qt/dialogs/open/open_panels.cpp:945
-msgid "JACK Audio Connection Kit"
-msgstr "JACK Audio Connection Kit"
-
 #: modules/gui/qt/dialogs/playlists/playlists.cpp:64
 msgid "Existing Playlist"
 msgstr "Bestaande afspeellijst"
@@ -3219,6 +3080,14 @@ msgstr ""
 "start de wachtrij, of opent bestanden als die leeg is."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Choose pictures for artists"
+msgstr "Afbeeldingen voor artiesten kiezen"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Adds Change Picture and Remove Picture to the menu of an artist in Music > Artists (right click): the artist is shown with a picture of yours in place of the album cover. Turned off, the pictures are kept and not shown."
+msgstr "Voegt Afbeelding wijzigen en Afbeelding verwijderen toe aan het menu van een artiest in Muziek > Artiesten (rechtsklik): de artiest wordt getoond met een afbeelding naar keuze in plaats van de albumhoes. Uitgeschakeld blijven de afbeeldingen bewaard maar worden ze niet getoond."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml
 msgid "Translucent sidebar"
 msgstr "Doorschijnende zijbalk"
@@ -3293,6 +3162,30 @@ msgstr "Wat dubbelklikken op de video doet."
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"
 msgstr "Niets|Schermvullend aan/uit"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Border around the video"
+msgstr "Rand rond de video"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "The width of the border between the video and the edges of the window, in pixels (0 to 40). 0 removes it; the original design uses 10. In fullscreen the video always fills the screen."
+msgstr "De breedte van de rand tussen de video en de randen van het venster, in pixels (0 tot 40). 0 verwijdert hem; het oorspronkelijke ontwerp gebruikt 10. Schermvullend vult de video altijd het scherm."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Hide the border with the controls"
+msgstr "Rand verbergen met de bediening"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "When the controls hide over the video, the border goes too and the video fills the window."
+msgstr "Wanneer de bediening boven de video verdwijnt, verdwijnt ook de rand en vult de video het venster."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Move the window by dragging the video"
+msgstr "Venster verplaatsen door de video te slepen"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
+msgstr "Sleep de video met de linkermuisknop om het venster te verplaatsen, zoals met de titelbalk. Klikken en dubbelklikken op de video werken zoals voorheen. Houd Shift ingedrukt om binnen de video zelf te slepen (een 360-gradenvideo). Niet schermvullend."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
@@ -3818,11 +3711,31 @@ msgstr "Indelingsrichting"
 msgid "Theme"
 msgstr "Thema"
 
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Edit theme…"
+msgstr "Thema bewerken…"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Slate"
+msgstr "Leisteen"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "VLC did not start properly with your theme last time, so its element rules are off. Its colors are kept."
+msgstr "VLC is de vorige keer niet goed gestart met uw thema, daarom zijn de elementregels uitgeschakeld. De kleuren blijven behouden."
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Turn on again"
+msgstr "Weer inschakelen"
+
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:192
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:430
 #: modules/gui/qt/qt.cpp:349
 msgid "Accent color"
 msgstr "Accentkleur"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionRow.qml:617
+msgid "Choose a color"
+msgstr "Kies een kleur"
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:269
 msgid "Follow the Windows accent color"
@@ -3835,6 +3748,142 @@ msgstr "De accentkleur van het systeem volgen"
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:287
 msgid "VLC follows the system language."
 msgstr "VLC volgt de systeemtaal."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "That element is gone. Pick it again."
+msgstr "Dat element bestaat niet meer. Kies het opnieuw."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Choose a picture…"
+msgstr "Afbeelding kiezen…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The file could not be read."
+msgstr "Het bestand kon niet worden gelezen."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Copied. Paste it in a post to share it."
+msgstr "Gekopieerd. Plak het in een bericht om het te delen."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The clipboard does not hold a theme."
+msgstr "Het klembord bevat geen thema."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Import…"
+msgstr "Importeren…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Export…"
+msgstr "Exporteren…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The file could not be saved."
+msgstr "Het bestand kon niet worden opgeslagen."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Panels"
+msgstr "Panelen"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Hover"
+msgstr "Bij aanwijzen"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Fields"
+msgstr "Velden"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Lines"
+msgstr "Lijnen"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Secondary text"
+msgstr "Secundaire tekst"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Muted text"
+msgstr "Gedempte tekst"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Disabled text"
+msgstr "Uitgeschakelde tekst"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml
+msgid "Theme editor"
+msgstr "Thema-editor"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Pick an element"
+msgstr "Element kiezen"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Move to the other side"
+msgstr "Naar de andere kant"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "This element"
+msgstr "Dit element"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "All alike"
+msgstr "Alle gelijksoortige"
+
+#: modules/gui/qt/dialogs/preferences/qml/ShortcutsDialog.qml:361
+msgid "Remove %1"
+msgstr "%1 verwijderen"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Themes"
+msgstr "Thema's"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Start from"
+msgstr "Beginnen met"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "From a color…"
+msgstr "Vanuit een kleur…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Code"
+msgstr "Code"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Line %1"
+msgstr "Regel %1"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Not a color"
+msgstr "Geen kleur"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Unknown property"
+msgstr "Onbekende eigenschap"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Not allowed in a theme"
+msgstr "Niet toegestaan in een thema"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Too large"
+msgstr "Te groot"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Cannot be read"
+msgstr "Kan niet worden gelezen"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Saturation and brightness"
+msgstr "Verzadiging en helderheid"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Hex color"
+msgstr "Hexkleur"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Shown slightly adjusted to stay readable."
+msgstr "Iets aangepast weergegeven zodat het leesbaar blijft."
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleLanguages.qml:22
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:583
@@ -4181,10 +4230,6 @@ msgstr "Dubbele ondertitels"
 msgid "Second language"
 msgstr "Tweede taal"
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:584
-msgid "OpenSubtitles"
-msgstr "OpenSubtitles"
-
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:674
 msgid "No matching settings"
 msgstr "Geen overeenkomende instellingen"
@@ -4481,10 +4526,6 @@ msgstr "1 s"
 #: modules/gui/qt/dialogs/preferences/qml/SettingsOptionRow.qml:125
 msgid "10 s"
 msgstr "10 s"
-
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionRow.qml:617
-msgid "Choose a color"
-msgstr "Kies een kleur"
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPicture.qml:84
 msgid "Reset picture"
@@ -5679,10 +5720,6 @@ msgstr "%1. Druk om een toets toe te voegen"
 msgid "No key. Press to add one"
 msgstr "Geen toets. Druk om er een toe te voegen"
 
-#: modules/gui/qt/dialogs/preferences/qml/ShortcutsDialog.qml:361
-msgid "Remove %1"
-msgstr "%1 verwijderen"
-
 #: modules/gui/qt/dialogs/preferences/qml/ShortcutsDialog.qml:443
 msgid "Search Keyboard Shortcuts..."
 msgstr "Sneltoetsen zoeken..."
@@ -5829,11 +5866,23 @@ msgstr "R   E   C   H   T   S"
 msgid "Drop here to remove from the player"
 msgstr "Hier neerzetten om uit de speler te verwijderen"
 
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorButtonList.qml
+msgid "In the player"
+msgstr "In de speler"
+
 #: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:106
 #: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:195
 #: modules/gui/qt/menus/qml/MainMenu.qml:161
 msgid "Customize Player"
 msgstr "Speler aanpassen"
+
+#: modules/gui/qt/iptv/qml/TvToast.qml:102
+msgid "Undo"
+msgstr "Ongedaan maken"
+
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml
+msgid "Redo"
+msgstr "Opnieuw"
 
 #: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:215
 msgid "Cancel and close"
@@ -6417,10 +6466,6 @@ msgstr "Alles bijwerken"
 msgid "Playlist (M3U)"
 msgstr "Afspeellijst (M3U)"
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:472
-msgid "Xtream Codes"
-msgstr "Xtream Codes"
-
 #: modules/gui/qt/iptv/qml/TvSourceDialog.qml:473
 msgid "Guide (XMLTV)"
 msgstr "Gids (XMLTV)"
@@ -6718,10 +6763,6 @@ msgstr "Geen gratis gids gevonden voor de zenders van %1"
 msgid "%1 starts now on %2"
 msgstr "%1 begint nu op %2"
 
-#: modules/gui/qt/iptv/qml/TvToast.qml:102
-msgid "Undo"
-msgstr "Ongedaan maken"
-
 #. xgettext: The step of a jump in seconds shown in full screen
 #. * ("+10 s"); a minute and more are written 1:10
 #: modules/gui/qt/maininterface/mainctx.cpp:936
@@ -6755,10 +6796,6 @@ msgstr "Aan wachtrij toevoegen"
 msgctxt "layout direction"
 msgid "LTR"
 msgstr "LTR"
-
-#: modules/gui/qt/maininterface/navigationmodel.cpp:264
-msgid "MC"
-msgstr "MC"
 
 #: modules/gui/qt/maininterface/navigationmodel.cpp:290
 msgid "Discover"
@@ -6957,6 +6994,18 @@ msgstr "Lege weergave"
 #: modules/gui/qt/medialibrary/medialib.cpp
 msgid "Could not load the playlist media for export."
 msgstr "De media van de afspeellijst konden niet worden geladen voor de export."
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "Change Picture"
+msgstr "Afbeelding wijzigen"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "This picture could not be used"
+msgstr "Deze afbeelding kon niet worden gebruikt"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "The file chosen for %1 is not a picture this player reads, or it could not be saved."
+msgstr "Het bestand dat voor %1 is gekozen is geen afbeelding die deze speler kan lezen, of het kon niet worden opgeslagen."
 
 #: modules/gui/qt/medialibrary/mlbookmarkmodel.cpp:269
 msgid "Bookmark at %1"
@@ -7327,18 +7376,21 @@ msgstr[1] "%1 nummers"
 msgid "Close Panel"
 msgstr "Paneel sluiten"
 
-#: modules/gui/qt/medialibrary/qml/MusicAlbumsGridExpandDelegate.qml:279
-msgid "%1 - %2 - %3 - %4"
-msgstr "%1 - %2 - %3 - %4"
-
-#: modules/gui/qt/medialibrary/qml/MusicAlbumsGridExpandDelegate.qml:406
-#: modules/gui/qt/medialibrary/qml/MusicArtist.qml:942
-msgid "#"
-msgstr "#"
-
 #: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml:78
 msgid "Tracks Count"
 msgstr "Aantal nummers"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Change Picture…"
+msgstr "Afbeelding wijzigen…"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Choose a picture for %1"
+msgstr "Afbeelding kiezen voor %1"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Remove Picture"
+msgstr "Afbeelding verwijderen"
 
 #: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml:144
 #: modules/gui/qt/medialibrary/qml/PlaylistPropertiesDialog.qml:45
@@ -8268,6 +8320,10 @@ msgstr "Score: %1/5  Downloads: %2"
 msgid "Could not update this favorite."
 msgstr "Kan deze favoriet niet bijwerken."
 
+#: modules/gui/qt/player/trash_state.cpp
+msgid "The file could not be deleted."
+msgstr "Het bestand kon niet worden verwijderd."
+
 #: modules/gui/qt/player/hdr_output.cpp:40
 msgid "Windows offers no way for a player to send this format to a display."
 msgstr ""
@@ -8523,10 +8579,6 @@ msgstr "Speler wisselen"
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:72
 msgid "Artwork Info"
 msgstr "Albumhoesinfo"
-
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:74
-msgid "HDR"
-msgstr "HDR"
 
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:75
 msgid "File Name"
@@ -8799,12 +8851,6 @@ msgstr "%1 ms"
 msgid "Primary subtitle delay"
 msgstr "Vertraging primaire ondertitel"
 
-#: modules/gui/qt/player/qml/TracksListPage.qml:54
-#: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:75
-#, no-c-format
-msgid "%1x"
-msgstr "%1x"
-
 #: modules/gui/qt/player/qml/TracksListPage.qml:100
 msgid "Video Tracks"
 msgstr "Videosporen"
@@ -8941,10 +8987,6 @@ msgstr "Spelerbediening"
 #: modules/gui/qt/player/qml/ControlBar.qml
 msgid "This time is not in the media"
 msgstr "Deze tijd zit niet in het medium"
-
-#: modules/gui/qt/player/qml/ControlBar.qml:437
-msgid "%1 (%2x)"
-msgstr "%1 (%2x)"
 
 #: modules/gui/qt/player/qml/ControlBar.qml:452
 msgid "Progress"
@@ -9299,16 +9341,6 @@ msgstr "Artiest niet beschikbaar"
 msgid "Open player"
 msgstr "Speler openen"
 
-#: modules/gui/qt/player/qml/controlbarcontrols/ArtworkInfoWidget.qml:186
-msgid ""
-"%1\n"
-"%2\n"
-"%3"
-msgstr ""
-"%1\n"
-"%2\n"
-"%3"
-
 #: modules/gui/qt/player/qml/controlbarcontrols/AtoBButton.qml:29
 msgid "A to B Loop"
 msgstr "A-B herhalen"
@@ -9352,10 +9384,6 @@ msgstr "Eén herhalen"
 #: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:36
 msgid "change playback speed"
 msgstr "afspeelsnelheid wijzigen"
-
-#: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:76
-msgid "1x"
-msgstr "1x"
 
 #: modules/gui/qt/player/qml/controlbarcontrols/PlaylistNameWidget.qml:24
 msgid "Play Queue (%1/%2)"

@@ -41470,3 +41470,239 @@ msgstr "Leihoaren atzean dagoena lausotuta erakusten du alboko barraren bidez."
 #: modules/gui/qt/util/redesign_updater.cpp
 msgid "Close the other VLC windows first, then update."
 msgstr "Itxi lehenik VLCren beste leihoak, eta gero eguneratu."
+
+#: src/libvlc-module.c
+msgid "Sub-pictures display area"
+msgstr "Azpi-irudien bistaratze-eremua"
+
+#: src/libvlc-module.c
+msgid "Area to use to position and scale sub-pictures."
+msgstr "Azpi-irudiak kokatzeko eta eskalatzeko erabiltzen den eremua."
+
+#: src/libvlc-module.c
+msgid "Inside Video"
+msgstr "Bideoaren barruan"
+
+#: src/libvlc-module.c
+msgid "In Full Window"
+msgstr "Leiho osoan"
+
+#: src/libvlc-module.c
+msgid "Inside Cropped Video"
+msgstr "Moztutako bideoaren barruan"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Choose pictures for artists"
+msgstr "Aukeratu irudiak artistentzat"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Adds Change Picture and Remove Picture to the menu of an artist in Music > Artists (right click): the artist is shown with a picture of yours in place of the album cover. Turned off, the pictures are kept and not shown."
+msgstr "Aldatu irudia eta Kendu irudia gehitzen ditu artista baten menuan, Musika > Artistak atalean (eskuineko klika): artista zuk aukeratutako irudi batekin erakusten da, albumaren azalaren ordez. Desaktibatuta, irudiak gordetzen dira baina ez dira erakusten."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Border around the video"
+msgstr "Bideoaren inguruko ertza"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "The width of the border between the video and the edges of the window, in pixels (0 to 40). 0 removes it; the original design uses 10. In fullscreen the video always fills the screen."
+msgstr "Bideoaren eta leihoaren ertzen arteko ertzaren zabalera, pixeletan (0tik 40ra). 0k kentzen du; jatorrizko diseinuak 10 erabiltzen du. Pantaila osoan bideoak beti betetzen du pantaila."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Hide the border with the controls"
+msgstr "Ezkutatu ertza kontrolekin batera"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "When the controls hide over the video, the border goes too and the video fills the window."
+msgstr "Bideoaren gaineko kontrolak ezkutatzen direnean, ertza ere desagertzen da eta bideoak leihoa betetzen du."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Move the window by dragging the video"
+msgstr "Mugitu leihoa bideoa arrastatuz"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
+msgstr "Arrastatu bideoa saguaren ezkerreko botoiarekin leihoa mugitzeko, titulu-barrarekin bezala. Bideoko klikek eta klik bikoitzek lehen bezala funtzionatzen dute. Bideoaren beraren barruan arrastatzeko (360 graduko bideoa), eutsi Maius tekla sakatuta. Ez pantaila osoan."
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Edit theme…"
+msgstr "Editatu gaia…"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Slate"
+msgstr "Arbela"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "VLC did not start properly with your theme last time, so its element rules are off. Its colors are kept."
+msgstr "Azken aldian VLC ez zen behar bezala abiarazi zure gaiarekin, beraz bere elementu-arauak desaktibatuta daude. Bere koloreak mantentzen dira."
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Turn on again"
+msgstr "Aktibatu berriro"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "That element is gone. Pick it again."
+msgstr "Elementu hori ez dago jada. Aukeratu berriro."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Choose a picture…"
+msgstr "Aukeratu irudi bat…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The file could not be read."
+msgstr "Ezin izan da fitxategia irakurri."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Copied. Paste it in a post to share it."
+msgstr "Kopiatuta. Itsatsi argitalpen batean partekatzeko."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The clipboard does not hold a theme."
+msgstr "Arbelak ez du gairik."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Import…"
+msgstr "Inportatu…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Export…"
+msgstr "Esportatu…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The file could not be saved."
+msgstr "Ezin izan da fitxategia gorde."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Panels"
+msgstr "Panelak"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Hover"
+msgstr "Sagua gainean"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Fields"
+msgstr "Eremuak"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Lines"
+msgstr "Lerroak"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Secondary text"
+msgstr "Bigarren mailako testua"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Muted text"
+msgstr "Testu apala"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Disabled text"
+msgstr "Testu desgaitua"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml
+msgid "Theme editor"
+msgstr "Gai-editorea"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Pick an element"
+msgstr "Aukeratu elementu bat"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Move to the other side"
+msgstr "Eraman beste aldera"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "This element"
+msgstr "Elementu hau"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "All alike"
+msgstr "Berdin guztiak"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Themes"
+msgstr "Gaiak"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Start from"
+msgstr "Hasi hemendik"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "From a color…"
+msgstr "Kolore batetik…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Code"
+msgstr "Kodea"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Line %1"
+msgstr "%1. lerroa"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Not a color"
+msgstr "Ez da kolorea"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Unknown property"
+msgstr "Propietate ezezaguna"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Not allowed in a theme"
+msgstr "Ez da onartzen gai batean"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Too large"
+msgstr "Handiegia"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Cannot be read"
+msgstr "Ezin da irakurri"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Saturation and brightness"
+msgstr "Saturazioa eta distira"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Hex color"
+msgstr "Kolore hamaseitarra"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Shown slightly adjusted to stay readable."
+msgstr "Apur bat doituta erakusten da irakurgarri izan dadin."
+
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorButtonList.qml
+msgid "In the player"
+msgstr "Erreproduzigailuan"
+
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml
+msgid "Redo"
+msgstr "Berregin"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "Change Picture"
+msgstr "Aldatu irudia"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "This picture could not be used"
+msgstr "Ezin izan da irudi hau erabili"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "The file chosen for %1 is not a picture this player reads, or it could not be saved."
+msgstr "%1(r)entzat aukeratutako fitxategia ez da erreproduzigailu honek irakur dezakeen irudi bat, edo ezin izan da gorde."
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Change Picture…"
+msgstr "Aldatu irudia…"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Choose a picture for %1"
+msgstr "Aukeratu irudi bat: %1"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Remove Picture"
+msgstr "Kendu irudia"
+
+#: modules/gui/qt/player/trash_state.cpp
+msgid "The file could not be deleted."
+msgstr "Ezin izan da fitxategia ezabatu."

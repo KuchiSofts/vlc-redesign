@@ -39657,3 +39657,239 @@ msgstr "विंडो के पीछे जो है उसे साइड
 #: modules/gui/qt/util/redesign_updater.cpp
 msgid "Close the other VLC windows first, then update."
 msgstr "पहले VLC की अन्य विंडो बंद करें, फिर अपडेट करें।"
+
+#: src/libvlc-module.c
+msgid "Sub-pictures display area"
+msgstr "उप-चित्र दिखाने का क्षेत्र"
+
+#: src/libvlc-module.c
+msgid "Area to use to position and scale sub-pictures."
+msgstr "वह क्षेत्र जिसमें उप-चित्र रखे जाते हैं और उनका आकार बदला जाता है।"
+
+#: src/libvlc-module.c
+msgid "Inside Video"
+msgstr "वीडियो के अंदर"
+
+#: src/libvlc-module.c
+msgid "In Full Window"
+msgstr "पूरी विंडो में"
+
+#: src/libvlc-module.c
+msgid "Inside Cropped Video"
+msgstr "काटे गए वीडियो के अंदर"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Choose pictures for artists"
+msgstr "कलाकारों के लिए चित्र चुनें"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Adds Change Picture and Remove Picture to the menu of an artist in Music > Artists (right click): the artist is shown with a picture of yours in place of the album cover. Turned off, the pictures are kept and not shown."
+msgstr "संगीत > कलाकार में किसी कलाकार के मेनू (दायाँ क्लिक) में चित्र बदलें और चित्र हटाएँ जोड़ता है: कलाकार को एल्बम कवर की जगह आपके चुने हुए चित्र के साथ दिखाया जाता है। बंद होने पर चित्र रखे जाते हैं पर दिखाए नहीं जाते।"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Border around the video"
+msgstr "वीडियो के चारों ओर किनारा"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "The width of the border between the video and the edges of the window, in pixels (0 to 40). 0 removes it; the original design uses 10. In fullscreen the video always fills the screen."
+msgstr "वीडियो और विंडो के किनारों के बीच किनारे की चौड़ाई, पिक्सेल में (0 से 40)। 0 इसे हटा देता है; मूल डिज़ाइन 10 का उपयोग करता है। पूर्ण स्क्रीन में वीडियो हमेशा स्क्रीन भर देता है।"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Hide the border with the controls"
+msgstr "नियंत्रणों के साथ किनारा छिपाएँ"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "When the controls hide over the video, the border goes too and the video fills the window."
+msgstr "जब वीडियो के ऊपर के नियंत्रण छिपते हैं, तो किनारा भी गायब हो जाता है और वीडियो विंडो भर देता है।"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Move the window by dragging the video"
+msgstr "वीडियो खींचकर विंडो हिलाएँ"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
+msgstr "विंडो हिलाने के लिए वीडियो को माउस के बाएँ बटन से खींचें, जैसे शीर्षक पट्टी से। वीडियो पर क्लिक और डबल क्लिक पहले की तरह काम करते हैं। वीडियो के भीतर ही खींचने के लिए (360-डिग्री वीडियो) Shift दबाए रखें। पूर्ण स्क्रीन में नहीं।"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Edit theme…"
+msgstr "थीम संपादित करें…"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Slate"
+msgstr "स्लेट"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "VLC did not start properly with your theme last time, so its element rules are off. Its colors are kept."
+msgstr "पिछली बार VLC आपकी थीम के साथ ठीक से शुरू नहीं हुआ, इसलिए उसके तत्व नियम बंद हैं। उसके रंग बने रहते हैं।"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Turn on again"
+msgstr "फिर से चालू करें"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "That element is gone. Pick it again."
+msgstr "वह तत्व अब मौजूद नहीं है। उसे फिर से चुनें।"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Choose a picture…"
+msgstr "चित्र चुनें…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The file could not be read."
+msgstr "फ़ाइल पढ़ी नहीं जा सकी।"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Copied. Paste it in a post to share it."
+msgstr "कॉपी हो गया। साझा करने के लिए इसे किसी पोस्ट में चिपकाएँ।"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The clipboard does not hold a theme."
+msgstr "क्लिपबोर्ड में कोई थीम नहीं है।"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Import…"
+msgstr "आयात करें…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Export…"
+msgstr "निर्यात करें…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The file could not be saved."
+msgstr "फ़ाइल सहेजी नहीं जा सकी।"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Panels"
+msgstr "पैनल"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Hover"
+msgstr "होवर पर"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Fields"
+msgstr "फ़ील्ड"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Lines"
+msgstr "रेखाएँ"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Secondary text"
+msgstr "गौण पाठ"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Muted text"
+msgstr "धुंधला पाठ"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Disabled text"
+msgstr "अक्षम पाठ"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml
+msgid "Theme editor"
+msgstr "थीम संपादक"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Pick an element"
+msgstr "कोई तत्व चुनें"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Move to the other side"
+msgstr "दूसरी ओर ले जाएँ"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "This element"
+msgstr "यह तत्व"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "All alike"
+msgstr "सभी एक जैसे"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Themes"
+msgstr "थीम"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Start from"
+msgstr "यहाँ से शुरू करें"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "From a color…"
+msgstr "किसी रंग से…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Code"
+msgstr "कोड"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Line %1"
+msgstr "पंक्ति %1"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Not a color"
+msgstr "रंग नहीं है"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Unknown property"
+msgstr "अज्ञात गुण"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Not allowed in a theme"
+msgstr "थीम में अनुमति नहीं"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Too large"
+msgstr "बहुत बड़ा"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Cannot be read"
+msgstr "पढ़ा नहीं जा सकता"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Saturation and brightness"
+msgstr "संतृप्ति और चमक"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Hex color"
+msgstr "हेक्स रंग"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Shown slightly adjusted to stay readable."
+msgstr "पढ़ने योग्य बने रहने के लिए थोड़ा समायोजित करके दिखाया गया।"
+
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorButtonList.qml
+msgid "In the player"
+msgstr "प्लेयर में"
+
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml
+msgid "Redo"
+msgstr "फिर से करें"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "Change Picture"
+msgstr "चित्र बदलें"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "This picture could not be used"
+msgstr "यह चित्र उपयोग नहीं हो सका"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "The file chosen for %1 is not a picture this player reads, or it could not be saved."
+msgstr "%1 के लिए चुनी गई फ़ाइल ऐसा चित्र नहीं है जिसे यह प्लेयर पढ़ सके, या उसे सहेजा नहीं जा सका।"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Change Picture…"
+msgstr "चित्र बदलें…"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Choose a picture for %1"
+msgstr "%1 के लिए चित्र चुनें"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Remove Picture"
+msgstr "चित्र हटाएँ"
+
+#: modules/gui/qt/player/trash_state.cpp
+msgid "The file could not be deleted."
+msgstr "फ़ाइल हटाई नहीं जा सकी।"

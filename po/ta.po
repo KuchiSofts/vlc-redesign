@@ -39747,3 +39747,239 @@ msgstr "சாளரத்தின் பின்னால் இருப்�
 #: modules/gui/qt/util/redesign_updater.cpp
 msgid "Close the other VLC windows first, then update."
 msgstr "முதலில் VLC-இன் மற்ற சாளரங்களை மூடி, பிறகு புதுப்பிக்கவும்."
+
+#: src/libvlc-module.c
+msgid "Sub-pictures display area"
+msgstr "துணைப் படங்கள் காட்டும் பகுதி"
+
+#: src/libvlc-module.c
+msgid "Area to use to position and scale sub-pictures."
+msgstr "துணைப் படங்களை வைக்கவும் அளவிடவும் பயன்படும் பகுதி."
+
+#: src/libvlc-module.c
+msgid "Inside Video"
+msgstr "வீடியோவுக்குள்"
+
+#: src/libvlc-module.c
+msgid "In Full Window"
+msgstr "முழு சாளரத்திலும்"
+
+#: src/libvlc-module.c
+msgid "Inside Cropped Video"
+msgstr "வெட்டிய வீடியோவுக்குள்"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Choose pictures for artists"
+msgstr "கலைஞர்களுக்குப் படங்களைத் தேர்ந்தெடு"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Adds Change Picture and Remove Picture to the menu of an artist in Music > Artists (right click): the artist is shown with a picture of yours in place of the album cover. Turned off, the pictures are kept and not shown."
+msgstr "இசை > கலைஞர்கள் பகுதியில் கலைஞரின் பட்டியலில் (வலது சொடுக்கு) படத்தை மாற்று, படத்தை அகற்று ஆகியவற்றைச் சேர்க்கிறது: ஆல்பம் அட்டைக்குப் பதிலாக நீங்கள் தேர்ந்தெடுத்த படத்துடன் கலைஞர் காட்டப்படுவார். அணைக்கப்பட்டால் படங்கள் வைக்கப்படும், ஆனால் காட்டப்படாது."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Border around the video"
+msgstr "வீடியோவைச் சுற்றிய ஓரம்"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "The width of the border between the video and the edges of the window, in pixels (0 to 40). 0 removes it; the original design uses 10. In fullscreen the video always fills the screen."
+msgstr "வீடியோவுக்கும் சாளர ஓரங்களுக்கும் இடையிலான ஓரத்தின் அகலம், பிக்சல்களில் (0 முதல் 40). 0 அதை அகற்றும்; மூல வடிவமைப்பு 10 பயன்படுத்துகிறது. முழுத்திரையில் வீடியோ எப்போதும் திரையை நிரப்பும்."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Hide the border with the controls"
+msgstr "கட்டுப்பாடுகளுடன் ஓரத்தையும் மறை"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "When the controls hide over the video, the border goes too and the video fills the window."
+msgstr "வீடியோவின் மேலுள்ள கட்டுப்பாடுகள் மறையும்போது ஓரமும் மறைந்து வீடியோ சாளரத்தை நிரப்பும்."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Move the window by dragging the video"
+msgstr "வீடியோவை இழுத்துச் சாளரத்தை நகர்த்து"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
+msgstr "சாளரத்தை நகர்த்த, தலைப்புப் பட்டையைப் போல வீடியோவைச் சுட்டியின் இடது பொத்தானால் இழுக்கவும். வீடியோவில் சொடுக்குகளும் இரட்டைச் சொடுக்குகளும் முன்பு போலவே வேலை செய்யும். வீடியோவுக்குள்ளேயே இழுக்க (360 பாகை வீடியோ) Shift-ஐ அழுத்திப் பிடிக்கவும். முழுத்திரையில் இல்லை."
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Edit theme…"
+msgstr "தீமைத் திருத்து…"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Slate"
+msgstr "ஸ்லேட்"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "VLC did not start properly with your theme last time, so its element rules are off. Its colors are kept."
+msgstr "கடந்த முறை உங்கள் தீமுடன் VLC சரியாகத் தொடங்கவில்லை, எனவே அதன் உறுப்பு விதிகள் அணைக்கப்பட்டுள்ளன. அதன் நிறங்கள் வைக்கப்பட்டுள்ளன."
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Turn on again"
+msgstr "மீண்டும் இயக்கு"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "That element is gone. Pick it again."
+msgstr "அந்த உறுப்பு இப்போது இல்லை. மீண்டும் தேர்ந்தெடுக்கவும்."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Choose a picture…"
+msgstr "படத்தைத் தேர்ந்தெடு…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The file could not be read."
+msgstr "கோப்பைப் படிக்க முடியவில்லை."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Copied. Paste it in a post to share it."
+msgstr "நகலெடுக்கப்பட்டது. பகிர ஒரு இடுகையில் ஒட்டவும்."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The clipboard does not hold a theme."
+msgstr "நகலகத்தில் தீம் இல்லை."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Import…"
+msgstr "இறக்கு…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Export…"
+msgstr "ஏற்றுமதி…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The file could not be saved."
+msgstr "கோப்பைச் சேமிக்க முடியவில்லை."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Panels"
+msgstr "பலகைகள்"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Hover"
+msgstr "சுட்டி மேலிருக்கும்போது"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Fields"
+msgstr "புலங்கள்"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Lines"
+msgstr "கோடுகள்"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Secondary text"
+msgstr "இரண்டாம் நிலை உரை"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Muted text"
+msgstr "மங்கிய உரை"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Disabled text"
+msgstr "முடக்கப்பட்ட உரை"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml
+msgid "Theme editor"
+msgstr "தீம் திருத்தி"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Pick an element"
+msgstr "உறுப்பைத் தேர்ந்தெடு"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Move to the other side"
+msgstr "மறுபக்கத்துக்கு நகர்த்து"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "This element"
+msgstr "இந்த உறுப்பு"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "All alike"
+msgstr "இதைப் போன்ற அனைத்தும்"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Themes"
+msgstr "தீம்கள்"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Start from"
+msgstr "இதிலிருந்து தொடங்கு"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "From a color…"
+msgstr "ஒரு நிறத்திலிருந்து…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Code"
+msgstr "குறியீடு"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Line %1"
+msgstr "வரி %1"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Not a color"
+msgstr "நிறம் அல்ல"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Unknown property"
+msgstr "தெரியாத பண்பு"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Not allowed in a theme"
+msgstr "தீமில் அனுமதி இல்லை"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Too large"
+msgstr "மிகப் பெரியது"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Cannot be read"
+msgstr "படிக்க முடியாது"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Saturation and brightness"
+msgstr "செறிவும் ஒளிர்வும்"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Hex color"
+msgstr "ஹெக்ஸ் நிறம்"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Shown slightly adjusted to stay readable."
+msgstr "படிக்கக்கூடியதாக இருக்கச் சற்று மாற்றிக் காட்டப்பட்டுள்ளது."
+
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorButtonList.qml
+msgid "In the player"
+msgstr "இயக்கியில்"
+
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml
+msgid "Redo"
+msgstr "மீண்டும் செய்"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "Change Picture"
+msgstr "படத்தை மாற்று"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "This picture could not be used"
+msgstr "இந்தப் படத்தைப் பயன்படுத்த முடியவில்லை"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "The file chosen for %1 is not a picture this player reads, or it could not be saved."
+msgstr "%1 க்குத் தேர்ந்தெடுத்த கோப்பு இந்த இயக்கி படிக்கக்கூடிய படம் அல்ல, அல்லது அதைச் சேமிக்க முடியவில்லை."
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Change Picture…"
+msgstr "படத்தை மாற்று…"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Choose a picture for %1"
+msgstr "%1 க்குப் படத்தைத் தேர்ந்தெடு"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Remove Picture"
+msgstr "படத்தை அகற்று"
+
+#: modules/gui/qt/player/trash_state.cpp
+msgid "The file could not be deleted."
+msgstr "கோப்பை நீக்க முடியவில்லை."

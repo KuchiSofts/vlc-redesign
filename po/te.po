@@ -39605,3 +39605,239 @@ msgstr "కిటికీ వెనుక ఉన్నదాన్ని పక
 #: modules/gui/qt/util/redesign_updater.cpp
 msgid "Close the other VLC windows first, then update."
 msgstr "ముందుగా VLC యొక్క ఇతర కిటికీలను మూసివేసి, తర్వాత నవీకరించండి."
+
+#: src/libvlc-module.c
+msgid "Sub-pictures display area"
+msgstr "ఉప-చిత్రాలు చూపే ప్రాంతం"
+
+#: src/libvlc-module.c
+msgid "Area to use to position and scale sub-pictures."
+msgstr "ఉప-చిత్రాలను ఉంచడానికి, వాటి పరిమాణం మార్చడానికి వాడే ప్రాంతం."
+
+#: src/libvlc-module.c
+msgid "Inside Video"
+msgstr "వీడియో లోపల"
+
+#: src/libvlc-module.c
+msgid "In Full Window"
+msgstr "మొత్తం విండోలో"
+
+#: src/libvlc-module.c
+msgid "Inside Cropped Video"
+msgstr "కత్తిరించిన వీడియో లోపల"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Choose pictures for artists"
+msgstr "కళాకారులకు చిత్రాలు ఎంచుకోండి"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Adds Change Picture and Remove Picture to the menu of an artist in Music > Artists (right click): the artist is shown with a picture of yours in place of the album cover. Turned off, the pictures are kept and not shown."
+msgstr "సంగీతం > కళాకారులు లో కళాకారుడి మెనూకు (కుడి క్లిక్) చిత్రం మార్చు, చిత్రం తీసివేయి జోడిస్తుంది: కళాకారుడు ఆల్బమ్ కవర్‌కు బదులు మీరు ఎంచుకున్న చిత్రంతో చూపబడతారు. ఆపివేసినప్పుడు చిత్రాలు ఉంచబడతాయి కానీ చూపబడవు."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Border around the video"
+msgstr "వీడియో చుట్టూ అంచు"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "The width of the border between the video and the edges of the window, in pixels (0 to 40). 0 removes it; the original design uses 10. In fullscreen the video always fills the screen."
+msgstr "వీడియోకు, విండో అంచులకు మధ్య అంచు వెడల్పు, పిక్సెల్‌లలో (0 నుండి 40). 0 దాన్ని తీసివేస్తుంది; అసలు రూపకల్పన 10 వాడుతుంది. పూర్తితెరలో వీడియో ఎల్లప్పుడూ తెరను నింపుతుంది."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Hide the border with the controls"
+msgstr "నియంత్రణలతో పాటు అంచును దాచు"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "When the controls hide over the video, the border goes too and the video fills the window."
+msgstr "వీడియోపై ఉన్న నియంత్రణలు దాగినప్పుడు అంచు కూడా మాయమై వీడియో విండోను నింపుతుంది."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Move the window by dragging the video"
+msgstr "వీడియోను లాగి విండోను కదిలించు"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
+msgstr "విండోను కదిలించడానికి, శీర్షిక పట్టీలాగే వీడియోను మౌస్ ఎడమ బటన్‌తో లాగండి. వీడియోపై క్లిక్‌లు, డబుల్ క్లిక్‌లు ఇంతకు ముందులాగే పనిచేస్తాయి. వీడియో లోపలే లాగడానికి (360 డిగ్రీల వీడియో) Shift నొక్కి పట్టుకోండి. పూర్తితెరలో కాదు."
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Edit theme…"
+msgstr "థీమ్‌ను సవరించు…"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Slate"
+msgstr "స్లేట్"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "VLC did not start properly with your theme last time, so its element rules are off. Its colors are kept."
+msgstr "గతసారి మీ థీమ్‌తో VLC సరిగ్గా ప్రారంభం కాలేదు, అందుకే దాని మూలక నియమాలు ఆపివేయబడ్డాయి. దాని రంగులు అలాగే ఉంటాయి."
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml
+msgid "Turn on again"
+msgstr "మళ్లీ ఆన్ చేయి"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "That element is gone. Pick it again."
+msgstr "ఆ మూలకం ఇక లేదు. దాన్ని మళ్లీ ఎంచుకోండి."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Choose a picture…"
+msgstr "చిత్రాన్ని ఎంచుకో…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The file could not be read."
+msgstr "ఫైల్‌ను చదవలేకపోయాం."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Copied. Paste it in a post to share it."
+msgstr "కాపీ అయింది. పంచుకోవడానికి దాన్ని ఒక పోస్ట్‌లో అతికించండి."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The clipboard does not hold a theme."
+msgstr "క్లిప్‌బోర్డ్‌లో థీమ్ లేదు."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Import…"
+msgstr "దిగుమతి…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Export…"
+msgstr "ఎగుమతి…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "The file could not be saved."
+msgstr "ఫైల్‌ను భద్రపరచలేకపోయాం."
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Panels"
+msgstr "ప్యానెల్‌లు"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Hover"
+msgstr "హోవర్ చేసినప్పుడు"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Fields"
+msgstr "ఫీల్డ్‌లు"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Lines"
+msgstr "గీతలు"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Secondary text"
+msgstr "రెండవ స్థాయి పాఠ్యం"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Muted text"
+msgstr "మసక పాఠ్యం"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Disabled text"
+msgstr "నిలిపివేసిన పాఠ్యం"
+
+#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml
+msgid "Theme editor"
+msgstr "థీమ్ ఎడిటర్"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Pick an element"
+msgstr "మూలకాన్ని ఎంచుకో"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Move to the other side"
+msgstr "మరో వైపుకు జరుపు"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "This element"
+msgstr "ఈ మూలకం"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "All alike"
+msgstr "ఇలాంటివన్నీ"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Themes"
+msgstr "థీమ్‌లు"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Start from"
+msgstr "ఇక్కడి నుండి ప్రారంభించు"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "From a color…"
+msgstr "ఒక రంగు నుండి…"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Code"
+msgstr "కోడ్"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Line %1"
+msgstr "పంక్తి %1"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Not a color"
+msgstr "రంగు కాదు"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Unknown property"
+msgstr "తెలియని లక్షణం"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Not allowed in a theme"
+msgstr "థీమ్‌లో అనుమతి లేదు"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Too large"
+msgstr "చాలా పెద్దది"
+
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml
+msgid "Cannot be read"
+msgstr "చదవలేము"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Saturation and brightness"
+msgstr "సంతృప్తత మరియు ప్రకాశం"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Hex color"
+msgstr "హెక్స్ రంగు"
+
+#: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml
+msgid "Shown slightly adjusted to stay readable."
+msgstr "చదవగలిగేలా ఉండటానికి కొద్దిగా సర్దుబాటు చేసి చూపబడింది."
+
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorButtonList.qml
+msgid "In the player"
+msgstr "ప్లేయర్‌లో"
+
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml
+msgid "Redo"
+msgstr "మళ్లీ చేయి"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "Change Picture"
+msgstr "చిత్రం మార్చు"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "This picture could not be used"
+msgstr "ఈ చిత్రాన్ని ఉపయోగించలేకపోయాం"
+
+#: modules/gui/qt/medialibrary/mlartistmodel.cpp
+msgid "The file chosen for %1 is not a picture this player reads, or it could not be saved."
+msgstr "%1 కోసం ఎంచుకున్న ఫైల్ ఈ ప్లేయర్ చదవగల చిత్రం కాదు, లేదా దాన్ని భద్రపరచలేకపోయాం."
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Change Picture…"
+msgstr "చిత్రం మార్చు…"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Choose a picture for %1"
+msgstr "%1 కోసం చిత్రాన్ని ఎంచుకో"
+
+#: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml
+msgid "Remove Picture"
+msgstr "చిత్రం తీసివేయి"
+
+#: modules/gui/qt/player/trash_state.cpp
+msgid "The file could not be deleted."
+msgstr "ఫైల్‌ను తొలగించలేకపోయాం."

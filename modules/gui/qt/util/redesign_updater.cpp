@@ -94,7 +94,10 @@ const char keySkipped[] = "redesign/update-skip";
 constexpr int downloadStepMs = 30 * 1000;
 // (a small update is a few megabytes, held in the memory until its checksum
 // is read: its size comes from the release's page, which nothing signs)
-constexpr qint64 largestDelta = qint64(256) * 1024 * 1024;
+[[maybe_unused]] constexpr qint64 largestDelta = qint64(256) * 1024 * 1024;
+// (no file of VLC is near this size: a number a damaged small update gives is
+// not asked of the memory)
+[[maybe_unused]] constexpr qint64 largestFile = qint64(1024) * 1024 * 1024;
 
 // The switches of the CI's test of the update through the app (#117,
 // extras/juxtopposed/ci/macos-app-update-test.sh). The test runs the released
@@ -490,15 +493,16 @@ QByteArray block(const char *blobs, qsizetype available, qint64 offset, qint64 l
     // would wrap round and pass)
     if (offset < 0 || length < 4 || offset > available || length > available - offset)
         return {};
+    // (its first four bytes say how large it unfolds: room for as much is
+    // taken before anything is unfolded)
+    if (qFromBigEndian<quint32>(blobs + offset) > largestFile)
+        return {};
     return qUncompress(reinterpret_cast<const uchar *>(blobs + offset), static_cast<qsizetype>(length));
 }
 
 bool bspatch(const QByteArray &old, const QByteArray &control, const QByteArray &diff,
              const QByteArray &extra, qint64 size, QByteArray &out)
 {
-    // (no file of VLC is near this size: a number a damaged delta gives is
-    // not asked of the memory)
-    constexpr qint64 largestFile = qint64(1024) * 1024 * 1024;
     if (control.size() % 24 || size < 0 || size > largestFile)
         return false;
     out = QByteArray(static_cast<qsizetype>(size), Qt::Uninitialized);
@@ -608,12 +612,12 @@ bool prepareHelper(const QString &dir)
     return true;
 }
 
-#ifdef __linux__
+#if !defined(_WIN32) && !defined(__APPLE__)
 // The AppImage this program runs from, or nothing. Every program an AppImage
 // starts inherits its APPIMAGE variable: it counts only when this program's
 // own file is inside that image's mounted folder (APPDIR), else a copy from
 // a package, started by another AppImage, would write over that one's file.
-QString runningAppImage()
+[[maybe_unused]] QString runningAppImage()
 {
     const QString image = qEnvironmentVariable("APPIMAGE");
     const QString mounted = qEnvironmentVariable("APPDIR");
@@ -1605,7 +1609,7 @@ QString RedesignUpdater::stageStep(const QByteArray &delta, const QString &dir, 
         const QString path = file.value(QLatin1String("path")).toString();
         const qint64 size = file.value(QLatin1String("size")).toInteger(-1);
         const qint64 offset = file.value(QLatin1String("offset")).toInteger(-1);
-        if (!safeRelativePath(path) || size < 0)
+        if (!safeRelativePath(path) || size < 0 || size > largestFile)
             return qtr("The update is damaged.");
         const QString target = staged + QLatin1Char('/') + path;
         QByteArray data;
@@ -1623,9 +1627,14 @@ QString RedesignUpdater::stageStep(const QByteArray &delta, const QString &dir, 
             if (parts.size() != 3)
                 return qtr("The update is damaged.");
             const qint64 c = parts[0].toInteger(), d = parts[1].toInteger(), e = parts[2].toInteger();
+            // (where the second and the third part start: numbers of the
+            // update's own, added with care)
+            qint64 second = 0, third = 0;
+            if (c < 4 || d < 4 || e < 4 || qAddOverflow(offset, c, &second) || qAddOverflow(second, d, &third))
+                return qtr("The update is damaged.");
             const QByteArray control = block(blobs, available, offset, c);
-            const QByteArray diff = block(blobs, available, offset + c, d);
-            const QByteArray extra = block(blobs, available, offset + c + d, e);
+            const QByteArray diff = block(blobs, available, second, d);
+            const QByteArray extra = block(blobs, available, third, e);
             if (!bspatch(old, control, diff, extra, size, data))
                 return qtr("The update is damaged.");
         } else {
@@ -2043,18 +2052,30 @@ void RedesignUpdater::downloadInstaller(const QString &expectedSha256)
                         held = QStringLiteral("\\\\") + held.mid(8);
                     else if (held.startsWith(QLatin1String("\\\\?\\")))
                         held = held.mid(4);
-                    if (held.isEmpty()) {
+                    if (length >= 1024) {
+                        // (a path that long is not the folder made here)
                         CloseHandle(lock);
                         saved->lock = nullptr;
                         QFile::remove(saved->path);
                         saved->error = qtr("The installer couldn't be started.");
                         return;
                     }
-                    saved->path = QDir::fromNativeSeparators(held);
+                    // (no answer: a drive the system has no letter's name
+                    // for, as some RAM disks are. The path it was saved by
+                    // then, as before; the file is still the one kept open.)
+                    if (!held.isEmpty())
+                        saved->path = QDir::fromNativeSeparators(held);
 #endif
                     saved->error = publisherMismatch(saved->path);
-                    if (!saved->error.isEmpty())
+                    if (!saved->error.isEmpty()) {
+#ifdef _WIN32
+                        // (let go first: the file kept open is not removed)
+                        if (saved->lock)
+                            CloseHandle(static_cast<HANDLE>(saved->lock));
+                        saved->lock = nullptr;
+#endif
                         QFile::remove(saved->path);
+                    }
                 }
 #ifdef __APPLE__
                 // The application of the zip (or of the image) copied next to

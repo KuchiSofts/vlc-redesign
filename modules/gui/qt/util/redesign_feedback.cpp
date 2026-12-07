@@ -14,6 +14,7 @@
 
 #include <QClipboard>
 #include <QCoreApplication>
+#include <QDir>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QList>
@@ -61,7 +62,13 @@ QString installType()
 #elif defined(Q_OS_MACOS)
     return QStringLiteral("macOS app (.dmg)");
 #else
-    if (qEnvironmentVariableIsSet("APPIMAGE"))
+    // (the AppImage this copy runs from, not one that only started it: every
+    // program an AppImage starts inherits its variables. As the updater
+    // tells, runningAppImage)
+    const QString mounted = QDir(qEnvironmentVariable("APPDIR")).canonicalPath();
+    if (qEnvironmentVariableIsSet("APPIMAGE") && !qEnvironmentVariable("APPDIR").isEmpty() && !mounted.isEmpty()
+        && QFileInfo(QCoreApplication::applicationFilePath()).canonicalFilePath()
+               .startsWith(mounted + QLatin1Char('/')))
         return QStringLiteral("Linux AppImage");
     // a package puts the program under /usr (deb, rpm) or /app (Flatpak)
     if (qEnvironmentVariableIsSet("FLATPAK_ID")

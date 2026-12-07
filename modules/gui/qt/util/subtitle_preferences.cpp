@@ -208,8 +208,10 @@ QString SubtitlePreferences::iso639_2(const QString &code)
         // subtitle's file name, and a service may answer anything)
         for (const QChar c : code)
         {
-            const char16_t letter = c.toLower().unicode();
-            if (letter < u'a' || letter > u'z')
+            // (the letter as it is: some signs of other alphabets become
+            // one of these when made small)
+            const char16_t letter = c.unicode();
+            if (!((letter >= u'a' && letter <= u'z') || (letter >= u'A' && letter <= u'Z')))
                 return QString();
         }
         return code;

@@ -16,7 +16,7 @@ import VLC.Widgets as Widgets
 // account; Remove (Add a service brings it back). Smart: a service of one
 // language says which turns it on, a service whose credentials a search found
 // refused or that asked to wait says so. Kept when the settings are (save),
-// but a check that works the first time turns its service on at once
+// and a check that works the first time turns its switch on (saved with them)
 SettingsSectionTitle {
     id: root
     text: qsTr("Subtitle services")
@@ -83,7 +83,9 @@ SettingsSectionTitle {
             const on = wanted && (!service || complete(service))
             // off only for want of its key or account: back to never
             // switched, so a key that works later turns it on by itself
-            if (wanted && !on)
+            // (and an "on" kept without them before, shown off, not touched)
+            const keptWithout = !entry.touched && initial.saved === true && initial.on === false
+            if (!on && (wanted || keptWithout))
                 SubtitleFinder.forgetServiceSwitch(id)
             // (only what changed: a service never switched keeps its default)
             else if (on !== initial.on || (service !== undefined && on !== service.saved))

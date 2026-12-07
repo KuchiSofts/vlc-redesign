@@ -17,12 +17,15 @@ class MainCtx;
 Q_MOC_INCLUDE("maininterface/mainctx.hpp")
 
 // The play bar's Delete file button (TrashButton.qml, discussion #288). ask()
-// takes the file playing and its item of the queue, asks (the file named),
-// then the next item plays (when that file still does), the item leaves the
-// queue and the file goes to the Recycle Bin (the Trash on macOS and Linux);
-// a drive without one deletes it for good only after a second yes. The move
-// is tried again for a few seconds while the player still has the file open
-// (Windows), by a job that outlives the button (it goes with the player view).
+// takes the file playing and its item of the queue, asks (the file named,
+// its whole path under the question), then the file goes to the Recycle Bin
+// (the Trash on macOS and Linux), the next item plays (when that file still
+// does) and the item leaves the queue; a file no Recycle Bin takes is deleted
+// for good only after a second yes. Where the player's open file cannot be
+// moved (Windows), the next item plays first and the move is tried again for
+// a few seconds, by a job that outlives the button (it goes with the player
+// view). An entry played from inside an archive is not a file: no button.
+// The file's facts and its removal are read off the interface's thread.
 class TrashState : public QObject
 {
     Q_OBJECT
@@ -58,6 +61,11 @@ signals:
 private:
     QPointer<MainCtx> m_ctx;
     QUrl m_url;
+    // the url's file, once it is one; whether a Recycle Bin takes it
+    QString m_path;
+    bool m_trash = false;
+    // (the check under way: an older one's answer is dropped)
+    quint64 m_check = 0;
     bool m_available = false;
     bool m_busy = false;
     QString m_error;

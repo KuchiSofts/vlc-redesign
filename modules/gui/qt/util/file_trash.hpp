@@ -12,10 +12,18 @@
 
 namespace FileTrash
 {
-// Whether the file's drive has a Recycle Bin. A network share has none, and
-// Windows would then delete the file for good without a word, so it is asked
-// first. Elsewhere QFile::moveToTrash fails by itself when there is no trash.
+// Whether the file would go to a Recycle Bin: its drive has one (a network
+// share has none), the user did not turn it off, and it is not smaller than
+// the file. Windows deletes such a file for good, so it is asked first.
+// Elsewhere QFile::moveToTrash fails by itself when there is no trash; in a
+// Flatpak there is none the desktop shows.
+// (reads the disk and the registry: not on the interface's thread for a file
+// that may be on a network)
 bool hasTrash(const QString &localPath);
+
+// Whether no program holds the file in a way that stops its removal now
+// (Windows; elsewhere a file in use can be removed)
+bool canRemoveNow(const QString &localPath);
 
 // Whether the file can be deleted: it is writable, and its folder (not on
 // Windows, where the folders' read-only mark means something else)

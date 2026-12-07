@@ -26,5 +26,7 @@ RedesignIconButton {
     // button may go with the player view meanwhile)
     onClicked: Qt.callLater(state.ask)
 
-    TrashState { id: state; ctx: MainCtx; url: Player.url }
+    // (nothing playing: the player keeps the address of its last file, which
+    // the bar no longer shows)
+    TrashState { id: state; ctx: MainCtx; url: Player.hasInput ? Player.url : "" }
 }

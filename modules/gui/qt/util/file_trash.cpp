@@ -19,23 +19,99 @@
 #ifdef _WIN32
 #include <windows.h>
 #include <shellapi.h>
+#include <cwchar>
 #include <string>
 #endif
 
 namespace FileTrash
 {
+#ifdef _WIN32
+namespace
+{
+// The path as the system's own calls take one of any length
+std::wstring nativePath(const QString &localPath)
+{
+    const QString native = QDir::toNativeSeparators(QFileInfo(localPath).absoluteFilePath());
+    if (native.length() < MAX_PATH - 12 || native.startsWith(QLatin1String("\\\\?\\")))
+        return native.toStdWString();
+    if (native.startsWith(QLatin1String("\\\\")))
+        return (QStringLiteral("\\\\?\\UNC\\") + native.mid(2)).toStdWString();
+    return (QStringLiteral("\\\\?\\") + native).toStdWString();
+}
+
+bool registryNumber(const wchar_t *key, const wchar_t *name, DWORD &value)
+{
+    DWORD size = sizeof(value);
+    return RegGetValueW(HKEY_CURRENT_USER, key, name, RRF_RT_REG_DWORD, nullptr, &value, &size) == ERROR_SUCCESS;
+}
+}
+#endif
+
 bool hasTrash(const QString &localPath)
 {
 #ifdef _WIN32
-    const std::wstring path = QDir::toNativeSeparators(localPath).toStdWString();
+    const std::wstring path = nativePath(localPath);
     wchar_t root[MAX_PATH + 1];
     if (!GetVolumePathNameW(path.c_str(), root, MAX_PATH + 1))
         return false;
     if (GetDriveTypeW(root) == DRIVE_REMOTE)
         return false;
+
+    // The Recycle Bin as the user set it. "Don't move files to the Recycle
+    // Bin" (for every drive by a policy, or for this one), or a bin smaller
+    // than the file: Windows deletes such a file for good.
+    DWORD number = 0;
+    if (registryNumber(L"Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer", L"NoRecycleFiles", number)
+        && number != 0)
+        return false;
+    wchar_t volume[64];
+    if (GetVolumeNameForVolumeMountPointW(root, volume, 64))
+    {
+        // "\\?\Volume{...}\": the drive's settings are kept under its {...}
+        const std::wstring name(volume);
+        const size_t open = name.find(L'{');
+        const size_t close = name.find(L'}');
+        if (open != std::wstring::npos && close != std::wstring::npos && close > open)
+        {
+            const std::wstring key = L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\BitBucket\\Volume\\"
+                                     + name.substr(open, close - open + 1);
+            if (registryNumber(key.c_str(), L"NukeOnDelete", number) && number != 0)
+                return false;
+            // (in megabytes)
+            if (registryNumber(key.c_str(), L"MaxCapacity", number)
+                && QFileInfo(localPath).size() > qint64(number) * 1024 * 1024)
+                return false;
+        }
+    }
+
     SHQUERYRBINFO info = {};
     info.cbSize = sizeof(info);
-    return SUCCEEDED(SHQueryRecycleBinW(root, &info));
+    // (the shell takes a drive's root without the long path's prefix)
+    const wchar_t *const shellRoot = wcsncmp(root, L"\\\\?\\", 4) == 0 ? root + 4 : root;
+    return SUCCEEDED(SHQueryRecycleBinW(shellRoot, &info));
+#else
+    Q_UNUSED(localPath);
+    // In a Flatpak the program sees its own data folder and the folders it
+    // was given, each a place of its own: a file moved "to the Trash" lands
+    // in a hidden folder beside it (.Trash-<user>), which the desktop's
+    // Trash neither shows nor empties. No Trash there, said as it is.
+    static const bool sandboxed = QFile::exists(QStringLiteral("/.flatpak-info"));
+    return !sandboxed;
+#endif
+}
+
+bool canRemoveNow(const QString &localPath)
+{
+#ifdef _WIN32
+    // (opened as a removal opens it, with every kind of sharing: refused
+    // while a program has the file open without sharing its removal)
+    const HANDLE file = CreateFileW(nativePath(localPath).c_str(), DELETE,
+                                    FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
+                                    FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
+    if (file == INVALID_HANDLE_VALUE)
+        return false;
+    CloseHandle(file);
+    return true;
 #else
     Q_UNUSED(localPath);
     return true;

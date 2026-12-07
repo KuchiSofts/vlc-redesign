@@ -33,15 +33,18 @@ What is being worked on, updated as it changes (2026-12-07):
   again: the palettes' new colours for a hovered and a pressed tool button (`systempalette.cpp`, the
   System and the GTK palettes: a box under the pointer of every plain button of the bars, and with the
   System colours a 5 % box at rest), kept out by a new check in `design/tools/check_qml.py`; and the
-  player's hotkeys going off while a panel of the control bar is open (Space pressed a switch of the
-  Effects panel again and the film played on): they stay on, as before. Checked on the builds of
-  `9d799d663f`: Windows (x64, ARM64), Linux (x64, ARM64) and the tests green, the launch tests without a
-  QML warning; on Windows the player is the same picture, pixel for pixel, as the build of before the
-  merge, at rest, with the pointer on Next and with it on a chapter of the seek bar (the merge as first
-  made drew a box there and logged the warning); 8 starts each in turns, the window after 0.6-1.4 s
-  (before: 0.7-2.2 s on the same busy PC); a 6 minute soak of clip changes and seeks +5.0 MB and +2
-  handles (before: +4.9 MB, +3); playing 5 %, paused and stopped under 1 % of one core. macOS (both
-  architectures) built and passed its launch test on the merge.
+  player view's hotkey flag bound to "no menu of the control bar is open": it is set for as long as the
+  player is shown, as before. (The redesign's own panels, Effects, Settings, HDR and the tracks, turn the
+  shortcuts off themselves while they are open, so the line only reaches the speed and teletext popups;
+  with the Effects or the tracks panel open Space does nothing on the build of before, on the merge as
+  first made and on this one.) Checked on the builds of
+  `9d799d663f`: Windows (x64, ARM64), Linux (x64, ARM64), macOS (x64, arm64) and the tests green, the
+  launch tests without a QML warning; on Windows the player is the same picture, pixel for pixel, as the
+  build of before the merge, at rest, with the pointer on Next and with it on a chapter of the seek bar
+  (the merge as first made drew a box there and logged the warning); 8 starts each in turns, the window
+  after 0.6-1.4 s (before: 0.7-2.2 s on the same busy PC); a 6 minute soak of clip changes and seeks
+  +4.5 MB and no more handles (before: +4.9 MB, +3 handles); playing 5 %, paused and stopped under 1 % of
+  one core.
 - 🟡 **The window moved by a drag on the video** (discussion #285, its author's second request, 12-03; written
   2026-12-07): `redesign/video-drag-window`, off by default (Settings > Interface > Window). VideoSurface keeps
   a plain left press (as the hold for 2x does) until it is known what it is: a release is the click the video

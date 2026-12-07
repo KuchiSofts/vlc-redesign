@@ -141,12 +141,13 @@ FocusScope {
 
     // Events
 
-    // (VLC Redesign: the hotkeys stay on while a panel of the control bar is
-    // open, as before. VideoLAN turns them off there since 2026-12, for the
-    // keyboard to walk their small menus; here the panels are whole pages
-    // (Effects, Settings, HDR, Languages and tracks, Speed): Space pressed
-    // one of their switches again and the film played on, and the arrows,
-    // F and M did nothing)
+    // (VLC Redesign: set for as long as the player is shown, as before.
+    // VideoLAN binds it to "no menu of the control bar is open" since
+    // 2026-12, for the keyboard to walk their small menus. The redesign's
+    // panels (Effects, Settings, HDR, Languages and tracks) turn the
+    // shortcuts off themselves while they are open, with
+    // MainCtx.useGlobalShortcuts; the binding would only reach the two small
+    // popups left, of the speed and the teletext buttons)
     Component.onCompleted: MainCtx.preferHotkeys = true
     Component.onDestruction: MainCtx.preferHotkeys = false
 

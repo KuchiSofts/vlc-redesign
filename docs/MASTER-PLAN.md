@@ -364,6 +364,7 @@ What is being worked on, updated as it changes (2026-12-07):
   it needs real input, i.e. Windows Sandbox, which was busy. Checked later the same day in Windows Sandbox (real
   mouse and keys inside it only: qa\sandbox\d124.wsb): a Home card dragged into the empty queue is added, Space
   plays the queue, S stops, Ctrl+1 plays the media played last.
+- 🟡 **0.9.6** (started 2026-12-07): fixes as the issues bring them; #282 waits for its reporter.
 - ✅ **0.9.5** (2026-12-07, an update release of every app: desktop, Android 0.9.5, Samsung TV 0.9.5): fixes as the issues bring them. #282 THIRD CAUSE (2026-12-07; the
   reporter wrote on 12-04 that it came back, with a recording: the mouse dead, the keyboard and the drawing
   alive, the seek bar's tool tip moving only when the application comes back): the interface's window was

@@ -15,6 +15,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Changed
+
+- Version 0.9.6 started (VLC_REDESIGN_VERSION).
+
 ## [0.9.5] · 2026-12-07
 
 An update release of every app: the theme editor (17 themes to start from, your own colors, fonts and icons

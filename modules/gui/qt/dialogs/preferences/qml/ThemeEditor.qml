@@ -1773,6 +1773,17 @@ Window {
                     boundsBehavior: Flickable.StopAtBounds
                     // (the code moved sideways stays off the frame's border)
                     clip: true
+                    // (Qt's text field cuts its text to this view as it draws it,
+                    // and draws it again when the view moves or the text changes,
+                    // not when the view grows: the lines newly in view stayed
+                    // blank until the code was scrolled, after the code's panel
+                    // was made taller or the list of unread lines went)
+                    function redrawCode() {
+                        if (codeArea)
+                            codeArea.update()
+                    }
+                    onWidthChanged: redrawCode()
+                    onHeightChanged: redrawCode()
                     T.ScrollBar.vertical: Widgets.ScrollBarExt {
                         colorContext.palette: VLCStyle.palette
                         policy: codeFlick.contentHeight > codeFlick.height ? T.ScrollBar.AlwaysOn : T.ScrollBar.AlwaysOff

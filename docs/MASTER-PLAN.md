@@ -25,15 +25,23 @@ What is being worked on, updated as it changes (2026-12-07):
   their design's; the property is there and nothing of ours reads it), See All as a chevron, the tracks
   panel and its button (ours opens, closes and places the panel itself), the play button without a hover
   shadow, the mixer's matrix to mono and stereo. Taken: a second click closes a toolbar popup,
-  PropertyChanges in Qt 6's form, an arrow key with nowhere to go is left to the hotkeys. The review of
+  PropertyChanges in Qt 6's form (but for a chapter's two states in `SliderBar.qml`: they name the seek
+  bar, the root of another component, and Qt 6.8 answered "Cannot assign to non-existent property" each
+  time the pointer went over a chapter, so those name it as a target again), an arrow key with nowhere to
+  go is left to the hotkeys. The review of
   the merge found two halves of their `flat` change that had merged in without a conflict, both taken out
   again: the palettes' new colours for a hovered and a pressed tool button (`systempalette.cpp`, the
   System and the GTK palettes: a box under the pointer of every plain button of the bars, and with the
   System colours a 5 % box at rest), kept out by a new check in `design/tools/check_qml.py`; and the
   player's hotkeys going off while a panel of the control bar is open (Space pressed a switch of the
-  Effects panel again and the film played on): they stay on, as before. Windows (x64, ARM64), Linux
-  (x64, ARM64) and the tests built and passed on the merge; macOS and the look against the build of
-  before are checked on the build with these fixes.
+  Effects panel again and the film played on): they stay on, as before. Checked on the builds of
+  `9d799d663f`: Windows (x64, ARM64), Linux (x64, ARM64) and the tests green, the launch tests without a
+  QML warning; on Windows the player is the same picture, pixel for pixel, as the build of before the
+  merge, at rest, with the pointer on Next and with it on a chapter of the seek bar (the merge as first
+  made drew a box there and logged the warning); 8 starts each in turns, the window after 0.6-1.4 s
+  (before: 0.7-2.2 s on the same busy PC); a 6 minute soak of clip changes and seeks +5.0 MB and +2
+  handles (before: +4.9 MB, +3); playing 5 %, paused and stopped under 1 % of one core. macOS (both
+  architectures) built and passed its launch test on the merge.
 - 🟡 **The window moved by a drag on the video** (discussion #285, its author's second request, 12-03; written
   2026-12-07): `redesign/video-drag-window`, off by default (Settings > Interface > Window). VideoSurface keeps
   a plain left press (as the hold for 2x does) until it is known what it is: a release is the click the video

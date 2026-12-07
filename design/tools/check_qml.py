@@ -335,12 +335,9 @@ def meson_modules():
             for path in re.findall(r"'([^']+\.qml)'", body):
                 files[re.sub(r"^(\.\./)+", "", path)] = (target.group(1), key == "singletons")
     # (a file built only with an option: qml_<module>_extra_files += '...',
-    # in this list or in the Qt module's own meson.build, which decides it
-    # before the list is read and names the file through files())
-    top = (QT / "meson.build").read_text(encoding="utf-8")
-    top = re.sub(r"(?m)^((?:[^'#\n]|'[^'\n]*')*)#.*$", r"\1", top)
-    extra = r"qml_(\w+?)_extra_files\s*\+=\s*(?:files\(\s*)?'([^']+\.qml)'"
-    for target, path in re.findall(extra, text) + re.findall(extra, top):
+    # in this list only: one named in the Qt module's own meson.build is not
+    # counted, this list starts each of those variables empty)
+    for target, path in re.findall(r"qml_(\w+?)_extra_files\s*\+=\s*'([^']+\.qml)'", text):
         files[re.sub(r"^(\.\./)+", "", path)] = (target, False)
     return files, uris
 
@@ -520,21 +517,43 @@ def check_tool_button_palette():
     if len(blocks) != 2:
         problems.append(f"{rel}: the tool button of the two palettes not found ({len(blocks)})")
     for block in blocks:
-        for state in re.findall(r"setColor\(CS, C::Bg, C::Primary, C::(Hovered|Pressed)\b", block):
-            problems.append(f"{rel}: a background for the {state.lower()} tool button")
-        for value in re.findall(r"setColor\(CS, C::Bg, C::Primary, C::Normal,\s*([^;]*?)\);", block):
-            if value != "Qt::transparent":
+        for section, state, value in re.findall(
+                r"setColor\(\s*CS,\s*C::(Bg|Fg),\s*C::Primary,\s*C::(\w+),\s*([^;]*?)\);", block):
+            if section == "Bg" and state != "Normal":
+                problems.append(f"{rel}: a background for the {state.lower()} tool button")
+            elif section == "Bg" and value != "Qt::transparent":
                 problems.append(f"{rel}: the tool button at rest is {value}, not Qt::transparent")
-    for rel, call, rest in (("style/systempalettethemeprovider.cpp", "setQtColor", ("buttonBgNormal",)),
-                            ("style/gtkthemeprovider/gtkthemeprovider.cpp", "setGtkColor", ())):
-        block = re.search(r"auto CS = VQTC_SET_TOOL_BUTTON;(.*?)\n    \}", code(rel), flags=re.S)
-        if not block:
-            problems.append(f"{rel}: the tool button not found")
-            continue
-        for state, value in re.findall(call + r"\(obj, CS, VQTC_SECTION_BG, VQTC_NAME_PRIMARY, VQTC_STATE_(\w+),\s*(\w+)\)",
-                                       block.group(1)):
-            if state in ("NORMAL", "DISABLED") and value in rest:
-                continue
+            elif section == "Fg" and state == "Pressed":
+                # (without it a pressed icon keeps the colour at rest, 60 %)
+                problems.append(f"{rel}: a colour of its own for the pressed tool button's icon")
+
+    own = r"\(\s*obj,\s*CS,\s*VQTC_SECTION_BG,\s*VQTC_NAME_PRIMARY,\s*VQTC_STATE_(\w+),\s*([^;]*?)\);"
+    # the System colours: the system's button colour for every state, then the
+    # fork's two lines that take it away at rest (and from a disabled button)
+    rel = "style/systempalettethemeprovider.cpp"
+    block = re.search(r"auto CS = VQTC_SET_TOOL_BUTTON;(.*?)\n    \}", code(rel), flags=re.S)
+    if not block:
+        problems.append(f"{rel}: the tool button not found")
+    else:
+        text = block.group(1)
+        found = re.findall("setQtColor" + own, text)
+        for state, value in found:
+            if not (state in ("NORMAL", "DISABLED") and value == "buttonBgNormal"):
+                problems.append(f"{rel}: a background of its own ({value}) for the {state.lower()} tool button")
+        for state in ("NORMAL", "DISABLED"):
+            if (state, "buttonBgNormal") not in found:
+                problems.append(f"{rel}: the {state.lower()} tool button is not given buttonBgNormal"
+                                " (the system's button colour shows behind every icon)")
+        last = max((m.end() for m in re.finditer("setQtColor" + own, text)), default=0)
+        if re.search(r"setQtColorSetBg\(\s*obj,\s*CS,\s*VQTC_NAME_PRIMARY", text[last:]):
+            problems.append(f"{rel}: the system's button colour is written after the lines that take it away at rest")
+    # GTK: the theme's own colours, none written over them
+    rel = "style/gtkthemeprovider/gtkthemeprovider.cpp"
+    block = re.search(r"auto CS = VQTC_SET_TOOL_BUTTON;(.*?)\n    \}", code(rel), flags=re.S)
+    if not block:
+        problems.append(f"{rel}: the tool button not found")
+    else:
+        for state, value in re.findall("setGtkColor" + own, block.group(1)):
             problems.append(f"{rel}: a background of its own ({value}) for the {state.lower()} tool button")
     return problems
 

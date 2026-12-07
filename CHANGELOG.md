@@ -18,6 +18,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 ### Changed
 
 - Version 0.9.6 started (VLC_REDESIGN_VERSION).
+- VideoLAN's master merged up to `5700a14d88` (2026-12-07, 1 commit): a crash on quit in the skins2 interface.
 
 ## [0.9.5] · 2026-12-07
 

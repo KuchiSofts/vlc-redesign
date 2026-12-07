@@ -39,9 +39,10 @@ namespace
 {
 
 // The pictures chosen for artists (MLArtist::chosenPicture()): the folder is
-// listed once, at the first artist shown with the option on; with no picture
-// chosen an artist costs one test of an empty table, with the option off
-// one read of a flag.
+// listed once, at the first artist read from the library with the option on
+// (turned on while the program runs: at the first artist shown); with no
+// picture chosen an artist costs one test of an empty table, with the option
+// off one read of a flag.
 std::atomic<bool> chosenPicturesShown { false };
 
 struct ChosenPictures
@@ -241,6 +242,16 @@ MLArtist::MLArtist(const vlc_ml_artist_t* _data)
     , m_nbTracks( _data->i_nb_tracks )
 {
     assert( _data );
+
+    // VLC Redesign (discussion #290): the folder of the chosen pictures is
+    // listed here, on the library's thread, before a list shows the artist
+    // (the lists read the pictures on the UI thread)
+    if( chosenPicturesShown.load( std::memory_order_relaxed ) )
+    {
+        ChosenPictures &pictures = chosenPictures();
+        QMutexLocker locker( &pictures.mutex );
+        listChosenPictures( pictures );
+    }
 }
 
 QString MLArtist::getName() const

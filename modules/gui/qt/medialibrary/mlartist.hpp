@@ -43,8 +43,8 @@ public:
     // <user data>/artist-pictures/<key of the name>-<time written>.png.
     // A list of artists reads the picture when it shows the artist
     // (MLArtistModel, the "cover" role), so a change shows at once and
-    // nothing is kept in the artist. Any thread. The last two read and write
-    // files: not for the UI thread.
+    // nothing is kept in the artist. Any thread. Save and remove read and
+    // write files: not for the UI thread.
 
     // The name an artist's picture is kept by: the artist's name; a fixed
     // one for the library's "Unknown Artist" and "Various Artist", whose

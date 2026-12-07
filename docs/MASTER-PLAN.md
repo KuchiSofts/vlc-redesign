@@ -143,7 +143,8 @@ What is being worked on, updated as it changes (2026-12-03):
   taken from an album, and no way back to it once another is set (IArtist::setThumbnail), so the chosen ones
   are kept beside it, by the artist's name: `<user data>/artist-pictures/<32 digits of the name's
   SHA-1>-<time>.png`, at most 1024 px (a rebuilt library keeps them; Remove gives the album's back).
-  MLArtist reads the folder once (a table in memory: an artist costs nothing while no picture is chosen);
+  The folder is read once, on the library's thread (a table in memory: an artist costs nothing while no
+  picture is chosen);
   the file is written on the library's thread, whole or not at all. After its review (12-07): a list read
   again shows nothing new (it is compared with the one on screen by the ids of its rows), so the picture is
   no longer kept in the artist: the lists read it when they show the artist (`MLArtistModel`, the `cover`

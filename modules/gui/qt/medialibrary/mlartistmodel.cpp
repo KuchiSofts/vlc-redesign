@@ -23,6 +23,7 @@
 #include "dialogs/dialogs_provider.hpp"
 #include "widgets/native/redesign_message_box.hpp"
 
+#include <QGuiApplication>
 #include <QList>
 
 namespace
@@ -69,6 +70,34 @@ MLArtistModel::MLArtistModel(QObject *parent)
     : MLBaseModel(parent)
 {
     artistModels().append(this);
+
+    // The user comes back to this window: another one (New Window is a
+    // program of its own) may have changed a picture meanwhile. The folder
+    // is listed again on the library's thread, once for all the lists, and
+    // they are told when a picture is not the one it was.
+    QGuiApplication *const app = qobject_cast<QGuiApplication *>(QCoreApplication::instance());
+    if (!app)
+        return;
+    connect(app, &QGuiApplication::applicationStateChanged, this, [this](const Qt::ApplicationState state)
+    {
+        if (state != Qt::ApplicationActive || !m_mediaLib || artistModels().constFirst() != this)
+            return;
+        struct Ctx {
+            bool changed = false;
+        };
+        m_mediaLib->runOnMLThread<Ctx>(m_mediaLib,
+        //ML thread
+        [](vlc_medialibrary_t *, Ctx &ctx)
+        {
+            ctx.changed = MLArtist::lookChosenPictures();
+        },
+        //UI thread
+        [](quint64, Ctx &ctx)
+        {
+            if (ctx.changed)
+                artistPicturesChangedEverywhere();
+        }, ARTIST_PICTURES_QUEUE);
+    });
 }
 
 MLArtistModel::~MLArtistModel()

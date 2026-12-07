@@ -27,8 +27,6 @@
 #include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
-#include <QElapsedTimer>
-#include <QFileInfo>
 #include <QHash>
 #include <QImage>
 #include <QImageReader>
@@ -44,7 +42,10 @@ namespace
 // listed once, at the first artist read from the library with the option on
 // (turned on while the program runs: at the first artist shown); with no
 // picture chosen an artist costs one test of an empty table, with the option
-// off one read of a flag.
+// off one read of a flag. Another window (New Window is a program of its
+// own) may change the pictures: the folder is listed again when the user
+// comes back to this one (MLArtist::lookChosenPictures(), on the library's
+// thread), never while a list is drawn.
 std::atomic<bool> chosenPicturesShown { false };
 
 struct ChosenPictures
@@ -54,10 +55,6 @@ struct ChosenPictures
     QString folder;
     // the key of an artist's name -> the name of its file in the folder
     QHash<QString, QString> files;
-    // When the folder was last looked at and its date then: another window
-    // (New Window is a program of its own) may change the pictures.
-    QElapsedTimer looked;
-    QDateTime changed;
 };
 
 ChosenPictures &chosenPictures()
@@ -89,20 +86,14 @@ QString pictureKey(const QString &artistName)
 
 // (the mutex is held) The files of the folder, sorted by name: of two files
 // of one artist the one written last is kept (its name ends with the time).
-// Listed once, then again when the folder's date changed (looked at once a
-// second at most: an artist read from the library costs no look at the disk).
-void listChosenPictures(ChosenPictures &pictures)
+// Listed once; `again`: once more (not for the UI thread). True when the
+// pictures are not the ones they were.
+bool listChosenPictures(ChosenPictures &pictures, const bool again = false)
 {
     if (pictures.listed)
     {
-        if (pictures.folder.isEmpty() || (pictures.looked.isValid() && pictures.looked.elapsed() < 1000))
-            return;
-        pictures.looked.start();
-        const QDateTime changed = QFileInfo(pictures.folder).lastModified();
-        if (changed == pictures.changed)
-            return;
-        pictures.changed = changed;
-        pictures.files.clear();
+        if (!again || pictures.folder.isEmpty())
+            return false;
     }
     else
     {
@@ -110,19 +101,22 @@ void listChosenPictures(ChosenPictures &pictures)
 
         char *dir = config_GetUserDir(VLC_USERDATA_DIR);
         if (!dir)
-            return;
+            return false;
         pictures.folder = QString::fromUtf8(dir) + QStringLiteral("/artist-pictures");
         free(dir);
-        pictures.looked.start();
-        pictures.changed = QFileInfo(pictures.folder).lastModified();
     }
 
+    QHash<QString, QString> files;
     const QStringList names = QDir(pictures.folder).entryList({ QStringLiteral("*.png") }, QDir::Files, QDir::Name);
     for (const QString &name : names)
     {
         if (name.indexOf(QLatin1Char('-')) == PICTURE_KEY_LENGTH)
-            pictures.files.insert(name.left(PICTURE_KEY_LENGTH), name);
+            files.insert(name.left(PICTURE_KEY_LENGTH), name);
     }
+    if (files == pictures.files)
+        return false;
+    pictures.files = files;
+    return true;
 }
 
 } // anonymous namespace
@@ -167,6 +161,17 @@ QString MLArtist::chosenPicture(const QString &artistName)
     return QUrl::fromLocalFile(pictures.folder + QLatin1Char('/') + file.value()).toString();
 }
 
+bool MLArtist::lookChosenPictures()
+{
+    if (!chosenPicturesShown.load(std::memory_order_relaxed))
+        return false;
+
+    ChosenPictures &pictures = chosenPictures();
+    QMutexLocker locker(&pictures.mutex);
+    // (not listed yet: no list has shown a picture)
+    return pictures.listed && listChosenPictures(pictures, true);
+}
+
 bool MLArtist::saveChosenPicture(const QString &artistName, const QString &sourceFile)
 {
     if (artistName.isEmpty())
@@ -205,9 +210,23 @@ bool MLArtist::saveChosenPicture(const QString &artistName, const QString &sourc
 
     // The time in the name: a new picture has a new address, so no view
     // draws the one before it from its cache. Written whole or not at all.
+    // Never a time before the one of a picture kept for this artist (saved
+    // while the clock was ahead, or on another computer): the new one would
+    // be taken for the older of the two.
     const QString key = pictureKey(artistName);
-    const QString name = QStringLiteral("%1-%2.png").arg(key)
-                             .arg(QDateTime::currentMSecsSinceEpoch(), 15, 10, QLatin1Char('0'));
+    QDir dir(folder);
+    const QString pattern = key + QStringLiteral("-*.png");
+    qint64 stamp = QDateTime::currentMSecsSinceEpoch();
+    const QStringList kept = dir.entryList({ pattern }, QDir::Files);
+    for (const QString &other : kept)
+    {
+        bool number = false;
+        const qint64 its = QStringView(other).mid(PICTURE_KEY_LENGTH + 1).chopped(4).toLongLong(&number);
+        // (15 digits at most: the name's width)
+        if (number && its >= stamp && its < 999999999999999)
+            stamp = its + 1;
+    }
+    const QString name = QStringLiteral("%1-%2.png").arg(key).arg(stamp, 15, 10, QLatin1Char('0'));
     QSaveFile file(folder + QLatin1Char('/') + name);
     if (!file.open(QIODevice::WriteOnly) || !image.save(&file, "PNG") || !file.commit())
         return false;
@@ -220,8 +239,7 @@ bool MLArtist::saveChosenPicture(const QString &artistName, const QString &sourc
     // The pictures chosen before for this artist: the names before this one
     // (another window saving one for the same artist now keeps its own, the
     // later of the two)
-    QDir dir(folder);
-    const QStringList older = dir.entryList({ key + QStringLiteral("-*.png") }, QDir::Files);
+    const QStringList older = dir.entryList({ pattern }, QDir::Files);
     for (const QString &other : older)
     {
         if (other < name)
@@ -241,7 +259,6 @@ bool MLArtist::removeChosenPicture(const QString &artistName)
     {
         QMutexLocker locker(&pictures.mutex);
         listChosenPictures(pictures);
-        pictures.files.remove(key);
         folder = pictures.folder;
     }
     if (folder.isEmpty())
@@ -249,7 +266,8 @@ bool MLArtist::removeChosenPicture(const QString &artistName)
 
     // A file that stays (open in another program) would be the artist's
     // picture again at the next start: it stays the picture now too, and
-    // Remove Picture with it.
+    // Remove Picture with it. (The table after the files: no list reads
+    // "none" while one is still there.)
     QDir dir(folder);
     QString left;
     const QStringList names = dir.entryList({ key + QStringLiteral("-*.png") }, QDir::Files, QDir::Name);
@@ -258,11 +276,12 @@ bool MLArtist::removeChosenPicture(const QString &artistName)
         if (!dir.remove(name) && dir.exists(name))
             left = name;
     }
-    if (left.isEmpty())
-        return true;
     QMutexLocker locker(&pictures.mutex);
-    pictures.files.insert(key, left);
-    return false;
+    if (left.isEmpty())
+        pictures.files.remove(key);
+    else
+        pictures.files.insert(key, left);
+    return left.isEmpty();
 }
 
 MLArtist::MLArtist(const vlc_ml_artist_t* _data)
@@ -276,8 +295,8 @@ MLArtist::MLArtist(const vlc_ml_artist_t* _data)
     assert( _data );
 
     // VLC Redesign (discussion #290): the folder of the chosen pictures is
-    // listed here, on the library's thread, before a list shows the artist
-    // (the lists read the pictures on the UI thread)
+    // listed here the first time, on the library's thread, before a list
+    // shows the artist (the lists read the pictures on the UI thread)
     if( chosenPicturesShown.load( std::memory_order_relaxed ) )
     {
         ChosenPictures &pictures = chosenPictures();

@@ -56,6 +56,10 @@ public:
     static void showChosenPictures(bool shown);
     // The address of the picture chosen for the artist (file:///), or empty
     static QString chosenPicture(const QString &pictureName);
+    // The folder listed again (another window may have changed a picture).
+    // True when the pictures are not the ones they were: the lists are to
+    // be told. It reads the folder: not for the UI thread.
+    static bool lookChosenPictures();
     // The picture file kept for the artist, at most 1024 pixels wide and
     // high. False when the file is no picture, or cannot be written.
     static bool saveChosenPicture(const QString &pictureName, const QString &sourceFile);

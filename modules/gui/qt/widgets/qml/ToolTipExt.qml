@@ -63,6 +63,11 @@ T.ToolTip {
     //       tool tip is shown (single event loop cycle).
     delay: 1
 
+    // (its colours come from a ColorContext above it; one of its own outside
+    // the main interface, in the update notice or a question that takes no
+    // theme rules, needs `colorContext.palette: VLCStyle.palette`, or it is
+    // magenta. A tool tip in what takes no theme rules is one of its own,
+    // not the shared attached one, which a theme's rules reach.)
     readonly property ColorContext colorContext: ColorContext {
         id: theme
         colorSet: ColorContext.Tooltip

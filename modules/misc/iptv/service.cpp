@@ -66,6 +66,21 @@ QString asUrl(const QString& address)
     return QUrl::fromLocalFile(QDir::fromNativeSeparators(a)).toString(QUrl::FullyEncoded);
 }
 
+// A file address that names a file of this computer and nothing else. One
+// with a host is a share of that server, and so is one with no host whose
+// path starts with two separators, written out or percent-encoded
+// (file://///server/share, file:///%5C%5Cserver%5Cshare): VLC opens the
+// path as Windows reads it, \\server\share, and Windows signs in to that
+// server by itself.
+bool fileOfThisComputer(const QUrl& url)
+{
+    if (!url.isLocalFile() || !url.host().isEmpty())
+        return false;
+    QString path = url.path(QUrl::FullyDecoded);
+    path.replace(QLatin1Char('\\'), QLatin1Char('/'));
+    return !path.startsWith(QLatin1String("//"));
+}
+
 qint64 ageOf(const QString& path)
 {
     const QFileInfo info(path);
@@ -1256,7 +1271,7 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
         const QUrl u(asUrl(g));
         const QString scheme = u.scheme().toLower();
         if (scheme == QLatin1String("http") || scheme == QLatin1String("https")
-            || (localList && u.isLocalFile() && u.host().isEmpty()))
+            || (localList && fileOfThisComputer(u)))
             state.headerGuides << g;
     }
     state.playlistUpdated = QFileInfo(path).lastModified().toSecsSinceEpoch();

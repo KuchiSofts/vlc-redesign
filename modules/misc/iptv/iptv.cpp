@@ -141,13 +141,16 @@ struct QuietLogger
 {
     // (first: the core gives this member's address back)
     struct vlc_logger logger;
-    struct vlc_logger* next;
+    // (none once the service was let go: the interface's log may be gone
+    // before a download that could not be stopped says its last word)
+    std::atomic<struct vlc_logger*> next;
 };
 
 void QuietLog(void* data, int type, const vlc_log_t* item, const char* format, va_list args)
 {
     auto* const self = reinterpret_cast<QuietLogger*>(data);
-    if (!self->next || (type != VLC_MSG_ERR && type != VLC_MSG_WARN))
+    struct vlc_logger* const next = self->next.load();
+    if (!next || (type != VLC_MSG_ERR && type != VLC_MSG_WARN))
         return;
     char text[512];
     va_list copy;
@@ -156,7 +159,7 @@ void QuietLog(void* data, int type, const vlc_log_t* item, const char* format, v
     va_end(copy);
     if (length < 0 || size_t(length) >= sizeof(text) || strpbrk(text, "/?=@") != nullptr)
         return;
-    self->next->ops->log(self->next, type, item, format, args);
+    next->ops->log(next, type, item, format, args);
 }
 
 const struct vlc_logger_operations quietLogOperations = { QuietLog, nullptr };
@@ -460,6 +463,9 @@ public:
     void detach()
     {
         m_detached = true;
+        // (the interface's log goes with it: a download still running says
+        // nothing more)
+        m_quiet.next.store(nullptr);
     }
 
     void enterWorker() override

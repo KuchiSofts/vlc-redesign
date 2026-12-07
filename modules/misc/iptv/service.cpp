@@ -1256,12 +1256,21 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
     const bool windowsPaths = false;
 #endif
     state.headerGuides.clear();
-    for (const QString& g : list.guideUrls)
+    if (isServerKind(cfg.kind))
     {
-        const QString address = guideAddress(g, localList, windowsPaths);
-        if (!address.isEmpty())
-            state.headerGuides << address;
+        // (the guide VLC wrote itself beside the playlist it wrote, from the
+        // server's answers: what the playlist names is not read)
+        state.headerGuides << QUrl::fromLocalFile(dir + QStringLiteral("/guide.xml")).toString(QUrl::FullyEncoded);
     }
+    else
+        for (const QString& g : list.guideUrls)
+        {
+            const QString address = guideAddress(g, localList, windowsPaths);
+            // (kept as the playlist writes it when it is opened as that very
+            // address: a guide the user turned off stays off)
+            if (!address.isEmpty())
+                state.headerGuides << (asUrl(g) == address ? g : address);
+        }
     state.playlistUpdated = QFileInfo(path).lastModified().toSecsSinceEpoch();
     return true;
 }

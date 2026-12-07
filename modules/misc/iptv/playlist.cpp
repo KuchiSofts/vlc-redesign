@@ -8,6 +8,7 @@
  *****************************************************************************/
 #include "playlist.hpp"
 
+#include <QRegularExpression>
 #include <QSet>
 #include <QUrl>
 #include <QUrlQuery>
@@ -489,8 +490,20 @@ QString guideAddress(const QString& address, bool localList, bool windowsPaths)
         ? path.size() >= 4 && path[0] == QLatin1Char('/') && path[1].isLetter() && path[1].unicode() < 128
               && path[2] == QLatin1Char(':') && path[3] == QLatin1Char('/')
         : path.startsWith(QLatin1Char('/')) && !path.startsWith(QLatin1String("//"));
+    if (!full)
+        return {};
+    if (windowsPaths)
+    {
+        // (a name Windows keeps for a device in any folder, COM1, NUL,
+        // "con.xml": the guide's reading would wait on the device)
+        QString name = path.mid(path.lastIndexOf(QLatin1Char('/')) + 1);
+        name = name.left(name.indexOf(QLatin1Char('.'))).trimmed().toUpper();
+        static const QRegularExpression device(QStringLiteral("^(CON|PRN|AUX|NUL|CONIN\\$|CONOUT\\$|(COM|LPT)[0-9\\x{B9}\\x{B2}\\x{B3}])$"));
+        if (device.match(name).hasMatch())
+            return {};
+    }
     // (what is opened is the address checked, written out the same way)
-    return full ? url.toString(QUrl::FullyEncoded) : QString();
+    return url.toString(QUrl::FullyEncoded);
 }
 
 }

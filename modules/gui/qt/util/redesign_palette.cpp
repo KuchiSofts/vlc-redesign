@@ -460,11 +460,25 @@ bool safeIconValue(const QString &value)
             pixels = true;
         else if (type == "IEND")
         {
+            // (it holds nothing)
+            if (length != 0)
+                return false;
             ended = true;
-            at += 12 + qsizetype(length);
+            at += 12;
             break;
         }
-        else if (type != "PLTE" && type != "tRNS")
+        else if (type == "PLTE")
+        {
+            // (256 colors of 3 bytes at most)
+            if (length > 768 || length % 3 != 0)
+                return false;
+        }
+        else if (type == "tRNS")
+        {
+            if (length > 256)
+                return false;
+        }
+        else
         {
             bool known = false;
             for (const Small &one : small)

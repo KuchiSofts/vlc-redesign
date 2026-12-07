@@ -439,11 +439,17 @@ QString ThemeEditorController::iconData(const QString &path) const
     QImage image(read.size(), QImage::Format_ARGB32);
     if (image.isNull())
         return {};
+    // (the same density on every computer: a new picture takes the screen's,
+    // which is written in the file)
+    image.setDotsPerMeterX(3780);
+    image.setDotsPerMeterY(3780);
     image.fill(Qt::transparent);
     {
         QPainter painter(&image);
         painter.setCompositionMode(QPainter::CompositionMode_Source);
-        painter.drawImage(0, 0, read);
+        // (pixel for pixel: a file named "...@2x.png" is read as twice as
+        // dense, and would be drawn at half its size in a corner)
+        painter.drawImage(image.rect(), read, read.rect());
     }
     QByteArray png;
     QBuffer buffer(&png);

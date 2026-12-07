@@ -67,9 +67,9 @@ bool askDelete(DialogsProvider *dialogs, const QString &question, const QString 
     RedesignMessage message;
     message.title = QFileInfo(path).fileName();
     message.heading = question;
-    // (a break allowed after each folder: a long path wraps at them)
-    const QChar separator = QDir::separator();
-    message.text = QDir::toNativeSeparators(path).replace(separator, QString(separator) + QChar(0x200B));
+    // (as it is: it can be selected and copied. The dialog wraps a long one
+    // anywhere.)
+    message.text = QDir::toNativeSeparators(path);
     message.acceptText = TrashState::tr("Delete");
     message.cancelText = TrashState::tr("Cancel");
     message.defaultAccept = false;

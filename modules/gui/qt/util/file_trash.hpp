@@ -21,9 +21,15 @@ namespace FileTrash
 // that may be on a network)
 bool hasTrash(const QString &localPath);
 
-// Whether no program holds the file in a way that stops its removal now
-// (Windows; elsewhere a file in use can be removed)
-bool canRemoveNow(const QString &localPath);
+// What stands in the way of the file's removal now (Windows; elsewhere a
+// file in use can be removed, and nothing is known before it is tried)
+enum class Removal
+{
+    Free,    // nothing: no program holds it
+    Held,    // a program has it open for itself alone: later, perhaps
+    Refused, // the system refuses (no right to, a share that is gone): never
+};
+Removal removalNow(const QString &localPath);
 
 // Whether the file can be deleted: it is writable, and its folder (not on
 // Windows, where the folders' read-only mark means something else)

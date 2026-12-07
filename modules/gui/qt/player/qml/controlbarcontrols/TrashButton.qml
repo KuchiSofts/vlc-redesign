@@ -28,5 +28,5 @@ RedesignIconButton {
 
     // (nothing playing: the player keeps the address of its last file, which
     // the bar no longer shows)
-    TrashState { id: state; ctx: MainCtx; url: Player.hasInput ? Player.url : "" }
+    TrashState { id: state; ctx: MainCtx; url: Player.isStarted ? Player.url : "" }
 }

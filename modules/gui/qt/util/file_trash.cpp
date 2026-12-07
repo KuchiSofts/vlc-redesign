@@ -39,10 +39,10 @@ std::wstring nativePath(const QString &localPath)
     return QString(QStringLiteral("\\\\?\\") + native).toStdWString();
 }
 
-bool registryNumber(const wchar_t *key, const wchar_t *name, DWORD &value)
+bool registryNumber(HKEY root, const wchar_t *key, const wchar_t *name, DWORD &value)
 {
     DWORD size = sizeof(value);
-    return RegGetValueW(HKEY_CURRENT_USER, key, name, RRF_RT_REG_DWORD, nullptr, &value, &size) == ERROR_SUCCESS;
+    return RegGetValueW(root, key, name, RRF_RT_REG_DWORD, nullptr, &value, &size) == ERROR_SUCCESS;
 }
 }
 #endif
@@ -61,9 +61,11 @@ bool hasTrash(const QString &localPath)
     // Bin" (for every drive by a policy, or for this one), or a bin smaller
     // than the file: Windows deletes such a file for good.
     DWORD number = 0;
-    if (registryNumber(L"Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer", L"NoRecycleFiles", number)
-        && number != 0)
-        return false;
+    static const wchar_t policy[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer";
+    // (the policy is the user's or the computer's)
+    for (const HKEY root : { HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE })
+        if (registryNumber(root, policy, L"NoRecycleFiles", number) && number != 0)
+            return false;
     wchar_t volume[64];
     if (GetVolumeNameForVolumeMountPointW(root, volume, 64))
     {
@@ -75,10 +77,10 @@ bool hasTrash(const QString &localPath)
         {
             const std::wstring key = L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\BitBucket\\Volume\\"
                                      + name.substr(open, close - open + 1);
-            if (registryNumber(key.c_str(), L"NukeOnDelete", number) && number != 0)
+            if (registryNumber(HKEY_CURRENT_USER, key.c_str(), L"NukeOnDelete", number) && number != 0)
                 return false;
             // (in megabytes)
-            if (registryNumber(key.c_str(), L"MaxCapacity", number)
+            if (registryNumber(HKEY_CURRENT_USER, key.c_str(), L"MaxCapacity", number)
                 && QFileInfo(localPath).size() > qint64(number) * 1024 * 1024)
                 return false;
         }
@@ -100,21 +102,25 @@ bool hasTrash(const QString &localPath)
 #endif
 }
 
-bool canRemoveNow(const QString &localPath)
+Removal removalNow(const QString &localPath)
 {
 #ifdef _WIN32
-    // (opened as a removal opens it, with every kind of sharing: refused
-    // while a program has the file open without sharing its removal)
+    // (opened as a removal opens it, with every kind of sharing: "in use"
+    // while a program has the file open without sharing its removal; any
+    // other refusal is the system's own, and waiting changes nothing)
     const HANDLE file = CreateFileW(nativePath(localPath).c_str(), DELETE,
                                     FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
                                     FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
     if (file == INVALID_HANDLE_VALUE)
-        return false;
+    {
+        const DWORD error = GetLastError();
+        return error == ERROR_SHARING_VIOLATION || error == ERROR_LOCK_VIOLATION ? Removal::Held : Removal::Refused;
+    }
     CloseHandle(file);
-    return true;
+    return Removal::Free;
 #else
     Q_UNUSED(localPath);
-    return true;
+    return Removal::Free;
 #endif
 }
 

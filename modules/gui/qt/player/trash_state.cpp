@@ -88,8 +88,9 @@ bool sameFile(const QUrl &url, const QString &path)
 // is first, the queue untouched: a file in use can be moved everywhere but
 // where a program opened it for itself alone (Windows). Then the next item
 // plays, the player lets the file go and the move is tried again for a few
-// seconds. The queue changes only then, or once the file went: a question
-// refused leaves everything as it was.
+// seconds. The item leaves the queue only once its file went: a question
+// refused, or a file the system will not remove, leaves the queue as it
+// was.
 class TrashJob : public QObject
 {
 public:
@@ -120,8 +121,8 @@ private:
     {
         // the file is no longer there
         bool gone = false;
-        // it is, and nothing holds it
-        bool free = false;
+        // it is: what stands in the way
+        FileTrash::Removal state = FileTrash::Removal::Free;
     };
     enum Outcome
     {
@@ -137,8 +138,11 @@ private:
         offThread([path = m_path, toTrash = m_toTrash]() {
             Try result;
             const bool removed = toTrash ? QFile::moveToTrash(path) : QFile::remove(path);
-            result.gone = removed || !QFileInfo::exists(path);
-            result.free = !result.gone && FileTrash::canRemoveNow(path);
+            // (not found, in a folder that still answers: a share that went
+            // away finds nothing either, and its file is still there)
+            result.gone = removed || (!QFileInfo::exists(path) && QFileInfo(path).dir().exists());
+            if (!result.gone)
+                result.state = FileTrash::removalNow(path);
             return result;
         }, [self](const Try &result) {
             if (self)
@@ -160,7 +164,14 @@ private:
             finish(m_toTrash ? NoTrash : Failed);
             return;
         }
-        if (result.free)
+        if (result.state == FileTrash::Removal::Refused)
+        {
+            // the system will not have it removed (no right to, a share that
+            // is gone): no later try does better, the queue stays as it was
+            finish(Failed);
+            return;
+        }
+        if (result.state == FileTrash::Removal::Free)
         {
             // nothing holds it: Windows refused the move itself (the drive's
             // Recycle Bin is off, gone, or smaller than the file; Qt stops a
@@ -173,10 +184,10 @@ private:
         }
         else
         {
-            // the player still has it open: the next item plays, the file is
-            // let go
+            // a program has it open for itself alone, VLC perhaps: the next
+            // item plays, the file is let go
             m_refused = 0;
-            leaveQueue();
+            moveOn();
         }
         if (m_tries >= maxTries)
             finish(Failed);
@@ -184,13 +195,13 @@ private:
             m_timer.start();
     }
 
-    // The next item plays when this one still does (else nothing changes),
-    // and it leaves the queue
-    void leaveQueue()
+    // The next item plays when this one still does (else nothing changes);
+    // once
+    void moveOn()
     {
-        if (m_left || !m_ctx)
+        if (m_moved || !m_ctx)
             return;
-        m_left = true;
+        m_moved = true;
         vlc::playlist::PlaylistController *const playlist = m_ctx->getIntf()->p_mainPlaylistController;
         if (!playlist || !m_item)
             return;
@@ -202,7 +213,17 @@ private:
             else
                 playlist->stop();
         }
-        playlist->remove({ m_item }, -1);
+    }
+
+    // The file went: its item leaves the queue
+    void leaveQueue()
+    {
+        moveOn();
+        if (!m_ctx)
+            return;
+        vlc::playlist::PlaylistController *const playlist = m_ctx->getIntf()->p_mainPlaylistController;
+        if (playlist && m_item)
+            playlist->remove({ m_item }, -1);
     }
 
     void finish(Outcome outcome)
@@ -269,7 +290,7 @@ private:
     QTimer m_timer;
     int m_tries = 0;
     int m_refused = 0;
-    bool m_left = false;
+    bool m_moved = false;
 };
 }
 

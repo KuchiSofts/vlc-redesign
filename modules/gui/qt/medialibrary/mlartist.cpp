@@ -27,6 +27,8 @@
 #include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
+#include <QElapsedTimer>
+#include <QFileInfo>
 #include <QHash>
 #include <QImage>
 #include <QImageReader>
@@ -52,6 +54,10 @@ struct ChosenPictures
     QString folder;
     // the key of an artist's name -> the name of its file in the folder
     QHash<QString, QString> files;
+    // When the folder was last looked at and its date then: another window
+    // (New Window is a program of its own) may change the pictures.
+    QElapsedTimer looked;
+    QDateTime changed;
 };
 
 ChosenPictures &chosenPictures()
@@ -65,7 +71,9 @@ constexpr int PICTURE_SIZE = 1024;
 // The largest picture read. A JPEG is decoded at about the size kept, so
 // any photo of a camera passes; another format is read whole and scaled as
 // 32 bits a pixel, which is 256 MB at this many pixels.
-constexpr qint64 PICTURE_PIXELS_JPEG = 400000000;
+// (250 million: a phone's 200 megapixel photo passes; a JPEG stored in passes
+// is held whole while it is read, 6 bytes a pixel)
+constexpr qint64 PICTURE_PIXELS_JPEG = 250000000;
 constexpr qint64 PICTURE_PIXELS = 64000000;
 // medialibrary::UnknownArtistID and VariousArtistID
 constexpr qint64 UNKNOWN_ARTIST_ID = 1;
@@ -80,18 +88,34 @@ QString pictureKey(const QString &artistName)
 }
 
 // (the mutex is held) The files of the folder, sorted by name: of two files
-// of one artist the one written last is kept (its name ends with the time)
+// of one artist the one written last is kept (its name ends with the time).
+// Listed once, then again when the folder's date changed (looked at once a
+// second at most: an artist read from the library costs no look at the disk).
 void listChosenPictures(ChosenPictures &pictures)
 {
     if (pictures.listed)
-        return;
-    pictures.listed = true;
+    {
+        if (pictures.folder.isEmpty() || (pictures.looked.isValid() && pictures.looked.elapsed() < 1000))
+            return;
+        pictures.looked.start();
+        const QDateTime changed = QFileInfo(pictures.folder).lastModified();
+        if (changed == pictures.changed)
+            return;
+        pictures.changed = changed;
+        pictures.files.clear();
+    }
+    else
+    {
+        pictures.listed = true;
 
-    char *dir = config_GetUserDir(VLC_USERDATA_DIR);
-    if (!dir)
-        return;
-    pictures.folder = QString::fromUtf8(dir) + QStringLiteral("/artist-pictures");
-    free(dir);
+        char *dir = config_GetUserDir(VLC_USERDATA_DIR);
+        if (!dir)
+            return;
+        pictures.folder = QString::fromUtf8(dir) + QStringLiteral("/artist-pictures");
+        free(dir);
+        pictures.looked.start();
+        pictures.changed = QFileInfo(pictures.folder).lastModified();
+    }
 
     const QStringList names = QDir(pictures.folder).entryList({ QStringLiteral("*.png") }, QDir::Files, QDir::Name);
     for (const QString &name : names)
@@ -151,9 +175,15 @@ bool MLArtist::saveChosenPicture(const QString &artistName, const QString &sourc
     // (a large photo is read at about the size kept, not whole)
     QImageReader reader(sourceFile);
     reader.setAutoTransform(true);
+    // Only the formats the chooser offers, told by what the file holds: a
+    // file named .png that holds a drawing (SVG) or another format this Qt
+    // or the system's reads is not given to its reader.
+    const QByteArray format = reader.format();
+    if (format != "png" && format != "jpeg" && format != "bmp")
+        return false;
     const QSize size = reader.size();
     if (size.isValid() && qint64(size.width()) * size.height()
-                              > (reader.format() == "jpeg" ? PICTURE_PIXELS_JPEG : PICTURE_PIXELS))
+                              > (format == "jpeg" ? PICTURE_PIXELS_JPEG : PICTURE_PIXELS))
         return false;
     if (size.isValid() && (size.width() > PICTURE_SIZE || size.height() > PICTURE_SIZE))
         reader.setScaledSize(size.scaled(PICTURE_SIZE, PICTURE_SIZE, Qt::KeepAspectRatio));
@@ -187,12 +217,14 @@ bool MLArtist::saveChosenPicture(const QString &artistName, const QString &sourc
         pictures.files.insert(key, name);
     }
 
-    // the pictures chosen before for this artist
+    // The pictures chosen before for this artist: the names before this one
+    // (another window saving one for the same artist now keeps its own, the
+    // later of the two)
     QDir dir(folder);
     const QStringList older = dir.entryList({ key + QStringLiteral("-*.png") }, QDir::Files);
     for (const QString &other : older)
     {
-        if (other != name)
+        if (other < name)
             dir.remove(other);
     }
     return true;

@@ -40399,11 +40399,11 @@ msgstr "Sulge esmalt teised VLC aknad, seejärel värskenda."
 
 #: src/libvlc-module.c
 msgid "Sub-pictures display area"
-msgstr "Alampiltide kuvamisala"
+msgstr "Alampiltide kuvamise koht"
 
 #: src/libvlc-module.c
 msgid "Area to use to position and scale sub-pictures."
-msgstr "Ala, kuhu alampildid paigutatakse ja kus nende suurust muudetakse."
+msgstr "Ala, kus peaksime alampilte paigutama ja skaleerima."
 
 #: src/libvlc-module.c
 msgid "Inside Video"
@@ -40411,11 +40411,11 @@ msgstr "Video sees"
 
 #: src/libvlc-module.c
 msgid "In Full Window"
-msgstr "Kogu aknas"
+msgstr "Akna täisvaates"
 
 #: src/libvlc-module.c
 msgid "Inside Cropped Video"
-msgstr "Kärbitud video sees"
+msgstr "Kadreeritud video sees"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Choose pictures for artists"

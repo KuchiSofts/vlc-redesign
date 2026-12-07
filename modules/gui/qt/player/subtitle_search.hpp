@@ -137,6 +137,7 @@ public:
     // whether the user ever switched it (else its default: on for the free
     // services without an account)
     static bool serviceSwitched(QSettings *settings, const QString &id);
+    static void forgetServiceSwitch(QSettings *settings, const QString &id);
     // a service removed from the list: never asked (another than off)
     static bool serviceRemoved(QSettings *settings, const QString &id);
     static void setServiceRemoved(QSettings *settings, const QString &id, bool removed);

@@ -56,6 +56,7 @@ SettingsSectionTitle {
             // (as it was when the page opened: a check that works turns on
             // a service never switched)
             initial[service.id].switched = service.switched
+            initial[service.id].saved = service.saved
         }
         states = all
         _initial = initial
@@ -78,9 +79,14 @@ SettingsSectionTitle {
             // on only with what it needs (its key, its account), as the
             // switch shows it the next time: an "on" saved without them
             // started the service once they were typed, its switch off
-            const on = entry.on === true && (!service || complete(service))
+            const wanted = entry.on === true
+            const on = wanted && (!service || complete(service))
+            // off only for want of its key or account: back to never
+            // switched, so a key that works later turns it on by itself
+            if (wanted && !on)
+                SubtitleFinder.forgetServiceSwitch(id)
             // (only what changed: a service never switched keeps its default)
-            if (on !== initial.on || (service !== undefined && on !== service.saved))
+            else if (on !== initial.on || (service !== undefined && on !== service.saved))
                 SubtitleFinder.setServiceEnabled(id, on)
             if (entry.removed !== initial.removed)
                 SubtitleFinder.setServiceRemoved(id, entry.removed)
@@ -123,8 +129,12 @@ SettingsSectionTitle {
             const changes = { result: result, who: who, checking: false }
             // working the first time: on by itself (saved with its key when
             // the page closes)
-            if ((result === "works" || result === "signedIn") && initial && !initial.switched
-                && root.states[id] && root.states[id].on === initial.on)
+            // (and never by itself over the user's own switch on this page;
+            // a service saved on without its key is shown off: it counts as
+            // never switched)
+            if ((result === "works" || result === "signedIn") && initial
+                && (!initial.switched || (initial.saved && !initial.on))
+                && root.states[id] && root.states[id].on === initial.on && !root.states[id].touched)
                 changes.on = true
             root.update(id, changes)
         }
@@ -330,7 +340,8 @@ SettingsSectionTitle {
                         on: serviceRow.on
                         Accessible.name: serviceRow.service.name
                         onSwitched: (on) => {
-                            root.update(serviceRow.service.id, { on: on })
+                            // (touched: a key checked later leaves the switch as the user put it)
+                            root.update(serviceRow.service.id, { on: on, touched: true })
                             // on without what it needs: its fields
                             if (on && serviceRow.hasFields && !root.complete(serviceRow.service))
                                 Qt.callLater(serviceRow.focusFields)

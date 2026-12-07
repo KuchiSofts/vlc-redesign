@@ -819,6 +819,14 @@ void SubtitleFinder::setServiceEnabled(const QString &id, bool enabled)
     emit providersChanged();
 }
 
+void SubtitleFinder::forgetServiceSwitch(const QString &id)
+{
+    if (!SubtitleSearch::serviceSwitched(m_intf->mainSettings, id))
+        return;
+    SubtitleSearch::forgetServiceSwitch(m_intf->mainSettings, id);
+    emit providersChanged();
+}
+
 void SubtitleFinder::setServiceRemoved(const QString &id, bool removed)
 {
     if (!SubtitleProviders::provider(id) || SubtitleSearch::serviceRemoved(m_intf->mainSettings, id) == removed)
@@ -858,15 +866,12 @@ void SubtitleFinder::checkService(const QString &id, const QVariantMap &credenti
         // was checked is what is kept (typed and not saved yet: Settings
         // turns its switch on and saves both together)
         QSettings *settings = m_intf->mainSettings;
-        if ((check == Check::Works || check == Check::SignedIn) && !SubtitleSearch::serviceSwitched(settings, id)
-            && typed == SubtitleSearch::credentials(settings, id))
-        {
-            SubtitleSearch::setServiceEnabled(settings, id, true);
-            emit providersChanged();
-        }
-        // (those kept: what is known of them follows)
+        // (those kept: what is known of them follows; read once, each read
+        // unseals them)
         if (typed == SubtitleSearch::credentials(settings, id))
         {
+            if ((check == Check::Works || check == Check::SignedIn) && !SubtitleSearch::serviceSwitched(settings, id))
+                SubtitleSearch::setServiceEnabled(settings, id, true);
             using SubtitleProviders::Problem;
             const Problem problem = check == Check::Works || check == Check::SignedIn ? Problem::None
                                   : check == Check::KeyRefused ? Problem::KeyRefused

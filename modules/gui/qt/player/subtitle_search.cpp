@@ -609,6 +609,11 @@ void SubtitleSearch::setServiceEnabled(QSettings *settings, const QString &id, b
     settings->setValue(QString::fromLatin1(keyService) + id, enabled);
 }
 
+void SubtitleSearch::forgetServiceSwitch(QSettings *settings, const QString &id)
+{
+    settings->remove(QString::fromLatin1(keyService) + id);
+}
+
 bool SubtitleSearch::serviceRemoved(QSettings *settings, const QString &id)
 {
     return settings->value(QString::fromLatin1(keyRemoved) + id, false).toBool();

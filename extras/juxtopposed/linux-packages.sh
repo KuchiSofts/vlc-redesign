@@ -61,7 +61,9 @@ repo=$(sed -n 's/^#define VLC_REDESIGN_REPO "\(.*\)"$/\1/p' "$hpp")
 [ -n "$version" ] && [ -n "$repo" ] || { echo "no version in $hpp" >&2; exit 1; }
 owner=${repo%/*}
 project=${repo#*/}
-id=org.kuchisofts.VLCRedesign
+# (the id the program knows its own Flatpak by: one place for both)
+id=$(sed -n 's/^#define VLC_REDESIGN_FLATPAK_ID "\(.*\)"$/\1/p' "$hpp")
+[ -n "$id" ] || { echo "no Flatpak id in $hpp" >&2; exit 1; }
 maintainer='KuchiSofts <32385966+KuchiSofts@users.noreply.github.com>'
 homepage="https://github.com/$repo"
 # the day of the release in the metainfo

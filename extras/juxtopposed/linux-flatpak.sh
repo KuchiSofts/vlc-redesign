@@ -24,7 +24,9 @@ done
 out=${out:-$src/build-qt68/packages}
 hpp="$src/modules/gui/qt/util/redesign_version.hpp"
 version=$(sed -n 's/^#define VLC_REDESIGN_VERSION "\(.*\)"$/\1/p' "$hpp")
-id=org.kuchisofts.VLCRedesign
+# (the id the program knows its own Flatpak by: one place for both)
+id=$(sed -n 's/^#define VLC_REDESIGN_FLATPAK_ID "\(.*\)"$/\1/p' "$hpp")
+[ -n "$id" ] || { echo "no Flatpak id in $hpp" >&2; exit 1; }
 tarball="$out/vlc-redesign-$version-linux-$arch.tar.xz"
 fp="$out/flatpak"
 [ -f "$tarball" ] && [ -f "$fp/$id.desktop" ] \

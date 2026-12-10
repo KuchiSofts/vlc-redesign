@@ -308,7 +308,7 @@ jobs:
                    grep -E 'update check' /tmp/ui.log; \
                    grep -q 'update check (daily): asking GitHub' /tmp/ui.log \
                      || { echo 'the update check did not start'; \
-                          grep -iE 'qt|interface|cannot|error' /tmp/ui.log | head -n 40; exit 1; }; \
+                          grep -iE ' error:| warning:|cannot|could not' /tmp/ui.log | head -n 40; exit 1; }; \
                    ! grep -E 'SSL CA cert|SSL peer certificate' /tmp/ui.log"
 
       # the Flatpak as a user would install it: its runtime from Flathub
@@ -326,7 +326,7 @@ jobs:
           done
           flatpak run --command=vlc org.kuchisofts.VLCRedesign --version
           # (the id the program knows its own Flatpak by: redesign_version.hpp)
-          flatpak run --command=sh org.kuchisofts.VLCRedesign -c 'test "$FLATPAK_ID" = org.kuchisofts.VLCRedesign'
+          flatpak run --command=sh org.kuchisofts.VLCRedesign -c 'echo "FLATPAK_ID=$FLATPAK_ID"; test "$FLATPAK_ID" = org.kuchisofts.VLCRedesign'
           timeout 120 flatpak run --filesystem="$PWD/clip" --command=vlc org.kuchisofts.VLCRedesign $PLAY -vv "$PWD/clip/clip.mp4" 2> play-flatpak.log
           ! grep -E "$LIBERR" play-flatpak.log
 

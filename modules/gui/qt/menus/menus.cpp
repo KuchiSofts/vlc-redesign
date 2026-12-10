@@ -858,15 +858,15 @@ QMenu *RedesignPopupMenu( qt_intf_t *p_intf )
         VLCMenuBar::NavigMenu( p_intf, submenu, false );
 
         submenu = addSubmenu( menu, p_intf, "video", qtr( "Video" ) );
-        VLCMenuBar::VideoMenu( p_intf, submenu );
+        VLCMenuBar::VideoMenu( submenu );
         submenu->menuAction()->setEnabled( !submenu->isEmpty() );
 
         submenu = addSubmenu( menu, p_intf, "audio", qtr( "Audio" ) );
-        VLCMenuBar::AudioMenu( p_intf, submenu );
+        VLCMenuBar::AudioMenu( submenu );
         submenu->menuAction()->setEnabled( !submenu->isEmpty() );
 
         submenu = addSubmenu( menu, p_intf, "subtitle", qtr( "Subtitle" ) );
-        VLCMenuBar::SubtitleMenu( p_intf, submenu, true );
+        VLCMenuBar::SubtitleMenu( submenu, true );
         menu->addSeparator();
     }
 

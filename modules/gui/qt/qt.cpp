@@ -1925,9 +1925,9 @@ static void *Thread( void *obj )
             if( action->text() == qtr( "&Quit" ) )
                 action->setMenuRole( QAction::QuitRole );
         addMenu( qtr( "P&layback" ), []( qt_intf_t *intf, QMenu *menu ) { VLCMenuBar::NavigMenu( intf, menu ); } );
-        addMenu( qtr( "&Audio" ), &VLCMenuBar::AudioMenu );
-        addMenu( qtr( "&Video" ), &VLCMenuBar::VideoMenu );
-        addMenu( qtr( "Subti&tle" ), []( qt_intf_t *intf, QMenu *menu ) { VLCMenuBar::SubtitleMenu( intf, menu ); } );
+        addMenu( qtr( "&Audio" ), []( qt_intf_t *, QMenu *menu ) { VLCMenuBar::AudioMenu( menu ); } );
+        addMenu( qtr( "&Video" ), []( qt_intf_t *, QMenu *menu ) { VLCMenuBar::VideoMenu( menu ); } );
+        addMenu( qtr( "Subti&tle" ), []( qt_intf_t *, QMenu *menu ) { VLCMenuBar::SubtitleMenu( menu ); } );
         addMenu( qtr( "Tool&s" ), &VLCMenuBar::ToolsMenu );
         QMenu *view = addMenu( qtr( "V&iew" ), &VLCMenuBar::ViewMenu );
         /* (its checks follow the window: made again each time it opens) */

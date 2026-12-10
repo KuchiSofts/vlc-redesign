@@ -284,8 +284,13 @@ T.Pane {
                 function stopEditing() {
                     const back = editing && _startedByKey
                     editing = false
+                    // (called from the field's keys only: the focus moves at once, so the next
+                    // key, already waiting behind Enter or Escape, is not typed into the hidden
+                    // field)
                     if (back)
                         forceActiveFocus(Qt.TabFocusReason)
+                    else
+                        _focusBackToSlider()
                 }
 
                 // reachable with the keyboard like the progress slider next to it
@@ -323,9 +328,10 @@ T.Pane {
                     } else {
                         // However the editing ended (Enter, Escape, the keyboard gone to another
                         // window): hidden, the field would keep the keyboard, or take it back with
-                        // the window, and Space would be typed into it. Asked once the end has
-                        // settled: the label may take the focus itself (an edit started with a
-                        // key), and the bar may be moving this row to its other layout.
+                        // the window, and Space would be typed into it. Enter and Escape move
+                        // the focus themselves (stopEditing); the other ends (the keyboard taken
+                        // by something else, the bar moving this row to its other layout) are
+                        // looked at once they have settled.
                         Qt.callLater(mediaTime._focusBackToSlider)
                     }
                 }

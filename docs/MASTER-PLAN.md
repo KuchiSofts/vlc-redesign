@@ -393,9 +393,9 @@ What is being worked on, updated as it changes (2026-12-07):
   player bar) and the system file dialogs use it. A new popup or field must do the same, never keep and
   restore `useGlobalShortcuts` nor write it (VideoLAN's own SearchBox, SpinBoxExt and the network address
   field are holders too: nothing in QML writes the switch any more). A field that is hidden keeps the
-  keyboard in Qt: the library panel's search is `enabled: visible`, when the time field's editing ends, however it
-  ends, the bar's focus goes back to the progress slider (Space was typed into a hidden field; the field took
-  the keyboard back with the window). The release check refuses a QML line that writes the switch (a merge of
+  keyboard in Qt: the library panel's search is `enabled: visible`, when the time field's editing ends, the hidden
+  field never keeps the bar's focus: it goes to the progress slider, or to the time label when the edit was
+  started with a key (Space was typed into a hidden field; the field took the keyboard back with the window). The release check refuses a QML line that writes the switch (a merge of
   VideoLAN's master can bring one back). The tracks menu closes before that dialog opens. The icon-only header
   buttons of the library (New playlist, Playlist actions, Open media) show their text as a tooltip
   (`showText: false`).
@@ -409,10 +409,11 @@ What is being worked on, updated as it changes (2026-12-07):
   type name registered before and after the merge. ButtonExt.qml's tooltip `visible` is a bool always (a QML
   warning on the first change of the interface's size, VideoLAN's line). The fork's callers of VideoLAN's menu
   functions follow their new signatures (menus.cpp; the macOS menu bar in qt.cpp, compiled on macOS only).
-  Two traps of this merge: VideoLAN's `Singleton<T>` locks one mutex in `getInstance`, `createInstance` and
-  `killInstance`, so the constructor or destructor of MainCtx, the player controller or the playlist
-  controller must never ask for one of these instances (THEMIM, THEMPL, `MainCtx::getInstance()`): nothing
-  does today. The merge commit and the three after it do not compile alone: `git bisect skip` them.
+  Two traps of this merge: VideoLAN's singletons (`Singleton<T>`, `QMLSingleton<T>` in util/singleton.hpp)
+  have one non-recursive mutex per class, locked while the instance is created, asked for and destroyed: a
+  class's constructor or destructor, and whatever they call, must never ask for its own instance (asking for
+  another class's, as MainCtx's constructor does with THEMIM, is fine). The merge commit and the three after
+  it do not compile alone: `git bisect skip` them.
   FLATPAK_ID is compared with `VLC_REDESIGN_FLATPAK_ID` (redesign_version.hpp) in the updater, About and the
   report; linux-packages.sh and linux-flatpak.sh read the id from there. VideoLAN's "Chapter %zu" (was
   "Chapter %ld") keeps its translations in the 110 catalogs; the Weblate catalogs exported against

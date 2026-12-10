@@ -6161,8 +6161,8 @@ msgstr "Aurreko titulua"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "%ld. kapitulua"
+msgid "Chapter %zu"
+msgstr "%zu. kapitulua"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

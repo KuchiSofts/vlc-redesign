@@ -1308,8 +1308,8 @@ msgstr "화면 크기: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "챕터 %ld"
+msgid "Chapter %zu"
+msgstr "챕터 %zu"
 
 #: src/player/player.c:1848
 #, c-format

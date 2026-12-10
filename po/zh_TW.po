@@ -5792,8 +5792,8 @@ msgstr "上一個標題"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "章節 %ld"
+msgid "Chapter %zu"
+msgstr "章節 %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

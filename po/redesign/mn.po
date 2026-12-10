@@ -1320,8 +1320,8 @@ msgstr "Томруулалт: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Бүлэг %ld"
+msgid "Chapter %zu"
+msgstr "Бүлэг %zu"
 
 #: src/player/player.c:1848
 #, c-format

@@ -5939,8 +5939,8 @@ msgstr "পূর্ববর্তী শিরোনাম"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "অধ্যায় %ld"
+msgid "Chapter %zu"
+msgstr "অধ্যায় %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

@@ -6059,8 +6059,8 @@ msgstr "Предыдущее заглавие"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Глава %ld"
+msgid "Chapter %zu"
+msgstr "Глава %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

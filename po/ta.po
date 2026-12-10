@@ -5851,8 +5851,8 @@ msgstr "முந்தைய தலைப்பு"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "அத்தியாயம் %ld"
+msgid "Chapter %zu"
+msgstr "அத்தியாயம் %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

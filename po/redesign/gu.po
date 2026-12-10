@@ -1303,8 +1303,8 @@ msgstr "ઝૂમ: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "પ્રકરણ %ld"
+msgid "Chapter %zu"
+msgstr "પ્રકરણ %zu"
 
 #: src/player/player.c:1848
 #, c-format

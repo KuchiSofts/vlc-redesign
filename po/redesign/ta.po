@@ -1336,8 +1336,8 @@ msgstr "பெரிதாக்கம்: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "அத்தியாயம் %ld"
+msgid "Chapter %zu"
+msgstr "அத்தியாயம் %zu"
 
 #: src/player/player.c:1848
 #, c-format

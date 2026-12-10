@@ -5940,8 +5940,8 @@ msgstr "પહેલાંનુ શીર્ષક"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "પ્રકરણ %ld"
+msgid "Chapter %zu"
+msgstr "પ્રકરણ %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

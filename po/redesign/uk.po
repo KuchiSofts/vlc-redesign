@@ -1337,8 +1337,8 @@ msgstr "Масштаб: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Частина %ld"
+msgid "Chapter %zu"
+msgstr "Частина %zu"
 
 #: src/player/player.c:1848
 #, c-format

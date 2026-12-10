@@ -6110,8 +6110,8 @@ msgstr "Előző cím"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "%ld. fejezet"
+msgid "Chapter %zu"
+msgstr "%zu. fejezet"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

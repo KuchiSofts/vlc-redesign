@@ -5912,8 +5912,8 @@ msgstr "Алдыңғы тақырып"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Бөлім %ld"
+msgid "Chapter %zu"
+msgstr "Бөлім %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

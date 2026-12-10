@@ -5746,8 +5746,8 @@ msgstr "మునుపటి శీర్షిక"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "అధ్యాయం %ld"
+msgid "Chapter %zu"
+msgstr "అధ్యాయం %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

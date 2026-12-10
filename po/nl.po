@@ -6088,8 +6088,8 @@ msgstr "Vorige titel"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Hoofdstuk %ld"
+msgid "Chapter %zu"
+msgstr "Hoofdstuk %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

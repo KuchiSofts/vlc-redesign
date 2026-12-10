@@ -6003,8 +6003,8 @@ msgstr "前のタイトル"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "チャプター %ld"
+msgid "Chapter %zu"
+msgstr "チャプター %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

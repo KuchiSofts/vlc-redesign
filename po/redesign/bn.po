@@ -1316,8 +1316,8 @@ msgstr "জুম: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "অধ্যায় %ld"
+msgid "Chapter %zu"
+msgstr "অধ্যায় %zu"
 
 #: src/player/player.c:1848
 #, c-format

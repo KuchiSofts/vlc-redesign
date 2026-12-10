@@ -1331,8 +1331,8 @@ msgstr "ಜೂಮ್: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "ಅಧ್ಯಾಯ %ld"
+msgid "Chapter %zu"
+msgstr "ಅಧ್ಯಾಯ %zu"
 
 #: src/player/player.c:1848
 #, c-format

@@ -1354,8 +1354,8 @@ msgstr "Zvětšení: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Kapitola %ld"
+msgid "Chapter %zu"
+msgstr "Kapitola %zu"
 
 #: src/player/player.c:1848
 #, c-format

@@ -1347,8 +1347,8 @@ msgstr "Zoum: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Tchaptrê %ld"
+msgid "Chapter %zu"
+msgstr "Tchaptrê %zu"
 
 #: src/player/player.c:1848
 #, c-format

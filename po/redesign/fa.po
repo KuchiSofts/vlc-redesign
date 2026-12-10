@@ -1319,8 +1319,8 @@ msgstr "زوم: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "فصل %ld"
+msgid "Chapter %zu"
+msgstr "فصل %zu"
 
 #: src/player/player.c:1848
 #, c-format

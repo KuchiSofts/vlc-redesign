@@ -6092,8 +6092,8 @@ msgstr "Anterior"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Capítulo %ld"
+msgid "Chapter %zu"
+msgstr "Capítulo %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

@@ -5913,8 +5913,8 @@ msgstr "Titulli mëparshëm"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Kapitulli %ld"
+msgid "Chapter %zu"
+msgstr "Kapitulli %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

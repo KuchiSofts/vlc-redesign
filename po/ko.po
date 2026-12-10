@@ -5948,8 +5948,8 @@ msgstr "이전 타이틀"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "챕터 %ld"
+msgid "Chapter %zu"
+msgstr "챕터 %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

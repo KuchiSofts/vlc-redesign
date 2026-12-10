@@ -6127,8 +6127,8 @@ msgstr "Edellinen nimi"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Luku %ld"
+msgid "Chapter %zu"
+msgstr "Luku %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

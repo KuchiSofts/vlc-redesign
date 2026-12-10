@@ -1343,8 +1343,8 @@ msgstr "Zoom: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Kapittel %ld"
+msgid "Chapter %zu"
+msgstr "Kapittel %zu"
 
 #: src/player/player.c:1848
 #, c-format

@@ -1304,8 +1304,8 @@ msgstr "විශාලනය: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "පරිච්ඡේදය %ld"
+msgid "Chapter %zu"
+msgstr "පරිච්ඡේදය %zu"
 
 #: src/player/player.c:1848
 #, c-format

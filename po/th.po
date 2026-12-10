@@ -5812,8 +5812,8 @@ msgstr "เรื่องก่อนหน้า"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "ตอนที่ %ld"
+msgid "Chapter %zu"
+msgstr "ตอนที่ %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

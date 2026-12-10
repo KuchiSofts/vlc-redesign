@@ -1330,8 +1330,8 @@ msgstr "Ұлғайту: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Бөлім %ld"
+msgid "Chapter %zu"
+msgstr "Бөлім %zu"
 
 #: src/player/player.c:1848
 #, c-format

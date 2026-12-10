@@ -6020,8 +6020,8 @@ msgstr "Judul sebelumnya"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Bab %ld"
+msgid "Chapter %zu"
+msgstr "Bab %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

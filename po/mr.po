@@ -5973,8 +5973,8 @@ msgstr "आधीचे शीर्षक"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "प्रकरण %ld"
+msgid "Chapter %zu"
+msgstr "प्रकरण %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

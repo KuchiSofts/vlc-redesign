@@ -5929,8 +5929,8 @@ msgstr "Teideal roimhe"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Caibidil %ld"
+msgid "Chapter %zu"
+msgstr "Caibidil %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

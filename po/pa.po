@@ -5780,8 +5780,8 @@ msgstr "ਪਿੱਛੇ ਟਾਈਟਲ"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "ਚੈਪਟਰ %ld"
+msgid "Chapter %zu"
+msgstr "ਚੈਪਟਰ %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

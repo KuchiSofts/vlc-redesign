@@ -1286,8 +1286,8 @@ msgstr "缩放: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "章节 %ld"
+msgid "Chapter %zu"
+msgstr "章节 %zu"
 
 #: src/player/player.c:1848
 #, c-format

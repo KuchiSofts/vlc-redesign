@@ -5885,8 +5885,8 @@ msgstr "წინა სათაური"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "თავი %ld"
+msgid "Chapter %zu"
+msgstr "თავი %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

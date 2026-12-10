@@ -1350,8 +1350,8 @@ msgstr "Nagyítás: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "%ld. fejezet"
+msgid "Chapter %zu"
+msgstr "%zu. fejezet"
 
 #: src/player/player.c:1848
 #, c-format

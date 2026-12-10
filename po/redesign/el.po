@@ -1366,8 +1366,8 @@ msgstr "Μεγέθυνση: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Κεφάλαιο %ld"
+msgid "Chapter %zu"
+msgstr "Κεφάλαιο %zu"
 
 #: src/player/player.c:1848
 #, c-format

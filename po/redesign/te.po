@@ -1300,8 +1300,8 @@ msgstr "జూమ్: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "అధ్యాయం %ld"
+msgid "Chapter %zu"
+msgstr "అధ్యాయం %zu"
 
 #: src/player/player.c:1848
 #, c-format

@@ -1346,8 +1346,8 @@ msgstr "Zmadhimi: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Kapitulli %ld"
+msgid "Chapter %zu"
+msgstr "Kapitulli %zu"
 
 #: src/player/player.c:1848
 #, c-format

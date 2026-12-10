@@ -1328,8 +1328,8 @@ msgstr "Suurendus: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Peatükk %ld"
+msgid "Chapter %zu"
+msgstr "Peatükk %zu"
 
 #: src/player/player.c:1848
 #, c-format

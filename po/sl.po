@@ -6054,8 +6054,8 @@ msgstr "Predhodni naslov"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Poglavje %ld"
+msgid "Chapter %zu"
+msgstr "Poglavje %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

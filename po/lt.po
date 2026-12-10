@@ -6015,8 +6015,8 @@ msgstr "Ankstesnis įrašas"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Skyrius %ld"
+msgid "Chapter %zu"
+msgstr "Skyrius %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

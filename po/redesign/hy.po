@@ -1343,8 +1343,8 @@ msgstr "Խոշորացում՝ x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Բաժին %ld"
+msgid "Chapter %zu"
+msgstr "Բաժին %zu"
 
 #: src/player/player.c:1848
 #, c-format

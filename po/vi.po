@@ -6137,8 +6137,8 @@ msgstr "Tựa đề trước đó"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Chương %ld"
+msgid "Chapter %zu"
+msgstr "Chương %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

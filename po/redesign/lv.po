@@ -1342,8 +1342,8 @@ msgstr "Tālummaiņa: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Nodaļa %ld"
+msgid "Chapter %zu"
+msgstr "Nodaļa %zu"
 
 #: src/player/player.c:1848
 #, c-format

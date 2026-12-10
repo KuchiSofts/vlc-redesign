@@ -5891,8 +5891,8 @@ msgstr "ចំណង​ជើង​មុន"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "ជំពូក %ld"
+msgid "Chapter %zu"
+msgstr "ជំពូក %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

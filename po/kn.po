@@ -6056,8 +6056,8 @@ msgstr "ಹಿಂದಿನ ಶೀರ್ಷಿಕೆ"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "ಅಧ್ಯಾಯ %ld"
+msgid "Chapter %zu"
+msgstr "ಅಧ್ಯಾಯ %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59

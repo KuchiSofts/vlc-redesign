@@ -1314,8 +1314,8 @@ msgstr "സൂം: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "അധ്യായം %ld"
+msgid "Chapter %zu"
+msgstr "അധ്യായം %zu"
 
 #: src/player/player.c:1848
 #, c-format

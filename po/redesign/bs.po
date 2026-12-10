@@ -1338,8 +1338,8 @@ msgstr "Zum: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Poglavlje %ld"
+msgid "Chapter %zu"
+msgstr "Poglavlje %zu"
 
 #: src/player/player.c:1848
 #, c-format

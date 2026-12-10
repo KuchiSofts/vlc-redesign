@@ -150,6 +150,15 @@ if [ -x "$root/bin/vlc" ]; then
 else
     fail "no $root/bin/vlc"
 fi
+# Only this program's own desktop entry: VLC's ("VLC media player", started
+# as /usr/local/bin/vlc) made a second application in a tool that lists the
+# entries of an AppImage (#296)
+case $kind in
+    deb|rpm|appimage)
+        others=$(find "$root" -name '*.desktop' ! -name 'org.kuchisofts.VLCRedesign.desktop' | tr '\n' ' ')
+        [ -z "$others" ] && pass "no desktop entry but its own" \
+            || fail "desktop entries of VLC itself: $others" ;;
+esac
 case $kind in
     deb|rpm)
         d=/usr/share/applications/org.kuchisofts.VLCRedesign.desktop

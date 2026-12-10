@@ -248,6 +248,11 @@ mkdir -p "$share/applications" "$share/metainfo" "$share/icons/hicolor/scalable/
 # the MIME types of VLC's own desktop entry (share/vlc.desktop.mimetypes)
 mimetypes=$(sed -n 's/^MimeType=//p' "$b/share/applications/vlc.desktop")
 [ -n "$mimetypes" ] || { echo "no MimeType in the bundle's vlc.desktop" >&2; exit 1; }
+# VLC's own desktop entries, KDE disc actions and metainfo are not this
+# program's: they name "VLC media player" and start /usr/local/bin/vlc. A
+# tool that lists every entry of the AppImage showed two applications (#296).
+# (They stay in the tarball, as the files to build against libVLC do.)
+rm -rf "$b/share/applications" "$b/share/kde4" "$b/share/metainfo"
 cat > "$share/applications/$id.desktop" <<EOF
 [Desktop Entry]
 Version=1.0
@@ -452,6 +457,9 @@ mkdir -p "$app/usr"
 cp -a "$share" "$app/usr/"
 mv "$app/usr/share/metainfo/$id.metainfo.xml" "$app/usr/share/metainfo/$id.appdata.xml"
 cp "$share/applications/$id.desktop" "$app/"
+# (#296) this program's desktop entry and no other
+others=$(find "$app" -name '*.desktop' ! -name "$id.desktop")
+[ -z "$others" ] || { echo "desktop entries of VLC itself in the AppImage: $others" >&2; exit 1; }
 cp "$share/icons/hicolor/256x256/apps/$id.png" "$app/$id.png"
 ln -s "$id.png" "$app/.DirIcon"
 cat > "$app/AppRun" <<'EOF'

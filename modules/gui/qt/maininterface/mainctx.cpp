@@ -2070,6 +2070,17 @@ QString MainCtx::tvKeyText(const QString &action) const
     return text;
 }
 
+void MainCtx::setVolumePinchOver(QObject *control, bool over)
+{
+    const qsizetype before = m_volumePinchControls.size();
+    // (the ones destroyed meanwhile go too)
+    m_volumePinchControls.removeIf([control](const QPointer<QObject> &c) { return !c || c == control; });
+    if (over && control)
+        m_volumePinchControls.append(control);
+    if (m_volumePinchControls.size() != before)
+        emit volumePinchHoversChanged();
+}
+
 void MainCtx::setSubtitleWheelArea(QObject *item)
 {
     if (m_subtitleWheelArea == item)
@@ -2126,11 +2137,21 @@ bool MainCtx::wheelKeyAction(int vlcKey, const QPointF &scenePos, bool apply)
     if (vlcKey == 0 || m_wheelCapture)
         return false;
     // (discussion #297) "Change the volume with a pinch" is on and the
-    // pointer is over a volume control: Windows gives a trackpad's pinch as
-    // Ctrl + wheel, and there that wheel is the volume's (VolumeWidget.qml),
-    // not the size of the interface
-    if (m_volumePinch && m_volumePinchHovers > 0)
-        return false;
+    // wheel is over a volume control that has the pointer: Windows gives a
+    // trackpad's pinch as Ctrl + wheel, and there that wheel is the volume's
+    // (VolumeWidget.qml), not the size of the interface. Ctrl alone, the
+    // pinch's own: another key of the wheel keeps its action. The place of
+    // the wheel is asked too: a control's hover can stay set after a touch,
+    // and the wheel would then do nothing anywhere in the window.
+    if (m_volumePinch && (vlcKey & KEY_MODIFIER) == KEY_MODIFIER_CTRL)
+    {
+        for (const QPointer<QObject> &object : std::as_const(m_volumePinchControls))
+        {
+            auto *control = qobject_cast<QQuickItem *>(object.data());
+            if (control && control->isVisible() && control->contains(control->mapFromScene(scenePos)))
+                return false;
+        }
+    }
     // over the video: no popup (a dialog, a panel, a menu, its dimmed
     // background) under the pointer
     bool overVideo = false;

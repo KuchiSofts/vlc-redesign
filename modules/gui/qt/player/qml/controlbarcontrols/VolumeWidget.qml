@@ -145,7 +145,7 @@ T.Pane {
         if (over === _pinchCounted)
             return
         _pinchCounted = over
-        MainCtx.volumePinchHovers += over ? 1 : -1
+        MainCtx.setVolumePinchOver(root, over)
     }
 
     on_PinchOverChanged: _countPinchOver(_pinchOver)

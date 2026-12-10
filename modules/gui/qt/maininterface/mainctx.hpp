@@ -228,7 +228,7 @@ class MainCtx : public QObject, public QMLSingleton<MainCtx>
     // unless turned on), and how many volume controls the pointer is over
     // then: that pinch is the volume's, not the size of the interface
     Q_PROPERTY(bool volumePinch READ volumePinch NOTIFY volumePinchChanged FINAL)
-    Q_PROPERTY(int volumePinchHovers MEMBER m_volumePinchHovers NOTIFY volumePinchHoversChanged FINAL)
+    Q_PROPERTY(int volumePinchHovers READ volumePinchHovers NOTIFY volumePinchHoversChanged FINAL)
     Q_PROPERTY(int volumeMeterPosition READ volumeMeterPosition NOTIFY volumeMeterPositionChanged FINAL)
     // a volume slider in sight is used (under the pointer, dragged): it shows
     // the volume itself, the meter (VolumeMeter.qml) does not
@@ -505,6 +505,10 @@ public:
     bool videoFrameAutoHide() const { return m_videoFrameAutoHide; }
     bool videoDragWindow() const { return m_videoDragWindow; }
     bool volumePinch() const { return m_volumePinch; }
+    int volumePinchHovers() const { return int(m_volumePinchControls.size()); }
+    // (discussion #297) a volume control has the pointer over it, or no
+    // longer: VolumeWidget.qml says so while the option is on
+    Q_INVOKABLE void setVolumePinchOver(QObject *control, bool over);
     // where the volume meter shows: 0 by the direction of the language,
     // 1 right side, 2 left side, 3 top right corner, 4 top left corner
     int volumeMeterPosition() const { return m_volumeMeterPosition; }
@@ -916,7 +920,7 @@ protected:
     bool m_videoFrameAutoHide = false;
     bool m_videoDragWindow = false;
     bool m_volumePinch = false;
-    int m_volumePinchHovers = 0;
+    QList<QPointer<QObject>> m_volumePinchControls;
     int m_volumeMeterPosition = 0;
     bool m_volumeSliderActive = false;
     bool m_clickPauses = true;

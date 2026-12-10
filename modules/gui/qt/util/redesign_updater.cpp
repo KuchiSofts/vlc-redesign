@@ -280,7 +280,10 @@ QLatin1String systemPackageSuffix()
 # else
         const QLatin1String deb("_amd64.deb"), rpm(".x86_64.rpm"), flatpak("-x86_64.flatpak");
 # endif
-        if (qEnvironmentVariableIsSet("FLATPAK_ID"))
+        // (this program's own Flatpak, the id of linux-flatpak.sh: an
+        // AppImage started from inside another program's sandbox has that
+        // program's id)
+        if (qgetenv("FLATPAK_ID") == "org.kuchisofts.VLCRedesign")
             return flatpak;
         QFile kind(QCoreApplication::applicationDirPath() + QStringLiteral("/../package-kind"));
         if (!kind.open(QIODevice::ReadOnly))
@@ -1386,7 +1389,8 @@ void RedesignUpdater::openReleasePage()
     // address.
     static const QRegularExpression plain(
         QRegularExpression::anchoredPattern(QStringLiteral("[0-9]+(\\.[0-9]+){1,3}")));
-    if (!systemPackageSuffix().isEmpty() && plain.match(m_latestVersion).hasMatch())
+    if (!systemPackageSuffix().isEmpty() && plain.match(m_latestVersion).hasMatch()
+        && versionLess(currentVersion(), m_latestVersion))
         page = QStringLiteral(VLC_REDESIGN_REPO_URL "/releases/tag/v") + m_latestVersion;
 #endif
     QDesktopServices::openUrl(QUrl(page));

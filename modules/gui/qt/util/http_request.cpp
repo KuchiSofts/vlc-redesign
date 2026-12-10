@@ -725,7 +725,9 @@ HttpResponse performHop(const HttpRequest& request, RequestState& state, const Q
         curl_easy_setopt(curl, CURLOPT_CAINFO, ca);
         // (an HTTPS proxy of the environment is checked against a file of
         // its own, with the same missing default)
+#if LIBCURL_VERSION_NUM >= 0x073400 /* 7.52 */
         curl_easy_setopt(curl, CURLOPT_PROXY_CAINFO, ca);
+#endif
     }
     // Redirects are not libcurl's to follow: perform() does, without the
     // secret headers to another server (libcurl keeps all but

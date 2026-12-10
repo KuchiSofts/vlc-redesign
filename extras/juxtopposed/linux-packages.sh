@@ -462,6 +462,9 @@ mv "$stage/livetv/$livetv_plugin" "$b/lib/vlc/plugins/misc/"
 app="$stage/AppDir"
 mkdir -p "$app"
 cp -al "$b/." "$app/"
+# (the word of the .deb and the .rpm: with it the AppImage's update check
+# would look for a release that carries a package)
+[ ! -e "$app/package-kind" ] || { echo "the AppImage has the package-kind file of the .deb and the .rpm" >&2; exit 1; }
 mkdir -p "$app/usr"
 cp -a "$share" "$app/usr/"
 mv "$app/usr/share/metainfo/$id.metainfo.xml" "$app/usr/share/metainfo/$id.appdata.xml"

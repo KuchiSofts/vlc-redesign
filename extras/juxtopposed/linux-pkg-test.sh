@@ -197,9 +197,9 @@ esac
 # --- run as a user ----------------------------------------------------------
 # (a name no online search can take for a film's: the Hebrew file next to it
 # is the subtitle)
-cp /media/clip.mp4 /home/tester/zq7731.mp4
-cp /media/clip.he.srt /home/tester/zq7731.he.srt
-chown tester: /home/tester/zq7731.*
+cp /media/clip.mp4 ~tester/zq7731.mp4
+cp /media/clip.he.srt ~tester/zq7731.he.srt
+chown tester: ~tester/zq7731.*
 cp /harness/linux-pkg-tour.txt /tmp/tour.txt
 chmod 644 /tmp/tour.txt
 cat > /tmp/run.sh <<'EOF'
@@ -399,6 +399,6 @@ kept=$(comm -13 /tmp/packages-before.txt /tmp/packages-after.txt | tr '\n' ' ')
 [ -n "$kept" ] && info "dependencies kept by $pm (other packages need or recommend them): $kept"
 if [ -s "$out/left-behind-pkg.txt" ]; then fail "left behind: $(head -n 8 "$out/left-behind-pkg.txt" | tr '\n' ' ')"
 else pass "removed: nothing left behind outside the user's folder"; fi
-ls -A /home/tester/.config /home/tester/.local/share 2>/dev/null | sed 's/^/INFO user files kept: /' | head -n 5 | tee -a "$summary"
+ls -A ~tester/.config ~tester/.local/share 2>/dev/null | sed 's/^/INFO user files kept: /' | head -n 5 | tee -a "$summary"
 grep -c '^PASS' "$summary" | sed 's/^/INFO passed: /'
 [ $failed -eq 0 ] && grep -q -v '^FAIL' "$summary" && ! grep -q '^FAIL' "$summary"

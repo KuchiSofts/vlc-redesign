@@ -1035,6 +1035,9 @@ FocusScope {
                 // high, what was typed never showed)
                 implicitHeight: VLCStyle.dp(24, VLCStyle.scale)
                 visible: false
+                // (hidden, it would keep the keyboard: Space and the other
+                // keys went on being typed into a field nobody sees)
+                enabled: visible
                 color: VLCStyle.redesign.color(VLCStyle.redesign.textPrimary, "#2e2e2e")
                 font.family: VLCStyle.redesign.fontFamily
                 font.pixelSize: VLCStyle.redesign.fontNormal

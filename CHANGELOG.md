@@ -32,6 +32,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - Linux: only the program's own Flatpak is called a Flatpak in About and in a problem report.
 - **Android: the tracks panel on a phone held sideways** (#295): wider, long names on two lines, clear of its button.
 - **Keyboard shortcuts after "Add subtitles to the library"**: opened from the tracks panel, it left them off until a restart.
+- **Space after the time was typed, or after the library panel's search was closed**: it pauses again.
 - The tracks panel closes when "Add subtitles to the library" opens (it covered the dialog).
 - Library: the "+", "..." and Open media buttons of the headers show a tooltip.
 

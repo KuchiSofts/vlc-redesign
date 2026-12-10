@@ -391,8 +391,10 @@ What is being worked on, updated as it changes (2026-12-07):
   out of order). `MainCtx::holdGlobalShortcuts(holder, hold)` lists who holds them off; the popups, the
   fork's own text fields (the library header's search, the library panel's search, the time field of the
   player bar) and the system file dialogs use it. A new popup or field must do the same, never keep and
-  restore `useGlobalShortcuts` nor write it (only VideoLAN's own fields still write it, off at focus and on
-  at blur). The tracks menu closes before that dialog opens. The icon-only header
+  restore `useGlobalShortcuts` nor write it (VideoLAN's own SearchBox, SpinBoxExt and the network address
+  field are holders too: nothing in QML writes the switch any more). A field that is hidden keeps the
+  keyboard in Qt: the library panel's search is `enabled: visible`, the time field gives the focus up when
+  its editing ends (Space was typed into a hidden field). The tracks menu closes before that dialog opens. The icon-only header
   buttons of the library (New playlist, Playlist actions, Open media) show their text as a tooltip
   (`showText: false`).
   VideoLAN merged up to

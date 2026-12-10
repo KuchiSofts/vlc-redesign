@@ -286,6 +286,10 @@ T.Pane {
                     editing = false
                     if (back)
                         forceActiveFocus(Qt.TabFocusReason)
+                    else
+                        // (hidden, the field would keep the keyboard, and
+                        // Space would be typed into it)
+                        timeInput.focus = false
                 }
 
                 // reachable with the keyboard like the progress slider next to it

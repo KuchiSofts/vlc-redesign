@@ -85,12 +85,9 @@ Widgets.PageExt {
 
                     //ideally we should use Keys.onShortcutOverride but it doesn't
                     //work with TextField before 5.13 see QTBUG-68711
-                    onActiveFocusChanged: {
-                        if (activeFocus)
-                            MainCtx.useGlobalShortcuts = false
-                        else
-                            MainCtx.useGlobalShortcuts = true
-                    }
+                    // (a holder like the popups: destroyed with the keyboard,
+                    // it is taken off the list; written "off", the switch stayed off)
+                    onActiveFocusChanged: MainCtx.holdGlobalShortcuts(searchField, activeFocus)
                 }
             }
 

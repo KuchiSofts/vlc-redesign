@@ -29,6 +29,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Linux: one application in the menu** (#296): the AppImage, the .deb, the .rpm and the Flatpak no longer
   carry VLC's own desktop entries.
 - Linux: a copy from the .deb or the .rpm says "Linux package" in a problem report (it said "Built from source").
+- Linux: only the program's own Flatpak is called a Flatpak in About and in a problem report.
 - **Android: the tracks panel on a phone held sideways** (#295): wider, long names on two lines, clear of its button.
 
 ### Changed

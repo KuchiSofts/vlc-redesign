@@ -10,7 +10,7 @@ page) and the release notes. Last updated: 2026-10-25, build 195 of the `redesig
 
 ## Now
 
-What is being worked on, updated as it changes (2026-12-07):
+What is being worked on, updated as it changes (2026-12-10):
 
 - 🟡 **Safety pass before 0.9.5** (2026-12-07): the new code of this version read again for what a
   shared theme, a playlist's server or a damaged download could do. Changed: the questions VLC asks and
@@ -364,7 +364,7 @@ What is being worked on, updated as it changes (2026-12-07):
   it needs real input, i.e. Windows Sandbox, which was busy. Checked later the same day in Windows Sandbox (real
   mouse and keys inside it only: qa\sandbox\d124.wsb): a Home card dragged into the empty queue is added, Space
   plays the queue, S stops, Ctrl+1 plays the media played last.
-- 🟡 **0.9.6** (started 2026-12-07): fixes as the issues bring them; #282 waits for its reporter.
+- ✅ **0.9.6** (2026-12-10, a full release: the desktop apps with every package and Android 0.9.6; the Samsung TV app stays at 0.9.5): fixes as the issues bring them; #282 waits for its reporter.
   2026-12-10: #293 (openSUSE, .rpm 0.9.0, "Couldn't reach GitHub"): the bundled libcurl and GnuTLS are Ubuntu's
   and look for `/etc/ssl/certs/ca-certificates.crt`; openSUSE has `/etc/ssl/ca-bundle.pem` (libcurl answered 77,
   GnuTLS loaded 0 authorities; reproduced in a Tumbleweed container). `modules/misc/ca_bundle.h`

@@ -10,34 +10,29 @@ Status: ✅ done · 🔨 in progress · 📋 to do · 💡 idea
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-10, 0.9.6 in work: the issues and the idea that came after 0.9.5 are fixed and in test).
+Updated as the work moves (last: 2026-12-10, 0.9.6 published, a full release of the desktop apps and Android; 0.9.7 started).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
-| **Windows x64** | ✅ released 0.9.5 | ██████████ 100 % | — fixes as the issues bring them |
-| **Windows on ARM64** | ✅ released 0.9.5 | ██████████ 100 % | a run by hand on a real ARM64 PC |
-| **Linux** (x86_64, ARM64) | ✅ released 0.9.5 | ██████████ 100 % | the Flatpak on Flathub |
-| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.5 | ██████████ 100 % | tests on a Mac by hand |
-| **Android** (phones) | ✅ released 0.9.5 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
-| **Android** (tablets) | ✅ released 0.9.5 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
-| **Android TV** | ✅ released 0.9.5 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
+| **Windows x64** | ✅ released 0.9.6 | ██████████ 100 % | — fixes as the issues bring them |
+| **Windows on ARM64** | ✅ released 0.9.6 | ██████████ 100 % | a run by hand on a real ARM64 PC |
+| **Linux** (x86_64, ARM64) | ✅ released 0.9.6 | ██████████ 100 % | the Flatpak on Flathub |
+| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.6 | ██████████ 100 % | tests on a Mac by hand |
+| **Android** (phones) | ✅ released 0.9.6 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
+| **Android** (tablets) | ✅ released 0.9.6 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
+| **Android TV** | ✅ released 0.9.6 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
 | **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.5 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
 | **iPhone, iPad** | 💡 later | ░░░░░░░░░░ 0 % | after Android |
 
-## Next: 0.9.6 and after
+## Next: 0.9.7 and after
 
-**0.9.6** is an update release of fixes, made as the issues bring them, and of the next contributions,
+**0.9.7** is an update release of fixes, made as the issues bring them, and of the next contributions,
 each reviewed before it is taken.
 
 - 🟡 macOS: the player stops answering the mouse (#282): three causes fixed in 0.9.4 and 0.9.5; the
   reporter's confirmation is awaited
-- 🔨 Linux: the update check on openSUSE, "Couldn't reach GitHub" (#293): the packages find the system's
-  certificate file; a .deb, .rpm or Flatpak copy is told of a release that has its package
-- 🔨 Linux: one application in the menu from the AppImage, not two (#296)
-- 🔨 Android: the tracks panel on a phone held sideways (#295)
-- 🔨 Change the volume with a trackpad pinch over the volume control, an option, off (discussion #297)
-- 🔨 VideoLAN's master merged up to `13038e68ad` (2026-12-10)
-- 📋 VideoLAN's next 55 commits: the Qt interface's singletons change there, merged on their own after 0.9.6
+- 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
+- 📋 The time of the play bar: a click on the video ends its editing (Enter and Escape do today)
 
 And as the issues bring them:
 

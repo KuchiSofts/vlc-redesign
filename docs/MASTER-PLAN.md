@@ -383,8 +383,14 @@ What is being worked on, updated as it changes (2026-12-07):
   Mouse, off): a PinchHandler on VolumeWidget, the count `MainCtx.volumePinchHovers` keeps the interface-scale
   pinch out while the pointer is over a volume control. Windows gives a trackpad's pinch as Ctrl + wheel:
   `MainCtx::wheelKeyAction` leaves that wheel to the volume control then. Not tried with a real trackpad. VideoLAN merged up to
-  `79ac318566` (34 commits, no conflict); the 17 commits after it turn the Qt interface's singletons into
-  QML_SINGLETON (13 conflicts here): a merge of their own after this release, 55 commits behind until then.
+  `9c0729b2db` (2026-12-10, 92 commits since 0.9.5, 0 behind). Its 17 commits that declare the Qt interface's
+  types in their classes (QML_ELEMENT, QML_SINGLETON, `qmlRegisterTypesAndRevisions`) gave 13 conflicted
+  files, all in modules/gui/qt: VideoLAN's registrations taken for its types, the fork's own types kept beside
+  them (mainui.cpp, dialog_types.cpp, player_types.cpp); the toolbar editor's list of players is VideoLAN's
+  `ControlbarProfileModel.availableModels`, which now tells QML when the language changes; the folders model
+  is `MLFoldersModel` in QML (was `MLFolderModel`, six files of the fork). Checked with a list of every QML
+  type name registered before and after the merge. ButtonExt.qml's tooltip `visible` is a bool always (a QML
+  warning on the first change of the interface's size, VideoLAN's line).
 - ✅ **0.9.5** (2026-12-07, an update release of every app: desktop, Android 0.9.5, Samsung TV 0.9.5): fixes as the issues bring them. #282 THIRD CAUSE (2026-12-07; the
   reporter wrote on 12-04 that it came back, with a recording: the mouse dead, the keyboard and the drawing
   alive, the seek bar's tool tip moving only when the application comes back): the interface's window was

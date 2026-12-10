@@ -36,7 +36,7 @@ each reviewed before it is taken.
 - 🔨 Linux: one application in the menu from the AppImage, not two (#296)
 - 🔨 Android: the tracks panel on a phone held sideways (#295)
 - 🔨 Change the volume with a trackpad pinch over the volume control, an option, off (discussion #297)
-- 🔨 VideoLAN's master merged up to `79ac318566` (2026-12-08)
+- 🔨 VideoLAN's master merged up to `9c0729b2db` (2026-12-10)
 - 📋 VideoLAN's next 55 commits: the Qt interface's singletons change there, merged on their own after 0.9.6
 
 And as the issues bring them:

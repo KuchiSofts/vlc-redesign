@@ -268,7 +268,7 @@ void ExtensionInfoModel::setCtx(MainCtx *ctx)
     m_ctx = ctx;
     if (ctx && ctx->getIntf())
     {
-        ExtensionsManager *manager = ExtensionsManager::getInstance(ctx->getIntf());
+        ExtensionsManager *manager = ExtensionsManager::getInstance();
         connect(manager, &ExtensionsManager::extensionsUpdated, this, &ExtensionInfoModel::updateList);
         // loaded now if not yet (as the Extensions tab)
         if (!manager->isLoaded() && !manager->cannotLoad())
@@ -282,7 +282,7 @@ void ExtensionInfoModel::reload()
 {
     if (!m_ctx || !m_ctx->getIntf())
         return;
-    ExtensionsManager::getInstance(m_ctx->getIntf())->reloadExtensions();
+    ExtensionsManager::getInstance()->reloadExtensions();
 }
 
 void ExtensionInfoModel::updateList()
@@ -291,7 +291,7 @@ void ExtensionInfoModel::updateList()
     m_extensions.clear();
     if (m_ctx && m_ctx->getIntf())
     {
-        ExtensionsManager *manager = ExtensionsManager::getInstance(m_ctx->getIntf());
+        ExtensionsManager *manager = ExtensionsManager::getInstance();
         if (extensions_manager_t *p_mgr = manager->getManager())
         {
             vlc_mutex_lock(&p_mgr->lock);

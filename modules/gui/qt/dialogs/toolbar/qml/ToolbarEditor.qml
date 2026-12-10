@@ -74,7 +74,7 @@ Item {
             readonly property int currentIdentifier: currentItem ? currentItem.identifier : -1
 
             Repeater {
-                model: PlayerListModel.model
+                model: MainCtx.controlbarProfileModel.availableModels
 
                 delegate: EditorTabButton {
                     readonly property int identifier: modelData.identifier
@@ -128,7 +128,7 @@ Item {
             Repeater {
                 // none made while the strip they are shown in is hidden (the
                 // bar of the player is edited in place)
-                model: previewArea.visible ? PlayerListModel.model : 0
+                model: previewArea.visible ? MainCtx.controlbarProfileModel.availableModels : 0
 
                 delegate: RowLayout {
                     id: layout

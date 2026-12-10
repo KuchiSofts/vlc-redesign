@@ -213,7 +213,7 @@ static int Open(vlc_object_t *obj)
 #endif
 
         d->window.rootViewController = [[UIViewController alloc] init];
-        d->window.backgroundColor = [UIColor whiteColor];
+        d->window.backgroundColor = [UIColor blackColor];
 
         d->subview = d->window.rootViewController.view;
         d->subview.frame = d->window.bounds;
@@ -270,7 +270,7 @@ vlc_module_begin()
     add_shortcut("asset")
 vlc_module_end()
 
-VLC_EXPORT const vlc_plugin_cb vlc_static_modules[] = {
+VLC_EXPORT __attribute__((used)) const vlc_plugin_cb vlc_static_modules[] = {
     VLC_SYMBOL(vlc_entry),
     NULL
 };

@@ -21,6 +21,7 @@
 #include <QObject>
 #include <QMap>
 #include <QVector>
+#include <QQmlEngine>
 #include <QVariantMap>
 #include <array>
 
@@ -31,6 +32,8 @@ class PlayerControlbarModel;
 class ControlbarProfile : public QObject
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("ControlbarProfile is not creatable from QML")
 
     Q_PROPERTY(bool dirty READ dirty RESET resetDirty NOTIFY dirtyChanged FINAL)
     Q_PROPERTY(QString name READ name WRITE setName NOTIFY nameChanged FINAL)

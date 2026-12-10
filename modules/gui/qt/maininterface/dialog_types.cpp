@@ -25,14 +25,14 @@ void MainUI::registerDialogTypes()
         const int versionMinor = 0;
 
         // @uri VLC.Dialogs
-        qmlRegisterType<VLCDialog>( uri, versionMajor, versionMinor, "VLCDialog" );
-        assert(VLCDialogModel::getInstance<false>());
-        qmlRegisterSingletonInstance<VLCDialogModel>(uri, versionMajor, versionMinor, "VLCDialogModel", VLCDialogModel::getInstance<false>());
-        qmlRegisterUncreatableType<DialogId>( uri, versionMajor, versionMinor, "dialogId", "");
+        qmlRegisterTypesAndRevisions<VLCDialog>( uri, versionMajor );
+        assert(VLCDialogModel::getInstance());
+        qmlRegisterTypesAndRevisions<VLCDialogModel>(uri, versionMajor);
+        qmlRegisterTypesAndRevisions<DialogId>( uri, versionMajor );
         assert(DialogsProvider::getInstance());
-        qmlRegisterSingletonInstance<DialogsProvider>(uri, versionMajor, versionMinor, "DialogsProvider", DialogsProvider::getInstance());
-        assert(DialogErrorModel::getInstance<false>());
-        qmlRegisterSingletonInstance<DialogErrorModel>(uri, versionMajor, versionMinor, "DialogErrorModel", DialogErrorModel::getInstance<false>());
+        qmlRegisterTypesAndRevisions<DialogsProvider>(uri, versionMajor);
+        assert(DialogErrorModel::getInstance());
+        qmlRegisterTypesAndRevisions<DialogErrorModel>(uri, versionMajor);
 
         qmlRegisterType<AudioOutputPreview>(uri, versionMajor, versionMinor, "AudioOutputPreview");
         qmlRegisterType<ConfigModel>(uri, versionMajor, versionMinor, "ConfigModel");

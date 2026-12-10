@@ -24,6 +24,7 @@
 #include <QString>
 #include <QStringList>
 #include <QVariantMap>
+#include <QQmlEngine>
 
 
 class BaseModelPrivate;
@@ -31,6 +32,8 @@ class BaseModelPrivate;
 class BaseModel : public QAbstractListModel, public QQmlParserStatus
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("Base Model is uncreatable.")
     Q_INTERFACES(QQmlParserStatus)
 
     Q_PROPERTY(QString searchPattern READ searchPattern WRITE setSearchPattern NOTIFY searchPatternChanged FINAL)

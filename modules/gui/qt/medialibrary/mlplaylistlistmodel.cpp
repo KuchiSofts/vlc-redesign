@@ -297,7 +297,7 @@ void removeThumbnails(int64_t id)
 
     QString name = playlist->getName();
 
-    static DialogsProvider * provider = DialogsProvider::getInstance();
+    DialogsProvider * provider = DialogsProvider::getInstance();
 
     bool ok = false;
 

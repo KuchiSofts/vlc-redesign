@@ -42,6 +42,9 @@ extern "C" {
 class MLFoldersBaseModel : public QAbstractListModel
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("Base MLFolders class")
+
     Q_PROPERTY(MainCtx* ctx READ getCtx WRITE setCtx NOTIFY ctxChanged FINAL)
     // the entry points listed: all of them, or those holding videos (or
     // nothing yet), or songs (or nothing yet)
@@ -138,6 +141,9 @@ protected:
 
 class MLFoldersModel : public MLFoldersBaseModel
 {
+    Q_OBJECT
+    QML_ELEMENT
+
 public:
     using MLFoldersBaseModel::MLFoldersBaseModel;
     ~MLFoldersModel() override;
@@ -153,6 +159,9 @@ private:
 
 class MLBannedFoldersModel : public MLFoldersBaseModel
 {
+    Q_OBJECT
+    QML_ELEMENT
+
 public:
     using MLFoldersBaseModel::MLFoldersBaseModel;
     ~MLBannedFoldersModel() override;

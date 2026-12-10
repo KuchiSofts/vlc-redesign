@@ -369,7 +369,7 @@ MainCtx::MainCtx(qt_intf_t *_p_intf)
     vlc_medialibrary_t* ml = vlc_ml_instance_get( p_intf );
     b_hasMedialibrary = (ml != NULL);
     if (b_hasMedialibrary) {
-        m_medialib = new MediaLib(p_intf, p_intf->p_mainPlaylistController);
+        m_medialib = MediaLib::createInstance(p_intf, p_intf->p_mainPlaylistController);
         // a media that could not be opened: out of the queue and the history
         // when its file was deleted or moved
         if (p_intf->p_mainPlayerController)
@@ -381,6 +381,10 @@ MainCtx::MainCtx(qt_intf_t *_p_intf)
     m_controlbarProfileModel = new ControlbarProfileModel(p_intf->mainSettings, this);
     // a profile brings its own palette (ProfileSettings::apply wrote it)
     connect(m_controlbarProfileModel, &ControlbarProfileModel::selectedProfileChanged, this, &MainCtx::restorePalette);
+    // the names of the players in the editor, in another language of the
+    // interface
+    connect(this, &MainCtx::interfaceLanguageChanged,
+            m_controlbarProfileModel, &ControlbarProfileModel::availableModelsChanged);
 
     m_stylePalette = new SystemPalette(this);
     m_stylePalette->setObjectName(QStringLiteral("themePalette"));
@@ -748,8 +752,8 @@ MainCtx::~MainCtx()
     var_DelCallback( libvlc, "intf-toggle-fscontrol", IntfShowCB, this );
     var_DelCallback( libvlc, "intf-popupmenu", PopupMenuCB, p_intf );
 
-    if (m_medialib)
-        delete m_medialib;
+    MediaLib::killInstance();
+    m_medialib = nullptr;
 
     if (m_network_preparser)
         vlc_preparser_Delete(m_network_preparser);

@@ -161,7 +161,11 @@ public:
     {
         if (!m_question || m_state != State::Usable)
             return;
-        DialogsProvider *provider = DialogsProvider::getInstance(p_intf);
+        Q_UNUSED(p_intf);
+        // (made with the interface, before any model: qt.cpp)
+        DialogsProvider *provider = DialogsProvider::getInstance();
+        if (!provider)
+            return;
         // asked in the window of the interface, as its other dialogs (shown
         // once it is loaded); the answer comes later, VLC goes on meanwhile
         provider->showRedesignMessage(m_questionMessage, m_question.get(),

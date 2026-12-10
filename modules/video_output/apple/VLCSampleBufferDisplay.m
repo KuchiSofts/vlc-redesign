@@ -47,12 +47,20 @@
 
 #if __is_target_os(ios)
 #define IS_VT_ROTATION_API_AVAILABLE __IPHONE_OS_VERSION_MAX_ALLOWED >= 160000
+#define IS_CA_EDR_API_AVAILABLE __IPHONE_OS_VERSION_MAX_ALLOWED >= 170000
+#define IS_CA_DYNAMIC_RANGE_API_AVAILABLE __IPHONE_OS_VERSION_MAX_ALLOWED >= 260000
 #elif __is_target_os(macos)
 #define IS_VT_ROTATION_API_AVAILABLE __MAC_OS_X_VERSION_MAX_ALLOWED >= 130000
+#define IS_CA_EDR_API_AVAILABLE __MAC_OS_X_VERSION_MAX_ALLOWED >= 140000
+#define IS_CA_DYNAMIC_RANGE_API_AVAILABLE __MAC_OS_X_VERSION_MAX_ALLOWED >= 260000
 #elif __is_target_os(tvos)
 #define IS_VT_ROTATION_API_AVAILABLE __TV_OS_VERSION_MAX_ALLOWED >= 160000
+#define IS_CA_EDR_API_AVAILABLE 0
+#define IS_CA_DYNAMIC_RANGE_API_AVAILABLE __TV_OS_VERSION_MAX_ALLOWED >= 260000
 #elif __is_target_os(visionos)
 #define IS_VT_ROTATION_API_AVAILABLE __VISION_OS_VERSION_MAX_ALLOWED >= 10000
+#define IS_CA_EDR_API_AVAILABLE 1
+#define IS_CA_DYNAMIC_RANGE_API_AVAILABLE __VISION_OS_VERSION_MAX_ALLOWED >= 260000
 #endif
 
 typedef NS_ENUM(NSUInteger, VLCSampleBufferPixelRotation) {
@@ -450,8 +458,24 @@ CreateCVPXConverter(vout_display_t *vd, const video_format_t *fmt)
     es_format_InitFromVideo(&converter->fmt_in, fmt);
     es_format_InitFromVideo(&converter->fmt_out, fmt);
 
+    vlc_fourcc_t chroma;
+    switch (fmt->i_chroma)
+    {
+        case VLC_CODEC_I420:
+        case VLC_CODEC_NV12:
+            chroma = VLC_CODEC_CVPX_NV12;
+            break;
+        case VLC_CODEC_I420_10L:
+        case VLC_CODEC_P010:
+            chroma = VLC_CODEC_CVPX_P010;
+            break;
+        default:
+            chroma = VLC_CODEC_CVPX_BGRA;
+            break;
+    }
+
     converter->fmt_out.video.i_chroma =
-    converter->fmt_out.i_codec = VLC_CODEC_CVPX_BGRA;
+    converter->fmt_out.i_codec = chroma;
     memset(&converter->fmt_out.video.dovi, 0,
            sizeof(converter->fmt_out.video.dovi));
 
@@ -491,6 +515,8 @@ static void DeletePipController( pip_controller_t * pipcontroller );
 @property (nonatomic) CGRect backingFrame;
 @property (nonatomic) CGImageRef image;
 @property (nonatomic) CGFloat    alpha;
+@property (nonatomic) BOOL       hdr;
+@property (nonatomic) CGFloat    referenceWhiteSignal;
 @end
 
 @implementation VLCSampleBufferSubpictureRegion
@@ -589,6 +615,20 @@ static bool CopyPixelBufferContents(CVPixelBufferRef source, CVPixelBufferRef de
     return true;
 }
 
+static CGFloat ReferenceWhiteSignalForTransferFunction(CFTypeRef transferFunction)
+{
+    if (transferFunction == NULL)
+        return 1.f;
+
+    if (@available(iOS 11.0, tvOS 11.0, macOS 10.13, *)) {
+        if (CFEqual(transferFunction, kCVImageBufferTransferFunction_SMPTE_ST_2084_PQ))
+            return 0.58f;
+        if (CFEqual(transferFunction, kCVImageBufferTransferFunction_ITU_R_2100_HLG))
+            return 0.75f;
+    }
+    return 1.f;
+}
+
 static CGFloat ReferenceWhiteSignalForBuffer(CVPixelBufferRef pixelBuffer)
 {
     CFTypeRef transferFunction;
@@ -600,13 +640,8 @@ static CGFloat ReferenceWhiteSignalForBuffer(CVPixelBufferRef pixelBuffer)
     if (transferFunction == NULL)
         return 1.f;
 
-    CGFloat referenceWhiteSignal = 1.f;
-    if (@available(iOS 11.0, tvOS 11.0, macOS 10.13, *)) {
-        if (CFEqual(transferFunction, kCVImageBufferTransferFunction_SMPTE_ST_2084_PQ))
-            referenceWhiteSignal = 0.58f;
-        else if (CFEqual(transferFunction, kCVImageBufferTransferFunction_ITU_R_2100_HLG))
-            referenceWhiteSignal = 0.75f;
-    }
+    const CGFloat referenceWhiteSignal =
+        ReferenceWhiteSignalForTransferFunction(transferFunction);
 
     if (@available(iOS 15.0, tvOS 15.0, macOS 12.0, *)) {
         CFRelease(transferFunction);
@@ -652,7 +687,7 @@ static CGFloat ReferenceWhiteSignalForBuffer(CVPixelBufferRef pixelBuffer)
     if (CGRectIsEmpty(extent) || CGRectIsInfinite(extent))
         return nil;
 
-    if (region.alpha < 1.f || referenceWhiteSignal < 1.f) {
+    if (region.alpha < 1.f || referenceWhiteSignal != 1.f) {
         CIFilter *colorMatrixFilter = [CIFilter filterWithName:@"CIColorMatrix"];
         if (!colorMatrixFilter)
             return nil;
@@ -730,7 +765,7 @@ static CGFloat ReferenceWhiteSignalForBuffer(CVPixelBufferRef pixelBuffer)
 
         CIImage *regionImage = [self _imageForRegion:region
                                          destination:destination
-                                referenceWhiteSignal:referenceWhiteSignal];
+                                referenceWhiteSignal:referenceWhiteSignal / region.referenceWhiteSignal];
         if (!regionImage)
             continue;
 
@@ -775,9 +810,6 @@ static CGFloat ReferenceWhiteSignalForBuffer(CVPixelBufferRef pixelBuffer)
 @end
 
 @implementation VLCSampleBufferSubpictureView
-{
-    VLCSampleBufferSubpicture *_pendingSubpicture;
-}
 
 - (instancetype)init {
     self = [super init];
@@ -788,50 +820,64 @@ static CGFloat ReferenceWhiteSignalForBuffer(CVPixelBufferRef pixelBuffer)
     self.wantsLayer = YES;
 #else
     self.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-    self.backgroundColor = [UIColor clearColor];
+    self.layer.geometryFlipped = YES;
 #endif
     return self;
 }
 
-- (void)drawSubpicture:(VLCSampleBufferSubpicture *)subpicture {
-    _pendingSubpicture = subpicture;
 #if TARGET_OS_OSX
-    [self setNeedsDisplay:YES];
-#else
-    [self setNeedsDisplay];
-#endif
+- (BOOL)wantsUpdateLayer {
+    return YES;
 }
+#endif
 
-- (void)drawRect:(CGRect)dirtyRect {
-    #if TARGET_OS_OSX
-    NSGraphicsContext *graphicsCtx = [NSGraphicsContext currentContext];
-    CGContextRef cgCtx = [graphicsCtx CGContext];
-    #else
-    CGContextRef cgCtx = UIGraphicsGetCurrentContext();
-    #endif
+- (void)drawSubpicture:(VLCSampleBufferSubpicture *)subpicture {
+    VLCView *superview = self.superview;
+    if (!superview)
+        return;
 
-    CGContextClearRect(cgCtx, self.bounds);
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
 
-#if TARGET_OS_IPHONE
-    CGContextSaveGState(cgCtx);
-    CGAffineTransform translate = CGAffineTransformTranslate(CGAffineTransformIdentity, 0.0, self.frame.size.height);
-    CGFloat scale = 1.0f / self.contentScaleFactor;
-    CGAffineTransform transform = CGAffineTransformScale(translate, scale, -scale);
-    CGContextConcatCTM(cgCtx, transform);
+    CALayer *layer = self.layer;
+    layer.sublayers = nil;
+
+#if !TARGET_OS_OSX
+    const CGFloat scale = superview.contentScaleFactor;
 #endif
     VLCSampleBufferSubpictureRegion *region;
-    for (region in _pendingSubpicture.regions) {
+    for (region in subpicture.regions) {
+        CALayer *regionLayer = [CALayer layer];
+        regionLayer.contents = (__bridge id)region.image;
+        regionLayer.opacity = region.alpha;
 #if TARGET_OS_OSX
-        CGRect regionFrame = [self convertRectFromBacking:region.backingFrame];
+        regionLayer.frame = [self convertRectFromBacking:region.backingFrame];
 #else
-        CGRect regionFrame = region.backingFrame;
+        const CGRect backingFrame = region.backingFrame;
+        regionLayer.frame = CGRectMake(
+            CGRectGetMinX(backingFrame) / scale,
+            CGRectGetMinY(backingFrame) / scale,
+            CGRectGetWidth(backingFrame) / scale,
+            CGRectGetHeight(backingFrame) / scale);
 #endif
-        CGContextSetAlpha(cgCtx, region.alpha);
-        CGContextDrawImage(cgCtx, regionFrame, region.image);
+        if (region.hdr) {
+#if IS_CA_DYNAMIC_RANGE_API_AVAILABLE
+            if (@available(macOS 26.0, iOS 26.0, tvOS 26.0, visionOS 26.0, *)) {
+                regionLayer.preferredDynamicRange = CADynamicRangeHigh;
+                regionLayer.contentsHeadroom = kCGDefaultHDRImageContentHeadroom;
+            } else
+#endif
+            {
+#if IS_CA_EDR_API_AVAILABLE
+                if (@available(macOS 14.0, iOS 17.0, *))
+                    regionLayer.wantsExtendedDynamicRangeContent = YES;
+#endif
+            }
+        }
+        [layer addSublayer:regionLayer];
     }
-#if TARGET_OS_IPHONE
-    CGContextRestoreGState(cgCtx);
-#endif
+
+    [CATransaction commit];
 }
 
 @end
@@ -1599,9 +1645,19 @@ static void UpdateSubpictureRegions(vout_display_t *vd,
         return;
 
     NSMutableArray *regions = [NSMutableArray new];
-    CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
     const struct subpicture_region_rendered *r;
     vlc_vector_foreach(r, &subpicture->regions) {
+        CGColorSpaceRef space = NULL;
+        if (@available(iOS 14.0, tvOS 14.0, macOS 11.0, *)) {
+            if (r->p_picture->format.transfer == TRANSFER_FUNC_SMPTE_ST2084)
+                space = CGColorSpaceCreateWithName(kCGColorSpaceITUR_2100_PQ);
+            else if (r->p_picture->format.transfer == TRANSFER_FUNC_HLG)
+                space = CGColorSpaceCreateWithName(kCGColorSpaceITUR_2100_HLG);
+        }
+        const BOOL hdr = space != NULL;
+        if (!hdr)
+            space = CGColorSpaceCreateDeviceRGB();
+
         CFIndex length = r->p_picture->format.i_height * r->p_picture->p->i_pitch;
         const size_t pixels_offset =
                 r->p_picture->format.i_y_offset * r->p_picture->p->i_pitch +
@@ -1618,18 +1674,21 @@ static void UpdateSubpictureRegions(vout_display_t *vd,
             space, kCGBitmapByteOrderDefault | kCGImageAlphaFirst,
             provider, NULL, true, kCGRenderingIntentDefault
             );
+        CGColorSpaceRelease(space);
         VLCSampleBufferSubpictureRegion *region;
         region = [VLCSampleBufferSubpictureRegion new];
         region.subpicture = sys.subpicture;
         region.image = image;
         region.alpha = r->i_alpha / 255.f;
+        region.hdr = hdr;
+        region.referenceWhiteSignal = ReferenceWhiteSignalForTransferFunction(
+            cvpx_map_TransferFunction_from_vtf(r->p_picture->format.transfer));
 
         region.backingFrame = RegionBackingFrame(vd->cfg->display.height, r);
         [regions addObject:region];
         CGDataProviderRelease(provider);
         CFRelease(data);
     }
-    CGColorSpaceRelease(space);
 
     sys.subpicture.regions = regions;
 }

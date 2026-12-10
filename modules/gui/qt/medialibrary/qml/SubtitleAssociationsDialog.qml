@@ -203,7 +203,7 @@ Widgets.RedesignDialog {
 
     // the address of the folder of the subtitles, as the folder pages show
     // it ("Videos / Shows / The Wand / S01")
-    Network.MLFolderModel {
+    Network.MLFoldersModel {
         id: libraryFolders
         ctx: MainCtx
     }

@@ -23,55 +23,191 @@
 #ifndef VLC_QT_SINGLETON_HPP_
 #define VLC_QT_SINGLETON_HPP_
 
-#include <stdlib.h>
-#include <vlc_threads.h>
-#include <vlc_cxx_helpers.hpp>
+#include <cassert>
+#include <utility>
 
-#include "qt.hpp"
+#include <QMutex>
+#include <QMutexLocker>
+#include <QJSEngine>
 
+class QQmlEngine;
 
+/**
+ * Declare class T as a global instance
+ *
+ * The instance is created explicitly using `createInstance` and destroyed
+ * using `killInstance`; `getInstance` only retrieves it and returns nullptr
+ * when the instance doesn't exist.
+ *
+ * T needs to be declared as
+ * ```
+ *  class T : public Singleton<T> {
+ *    //friend may be required to access private constructor
+ *    friend class Singleton<T>;
+ *    ///...
+ *  };
+ * ```
+ */
 template <typename T>
 class Singleton
 {
 public:
-    template <bool create, class = typename std::enable_if<!create>::type>
+    /**
+     * @brief getInstance retrieve the instance
+     * @return the singleton instance, nullptr if it isn't created
+     */
     static T* getInstance( void )
     {
-        vlc::threads::mutex_locker lock( m_mutex );
+        QMutexLocker lock( &m_mutex );
         return m_instance;
     }
 
+    /**
+     * @brief createInstance instantiate the singleton
+     * this method must be called once before the instance is used
+     * @param args constructor arguments
+     * @return the singleton instance
+     */
     template <class T2 = T, typename... Args>
-    static T* getInstance( Args&&... args )
+    static T2* createInstance( Args&&... args )
     {
-        vlc::threads::mutex_locker lock( m_mutex );
-        if ( !m_instance )
-          m_instance = new T2( std::forward<Args>( args )... );
-        return m_instance;
+        QMutexLocker lock( &m_mutex );
+        assert( !m_instance );
+        T2* obj = new T2( std::forward<Args>( args )... );
+        m_instance = obj;
+        return obj;
     }
 
+    /**
+     * @brief killInstance destroys the singleton instance
+     */
     static void killInstance()
     {
-        vlc::threads::mutex_locker lock( m_mutex );
+        QMutexLocker lock( &m_mutex );
         delete m_instance;
         m_instance = nullptr;
     }
 
 protected:
-    Singleton(){}
-    virtual ~Singleton(){}
-    /* Not implemented since these methods should *NEVER* been called.
-    If they do, it probably won't compile :) */
-    Singleton(const Singleton<T>&);
-    Singleton<T>&   operator=(const Singleton<T>&);
+    Singleton() = default;
+    virtual ~Singleton() = default;
+    Singleton(const Singleton<T>&) = delete;
+    Singleton<T>& operator=(const Singleton<T>&) = delete;
 
 private:
-    static T* m_instance;
-    static vlc::threads::mutex m_mutex;
+    inline static T* m_instance = nullptr;
+    inline static QMutex m_mutex;
 };
-template <typename T>
-T* Singleton<T>::m_instance = nullptr;
-template <typename T>
-vlc::threads::mutex Singleton<T>::m_mutex;
+
+/**
+ * Declare class T as a global instance exposed as a QML singleton
+ *
+ * This implements the `create` method used by the QML engine to retrieve the
+ * singleton (see QML_SINGLETON).
+ *
+ * The instance needs to be created before the QML engine is started using
+ * the `createInstance` method, and needs to be destroyed explicitly using the
+ * `killInstance` method. The QML engine never owns the instance.
+ *
+ * T needs to be declared as
+ * ```
+ *  class T : public QObject, public QMLSingleton<T> {
+ *    Q_OBJECT
+ *    QML_ELEMENT
+ *    QML_SINGLETON
+ *    //friend may be required to access private constructor
+ *    friend class QMLSingleton<T>;
+ *    ///...
+ *  };
+ * ```
+ *
+ * A class that can't (or shouldn't) be a singleton itself, for instance
+ * because other instances of the class may exist, can have a global instance
+ * exposed as a singleton by declaring a foreign type, the target type is
+ * passed as second argument
+ * ```
+ *  class MainT : public QMLSingleton<MainT, T> {
+ *    Q_GADGET
+ *    QML_FOREIGN(T)
+ *    QML_NAMED_ELEMENT(MainT)
+ *    QML_SINGLETON
+ *  };
+ * ```
+ *
+ * TODO: Qt 6.12 provides QQmlEngine::setExternalSingletonInstance as an
+ * alternative way to register singletons, next time we raise the minimum
+ * qt requirement we should evaluate if it using that instead brings some benefits
+ */
+template<typename T, typename Foreign = T>
+class QMLSingleton
+{
+public:
+    /**
+     * @brief create method used by the QML engine to retrieve the singleton
+     */
+    static Foreign* create(QQmlEngine*, QJSEngine* engine)
+    {
+        QMutexLocker lock( &s_mutex );
+
+        // The instance has to exist before it is used. We cannot replace it.
+        assert(s_instance);
+
+        // The engine has to have the same thread affinity as the singleton.
+        assert(engine->thread() == s_instance->thread());
+
+        // Explicitly specify C++ ownership so that the engine doesn't delete
+        // the instance.
+        QJSEngine::setObjectOwnership(s_instance, QJSEngine::CppOwnership);
+        return s_instance;
+    }
+
+    /**
+     * @brief createInstance instantiate the singleton
+     * this method must be called once before the engine is started
+     * @param args constructor arguments
+     * @return the singleton instance
+     */
+    template <class T2 = Foreign, typename... Args>
+    static T2* createInstance( Args&&... args )
+    {
+        QMutexLocker lock( &s_mutex );
+        assert( !s_instance );
+        T2* obj = new T2( std::forward<Args>( args )... );
+        s_instance = obj;
+        return obj;
+    }
+
+    /**
+     * @brief getInstance retrieve the instance from C++
+     * @return the singleton instance, nullptr if it isn't created
+     */
+    static Foreign* getInstance( void )
+    {
+        QMutexLocker lock( &s_mutex );
+        return s_instance;
+    }
+
+    /**
+     * @brief killInstance destroys the singleton instance
+     * this method must be called once before exit, after the QML engine
+     * is destroyed
+     */
+    static void killInstance()
+    {
+        QMutexLocker lock( &s_mutex );
+        delete s_instance;
+        s_instance = nullptr;
+    }
+
+protected:
+    QMLSingleton() = default;
+    virtual ~QMLSingleton() = default;
+    QMLSingleton(const QMLSingleton&) = delete;
+    QMLSingleton& operator=(const QMLSingleton&) = delete;
+
+private:
+    inline static Foreign* s_instance = nullptr;
+    inline static QMutex s_mutex;
+};
 
 #endif // include-guard

@@ -21,6 +21,7 @@
 
 // MediaLibrary includes
 #include "mlbasemodel.hpp"
+#include <QQmlEngine>
 
 #include <QUrl>
 
@@ -31,6 +32,7 @@ class MLPlaylist;
 class MLPlaylistListModel : public MLBaseModel
 {
     Q_OBJECT
+    QML_ELEMENT
 
 public:
     enum Roles

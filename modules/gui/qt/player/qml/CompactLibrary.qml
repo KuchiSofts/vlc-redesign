@@ -539,7 +539,7 @@ FocusScope {
     }
 
     // the library's folders (its entry points), the rows of Folders (as FolderDisplay.qml reads them)
-    Network.MLFolderModel {
+    Network.MLFoldersModel {
         id: libraryFolders
         ctx: MainCtx
     }

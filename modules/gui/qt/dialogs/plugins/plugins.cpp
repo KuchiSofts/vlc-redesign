@@ -241,7 +241,7 @@ ExtensionTab::ExtensionTab( qt_intf_t *p_intf_ )
 
     // Model
     ExtensionListModel *model =
-      new ExtensionListModel( extList, ExtensionsManager::getInstance( p_intf ) );
+      new ExtensionListModel( extList, ExtensionsManager::getInstance() );
     extList->setModel( model );
 
     // Buttons' layout
@@ -255,7 +255,7 @@ ExtensionTab::ExtensionTab( qt_intf_t *p_intf_ )
     buttonsBox->addButton( butMoreInfo, QDialogButtonBox::ActionRole );
 
     // Reload button
-    ExtensionsManager *EM = ExtensionsManager::getInstance( p_intf );
+    ExtensionsManager *EM = ExtensionsManager::getInstance();
     QPushButton *reload = new QPushButton( RedesignMenuStyle::menuIcon( ":/menu/update.svg" ),
                                            qtr( "Reload extensions" ),
                                            this );

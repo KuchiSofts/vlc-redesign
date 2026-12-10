@@ -43,6 +43,7 @@ Q_MOC_INCLUDE("maininterface/mainctx.hpp")
 class DialogId
 {
     Q_GADGET
+    QML_VALUE_TYPE(dialogId)
 
 public:
     DialogId(vlc_dialog_id * id = nullptr) : m_id(id) {}
@@ -58,9 +59,11 @@ public: // Variables
 };
 
 
-class DialogErrorModel : public QAbstractListModel, public Singleton<DialogErrorModel>
+class DialogErrorModel : public QAbstractListModel, public QMLSingleton<DialogErrorModel>
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
 
     Q_PROPERTY(int count READ count NOTIFY countChanged FINAL)
     Q_PROPERTY(QString notificationText READ notificationText NOTIFY countChanged FINAL)
@@ -83,9 +86,10 @@ private:
     QString lastNotificationText;
     int repeatedNotificationCount = 0;
 
-public:
+private:
     explicit DialogErrorModel(qt_intf_t* intf, QObject * parent = nullptr);
     virtual ~DialogErrorModel();
+    friend class QMLSingleton<DialogErrorModel>;
 
 public: // QAbstractItemModel implementation
     QVariant data(const QModelIndex & index, int role = Qt::DisplayRole) const override;
@@ -119,7 +123,6 @@ private: // Variables
     QList<DialogError> m_data;
     qt_intf_t* m_intf = nullptr;
 
-    friend class Singleton<DialogErrorModel>;
 };
 
 /**
@@ -130,6 +133,7 @@ private: // Variables
 class VLCDialog: public QObject
 {
     Q_OBJECT
+    QML_ELEMENT
 
 public:
     enum QuestionType {
@@ -169,13 +173,15 @@ signals:
 /**
  * This class listen to vlc_dialog_t events and forward them to VLCDialog
  */
-class VLCDialogModel : public QObject, public Singleton<VLCDialogModel>
+class VLCDialogModel : public QObject, public QMLSingleton<VLCDialogModel>
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
 
     Q_PROPERTY(VLCDialog* provider READ getProvider WRITE setProvider NOTIFY providerChanged FINAL)
 
-public:
+private:
     explicit VLCDialogModel(qt_intf_t* intf, QObject *parent = nullptr);
     ~VLCDialogModel();
 
@@ -203,7 +209,7 @@ private:
     VLCDialog* m_provider = nullptr;
     bool m_shuttingDown = false;
 
-    friend class Singleton<VLCDialogModel>;
+    friend class QMLSingleton<VLCDialogModel>;
 };
 
 #endif // DIALOGMODEL_HPP

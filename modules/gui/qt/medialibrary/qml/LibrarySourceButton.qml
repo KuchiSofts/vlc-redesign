@@ -47,7 +47,7 @@ Widgets.ButtonExt {
         if (folder.toString() !== "") folders.add(folder)
     }
 
-    Network.MLFolderModel {
+    Network.MLFoldersModel {
         id: folders
         ctx: MainCtx
         onOperationFailed: (op, url) => {

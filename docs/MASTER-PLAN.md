@@ -365,6 +365,26 @@ What is being worked on, updated as it changes (2026-12-07):
   mouse and keys inside it only: qa\sandbox\d124.wsb): a Home card dragged into the empty queue is added, Space
   plays the queue, S stops, Ctrl+1 plays the media played last.
 - 🟡 **0.9.6** (started 2026-12-07): fixes as the issues bring them; #282 waits for its reporter.
+  2026-12-10: #293 (openSUSE, .rpm 0.9.0, "Couldn't reach GitHub"): the bundled libcurl and GnuTLS are Ubuntu's
+  and look for `/etc/ssl/certs/ca-certificates.crt`; openSUSE has `/etc/ssl/ca-bundle.pem` (libcurl answered 77,
+  GnuTLS loaded 0 authorities; reproduced in a Tumbleweed container). `modules/misc/ca_bundle.h`
+  (`vlc_redesign_ca_bundle`: the first readable of five known files), used by `http_request.cpp`
+  (CURLOPT_CAINFO and CURLOPT_PROXY_CAINFO when libcurl's own file is missing) and `gnutls.c` (after a system
+  trust that gave nothing); a CI step runs VLC over HTTPS in Fedora without Ubuntu's file. The updater: a copy
+  from the .deb, the .rpm (a one-word `package-kind` file beside the program's folders, written by
+  linux-packages.sh) or the Flatpak asks for the newest release that carries its package (among 60, not 15)
+  and opens that release's page; the report says "Linux package". A release that carries this must be a full
+  one (`publish-release.py --full`: .deb, .rpm, Flatpak). #296 (two applications from the AppImage in
+  AppManager): VLC's own `share/applications`, `share/kde4` and `share/metainfo` leave the packed bundle (the
+  tarball keeps them), with a gate before the packages are made and a check in linux-pkg-test.sh. #295
+  (Android, the tracks panel on a phone in landscape): `VLCBottomSheetDialogFragment.applyAnchored` (400 dp or
+  half a small screen, the status bar's inset out of the room above the button), `RdSubtitlesPanel` rows wrap
+  (a name on two lines, 36 dp at least). Discussion #297: `redesign/volume-pinch` (Settings > Controls >
+  Mouse, off; macOS and Linux, as Qt gets a Windows trackpad's pinch as Ctrl + wheel): a PinchHandler on
+  VolumeWidget, the count `MainCtx.volumePinchHovers` keeps the interface-scale pinch out while the pointer is
+  over a volume control; not tried with a real trackpad. VideoLAN merged up to
+  `79ac318566` (34 commits, no conflict); the 17 commits after it turn the Qt interface's singletons into
+  QML_SINGLETON (13 conflicts here): a merge of their own after this release, 55 commits behind until then.
 - ✅ **0.9.5** (2026-12-07, an update release of every app: desktop, Android 0.9.5, Samsung TV 0.9.5): fixes as the issues bring them. #282 THIRD CAUSE (2026-12-07; the
   reporter wrote on 12-04 that it came back, with a recording: the mouse dead, the keyboard and the drawing
   alive, the seek bar's tool tip moving only when the application comes back): the interface's window was

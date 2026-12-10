@@ -132,27 +132,36 @@ T.Pane {
     // (discussion #297) A pinch on a trackpad over the volume control, when
     // it is turned on in Settings > Controls: fingers apart turn the volume
     // up, fingers together down. The pinch that changes the size of the
-    // interface (MainDisplay) is told that this one is the volume's.
-    HoverHandler {
-        id: pinchHover
+    // interface (MainDisplay) stands aside while the pointer is over a
+    // volume control: each control counts itself in and out, as a bar may
+    // hold two of them side by side. The hover of the control, its button
+    // and its slider is asked, not a HoverHandler: a pinch alone would set
+    // that one, under a dialog too.
+    readonly property bool _pinchOver: MainCtx.volumePinch && !root.paintOnly
+                                       && (root.hovered || volumeBtn.hovered || volControl.hovered)
+    property bool _pinchCounted: false
 
-        enabled: MainCtx.volumePinch && !root.paintOnly
-
-        onHoveredChanged: MainCtx.volumePinchHovered = hovered
-        Component.onDestruction: {
-            if (hovered)
-                MainCtx.volumePinchHovered = false
-        }
+    function _countPinchOver(over) {
+        if (over === _pinchCounted)
+            return
+        _pinchCounted = over
+        MainCtx.volumePinchHovers += over ? 1 : -1
     }
+
+    on_PinchOverChanged: _countPinchOver(_pinchOver)
+    Component.onCompleted: _countPinchOver(_pinchOver)
+    Component.onDestruction: _countPinchOver(false)
 
     PinchHandler {
         id: volumePinch
 
         // steps of the volume this pinch has given so far: twice the
-        // distance between the fingers is ten steps up, half is ten down
+        // distance between the fingers is about ten steps up (ten on macOS,
+        // some more on Linux, where the scale comes in differences), half is
+        // about ten down
         property int _given: 0
 
-        enabled: MainCtx.volumePinch && !root.paintOnly
+        enabled: root._pinchOver
         acceptedDevices: PointerDevice.TouchPad
         target: null
 

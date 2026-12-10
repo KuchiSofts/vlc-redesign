@@ -221,10 +221,10 @@ class MainCtx : public QObject
     // #285; off unless turned on)
     Q_PROPERTY(bool videoDragWindow READ videoDragWindow NOTIFY videoDragWindowChanged FINAL)
     // "Change the volume with a pinch" of the settings (discussion #297; off
-    // unless turned on), and whether the pointer is over a volume control
+    // unless turned on), and how many volume controls the pointer is over
     // then: that pinch is the volume's, not the size of the interface
     Q_PROPERTY(bool volumePinch READ volumePinch NOTIFY volumePinchChanged FINAL)
-    Q_PROPERTY(bool volumePinchHovered MEMBER m_volumePinchHovered NOTIFY volumePinchHoveredChanged FINAL)
+    Q_PROPERTY(int volumePinchHovers MEMBER m_volumePinchHovers NOTIFY volumePinchHoversChanged FINAL)
     Q_PROPERTY(int volumeMeterPosition READ volumeMeterPosition NOTIFY volumeMeterPositionChanged FINAL)
     // a volume slider in sight is used (under the pointer, dragged): it shows
     // the volume itself, the meter (VolumeMeter.qml) does not
@@ -909,7 +909,7 @@ protected:
     bool m_videoFrameAutoHide = false;
     bool m_videoDragWindow = false;
     bool m_volumePinch = false;
-    bool m_volumePinchHovered = false;
+    int m_volumePinchHovers = 0;
     int m_volumeMeterPosition = 0;
     bool m_volumeSliderActive = false;
     bool m_clickPauses = true;
@@ -1105,7 +1105,7 @@ signals:
     void videoFrameChanged();
     void videoDragWindowChanged();
     void volumePinchChanged();
-    void volumePinchHoveredChanged();
+    void volumePinchHoversChanged();
     void volumeMeterPositionChanged();
     void volumeSliderActiveChanged();
     void clickPausesChanged();

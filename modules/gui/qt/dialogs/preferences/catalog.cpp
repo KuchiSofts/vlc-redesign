@@ -161,7 +161,13 @@ static const Option entries[] = {
     {"controls", "hotkeys-y-wheel-mode"},
     {"controls", "hotkeys-x-wheel-mode"},
     {"controls", "qt-wheel-reverse"},
+#if !defined(_WIN32)
+    // the volume by a pinch over its control (discussion #297): an option,
+    // off (VolumeWidget.qml). Not on Windows: Qt gets a trackpad's pinch
+    // there as Ctrl + wheel, no gesture, and the wheel over the volume slider
+    // changes the volume already; the switch would change nothing
     {"controls", "qt:redesign/volume-pinch"},
+#endif
     {"controls", "http-port"},
     {"controls", "mouse-events"}, {"controls", "http-password"},
     {"controls", "http-host"}, {"controls", "qt-disable-volume-keys"},

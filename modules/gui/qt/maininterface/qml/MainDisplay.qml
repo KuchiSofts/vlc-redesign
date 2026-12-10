@@ -227,7 +227,7 @@ FocusScope {
 
         // (a pinch over a volume control is the volume's, when that is
         // turned on in the settings: VolumeWidget)
-        enabled: !(MainCtx.volumePinch && MainCtx.volumePinchHovered)
+        enabled: !(MainCtx.volumePinch && MainCtx.volumePinchHovers > 0)
 
         acceptedDevices: PointerDevice.TouchScreen | PointerDevice.TouchPad
 

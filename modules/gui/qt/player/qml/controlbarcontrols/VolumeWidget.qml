@@ -137,9 +137,30 @@ T.Pane {
     // hold two of them side by side. The control's own hover is asked (it
     // has it over its button and its slider too), not a HoverHandler: a
     // pinch alone would set that one, under a dialog too. Nor the slider's
-    // hover: a finger's drag on a touch screen leaves that one set.
-    readonly property bool _pinchOver: MainCtx.volumePinch && !root.paintOnly && root.hovered
+    // hover: a finger's drag on a touch screen leaves that one set. The
+    // control's own is left set the same way by a finger lifted on its bare
+    // area, and no pointer is there then: that hover does not count
+    // (_touchHover), until a pointer takes it away.
+    readonly property bool _pinchOver: MainCtx.volumePinch && !root.paintOnly
+                                       && root.hovered && !root._touchHover
     property bool _pinchCounted: false
+    property bool _touchHover: false
+
+    onHoveredChanged: {
+        if (!hovered)
+            _touchHover = false
+    }
+
+    PointHandler {
+        // (watches only: it takes nothing from the button and the slider)
+        acceptedDevices: PointerDevice.TouchScreen
+        target: null
+
+        onActiveChanged: {
+            if (!active)
+                root._touchHover = root.hovered
+        }
+    }
 
     function _countPinchOver(over) {
         if (over === _pinchCounted)

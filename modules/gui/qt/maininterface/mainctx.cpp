@@ -2143,7 +2143,14 @@ bool MainCtx::wheelKeyAction(int vlcKey, const QPointF &scenePos, bool apply)
     // pinch's own: another key of the wheel keeps its action. The place of
     // the wheel is asked too: a control's hover can stay set after a touch,
     // and the wheel would then do nothing anywhere in the window.
-    if (m_volumePinch && (vlcKey & KEY_MODIFIER) == KEY_MODIFIER_CTRL)
+    // (the key the control's WheelHandler takes, Qt's Control: the Command
+    // key on macOS, vlchotkeyconverter.cpp)
+#ifdef Q_OS_MACOS
+    const int pinchModifier = KEY_MODIFIER_COMMAND;
+#else
+    const int pinchModifier = KEY_MODIFIER_CTRL;
+#endif
+    if (m_volumePinch && (vlcKey & KEY_MODIFIER) == pinchModifier)
     {
         for (const QPointer<QObject> &object : std::as_const(m_volumePinchControls))
         {

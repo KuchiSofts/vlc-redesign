@@ -1153,7 +1153,11 @@ What is being worked on, updated as it changes (2026-12-10):
     it, from the builds to the published release.
   - 🟢 CI: the macOS build with a compiler cache (ccache through VLC's `VLC_CCACHE_BINS_PATH`, a key a week): the
     Intel runner's 70 minutes were the wait of every release. The first run fills it; the next one took 97.6 % of its
-    compiles from it: 46 → 22 minutes on Apple Silicon.
+    compiles from it: 46 → 22 minutes on Apple Silicon. Seen 2026-12-10: Homebrew lists no ready-made ccache
+    for an Intel Mac any more, and the step's `brew install` stood for three hours on the Intel job (most likely
+    building it and all it needs from source; its output was hidden), holding the release. The step now takes the
+    ready-made package only (`--force-bottle`), shows the install's output, and after 10 minutes at most the job
+    goes on without ccache. The Intel job compiles in full again, about 70 minutes, and skips the cache steps.
 - 🟢 About and the daily check (seen in the first dark screenshot of the macOS launch test: "GitHub was asked too
   often from this network" in red, on a runner that asked for nothing): About shows a failed check only when it was
   asked for, as the banner. Seen on Windows against a local server that answers 500: the daily check's request,

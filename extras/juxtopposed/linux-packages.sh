@@ -441,8 +441,14 @@ rpm="$out/vlc-redesign-$version-1.$arch.rpm"
 deb_tv="$out/vlc-redesign-livetv_${version}_$deb_arch.deb"
 rpm_tv="$out/vlc-redesign-livetv-$version-1.$arch.rpm"
 rm -f "$deb" "$rpm" "$deb_tv" "$rpm_tv"
+# What the copy was installed from, in one word beside its folders: its update
+# check asks for a release that carries that package (redesign_updater.cpp).
+# Only the .deb and the .rpm have the file.
+echo deb > "$b/package-kind"
 "$nfpm" package --config "$stage/nfpm.yaml" --packager deb --target "$deb"
+echo rpm > "$b/package-kind"
 "$nfpm" package --config "$stage/nfpm.yaml" --packager rpm --target "$rpm"
+rm -f "$b/package-kind"
 "$nfpm" package --config "$stage/nfpm-livetv.yaml" --packager deb --target "$deb_tv"
 "$nfpm" package --config "$stage/nfpm-livetv.yaml" --packager rpm --target "$rpm_tv"
 # (the AppImage, the tarball and the Flatpak are one file each: there Live TV

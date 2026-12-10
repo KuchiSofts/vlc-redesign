@@ -159,6 +159,18 @@ case $kind in
         [ -z "$others" ] && pass "no desktop entry but its own" \
             || fail "desktop entries of VLC itself: $others" ;;
 esac
+# The .deb and the .rpm say what they are in one word: the update check asks
+# for a release that carries that package. No other copy has the file (the
+# tarball is unpacked in the same folder).
+case $kind in
+    deb|rpm)
+        word=$(cat "$root/package-kind" 2>/dev/null)
+        [ "$word" = "$kind" ] && pass "package-kind says $kind" \
+            || fail "package-kind says '$word', not $kind" ;;
+    *)
+        [ ! -e "$root/package-kind" ] && pass "no package-kind file" \
+            || fail "package-kind in a copy from the $kind" ;;
+esac
 case $kind in
     deb|rpm)
         d=/usr/share/applications/org.kuchisofts.VLCRedesign.desktop

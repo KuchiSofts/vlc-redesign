@@ -220,6 +220,11 @@ class MainCtx : public QObject
     // "Move the window by dragging the video" of the settings (discussion
     // #285; off unless turned on)
     Q_PROPERTY(bool videoDragWindow READ videoDragWindow NOTIFY videoDragWindowChanged FINAL)
+    // "Change the volume with a pinch" of the settings (discussion #297; off
+    // unless turned on), and whether the pointer is over a volume control
+    // then: that pinch is the volume's, not the size of the interface
+    Q_PROPERTY(bool volumePinch READ volumePinch NOTIFY volumePinchChanged FINAL)
+    Q_PROPERTY(bool volumePinchHovered MEMBER m_volumePinchHovered NOTIFY volumePinchHoveredChanged FINAL)
     Q_PROPERTY(int volumeMeterPosition READ volumeMeterPosition NOTIFY volumeMeterPositionChanged FINAL)
     // a volume slider in sight is used (under the pointer, dragged): it shows
     // the volume itself, the meter (VolumeMeter.qml) does not
@@ -492,6 +497,7 @@ public:
     int videoFrame() const { return m_videoFrame; }
     bool videoFrameAutoHide() const { return m_videoFrameAutoHide; }
     bool videoDragWindow() const { return m_videoDragWindow; }
+    bool volumePinch() const { return m_volumePinch; }
     // where the volume meter shows: 0 by the direction of the language,
     // 1 right side, 2 left side, 3 top right corner, 4 top left corner
     int volumeMeterPosition() const { return m_volumeMeterPosition; }
@@ -902,6 +908,8 @@ protected:
     int m_videoFrame = 1;
     bool m_videoFrameAutoHide = false;
     bool m_videoDragWindow = false;
+    bool m_volumePinch = false;
+    bool m_volumePinchHovered = false;
     int m_volumeMeterPosition = 0;
     bool m_volumeSliderActive = false;
     bool m_clickPauses = true;
@@ -1096,6 +1104,8 @@ signals:
     void doubleClickActionChanged();
     void videoFrameChanged();
     void videoDragWindowChanged();
+    void volumePinchChanged();
+    void volumePinchHoveredChanged();
     void volumeMeterPositionChanged();
     void volumeSliderActiveChanged();
     void clickPausesChanged();

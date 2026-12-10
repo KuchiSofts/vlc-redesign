@@ -225,6 +225,10 @@ FocusScope {
     PinchHandler {
         id: interfaceScalePinchHandler
 
+        // (a pinch over a volume control is the volume's, when that is
+        // turned on in the settings: VolumeWidget)
+        enabled: !(MainCtx.volumePinch && MainCtx.volumePinchHovered)
+
         acceptedDevices: PointerDevice.TouchScreen | PointerDevice.TouchPad
 
         minimumPointCount: 2

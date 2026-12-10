@@ -161,6 +161,7 @@ static const Option entries[] = {
     {"controls", "hotkeys-y-wheel-mode"},
     {"controls", "hotkeys-x-wheel-mode"},
     {"controls", "qt-wheel-reverse"},
+    {"controls", "qt:redesign/volume-pinch"},
     {"controls", "http-port"},
     {"controls", "mouse-events"}, {"controls", "http-password"},
     {"controls", "http-host"}, {"controls", "qt-disable-volume-keys"},

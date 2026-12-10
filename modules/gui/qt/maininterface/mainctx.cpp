@@ -1040,6 +1040,14 @@ void MainCtx::loadPrefs(const bool callSignals)
         if( callSignals )
             emit videoDragWindowChanged();
     }
+    /* "Change the volume with a pinch" of the settings (discussion #297) */
+    const bool volumePinch = getSettings()->value( "redesign/volume-pinch", false ).toBool();
+    if( volumePinch != m_volumePinch )
+    {
+        m_volumePinch = volumePinch;
+        if( callSignals )
+            emit volumePinchChanged();
+    }
     {
         char *policy = config_GetPsz( "mouse-pause-policy" );
         const bool clickPauses = !policy || strcmp( policy, "disabled" ) != 0;

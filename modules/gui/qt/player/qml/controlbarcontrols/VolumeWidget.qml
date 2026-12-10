@@ -129,6 +129,47 @@ T.Pane {
     Keys.priority: Keys.AfterItem
     Keys.onPressed: (event) => Navigation.defaultKeyAction(event)
 
+    // (discussion #297) A pinch on a trackpad over the volume control, when
+    // it is turned on in Settings > Controls: fingers apart turn the volume
+    // up, fingers together down. The pinch that changes the size of the
+    // interface (MainDisplay) is told that this one is the volume's.
+    HoverHandler {
+        id: pinchHover
+
+        enabled: MainCtx.volumePinch && !root.paintOnly
+
+        onHoveredChanged: MainCtx.volumePinchHovered = hovered
+        Component.onDestruction: {
+            if (hovered)
+                MainCtx.volumePinchHovered = false
+        }
+    }
+
+    PinchHandler {
+        id: volumePinch
+
+        // steps of the volume this pinch has given so far: twice the
+        // distance between the fingers is ten steps up, half is ten down
+        property int _given: 0
+
+        enabled: MainCtx.volumePinch && !root.paintOnly
+        acceptedDevices: PointerDevice.TouchPad
+        target: null
+
+        onActiveChanged: _given = 0
+        onActiveScaleChanged: {
+            if (!active || !(activeScale > 0))
+                return
+            const steps = Math.trunc(Math.log2(activeScale) * 10)
+            const more = steps - _given
+            _given = steps
+            if (more > 0)
+                Player.setVolumeUp(more)
+            else if (more < 0)
+                Player.setVolumeDown(-more)
+        }
+    }
+
     RowLayout {
         id: volumeWidget
 

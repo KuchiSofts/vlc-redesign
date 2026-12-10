@@ -21,7 +21,6 @@ Controls.Popup {
     property int _selectedIndex: 0
     property string _selectedName: ""
     readonly property string selectedText: _selectedIndex <= 0 ? qsTr("Disabled") : _selectedName
-    property bool previousShortcuts: true
 
     function px(value) { return VLCStyle.dp(value, VLCStyle.scale) }
     function c(dark, light) { return VLCStyle.redesign.color(dark, light) }
@@ -33,8 +32,8 @@ Controls.Popup {
     // a press outside only closes it: the video under it does not pause
     modal: true
     dim: false
-    onOpened: { previousShortcuts = MainCtx.useGlobalShortcuts; MainCtx.useGlobalShortcuts = false }
-    onClosed: MainCtx.useGlobalShortcuts = previousShortcuts
+    onOpened: MainCtx.holdGlobalShortcuts(root, true)
+    onClosed: MainCtx.holdGlobalShortcuts(root, false)
     background: null
     contentItem: Column {
         // right to left (Hebrew, Arabic...): a popup is not under the

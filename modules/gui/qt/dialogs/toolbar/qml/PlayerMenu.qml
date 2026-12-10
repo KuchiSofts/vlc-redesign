@@ -9,12 +9,10 @@ import VLC.Player
 Controls.Popup {
     id: root
     focus: true
-    property bool previousGlobalShortcuts: true
     onOpened: {
-        previousGlobalShortcuts = MainCtx.useGlobalShortcuts
-        MainCtx.useGlobalShortcuts = false
+        MainCtx.holdGlobalShortcuts(root, true)
     }
-    onClosed: MainCtx.useGlobalShortcuts = previousGlobalShortcuts
+    onClosed: MainCtx.holdGlobalShortcuts(root, false)
     width: VLCStyle.dp(344, VLCStyle.scale)
     padding: VLCStyle.dp(12, VLCStyle.scale)
     closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutside

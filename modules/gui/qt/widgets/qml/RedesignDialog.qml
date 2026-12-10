@@ -63,7 +63,6 @@ T.Popup {
     // Shortcuts: a row of fields 34 high)
     property alias headerContent: headerExtra.data
 
-    property bool _previousGlobalShortcuts: true
 
     signal accepted()
     signal extraClicked()
@@ -98,12 +97,11 @@ T.Popup {
     closePolicy: T.Popup.CloseOnEscape
 
     onOpened: {
-        _previousGlobalShortcuts = MainCtx.useGlobalShortcuts
-        MainCtx.useGlobalShortcuts = false
+        MainCtx.holdGlobalShortcuts(root, true)
         if (initialField)
             openingFocus.forceActiveFocus()
     }
-    onClosed: MainCtx.useGlobalShortcuts = _previousGlobalShortcuts
+    onClosed: MainCtx.holdGlobalShortcuts(root, false)
 
     T.Overlay.modal: Rectangle {
         color: Qt.rgba(0, 0, 0, 0.45)

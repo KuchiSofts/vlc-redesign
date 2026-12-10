@@ -38,7 +38,6 @@ Controls.Popup {
     // (a color, or "system": the Windows accent)
     property string initialAccent: "#d37918"
     property string selectedAccent: "#d37918"
-    property bool previousGlobalShortcuts: true
     property bool committed: false
     property bool skipping: false
     property var shortcuts: []
@@ -94,8 +93,7 @@ Controls.Popup {
         subtitleShowBoth = SubtitlePreferences.showBoth
         askOnline = MainCtx.onlineChoicesPending()
         onlineUpdateCheck = RedesignUpdater.automaticCheck()
-        previousGlobalShortcuts = MainCtx.useGlobalShortcuts
-        MainCtx.useGlobalShortcuts = false
+        MainCtx.holdGlobalShortcuts(root, true)
         controller.begin()
     }
     onClosed: {
@@ -103,7 +101,7 @@ Controls.Popup {
             controller.cancel()
             VLCStyle.redesign.accentChoice = initialAccent
         }
-        MainCtx.useGlobalShortcuts = previousGlobalShortcuts
+        MainCtx.holdGlobalShortcuts(root, false)
     }
     background: Rectangle {
         radius: 14

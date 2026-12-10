@@ -470,8 +470,16 @@ public:
     inline void setDialogFilePath(const QUrl& filepath ){ m_dialogFilepath = filepath; }
     inline bool hasAcrylicSurface() const { return m_hasAcrylicSurface; }
     inline void reloadFromSettings() { loadFromSettingsImpl(true); }
-    inline bool getUseGlobalShortcuts() const { return m_useGlobalShortcuts; }
+    inline bool getUseGlobalShortcuts() const { return m_useGlobalShortcuts && m_shortcutHolders.isEmpty(); }
     void setUseGlobalShortcuts(bool useGlobalShortcuts );
+    // A popup that takes the keyboard turns the window's shortcuts off for
+    // as long as it is open, and so does a field while it is typed in. Each
+    // is listed by itself, so two that overlap may close in any order.
+    // (Keeping the switch met at opening and writing it back at closing left
+    // the shortcuts off for the rest of the session when the one opened
+    // first closed first: the tracks panel and the dialog it opens.)
+    Q_INVOKABLE void holdGlobalShortcuts(QObject *holder, bool hold);
+    void releaseGlobalShortcuts(QObject *holder) { holdGlobalShortcuts(holder, false); }
     inline int maxVolume() const { return m_maxVolume; }
 
     inline float safeArea() const { return m_safeArea; }
@@ -872,6 +880,7 @@ protected:
     float                m_pinOpacity       = 1.0f;
 
     bool                 m_useGlobalShortcuts = true;
+    QList<QPointer<QObject>> m_shortcutHolders;
     QUrl                 m_dialogFilepath; /* Last path used in dialogs */
 
     /* States */

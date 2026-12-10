@@ -27,6 +27,9 @@ ColumnLayout {
     objectName: "subtitleTracksPanel"
     spacing: VLCStyle.dp(8, VLCStyle.scale)
     property var reveal: null
+    // a dialog of the window is about to open from here: the menu leaves (it lay
+    // over the dialog's middle and took the first click meant for it)
+    signal dialogRequested()
     // the position or the size is being changed (and a moment after): the
     // menu lets the video through
     readonly property bool adjusting: _adjustHold.running
@@ -317,7 +320,12 @@ ColumnLayout {
             enabled: root.localMedia && MainCtx.mediaLibraryAvailable
             onClicked: {
                 associationsDialog.requested = true
-                associationsDialog.item?.openForUrl(Player.url)
+                if (!associationsDialog.item)
+                    return
+                // (the menu first: closing, it hands the keyboard to its
+                // button, and the dialog must be the last to take it)
+                root.dialogRequested()
+                associationsDialog.item.openForUrl(Player.url)
             }
         }
         HeaderButton {

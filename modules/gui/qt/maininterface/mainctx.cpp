@@ -855,10 +855,24 @@ void MainCtx::applySetupChoices()
 
 void MainCtx::setUseGlobalShortcuts( bool useShortcuts )
 {
-    if (m_useGlobalShortcuts == useShortcuts)
-        return;
+    const bool before = getUseGlobalShortcuts();
     m_useGlobalShortcuts = useShortcuts;
-    emit useGlobalShortcutsChanged(m_useGlobalShortcuts);
+    if (getUseGlobalShortcuts() != before)
+        emit useGlobalShortcutsChanged(!before);
+}
+
+void MainCtx::holdGlobalShortcuts(QObject *holder, bool hold)
+{
+    const bool before = getUseGlobalShortcuts();
+    // (one destroyed while it held is an empty entry by now)
+    m_shortcutHolders.removeIf([holder](const QPointer<QObject> &h) { return !h || h == holder; });
+    if (hold && holder)
+    {
+        m_shortcutHolders.append(holder);
+        connect(holder, &QObject::destroyed, this, &MainCtx::releaseGlobalShortcuts, Qt::UniqueConnection);
+    }
+    if (getUseGlobalShortcuts() != before)
+        emit useGlobalShortcutsChanged(!before);
 }
 
 void MainCtx::setWindowSuportExtendedFrame(bool support) {

@@ -32,7 +32,6 @@ T.Popup {
     objectName: "tracksMenu"
 
     property int currentTab: 0
-    property bool previousGlobalShortcuts: true
     readonly property var trackTabs: [
         { title: qsTr("Video"), icon: "qrc:///redesign/track-video.svg", activeIcon: "qrc:///redesign/track-video-active.svg", tab: 2 },
         { title: qsTr("Audio"), icon: "qrc:///redesign/track-audio.svg", activeIcon: "qrc:///redesign/track-audio-active.svg", tab: 1 },
@@ -83,11 +82,10 @@ T.Popup {
     dim: false
 
     onOpened: {
-        previousGlobalShortcuts = MainCtx.useGlobalShortcuts
-        MainCtx.useGlobalShortcuts = false
+        MainCtx.holdGlobalShortcuts(root, true)
         tabs.itemAt(currentTab === 3 ? 0 : 2 - currentTab).forceActiveFocus()
     }
-    onClosed: MainCtx.useGlobalShortcuts = previousGlobalShortcuts
+    onClosed: MainCtx.holdGlobalShortcuts(root, false)
 
     background: Rectangle {
         color: VLCStyle.redesign.color(VLCStyle.redesign.windowBackground, "#c2c2c1")
@@ -198,6 +196,7 @@ T.Popup {
                     visible: root.currentTab === 0
                     Layout.fillWidth: true
                     reveal: root.ensureVisible
+                    onDialogRequested: root.close()
                 }
 
                 ColumnLayout {

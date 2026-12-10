@@ -15,12 +15,10 @@ import VLC.Style
 Controls.Popup {
     id: root
     focus: true
-    property bool previousGlobalShortcuts: true
     onOpened: {
-        previousGlobalShortcuts = MainCtx.useGlobalShortcuts
-        MainCtx.useGlobalShortcuts = false
+        MainCtx.holdGlobalShortcuts(root, true)
     }
-    onClosed: MainCtx.useGlobalShortcuts = previousGlobalShortcuts
+    onClosed: MainCtx.holdGlobalShortcuts(root, false)
     objectName: "sleepTimerMenu"
     required property var timerController
     property int selectedAction: 0

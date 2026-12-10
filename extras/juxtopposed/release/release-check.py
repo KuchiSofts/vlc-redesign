@@ -163,9 +163,14 @@ check(r.returncode == 0, 'Design tokens match the app; QML files listed and impo
 # shortcuts off through MainCtx.holdGlobalShortcuts (a switch written "off"
 # stayed off when its writer closed out of order or was destroyed). A merge
 # of VideoLAN's master can bring such a line back.
-writers = (git('grep', '-n', '-E', r'useGlobalShortcuts\s*=[^=]', '--', 'modules/gui/qt/*.qml') or '').splitlines()
-check(not writers, 'Keyboard: no QML writes MainCtx.useGlobalShortcuts',
-      'use MainCtx.holdGlobalShortcuts(item, bool): ' + ', '.join(w.split(':', 2)[0] + ':' + w.split(':', 2)[1] for w in writers[:4]))
+r = subprocess.run(['git', '-C', ROOT, 'grep', '-n', '-E',
+                    r'useGlobalShortcuts\s*=([^=]|$)|property:\s*"useGlobalShortcuts"', '--', 'modules/gui/qt/*.qml'],
+                   capture_output=True, text=True, encoding='utf-8')
+# (git grep: 0 = found, 1 = nothing found, anything else = it did not run)
+writers = r.stdout.strip().splitlines()
+check(r.returncode == 1 and not writers, 'Keyboard: no QML writes MainCtx.useGlobalShortcuts',
+      'use MainCtx.holdGlobalShortcuts(item, bool): ' + ', '.join(':'.join(w.split(':', 2)[:2]) for w in writers[:4])
+      if writers else 'git grep failed: ' + r.stderr.strip()[:120])
 # the README's build badges show the builds of what is on main, its pushes:
 # a run started by hand (a test signing, a release waiting for its approval
 # in SignPath, one cancelled) must not turn a badge red

@@ -320,13 +320,21 @@ T.Pane {
                         timeInput.forceActiveFocus(_startedByKey ? Qt.TabFocusReason : Qt.MouseFocusReason)
                         // the time shown is selected: what is typed replaces it
                         timeInput.selectAll()
-                    } else if (timeInput.focus) {
+                    } else {
                         // However the editing ended (Enter, Escape, the keyboard gone to another
                         // window): hidden, the field would keep the keyboard, or take it back with
-                        // the window, and Space would be typed into it. The bar's own focus child,
-                        // the progress slider, has it again.
-                        trackPositionSlider.focus = true
+                        // the window, and Space would be typed into it. Asked once the end has
+                        // settled: the label may take the focus itself (an edit started with a
+                        // key), and the bar may be moving this row to its other layout.
+                        Qt.callLater(mediaTime._focusBackToSlider)
                     }
+                }
+
+                // the bar's own focus child, the progress slider, has the focus again: the same
+                // place it has after a click on the progress bar
+                function _focusBackToSlider() {
+                    if (!editing && timeInput.focus)
+                        trackPositionSlider.focus = true
                 }
                 background: Rectangle {
                     visible: mediaTime.editing || (timeHover.hovered && mediaTime.editable) || mediaTime.activeFocus

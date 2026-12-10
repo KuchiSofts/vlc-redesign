@@ -41054,3 +41054,11 @@ msgstr "Elimină imaginea"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "Fișierul nu a putut fi șters."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Schimbă volumul cu un gest de ciupire"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Pe un trackpad, un gest de ciupire deasupra controlului de volum schimbă volumul: depărtarea degetelor îl mărește, apropierea lor îl micșorează."

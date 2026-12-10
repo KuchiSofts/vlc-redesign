@@ -40278,3 +40278,11 @@ msgstr "Odstranit obrázek"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "Soubor nelze smazat."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Měnit hlasitost sevřením prstů"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Na trackpadu mění gesto sevření prstů nad ovladačem hlasitosti hlasitost: roztažením prstů ji zesílíte, sevřením zeslabíte."

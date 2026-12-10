@@ -3172,6 +3172,14 @@ msgstr "Symud y ffenestr drwy lusgo'r fideo"
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "Llusgwch y fideo gyda botwm chwith y llygoden i symud y ffenestr, fel gyda'r bar teitl. Mae cliciau a chliciau dwbl ar y fideo yn gweithio fel o'r blaen. I lusgo y tu mewn i'r fideo ei hun (fideo 360 gradd), daliwch Shift. Nid mewn sgrin lawn."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Newid uchder y sain gyda phinsiad"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Ar bad cyffwrdd, mae pinsio dros y rheolydd sain yn newid uchder y sain: mae lledu'r bysedd yn ei godi, a dod â'r bysedd at ei gilydd yn ei ostwng."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
 msgid "Size values"

@@ -41197,3 +41197,11 @@ msgstr "Bỏ ảnh"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "Không thể xóa tệp."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Đổi âm lượng bằng cách chụm ngón tay"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Trên bàn di chuột, chụm hoặc mở hai ngón tay trên nút điều khiển âm lượng sẽ đổi âm lượng: mở ngón tay ra để tăng, chụm ngón tay lại để giảm."

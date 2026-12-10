@@ -3106,6 +3106,14 @@ msgstr "වීඩියෝව ඇදගෙන කවුළුව ගෙනයන
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "කවුළුව ගෙනයාමට, මාතෘකා තීරුව මෙන්, වීඩියෝව මූසිකයේ වම් බොත්තමෙන් අදින්න. වීඩියෝව මත ක්ලික් සහ ද්විත්ව ක්ලික් පෙර පරිදිම ක්‍රියා කරයි. වීඩියෝව ඇතුළතම ඇදීමට (අංශක 360 වීඩියෝවක්) Shift ඔබාගෙන සිටින්න. පුන් තිරයේ නොවේ."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "පින්ච් කිරීමෙන් ශබ්දය වෙනස් කරන්න"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "ට්‍රැක්පෑඩයක, ශබ්ද පාලකය මත පින්ච් කිරීමෙන් ශබ්දය වෙනස් වේ: ඇඟිලි ඈත් කළ විට වැඩි වේ, ළං කළ විට අඩු වේ."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
 msgid "Size values"

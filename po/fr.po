@@ -41667,3 +41667,11 @@ msgstr "Retirer l'image"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "Le fichier n'a pas pu être supprimé."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Changer le volume par pincement"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Sur un pavé tactile, un pincement au-dessus du contrôle du volume change le volume : écarter les doigts l'augmente, les rapprocher le baisse."

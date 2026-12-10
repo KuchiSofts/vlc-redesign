@@ -3113,6 +3113,14 @@ msgstr "הזזת החלון בגרירת הווידאו"
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "גרירת הווידאו בלחצן השמאלי של העכבר מזיזה את החלון, כמו בשורת הכותרת. לחיצות ולחיצות כפולות על הווידאו פועלות כרגיל. כדי לגרור בתוך הווידאו עצמו (וידאו 360 מעלות), יש להחזיק Shift. לא במסך מלא."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "שינוי עוצמת השמע בצביטה"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "במשטח מגע, צביטה מעל בקר עוצמת השמע משנה את העוצמה: הרחקת האצבעות מגבירה, קירובן מנמיכה."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
 msgid "Size values"

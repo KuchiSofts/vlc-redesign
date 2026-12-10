@@ -3159,6 +3159,14 @@ msgstr "ფანჯრის გადაადგილება ვიდე�
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "გადაათრიეთ ვიდეო თაგვის მარცხენა ღილაკით ფანჯრის გადასაადგილებლად, როგორც სათაურის ზოლით. ვიდეოზე წკაპები და ორმაგი წკაპები მუშაობს, როგორც ადრე. თავად ვიდეოს შიგნით გადასათრევად (360-გრადუსიანი ვიდეო) დააჭირეთ Shift-ს. არა სრულ ეკრანზე."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "ხმის შეცვლა ორი თითის მოძრაობით"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "სენსორულ პანელზე ხმის მართვის ელემენტის თავზე ორი თითის დაშორება ხმას უწევს, ხოლო მიახლოება უკლებს."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
 msgid "Size values"

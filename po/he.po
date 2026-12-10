@@ -39957,3 +39957,11 @@ msgstr "הסרת תמונה"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "לא ניתן למחוק את הקובץ."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "שינוי עוצמת השמע בצביטה"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "במשטח מגע, צביטה מעל בקר עוצמת השמע משנה את העוצמה: הרחקת האצבעות מגבירה, קירובן מנמיכה."

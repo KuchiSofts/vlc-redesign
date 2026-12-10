@@ -3243,6 +3243,14 @@ msgstr "Sposta la finestra trascinando il video"
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "Trascina il video con il tasto sinistro del mouse per spostare la finestra, come con la barra del titolo. Clic e doppi clic sul video funzionano come prima. Per trascinare dentro il video stesso (un video a 360 gradi), tieni premuto Maiusc. Non a schermo intero."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Cambia il volume con un pizzico"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Su un trackpad, un pizzico sopra il controllo del volume cambia il volume: allargando le dita si alza, avvicinandole si abbassa."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
 msgid "Size values"

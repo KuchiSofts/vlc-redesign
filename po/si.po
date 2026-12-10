@@ -39911,3 +39911,11 @@ msgstr "රූපය ඉවත් කරන්න"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "ගොනුව මැකීමට නොහැකි විය."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "පින්ච් කිරීමෙන් ශබ්දය වෙනස් කරන්න"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "ට්‍රැක්පෑඩයක, ශබ්ද පාලකය මත පින්ච් කිරීමෙන් ශබ්දය වෙනස් වේ: ඇඟිලි ඈත් කළ විට වැඩි වේ, ළං කළ විට අඩු වේ."

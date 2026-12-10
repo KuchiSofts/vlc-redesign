@@ -40134,3 +40134,11 @@ msgstr "Հեռացնել նկարը"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "Չհաջողվեց ջնջել ֆայլը։"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Փոխել ձայնի բարձրությունը կսմթելով"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Հպավահանակի վրա ձայնի կառավարի վրա կսմթելը փոխում է ձայնի բարձրությունը. մատները հեռացնելը բարձրացնում է այն, մոտեցնելը՝ իջեցնում։"

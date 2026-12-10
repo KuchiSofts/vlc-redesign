@@ -3161,6 +3161,14 @@ msgstr "Flytt vindauget ved å dra i videoen"
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "Dra videoen med venstre museknapp for å flytte vindauget, som med tittellinja. Klikk og dobbeltklikk på videoen verkar som før. Hald Shift nede for å dra inne i sjølve videoen (ein 360-gradersvideo). Ikkje i fullskjerm."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Endre lydstyrken med ei knipørsle"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "På ei styreflate endrar ei knipørsle over lydstyrkekontrollen lydstyrken: spre fingrane for å skru opp, og før dei saman for å skru ned."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
 msgid "Size values"

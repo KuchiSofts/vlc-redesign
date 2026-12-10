@@ -41593,3 +41593,11 @@ msgstr "Eliminar a imaxe"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "Non foi posible eliminar o ficheiro."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Cambiar o volume cun belisco"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Nun panel táctil, un belisco sobre o control de volume cambia o volume: separar os dedos súbeo e xuntalos báixao."

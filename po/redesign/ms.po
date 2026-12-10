@@ -3169,6 +3169,14 @@ msgstr "Alihkan tetingkap dengan menyeret video"
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "Seret video dengan butang kiri tetikus untuk mengalihkan tetingkap, seperti bar tajuk. Klik dan klik dua kali pada video berfungsi seperti dahulu. Untuk menyeret di dalam video itu sendiri (video 360 darjah), tahan Shift. Bukan dalam skrin penuh."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Ubah volum dengan cubitan"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Pada pad jejak, cubitan di atas kawalan volum mengubah volum: merenggangkan jari menaikkannya, merapatkan jari menurunkannya."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
 msgid "Size values"

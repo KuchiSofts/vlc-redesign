@@ -41232,3 +41232,11 @@ msgstr "Buang gambar"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "Fail tidak dapat dipadam."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Ubah volum dengan cubitan"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Pada pad jejak, cubitan di atas kawalan volum mengubah volum: merenggangkan jari menaikkannya, merapatkan jari menurunkannya."

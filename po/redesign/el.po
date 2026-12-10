@@ -3224,6 +3224,14 @@ msgstr "Μετακίνηση του παραθύρου με σύρσιμο το�
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "Σύρετε το βίντεο με το αριστερό κουμπί του ποντικιού για να μετακινήσετε το παράθυρο, όπως από τη γραμμή τίτλου. Τα κλικ και τα διπλά κλικ στο βίντεο λειτουργούν όπως πριν. Για σύρσιμο μέσα στο ίδιο το βίντεο (βίντεο 360 μοιρών), κρατήστε πατημένο το Shift. Όχι σε πλήρη οθόνη."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Αλλαγή έντασης ήχου με τσίμπημα"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Σε επιφάνεια αφής, το τσίμπημα πάνω από το χειριστήριο έντασης αλλάζει την ένταση ήχου: με το άνοιγμα των δαχτύλων αυξάνεται και με το κλείσιμο μειώνεται."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
 msgid "Size values"

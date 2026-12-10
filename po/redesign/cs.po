@@ -3186,6 +3186,14 @@ msgstr "Přesouvat okno tažením videa"
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "Táhněte video levým tlačítkem myši, abyste přesunuli okno, jako za záhlaví. Kliknutí a dvojkliknutí na video fungují jako dřív. Chcete-li táhnout uvnitř samotného videa (360stupňové video), držte Shift. Ne na celé obrazovce."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Měnit hlasitost sevřením prstů"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Na trackpadu mění gesto sevření prstů nad ovladačem hlasitosti hlasitost: roztažením prstů ji zesílíte, sevřením zeslabíte."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
 msgid "Size values"

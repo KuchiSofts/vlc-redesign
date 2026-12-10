@@ -3169,6 +3169,14 @@ msgstr "Pomicanje prozora povlačenjem videa"
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "Povucite video lijevom tipkom miša da biste pomaknuli prozor, kao za naslovnu traku. Klikovi i dvoklikovi na video rade kao i prije. Za povlačenje unutar samog videa (video od 360 stupnjeva) držite Shift. Ne u cjelozaslonskom prikazu."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Promjena jakosti zvuka štipanjem"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Na dodirnoj plohi štipanje iznad kontrole jakosti zvuka mijenja jakost zvuka: razmicanje prstiju je pojačava, a skupljanje prstiju stišava."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
 msgid "Size values"

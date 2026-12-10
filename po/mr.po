@@ -40934,3 +40934,11 @@ msgstr "चित्र काढा"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "फाइल हटवता आली नाही."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "पिंचने आवाजाची तीव्रता बदला"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "ट्रॅकपॅडवर, आवाज नियंत्रणावर पिंच केल्याने आवाजाची तीव्रता बदलते: बोटे दूर केल्यास ती वाढते, बोटे जवळ आणल्यास ती कमी होते."

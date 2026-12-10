@@ -41141,3 +41141,11 @@ msgstr "画像を削除"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "ファイルを削除できませんでした。"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "ピンチで音量を変更"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "トラックパッドで音量コントロールの上でピンチすると音量が変わります。指を広げると上がり、指を近づけると下がります。"

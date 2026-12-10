@@ -3144,6 +3144,14 @@ msgstr "映像をドラッグしてウィンドウを移動"
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "マウスの左ボタンで映像をドラッグすると、タイトルバーと同じようにウィンドウを移動できます。映像のクリックとダブルクリックはこれまでどおり動作します。映像そのものの中をドラッグするには (360 度映像)、Shift を押したままにします。全画面表示では使えません。"
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "ピンチで音量を変更"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "トラックパッドで音量コントロールの上でピンチすると音量が変わります。指を広げると上がり、指を近づけると下がります。"
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
 msgid "Size values"

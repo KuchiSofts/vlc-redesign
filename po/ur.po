@@ -39776,3 +39776,11 @@ msgstr "تصویر ہٹائیں"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "فائل حذف نہیں ہو سکی۔"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "چٹکی کے اشارے سے والیوم تبدیل کریں"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "ٹریک پیڈ پر، والیوم کنٹرول کے اوپر چٹکی کا اشارہ والیوم تبدیل کرتا ہے: انگلیاں دور کرنے سے بڑھتا ہے، قریب لانے سے کم ہوتا ہے۔"

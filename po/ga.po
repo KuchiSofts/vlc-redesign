@@ -40355,3 +40355,11 @@ msgstr "Bain an pictiúr"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "Níorbh fhéidir an comhad a scriosadh."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Athraigh an airde le pinseáil"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Ar cheap tadhaill, athraíonn pinseáil os cionn an rialtáin airde an airde: ardaíonn scaradh na méar í, agus íslíonn tabhairt na méar le chéile í."

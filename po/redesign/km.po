@@ -3093,6 +3093,14 @@ msgstr "ផ្លាស់ទីបង្អួចដោយអូសវីដេ
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "អូសវីដេអូដោយប្រើប៊ូតុងកណ្ដុរខាងឆ្វេង ដើម្បីផ្លាស់ទីបង្អួច ដូចជាមួយរបារចំណងជើង។ ការចុច និងការចុចពីរដងលើវីដេអូដំណើរការដូចមុន។ ដើម្បីអូសនៅក្នុងវីដេអូខ្លួនឯង (វីដេអូ 360 ដឺក្រេ) សូមសង្កត់ Shift។ មិនមែនពេលពេញអេក្រង់ទេ។"
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "ប្ដូរកម្រិតសំឡេងដោយការច្បិច"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "នៅលើបន្ទះប៉ះ ការច្បិចពីលើវត្ថុបញ្ជាកម្រិតសំឡេងនឹងប្ដូរកម្រិតសំឡេង៖ ញែកម្រាមដៃចេញដើម្បីបង្កើន ហើយបញ្ចូលម្រាមដៃចូលគ្នាដើម្បីបន្ថយ។"
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
 msgid "Size values"

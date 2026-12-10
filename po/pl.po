@@ -41379,3 +41379,11 @@ msgstr "Usuń obraz"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "Nie można usunąć pliku."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Zmieniaj głośność gestem uszczypnięcia"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Na gładziku gest uszczypnięcia nad regulatorem głośności zmienia głośność: rozsunięcie palców ją zwiększa, zsunięcie zmniejsza."

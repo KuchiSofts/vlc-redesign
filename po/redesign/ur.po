@@ -3145,6 +3145,14 @@ msgstr "ویڈیو گھسیٹ کر ونڈو ہلائیں"
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "ونڈو ہلانے کے لیے ویڈیو کو ماؤس کے بائیں بٹن سے گھسیٹیں، جیسے ٹائٹل بار سے۔ ویڈیو پر کلک اور ڈبل کلک پہلے کی طرح کام کرتے ہیں۔ خود ویڈیو کے اندر گھسیٹنے کے لیے (360 ڈگری ویڈیو) Shift دبائے رکھیں۔ پوری اسکرین میں نہیں۔"
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "چٹکی کے اشارے سے والیوم تبدیل کریں"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "ٹریک پیڈ پر، والیوم کنٹرول کے اوپر چٹکی کا اشارہ والیوم تبدیل کرتا ہے: انگلیاں دور کرنے سے بڑھتا ہے، قریب لانے سے کم ہوتا ہے۔"
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
 msgid "Size values"

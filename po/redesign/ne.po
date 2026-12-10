@@ -3115,6 +3115,14 @@ msgstr "भिडियो तानेर विन्डो सार्नु
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "विन्डो सार्न भिडियोलाई माउसको बायाँ बटनले तान्नुहोस्, शीर्षक पट्टीबाट जस्तै। भिडियोमा क्लिक र डबल क्लिक पहिलेजस्तै काम गर्छन्। भिडियोभित्रै तान्न (360-डिग्री भिडियो) Shift थिचिराख्नुहोस्। पूरापर्दामा होइन।"
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "पिन्च गरेर भोल्युम परिवर्तन गर्नुहोस्"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "ट्र्याकप्याडमा, भोल्युम नियन्त्रणमाथि पिन्च गर्दा भोल्युम परिवर्तन हुन्छ: औँलाहरू टाढा लैजाँदा बढ्छ, नजिक ल्याउँदा घट्छ।"
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
 msgid "Size values"

@@ -3204,6 +3204,14 @@ msgstr "Mută fereastra trăgând videoclipul"
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "Trageți videoclipul cu butonul stâng al mouse-ului pentru a muta fereastra, ca de bara de titlu. Clicurile și dublu-clicurile pe videoclip funcționează ca înainte. Pentru a trage în interiorul videoclipului însuși (un videoclip la 360 de grade), țineți apăsat Shift. Nu pe tot ecranul."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Schimbă volumul cu un gest de ciupire"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Pe un trackpad, un gest de ciupire deasupra controlului de volum schimbă volumul: depărtarea degetelor îl mărește, apropierea lor îl micșorează."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
 msgid "Size values"

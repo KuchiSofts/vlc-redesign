@@ -3220,6 +3220,14 @@ msgstr "Mover la ventana arrastrando el video"
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "Arrastre el video con el botón izquierdo del mouse para mover la ventana, como con su barra de título. Los clics y dobles clics en el video funcionan como antes. Para arrastrar dentro del propio video (un video de 360 grados), mantenga pulsada la tecla Mayús. No en pantalla completa."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Cambiar el volumen con un pellizco"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "En un trackpad, un pellizco sobre el control de volumen cambia el volumen: separar los dedos lo sube y juntarlos lo baja."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
 msgid "Size values"

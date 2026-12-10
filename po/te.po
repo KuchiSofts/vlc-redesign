@@ -39841,3 +39841,11 @@ msgstr "చిత్రం తీసివేయి"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "ఫైల్‌ను తొలగించలేకపోయాం."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "పించ్‌తో శబ్దాన్ని మార్చు"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "ట్రాక్‌ప్యాడ్‌లో, శబ్ద నియంత్రణపై పించ్ చేస్తే శబ్దం మారుతుంది: వేళ్లను దూరం చేస్తే పెరుగుతుంది, దగ్గరకు తెస్తే తగ్గుతుంది."

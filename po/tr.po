@@ -41392,3 +41392,11 @@ msgstr "Görseli kaldır"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "Dosya silinemedi."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Ses düzeyini kıstırma hareketiyle değiştir"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "İzleme dörtgeninde, ses denetiminin üzerinde kıstırma hareketi ses düzeyini değiştirir: parmakları açmak sesi yükseltir, parmakları birleştirmek sesi kısar."

@@ -3155,6 +3155,14 @@ msgstr "جوڵاندنی پەنجەرە بە ڕاکێشانی ڤیدیۆکە"
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "ڤیدیۆکە بە دوگمەی چەپی ماوس ڕابکێشە بۆ جوڵاندنی پەنجەرەکە، وەک بە شریتی ناونیشان. کرتە و دووکرتە لەسەر ڤیدیۆکە وەک پێشوو کار دەکەن. بۆ ڕاکێشان لەناو خودی ڤیدیۆکە (ڤیدیۆی 360 پلەیی)، Shift دابگرە. نەک لە پڕشاشە."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "گۆڕینی ئاستی دەنگ بە نزیککردنەوە و دوورخستنەوەی پەنجەکان"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "لەسەر تاچپاد، نزیککردنەوە یان دوورخستنەوەی دوو پەنجە لەسەر کۆنترۆڵی دەنگ ئاستی دەنگ دەگۆڕێت: دوورخستنەوەی پەنجەکان بەرزی دەکاتەوە و نزیککردنەوەیان نزمی دەکاتەوە."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
 msgid "Size values"

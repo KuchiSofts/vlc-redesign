@@ -3187,6 +3187,14 @@ msgstr "Venster verplaatsen door de video te slepen"
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "Sleep de video met de linkermuisknop om het venster te verplaatsen, zoals met de titelbalk. Klikken en dubbelklikken op de video werken zoals voorheen. Houd Shift ingedrukt om binnen de video zelf te slepen (een 360-gradenvideo). Niet schermvullend."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Volume wijzigen met een knijpgebaar"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Op een trackpad wijzigt een knijpgebaar boven de volumeregelaar het volume: vingers uit elkaar zet het harder, vingers naar elkaar toe zet het zachter."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
 msgid "Size values"

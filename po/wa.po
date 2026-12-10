@@ -40554,3 +40554,11 @@ msgstr "Oister l' imådje"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "Li fitchî n' a savou esse disfacé."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Candjî l' volume tot picant"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "So on pavé tactile, picî å dzeu del controle do volume candje li volume: drovi les doets l' monte, les raprepyî l' baxhe."

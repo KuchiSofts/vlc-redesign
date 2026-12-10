@@ -3184,6 +3184,14 @@ msgstr "Videoyu sürükleyerek pencereyi taşı"
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "Pencereyi başlık çubuğunda olduğu gibi taşımak için videoyu sol fare düğmesiyle sürükleyin. Video üzerindeki tıklamalar ve çift tıklamalar eskisi gibi çalışır. Videonun kendi içinde sürüklemek için (360 derecelik video) Shift tuşunu basılı tutun. Tam ekranda çalışmaz."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Ses düzeyini kıstırma hareketiyle değiştir"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "İzleme dörtgeninde, ses denetiminin üzerinde kıstırma hareketi ses düzeyini değiştirir: parmakları açmak sesi yükseltir, parmakları birleştirmek sesi kısar."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
 msgid "Size values"

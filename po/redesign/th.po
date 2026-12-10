@@ -3088,6 +3088,14 @@ msgstr "ย้ายหน้าต่างโดยลากวิดีโอ
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "ลากวิดีโอด้วยปุ่มซ้ายของเมาส์เพื่อย้ายหน้าต่าง เหมือนลากแถบชื่อเรื่อง การคลิกและดับเบิลคลิกบนวิดีโอยังทำงานเหมือนเดิม หากต้องการลากภายในวิดีโอเอง (วิดีโอ 360 องศา) ให้กด Shift ค้างไว้ ใช้ไม่ได้เมื่อเต็มจอ"
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "เปลี่ยนระดับเสียงด้วยการบีบนิ้ว"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "บนแทร็คแพด การบีบนิ้วเหนือตัวควบคุมระดับเสียงจะเปลี่ยนระดับเสียง: กางนิ้วออกเพื่อเพิ่มเสียง หุบนิ้วเข้าเพื่อลดเสียง"
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
 msgid "Size values"

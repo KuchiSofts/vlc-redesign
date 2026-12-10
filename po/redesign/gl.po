@@ -3192,6 +3192,14 @@ msgstr "Mover a xanela arrastrando o vídeo"
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "Arrastre o vídeo co botón esquerdo do rato para mover a xanela, como coa barra de título. Os clics e dobres clics no vídeo funcionan coma antes. Para arrastrar dentro do propio vídeo (un vídeo de 360 graos), manteña premida a tecla Maiús. Non en pantalla completa."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Cambiar o volume cun belisco"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Nun panel táctil, un belisco sobre o control de volume cambia o volume: separar os dedos súbeo e xuntalos báixao."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
 msgid "Size values"

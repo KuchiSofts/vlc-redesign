@@ -39821,3 +39821,11 @@ msgstr "移除圖片"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "無法刪除該檔案。"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "用雙指捏合手勢調整音量"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "在觸控板上，於音量控制項上雙指捏合可調整音量：雙指張開調高，雙指合攏調低。"

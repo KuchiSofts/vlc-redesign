@@ -3178,6 +3178,14 @@ msgstr "Pārvietot logu, velkot video"
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "Velciet video ar peles kreiso pogu, lai pārvietotu logu, kā aiz virsrakstjoslas. Klikšķi un dubultklikšķi uz video darbojas kā iepriekš. Lai vilktu pašā video iekšpusē (360 grādu video), turiet Shift. Ne pilnekrāna režīmā."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Mainīt skaļumu ar savilkšanas žestu"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Skārienpaliktnī savilkšanas žests virs skaļuma vadīklas maina skaļumu: pirkstu atvirzīšana to palielina, pirkstu savilkšana samazina."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
 msgid "Size values"

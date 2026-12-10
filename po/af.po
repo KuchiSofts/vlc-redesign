@@ -40137,3 +40137,11 @@ msgstr "Verwyder beeld"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "Die lêer kon nie geskrap word nie."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Verander die volume met 'n knypgebaar"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Op 'n raakpaneel verander 'n knypgebaar oor die volumekontrole die volume: vingers uitmekaar maak dit harder, vingers bymekaar maak dit sagter."

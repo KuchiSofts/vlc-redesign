@@ -3209,6 +3209,14 @@ msgstr "Desplaçar la fenèstra en lisant la vidèo"
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "Lisatz la vidèo amb lo boton esquèrre de la mirga per desplaçar la fenèstra, coma per la barra de títol. Los clics e dobles clics sus la vidèo foncionan coma abans. Per lisar dins la vidèo meteissa (una vidèo a 360 grases), tenètz Shift quichat. Pas en ecran complet."
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Cambiar lo volum amb un pessuc"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Sus un pavat tactil, un pessuc sul contraròtle del volum càmbia lo volum: escartar los dets lo monta, los sarrar lo baissa."
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259
 msgid "Size values"

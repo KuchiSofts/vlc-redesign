@@ -532,6 +532,8 @@ FocusScope {
         height: width
         // (under the list: the row takes the clicks)
         z: -1
+        // (and it shows no tooltip of its own)
+        showText: true
         opacity: 0
         enabled: root._addShown && root.location.section !== "playlists"
         iconOnly: true

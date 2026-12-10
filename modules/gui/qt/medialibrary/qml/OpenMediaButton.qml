@@ -28,6 +28,8 @@ import VLC.Widgets as Widgets
 Widgets.ButtonExt {
     id: root
     property bool iconOnly: false
+    // (as an icon alone, the text is its tooltip)
+    showText: !iconOnly
     // The design has no add button in the header: its action goes in the menu
     property bool libraryFolder: false
     colorContext.palette: VLCStyle.palette

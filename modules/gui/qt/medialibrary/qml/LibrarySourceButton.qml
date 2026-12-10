@@ -18,6 +18,8 @@ import VLC.Widgets as Widgets
 Widgets.ButtonExt {
     id: root
     property bool iconOnly: false
+    // (as an icon alone, the text is its tooltip)
+    showText: !iconOnly
     colorContext.palette: VLCStyle.palette
     padding: iconOnly ? 0 : VLCStyle.dp(8, VLCStyle.scale)
     contentItem: RowLayout {

@@ -182,10 +182,20 @@ for arch in ('x86_64', 'aarch64'):
     for name in ('vlc-redesign-%s-%s.AppImage' % (version, arch), 'vlc-redesign-%s-%s.AppImage.zsync' % (version, arch),
                  'vlc-redesign-%s-linux-%s.tar.xz' % (version, arch)):
         shutil.copy2(os.path.join(work, 'linux-' + arch, name), os.path.join(dist, name))
-    if args.full:
-        for name in os.listdir(os.path.join(work, 'linux-' + arch)):
-            if name.endswith(('.deb', '.rpm', '.flatpak')):
-                shutil.copy2(os.path.join(work, 'linux-' + arch, name), os.path.join(dist, name))
+    # Package-managed installations cannot replace themselves like an AppImage.
+    deb = 'amd64' if arch == 'x86_64' else 'arm64'
+    folder = os.path.join(work, 'linux-' + arch)
+    linux_packages = ('vlc-redesign_%s_%s.deb' % (version, deb),
+                      'vlc-redesign-livetv_%s_%s.deb' % (version, deb),
+                      'vlc-redesign-%s-1.%s.rpm' % (version, arch),
+                      'vlc-redesign-livetv-%s-1.%s.rpm' % (version, arch),
+                      'vlc-redesign-%s-%s.flatpak' % (version, arch))
+    with open(os.path.join(folder, 'SHA256SUMS-linux-%s.txt' % arch), encoding='utf-8') as f:
+        checked = {line.split()[1].lstrip('*') for line in f}
+    for name in linux_packages:
+        if name not in checked:
+            sys.exit('%s: missing from the checked Linux build' % name)
+        shutil.copy2(os.path.join(folder, name), os.path.join(dist, name))
 for arch in ('arm64', 'x86_64'):
     for ext in ('dmg', 'app.zip'):
         name = 'vlc-redesign-%s-macos-%s.%s' % (version, arch, ext)

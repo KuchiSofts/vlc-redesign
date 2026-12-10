@@ -116,7 +116,9 @@ for name in sums:
     m = re.match(r'vlc-redesign-%s(-winarm64)?-delta-from-(.+)\.vrdelta$' % re.escape(V), name)
     if m:
         small.setdefault('ARM64' if m.group(1) else 'x64', []).append((m.group(2), size(name)))
-update_line = '**Already have it?** The app updates itself: *About › Check for updates*.'
+update_line = ('**Already have it?** Use *About › Check for updates* to check for a new version. '
+               'For Linux .deb, .rpm and Flatpak installations, download the matching package and update '
+               'it with your package manager.')
 if small.get('x64'):
     old, mb = sorted(small['x64'])[-1]
     arm = sorted(small['ARM64'])[-1][1] if small.get('ARM64') else ''
@@ -125,15 +127,7 @@ if small.get('x64'):
                     'the small updates between, one after the other, by itself (from 0.7.0 on; an older copy updates '
                     'with the installer once).' % (mb, old, ' (ARM64: %s)' % arm if arm else ''))
 
-# An update release (docs/RELEASE-CHECKLIST.md: platforms.yml "full:" names an earlier version): the distribution
-# packages stay those of the last full release
-_p = os.path.join(ROOT, 'platforms.yml')
-_full = re.search(r'^\s+full:\s*(\S+)', open(_p, encoding='utf-8').read(), re.M) if os.path.exists(_p) else None
-full = _full.group(1) if _full else ''
 update_note = ''
-if full and full != V and 'Linux' in have:
-    update_note = (' The .deb, .rpm and Flatpak packages are those of '
-                   '[%s](https://github.com/KuchiSofts/vlc-redesign/releases/tag/v%s).' % (full, full))
 # a paragraph of its own under the header, when written (what the release is about, in two lines)
 intro_path = os.path.join(dist, 'release-intro-%s.md' % version)
 intro = open(intro_path, encoding='utf-8').read().strip() + '\n\n' if os.path.exists(intro_path) else ''
@@ -143,6 +137,12 @@ intro = open(intro_path, encoding='utf-8').read().strip() + '\n\n' if os.path.ex
 sys.path.insert(0, os.path.join(ROOT, 'extras', 'juxtopposed', 'platforms'))
 import render as platforms
 platform_data = platforms.load()
+# Historical update releases may lack the distribution packages.
+linux = next((p for p in platform_data['platforms'] if p['id'] == 'linux'), {})
+full = linux.get('full', '')
+if full and full != V and 'Linux' in have and not any(n.endswith(('.deb', '.rpm', '.flatpak')) for n in sums):
+    update_note = (' The .deb, .rpm and Flatpak packages are those of '
+                   '[%s](https://github.com/KuchiSofts/vlc-redesign/releases/tag/v%s).' % (full, full))
 samsung = next((p for p in platform_data['platforms'] if p['id'] == 'samsung-tv'), {})
 also_on = ''
 if 'Samsung' not in have and samsung.get('version') and samsung.get('version') != version:

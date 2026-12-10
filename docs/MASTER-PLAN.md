@@ -381,10 +381,18 @@ What is being worked on, updated as it changes (2026-12-07):
   half a small screen, the status bar's inset out of the room above the button), `RdSubtitlesPanel` rows wrap
   (a name on two lines, 36 dp at least). Discussion #297: `redesign/volume-pinch` (Settings > Controls >
   Mouse, off): a PinchHandler on VolumeWidget; each control under the pointer tells MainCtx
-  (`setVolumePinchOver`) and the interface-scale pinch stands aside meanwhile (a hover left by a finger on a
-  touch screen is not counted). Windows gives a trackpad's pinch as Ctrl + wheel: `MainCtx::wheelKeyAction`
-  leaves that wheel to the items only where it is over one of those controls and has that key alone (Qt's
-  Control: the Command key on macOS). Checked on Windows with Ctrl + wheel; not tried with a real trackpad.
+  (`setVolumePinchOver`), and the place of a pinch is asked against them (`MainCtx.volumePinchAt`): the
+  interface-scale pinch leaves a pinch on one of them alone (the place, not the hover alone: a touch can
+  leave a hover set). Windows gives a trackpad's pinch as Ctrl + wheel: `MainCtx::wheelKeyAction` asks the
+  same place for a wheel that has that key alone (Qt's Control: the Command key on macOS). Checked on Windows
+  with Ctrl + wheel; not tried with a real trackpad.
+  Shortcuts: the window's shortcuts and hotkeys stayed off until a restart after "Add subtitles to the
+  library" was opened from the tracks panel (two popups each kept the switch and wrote it back, and closed
+  out of order). `MainCtx::holdGlobalShortcuts(holder, hold)` lists who holds them off; the popups, the
+  library header's search field and the system file dialogs use it. A new popup must do the same, never keep
+  and restore `useGlobalShortcuts`. The tracks menu closes before that dialog opens. The icon-only header
+  buttons of the library (New playlist, Playlist actions, Open media) show their text as a tooltip
+  (`showText: false`).
   VideoLAN merged up to
   `9c0729b2db` (2026-12-10, 92 commits since 0.9.5, 0 behind). Its 17 commits that declare the Qt interface's
   types in their classes (QML_ELEMENT, QML_SINGLETON, `qmlRegisterTypesAndRevisions`) gave 13 conflicted

@@ -68,7 +68,7 @@ snapshot() {
     find / -xdev \( -path /proc -o -path /sys -o -path /dev -o -path /tmp -o -path /run -o -path /out \
         -o -path /pkg -o -path /media -o -path /harness -o -path /var/cache -o -path /var/log \
         -o -path /var/lib/apt -o -path /var/lib/dpkg -o -path /var/lib/dnf -o -path /var/lib/rpm \
-        -o -path /usr/lib/sysimage/rpm -o -path /var/lib/pacman -o -path /home/tester -o -path /root \
+        -o -path /usr/lib/sysimage/rpm -o -path /var/lib/pacman -o -path ~tester -o -path /root \
         -o -path /var/lib/flatpak/repo -o -path /var/tmp \) -prune -o -print 2>/dev/null | sort
 }
 snapshot > /tmp/before.txt
@@ -207,7 +207,7 @@ cat > /tmp/run.sh <<'EOF'
 # as the user: the version, the tour on Xvfb, a start on Weston
 set -u
 vlc=$1 out=$2 kind=$3
-export HOME=/home/tester XDG_RUNTIME_DIR=/tmp/xdg-tester
+export HOME=~tester XDG_RUNTIME_DIR=/tmp/xdg-tester
 mkdir -p "$XDG_RUNTIME_DIR" && chmod 700 "$XDG_RUNTIME_DIR"
 cd "$HOME"
 "$vlc" --version > "$out/version.txt" 2>&1
@@ -354,7 +354,7 @@ if [ "$kind" = deb ] || [ "$kind" = rpm ]; then
     else
         fail "Live TV removal"
     fi
-    su tester -s /bin/bash -c "export HOME=/home/tester; eval \"\$(dbus-launch --sh-syntax)\"; \
+    su tester -s /bin/bash -c "export HOME=~tester; eval \"\$(dbus-launch --sh-syntax)\"; \
         Xvfb :98 -screen 0 1280x800x24 -nolisten tcp > /dev/null 2>&1 & x=\$!; sleep 2; \
         DISPLAY=:98 /usr/bin/vlc-redesign --aout=dummy -vv > '$out/vlc-notv.log' 2>&1 & p=\$!; sleep 12; \
         DISPLAY=:98 import -window root '$out/90-home-without-tv.png'; DISPLAY=:98 xdotool key ctrl+q; \

@@ -74,7 +74,7 @@ QString installType()
     // beside the program's folders (linux-packages.sh; they were told "Built
     // from source"), a distribution's own is under /usr, a Flatpak in /app
     const QString folder = QCoreApplication::applicationDirPath();
-    if (qEnvironmentVariableIsSet("FLATPAK_ID") || folder.startsWith(QLatin1String("/usr/"))
+    if (qgetenv("FLATPAK_ID") == VLC_REDESIGN_FLATPAK_ID || folder.startsWith(QLatin1String("/usr/"))
         || QFileInfo::exists(folder + QStringLiteral("/../package-kind")))
         return QStringLiteral("Linux package (deb, rpm or Flatpak)");
     return QStringLiteral("Built from source");

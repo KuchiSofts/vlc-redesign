@@ -20,4 +20,8 @@
 // names, folders and keys stay "VLC Redesign": an update must find them.)
 #define VLC_REDESIGN_NAME "VLC Media Player Redesign"
 #define VLC_REDESIGN_REPO "KuchiSofts/vlc-redesign"
+// The id of the program's own Flatpak (extras/juxtopposed/linux-flatpak.sh):
+// FLATPAK_ID is compared with it, not only looked for, since a copy started
+// from inside another program's sandbox has that program's id.
+#define VLC_REDESIGN_FLATPAK_ID "org.kuchisofts.VLCRedesign"
 #define VLC_REDESIGN_REPO_URL "https://github.com/" VLC_REDESIGN_REPO

@@ -280,10 +280,8 @@ QLatin1String systemPackageSuffix()
 # else
         const QLatin1String deb("_amd64.deb"), rpm(".x86_64.rpm"), flatpak("-x86_64.flatpak");
 # endif
-        // (this program's own Flatpak, the id of linux-flatpak.sh: an
-        // AppImage started from inside another program's sandbox has that
-        // program's id)
-        if (qgetenv("FLATPAK_ID") == "org.kuchisofts.VLCRedesign")
+        // (this program's own Flatpak: redesign_version.hpp)
+        if (qgetenv("FLATPAK_ID") == VLC_REDESIGN_FLATPAK_ID)
             return flatpak;
         QFile kind(QCoreApplication::applicationDirPath() + QStringLiteral("/../package-kind"));
         if (!kind.open(QIODevice::ReadOnly))
@@ -914,7 +912,7 @@ QString RedesignUpdater::platformName() const
     // the package it runs from, when it says so
     if (!runningAppImage().isEmpty())
         name += QStringLiteral(" · AppImage");
-    else if (qEnvironmentVariableIsSet("FLATPAK_ID"))
+    else if (qgetenv("FLATPAK_ID") == VLC_REDESIGN_FLATPAK_ID)
         name += QStringLiteral(" · Flatpak");
 # ifdef __linux__
     else if (systemPackageSuffix().endsWith(QLatin1String(".deb")))

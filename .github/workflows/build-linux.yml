@@ -307,8 +307,9 @@ jobs:
             sh -c "timeout 40 vlc-redesign --aout=dummy --no-qt-privacy-ask -vv > /tmp/ui.log 2>&1; \
                    grep -E 'update check' /tmp/ui.log; \
                    grep -q 'update check (daily): asking GitHub' /tmp/ui.log \
-                     || { echo 'the update check did not start'; tail -n 40 /tmp/ui.log; exit 1; }; \
-                   ! grep -E 'SSL CA cert' /tmp/ui.log"
+                     || { echo 'the update check did not start'; \
+                          grep -iE 'qt|interface|cannot|error' /tmp/ui.log | head -n 40; exit 1; }; \
+                   ! grep -E 'SSL CA cert|SSL peer certificate' /tmp/ui.log"
 
       # the Flatpak as a user would install it: its runtime from Flathub
       - name: Install and run the Flatpak
@@ -324,6 +325,8 @@ jobs:
             echo "Flathub: attempt $attempt failed, trying again in 60 s"; sleep 60
           done
           flatpak run --command=vlc org.kuchisofts.VLCRedesign --version
+          # (the id the program knows its own Flatpak by: redesign_version.hpp)
+          flatpak run --command=sh org.kuchisofts.VLCRedesign -c 'test "$FLATPAK_ID" = org.kuchisofts.VLCRedesign'
           timeout 120 flatpak run --filesystem="$PWD/clip" --command=vlc org.kuchisofts.VLCRedesign $PLAY -vv "$PWD/clip/clip.mp4" 2> play-flatpak.log
           ! grep -E "$LIBERR" play-flatpak.log
 

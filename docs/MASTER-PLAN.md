@@ -394,8 +394,8 @@ What is being worked on, updated as it changes (2026-12-07):
   restore `useGlobalShortcuts` nor write it (VideoLAN's own SearchBox, SpinBoxExt and the network address
   field are holders too: nothing in QML writes the switch any more). A field that is hidden keeps the
   keyboard in Qt: the library panel's search is `enabled: visible`, when the time field's editing ends, the hidden
-  field never keeps the bar's focus: it goes to the progress slider, or to the time label when the edit was
-  started with a key (Space was typed into a hidden field; the field took the keyboard back with the window). The release check refuses a QML line that writes the switch (a merge of
+  field never keeps the bar's focus: it goes to the progress slider, or to the time label when an edit
+  started with a key is ended with Enter or Escape (Space was typed into a hidden field; the field took the keyboard back with the window). The release check refuses a QML line that writes the switch (a merge of
   VideoLAN's master can bring one back). The tracks menu closes before that dialog opens. The icon-only header
   buttons of the library (New playlist, Playlist actions, Open media) show their text as a tooltip
   (`showText: false`).

@@ -1164,6 +1164,10 @@ Widgets.RedesignDialog {
                 Layout.leftMargin: VLCStyle.dp(30, VLCStyle.scale)
                 Layout.rightMargin: VLCStyle.dp(20, VLCStyle.scale)
                 Layout.preferredHeight: VLCStyle.dp(24, VLCStyle.scale)
+                // (not its own height: hidden, the layout gives it none, its
+                // height is then the text's with the padding, and the
+                // padding asked the height back: a binding loop in the log)
+                boxHeight: VLCStyle.dp(24, VLCStyle.scale)
                 visible: batch.total > 0
                 color: root._batchResult !== "" ? VLCStyle.redesign.accent : VLCStyle.redesign.color("#6B6B6B", "#6b6b6b")
                 text: {

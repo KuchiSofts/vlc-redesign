@@ -284,6 +284,17 @@ jobs:
             sh -c "vlc-redesign --version && timeout 120 vlc-redesign $PLAY -vv /clip/clip.mp4 2> /tmp/play.log; \
                    s=\$?; ! grep -E '$LIBERR' /tmp/play.log && exit \$s"
 
+      # (#293) a system that keeps its certificate authorities elsewhere than
+      # Ubuntu does (openSUSE, RHEL): the GnuTLS of the package, built on
+      # Ubuntu, loads this system's file. Whether GitHub answers is not checked.
+      - name: HTTPS in Fedora without Ubuntu's CA file
+        run: |
+          docker run --rm -e HOME=/tmp vlc-redesign-fedora-test \
+            sh -c "rm -f /etc/ssl/certs/ca-certificates.crt; \
+                   timeout 120 setpriv --reuid 1000 --regid 1000 --clear-groups \
+                     vlc-redesign $PLAY -vv https://api.github.com/zen 2> /tmp/https.log; \
+                   grep -E 'loaded [1-9][0-9]* trusted CAs from /etc/' /tmp/https.log"
+
       # the Flatpak as a user would install it: its runtime from Flathub
       - name: Install and run the Flatpak
         run: |

@@ -57,7 +57,8 @@ Widgets.ButtonExt {
     }
     objectName: "openMediaButton"
 
-    text: qsTr("Open media")
+    // (in a folder its menu begins with the folder's own actions)
+    text: folderActions.length > 0 ? qsTr("More options") : qsTr("Open media")
     AccessibleCompat.id: "openMediaButton"
 
     // Rows before the open actions: the design's "folder context menu" of

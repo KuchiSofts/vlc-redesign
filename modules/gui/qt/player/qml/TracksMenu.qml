@@ -196,6 +196,9 @@ T.Popup {
                     visible: root.currentTab === 0
                     Layout.fillWidth: true
                     reveal: root.ensureVisible
+                    // (no exit transition on this menu: "closed" must come
+                    // before the dialog opens, or the button taking the
+                    // keyboard back (LangButton) takes it out of the dialog)
                     onDialogRequested: root.close()
                 }
 

@@ -389,8 +389,10 @@ What is being worked on, updated as it changes (2026-12-07):
   Shortcuts: the window's shortcuts and hotkeys stayed off until a restart after "Add subtitles to the
   library" was opened from the tracks panel (two popups each kept the switch and wrote it back, and closed
   out of order). `MainCtx::holdGlobalShortcuts(holder, hold)` lists who holds them off; the popups, the
-  library header's search field and the system file dialogs use it. A new popup must do the same, never keep
-  and restore `useGlobalShortcuts`. The tracks menu closes before that dialog opens. The icon-only header
+  fork's own text fields (the library header's search, the library panel's search, the time field of the
+  player bar) and the system file dialogs use it. A new popup or field must do the same, never keep and
+  restore `useGlobalShortcuts` nor write it (only VideoLAN's own fields still write it, off at focus and on
+  at blur). The tracks menu closes before that dialog opens. The icon-only header
   buttons of the library (New playlist, Playlist actions, Open media) show their text as a tooltip
   (`showText: false`).
   VideoLAN merged up to

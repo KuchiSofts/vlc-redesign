@@ -309,21 +309,17 @@ T.Pane {
                 Accessible.onPressAction: startEditing(true)
 
                 onEditingChanged: {
-                    // (the digits typed are not the shortcuts of VLC)
+                    // (the digits typed are not the shortcuts of VLC: this
+                    // field holds them off by itself, as the popups do, so
+                    // another field that takes the keyboard from it holds
+                    // them by itself too and nothing is left off)
+                    MainCtx.holdGlobalShortcuts(mediaTime, editing)
                     if (editing) {
                         invalid = false
                         timeInput.text = Player.length.isSubSecond() ? String(Player.time.toMilliseconds() / 1000) : text
                         timeInput.forceActiveFocus(_startedByKey ? Qt.TabFocusReason : Qt.MouseFocusReason)
-                        MainCtx.useGlobalShortcuts = false
                         // the time shown is selected: what is typed replaces it
                         timeInput.selectAll()
-                    } else {
-                        // On again, unless the keyboard went straight to another text field, which holds them
-                        // off itself. (Not "as they were met": begun from the library panel's search, that was
-                        // "off", and nothing set them on again.)
-                        const item = mediaTime.Window.activeFocusItem
-                        MainCtx.useGlobalShortcuts = !(item && item !== timeInput
-                                                       && (item instanceof TextInput || item instanceof TextEdit))
                     }
                 }
                 background: Rectangle {

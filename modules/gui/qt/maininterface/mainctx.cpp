@@ -2121,6 +2121,12 @@ bool MainCtx::wheelKeyAction(int vlcKey, const QPointF &scenePos, bool apply)
 {
     if (vlcKey == 0 || m_wheelCapture)
         return false;
+    // (discussion #297) "Change the volume with a pinch" is on and the
+    // pointer is over a volume control: Windows gives a trackpad's pinch as
+    // Ctrl + wheel, and there that wheel is the volume's (VolumeWidget.qml),
+    // not the size of the interface
+    if (m_volumePinch && m_volumePinchHovers > 0)
+        return false;
     // over the video: no popup (a dialog, a panel, a menu, its dimmed
     // background) under the pointer
     bool overVideo = false;

@@ -134,11 +134,11 @@ T.Pane {
     // up, fingers together down. The pinch that changes the size of the
     // interface (MainDisplay) stands aside while the pointer is over a
     // volume control: each control counts itself in and out, as a bar may
-    // hold two of them side by side. The hover of the control, its button
-    // and its slider is asked, not a HoverHandler: a pinch alone would set
-    // that one, under a dialog too.
-    readonly property bool _pinchOver: MainCtx.volumePinch && !root.paintOnly
-                                       && (root.hovered || volumeBtn.hovered || volControl.hovered)
+    // hold two of them side by side. The control's own hover is asked (it
+    // has it over its button and its slider too), not a HoverHandler: a
+    // pinch alone would set that one, under a dialog too. Nor the slider's
+    // hover: a finger's drag on a touch screen leaves that one set.
+    readonly property bool _pinchOver: MainCtx.volumePinch && !root.paintOnly && root.hovered
     property bool _pinchCounted: false
 
     function _countPinchOver(over) {
@@ -151,6 +151,18 @@ T.Pane {
     on_PinchOverChanged: _countPinchOver(_pinchOver)
     Component.onCompleted: _countPinchOver(_pinchOver)
     Component.onDestruction: _countPinchOver(false)
+
+    // Windows gives a trackpad's pinch as Ctrl + wheel, no gesture: the
+    // window leaves that wheel to the items meanwhile
+    // (MainCtx::wheelKeyAction). Over the slider its own wheel takes it;
+    // this one is for the button beside it.
+    WheelHandler {
+        enabled: root._pinchOver
+        acceptedModifiers: Qt.ControlModifier
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+
+        onWheel: (wheel) => wheelToVLC.qmlWheelEvent(wheel)
+    }
 
     PinchHandler {
         id: volumePinch

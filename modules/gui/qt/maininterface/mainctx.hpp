@@ -225,8 +225,7 @@ class MainCtx : public QObject, public QMLSingleton<MainCtx>
     // #285; off unless turned on)
     Q_PROPERTY(bool videoDragWindow READ videoDragWindow NOTIFY videoDragWindowChanged FINAL)
     // "Change the volume with a pinch" of the settings (discussion #297; off
-    // unless turned on), and how many volume controls the pointer is over
-    // then: that pinch is the volume's, not the size of the interface
+    // unless turned on)
     Q_PROPERTY(bool volumePinch READ volumePinch NOTIFY volumePinchChanged FINAL)
     Q_PROPERTY(int volumeMeterPosition READ volumeMeterPosition NOTIFY volumeMeterPositionChanged FINAL)
     // a volume slider in sight is used (under the pointer, dragged): it shows

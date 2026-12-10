@@ -380,9 +380,9 @@ What is being worked on, updated as it changes (2026-12-07):
   (Android, the tracks panel on a phone in landscape): `VLCBottomSheetDialogFragment.applyAnchored` (400 dp or
   half a small screen, the status bar's inset out of the room above the button), `RdSubtitlesPanel` rows wrap
   (a name on two lines, 36 dp at least). Discussion #297: `redesign/volume-pinch` (Settings > Controls >
-  Mouse, off; macOS and Linux, as Qt gets a Windows trackpad's pinch as Ctrl + wheel): a PinchHandler on
-  VolumeWidget, the count `MainCtx.volumePinchHovers` keeps the interface-scale pinch out while the pointer is
-  over a volume control; not tried with a real trackpad. VideoLAN merged up to
+  Mouse, off): a PinchHandler on VolumeWidget, the count `MainCtx.volumePinchHovers` keeps the interface-scale
+  pinch out while the pointer is over a volume control. Windows gives a trackpad's pinch as Ctrl + wheel:
+  `MainCtx::wheelKeyAction` leaves that wheel to the volume control then. Not tried with a real trackpad. VideoLAN merged up to
   `79ac318566` (34 commits, no conflict); the 17 commits after it turn the Qt interface's singletons into
   QML_SINGLETON (13 conflicts here): a merge of their own after this release, 55 commits behind until then.
 - ✅ **0.9.5** (2026-12-07, an update release of every app: desktop, Android 0.9.5, Samsung TV 0.9.5): fixes as the issues bring them. #282 THIRD CAUSE (2026-12-07; the

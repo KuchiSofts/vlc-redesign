@@ -107,6 +107,14 @@ Thank you to everyone who tested, reported and translated:
     ([#258](https://github.com/KuchiSofts/vlc-redesign/issues/258)).
   - [@Dipen425](https://github.com/Dipen425): the Live TV catalog's language and country picked from a list
     ([#269](https://github.com/KuchiSofts/vlc-redesign/discussions/269)).
+  - [@dsrsouza](https://github.com/dsrsouza): the update check that could not reach GitHub on openSUSE
+    ([#293](https://github.com/KuchiSofts/vlc-redesign/issues/293)).
+  - [@max5354](https://github.com/max5354): the tracks panel of the Android player on a phone held sideways
+    ([#295](https://github.com/KuchiSofts/vlc-redesign/issues/295)).
+  - [@xmha97](https://github.com/xmha97): the AppImage listed as two applications
+    ([#296](https://github.com/KuchiSofts/vlc-redesign/issues/296)).
+  - [@J-patel956](https://github.com/J-patel956): the volume changed with a pinch
+    ([#297](https://github.com/KuchiSofts/vlc-redesign/discussions/297)).
 - **Translations:**
   - [@Kinglucas962](https://github.com/Kinglucas962): Brazilian Portuguese
     ([#6](https://github.com/KuchiSofts/vlc-redesign/pull/6)).

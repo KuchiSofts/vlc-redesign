@@ -10,7 +10,7 @@ Status: ✅ done · 🔨 in progress · 📋 to do · 💡 idea
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-07, 0.9.5 published for every app and its in-app update checked, 0.9.6 started).
+Updated as the work moves (last: 2026-12-10, 0.9.6 in work: the issues and the idea that came after 0.9.5 are fixed and in test).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -31,6 +31,13 @@ each reviewed before it is taken.
 
 - 🟡 macOS: the player stops answering the mouse (#282): three causes fixed in 0.9.4 and 0.9.5; the
   reporter's confirmation is awaited
+- 🔨 Linux: the update check on openSUSE, "Couldn't reach GitHub" (#293): the packages find the system's
+  certificate file; a .deb, .rpm or Flatpak copy is told of a release that has its package
+- 🔨 Linux: one application in the menu from the AppImage, not two (#296)
+- 🔨 Android: the tracks panel on a phone held sideways (#295)
+- 🔨 Change the volume with a trackpad pinch over the volume control, an option, off (discussion #297)
+- 🔨 VideoLAN's master merged up to `79ac318566` (2026-12-08)
+- 📋 VideoLAN's next 55 commits: the Qt interface's singletons change there, merged on their own after 0.9.6
 
 And as the issues bring them:
 

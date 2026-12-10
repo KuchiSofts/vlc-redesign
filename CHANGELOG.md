@@ -18,7 +18,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 ### Added
 
 - **Change the volume with a pinch** (discussion #297): on a trackpad, over the volume control. An option,
-  off (Settings > Controls > Mouse), on macOS and Linux.
+  off (Settings > Controls > Mouse).
 
 ### Fixed
 

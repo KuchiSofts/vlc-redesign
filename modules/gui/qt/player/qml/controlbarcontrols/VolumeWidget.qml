@@ -132,35 +132,16 @@ T.Pane {
     // (discussion #297) A pinch on a trackpad over the volume control, when
     // it is turned on in Settings > Controls: fingers apart turn the volume
     // up, fingers together down. The pinch that changes the size of the
-    // interface (MainDisplay) stands aside while the pointer is over a
-    // volume control: each control counts itself in and out, as a bar may
-    // hold two of them side by side. The control's own hover is asked (it
-    // has it over its button and its slider too), not a HoverHandler: a
-    // pinch alone would set that one, under a dialog too. Nor the slider's
-    // hover: a finger's drag on a touch screen leaves that one set. The
-    // control's own is left set the same way by a finger lifted on its bare
-    // area, and no pointer is there then: that hover does not count
-    // (_touchHover), until a pointer takes it away.
-    readonly property bool _pinchOver: MainCtx.volumePinch && !root.paintOnly
-                                       && root.hovered && !root._touchHover
+    // interface (MainDisplay) leaves a pinch on a volume control alone:
+    // each control tells MainCtx while the pointer is over it, as a bar may
+    // hold two of them side by side, and the place of the pinch is asked
+    // against them (MainCtx.volumePinchAt). The control's own hover is
+    // asked (it has it over its button and its slider too), not a
+    // HoverHandler: a pinch alone would set that one, under a dialog too.
+    // A touch can leave the hover set with no pointer there: that is why
+    // the place is asked as well, never the hover alone.
+    readonly property bool _pinchOver: MainCtx.volumePinch && !root.paintOnly && root.hovered
     property bool _pinchCounted: false
-    property bool _touchHover: false
-
-    onHoveredChanged: {
-        if (!hovered)
-            _touchHover = false
-    }
-
-    PointHandler {
-        // (watches only: it takes nothing from the button and the slider)
-        acceptedDevices: PointerDevice.TouchScreen
-        target: null
-
-        onActiveChanged: {
-            if (!active)
-                root._touchHover = root.hovered
-        }
-    }
 
     function _countPinchOver(over) {
         if (over === _pinchCounted)

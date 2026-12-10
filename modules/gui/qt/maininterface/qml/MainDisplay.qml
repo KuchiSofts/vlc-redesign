@@ -225,10 +225,6 @@ FocusScope {
     PinchHandler {
         id: interfaceScalePinchHandler
 
-        // (a pinch over a volume control is the volume's, when that is
-        // turned on in the settings: VolumeWidget)
-        enabled: !(MainCtx.volumePinch && MainCtx.volumePinchHovers > 0)
-
         acceptedDevices: PointerDevice.TouchScreen | PointerDevice.TouchPad
 
         minimumPointCount: 2
@@ -252,6 +248,11 @@ FocusScope {
 
         scaleAxis.onActiveValueChanged: (delta) => {
             if (delta < 0.25)
+                return
+
+            // (a pinch over a volume control is the volume's, when that is
+            // turned on in the settings: VolumeWidget)
+            if (MainCtx.volumePinchAt(interfaceScalePinchHandler.centroid.scenePosition))
                 return
 
             accumulatedDelta += delta

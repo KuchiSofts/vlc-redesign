@@ -2086,13 +2086,23 @@ QString MainCtx::tvKeyText(const QString &action) const
 
 void MainCtx::setVolumePinchOver(QObject *control, bool over)
 {
-    const qsizetype before = m_volumePinchControls.size();
     // (the ones destroyed meanwhile go too)
     m_volumePinchControls.removeIf([control](const QPointer<QObject> &c) { return !c || c == control; });
     if (over && control)
         m_volumePinchControls.append(control);
-    if (m_volumePinchControls.size() != before)
-        emit volumePinchHoversChanged();
+}
+
+bool MainCtx::volumePinchAt(const QPointF &scenePos) const
+{
+    if (!m_volumePinch)
+        return false;
+    for (const QPointer<QObject> &object : m_volumePinchControls)
+    {
+        auto *control = qobject_cast<QQuickItem *>(object.data());
+        if (control && control->isVisible() && control->contains(control->mapFromScene(scenePos)))
+            return true;
+    }
+    return false;
 }
 
 void MainCtx::setSubtitleWheelArea(QObject *item)
@@ -2164,15 +2174,8 @@ bool MainCtx::wheelKeyAction(int vlcKey, const QPointF &scenePos, bool apply)
 #else
     const int pinchModifier = KEY_MODIFIER_CTRL;
 #endif
-    if (m_volumePinch && (vlcKey & KEY_MODIFIER) == pinchModifier)
-    {
-        for (const QPointer<QObject> &object : std::as_const(m_volumePinchControls))
-        {
-            auto *control = qobject_cast<QQuickItem *>(object.data());
-            if (control && control->isVisible() && control->contains(control->mapFromScene(scenePos)))
-                return false;
-        }
-    }
+    if ((vlcKey & KEY_MODIFIER) == pinchModifier && volumePinchAt(scenePos))
+        return false;
     // over the video: no popup (a dialog, a panel, a menu, its dimmed
     // background) under the pointer
     bool overVideo = false;

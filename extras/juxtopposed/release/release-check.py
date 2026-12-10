@@ -159,6 +159,13 @@ if 'Traceback' in r.stderr:
     out = r.stderr.strip().splitlines()[-1:]
 check(r.returncode == 0, 'Design tokens match the app; QML files listed and imported',
       ([l.strip() for l in out if l.startswith('  ')][:1] or out[-1:] or [''])[0])
+# nothing in QML writes the shortcuts switch: a popup or a field holds the
+# shortcuts off through MainCtx.holdGlobalShortcuts (a switch written "off"
+# stayed off when its writer closed out of order or was destroyed). A merge
+# of VideoLAN's master can bring such a line back.
+writers = (git('grep', '-n', '-E', r'useGlobalShortcuts\s*=[^=]', '--', 'modules/gui/qt/*.qml') or '').splitlines()
+check(not writers, 'Keyboard: no QML writes MainCtx.useGlobalShortcuts',
+      'use MainCtx.holdGlobalShortcuts(item, bool): ' + ', '.join(w.split(':', 2)[0] + ':' + w.split(':', 2)[1] for w in writers[:4]))
 # the README's build badges show the builds of what is on main, its pushes:
 # a run started by hand (a test signing, a release waiting for its approval
 # in SignPath, one cancelled) must not turn a badge red

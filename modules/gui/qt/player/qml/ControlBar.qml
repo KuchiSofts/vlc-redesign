@@ -286,10 +286,6 @@ T.Pane {
                     editing = false
                     if (back)
                         forceActiveFocus(Qt.TabFocusReason)
-                    else
-                        // (hidden, the field would keep the keyboard, and
-                        // Space would be typed into it)
-                        timeInput.focus = false
                 }
 
                 // reachable with the keyboard like the progress slider next to it
@@ -324,6 +320,12 @@ T.Pane {
                         timeInput.forceActiveFocus(_startedByKey ? Qt.TabFocusReason : Qt.MouseFocusReason)
                         // the time shown is selected: what is typed replaces it
                         timeInput.selectAll()
+                    } else if (timeInput.focus) {
+                        // However the editing ended (Enter, Escape, the keyboard gone to another
+                        // window): hidden, the field would keep the keyboard, or take it back with
+                        // the window, and Space would be typed into it. The bar's own focus child,
+                        // the progress slider, has it again.
+                        trackPositionSlider.focus = true
                     }
                 }
                 background: Rectangle {

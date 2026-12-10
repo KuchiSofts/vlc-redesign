@@ -287,13 +287,15 @@ jobs:
       # (#293) a system that keeps its certificate authorities elsewhere than
       # Ubuntu does (openSUSE, RHEL): the GnuTLS of the package, built on
       # Ubuntu, loads this system's file. Whether GitHub answers is not checked.
+      # The file is removed as root in an image of its own; VLC runs as a user.
       - name: HTTPS in Fedora without Ubuntu's CA file
         run: |
-          docker run --rm -e HOME=/tmp vlc-redesign-fedora-test \
-            sh -c "rm -f /etc/ssl/certs/ca-certificates.crt; \
-                   timeout 120 setpriv --reuid 1000 --regid 1000 --clear-groups \
-                     vlc-redesign $PLAY -vv https://api.github.com/zen 2> /tmp/https.log; \
-                   grep -E 'loaded [1-9][0-9]* trusted CAs from /etc/' /tmp/https.log"
+          docker run --name fedora-noca vlc-redesign-fedora-test rm -f /etc/ssl/certs/ca-certificates.crt
+          docker commit fedora-noca vlc-redesign-fedora-noca
+          docker run --rm --user 1000:1000 -e HOME=/tmp vlc-redesign-fedora-noca \
+            sh -c "timeout 120 vlc-redesign $PLAY -vv https://api.github.com/zen 2> /tmp/https.log; \
+                   grep -E 'loaded [1-9][0-9]* trusted CAs from /etc/' /tmp/https.log \
+                     || { grep -E 'trusted CAs|gnutls|cannot|failed' /tmp/https.log | tail -n 20; exit 1; }"
 
       # the Flatpak as a user would install it: its runtime from Flathub
       - name: Install and run the Flatpak

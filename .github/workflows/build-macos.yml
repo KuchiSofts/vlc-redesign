@@ -100,19 +100,20 @@ jobs:
         continue-on-error: true
         run: |
           xcodebuild -version
-          # (without ccache, the compilers as before. Homebrew's ready-made
-          # package only: it lists none for an Intel Mac any more, and on
-          # 2026-12-10 this install stood there for three hours, most likely
-          # building ccache and all it needs from source. Its output is shown,
-          # so the log tells)
-          if brew install --force-bottle ccache || command -v ccache > /dev/null; then
+          # (without ccache, the compilers as before. On Apple Silicon only:
+          # Homebrew lists no ready-made package for an Intel Mac any more, and
+          # on 2026-12-10 this install stood there for three hours, most
+          # likely building ccache and all it needs from source. The
+          # ready-made package only, and its output is shown, so the log tells)
+          if [ "${{ matrix.arch }}" = arm64 ] && { brew install --force-bottle ccache || command -v ccache > /dev/null; }; then
             mkdir -p "$RUNNER_TEMP/ccache-bin"
             ln -sf "$(command -v ccache)" "$RUNNER_TEMP/ccache-bin/cc"
             ln -sf "$(command -v ccache)" "$RUNNER_TEMP/ccache-bin/c++"
-            echo "VLC_CCACHE_BINS_PATH=$RUNNER_TEMP/ccache-bin" >> "$GITHUB_ENV"
             ccache --set-config=max_size=3G
             ccache --zero-stats > /dev/null
             ccache --version | head -n 1
+            # (written last: the build takes only a ccache that answered)
+            echo "VLC_CCACHE_BINS_PATH=$RUNNER_TEMP/ccache-bin" >> "$GITHUB_ENV"
           else
             echo "::notice::ccache not installed: a full compile"
           fi

@@ -147,18 +147,18 @@ if [ -x "$root/bin/vlc" ]; then
     [ "$n" -ge 72 ] && pass "translations: $n languages" || fail "translations: $n languages (72 expected)"
     [ -f "$root/lib/vlc/plugins/misc/libiptv_plugin.so" ] && pass "Live TV plugin installed" \
         || fail "Live TV plugin missing"
+    # Only this program's own desktop entry: VLC's ("VLC media player",
+    # started as /usr/local/bin/vlc) made a second application in a tool
+    # that lists the entries of an AppImage (#296). The tarball keeps VLC's.
+    case $kind in
+        deb|rpm|appimage|flatpak)
+            others=$(find "$root" -name '*.desktop' ! -name 'org.kuchisofts.VLCRedesign.desktop' | tr '\n' ' ')
+            [ -z "$others" ] && pass "no desktop entry but its own" \
+                || fail "desktop entries of VLC itself: $others" ;;
+    esac
 else
     fail "no $root/bin/vlc"
 fi
-# Only this program's own desktop entry: VLC's ("VLC media player", started
-# as /usr/local/bin/vlc) made a second application in a tool that lists the
-# entries of an AppImage (#296)
-case $kind in
-    deb|rpm|appimage)
-        others=$(find "$root" -name '*.desktop' ! -name 'org.kuchisofts.VLCRedesign.desktop' | tr '\n' ' ')
-        [ -z "$others" ] && pass "no desktop entry but its own" \
-            || fail "desktop entries of VLC itself: $others" ;;
-esac
 # The .deb and the .rpm say what they are in one word: the update check asks
 # for a release that carries that package. No other copy has the file (the
 # tarball is unpacked in the same folder).

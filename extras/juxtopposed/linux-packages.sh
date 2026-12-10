@@ -253,6 +253,9 @@ mimetypes=$(sed -n 's/^MimeType=//p' "$b/share/applications/vlc.desktop")
 # tool that lists every entry of the AppImage showed two applications (#296).
 # (They stay in the tarball, as the files to build against libVLC do.)
 rm -rf "$b/share/applications" "$b/share/kde4" "$b/share/metainfo"
+# (checked here, before the .deb and the .rpm are made from this folder)
+others=$(find "$b" -name '*.desktop')
+[ -z "$others" ] || { echo "desktop entries left in the bundle: $others" >&2; exit 1; }
 cat > "$share/applications/$id.desktop" <<EOF
 [Desktop Entry]
 Version=1.0
@@ -591,6 +594,7 @@ modules:
       - /app/lib/vlc/vlc-cache-gen /app/lib/vlc/plugins
       # VLC's own entries name the distribution's VLC
       - rm -f /app/share/applications/vlc*.desktop /app/share/metainfo/org.videolan.vlc.appdata.xml
+      - rm -rf /app/share/kde4
       - install -Dm644 $id.desktop /app/share/applications/$id.desktop
       - install -Dm644 $id.metainfo.xml /app/share/metainfo/$id.metainfo.xml
       - install -Dm644 $id.svg /app/share/icons/hicolor/scalable/apps/$id.svg

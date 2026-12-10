@@ -400,7 +400,8 @@ What is being worked on, updated as it changes (2026-12-07):
   buttons of the library (New playlist, Playlist actions, Open media) show their text as a tooltip
   (`showText: false`).
   VideoLAN merged up to
-  `9c0729b2db` (2026-12-10, 92 commits since 0.9.5, 0 behind). Its 17 commits that declare the Qt interface's
+  `13038e68ad` (2026-12-10, 93 commits since 0.9.5, 0 behind; the last one, of the evening, changes only the
+  runner tag of VideoLAN's own macOS CI jobs). Its 17 commits that declare the Qt interface's
   types in their classes (QML_ELEMENT, QML_SINGLETON, `qmlRegisterTypesAndRevisions`) gave 13 conflicted
   files, all in modules/gui/qt: VideoLAN's registrations taken for its types, the fork's own types kept beside
   them (mainui.cpp, dialog_types.cpp, player_types.cpp); the toolbar editor's list of players is VideoLAN's

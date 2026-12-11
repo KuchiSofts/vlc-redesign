@@ -575,9 +575,14 @@ bool InterfaceWindowHandler::eventFilter(QObject*, QEvent* event)
         // hotkeys). In fullscreen the title bar and its button are hidden,
         // so without this only F11 got out of it. Not while a text field or
         // a focused item takes the keys: "f" or Esc in the search are its own.
+        // (The video's: a video that is shown and fullscreen. Its flag alone
+        // stays on when a fullscreen video ends, and the first Esc of the
+        // next fullscreen of the window was spent on clearing it.)
         if (m_mainCtx->getUseGlobalShortcuts()
             && m_window && m_window->visibility() == QWindow::FullScreen
-            && !(p_intf->p_mainPlayerController && p_intf->p_mainPlayerController->isFullscreen())
+            && !(p_intf->p_mainPlayerController
+                 && p_intf->p_mainPlayerController->hasVideoOutput()
+                 && p_intf->p_mainPlayerController->isFullscreen())
             && !focusedItemTakesKeys()
             && isFullscreenKey(VLC_OBJECT(p_intf), qtEventToVLCKey(keyEvent)))
         {

@@ -48,7 +48,7 @@ section = m.group(1).strip()
 # 2026-11-16: short).
 heading = re.search(r'^## \[%s\]([^\n]*)' % re.escape(version), changelog, re.M).group(0)
 anchor = re.sub(r'[^a-z0-9 -]', '', heading[3:].lower()).replace(' ', '-')
-section, technical = re.subn(r'^### Technical\n.*?(?=^### |\Z)', '', section, flags=re.S | re.M)
+section, technical = re.subn(r'^### Technical[ \t]*\n.*?(?=^### |\Z)', '', section, flags=re.S | re.M)
 section = section.strip()
 if technical:
     section += ('\n\nEverything else, for developers: the [changelog]'

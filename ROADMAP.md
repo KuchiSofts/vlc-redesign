@@ -44,9 +44,10 @@ each reviewed before it is taken.
 - ✅ Linux: the update check of a copy from a package asks for its own package by its full name, and for the
   Live TV package when that is installed (#299, by @dsrsouza)
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
-- 📋 The time of the play bar: a click on the video ends its editing (Enter and Escape do today)
-- 🟡 A right click that goes through the play queue to what is under it (discussion #300): not seen here yet,
-  its author was asked for the details
+- ✅ The time of the play bar: a press anywhere else ends its typing, on the video too, and the length stays
+  shown meanwhile
+- ✅ Small window: a right click beside the open play queue no longer opens a menu over the queue
+  (discussion #300)
 - 📋 Interface sizes under 100% (discussion #300; the sizes go from 100% to 200% today)
 - 📋 Folders: a click selects, a double click opens, Ctrl and Shift select more, as Videos and Music do: an
   option, off (discussion #300)

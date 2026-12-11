@@ -90,6 +90,8 @@ SideNavigationPane {
 
     delegateShowText: (state === "expanded")
 
+    menusEnabled: !(VLCStyle.isScreenSmall && playqueueShown)
+
     visible: (width > 0.0)
 
     height: parent.height - sidebar.mainDisplay.displayMargin
@@ -239,6 +241,9 @@ SideNavigationPane {
         MouseArea {
             anchors.fill: parent
             hoverEnabled: true
+            // every button: a right click went through the dimmed page and
+            // opened the menu of what lay under it, beside the open queue
+            acceptedButtons: Qt.AllButtons
             onClicked:  sidebar.panels.hideVisiblePanels()
 
             // Capture WheelEvents before they reach stackView

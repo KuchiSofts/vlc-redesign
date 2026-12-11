@@ -932,6 +932,15 @@ FocusScope {
             function onVisibleChanged() {
                 pannelVisiblity.showPlayqueue = MainCtx.playqueuePanel.visible
             }
+
+            // The queue comes back from its own window (View > Docked Play
+            // Queue) while the sidebar lies open over a small window: one
+            // of the two, as when either of them is opened.
+            function onDockedChanged() {
+                if (VLCStyle.isScreenSmall && MainCtx.playqueuePanel.docked
+                        && pannelVisiblity.showPlayqueue && pannelVisiblity.showNavigation)
+                    pannelVisiblity.showNavigation = false
+            }
         }
 
         Connections {

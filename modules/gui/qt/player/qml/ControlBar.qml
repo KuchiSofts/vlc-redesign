@@ -244,10 +244,20 @@ T.Pane {
 
                 Layout.preferredWidth: (effectiveTextPosition === ControlBar.TimeTextPosition.LeftRightSlider) ? VLCStyle.redesign.timeWidth : -1
 
+                // The time shown. A property of its own: the label draws no text
+                // while the field lies over it, and the field and a screen reader
+                // still go by the time.
+                property string timeText
+                // The time the padding goes by. Held while the time is typed: the
+                // field copies this label's padding, and the digits differ in
+                // width, so the typed text moved a pixel as the seconds ran.
+                property string _heldTimeText
+                readonly property string _paddingText: editing ? _heldTimeText : timeText
+
                 Binding {
                     when: mediaTime.visible
                     restoreMode: Binding.RestoreNone
-                    mediaTime.text: {
+                    mediaTime.timeText: {
                         // nothing plays (the bar of the library kept shown): the
                         // empty time of formatHMS(), not the 0 of the last stop
                         if (!Player.isStarted)
@@ -258,8 +268,13 @@ T.Pane {
                                                             | (length.isSubSecond() ? VLCTick.SubSecondFormattedAsMS : 0))
                     }
                 }
-                color: editing ? "transparent"
-                               : VLCStyle.redesign.color(VLCStyle.redesign.textMuted, "#2e2e2e", theme.palette?.isDark ?? VLCStyle.darkPalette.isDark)
+                // (no text while the time is typed. It was text made transparent:
+                // the length copies this colour and went away with it, and a
+                // theme's colour of the time took the transparency off, the
+                // running time showing under the typed one. No theme sets a text.)
+                text: editing ? "" : timeText
+                Accessible.name: timeText
+                color: VLCStyle.redesign.color(VLCStyle.redesign.textMuted, "#2e2e2e", theme.palette?.isDark ?? VLCStyle.darkPalette.isDark)
                 font: timeTextMetrics.font
 
                 // Figma "Current Time" (1904:7238): under the pointer, the box
@@ -268,6 +283,7 @@ T.Pane {
                 // a click elsewhere leaves it
                 readonly property bool editable: effectiveTextPosition === ControlBar.TimeTextPosition.LeftRightSlider
                                                  && Player.isStarted && Player.seekable && Player.length.toMilliseconds() > 0
+                // (set true by startEditing() only: it holds the padding's time first)
                 property bool editing: false
                 // the time typed is out of the media or not a time: the box stays open
                 property bool invalid: false
@@ -278,6 +294,7 @@ T.Pane {
                     if (!editable || editing)
                         return
                     _startedByKey = byKey
+                    _heldTimeText = timeText
                     editing = true
                 }
 
@@ -321,7 +338,7 @@ T.Pane {
                     MainCtx.holdGlobalShortcuts(mediaTime, editing)
                     if (editing) {
                         invalid = false
-                        timeInput.text = Player.length.isSubSecond() ? String(Player.time.toMilliseconds() / 1000) : text
+                        timeInput.text = Player.length.isSubSecond() ? String(Player.time.toMilliseconds() / 1000) : timeText
                         timeInput.forceActiveFocus(_startedByKey ? Qt.TabFocusReason : Qt.MouseFocusReason)
                         // the time shown is selected: what is typed replaces it
                         timeInput.selectAll()
@@ -359,6 +376,33 @@ T.Pane {
                 TapHandler {
                     enabled: mediaTime.editable && !mediaTime.editing
                     onTapped: mediaTime.startEditing(false)
+                }
+                // A press anywhere else ends the typing. A press on a control
+                // moves the keyboard focus and the field sees that by itself;
+                // the video and the empty parts of a page and of the bar take
+                // no focus, and the field stayed open with the shortcuts held.
+                // Over the whole window while the typing lasts, taking
+                // nothing: the press goes on to what it is on. (A PointHandler,
+                // which only watches. A TapHandler accepts the mouse's press,
+                // and the items under it then got none: a button needed a
+                // second click and the caret could not be placed.)
+                Item {
+                    id: pressElsewhere
+                    parent: mediaTime.Window.contentItem
+                    anchors.fill: parent
+                    z: 1
+                    visible: mediaTime.editing
+
+                    PointHandler {
+                        acceptedButtons: Qt.AllButtons
+                        onActiveChanged: {
+                            if (!active)
+                                return
+                            const place = mediaTime.mapFromItem(pressElsewhere, point.position)
+                            if (!mediaTime.contains(place))
+                                mediaTime.editing = false
+                        }
+                    }
                 }
                 TextInput {
                     id: timeInput
@@ -432,14 +476,14 @@ T.Pane {
                 // Figma's box: the advance of Inter 3.19 rounded up (measured 16
                 // times larger, less the unit per glyph the bundled font adds)
                 leftPadding: (effectiveTextPosition === ControlBar.TimeTextPosition.LeftRightSlider)
-                             ? (width - Math.ceil(timeExact.advanceWidth / 16 - text.length * font.pixelSize / 2816 - 0.001)) / 2
+                             ? (width - Math.ceil(timeExact.advanceWidth / 16 - _paddingText.length * font.pixelSize / 2816 - 0.001)) / 2
                              : 0
 
                 TextMetrics {
                     id: timeExact
                     font.family: mediaTime.font.family
                     font.pixelSize: mediaTime.font.pixelSize * 16
-                    text: mediaTime.text
+                    text: mediaTime._paddingText
                 }
 
                 // TODO: Do not use `Binding` when minimum Qt is 6.12:

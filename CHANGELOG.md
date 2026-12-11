@@ -20,6 +20,17 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Linux: the update check of a copy from the .deb, the .rpm or the Flatpak** (#299, thanks @dsrsouza): a
   release is offered only when it has the copy's own package, by its full name (version and architecture),
   and the Live TV package too when that is installed.
+- **Small window: a right click beside the open queue** opened a menu over the queue, as if through it
+  (discussion #300): the dimmed page takes every mouse button (any click there closes the queue), and the
+  sidebar's own menu waits until the queue is closed.
+- **The queue docked back while the sidebar lay open over a small window** was laid over the sidebar: the
+  sidebar closes.
+- **Play bar: the time being typed ends with a press anywhere else**, on the video too: the field stayed
+  open, and the keys went into it.
+- **Play bar: the length stays shown while the time is typed.**
+- **Play bar, a theme that colours the time**: the running time no longer shows under the time being typed.
+- **Play bar: the time being typed stays still**: it moved a pixel as the seconds ran.
+- **The sidebar's menu closes with its sidebar**: a window made small left "Edit Sidebar…" open over the page.
 
 ### Changed
 
@@ -27,7 +38,12 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   one: a copy from a package gets every fix without changing to the AppImage.
 - **The Flatpak button of the README and the website follows the version**: it stood at 0.7.0, written by hand.
 - The install page checks a download against `SHA256SUMS.txt`: it named two lists that no release has.
+
+### Technical
+
 - Version 0.9.7 started (VLC_REDESIGN_VERSION).
+- The changelog's lines for developers are under Technical again: 0.9.6 had them under Changed, and its
+  What's new window and release notes showed them. The release check stops an upload that has one elsewhere.
 - VideoLAN's master merged up to `e398e863db` (2026-12-10, 5 commits): the About window, the Preferences toolbar
   and the album buttons of VLC's own macOS interface.
 - CI, macOS: the build takes GNU's files from the first server that answers (GNU's own, mirrors.kernel.org,
@@ -65,7 +81,7 @@ The Samsung TV app stays at 0.9.5.
 - The tracks panel closes when "Add subtitles to the library" opens (it covered the dialog).
 - Library: the "+", "..." and Open media buttons of the headers show a tooltip.
 
-### Changed
+### Technical
 
 - Version 0.9.6 started (VLC_REDESIGN_VERSION).
 - VideoLAN's master merged up to `13038e68ad` (2026-12-10, 93 commits): a Matroska fix, ProRes and MPEG-4

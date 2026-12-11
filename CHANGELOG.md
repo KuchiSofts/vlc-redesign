@@ -23,6 +23,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Small window: a right click beside the open queue** opened a menu over the queue, as if through it
   (discussion #300): the dimmed page takes every mouse button (any click there closes the queue), and the
   sidebar's own menu waits until the queue is closed.
+- **Small window: a drag on the dimmed page beside the open queue** picked up the card under it: the dimmed
+  page keeps the press, and the queue closes.
 - **The queue docked back while the sidebar lay open over a small window** was laid over the sidebar: the
   sidebar closes.
 - **Play bar: the time being typed ends with a press anywhere else**, on the video too: the field stayed

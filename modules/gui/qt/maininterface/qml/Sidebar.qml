@@ -244,6 +244,10 @@ SideNavigationPane {
             // every button: a right click went through the dimmed page and
             // opened the menu of what lay under it, beside the open queue
             acceptedButtons: Qt.AllButtons
+            // and it keeps the press: a press moved over a dimmed card
+            // started a drag of that card (its drag handler took the press
+            // over), the card got selected and the queue stayed open
+            preventStealing: true
             onClicked:  sidebar.panels.hideVisiblePanels()
 
             // Capture WheelEvents before they reach stackView

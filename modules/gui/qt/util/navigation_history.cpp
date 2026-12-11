@@ -177,6 +177,23 @@ QQmlPropertyMap* NavigationHistory::viewProp() const
     return m_viewProperties;
 }
 
+QVariantMap NavigationHistory::viewPropValues() const
+{
+    QVariantMap values;
+    if (!m_viewProperties)
+        return values;
+
+    const QStringList keys = m_viewProperties->keys();
+    for (const QString& key : keys)
+    {
+        const QVariant value = m_viewProperties->value(key);
+        // (a property that was cleared stays in the map, with no value)
+        if (value.isValid())
+            values.insert(key, value);
+    }
+    return values;
+}
+
 Q_INVOKABLE bool NavigationHistory::match(const QStringList& path,  const QStringList& pattern)
 {
     if (pattern.length() > path.length())

@@ -113,16 +113,11 @@ FocusScope {
     function historyBack(focusReason) {
         if (History.previousEmpty)
             return
-        // (a copy: the path read from History follows History, and "Next"
-        // opened the page gone back to instead of the one left)
-        const current = { path: [...History.viewPath], properties: {} }
-        const properties = History.viewProp
-        if (properties) {
-            for (const key of properties.keys()) {
-                if (properties[key] !== undefined)
-                    current.properties[key] = properties[key]
-            }
-        }
+        // (copies, taken before History goes back: what is read from
+        // History here stays tied to it. The path read later was that of
+        // the page gone back to, and an id among the properties went with
+        // the map of the page left: "Next" opened the wrong page)
+        const current = { path: [...History.viewPath], properties: History.viewPropValues() }
         _historyMoving = true
         History.previous(focusReason ?? Qt.OtherFocusReason)
         _historyMoving = false

@@ -39,6 +39,15 @@ public:
     QStringList viewPath() const;
     QQmlPropertyMap* viewProp() const;
 
+    /**
+     * the properties of the current view by value, as push() takes them
+     *
+     * a value read from viewProp in QML stays tied to that map, and the map
+     * is gone once previous() has left the view: use this to keep the
+     * properties of a view for later
+     */
+    Q_INVOKABLE QVariantMap viewPropValues() const;
+
     Q_INVOKABLE bool match(const QStringList& path,  const QStringList& pattern);
     Q_INVOKABLE bool exactMatch(const QStringList& path,  const QStringList& pattern);
 

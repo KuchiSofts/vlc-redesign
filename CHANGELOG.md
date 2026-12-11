@@ -29,6 +29,9 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   moved a little dragged the card or the row hidden under the bar. Only a press on the item itself drags it.
 - **Small window: Esc and the mouse's Back button close the open queue or sidebar**: they went back in the
   dimmed page under it, and the queue stayed open.
+- **"Next" in the header goes to the page you came back from**: it opened the current page again. The
+  mouse's Forward button too.
+- **Esc on the play bar keeps "Next"**: going back from there emptied it.
 - **The queue docked back while the sidebar lay open over a small window** was laid over the sidebar: the
   sidebar closes.
 - **Play bar: the time being typed ends with a press anywhere else**, on the video too: the field stayed

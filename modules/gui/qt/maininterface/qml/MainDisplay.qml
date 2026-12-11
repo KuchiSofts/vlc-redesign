@@ -113,7 +113,9 @@ FocusScope {
     function historyBack(focusReason) {
         if (History.previousEmpty)
             return
-        const current = { path: History.viewPath, properties: {} }
+        // (a copy: the path read from History follows History, and "Next"
+        // opened the page gone back to instead of the one left)
+        const current = { path: [...History.viewPath], properties: {} }
         const properties = History.viewProp
         if (properties) {
             for (const key of properties.keys()) {

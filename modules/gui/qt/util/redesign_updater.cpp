@@ -85,9 +85,9 @@ namespace {
 // newest: a release carries the small update from the release before it only
 // (findSteps), so a copy fourteen releases behind still updates with them.
 const char releasesApi[] = "https://api.github.com/repos/" VLC_REDESIGN_REPO "/releases?per_page=15";
-// A copy from the .deb, the .rpm or the Flatpak looks further back: its
-// package is in a full release only, and more than fourteen small ones may
-// follow that (about 1.5 MB then, once a day).
+// A copy from the .deb, the .rpm or the Flatpak looks further back: up to
+// 0.9.6 its package is in a full release only, and more than fourteen small
+// ones may follow that (about 1.5 MB then, once a day).
 [[maybe_unused]] const char releasesApiFar[] = "https://api.github.com/repos/" VLC_REDESIGN_REPO "/releases?per_page=60";
 // (a way through more releases than this is no small update anymore)
 [[maybe_unused]] constexpr int maxUpdateSteps = 14;
@@ -307,8 +307,8 @@ bool hasSystemPackage(const QJsonObject &release, Format format)
 
 // Whether a release carries this build's package: its installer (Windows),
 // its AppImage, .deb, .rpm or Flatpak (Linux: the one this copy came from,
-// as a small release has the AppImage only) or its disk image (macOS) of
-// this architecture
+// as a small release up to 0.9.6 has the AppImage only) or its disk image
+// (macOS) of this architecture
 bool hasOwnPackage(const QJsonObject &release)
 {
 #if defined(_WIN32)

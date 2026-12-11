@@ -112,8 +112,9 @@ Program Files, which the small update can't write, and a copy older than the sma
 | Always | source tarball, `SHA256SUMS.txt` and its signature | the same |
 
 When the change needs a full release: the installer or the updater itself changed, a new platform or package, a new
-signing key, a new Android version-code scheme, or users of other packages without an updater must get the version
-(macOS before 0.5.5).
+signing key, a new Android version-code scheme, or users of a copy that has no updater (macOS before 0.5.5) must
+get the version. From 0.9.7 the two kinds have the same files but for the Samsung source zip: a full release is
+the one that takes `--tv-zip` and moves `full:` in `platforms.yml`.
 
 **Few files, quick to make** (the owner's rule, 2026-11-16): a release page names, for each system, its installer or
 package and its portable copy, then the source, `SHA256SUMS.txt` and its signature, and **one** small update

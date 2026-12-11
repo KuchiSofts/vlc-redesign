@@ -60,7 +60,7 @@ PC.
 | `vlc-redesign-0.9.6-x86_64.AppImage` | **One file for any distribution with glibc 2.38 or later** (Arch among them), with its `.zsync`. |
 | `vlc-redesign-0.9.6-linux-x86_64.tar.xz` | A folder to run from, nothing installed. |
 | [`vlc-redesign-0.9.6-x86_64.flatpak`](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.6/vlc-redesign-0.9.6-x86_64.flatpak) | **A Flatpak** (its runtime comes from Flathub): `flatpak install --user vlc-redesign-0.9.6-x86_64.flatpak`. |
-| `SHA256SUMS-linux-x86_64.txt` | The SHA-256 of the Linux files, to check a download. |
+| `SHA256SUMS.txt` | The SHA-256 of every file of the release, signed by the project, to check a download. |
 
 **macOS** (12 Monterey or later):
 
@@ -80,7 +80,8 @@ PC.
 `SHA256SUMS.txt`, signed by the project, lists every file of the release (Windows, Linux, macOS, and Android when it is in it). The small
 updates in the app are for Windows; the AppImage on Linux and the app on macOS update themselves from the app with the
 release's full file (from 0.5.6); the other Linux packages are updated by installing the new version's file
-over the old one (About says when a release with your package is out, and **Download** opens its page).
+over the old one, the Live TV package with it when you have it (About says when a release with your package
+is out, and **Download** opens its page).
 
 **Samsung TV** (Tizen 3.0 or later):
 
@@ -343,10 +344,10 @@ program goes in `/opt/vlc-redesign`, the command is `vlc-redesign`, and the menu
 | Fedora 39 or later | `vlc-redesign-0.9.6-1.x86_64.rpm` (+ `vlc-redesign-livetv-0.9.6-1.x86_64.rpm`) | `vlc-redesign-0.9.6-1.aarch64.rpm` (+ `vlc-redesign-livetv-0.9.6-1.aarch64.rpm`) |
 | Any other distribution with glibc 2.38 or later (Arch…) | `vlc-redesign-0.9.6-x86_64.AppImage` | `vlc-redesign-0.9.6-aarch64.AppImage` |
 | A folder to run from, nothing installed | `vlc-redesign-0.9.6-linux-x86_64.tar.xz` | `vlc-redesign-0.9.6-linux-aarch64.tar.xz` |
-| Checksums | `SHA256SUMS-linux-x86_64.txt` | `SHA256SUMS-linux-aarch64.txt` |
+| Checksums | `SHA256SUMS.txt` | `SHA256SUMS.txt` |
 
 The ARM64 files are about the same size as the x86_64 ones. To check a download, in the folder of the files:
-`sha256sum --check --ignore-missing SHA256SUMS-linux-x86_64.txt` (ARM64: `SHA256SUMS-linux-aarch64.txt`).
+`sha256sum --check --ignore-missing SHA256SUMS.txt` (one list for every file of the release).
 
 ### Installing
 

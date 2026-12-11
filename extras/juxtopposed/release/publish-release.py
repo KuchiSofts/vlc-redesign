@@ -7,8 +7,8 @@ bsdiff4, Inno Setup, the release key). What was some forty steps by hand, each o
 
  1. the pull request: this commit is its head, every check passed, the commit GitHub built (its merge with main)
     has this commit's tree: what was built and tested is what is tagged;
- 2. its builds: the Windows packages (x64, ARM64), the Linux AppImages and folders, the macOS disk images, each
-    checked against the checksum built with it;
+ 2. its builds: the Windows packages (x64, ARM64), the Linux AppImages, folders and packages (.deb, .rpm,
+    Flatpak, Live TV), the macOS disk images, each checked against the checksum built with it;
  3. the Windows files: make-release.ps1 for x64 then ARM64 (the installer, the portable zip, ONE small update from
     the release before, checked by applying it), ci/pe-check.py on both;
  4. everything in --dist with --apk (the signed APK) and --tv-zip (the Samsung TV app, when it changed);
@@ -20,8 +20,9 @@ Without --publish it stops here: the files and the notes are ready to look at. W
  8. published as the latest; SHA256SUMS.txt and its signature downloaded again and verified.
 
 Each step says what it did; a step already done (a file there, a tag there) is not done twice, so a run that
-stopped is run again. --full: a full release (make-release.ps1 without -Update). The Android repository's own tag
-and pull request stay by hand: another repository."""
+stopped is run again. --full: a full release (make-release.ps1 without -Update); from 0.9.7 it changes no file,
+every release has the Linux packages: a full release is one that also takes --tv-zip and moves "full:" in
+platforms.yml. The Android repository's own tag and pull request stay by hand: another repository."""
 import argparse, hashlib, json, os, re, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -179,28 +180,28 @@ for platform, arch in (('win64', 'x86_64'), ('winarm64', 'aarch64')):
 
 # --- 4. every file, its checksum, the signature ------------------------------------------------------------------
 for arch in ('x86_64', 'aarch64'):
-    for name in ('vlc-redesign-%s-%s.AppImage' % (version, arch), 'vlc-redesign-%s-%s.AppImage.zsync' % (version, arch),
-                 'vlc-redesign-%s-linux-%s.tar.xz' % (version, arch)):
-        shutil.copy2(os.path.join(work, 'linux-' + arch, name), os.path.join(dist, name))
-    # Package-managed installations cannot replace themselves like an AppImage.
+    # Package-managed installations cannot replace themselves like an AppImage: every release has their package.
     deb = 'amd64' if arch == 'x86_64' else 'arm64'
     folder = os.path.join(work, 'linux-' + arch)
-    linux_packages = ('vlc-redesign_%s_%s.deb' % (version, deb),
-                      'vlc-redesign-livetv_%s_%s.deb' % (version, deb),
-                      'vlc-redesign-%s-1.%s.rpm' % (version, arch),
-                      'vlc-redesign-livetv-%s-1.%s.rpm' % (version, arch),
-                      'vlc-redesign-%s-%s.flatpak' % (version, arch))
+    linux_files = ('vlc-redesign-%s-%s.AppImage' % (version, arch), 'vlc-redesign-%s-%s.AppImage.zsync' % (version, arch),
+                   'vlc-redesign-%s-linux-%s.tar.xz' % (version, arch),
+                   'vlc-redesign_%s_%s.deb' % (version, deb),
+                   'vlc-redesign-livetv_%s_%s.deb' % (version, deb),
+                   'vlc-redesign-%s-1.%s.rpm' % (version, arch),
+                   'vlc-redesign-livetv-%s-1.%s.rpm' % (version, arch),
+                   'vlc-redesign-%s-%s.flatpak' % (version, arch))
     with open(os.path.join(folder, 'SHA256SUMS-linux-%s.txt' % arch), encoding='utf-8') as f:
         checked = {line.split()[1].lstrip('*') for line in f}
-    for name in linux_packages:
-        if name not in checked:
-            sys.exit('%s: missing from the checked Linux build' % name)
-        shutil.copy2(os.path.join(folder, name), os.path.join(dist, name))
-    # (a package the Linux build makes one day and this list does not name would stay out of every release
-    # without a word)
-    unknown = sorted(n for n in checked if n.endswith(('.deb', '.rpm', '.flatpak')) and n not in linux_packages)
+    # (the files of the Linux build, each with its checksum compared in step 2, are these eight and no other: one
+    # missing stops the release, and so does one more that this list does not name, which would stay out of
+    # every release without a word)
+    missing, unknown = sorted(set(linux_files) - checked), sorted(checked - set(linux_files))
+    if missing:
+        sys.exit('%s: missing from the checked Linux build' % ', '.join(missing))
     if unknown:
-        sys.exit('%s: a package of the Linux build that publish-release.py does not name' % ', '.join(unknown))
+        sys.exit('%s: a file of the Linux build that publish-release.py does not name' % ', '.join(unknown))
+    for name in linux_files:
+        shutil.copy2(os.path.join(folder, name), os.path.join(dist, name))
 for arch in ('arm64', 'x86_64'):
     for ext in ('dmg', 'app.zip'):
         name = 'vlc-redesign-%s-macos-%s.%s' % (version, arch, ext)

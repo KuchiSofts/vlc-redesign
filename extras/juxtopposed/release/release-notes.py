@@ -126,8 +126,10 @@ if small.get('x64'):
                     'with the installer once).' % (mb, old, ' (ARM64: %s)' % arm if arm else ''))
 # (a copy from a package cannot replace itself: About tells it of the release, its package manager installs it)
 if any(n.endswith(('.deb', '.rpm', '.flatpak')) for n in sums):
-    update_line += (' A Linux copy from the .deb, the .rpm or the Flatpak: take its package from the table and '
-                    'install it over the old one with your package manager.')
+    # (the Live TV package asks for the main one of its own version: the two are installed together)
+    update_line += (' A Linux copy from the .deb, the .rpm or the Flatpak: take its package from the table (the '
+                    'Live TV one too, when it is installed) and install it over the old one with your package '
+                    'manager.')
 
 update_note = ''
 # a paragraph of its own under the header, when written (what the release is about, in two lines)

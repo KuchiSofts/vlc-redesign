@@ -45,7 +45,7 @@
       "next": "0.9.7",
       "os": "linux",
       "requires": "glibc 2.38 (Ubuntu 24.04, Debian 13, Fedora 39 or later), x86_64 or ARM64",
-      "notes": "AppImage, deb, rpm and tar.xz for x86_64 and ARM64, next to the distribution's own VLC; Flatpak next",
+      "notes": "AppImage, deb, rpm, Flatpak and tar.xz for x86_64 and ARM64, next to the distribution's own VLC; the Flatpak on Flathub next",
       "page": "https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update",
       "repository": "KuchiSofts/vlc-redesign",
       "downloads": [
@@ -63,6 +63,11 @@
           "label": "rpm",
           "file": "vlc-redesign-0.9.6-1.x86_64.rpm",
           "url": "https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.6/vlc-redesign-0.9.6-1.x86_64.rpm"
+        },
+        {
+          "label": "Flatpak",
+          "file": "vlc-redesign-0.9.6-x86_64.flatpak",
+          "url": "https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.6/vlc-redesign-0.9.6-x86_64.flatpak"
         },
         {
           "label": "tar.xz",
@@ -83,6 +88,11 @@
           "label": "rpm ARM64",
           "file": "vlc-redesign-0.9.6-1.aarch64.rpm",
           "url": "https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.6/vlc-redesign-0.9.6-1.aarch64.rpm"
+        },
+        {
+          "label": "Flatpak ARM64",
+          "file": "vlc-redesign-0.9.6-aarch64.flatpak",
+          "url": "https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.6/vlc-redesign-0.9.6-aarch64.flatpak"
         }
       ]
     },

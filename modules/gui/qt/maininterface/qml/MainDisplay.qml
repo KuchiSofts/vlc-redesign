@@ -75,6 +75,23 @@ FocusScope {
     property bool _historyMoving: false
     readonly property bool historyForwardEmpty: _historyForward.length === 0
 
+    // A small window: the panel that lies open over the dimmed page (the
+    // queue, or the wide sidebar). It takes the keyboard, and Esc closes
+    // it: the keys went on to the dimmed page, so Esc went back in that
+    // page and the queue stayed open over another one.
+    readonly property Item panelOverPage: !VLCStyle.isScreenSmall ? null
+                                        : playlistLoader.shown ? playlistLoader.item
+                                        : (sidebar.visible && sidebar.state === "expanded") ? sidebar
+                                        : null
+    // (once the change has settled: a window made small closes its wide
+    // sidebar in the same step, and that one must not take the keyboard)
+    onPanelOverPageChanged: Qt.callLater(g_mainDisplay._focusPanelOverPage)
+
+    function _focusPanelOverPage() {
+        if (panelOverPage)
+            panelOverPage.forceActiveFocus(Qt.OtherFocusReason)
+    }
+
     // functions
 
     function historyBack(focusReason) {
@@ -201,6 +218,10 @@ FocusScope {
     }
 
     Navigation.cancelAction: function() {
+        if (g_mainDisplay.panelOverPage) {
+            pannelVisiblity.hideVisiblePanels()
+            return
+        }
         g_mainDisplay.historyBack(Qt.BacktabFocusReason)
     }
 

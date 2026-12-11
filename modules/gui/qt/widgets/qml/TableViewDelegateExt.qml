@@ -141,7 +141,7 @@ T.Control {
         property bool ownPress: true
         onGrabChanged: (transition, point) => {
             if (transition === PointerDevice.GrabPassive)
-                ownPress = !MainCtx.pressHeldOutside(parent)
+                ownPress = !MainCtx.pressHeldOutside(parent, point.scenePosition)
         }
         grabPermissions: ownPress ? (PointerHandler.CanTakeOverFromItems
                                      | PointerHandler.CanTakeOverFromHandlersOfDifferentType

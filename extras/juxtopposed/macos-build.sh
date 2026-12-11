@@ -139,20 +139,26 @@ echo "host $HOST_TRIPLET, SDK $SDKROOT, $(xcodebuild -version | head -n 1)"
 step "Build tools"
 cd "$root/extras/tools"
 run tools-bootstrap ./bootstrap
-# (GNU's own server first: ftpmirror.gnu.org sends to a random mirror, and one with an expired certificate failed
-# m4's download twice in a row, 11-23, after VideoLAN's copy was missing. Then the mirrors: GNU's server did not
-# answer the Intel runner for a quarter of an hour, 12-10. make goes on from what the first try made)
-if ! make -j"$jobs" GNU="${VLC_GNU_MIRROR:-https://ftp.gnu.org/gnu}" > "$logs/tools.log" 2>&1; then
-    echo "macos-build: tools: a second try, GNU's files from its mirrors; the end of the first try ($logs/tools.log):" >&2
-    tail -n 20 "$logs/tools.log" >&2
-    run tools-mirror make -j"$jobs" GNU=https://ftpmirror.gnu.org/gnu
-fi
+# (GNU's files come from the first server that answers. GNU's own first: ftpmirror.gnu.org sends to a random
+# mirror, and one with an expired certificate failed m4's download twice in a row, 11-23, after VideoLAN's copy
+# was missing. Then a mirror on another network, then that redirector: GNU's server did not answer the Intel
+# runner for a quarter of an hour, 12-10, and the redirector is in GNU's own network. Asked first, so a server
+# that is down costs seconds; every file is checked against the SHA-512 sums of the tree whichever sends it)
+gnu=${VLC_GNU_MIRROR:-https://ftp.gnu.org/gnu}
+for base in "$gnu" https://mirrors.kernel.org/gnu https://ftpmirror.gnu.org/gnu; do
+    if curl -fsIL --connect-timeout 20 --max-time 40 -o /dev/null "$base/m4/"; then
+        gnu=$base
+        break
+    fi
+    echo "  $base does not answer, the next server"
+done
+run tools make -j"$jobs" GNU="$gnu"
 
 # ---------------------------------------------------------------------------
 step "Contribs"
 vlcSetSymbolEnvironment
 # (the same server for what the contribs download: their GNU ?= reads the environment)
-export GNU="${VLC_GNU_MIRROR:-https://ftp.gnu.org/gnu}"
+export GNU="$gnu"
 vlcSetContribEnvironment "$MINIMAL_OSX_VERSION" > "$logs/contrib-environment.log"
 contrib=$build/contrib
 mkdir -p "$contrib/contrib-$HOST_TRIPLET"

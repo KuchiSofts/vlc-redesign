@@ -20,6 +20,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - Version 0.9.7 started (VLC_REDESIGN_VERSION).
 - VideoLAN's master merged up to `e398e863db` (2026-12-10, 5 commits): the About window, the Preferences toolbar
   and the album buttons of VLC's own macOS interface.
+- CI, macOS: the build takes GNU's files from the first server that answers (GNU's own, mirrors.kernel.org,
+  GNU's redirector); on 12-10 GNU's server did not answer the Intel job.
 
 ## [0.9.6] · 2026-12-10
 

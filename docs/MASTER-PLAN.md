@@ -364,7 +364,7 @@ What is being worked on, updated as it changes (2026-12-10):
   it needs real input, i.e. Windows Sandbox, which was busy. Checked later the same day in Windows Sandbox (real
   mouse and keys inside it only: qa\sandbox\d124.wsb): a Home card dragged into the empty queue is added, Space
   plays the queue, S stops, Ctrl+1 plays the media played last.
-- 🟡 **0.9.7** (started 2026-12-11): fixes as the issues bring them; #282 waits for its reporter; discussion #300 (a right click that goes through the play queue: not seen here in ten tries on 0.9.6, its author was asked where the queue was, the size of the window and the system; its four ideas are in the roadmap).
+- 🟡 **0.9.7** (started 2026-12-11): fixes as the issues bring them; #282 waits for its reporter; discussion #300 (a right click that goes through the play queue: not seen here in ten tries on 0.9.6, its author was asked where the queue was, the size of the window and the system; its four ideas are in the roadmap). VideoLAN merged up to `e398e863db` (2026-12-10, 5 commits, all in VLC's own macOS interface, 0 behind; the security check of the range: clean).
 - ✅ **0.9.6** (2026-12-10, a full release: the desktop apps with every package and Android 0.9.6; the Samsung TV app stays at 0.9.5): fixes as the issues bring them; #282 waits for its reporter.
   2026-12-10: #293 (openSUSE, .rpm 0.9.0, "Couldn't reach GitHub"): the bundled libcurl and GnuTLS are Ubuntu's
   and look for `/etc/ssl/certs/ca-certificates.crt`; openSUSE has `/etc/ssl/ca-bundle.pem` (libcurl answered 77,

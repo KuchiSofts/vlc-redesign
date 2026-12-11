@@ -79,7 +79,8 @@ PC.
 
 `SHA256SUMS.txt`, signed by the project, lists every file of the release (Windows, Linux, macOS, and Android when it is in it). The small
 updates in the app are for Windows; the AppImage on Linux and the app on macOS update themselves from the app with the
-release's full file (from 0.5.6); the other Linux packages are updated by installing the new version's file.
+release's full file (from 0.5.6); the other Linux packages are updated by installing the new version's file
+over the old one (About says when a release with your package is out, and **Download** opens its page).
 
 **Samsung TV** (Tizen 3.0 or later):
 

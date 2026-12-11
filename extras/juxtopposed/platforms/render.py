@@ -152,8 +152,8 @@ def load(path=SOURCE):
         if not isinstance(downloads, list):
             raise ValueError('platforms.yml: %s: downloads must be a list' % p['id'])
         for d in downloads:
-            # a file only full releases carry (an installer, deb, rpm: an update release
-            # has the portable copy and the small updates only): from the last full release
+            # a file only full releases carry: from the last full release (none is marked
+            # today: every release has the Linux packages)
             full_only = str(d.get('full_only', '')).lower() in ('yes', 'true')
             version = p.get('full', p.get('version', '')) if full_only else p.get('version', '')
             d['template'] = d['file']

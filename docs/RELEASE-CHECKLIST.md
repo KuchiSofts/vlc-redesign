@@ -130,8 +130,9 @@ request, uploads a draft, compares every file's digest on GitHub with the signed
 pull request whose checks have not all passed, or whose build is not of this commit's tree.
 
 An update release:
-1. `platforms.yml`: `version` the new one; advance Linux `full:` to the version whose distribution packages are
-   published, leaving other platforms' `full:` at their last full release; `render.py` (README's buttons, the table, the website).
+1. `platforms.yml`: `version` the new one, `full:` stays the last full release (no download links there today:
+   the .deb and the .rpm follow `version`, every release has them); `render.py` (README's buttons, the table,
+   the website).
 2. `make-release.ps1 -Update -SkipBuild -Package <folder>` (x64, then `-Arch aarch64`): the installer and the
    zip; the small update from the release before, checked by applying it (about a minute). `<folder>` holds the Windows
    workflow's artifact of the pull request (`vlc-redesign-win64-<sha>`, `vlc-redesign-winarm64-<sha>`): a release

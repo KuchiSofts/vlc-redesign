@@ -196,6 +196,11 @@ for arch in ('x86_64', 'aarch64'):
         if name not in checked:
             sys.exit('%s: missing from the checked Linux build' % name)
         shutil.copy2(os.path.join(folder, name), os.path.join(dist, name))
+    # (a package the Linux build makes one day and this list does not name would stay out of every release
+    # without a word)
+    unknown = sorted(n for n in checked if n.endswith(('.deb', '.rpm', '.flatpak')) and n not in linux_packages)
+    if unknown:
+        sys.exit('%s: a package of the Linux build that publish-release.py does not name' % ', '.join(unknown))
 for arch in ('arm64', 'x86_64'):
     for ext in ('dmg', 'app.zip'):
         name = 'vlc-redesign-%s-macos-%s.%s' % (version, arch, ext)

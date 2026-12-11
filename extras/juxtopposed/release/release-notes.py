@@ -116,9 +116,7 @@ for name in sums:
     m = re.match(r'vlc-redesign-%s(-winarm64)?-delta-from-(.+)\.vrdelta$' % re.escape(V), name)
     if m:
         small.setdefault('ARM64' if m.group(1) else 'x64', []).append((m.group(2), size(name)))
-update_line = ('**Already have it?** Use *About › Check for updates* to check for a new version. '
-               'For Linux .deb, .rpm and Flatpak installations, download the matching package and update '
-               'it with your package manager.')
+update_line = '**Already have it?** The app updates itself: *About › Check for updates*.'
 if small.get('x64'):
     old, mb = sorted(small['x64'])[-1]
     arm = sorted(small['ARM64'])[-1][1] if small.get('ARM64') else ''
@@ -126,6 +124,10 @@ if small.get('x64'):
     update_line += (' On Windows that is a small update: %s from %s%s. A copy that is several versions behind takes '
                     'the small updates between, one after the other, by itself (from 0.7.0 on; an older copy updates '
                     'with the installer once).' % (mb, old, ' (ARM64: %s)' % arm if arm else ''))
+# (a copy from a package cannot replace itself: About tells it of the release, its package manager installs it)
+if any(n.endswith(('.deb', '.rpm', '.flatpak')) for n in sums):
+    update_line += (' A Linux copy from the .deb, the .rpm or the Flatpak: take its package from the table and '
+                    'install it over the old one with your package manager.')
 
 update_note = ''
 # a paragraph of its own under the header, when written (what the release is about, in two lines)

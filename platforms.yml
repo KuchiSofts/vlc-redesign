@@ -11,9 +11,10 @@
 # next: the version being prepared
 # follows: a version whose release this platform joins later (its files are added to that release when
 #   its own fix is ready): until then it stays at "version", and the release check accepts it
-# full: the last full release; for Linux, the last release with distribution packages.
-#   A download marked "full_only: yes" links to that version. Keep historical
-#   links until the new packages have actually been published.
+# full: the last full release (docs/RELEASE-CHECKLIST.md). A download marked
+#   "full_only: yes" links to that version and not to "version": a file that
+#   only a full release has. None is marked today: from 0.9.7 every release
+#   has the .deb, the .rpm and the Flatpak
 # downloads: the files of a release; {version} is replaced, and the link is
 #   https://github.com/<repository>/releases/download/v<version>/<file>
 # os: what the website matches the visitor's system with
@@ -62,20 +63,16 @@ platforms:
         file: vlc-redesign-{version}-x86_64.AppImage
       - label: deb
         file: vlc-redesign_{version}_amd64.deb
-        full_only: yes
       - label: rpm
         file: vlc-redesign-{version}-1.x86_64.rpm
-        full_only: yes
       - label: tar.xz
         file: vlc-redesign-{version}-linux-x86_64.tar.xz
       - label: AppImage ARM64
         file: vlc-redesign-{version}-aarch64.AppImage
       - label: deb ARM64
         file: vlc-redesign_{version}_arm64.deb
-        full_only: yes
       - label: rpm ARM64
         file: vlc-redesign-{version}-1.aarch64.rpm
-        full_only: yes
 
   - id: macos
     name: macOS

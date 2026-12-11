@@ -39,6 +39,10 @@ each reviewed before it is taken.
 
 - 🟡 macOS: the player stops answering the mouse (#282): three causes fixed in 0.9.4 and 0.9.5; the
   reporter's confirmation is awaited
+- ✅ Linux: the .deb, the .rpm and the Flatpak in every release, so a copy from a package gets every fix
+  (#298, by @dsrsouza)
+- ✅ Linux: the update check of a copy from a package asks for its own package by its full name, and for the
+  Live TV package when that is installed (#299, by @dsrsouza)
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
 - 📋 The time of the play bar: a click on the video ends its editing (Enter and Escape do today)
 - 🟡 A right click that goes through the play queue to what is under it (discussion #300): not seen here yet,

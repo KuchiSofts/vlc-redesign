@@ -15,8 +15,18 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Linux: the update check of a copy from the .deb, the .rpm or the Flatpak** (#299, thanks @dsrsouza): a
+  release is offered only when it has the copy's own package, by its full name (version and architecture),
+  and the Live TV package too when that is installed.
+
 ### Changed
 
+- **Linux: the .deb, the .rpm and the Flatpak in every release** (#298, thanks @dsrsouza), not only in a full
+  one: a copy from a package gets every fix without changing to the AppImage.
+- **The Flatpak button of the README and the website follows the version**: it stood at 0.7.0, written by hand.
+- The install page checks a download against `SHA256SUMS.txt`: it named two lists that no release has.
 - Version 0.9.7 started (VLC_REDESIGN_VERSION).
 - VideoLAN's master merged up to `e398e863db` (2026-12-10, 5 commits): the About window, the Preferences toolbar
   and the album buttons of VLC's own macOS interface.

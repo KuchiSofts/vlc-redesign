@@ -10,7 +10,7 @@ Status: ✅ done · 🔨 in progress · 📋 to do · 💡 idea
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-10, 0.9.6 published, a full release of the desktop apps and Android; 0.9.7 started).
+Updated as the work moves (last: 2026-12-11, 0.9.6 published, a full release of the desktop apps and Android, and its in-app update checked; 0.9.7 started).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -33,6 +33,13 @@ each reviewed before it is taken.
   reporter's confirmation is awaited
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
 - 📋 The time of the play bar: a click on the video ends its editing (Enter and Escape do today)
+- 🟡 A right click that goes through the play queue to what is under it (discussion #300): not seen here yet,
+  its author was asked for the details
+- 📋 Interface sizes under 100% (discussion #300; the sizes go from 100% to 200% today)
+- 📋 Folders: a click selects, a double click opens, Ctrl and Shift select more, as Videos and Music do: an
+  option, off (discussion #300)
+- 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
+- 📋 The play queue: a quicker way to take a song off (discussion #300; its author was asked which one)
 
 And as the issues bring them:
 

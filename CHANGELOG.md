@@ -15,6 +15,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Changed
+
+- Version 0.9.7 started (VLC_REDESIGN_VERSION).
+
 ## [0.9.6] · 2026-12-10
 
 A full release: every package of every system (the .deb, the .rpm and the Flatpak too), and Android 0.9.6.

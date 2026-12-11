@@ -257,11 +257,13 @@ FocusScope {
                 MainCtx.playqueuePanel.visible = !MainCtx.playqueuePanel.visible
             event.accepted = true
         } else if (KeyHelper.matchCancel(event) && (panelOverPage || !History.previousEmpty)
-                   && !_typing()) {
+                   && !_typing() && !_hotkeyNeeds(event)) {
             // "back" that no item took: the keyboard is on the library
             // itself (a page with nothing in it, or any page once the queue
             // has closed), and Esc did nothing there until Tab
-            cancel()
+            // (once for a key held down: it walked back page after page)
+            if (!event.isAutoRepeat)
+                cancel()
             event.accepted = true
         }
         //unhandled keys are forwarded as hotkeys
@@ -274,6 +276,17 @@ FocusScope {
     function _typing() {
         const item = g_mainDisplay.Window.activeFocusItem
         return (item instanceof TextInput) || (item instanceof TextEdit)
+    }
+
+    // A cancel key that is a hotkey stays one: Alt+Left jumps back in the
+    // media, and Esc leaves the fullscreen of the video from the library (the
+    // window's own fullscreen is left before the key gets here). In a window
+    // that is not fullscreen Esc has nothing to leave: it is "back"
+    function _hotkeyNeeds(event) {
+        if (MainCtx.isHotkeyFree(event.key, event.modifiers))
+            return false
+        return event.key !== Qt.Key_Escape
+               || MainCtx.intfMainWindow.visibility === Window.FullScreen
     }
 
     readonly property var pageModel: sidebar.pageModel

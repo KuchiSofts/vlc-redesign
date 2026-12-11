@@ -1168,7 +1168,12 @@ What is being worked on, updated as it changes (2026-12-10):
 - 🟢 Windows launch test, the tool tip line (2026-12-11, the ARM64 install test of the 0.9.7 pull request failed
   once): the machine's first start took 18 s (3 to 4 s in the runs before, 2 s on its next start; the same log
   lines in the same order) and the test told the interface to quit after 10 s, before its line. The test now
-  waits up to 70 s for the line, the minute the interface gives its own loading and ten seconds more.
+  waits up to 70 s for the line, the minute the interface gives its own loading and ten seconds more. Its
+  review found why the 10 s ran from the start of the program: the "window" the test waited for was the console
+  of the remote-control interface ("window after 0.1 to 0.6 s" in three runs whose own window took 3 to 18 s).
+  Run 1 now starts with --rc-quiet, as the install test's screenshots do, so the window is VLC's and "window
+  after N s" in the result is the start-up time. The macOS launch test had the same short wait (32 s from the
+  start): 70 s there too. On Linux a missing line is only said.
 - 🟢 About and the daily check (seen in the first dark screenshot of the macOS launch test: "GitHub was asked too
   often from this network" in red, on a runner that asked for nothing): About shows a failed check only when it was
   asked for, as the banner. Seen on Windows against a local server that answers 500: the daily check's request,

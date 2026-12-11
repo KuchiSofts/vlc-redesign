@@ -629,8 +629,10 @@ VLC_REDESIGN_TEST_EXCEPTIONS=1 VLC_REDESIGN_TEST_TOOLTIP=1 "$exe" --verbose=2 --
     --no-qt-privacy-ask --aout=dummy --no-media-library > "$work/exceptions.out" 2>&1 &
 canary=$!
 sleep 12
-# (the tool tip is shown a second after the interface loaded, and looked at a second later)
-for _ in 1 2 3 4 5 6 7 8 9 10; do
+# (the tool tip is shown a second after the interface loaded, and looked at a second later. Up to 70 s for its
+# line, the minute the interface itself gives its loading and ten seconds more: with a shorter wait a slow first
+# start on Windows, 12-11, ended before its line. A start that has its line leaves the wait at once)
+for _ in $(seq 1 29); do
     has exceptions 'tool tip test:' && break
     kill -0 "$canary" 2>/dev/null || break
     sleep 2

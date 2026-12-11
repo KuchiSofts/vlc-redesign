@@ -131,10 +131,13 @@ function Wait-Exit($process, [int]$seconds, [string]$what, [string]$name) {
 # shows a tool tip inside itself (VLC_REDESIGN_TEST_TOOLTIP, issue #282: where
 # the interface is a child window of the main one, the first such tool tip
 # left it deaf to the mouse; that layout is run 1a); looked for in the log below
+# (--rc-quiet: asked over its port only. Without it the remote-control interface
+# opens a console, and that console was the window found below: after 0.6 s in
+# a start whose own window took 18 s)
 $port = 4212
 $env:VLC_REDESIGN_TEST_TOOLTIP = '1'
 try {
-    $process = Start-Vlc 'interface' @('--extraintf=rc', "--rc-host=127.0.0.1:$port")
+    $process = Start-Vlc 'interface' @('--extraintf=rc', '--rc-quiet', "--rc-host=127.0.0.1:$port")
 } finally {
     Remove-Item Env:VLC_REDESIGN_TEST_TOOLTIP -ErrorAction SilentlyContinue
 }
@@ -148,9 +151,10 @@ while ($watch.Elapsed.TotalSeconds -lt 60 -and -not $process.HasExited) {
 if ($window) { Note ("ok: window after {0:N1} s" -f $watch.Elapsed.TotalSeconds) }
 else { Fail 'no window within 60 s' }
 # (the tool tip is shown a second after the interface loaded and looked at a
-# second later. Up to 70 s for its line: the minute the interface itself gives
-# its loading, and ten seconds more. With 10 s, a first start that took 18 s on
-# a slow ARM64 machine, 12-11, was told to quit before its line)
+# second later. Up to 70 s from its window for the line: the minute the
+# interface itself gives its loading, and ten seconds more. With 10 s from the
+# console, a first start that took 18 s on a slow ARM64 machine, 12-11, was
+# told to quit before its line)
 $interfaceLog = Join-Path $work 'interface.log'
 $watch.Restart()
 while ($watch.Elapsed.TotalSeconds -lt 70 -and -not $process.HasExited) {

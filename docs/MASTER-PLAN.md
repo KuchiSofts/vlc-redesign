@@ -364,6 +364,7 @@ What is being worked on, updated as it changes (2026-12-10):
   it needs real input, i.e. Windows Sandbox, which was busy. Checked later the same day in Windows Sandbox (real
   mouse and keys inside it only: qa\sandbox\d124.wsb): a Home card dragged into the empty queue is added, Space
   plays the queue, S stops, Ctrl+1 plays the media played last.
+- 🟡 **0.9.7** (started 2026-12-11): fixes as the issues bring them; #282 waits for its reporter; discussion #300 (a right click that goes through the play queue: not seen here in ten tries on 0.9.6, its author was asked where the queue was, the size of the window and the system; its four ideas are in the roadmap). VideoLAN merged up to `e398e863db` (2026-12-10, 5 commits, all in VLC's own macOS interface, 0 behind; the security check of the range: clean).
 - ✅ **0.9.6** (2026-12-10, a full release: the desktop apps with every package and Android 0.9.6; the Samsung TV app stays at 0.9.5): fixes as the issues bring them; #282 waits for its reporter.
   2026-12-10: #293 (openSUSE, .rpm 0.9.0, "Couldn't reach GitHub"): the bundled libcurl and GnuTLS are Ubuntu's
   and look for `/etc/ssl/certs/ca-certificates.crt`; openSUSE has `/etc/ssl/ca-bundle.pem` (libcurl answered 77,
@@ -1158,7 +1159,22 @@ What is being worked on, updated as it changes (2026-12-10):
     building it and all it needs from source; its output was hidden), holding the release. The step now takes the
     ready-made package only (`--force-bottle`), shows the install's output, and after 10 minutes at most the job
     goes on without ccache. The Intel job never asks Homebrew: it compiles in full again, about 70 minutes, and
-    skips the cache steps.
+    skips the cache steps. The same day GNU's server (ftp.gnu.org) did not answer the Intel runner for a quarter
+    of an hour and the tools step failed on m4 and gettext (VideoLAN's copy does not have these versions); a rerun
+    passed. Since 2026-12-11 the build asks which server has the m4 it needs (GNU's own, then mirrors.kernel.org on
+    another network, then GNU's redirector ftpmirror.gnu.org, which is in GNU's own network) and takes GNU's files
+    from the first that answers: asked before the tools and again before the contribs, and the log names the
+    server; every file is checked against the SHA-512 sums of the tree whichever sends it.
+- 🟢 Windows launch test, the tool tip line (2026-12-11, the ARM64 install test of the 0.9.7 pull request failed
+  once): the machine's first start took 18 s (3 to 4 s in the runs before, 2 s on its next start; the same log
+  lines in the same order) and the test told the interface to quit after 10 s, before its line. The test now
+  waits up to 70 s for the line, the minute the interface gives its own loading and ten seconds more. Its
+  review found why the 10 s ran from the start of the program: the "window" the test waited for was the console
+  of the remote-control interface ("window after 0.1 to 0.6 s" in three runs whose own window took 3 to 18 s).
+  Runs 1 and 1b now start with --rc-quiet, as the install test's screenshots do, so the window is VLC's and
+  "window after N s" in the result is the start-up time; in 1b the 20 s after the quit measure the close alone.
+  The macOS launch test had the same short wait (32 s from the start): 70 s there too. On Linux a missing line
+  is only said.
 - 🟢 About and the daily check (seen in the first dark screenshot of the macOS launch test: "GitHub was asked too
   often from this network" in red, on a runner that asked for nothing): About shows a failed check only when it was
   asked for, as the banner. Seen on Windows against a local server that answers 500: the daily check's request,

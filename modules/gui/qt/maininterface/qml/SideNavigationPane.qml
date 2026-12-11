@@ -111,6 +111,13 @@ T.Pane {
     // queue laid open over a small window: the menu opened over the queue,
     // as if the click had gone through it (discussion #300).
     property bool menusEnabled: true
+    // (one already open goes too: the window made small while it was open)
+    onMenusEnabledChanged: {
+        if (!menusEnabled) {
+            sidebarMenu.close()
+            pinMenu.close()
+        }
+    }
 
     // Edit Sidebar (its right-click menu, Settings > Interface), made when
     // first opened

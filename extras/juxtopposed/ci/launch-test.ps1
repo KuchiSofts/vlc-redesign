@@ -242,7 +242,9 @@ if ((Test-Path $childLog) -and (Select-String -Path $childLog -Pattern $marked -
 $env:VLC_REDESIGN_TEST_SLOW_WARMUP = '30000'
 try {
     $port = 4214
-    $process = Start-Vlc 'slow-driver' @('--extraintf=rc', "--rc-host=127.0.0.1:$port")
+    # (--rc-quiet as run 1: the window waited for is VLC's, not the console, so
+    # the 20 s after the quit measure the close alone, not the rest of the start)
+    $process = Start-Vlc 'slow-driver' @('--extraintf=rc', '--rc-quiet', "--rc-host=127.0.0.1:$port")
     $watch = [Diagnostics.Stopwatch]::StartNew()
     while ($watch.Elapsed.TotalSeconds -lt 60 -and -not $process.HasExited) {
         $process.Refresh()

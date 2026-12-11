@@ -1171,9 +1171,10 @@ What is being worked on, updated as it changes (2026-12-10):
   waits up to 70 s for the line, the minute the interface gives its own loading and ten seconds more. Its
   review found why the 10 s ran from the start of the program: the "window" the test waited for was the console
   of the remote-control interface ("window after 0.1 to 0.6 s" in three runs whose own window took 3 to 18 s).
-  Run 1 now starts with --rc-quiet, as the install test's screenshots do, so the window is VLC's and "window
-  after N s" in the result is the start-up time. The macOS launch test had the same short wait (32 s from the
-  start): 70 s there too. On Linux a missing line is only said.
+  Runs 1 and 1b now start with --rc-quiet, as the install test's screenshots do, so the window is VLC's and
+  "window after N s" in the result is the start-up time; in 1b the 20 s after the quit measure the close alone.
+  The macOS launch test had the same short wait (32 s from the start): 70 s there too. On Linux a missing line
+  is only said.
 - 🟢 About and the daily check (seen in the first dark screenshot of the macOS launch test: "GitHub was asked too
   often from this network" in red, on a runner that asked for nothing): About shows a failed check only when it was
   asked for, as the banner. Seen on Windows against a local server that answers 500: the daily check's request,

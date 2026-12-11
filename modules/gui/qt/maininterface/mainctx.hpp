@@ -117,6 +117,9 @@ public:
 
     static bool holdFullscreen( QWindow* window, Source source, bool hold );
 
+    /// whether @a source holds the window fullscreen
+    static bool holdsFullscreen( QWindow* window, Source source );
+
 
     static bool holdOnTop( QWindow* window, Source source, bool hold );
 

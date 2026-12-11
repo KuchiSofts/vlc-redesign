@@ -2875,6 +2875,13 @@ bool WindowStateHolder::holdFullscreen(QWindow *window, Source source, bool hold
     return fullscreenCounter != 0;
 }
 
+bool WindowStateHolder::holdsFullscreen(QWindow *window, Source source)
+{
+    bool ok = false;
+    const unsigned holders = window->property("__windowFullScreen").toUInt(&ok);
+    return ok && (holders & source) != 0;
+}
+
 bool WindowStateHolder::holdOnTop(QWindow *window, Source source, bool hold)
 {
     QVariant prop = window->property("__windowOnTop");

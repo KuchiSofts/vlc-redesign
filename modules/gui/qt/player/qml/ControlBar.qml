@@ -258,8 +258,10 @@ T.Pane {
                                                             | (length.isSubSecond() ? VLCTick.SubSecondFormattedAsMS : 0))
                     }
                 }
-                color: editing ? "transparent"
-                               : VLCStyle.redesign.color(VLCStyle.redesign.textMuted, "#2e2e2e", theme.palette?.isDark ?? VLCStyle.darkPalette.isDark)
+                // (the colour of the two times; this one's own text is hidden
+                // while the field lies over it)
+                readonly property color textColor: VLCStyle.redesign.color(VLCStyle.redesign.textMuted, "#2e2e2e", theme.palette?.isDark ?? VLCStyle.darkPalette.isDark)
+                color: editing ? "transparent" : textColor
                 font: timeTextMetrics.font
 
                 // Figma "Current Time" (1904:7238): under the pointer, the box
@@ -495,7 +497,9 @@ T.Pane {
                                              ? "-" + Player.displayRemainingTime.formatHMS(VLCTick.ForceHours | VLCTick.SubSecondFormattedAsMS)
                                              : Player.length.formatHMS(VLCTick.ForceHours | VLCTick.SubSecondFormattedAsMS)
                 }
-                color: mediaTime.color
+                // (not mediaTime.color: transparent while the time is typed, and the
+                // length, the limit of what can be typed, went away with it)
+                color: mediaTime.textColor
                 font: timeTextMetrics.font
 
                 // Figma "Current Time": the text box (17 px, a line of 100 %)

@@ -256,10 +256,24 @@ FocusScope {
             if (!event.isAutoRepeat)
                 MainCtx.playqueuePanel.visible = !MainCtx.playqueuePanel.visible
             event.accepted = true
+        } else if (KeyHelper.matchCancel(event) && (panelOverPage || !History.previousEmpty)
+                   && !_typing()) {
+            // "back" that no item took: the keyboard is on the library
+            // itself (a page with nothing in it, or any page once the queue
+            // has closed), and Esc did nothing there until Tab
+            cancel()
+            event.accepted = true
         }
         //unhandled keys are forwarded as hotkeys
         if (!event.accepted)
             MainCtx.sendHotkey(event.key, event.modifiers);
+    }
+
+    // the keyboard is in a text field (it keeps its keys: Esc in the search
+    // field of the header is not "back")
+    function _typing() {
+        const item = g_mainDisplay.Window.activeFocusItem
+        return (item instanceof TextInput) || (item instanceof TextEdit)
     }
 
     readonly property var pageModel: sidebar.pageModel

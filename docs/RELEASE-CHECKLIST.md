@@ -100,20 +100,20 @@ The owner's rule (2026-11-07): every version is published, but only a **big** ch
 by themselves, is a **full release**. Everything else (fixes, improvements, translations) is an **update release**:
 the files the apps update from, the portable copies and the Windows installers (a copy installed for every user, in
 Program Files, which the small update can't write, and a copy older than the small updates update with them: owner,
-2026-11-07); no distribution packages.
+2026-11-07). Linux distribution packages are included in both types because they cannot update themselves.
 
 | | Full release | Update release |
 |---|---|---|
 | Windows x64 / ARM64 | installer, portable zip, **one** small update (from the release before) | the same |
-| Linux | AppImage (+ .zsync), .deb, .rpm, Flatpak, tar.xz | AppImage (+ .zsync), tar.xz |
+| Linux | AppImage (+ .zsync), .deb, .rpm, Flatpak, tar.xz | the same |
 | macOS | disk images, update zips | disk images, update zips (the app updates itself from the zip, from 0.8.1; from the disk image before) |
 | Android | APK | APK |
 | Samsung TV | the source zip | — (the last full release's) |
 | Always | source tarball, `SHA256SUMS.txt` and its signature | the same |
 
 When the change needs a full release: the installer or the updater itself changed, a new platform or package, a new
-signing key, a new Android version-code scheme, or users who have no updater must get the version (macOS before
-0.5.5, .deb, .rpm, Flatpak).
+signing key, a new Android version-code scheme, or users of other packages without an updater must get the version
+(macOS before 0.5.5).
 
 **Few files, quick to make** (the owner's rule, 2026-11-16): a release page names, for each system, its installer or
 package and its portable copy, then the source, `SHA256SUMS.txt` and its signature, and **one** small update
@@ -130,17 +130,17 @@ request, uploads a draft, compares every file's digest on GitHub with the signed
 pull request whose checks have not all passed, or whose build is not of this commit's tree.
 
 An update release:
-1. `platforms.yml`: `version` the new one, `full:` stays the last full release (its .deb, .rpm, Flatpak and the
-   Samsung source keep linking there: `full_only: yes`); `render.py` (README's buttons, the table, the website).
+1. `platforms.yml`: `version` the new one; advance Linux `full:` to the version whose distribution packages are
+   published, leaving other platforms' `full:` at their last full release; `render.py` (README's buttons, the table, the website).
 2. `make-release.ps1 -Update -SkipBuild -Package <folder>` (x64, then `-Arch aarch64`): the installer and the
    zip; the small update from the release before, checked by applying it (about a minute). `<folder>` holds the Windows
    workflow's artifact of the pull request (`vlc-redesign-win64-<sha>`, `vlc-redesign-winarm64-<sha>`): a release
    build. A local `-Quick` build is a debug one, and make-release refuses a Qt plugin that keeps asserts.
-3. The Linux AppImages, the disk images and the macOS update zips from the pull request's CI artifacts (not the .deb, .rpm, Flatpak);
-   the APK; `SHA256SUMS.txt` of all of them, signed.
-4. `release-notes.py`: one table of the files; it names the last full release for the .deb, .rpm and Flatpak.
+3. The Linux AppImages, .deb, .rpm, Flatpak and tarballs (both architectures, including the Live TV packages),
+   the disk images and the macOS update zips from the pull request's CI artifacts; the APK; `SHA256SUMS.txt` of all of them, signed.
+4. `release-notes.py`: one table of the files, including the distribution packages.
 5. Everything else as for a release (below): changelog, roadmap, plan, wiki (its file tables: the Windows
-   installers of this version, the distribution packages from the full release), issues.
+   installers and distribution packages of this version), issues.
 
 ## A release X.Y.Z
 

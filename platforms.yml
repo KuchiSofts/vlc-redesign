@@ -11,10 +11,9 @@
 # next: the version being prepared
 # follows: a version whose release this platform joins later (its files are added to that release when
 #   its own fix is ready): until then it stays at "version", and the release check accepts it
-# full: the last full release (every package); an update release
-#   (docs/RELEASE-CHECKLIST.md) publishes the portable copies, the Windows
-#   installers and what the apps update from, so a download marked
-#   "full_only: yes" (.deb, .rpm, Flatpak) links to that one
+# full: the last full release; for Linux, the last release with distribution packages.
+#   A download marked "full_only: yes" links to that version. Keep historical
+#   links until the new packages have actually been published.
 # downloads: the files of a release; {version} is replaced, and the link is
 #   https://github.com/<repository>/releases/download/v<version>/<file>
 # os: what the website matches the visitor's system with

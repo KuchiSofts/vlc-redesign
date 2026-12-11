@@ -6014,8 +6014,8 @@ msgstr "മുമ്പത്തെ ശീര്‍ഷകം"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "അധ്യായം %ld"
+msgid "Chapter %zu"
+msgstr "അധ്യായം %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59
@@ -41115,3 +41115,11 @@ msgstr "ചിത്രം നീക്കം ചെയ്യുക"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "ഫയൽ ഇല്ലാതാക്കാൻ കഴിഞ്ഞില്ല."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "പിഞ്ച് ചെയ്ത് വോളിയം മാറ്റുക"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "ട്രാക്ക്പാഡിൽ, വോളിയം നിയന്ത്രണത്തിന് മുകളിൽ പിഞ്ച് ചെയ്താൽ വോളിയം മാറും: വിരലുകൾ അകറ്റിയാൽ കൂടും, അടുപ്പിച്ചാൽ കുറയും."

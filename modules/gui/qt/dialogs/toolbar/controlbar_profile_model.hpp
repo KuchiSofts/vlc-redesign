@@ -20,6 +20,7 @@
 
 #include <QAbstractListModel>
 #include <QSettings>
+#include <QQmlEngine>
 #include <array>
 
 #include "controlbar_profile.hpp"
@@ -28,6 +29,8 @@
 class ControlbarProfileModel : public QAbstractListModel
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("ControlbarProfileModel is not creatable from QML")
 
     Q_PROPERTY(int selectedProfile READ selectedProfile WRITE setSelectedProfile NOTIFY selectedProfileChanged FINAL)
     Q_PROPERTY(ControlbarProfile* currentModel READ currentModel NOTIFY selectedProfileChanged FINAL)
@@ -41,6 +44,11 @@ class ControlbarProfileModel : public QAbstractListModel
     // Set by Customize Player while it is open: its changes are not saved
     // until its Save, and are dropped when VLC quits before that
     Q_PROPERTY(bool editing READ editing WRITE setEditing NOTIFY editingChanged FINAL)
+
+    //list of the available player identifiers (see PlayerControlbarModel::PlayerIdentifier)
+    // (the names are in the language of the interface, which can change
+    // while the program runs: MainCtx says when)
+    Q_PROPERTY(QVariantList availableModels READ availableModels NOTIFY availableModelsChanged FINAL)
 
 public:
     explicit ControlbarProfileModel(QSettings* settings, QObject *parent = nullptr);
@@ -131,6 +139,8 @@ public:
     // ControlbarProfileModel takes the ownership:
     void insertProfile(std::unique_ptr<ControlbarProfile> profile, bool select);
 
+    static QVariantList availableModels();
+
 public slots:
     bool save(bool clearDirty = true);
     bool reload();
@@ -148,6 +158,7 @@ signals:
     void errorChanged();
     void modifiedChanged();
     void editingChanged();
+    void availableModelsChanged();
     void profileActionRequested();
 
     void selectedProfileControlListChanged(const QVector<int>& linearControlList);

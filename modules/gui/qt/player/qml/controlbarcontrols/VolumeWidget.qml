@@ -129,6 +129,70 @@ T.Pane {
     Keys.priority: Keys.AfterItem
     Keys.onPressed: (event) => Navigation.defaultKeyAction(event)
 
+    // (discussion #297) A pinch on a trackpad over the volume control, when
+    // it is turned on in Settings > Controls: fingers apart turn the volume
+    // up, fingers together down. The pinch that changes the size of the
+    // interface (MainDisplay) leaves a pinch on a volume control alone:
+    // each control tells MainCtx while the pointer is over it, as a bar may
+    // hold two of them side by side, and the place of the pinch is asked
+    // against them (MainCtx.volumePinchAt). The control's own hover is
+    // asked (it has it over its button and its slider too), not a
+    // HoverHandler: a pinch alone would set that one, under a dialog too.
+    // A touch can leave the hover set with no pointer there: that is why
+    // the place is asked as well, never the hover alone.
+    readonly property bool _pinchOver: MainCtx.volumePinch && !root.paintOnly && root.hovered
+    property bool _pinchCounted: false
+
+    function _countPinchOver(over) {
+        if (over === _pinchCounted)
+            return
+        _pinchCounted = over
+        MainCtx.setVolumePinchOver(root, over)
+    }
+
+    on_PinchOverChanged: _countPinchOver(_pinchOver)
+    Component.onCompleted: _countPinchOver(_pinchOver)
+    Component.onDestruction: _countPinchOver(false)
+
+    // Windows gives a trackpad's pinch as Ctrl + wheel, no gesture: the
+    // window leaves that wheel to the items meanwhile
+    // (MainCtx::wheelKeyAction). Over the slider its own wheel takes it;
+    // this one is for the button beside it.
+    WheelHandler {
+        enabled: root._pinchOver
+        acceptedModifiers: Qt.ControlModifier
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+
+        onWheel: (wheel) => wheelToVLC.qmlWheelEvent(wheel)
+    }
+
+    PinchHandler {
+        id: volumePinch
+
+        // steps of the volume this pinch has given so far: twice the
+        // distance between the fingers is about ten steps up (ten on macOS,
+        // some more on Linux, where the scale comes in differences), half is
+        // about ten down
+        property int _given: 0
+
+        enabled: root._pinchOver
+        acceptedDevices: PointerDevice.TouchPad
+        target: null
+
+        onActiveChanged: _given = 0
+        onActiveScaleChanged: {
+            if (!active || !(activeScale > 0))
+                return
+            const steps = Math.trunc(Math.log2(activeScale) * 10)
+            const more = steps - _given
+            _given = steps
+            if (more > 0)
+                Player.setVolumeUp(more)
+            else if (more < 0)
+                Player.setVolumeDown(-more)
+        }
+    }
+
     RowLayout {
         id: volumeWidget
 

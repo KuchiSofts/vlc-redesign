@@ -28,6 +28,7 @@
 #include <QRunnable>
 #include <QPointer>
 #include <QTimer>
+#include <QQmlEngine>
 #include "qt.hpp"
 #include "util/vlchotkeyconverter.hpp"
 
@@ -119,6 +120,7 @@ protected:
 class VideoSurface : public ViewBlockingRectangle
 {
     Q_OBJECT
+    QML_ELEMENT
     Q_PROPERTY(VideoSurfaceProvider* videoSurfaceProvider READ videoSurfaceProvider WRITE setVideoSurfaceProvider NOTIFY videoSurfaceProviderChanged FINAL)
     Q_PROPERTY(Qt::CursorShape cursorShape READ getCursorShape WRITE setCursorShape RESET unsetCursor FINAL)
     // "Double click on the video: Nothing" of the settings: a double click

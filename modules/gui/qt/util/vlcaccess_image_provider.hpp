@@ -20,6 +20,7 @@
 
 #include <QObject>
 #include <QQuickAsyncImageProvider>
+#include <QQmlEngine>
 #include <QString>
 #include <QIODevice>
 
@@ -65,6 +66,8 @@ private:
 class VLCAccessImageProvider: public QQuickAsyncImageProvider
 {
 public:
+    static inline const QString providerId = QStringLiteral("vlcaccess");
+
     typedef std::function<QImage (QImage&, const QSize &)> ImagePostProcessCb;
 
     VLCAccessImageProvider(ImagePostProcessCb cb = nullptr);
@@ -81,6 +84,8 @@ private:
 
 class VLCAccessImage : public QObject {
     Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
 public:
     VLCAccessImage(QObject* parent = nullptr);
 

@@ -6245,8 +6245,8 @@ msgstr "Títol anterior"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Capítol %ld"
+msgid "Chapter %zu"
+msgstr "Capítol %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59
@@ -41841,3 +41841,11 @@ msgstr "Elimina la imatge"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "No s'ha pogut suprimir el fitxer."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Canvia el volum amb un pessic"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "En un ratolí tàctil, un pessic sobre el control de volum canvia el volum: separar els dits l'apuja i ajuntar-los l'abaixa."

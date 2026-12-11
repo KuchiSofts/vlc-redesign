@@ -6219,8 +6219,8 @@ msgstr "Προηγούμενος τίτλος"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Κεφάλαιο %ld"
+msgid "Chapter %zu"
+msgstr "Κεφάλαιο %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59
@@ -42020,3 +42020,11 @@ msgstr "Αφαίρεση εικόνας"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "Δεν ήταν δυνατή η διαγραφή του αρχείου."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Αλλαγή έντασης ήχου με τσίμπημα"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Σε επιφάνεια αφής, το τσίμπημα πάνω από το χειριστήριο έντασης αλλάζει την ένταση ήχου: με το άνοιγμα των δαχτύλων αυξάνεται και με το κλείσιμο μειώνεται."

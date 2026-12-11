@@ -24,7 +24,9 @@ done
 out=${out:-$src/build-qt68/packages}
 hpp="$src/modules/gui/qt/util/redesign_version.hpp"
 version=$(sed -n 's/^#define VLC_REDESIGN_VERSION "\(.*\)"$/\1/p' "$hpp")
-id=org.kuchisofts.VLCRedesign
+# (the id the program knows its own Flatpak by: one place for both)
+id=$(sed -n 's/^#define VLC_REDESIGN_FLATPAK_ID "\(.*\)"$/\1/p' "$hpp")
+[ -n "$id" ] || { echo "no Flatpak id in $hpp" >&2; exit 1; }
 tarball="$out/vlc-redesign-$version-linux-$arch.tar.xz"
 fp="$out/flatpak"
 [ -f "$tarball" ] && [ -f "$fp/$id.desktop" ] \
@@ -116,7 +118,7 @@ modules:
       - "find /app/vlc-redesign/lib/vlc/plugins -name '*.so' -exec touch -h -d @0 {} +"
       - LD_LIBRARY_PATH=/app/vlc-redesign/lib:/app/vlc-redesign/syslib /app/vlc-redesign/libexec/vlc/vlc-cache-gen /app/vlc-redesign/lib/vlc/plugins
       # VLC's own entries name the distribution's VLC
-      - rm -rf /app/vlc-redesign/share/applications /app/vlc-redesign/share/metainfo
+      - rm -rf /app/vlc-redesign/share/applications /app/vlc-redesign/share/kde4 /app/vlc-redesign/share/metainfo
       - printf '#!/bin/sh\nexec /app/vlc-redesign/vlc "\$@"\n' > vlc && install -Dm755 vlc /app/bin/vlc
       - install -Dm644 $id.desktop /app/share/applications/$id.desktop
       - install -Dm644 $id.metainfo.xml /app/share/metainfo/$id.metainfo.xml

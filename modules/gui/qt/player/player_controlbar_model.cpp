@@ -32,38 +32,23 @@ decltype (PlayerControlbarModel::playerIdentifierDictionary)
         {Miniplayer,  N_("Mini player")}
     };
 
-PlayerListModel::PlayerListModel(MainCtx *ctx, QObject *parent)
-    : QObject(parent)
+QVariantList PlayerControlbarModel::availablePlayerIdentifiers()
 {
-    // the names in another language of the interface
-    if (ctx)
-        connect(ctx, &MainCtx::interfaceLanguageChanged, this, &PlayerListModel::modelChanged);
-}
-
-QVariantList PlayerListModel::model() const
-{
-    static const QMetaEnum metaEnum = QMetaEnum::fromType<PlayerControlbarModel::PlayerIdentifier>();
+    static const QMetaEnum metaEnum = QMetaEnum::fromType<PlayerIdentifier>();
 
     QVariantList list;
-
     for (int i = 0; i < metaEnum.keyCount(); ++i)
     {
-       const int val = metaEnum.value(i);
-       const auto identifier = static_cast<PlayerControlbarModel::PlayerIdentifier>(val);
+        const auto identifier = static_cast<PlayerIdentifier>(metaEnum.value(i));
 
-       QString name;
-       if ( PlayerControlbarModel::playerIdentifierDictionary.contains(identifier) )
-       {
-           name = qfut( PlayerControlbarModel::playerIdentifierDictionary[identifier] );
-       }
-       else
-       {
-           name = metaEnum.key(i);
-       }
-
-       list.append(QVariantMap{{QStringLiteral("identifier"), val}, {QStringLiteral("name"), name}});
+        QVariantMap obj;
+        obj["identifier"] = static_cast<int>(identifier);
+        if ( playerIdentifierDictionary.contains(identifier) )
+            obj["name"] = qfut( playerIdentifierDictionary[identifier] );
+        else
+            obj["name"] = QString::fromLatin1(metaEnum.key(i));
+        list.push_back(obj);
     }
-
     return list;
 }
 

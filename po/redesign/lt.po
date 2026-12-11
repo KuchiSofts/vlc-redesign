@@ -1335,8 +1335,8 @@ msgstr "Mastelis: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Skyrius %ld"
+msgid "Chapter %zu"
+msgstr "Skyrius %zu"
 
 #: src/player/player.c:1848
 #, c-format
@@ -3168,6 +3168,14 @@ msgstr "Perkelti langą tempiant vaizdo įrašą"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "Tempkite vaizdo įrašą kairiuoju pelės mygtuku, kad perkeltumėte langą, kaip už pavadinimo juostos. Spustelėjimai ir dvigubi spustelėjimai ant vaizdo įrašo veikia kaip anksčiau. Norėdami tempti pačiame vaizdo įraše (360 laipsnių vaizdo įraše), laikykite Shift. Ne viso ekrano režime."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Keisti garsumą žnybtelėjimo gestu"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Jutiklinėje planšetėje žnybtelėjimo gestas virš garsumo valdiklio keičia garsumą: išskėtus pirštus garsumas didėja, suglaudus mažėja."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259

@@ -1308,8 +1308,8 @@ msgstr "화면 크기: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "챕터 %ld"
+msgid "Chapter %zu"
+msgstr "챕터 %zu"
 
 #: src/player/player.c:1848
 #, c-format
@@ -3124,6 +3124,14 @@ msgstr "영상을 끌어 창 이동"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "마우스 왼쪽 버튼으로 영상을 끌면 제목 표시줄처럼 창이 이동합니다. 영상 클릭과 더블 클릭은 전과 같이 작동합니다. 영상 자체 안에서 끌려면(360도 영상) Shift를 누르고 있으세요. 전체화면에서는 작동하지 않습니다."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "핀치로 볼륨 변경"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "트랙패드에서 볼륨 컨트롤 위에서 핀치하면 볼륨이 바뀝니다. 손가락을 벌리면 커지고 오므리면 작아집니다."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259

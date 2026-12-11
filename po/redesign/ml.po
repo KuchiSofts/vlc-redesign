@@ -1314,8 +1314,8 @@ msgstr "സൂം: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "അധ്യായം %ld"
+msgid "Chapter %zu"
+msgstr "അധ്യായം %zu"
 
 #: src/player/player.c:1848
 #, c-format
@@ -3130,6 +3130,14 @@ msgstr "വീഡിയോ വലിച്ച് ജാലകം നീക്ക
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "ജാലകം നീക്കാൻ, തലക്കെട്ട് ബാർ പോലെ, വീഡിയോ മൗസിന്റെ ഇടത് ബട്ടൺ കൊണ്ട് വലിക്കുക. വീഡിയോയിലെ ക്ലിക്കുകളും ഡബിൾ ക്ലിക്കുകളും മുമ്പത്തെപ്പോലെ പ്രവർത്തിക്കും. വീഡിയോയ്ക്കുള്ളിൽ തന്നെ വലിക്കാൻ (360 ഡിഗ്രി വീഡിയോ) Shift അമർത്തിപ്പിടിക്കുക. മുഴുവൻ സ്ക്രീനിൽ അല്ല."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "പിഞ്ച് ചെയ്ത് വോളിയം മാറ്റുക"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "ട്രാക്ക്പാഡിൽ, വോളിയം നിയന്ത്രണത്തിന് മുകളിൽ പിഞ്ച് ചെയ്താൽ വോളിയം മാറും: വിരലുകൾ അകറ്റിയാൽ കൂടും, അടുപ്പിച്ചാൽ കുറയും."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259

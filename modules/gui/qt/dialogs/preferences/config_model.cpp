@@ -425,6 +425,10 @@ const QtSettingOption qtSettingOptions[] = {
       N_("Drag the video with the left mouse button to move the window, as with its title bar. "
          "Clicks and double clicks on the video work as before. To drag inside the video itself "
          "(a 360-degree video), hold Shift. Not in fullscreen.") },
+    // (discussion #297: off, a pinch is the size of the interface)
+    { "redesign/volume-pinch", 'b', 0, 0, 0, N_("Change the volume with a pinch"),
+      N_("On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, "
+         "fingers together turn it down.") },
     { "redesign/subtitle-size-mode", 'i', 0, 0, 1, N_("Size values"),
       N_("Choose the size of the subtitles by name (relative to the picture), or in pixels."),
       N_("Relative|Pixels") },

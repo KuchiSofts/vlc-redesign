@@ -532,6 +532,8 @@ FocusScope {
         height: width
         // (under the list: the row takes the clicks)
         z: -1
+        // (and it shows no tooltip of its own)
+        T.ToolTip.visible: false
         opacity: 0
         enabled: root._addShown && root.location.section !== "playlists"
         iconOnly: true
@@ -539,7 +541,7 @@ FocusScope {
     }
 
     // the library's folders (its entry points), the rows of Folders (as FolderDisplay.qml reads them)
-    Network.MLFolderModel {
+    Network.MLFoldersModel {
         id: libraryFolders
         ctx: MainCtx
     }
@@ -1033,6 +1035,9 @@ FocusScope {
                 // high, what was typed never showed)
                 implicitHeight: VLCStyle.dp(24, VLCStyle.scale)
                 visible: false
+                // (hidden, it would keep the keyboard: Space and the other
+                // keys went on being typed into a field nobody sees)
+                enabled: visible
                 color: VLCStyle.redesign.color(VLCStyle.redesign.textPrimary, "#2e2e2e")
                 font.family: VLCStyle.redesign.fontFamily
                 font.pixelSize: VLCStyle.redesign.fontNormal
@@ -1056,13 +1061,10 @@ FocusScope {
                 }
                 Keys.onEscapePressed: { text = ""; visible = false }
 
-                // (on again whenever the field loses the keyboard, as the
-                // header's search box: giving back the value met at focus time
-                // could keep them off after a menu closed over the field)
-                onActiveFocusChanged: MainCtx.useGlobalShortcuts = !activeFocus
-                Component.onDestruction: {
-                    if (activeFocus) MainCtx.useGlobalShortcuts = true
-                }
+                // (the window's shortcuts are off while this is typed in,
+                // as with the header's search box; destroyed with the
+                // keyboard, it is taken off the list)
+                onActiveFocusChanged: MainCtx.holdGlobalShortcuts(searchField, activeFocus)
 
                 // nor a placeholder
                 Text {

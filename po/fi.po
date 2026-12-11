@@ -6127,8 +6127,8 @@ msgstr "Edellinen nimi"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Luku %ld"
+msgid "Chapter %zu"
+msgstr "Luku %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59
@@ -41300,3 +41300,11 @@ msgstr "Poista kuva"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "Tiedostoa ei voitu poistaa."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Muuta äänenvoimakkuutta nipistämällä"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Kosketuslevyllä nipistys äänenvoimakkuuden säätimen päällä muuttaa äänenvoimakkuutta: sormien levittäminen lisää sitä ja sormien lähentäminen vähentää sitä."

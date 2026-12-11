@@ -5851,8 +5851,8 @@ msgstr "முந்தைய தலைப்பு"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "அத்தியாயம் %ld"
+msgid "Chapter %zu"
+msgstr "அத்தியாயம் %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59
@@ -39983,3 +39983,11 @@ msgstr "படத்தை அகற்று"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "கோப்பை நீக்க முடியவில்லை."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "பிஞ்ச் செய்து ஒலியளவை மாற்று"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "டிராக்பேடில், ஒலியளவுக் கட்டுப்பாட்டின் மேல் பிஞ்ச் செய்தால் ஒலியளவு மாறும்: விரல்களை விரித்தால் கூடும், சேர்த்தால் குறையும்."

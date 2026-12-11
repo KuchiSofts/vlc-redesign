@@ -1336,8 +1336,8 @@ msgstr "பெரிதாக்கம்: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "அத்தியாயம் %ld"
+msgid "Chapter %zu"
+msgstr "அத்தியாயம் %zu"
 
 #: src/player/player.c:1848
 #, c-format
@@ -3153,6 +3153,14 @@ msgstr "வீடியோவை இழுத்துச் சாளரத்�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "சாளரத்தை நகர்த்த, தலைப்புப் பட்டையைப் போல வீடியோவைச் சுட்டியின் இடது பொத்தானால் இழுக்கவும். வீடியோவில் சொடுக்குகளும் இரட்டைச் சொடுக்குகளும் முன்பு போலவே வேலை செய்யும். வீடியோவுக்குள்ளேயே இழுக்க (360 பாகை வீடியோ) Shift-ஐ அழுத்திப் பிடிக்கவும். முழுத்திரையில் இல்லை."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "பிஞ்ச் செய்து ஒலியளவை மாற்று"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "டிராக்பேடில், ஒலியளவுக் கட்டுப்பாட்டின் மேல் பிஞ்ச் செய்தால் ஒலியளவு மாறும்: விரல்களை விரித்தால் கூடும், சேர்த்தால் குறையும்."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259

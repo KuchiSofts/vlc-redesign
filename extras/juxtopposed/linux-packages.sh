@@ -61,7 +61,9 @@ repo=$(sed -n 's/^#define VLC_REDESIGN_REPO "\(.*\)"$/\1/p' "$hpp")
 [ -n "$version" ] && [ -n "$repo" ] || { echo "no version in $hpp" >&2; exit 1; }
 owner=${repo%/*}
 project=${repo#*/}
-id=org.kuchisofts.VLCRedesign
+# (the id the program knows its own Flatpak by: one place for both)
+id=$(sed -n 's/^#define VLC_REDESIGN_FLATPAK_ID "\(.*\)"$/\1/p' "$hpp")
+[ -n "$id" ] || { echo "no Flatpak id in $hpp" >&2; exit 1; }
 maintainer='KuchiSofts <32385966+KuchiSofts@users.noreply.github.com>'
 homepage="https://github.com/$repo"
 # the day of the release in the metainfo
@@ -248,6 +250,14 @@ mkdir -p "$share/applications" "$share/metainfo" "$share/icons/hicolor/scalable/
 # the MIME types of VLC's own desktop entry (share/vlc.desktop.mimetypes)
 mimetypes=$(sed -n 's/^MimeType=//p' "$b/share/applications/vlc.desktop")
 [ -n "$mimetypes" ] || { echo "no MimeType in the bundle's vlc.desktop" >&2; exit 1; }
+# VLC's own desktop entries, KDE disc actions and metainfo are not this
+# program's: they name "VLC media player" and start /usr/local/bin/vlc. A
+# tool that lists every entry of the AppImage showed two applications (#296).
+# (They stay in the tarball, as the files to build against libVLC do.)
+rm -rf "$b/share/applications" "$b/share/kde4" "$b/share/metainfo"
+# (checked here, before the .deb and the .rpm are made from this folder)
+others=$(find "$b" -name '*.desktop')
+[ -z "$others" ] || { echo "desktop entries left in the bundle: $others" >&2; exit 1; }
 cat > "$share/applications/$id.desktop" <<EOF
 [Desktop Entry]
 Version=1.0
@@ -436,8 +446,14 @@ rpm="$out/vlc-redesign-$version-1.$arch.rpm"
 deb_tv="$out/vlc-redesign-livetv_${version}_$deb_arch.deb"
 rpm_tv="$out/vlc-redesign-livetv-$version-1.$arch.rpm"
 rm -f "$deb" "$rpm" "$deb_tv" "$rpm_tv"
+# What the copy was installed from, in one word beside its folders: its update
+# check asks for a release that carries that package (redesign_updater.cpp).
+# Only the .deb and the .rpm have the file.
+echo deb > "$b/package-kind"
 "$nfpm" package --config "$stage/nfpm.yaml" --packager deb --target "$deb"
+echo rpm > "$b/package-kind"
 "$nfpm" package --config "$stage/nfpm.yaml" --packager rpm --target "$rpm"
+rm -f "$b/package-kind"
 "$nfpm" package --config "$stage/nfpm-livetv.yaml" --packager deb --target "$deb_tv"
 "$nfpm" package --config "$stage/nfpm-livetv.yaml" --packager rpm --target "$rpm_tv"
 # (the AppImage, the tarball and the Flatpak are one file each: there Live TV
@@ -448,10 +464,16 @@ mv "$stage/livetv/$livetv_plugin" "$b/lib/vlc/plugins/misc/"
 app="$stage/AppDir"
 mkdir -p "$app"
 cp -al "$b/." "$app/"
+# (the word of the .deb and the .rpm: with it the AppImage's update check
+# would look for a release that carries a package)
+[ ! -e "$app/package-kind" ] || { echo "the AppImage has the package-kind file of the .deb and the .rpm" >&2; exit 1; }
 mkdir -p "$app/usr"
 cp -a "$share" "$app/usr/"
 mv "$app/usr/share/metainfo/$id.metainfo.xml" "$app/usr/share/metainfo/$id.appdata.xml"
 cp "$share/applications/$id.desktop" "$app/"
+# (#296) this program's desktop entry and no other
+others=$(find "$app" -name '*.desktop' ! -name "$id.desktop")
+[ -z "$others" ] || { echo "desktop entries of VLC itself in the AppImage: $others" >&2; exit 1; }
 cp "$share/icons/hicolor/256x256/apps/$id.png" "$app/$id.png"
 ln -s "$id.png" "$app/.DirIcon"
 cat > "$app/AppRun" <<'EOF'
@@ -577,6 +599,7 @@ modules:
       - /app/lib/vlc/vlc-cache-gen /app/lib/vlc/plugins
       # VLC's own entries name the distribution's VLC
       - rm -f /app/share/applications/vlc*.desktop /app/share/metainfo/org.videolan.vlc.appdata.xml
+      - rm -rf /app/share/kde4
       - install -Dm644 $id.desktop /app/share/applications/$id.desktop
       - install -Dm644 $id.metainfo.xml /app/share/metainfo/$id.metainfo.xml
       - install -Dm644 $id.svg /app/share/icons/hicolor/scalable/apps/$id.svg

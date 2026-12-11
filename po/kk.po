@@ -5912,8 +5912,8 @@ msgstr "Алдыңғы тақырып"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Бөлім %ld"
+msgid "Chapter %zu"
+msgstr "Бөлім %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59
@@ -40150,3 +40150,11 @@ msgstr "Суретті алып тастау"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "Файлды өшіру мүмкін болмады."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Дыбыс деңгейін шымшу қимылымен өзгерту"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Сенсорлық тақтада дыбыс деңгейін реттегіштің үстінде шымшу қимылы дыбыс деңгейін өзгертеді: саусақтарды алшақтату оны көтереді, жақындату төмендетеді."

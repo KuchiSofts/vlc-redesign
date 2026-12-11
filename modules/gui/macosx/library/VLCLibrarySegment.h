@@ -30,6 +30,7 @@ NS_ASSUME_NONNULL_BEGIN
 extern NSString * const VLCLibraryBookmarkedLocationsKey;
 extern NSString * const VLCLibraryBookmarkedLocationsChanged;
 
+// Window restoration stores these numeric values.
 typedef NS_ENUM(NSInteger, VLCLibrarySegmentType) {
     VLCLibraryLowSentinelSegment = -1,
     VLCLibraryHomeSegmentType,
@@ -46,12 +47,12 @@ typedef NS_ENUM(NSInteger, VLCLibrarySegmentType) {
     VLCLibraryPlaylistsSegmentType,
     VLCLibraryPlaylistsMusicOnlyPlaylistsSubSegmentType,
     VLCLibraryPlaylistsVideoOnlyPlaylistsSubSegmentType,
-    VLCLibraryGroupsSegmentType,
-    VLCLibraryGroupsGroupSubSegmentType,
-    VLCLibraryBrowseSegmentType,
+    // Persisted segment IDs 14 and 15 belonged to Groups.
+    VLCLibraryBrowseSegmentType = 16,
     VLCLibraryBrowseBookmarkedLocationSubSegmentType,
     VLCLibraryStreamsSegmentType,
     VLCLibraryHistorySegmentType,
+    VLCLibrarySearchSegmentType,
     VLCLibraryHighSentinelSegment,
 };
 

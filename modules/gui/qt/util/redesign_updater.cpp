@@ -84,6 +84,10 @@ namespace {
 // newest: a release carries the small update from the release before it only
 // (findSteps), so a copy fourteen releases behind still updates with them.
 const char releasesApi[] = "https://api.github.com/repos/" VLC_REDESIGN_REPO "/releases?per_page=15";
+// A copy from the .deb, the .rpm or the Flatpak looks further back: its
+// package is in a full release only, and more than fourteen small ones may
+// follow that (about 1.5 MB then, once a day).
+[[maybe_unused]] const char releasesApiFar[] = "https://api.github.com/repos/" VLC_REDESIGN_REPO "/releases?per_page=60";
 // (a way through more releases than this is no small update anymore)
 [[maybe_unused]] constexpr int maxUpdateSteps = 14;
 const qint64 releasesMaxBytes = 8 * 1024 * 1024;
@@ -261,12 +265,45 @@ const char installerSuffix[] = "-x86_64.AppImage";
 # endif
 #endif
 
+#ifdef __linux__
+// How the file of this copy's package ends in a release, when the copy came
+// from the project's .deb, .rpm or Flatpak: a small release has none of the
+// three. Empty for any other copy (an AppImage, the tarball, a build from
+// source). The .deb and the .rpm say what they are in a file of one word
+// beside the program's folders (linux-packages.sh writes it): the folder
+// alone says nothing, the tarball is unpacked in /opt/vlc-redesign too.
+QLatin1String systemPackageSuffix()
+{
+    static const QLatin1String suffix = []() -> QLatin1String {
+# if defined(__aarch64__)
+        const QLatin1String deb("_arm64.deb"), rpm(".aarch64.rpm"), flatpak("-aarch64.flatpak");
+# else
+        const QLatin1String deb("_amd64.deb"), rpm(".x86_64.rpm"), flatpak("-x86_64.flatpak");
+# endif
+        // (this program's own Flatpak: redesign_version.hpp)
+        if (qgetenv("FLATPAK_ID") == VLC_REDESIGN_FLATPAK_ID)
+            return flatpak;
+        QFile kind(QCoreApplication::applicationDirPath() + QStringLiteral("/../package-kind"));
+        if (!kind.open(QIODevice::ReadOnly))
+            return {};
+        const QByteArray word = kind.read(16).trimmed();
+        return word == "deb" ? deb : word == "rpm" ? rpm : QLatin1String();
+    }();
+    return suffix;
+}
+#endif
+
 // Whether a release carries this build's package: its installer (Windows),
-// its AppImage (Linux) or its disk image (macOS) of this architecture
+// its AppImage, .deb, .rpm or Flatpak (Linux: the one this copy came from,
+// as a small release has the AppImage only) or its disk image (macOS) of
+// this architecture
 bool hasOwnPackage(const QJsonObject &release)
 {
-#if defined(_WIN32) || defined(__linux__)
+#if defined(_WIN32)
     const QLatin1String suffix(installerSuffix);
+#elif defined(__linux__)
+    const QLatin1String package = systemPackageSuffix();
+    const QLatin1String suffix = package.isEmpty() ? QLatin1String(installerSuffix) : package;
 #elif defined(__APPLE__)
     const QLatin1String suffix(ownPackageSuffix);
 #else
@@ -875,8 +912,14 @@ QString RedesignUpdater::platformName() const
     // the package it runs from, when it says so
     if (!runningAppImage().isEmpty())
         name += QStringLiteral(" · AppImage");
-    else if (qEnvironmentVariableIsSet("FLATPAK_ID"))
+    else if (qgetenv("FLATPAK_ID") == VLC_REDESIGN_FLATPAK_ID)
         name += QStringLiteral(" · Flatpak");
+# ifdef __linux__
+    else if (systemPackageSuffix().endsWith(QLatin1String(".deb")))
+        name += QStringLiteral(" · deb");
+    else if (systemPackageSuffix().endsWith(QLatin1String(".rpm")))
+        name += QStringLiteral(" · rpm");
+# endif
     return name;
 #endif
 }
@@ -1061,6 +1104,10 @@ void RedesignUpdater::check(bool manual)
     msg_Dbg(m_intf, "update check (%s): asking GitHub for its releases",
             manual ? "asked" : "daily");
     QString url = QString::fromLatin1(releasesApi);
+#ifdef __linux__
+    if (!systemPackageSuffix().isEmpty())
+        url = QString::fromLatin1(releasesApiFar);
+#endif
 #if !defined(NDEBUG) && defined(VLC_REDESIGN_UPDATE_TEST_SERVER)
     if (!testApi().isEmpty())
         url = testApi();
@@ -1071,6 +1118,8 @@ void RedesignUpdater::check(bool manual)
         if (m_state != Checking)
             return;
         if (!response.error.isEmpty() || response.status == 0) {
+            // (why, for the log: "Check your connection" is all the window says)
+            msg_Warn(m_intf, "update check: no answer from GitHub: %s", qtu(response.error));
             setState(Failed, qtr("Couldn't reach GitHub. Check your connection and try again."));
             return;
         }
@@ -1329,8 +1378,20 @@ void RedesignUpdater::findSteps(const QJsonArray &releases)
 
 void RedesignUpdater::openReleasePage()
 {
-    // Always the page the project names, not a URL from the release data
-    QDesktopServices::openUrl(QUrl(QString::fromLatin1(latestReleasePage)));
+    // Always a page the project names, not a URL from the release data
+    QString page = QString::fromLatin1(latestReleasePage);
+#ifdef __linux__
+    // A copy from the .deb, the .rpm or the Flatpak: the page of the release
+    // found for it, as the newest release may have no such package. Its
+    // version is from GitHub's answer: only digits and dots go into the
+    // address.
+    static const QRegularExpression plain(
+        QRegularExpression::anchoredPattern(QStringLiteral("[0-9]+(\\.[0-9]+){1,3}")));
+    if (!systemPackageSuffix().isEmpty() && plain.match(m_latestVersion).hasMatch()
+        && versionLess(currentVersion(), m_latestVersion))
+        page = QStringLiteral(VLC_REDESIGN_REPO_URL "/releases/tag/v") + m_latestVersion;
+#endif
+    QDesktopServices::openUrl(QUrl(page));
 }
 
 void RedesignUpdater::skipThisVersion()

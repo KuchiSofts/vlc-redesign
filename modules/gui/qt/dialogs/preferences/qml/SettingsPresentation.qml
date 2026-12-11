@@ -324,6 +324,8 @@ readonly property var items: ({
         "hotkeys-y-wheel-mode": [qsTr("Mouse"), qsTr("Scroll wheel"), "", null, { info: false }],
         "hotkeys-x-wheel-mode": [qsTr("Mouse"), qsTr("Horizontal scroll"), "", null, { info: false }],
         "qt-wheel-reverse": [qsTr("Mouse"), qsTr("Reverse scroll direction"), "", null, { info: false }],
+        // not in the design (discussion #297)
+        "redesign/volume-pinch": [qsTr("Mouse"), qsTr("Change the volume with a pinch"), "", null, { info: true }],
         // the web interface starts and stops at once, starts again on
         // another port, password, address
         "x-web-remote": [qsTr("Remotes"), qsTr("Web remote control"), "", null, { info: false }],

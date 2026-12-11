@@ -68,7 +68,7 @@ snapshot() {
     find / -xdev \( -path /proc -o -path /sys -o -path /dev -o -path /tmp -o -path /run -o -path /out \
         -o -path /pkg -o -path /media -o -path /harness -o -path /var/cache -o -path /var/log \
         -o -path /var/lib/apt -o -path /var/lib/dpkg -o -path /var/lib/dnf -o -path /var/lib/rpm \
-        -o -path /usr/lib/sysimage/rpm -o -path /var/lib/pacman -o -path /home/tester -o -path /root \
+        -o -path /usr/lib/sysimage/rpm -o -path /var/lib/pacman -o -path ~tester -o -path /root \
         -o -path /var/lib/flatpak/repo -o -path /var/tmp \) -prune -o -print 2>/dev/null | sort
 }
 snapshot > /tmp/before.txt
@@ -147,9 +147,30 @@ if [ -x "$root/bin/vlc" ]; then
     [ "$n" -ge 72 ] && pass "translations: $n languages" || fail "translations: $n languages (72 expected)"
     [ -f "$root/lib/vlc/plugins/misc/libiptv_plugin.so" ] && pass "Live TV plugin installed" \
         || fail "Live TV plugin missing"
+    # Only this program's own desktop entry: VLC's ("VLC media player",
+    # started as /usr/local/bin/vlc) made a second application in a tool
+    # that lists the entries of an AppImage (#296). The tarball keeps VLC's.
+    case $kind in
+        deb|rpm|appimage|flatpak)
+            others=$(find "$root" -name '*.desktop' ! -name 'org.kuchisofts.VLCRedesign.desktop' | tr '\n' ' ')
+            [ -z "$others" ] && pass "no desktop entry but its own" \
+                || fail "desktop entries of VLC itself: $others" ;;
+    esac
 else
     fail "no $root/bin/vlc"
 fi
+# The .deb and the .rpm say what they are in one word: the update check asks
+# for a release that carries that package. No other copy has the file (the
+# tarball is unpacked in the same folder).
+case $kind in
+    deb|rpm)
+        word=$(cat "$root/package-kind" 2>/dev/null)
+        [ "$word" = "$kind" ] && pass "package-kind says $kind" \
+            || fail "package-kind says '$word', not $kind" ;;
+    *)
+        [ ! -e "$root/package-kind" ] && pass "no package-kind file" \
+            || fail "package-kind in a copy from the $kind" ;;
+esac
 case $kind in
     deb|rpm)
         d=/usr/share/applications/org.kuchisofts.VLCRedesign.desktop
@@ -176,9 +197,9 @@ esac
 # --- run as a user ----------------------------------------------------------
 # (a name no online search can take for a film's: the Hebrew file next to it
 # is the subtitle)
-cp /media/clip.mp4 /home/tester/zq7731.mp4
-cp /media/clip.he.srt /home/tester/zq7731.he.srt
-chown tester: /home/tester/zq7731.*
+cp /media/clip.mp4 ~tester/zq7731.mp4
+cp /media/clip.he.srt ~tester/zq7731.he.srt
+chown tester: ~tester/zq7731.*
 cp /harness/linux-pkg-tour.txt /tmp/tour.txt
 chmod 644 /tmp/tour.txt
 cat > /tmp/run.sh <<'EOF'
@@ -186,7 +207,7 @@ cat > /tmp/run.sh <<'EOF'
 # as the user: the version, the tour on Xvfb, a start on Weston
 set -u
 vlc=$1 out=$2 kind=$3
-export HOME=/home/tester XDG_RUNTIME_DIR=/tmp/xdg-tester
+export HOME=~tester XDG_RUNTIME_DIR=/tmp/xdg-tester
 mkdir -p "$XDG_RUNTIME_DIR" && chmod 700 "$XDG_RUNTIME_DIR"
 cd "$HOME"
 "$vlc" --version > "$out/version.txt" 2>&1
@@ -333,7 +354,7 @@ if [ "$kind" = deb ] || [ "$kind" = rpm ]; then
     else
         fail "Live TV removal"
     fi
-    su tester -s /bin/bash -c "export HOME=/home/tester; eval \"\$(dbus-launch --sh-syntax)\"; \
+    su tester -s /bin/bash -c "export HOME=~tester; eval \"\$(dbus-launch --sh-syntax)\"; \
         Xvfb :98 -screen 0 1280x800x24 -nolisten tcp > /dev/null 2>&1 & x=\$!; sleep 2; \
         DISPLAY=:98 /usr/bin/vlc-redesign --aout=dummy -vv > '$out/vlc-notv.log' 2>&1 & p=\$!; sleep 12; \
         DISPLAY=:98 import -window root '$out/90-home-without-tv.png'; DISPLAY=:98 xdotool key ctrl+q; \
@@ -378,6 +399,6 @@ kept=$(comm -13 /tmp/packages-before.txt /tmp/packages-after.txt | tr '\n' ' ')
 [ -n "$kept" ] && info "dependencies kept by $pm (other packages need or recommend them): $kept"
 if [ -s "$out/left-behind-pkg.txt" ]; then fail "left behind: $(head -n 8 "$out/left-behind-pkg.txt" | tr '\n' ' ')"
 else pass "removed: nothing left behind outside the user's folder"; fi
-ls -A /home/tester/.config /home/tester/.local/share 2>/dev/null | sed 's/^/INFO user files kept: /' | head -n 5 | tee -a "$summary"
+ls -A ~tester/.config ~tester/.local/share 2>/dev/null | sed 's/^/INFO user files kept: /' | head -n 5 | tee -a "$summary"
 grep -c '^PASS' "$summary" | sed 's/^/INFO passed: /'
 [ $failed -eq 0 ] && grep -q -v '^FAIL' "$summary" && ! grep -q '^FAIL' "$summary"

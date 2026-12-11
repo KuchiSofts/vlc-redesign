@@ -369,7 +369,7 @@ MainCtx::MainCtx(qt_intf_t *_p_intf)
     vlc_medialibrary_t* ml = vlc_ml_instance_get( p_intf );
     b_hasMedialibrary = (ml != NULL);
     if (b_hasMedialibrary) {
-        m_medialib = new MediaLib(p_intf, p_intf->p_mainPlaylistController);
+        m_medialib = MediaLib::createInstance(p_intf, p_intf->p_mainPlaylistController);
         // a media that could not be opened: out of the queue and the history
         // when its file was deleted or moved
         if (p_intf->p_mainPlayerController)
@@ -381,6 +381,10 @@ MainCtx::MainCtx(qt_intf_t *_p_intf)
     m_controlbarProfileModel = new ControlbarProfileModel(p_intf->mainSettings, this);
     // a profile brings its own palette (ProfileSettings::apply wrote it)
     connect(m_controlbarProfileModel, &ControlbarProfileModel::selectedProfileChanged, this, &MainCtx::restorePalette);
+    // the names of the players in the editor, in another language of the
+    // interface
+    connect(this, &MainCtx::interfaceLanguageChanged,
+            m_controlbarProfileModel, &ControlbarProfileModel::availableModelsChanged);
 
     m_stylePalette = new SystemPalette(this);
     m_stylePalette->setObjectName(QStringLiteral("themePalette"));
@@ -748,8 +752,8 @@ MainCtx::~MainCtx()
     var_DelCallback( libvlc, "intf-toggle-fscontrol", IntfShowCB, this );
     var_DelCallback( libvlc, "intf-popupmenu", PopupMenuCB, p_intf );
 
-    if (m_medialib)
-        delete m_medialib;
+    MediaLib::killInstance();
+    m_medialib = nullptr;
 
     if (m_network_preparser)
         vlc_preparser_Delete(m_network_preparser);
@@ -851,10 +855,24 @@ void MainCtx::applySetupChoices()
 
 void MainCtx::setUseGlobalShortcuts( bool useShortcuts )
 {
-    if (m_useGlobalShortcuts == useShortcuts)
-        return;
+    const bool before = getUseGlobalShortcuts();
     m_useGlobalShortcuts = useShortcuts;
-    emit useGlobalShortcutsChanged(m_useGlobalShortcuts);
+    if (getUseGlobalShortcuts() != before)
+        emit useGlobalShortcutsChanged(!before);
+}
+
+void MainCtx::holdGlobalShortcuts(QObject *holder, bool hold)
+{
+    const bool before = getUseGlobalShortcuts();
+    // (one destroyed while it held is an empty entry by now)
+    m_shortcutHolders.removeIf([holder](const QPointer<QObject> &h) { return !h || h == holder; });
+    if (hold && holder)
+    {
+        m_shortcutHolders.append(holder);
+        connect(holder, &QObject::destroyed, this, &MainCtx::releaseGlobalShortcuts, Qt::UniqueConnection);
+    }
+    if (getUseGlobalShortcuts() != before)
+        emit useGlobalShortcutsChanged(!before);
 }
 
 void MainCtx::setWindowSuportExtendedFrame(bool support) {
@@ -1039,6 +1057,14 @@ void MainCtx::loadPrefs(const bool callSignals)
         m_videoDragWindow = videoDragWindow;
         if( callSignals )
             emit videoDragWindowChanged();
+    }
+    /* "Change the volume with a pinch" of the settings (discussion #297) */
+    const bool volumePinch = getSettings()->value( "redesign/volume-pinch", false ).toBool();
+    if( volumePinch != m_volumePinch )
+    {
+        m_volumePinch = volumePinch;
+        if( callSignals )
+            emit volumePinchChanged();
     }
     {
         char *policy = config_GetPsz( "mouse-pause-policy" );
@@ -2058,6 +2084,27 @@ QString MainCtx::tvKeyText(const QString &action) const
     return text;
 }
 
+void MainCtx::setVolumePinchOver(QObject *control, bool over)
+{
+    // (the ones destroyed meanwhile go too)
+    m_volumePinchControls.removeIf([control](const QPointer<QObject> &c) { return !c || c == control; });
+    if (over && control)
+        m_volumePinchControls.append(control);
+}
+
+bool MainCtx::volumePinchAt(const QPointF &scenePos) const
+{
+    if (!m_volumePinch)
+        return false;
+    for (const QPointer<QObject> &object : m_volumePinchControls)
+    {
+        auto *control = qobject_cast<QQuickItem *>(object.data());
+        if (control && control->isVisible() && control->contains(control->mapFromScene(scenePos)))
+            return true;
+    }
+    return false;
+}
+
 void MainCtx::setSubtitleWheelArea(QObject *item)
 {
     if (m_subtitleWheelArea == item)
@@ -2112,6 +2159,22 @@ static int interfaceZoomStep(qt_intf_t *intf, uint_fast32_t vlcKey)
 bool MainCtx::wheelKeyAction(int vlcKey, const QPointF &scenePos, bool apply)
 {
     if (vlcKey == 0 || m_wheelCapture)
+        return false;
+    // (discussion #297) "Change the volume with a pinch" is on and the
+    // wheel is over a volume control that has the pointer: Windows gives a
+    // trackpad's pinch as Ctrl + wheel, and there that wheel is the volume's
+    // (VolumeWidget.qml), not the size of the interface. Ctrl alone, the
+    // pinch's own: another key of the wheel keeps its action. The place of
+    // the wheel is asked too: a control's hover can stay set after a touch,
+    // and the wheel would then do nothing anywhere in the window.
+    // (the key the control's WheelHandler takes, Qt's Control: the Command
+    // key on macOS, vlchotkeyconverter.cpp)
+#ifdef Q_OS_MACOS
+    const int pinchModifier = KEY_MODIFIER_COMMAND;
+#else
+    const int pinchModifier = KEY_MODIFIER_CTRL;
+#endif
+    if ((vlcKey & KEY_MODIFIER) == pinchModifier && volumePinchAt(scenePos))
         return false;
     // over the video: no popup (a dialog, a panel, a menu, its dimmed
     // background) under the pointer

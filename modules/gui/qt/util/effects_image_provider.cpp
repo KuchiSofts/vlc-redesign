@@ -393,7 +393,7 @@ QImage EffectsImageProvider::requestImage(const QString &id, QSize *size, const 
         if (requestedSize.isEmpty())
             return {};
 
-        static const auto effectMetaEnum = QMetaEnum::fromType<EffectsImageProvider::Effect>();
+        static const auto effectMetaEnum = QMetaEnum::fromType<Effects::Effect>();
 
         static const auto queryToVariantMap = [](const QUrlQuery& query) {
             QVariantMap map;
@@ -409,26 +409,26 @@ QImage EffectsImageProvider::requestImage(const QString &id, QSize *size, const 
         const QUrlQuery query(url);
 
         std::unique_ptr<IEffect> effect;
-        switch (static_cast<EffectsImageProvider::Effect>(effectMetaEnum.keyToValue(url.path().toLatin1().constData())))
+        switch (static_cast<Effects::Effect>(effectMetaEnum.keyToValue(url.path().toLatin1().constData())))
         {
-        case EffectsImageProvider::RectDropShadow:
+        case Effects::RectDropShadow:
             effect = std::make_unique<RectDropShadowEffect>(queryToVariantMap(query));
             break;
 
-        case EffectsImageProvider::RoundedRectDropShadow:
+        case Effects::RoundedRectDropShadow:
             effect = std::make_unique<RoundedRectDropShadowEffect>(queryToVariantMap(query));
             break;
 
 
-        case EffectsImageProvider::DoubleRoundedRectDropShadow:
+        case Effects::DoubleRoundedRectDropShadow:
             effect = std::make_unique<DoubleShadowEffect>(queryToVariantMap(query));
             break;
 
-        case EffectsImageProvider::ArtworkBlur:
+        case Effects::ArtworkBlur:
             effect = std::make_unique<ArtworkBlurEffect>(queryToVariantMap(query));
             break;
 
-        case EffectsImageProvider::VolumeSliderGradient:
+        case Effects::VolumeSliderGradient:
             effect = std::make_unique<VolumeSliderGradientEffect>(queryToVariantMap(query));
             break;
 
@@ -445,26 +445,15 @@ QImage EffectsImageProvider::requestImage(const QString &id, QSize *size, const 
     return effect;
 }
 
-QObject *EffectsImageProvider::instance(QQmlEngine *engine, QJSEngine *)
+QUrl Effects::url(Effect effect, const QVariantMap &properties)
 {
-    assert(engine);
-    QQmlImageProviderBase* provider = engine->imageProvider(providerId);
-    if (!provider)
-        return nullptr;
-    assert(dynamic_cast<EffectsImageProvider*>(provider));
-    engine->setObjectOwnership(provider, QQmlEngine::ObjectOwnership::CppOwnership);
-    return provider;
-}
-
-QUrl EffectsImageProvider::url(Effect effect, const QVariantMap &properties)
-{
-    static const auto effectMetaEnum = QMetaEnum::fromType<EffectsImageProvider::Effect>();
+    static const auto effectMetaEnum = QMetaEnum::fromType<Effects::Effect>();
 
     QUrl url;
     // image://
     url.setScheme(QStringLiteral("image"));
     // image://{id} -> image://effects
-    url.setAuthority(providerId, QUrl::ParsingMode::StrictMode);
+    url.setAuthority(EffectsImageProvider::providerId, QUrl::ParsingMode::StrictMode);
     // image://{id}/{effectType} -> image://effects/DropShadow
     url.setPath(QString("/%1").arg(effectMetaEnum.valueToKey(effect)), QUrl::ParsingMode::StrictMode);
 

@@ -23,12 +23,11 @@ void MainUI::registerPlayerControlTypes()
         qmlRegisterType<FavoriteState>(uri, versionMajor, versionMinor, "FavoriteState");
         qmlRegisterType<TrashState>(uri, versionMajor, versionMinor, "TrashState");
         // @uri VLC.PlayerControls
-        qmlRegisterUncreatableType<ControlbarProfileModel>(uri, versionMajor, versionMinor, "ControlbarProfileModel", "");
-        qmlRegisterUncreatableType<ControlbarProfile>(uri, versionMajor, versionMinor, "ControlbarProfile", "");
-        qmlRegisterUncreatableType<PlayerControlbarModel>(uri, versionMajor, versionMinor, "PlayerControlbarModel", "");
-        qmlRegisterUncreatableType<ControlListModel>( uri, versionMajor, versionMinor, "ControlListModel", "" );
-        qmlRegisterType<ControlListFilter>(uri, versionMajor, versionMinor, "ControlListFilter");
-        qmlRegisterSingletonInstance<PlayerListModel>(uri, versionMajor, versionMinor, "PlayerListModel", new PlayerListModel(m_mainCtx, this));
+        qmlRegisterTypesAndRevisions<ControlbarProfileModel>( uri, versionMajor );
+        qmlRegisterTypesAndRevisions<ControlbarProfile>( uri, versionMajor );
+        qmlRegisterTypesAndRevisions<PlayerControlbarModel>( uri, versionMajor );
+        qmlRegisterTypesAndRevisions<ControlListModel>( uri, versionMajor );
+        qmlRegisterTypesAndRevisions<ControlListFilter>( uri, versionMajor );
 
 
         qmlRegisterModule(uri, versionMajor, versionMinor);

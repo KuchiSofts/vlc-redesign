@@ -10,7 +10,7 @@ Issues with a 👍 from many people move up this list.
 
 Status: ✅ done · 🔨 in progress · 📋 to do · 💡 idea
 
-**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-096-and-after) ·
+**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-097-and-after) ·
 [Each platform](#each-platform) · [Released versions](#released-versions) · [Staying close to VLC](#staying-close-to-vlc)
 
 The full plan, with every Figma frame, its status and the design tokens, is the
@@ -18,27 +18,29 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-07, 0.9.5 published for every app, 0.9.6 started).
+Updated as the work moves (last: 2026-12-10, 0.9.6 published, a full release of the desktop apps and Android; 0.9.7 started).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
-| **Windows x64** | ✅ released 0.9.5 | ██████████ 100 % | — fixes as the issues bring them |
-| **Windows on ARM64** | ✅ released 0.9.5 | ██████████ 100 % | a run by hand on a real ARM64 PC |
-| **Linux** (x86_64, ARM64) | ✅ released 0.9.5 | ██████████ 100 % | the Flatpak on Flathub |
-| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.5 | ██████████ 100 % | tests on a Mac by hand |
-| **Android** (phones) | ✅ released 0.9.5 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
-| **Android** (tablets) | ✅ released 0.9.5 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
-| **Android TV** | ✅ released 0.9.5 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
+| **Windows x64** | ✅ released 0.9.6 | ██████████ 100 % | — fixes as the issues bring them |
+| **Windows on ARM64** | ✅ released 0.9.6 | ██████████ 100 % | a run by hand on a real ARM64 PC |
+| **Linux** (x86_64, ARM64) | ✅ released 0.9.6 | ██████████ 100 % | the Flatpak on Flathub |
+| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.6 | ██████████ 100 % | tests on a Mac by hand |
+| **Android** (phones) | ✅ released 0.9.6 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
+| **Android** (tablets) | ✅ released 0.9.6 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
+| **Android TV** | ✅ released 0.9.6 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
 | **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.5 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
 | **iPhone, iPad** | 💡 later | ░░░░░░░░░░ 0 % | after Android |
 
-## Next: 0.9.6 and after
+## Next: 0.9.7 and after
 
-**0.9.6** is an update release of fixes, made as the issues bring them, and of the next contributions,
+**0.9.7** is an update release of fixes, made as the issues bring them, and of the next contributions,
 each reviewed before it is taken.
 
 - 🟡 macOS: the player stops answering the mouse (#282): three causes fixed in 0.9.4 and 0.9.5; the
   reporter's confirmation is awaited
+- 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
+- 📋 The time of the play bar: a click on the video ends its editing (Enter and Escape do today)
 
 And as the issues bring them:
 
@@ -117,6 +119,21 @@ Android and Swift files made from them and a check on every pull request that th
 ## Released versions
 
 Newest first. Every change is in the [changelog](CHANGELOG.md).
+
+### 0.9.6 (2026-12-10)
+
+**A full release** of the desktop apps and Android, with every package (the .deb, the .rpm and the Flatpak
+too). The Samsung TV app stays at 0.9.5:
+
+- ✅ Linux: the update check on openSUSE, "Couldn't reach GitHub" (#293): the packages find the system's
+  certificate file; a .deb, .rpm or Flatpak copy is told of a release that has its package
+- ✅ Linux: one application in the menu from the AppImage, not two (#296)
+- ✅ Android: the tracks panel on a phone held sideways (#295)
+- ✅ Change the volume with a trackpad pinch over the volume control, an option, off (discussion #297)
+- ✅ Keyboard shortcuts keep working after "Add subtitles to the library"; Space pauses again after the time
+  was typed or the library panel's search was closed
+- ✅ VideoLAN's master merged up to `13038e68ad` (2026-12-10): all of it, the Qt interface's new type
+  declarations and singletons too
 
 ### 0.9.5 (2026-12-07)
 

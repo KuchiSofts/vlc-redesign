@@ -27,10 +27,10 @@
 #include "../src/os_loop.hpp"
 
 #import <Cocoa/Cocoa.h>
-#include <dispatch/dispatch.h>
 #include <map>
 
 class GenericWindow;
+@class VLCSkinsMenuHandler;
 
 /// Main event loop for macOS (singleton)
 class MacOSXLoop: public OSLoop
@@ -52,10 +52,8 @@ private:
     MacOSXLoop( intf_thread_t *pIntf );
     virtual ~MacOSXLoop();
 
-    bool m_exit;
-    dispatch_semaphore_t m_exitSemaphore;
-    NSTimer *m_pTimer;
     id m_pMonitor;
+    VLCSkinsMenuHandler *m_pMenuHandler;
 
     /// Date and position of the last left-click
     vlc_tick_t m_lastClickTime;

@@ -6161,8 +6161,8 @@ msgstr "Aurreko titulua"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "%ld. kapitulua"
+msgid "Chapter %zu"
+msgstr "%zu. kapitulua"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59
@@ -41706,3 +41706,11 @@ msgstr "Kendu irudia"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "Ezin izan da fitxategia ezabatu."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Aldatu bolumena atximurkarekin"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Ukipen-panelean, bolumenaren kontrolaren gainean atximurka egiteak bolumena aldatzen du: hatzak bereiziz igotzen da, eta hatzak elkartuz jaisten da."

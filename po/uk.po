@@ -6060,8 +6060,8 @@ msgstr "Попередня секція"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Частина %ld"
+msgid "Chapter %zu"
+msgstr "Частина %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59
@@ -41341,3 +41341,11 @@ msgstr "Прибрати зображення"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "Не вдалося видалити файл."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Змінювати гучність щипком"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "На трекпаді щипок над регулятором гучності змінює гучність: розведіть пальці, щоб зробити гучніше, зведіть, щоб зробити тихіше."

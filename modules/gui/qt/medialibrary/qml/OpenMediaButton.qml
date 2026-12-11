@@ -28,6 +28,8 @@ import VLC.Widgets as Widgets
 Widgets.ButtonExt {
     id: root
     property bool iconOnly: false
+    // (as an icon alone, the text is its tooltip)
+    showText: !iconOnly
     // The design has no add button in the header: its action goes in the menu
     property bool libraryFolder: false
     colorContext.palette: VLCStyle.palette
@@ -55,7 +57,8 @@ Widgets.ButtonExt {
     }
     objectName: "openMediaButton"
 
-    text: qsTr("Open media")
+    // (in a folder its menu begins with the folder's own actions)
+    text: folderActions.length > 0 ? qsTr("More options") : qsTr("Open media")
     AccessibleCompat.id: "openMediaButton"
 
     // Rows before the open actions: the design's "folder context menu" of

@@ -68,6 +68,8 @@ Widgets.PageLoader {
                     Widgets.ButtonExt {
                         objectName: "musicNewPlaylistButton"
                         text: qsTr("New playlist")
+                        // (an icon alone: the text is its tooltip)
+                        showText: false
                         colorContext.palette: VLCStyle.palette
                         padding: 0
                         contentItem: Image {
@@ -82,6 +84,7 @@ Widgets.PageLoader {
 
                         objectName: "musicPlaylistActionsButton"
                         text: qsTr("Playlist actions")
+                        showText: false
                         colorContext.palette: VLCStyle.palette
                         padding: 0
                         contentItem: Image {

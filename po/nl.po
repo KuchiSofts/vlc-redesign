@@ -6088,8 +6088,8 @@ msgstr "Vorige titel"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Hoofdstuk %ld"
+msgid "Chapter %zu"
+msgstr "Hoofdstuk %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59
@@ -41474,3 +41474,11 @@ msgstr "Afbeelding verwijderen"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "Het bestand kon niet worden verwijderd."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Volume wijzigen met een knijpgebaar"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Op een trackpad wijzigt een knijpgebaar boven de volumeregelaar het volume: vingers uit elkaar zet het harder, vingers naar elkaar toe zet het zachter."

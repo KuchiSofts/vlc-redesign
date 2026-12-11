@@ -39,7 +39,7 @@ Widgets.PageExt {
     readonly property var _parts: Helpers.folderBreadcrumbs(folderUrl)
 
     // The folders of the library (its entry points)
-    Network.MLFolderModel {
+    Network.MLFoldersModel {
         id: libraryFolders
         ctx: MainCtx
     }

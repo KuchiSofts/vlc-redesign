@@ -20,8 +20,9 @@
 #define PLAYERCONTROLBARMODEL_HPP
 
 #include <QObject>
-#include <QMap>
 #include <QVariantList>
+#include <QMap>
+#include <QQmlEngine>
 
 #include <array>
 
@@ -33,6 +34,8 @@ class MainCtx;
 class PlayerControlbarModel : public QObject
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("PlayerControlbarModel is not creatable from QML")
 
     Q_PROPERTY(bool dirty READ dirty WRITE setDirty NOTIFY dirtyChanged FINAL)
     Q_PROPERTY(bool empty READ empty NOTIFY emptyChanged FINAL)
@@ -64,6 +67,12 @@ public:
     // (except for the translation)
 
     static const QMap<PlayerIdentifier, const char*> playerIdentifierDictionary;
+
+    /**
+     * list of the available player identifiers, each item has the properties:
+     * "identifier" (PlayerIdentifier) and "name" (displayable name)
+     */
+    static QVariantList availablePlayerIdentifiers();
 
     explicit PlayerControlbarModel(QObject *parent = nullptr);
     ~PlayerControlbarModel();
@@ -101,23 +110,6 @@ private:
 
 private slots:
     void contentChanged();
-};
-
-// The players of the configuration editor (PlayerListModel in QML): its
-// model is [{ identifier, name }], named in the language of the interface
-class PlayerListModel : public QObject
-{
-    Q_OBJECT
-
-    Q_PROPERTY(QVariantList model READ model NOTIFY modelChanged FINAL)
-
-public:
-    explicit PlayerListModel(MainCtx *ctx, QObject *parent = nullptr);
-
-    QVariantList model() const;
-
-signals:
-    void modelChanged();
 };
 
 #endif

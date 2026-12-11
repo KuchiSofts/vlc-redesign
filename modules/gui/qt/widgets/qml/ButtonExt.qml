@@ -82,7 +82,9 @@ T.RoundButton {
 
     // Tooltip
 
-    T.ToolTip.visible: (T.ToolTip.text && (!showText || (root.contentItem?.label && root.contentItem.label.implicitWidth > root.contentItem.label.width)) && (hovered || visualFocus))
+    // (a bool always: with no label item the expression is undefined, and
+    // the assignment failed with a warning, the old value kept)
+    T.ToolTip.visible: !!(T.ToolTip.text && (!showText || (root.contentItem?.label && root.contentItem.label.implicitWidth > root.contentItem.label.width)) && (hovered || visualFocus))
 
     T.ToolTip.delay: VLCStyle.delayToolTipAppear
 

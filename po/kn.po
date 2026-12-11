@@ -6056,8 +6056,8 @@ msgstr "ಹಿಂದಿನ ಶೀರ್ಷಿಕೆ"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "ಅಧ್ಯಾಯ %ld"
+msgid "Chapter %zu"
+msgstr "ಅಧ್ಯಾಯ %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59
@@ -41142,3 +41142,11 @@ msgstr "ಚಿತ್ರ ತೆಗೆದುಹಾಕಿ"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "ಫೈಲ್ ಅಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "ಪಿಂಚ್ ಮೂಲಕ ವಾಲ್ಯೂಮ್ ಬದಲಾಯಿಸಿ"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "ಟ್ರ್ಯಾಕ್‌ಪ್ಯಾಡ್‌ನಲ್ಲಿ, ವಾಲ್ಯೂಮ್ ನಿಯಂತ್ರಣದ ಮೇಲೆ ಪಿಂಚ್ ಮಾಡಿದರೆ ವಾಲ್ಯೂಮ್ ಬದಲಾಗುತ್ತದೆ: ಬೆರಳುಗಳನ್ನು ದೂರ ಮಾಡಿದರೆ ಹೆಚ್ಚಾಗುತ್ತದೆ, ಹತ್ತಿರ ತಂದರೆ ಕಡಿಮೆಯಾಗುತ್ತದೆ."

@@ -1320,8 +1320,8 @@ msgstr "Томруулалт: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Бүлэг %ld"
+msgid "Chapter %zu"
+msgstr "Бүлэг %zu"
 
 #: src/player/player.c:1848
 #, c-format
@@ -3155,6 +3155,14 @@ msgstr "Видеог чирж цонхыг зөөх"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "Цонхыг зөөхийн тулд видеог хулганы зүүн товчоор чирнэ үү, гарчгийн мөрөөр чирэхтэй адил. Видео дээрх товшилт, давхар товшилт өмнөх шигээ ажиллана. Видеоны өөрийнх нь дотор чирэхийн тулд (360 градусын видео) Shift-ийг дарж байгаарай. Бүтэн дэлгэцэнд биш."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Дууны хэмжээг чимхэх хөдөлгөөнөөр өөрчлөх"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Мэдрэгч самбар дээр дууны хэмжээний удирдлагын дээр чимхэх хөдөлгөөн хийвэл дууны хэмжээ өөрчлөгдөнө: хуруугаа холдуулбал нэмэгдэж, ойртуулбал буурна."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259

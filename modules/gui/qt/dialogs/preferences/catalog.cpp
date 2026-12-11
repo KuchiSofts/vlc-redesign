@@ -161,6 +161,10 @@ static const Option entries[] = {
     {"controls", "hotkeys-y-wheel-mode"},
     {"controls", "hotkeys-x-wheel-mode"},
     {"controls", "qt-wheel-reverse"},
+    // the volume by a pinch over its control (discussion #297): an option,
+    // off (VolumeWidget.qml; on Windows, where Qt gets a trackpad's pinch as
+    // Ctrl + wheel, MainCtx::wheelKeyAction too)
+    {"controls", "qt:redesign/volume-pinch"},
     {"controls", "http-port"},
     {"controls", "mouse-events"}, {"controls", "http-password"},
     {"controls", "http-host"}, {"controls", "qt-disable-volume-keys"},

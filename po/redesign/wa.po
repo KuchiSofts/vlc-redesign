@@ -1347,8 +1347,8 @@ msgstr "Zoum: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Tchaptrê %ld"
+msgid "Chapter %zu"
+msgstr "Tchaptrê %zu"
 
 #: src/player/player.c:1848
 #, c-format
@@ -3194,6 +3194,14 @@ msgstr "Bodjî l' finiesse e saetchant l' videyo"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "Saetchîz l' videyo avou l' boton d' hintche del sori po bodjî l' finiesse, come avou l' bår do tite. Les clitchaedjes et dobes-clitchaedjes sol videyo rotèt come dandjoû. Po saetchî dvins l' videyo leye minme (ene videyo a 360 grés), tinoz Shift tchoucî. Nén e plin waitroûle."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Candjî l' volume tot picant"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "So on pavé tactile, picî å dzeu del controle do volume candje li volume: drovi les doets l' monte, les raprepyî l' baxhe."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259

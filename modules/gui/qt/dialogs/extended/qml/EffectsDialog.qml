@@ -16,7 +16,6 @@ T.Popup {
     id: root
     objectName: "audioEffectsDialog"
     property int currentTab: 0
-    property bool previousGlobalShortcuts: true
     property string profileError: ""
     readonly property var filterTabs: [
         { id: "equalizer", title: qsTr("Equalizer") },
@@ -94,8 +93,7 @@ T.Popup {
 
     onOpened: {
         profileError = ""
-        previousGlobalShortcuts = MainCtx.useGlobalShortcuts
-        MainCtx.useGlobalShortcuts = false
+        MainCtx.holdGlobalShortcuts(root, true)
         beginCurrentTab()
         presetField.reset()
         presetField.refresh()
@@ -104,7 +102,7 @@ T.Popup {
     onClosed: {
         if (audioBridge.transactionActive) audioBridge.cancel()
         if (videoEffects.transactionActive) videoEffects.cancel()
-        MainCtx.useGlobalShortcuts = previousGlobalShortcuts
+        MainCtx.holdGlobalShortcuts(root, false)
     }
 
     background: Rectangle {

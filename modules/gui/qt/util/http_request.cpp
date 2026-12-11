@@ -31,6 +31,10 @@
 # endif
 #elif defined(QT_HAS_LIBCURL)
 # include <curl/curl.h>
+# if defined(__linux__) && !defined(__ANDROID__)
+#  include <unistd.h>
+#  include "../../../misc/ca_bundle.h"
+# endif
 #endif
 
 namespace {
@@ -644,6 +648,26 @@ size_t curlHeader(char* data, size_t size, size_t count, void* opaque)
     return bytes;
 }
 
+// The CA file for libcurl when its own is not on this system (ca_bundle.h:
+// the packages carry Ubuntu's libcurl, and on openSUSE every HTTPS request
+// failed with "Problem with the SSL CA cert"). Null when libcurl's own file
+// is there, or it names none: then nothing is changed.
+const char* systemCaFile()
+{
+#if defined(__linux__) && !defined(__ANDROID__) && LIBCURL_VERSION_NUM >= 0x074600 /* 7.70 */
+    static const char* const file = []() -> const char* {
+        const curl_version_info_data* info = curl_version_info(CURLVERSION_NOW);
+        if (!info || info->age < CURLVERSION_SEVENTH || !info->cainfo
+            || access(info->cainfo, R_OK) == 0)
+            return nullptr;
+        return vlc_redesign_ca_bundle();
+    }();
+    return file;
+#else
+    return nullptr;
+#endif
+}
+
 int curlProgress(void* opaque, curl_off_t dltotal, curl_off_t, curl_off_t, curl_off_t)
 {
     auto* t = static_cast<CurlTransfer*>(opaque);
@@ -697,6 +721,14 @@ HttpResponse performHop(const HttpRequest& request, RequestState& state, const Q
         curl_easy_setopt(curl, CURLOPT_PASSWORD, password.constData());
     }
     curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
+    if (const char* ca = systemCaFile()) {
+        curl_easy_setopt(curl, CURLOPT_CAINFO, ca);
+        // (an HTTPS proxy of the environment is checked against a file of
+        // its own, with the same missing default)
+#if LIBCURL_VERSION_NUM >= 0x073400 /* 7.52 */
+        curl_easy_setopt(curl, CURLOPT_PROXY_CAINFO, ca);
+#endif
+    }
     // Redirects are not libcurl's to follow: perform() does, without the
     // secret headers to another server (libcurl keeps all but
     // Authorization and Cookie)

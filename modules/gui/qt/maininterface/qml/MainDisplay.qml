@@ -250,6 +250,15 @@ FocusScope {
             if (delta < 0.25)
                 return
 
+            // (a trackpad's pinch over a volume control is the volume's,
+            // when that is turned on in the settings: VolumeWidget, which
+            // takes a trackpad's only. A pinch of two fingers on a touch
+            // screen has no device here and stays this one's.)
+            const device = interfaceScalePinchHandler.centroid.device
+            if (device && device.type === PointerDevice.TouchPad
+                    && MainCtx.volumePinchAt(interfaceScalePinchHandler.centroid.scenePosition))
+                return
+
             accumulatedDelta += delta
 
             // Naive compression:

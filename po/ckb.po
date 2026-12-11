@@ -5843,8 +5843,8 @@ msgstr "ناونیشانی پێشوو"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "چاپتەری %ld"
+msgid "Chapter %zu"
+msgstr "چاپتەری %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59
@@ -40653,3 +40653,11 @@ msgstr "لابردنی وێنە"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "نەتوانرا پەڕگەکە بسڕدرێتەوە."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "گۆڕینی ئاستی دەنگ بە نزیککردنەوە و دوورخستنەوەی پەنجەکان"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "لەسەر تاچپاد، نزیککردنەوە یان دوورخستنەوەی دوو پەنجە لەسەر کۆنترۆڵی دەنگ ئاستی دەنگ دەگۆڕێت: دوورخستنەوەی پەنجەکان بەرزی دەکاتەوە و نزیککردنەوەیان نزمی دەکاتەوە."

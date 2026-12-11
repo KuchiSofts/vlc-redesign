@@ -1323,8 +1323,8 @@ msgstr "Aðdráttur: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Kafli %ld"
+msgid "Chapter %zu"
+msgstr "Kafli %zu"
 
 #: src/player/player.c:1848
 #, c-format
@@ -3154,6 +3154,14 @@ msgstr "Færa gluggann með því að draga myndskeiðið"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "Dragðu myndskeiðið með vinstri músarhnappi til að færa gluggann, eins og með titilstikunni. Smellir og tvísmellir á myndskeiðið virka eins og áður. Til að draga innan myndskeiðsins sjálfs (360 gráðu myndskeið) skaltu halda niðri Shift. Ekki á heilskjá."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Breyta hljóðstyrk með klípu"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Á snertifleti breytir klípa yfir hljóðstyrksstillinum hljóðstyrknum: fingur í sundur hækka hann og fingur saman lækka hann."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259

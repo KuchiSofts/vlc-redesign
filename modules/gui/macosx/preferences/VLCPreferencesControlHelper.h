@@ -1,9 +1,11 @@
 /*****************************************************************************
- * VLCLibraryGroupsDataSource.h: MacOS X interface module
+ * VLCPreferencesControlHelper.h: Preferences control setup
  *****************************************************************************
- * Copyright (C) 2024 VLC authors and VideoLAN
+ * Copyright (C) 2008-2019 VLC authors and VideoLAN
  *
- * Authors: Claudio Cambra <developer@claudiocambra.com>
+ * Authors: Felix Paul Kühne <fkuehne # videolan dot org>
+ *          David Fuhrmann <dfuhrmann # videolan dot org>
+ *          Serhii Bykov <esphynox@gmail.com>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,12 +24,12 @@
 
 #import <Cocoa/Cocoa.h>
 
-#import "library/VLCLibraryAbstractGroupingDataSource.h"
-
-NS_ASSUME_NONNULL_BEGIN
-
-@interface VLCLibraryGroupsDataSource : VLCLibraryAbstractGroupingDataSource
-
+@interface VLCPreferencesControlHelper : NSObject
++ (void)setupButton:(NSPopUpButton *)object forStringList:(const char *)name;
++ (void)setupButton:(NSPopUpButton *)object forModuleList:(const char *)name;
++ (void)setupButton:(NSPopUpButton *)object forIntList:(const char *)name;
++ (void)setupButton:(NSButton *)object forBoolValue:(const char *)name;
++ (void)setupField:(NSTextField *)object forOption:(const char *)name;
++ (void)saveIntList:(NSPopUpButton *)object forOption:(const char *)name;
++ (void)saveStringList:(NSPopUpButton *)object forOption:(const char *)name;
 @end
-
-NS_ASSUME_NONNULL_END

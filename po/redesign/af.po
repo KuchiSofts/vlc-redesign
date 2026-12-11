@@ -1326,8 +1326,8 @@ msgstr "Zoem: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Hoofstuk %ld"
+msgid "Chapter %zu"
+msgstr "Hoofstuk %zu"
 
 #: src/player/player.c:1848
 #, c-format
@@ -3163,6 +3163,14 @@ msgstr "Skuif die venster deur die video te sleep"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "Sleep die video met die linkermuisknoppie om die venster te skuif, soos met die titelbalk. Klikke en dubbelklikke op die video werk soos voorheen. Hou Shift in om binne die video self te sleep ('n 360-grade-video). Nie in volskerm nie."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Verander die volume met 'n knypgebaar"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Op 'n raakpaneel verander 'n knypgebaar oor die volumekontrole die volume: vingers uitmekaar maak dit harder, vingers bymekaar maak dit sagter."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259

@@ -10,7 +10,7 @@ page) and the release notes. Last updated: 2026-10-25, build 195 of the `redesig
 
 ## Now
 
-What is being worked on, updated as it changes (2026-12-07):
+What is being worked on, updated as it changes (2026-12-10):
 
 - 🟡 **Safety pass before 0.9.5** (2026-12-07): the new code of this version read again for what a
   shared theme, a playlist's server or a damaged download could do. Changed: the questions VLC asks and
@@ -364,6 +364,61 @@ What is being worked on, updated as it changes (2026-12-07):
   it needs real input, i.e. Windows Sandbox, which was busy. Checked later the same day in Windows Sandbox (real
   mouse and keys inside it only: qa\sandbox\d124.wsb): a Home card dragged into the empty queue is added, Space
   plays the queue, S stops, Ctrl+1 plays the media played last.
+- ✅ **0.9.6** (2026-12-10, a full release: the desktop apps with every package and Android 0.9.6; the Samsung TV app stays at 0.9.5): fixes as the issues bring them; #282 waits for its reporter.
+  2026-12-10: #293 (openSUSE, .rpm 0.9.0, "Couldn't reach GitHub"): the bundled libcurl and GnuTLS are Ubuntu's
+  and look for `/etc/ssl/certs/ca-certificates.crt`; openSUSE has `/etc/ssl/ca-bundle.pem` (libcurl answered 77,
+  GnuTLS loaded 0 authorities; reproduced in a Tumbleweed container). `modules/misc/ca_bundle.h`
+  (`vlc_redesign_ca_bundle`: the first readable of five known files), used by `http_request.cpp`
+  (CURLOPT_CAINFO and CURLOPT_PROXY_CAINFO when libcurl's own file is missing) and `gnutls.c` (after a system
+  trust that gave nothing); a CI step runs VLC over HTTPS in Fedora without Ubuntu's file. The updater: a copy
+  from the .deb, the .rpm (a one-word `package-kind` file beside the program's folders, written by
+  linux-packages.sh) or the Flatpak asks for the newest release that carries its package (among 60, not 15)
+  and opens that release's page; the report says "Linux package". A release that carries this must be a full
+  one (`publish-release.py --full`: .deb, .rpm, Flatpak). #296 (two applications from the AppImage in
+  AppManager): VLC's own `share/applications`, `share/kde4` and `share/metainfo` leave the packed bundle (the
+  tarball keeps them), with a gate before the packages are made and a check in linux-pkg-test.sh. #295
+  (Android, the tracks panel on a phone in landscape): `VLCBottomSheetDialogFragment.applyAnchored` (400 dp or
+  half a small screen, the status bar's inset out of the room above the button), `RdSubtitlesPanel` rows wrap
+  (a name on two lines, 36 dp at least). Discussion #297: `redesign/volume-pinch` (Settings > Controls >
+  Mouse, off): a PinchHandler on VolumeWidget; each control under the pointer tells MainCtx
+  (`setVolumePinchOver`), and the place of a pinch is asked against them (`MainCtx.volumePinchAt`): the
+  interface-scale pinch leaves a pinch on one of them alone (the place, not the hover alone: a touch can
+  leave a hover set). Windows gives a trackpad's pinch as Ctrl + wheel: `MainCtx::wheelKeyAction` asks the
+  same place for a wheel that has that key alone (Qt's Control: the Command key on macOS). Checked on Windows
+  with Ctrl + wheel; not tried with a real trackpad.
+  Shortcuts: the window's shortcuts and hotkeys stayed off until a restart after "Add subtitles to the
+  library" was opened from the tracks panel (two popups each kept the switch and wrote it back, and closed
+  out of order). `MainCtx::holdGlobalShortcuts(holder, hold)` lists who holds them off; the popups, the
+  fork's own text fields (the library header's search, the library panel's search, the time field of the
+  player bar) and the system file dialogs use it. A new popup or field must do the same, never keep and
+  restore `useGlobalShortcuts` nor write it (VideoLAN's own SearchBox, SpinBoxExt and the network address
+  field are holders too: nothing in QML writes the switch any more). A field that is hidden keeps the
+  keyboard in Qt: the library panel's search is `enabled: visible`, when the time field's editing ends, the hidden
+  field never keeps the bar's focus: it goes to the progress slider, or to the time label when an edit
+  started with a key is ended with Enter or Escape (Space was typed into a hidden field; the field took the keyboard back with the window). The release check refuses a QML line that writes the switch (a merge of
+  VideoLAN's master can bring one back). The tracks menu closes before that dialog opens. The icon-only header
+  buttons of the library (New playlist, Playlist actions, Open media) show their text as a tooltip
+  (`showText: false`).
+  VideoLAN merged up to
+  `13038e68ad` (2026-12-10, 93 commits since 0.9.5, 0 behind; the last one, of the evening, changes only the
+  runner tag of VideoLAN's own macOS CI jobs). Its 17 commits that declare the Qt interface's
+  types in their classes (QML_ELEMENT, QML_SINGLETON, `qmlRegisterTypesAndRevisions`) gave 13 conflicted
+  files, all in modules/gui/qt: VideoLAN's registrations taken for its types, the fork's own types kept beside
+  them (mainui.cpp, dialog_types.cpp, player_types.cpp); the toolbar editor's list of players is VideoLAN's
+  `ControlbarProfileModel.availableModels`, which now tells QML when the language changes; the folders model
+  is `MLFoldersModel` in QML (was `MLFolderModel`, six files of the fork). Checked with a list of every QML
+  type name registered before and after the merge. ButtonExt.qml's tooltip `visible` is a bool always (a QML
+  warning on the first change of the interface's size, VideoLAN's line). The fork's callers of VideoLAN's menu
+  functions follow their new signatures (menus.cpp; the macOS menu bar in qt.cpp, compiled on macOS only).
+  Two traps of this merge: VideoLAN's singletons (`Singleton<T>`, `QMLSingleton<T>` in util/singleton.hpp)
+  have one non-recursive mutex per class, locked while the instance is created, asked for and destroyed: a
+  class's constructor or destructor, and whatever they call, must never ask for its own instance (asking for
+  another class's, as MainCtx's constructor does with THEMIM, is fine). The merge commit and the three after
+  it do not compile alone: `git bisect skip` them.
+  FLATPAK_ID is compared with `VLC_REDESIGN_FLATPAK_ID` (redesign_version.hpp) in the updater, About and the
+  report; linux-packages.sh and linux-flatpak.sh read the id from there. VideoLAN's "Chapter %zu" (was
+  "Chapter %ld") keeps its translations in the 110 catalogs; the Weblate catalogs exported against
+  `9c0729b2db` (2189 texts, 72 languages complete).
 - ✅ **0.9.5** (2026-12-07, an update release of every app: desktop, Android 0.9.5, Samsung TV 0.9.5): fixes as the issues bring them. #282 THIRD CAUSE (2026-12-07; the
   reporter wrote on 12-04 that it came back, with a recording: the mouse dead, the keyboard and the drawing
   alive, the seek bar's tool tip moving only when the application comes back): the interface's window was
@@ -1098,7 +1153,12 @@ What is being worked on, updated as it changes (2026-12-07):
     it, from the builds to the published release.
   - 🟢 CI: the macOS build with a compiler cache (ccache through VLC's `VLC_CCACHE_BINS_PATH`, a key a week): the
     Intel runner's 70 minutes were the wait of every release. The first run fills it; the next one took 97.6 % of its
-    compiles from it: 46 → 22 minutes on Apple Silicon.
+    compiles from it: 46 → 22 minutes on Apple Silicon. Seen 2026-12-10: Homebrew lists no ready-made ccache
+    for an Intel Mac any more, and the step's `brew install` stood for three hours on the Intel job (most likely
+    building it and all it needs from source; its output was hidden), holding the release. The step now takes the
+    ready-made package only (`--force-bottle`), shows the install's output, and after 10 minutes at most the job
+    goes on without ccache. The Intel job never asks Homebrew: it compiles in full again, about 70 minutes, and
+    skips the cache steps.
 - 🟢 About and the daily check (seen in the first dark screenshot of the macOS launch test: "GitHub was asked too
   often from this network" in red, on a runner that asked for nothing): About shows a failed check only when it was
   asked for, as the banner. Seen on Windows against a local server that answers 500: the daily check's request,

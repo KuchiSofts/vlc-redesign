@@ -7,6 +7,7 @@ import QtQuick
 
 import VLC.MainInterface
 import VLC.MediaLibrary
+import VLC.Network
 
 // The models of the library beside the video (CompactLibrary) that exist
 // only with the media library: registered with it (mainui.cpp), a view
@@ -69,15 +70,15 @@ Item {
 
     // The folders of the library (its entry points): the folders of Videos
     // and of Music > Songs (Figma 848:1996: "Shows", "Films", "My Songs")
-    readonly property MLFolderModel libraryFolders: MLFolderModel { ctx: MainCtx }
+    readonly property MLFoldersModel libraryFolders: MLFoldersModel { ctx: MainCtx }
     // the ones holding videos, songs (or nothing yet): Videos, Music > Songs
-    readonly property MLFolderModel videoFolders: MLFolderModel {
+    readonly property MLFoldersModel videoFolders: MLFoldersModel {
         ctx: models._section === "videos" ? MainCtx : null
-        kind: MLFolderModel.VideoFolders
+        kind: MLFoldersModel.VideoFolders
     }
-    readonly property MLFolderModel songFolders: MLFolderModel {
+    readonly property MLFoldersModel songFolders: MLFoldersModel {
         ctx: models._section === "songs" ? MainCtx : null
-        kind: MLFolderModel.AudioFolders
+        kind: MLFoldersModel.AudioFolders
     }
     Instantiator {
         id: libraryFolderEntries

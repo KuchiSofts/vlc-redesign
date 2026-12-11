@@ -38,7 +38,9 @@
 #import "../../packetizer/h264_slice.h"
 #import "../../packetizer/hxxx_nal.h"
 #import "../../packetizer/hxxx_sei.h"
+#import "../../packetizer/mpeg4video.h"
 #import "../../packetizer/vp9_frame.h"
+#import "../../packetizer/prores_frame.h"
 #import "../../packetizer/av1_obu.h"
 #import "vp9_repack.h"
 #import "pacer.h"
@@ -54,7 +56,6 @@
 #import <sys/sysctl.h>
 #import <mach/machine.h>
 
-#define VT_ALIGNMENT 16
 #define VT_RESTART_MAX 1
 
 #pragma mark - Compat
@@ -152,6 +153,7 @@ typedef struct decoder_sys_t
 
     OSType                      i_cvpx_format;
     bool                        b_cvpx_format_forced;
+    bool                        b_cvpx_format_fallback;
 
     date_t                      pts;
 
@@ -528,9 +530,7 @@ static bool ConfigureVoutHxxx(decoder_t *p_dec, const struct hxxx_helper *hh,
             p_dec->fmt_out.video.i_x_offset = i_offset_x;
             p_dec->fmt_out.video.i_y_offset = i_offset_y;
             p_dec->fmt_out.video.i_visible_width = i_vis_width;
-            p_dec->fmt_out.video.i_width = vlc_align(i_width, VT_ALIGNMENT);
             p_dec->fmt_out.video.i_visible_height = i_vis_height;
-            p_dec->fmt_out.video.i_height = vlc_align(i_height, VT_ALIGNMENT);
         }
         else return false;
     }
@@ -569,7 +569,9 @@ static bool VideoToolboxNeedsToRestartH264(decoder_t *p_dec,
     if (hxxx_helper_get_current_picture_size(hh, &ox, &oy, &w, &h, &vw, &vh) != VLC_SUCCESS)
         return true;
 
-    if (vw != p_dec->fmt_out.video.i_visible_width ||
+    if (ox != p_dec->fmt_out.video.i_x_offset ||
+        oy != p_dec->fmt_out.video.i_y_offset ||
+        vw != p_dec->fmt_out.video.i_visible_width ||
         vh != p_dec->fmt_out.video.i_visible_height)
         return true;
 
@@ -586,7 +588,7 @@ static bool VideoToolboxNeedsToRestartH264(decoder_t *p_dec,
         /* create new video format description */
         OSStatus status = CMVideoFormatDescriptionCreate(kCFAllocatorDefault,
                                                          p_sys->codec,
-                                                         vw, vh,
+                                                         ox + vw, oy + vh,
                                                          decoderConfiguration,
                                                          &newvideoFormatDesc);
         if (!status)
@@ -923,6 +925,56 @@ static CFDictionaryRef CopyDecoderExtradataMPEG4(decoder_t *p_dec)
         return NULL; /* MPEG4 without esds ? */
 }
 
+struct vt_mpeg4_context
+{
+    int i_profile;
+    bool b_late_start;
+};
+
+static bool InitMPEG4(decoder_t *p_dec)
+{
+    decoder_sys_t *p_sys = p_dec->p_sys;
+    struct vt_mpeg4_context *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return false;
+    ctx->i_profile = p_dec->fmt_in->i_profile;
+    if (ctx->i_profile == -1)
+        mpeg4video_get_profile(p_dec->fmt_in->p_extra, p_dec->fmt_in->i_extra,
+                               &ctx->i_profile);
+    ctx->b_late_start = ctx->i_profile == -1;
+    p_sys->p_codec_context = ctx;
+    return true;
+}
+
+static bool CodecSupportedMPEG4(decoder_t *p_dec)
+{
+    decoder_sys_t *p_sys = p_dec->p_sys;
+    struct vt_mpeg4_context *ctx = p_sys->p_codec_context;
+    return ctx->b_late_start || ctx->i_profile == PROFILE_MPEG4_SIMPLE;
+}
+
+static bool LateStartMPEG4(decoder_t *p_dec)
+{
+    decoder_sys_t *p_sys = p_dec->p_sys;
+    struct vt_mpeg4_context *ctx = p_sys->p_codec_context;
+    return ctx->b_late_start;
+}
+
+static block_t *ProcessBlockMPEG4(decoder_t *p_dec, block_t *p_block,
+                                  bool *pb_config_changed)
+{
+    decoder_sys_t *p_sys = p_dec->p_sys;
+    struct vt_mpeg4_context *ctx = p_sys->p_codec_context;
+    if (ctx->b_late_start)
+    {
+        mpeg4video_get_profile(p_block->p_buffer, p_block->i_buffer,
+                               &ctx->i_profile);
+        ctx->b_late_start = false;
+    }
+    *pb_config_changed = false;
+    return p_block;
+}
+
 /** VP9 Specific */
 
 struct vt_vp9_context
@@ -1047,11 +1099,15 @@ static bool ConfigureVoutVP9(decoder_t *p_dec)
     if (!p_dec->fmt_in->video.i_visible_width ||
         !p_dec->fmt_in->video.i_visible_height)
     {
-        fmt->i_visible_width = h->render_width_minus1 + 1;
-        fmt->i_width = vlc_align(h->frame_width_minus1 + 1, VT_ALIGNMENT);
-        fmt->i_visible_height = h->render_height_minus1 + 1;
-        fmt->i_height = vlc_align(h->frame_height_minus1 + 1, VT_ALIGNMENT);
+        fmt->i_visible_width = h->frame_width_minus1 + 1;
+        fmt->i_visible_height = h->frame_height_minus1 + 1;
     }
+
+    if (!p_dec->fmt_in->video.i_sar_num || !p_dec->fmt_in->video.i_sar_den)
+        vlc_ureduce(&fmt->i_sar_num, &fmt->i_sar_den,
+                    (uint64_t)(h->render_width_minus1 + 1) * (h->frame_height_minus1 + 1),
+                    (uint64_t)(h->render_height_minus1 + 1) * (h->frame_width_minus1 + 1),
+                    0);
 
     return true;
 }
@@ -1311,6 +1367,104 @@ static bool ConfigureVoutAV1(decoder_t *dec)
     return true;
 }
 
+/** ProRes Specific */
+
+static bool InitProRes(decoder_t *p_dec)
+{
+    decoder_sys_t *p_sys = p_dec->p_sys;
+    struct prores_frame_header *hdr = calloc(1, sizeof(*hdr));
+    if (!hdr)
+        return false;
+    p_sys->p_codec_context = hdr;
+    return true;
+}
+
+static bool LateStartProRes(decoder_t *p_dec)
+{
+    decoder_sys_t *p_sys = p_dec->p_sys;
+    const struct prores_frame_header *hdr = p_sys->p_codec_context;
+    return hdr->width == 0;
+}
+
+static block_t *ProcessBlockProRes(decoder_t *p_dec, block_t *p_block,
+                                   bool *pb_config_changed)
+{
+    decoder_sys_t *p_sys = p_dec->p_sys;
+    struct prores_frame_header *prev = p_sys->p_codec_context;
+
+    struct prores_frame_header hdr;
+    if (!prores_parse_frame_header(p_block->p_buffer, p_block->i_buffer, &hdr))
+    {
+        block_Release(p_block);
+        return NULL;
+    }
+
+    *pb_config_changed = hdr.width != prev->width ||
+                         hdr.height != prev->height ||
+                         hdr.chroma_format != prev->chroma_format;
+    *prev = hdr;
+    return p_block;
+}
+
+static bool VideoToolboxNeedsToRestartProRes(decoder_t *p_dec,
+                                             VTDecompressionSessionRef session)
+{
+    VLC_UNUSED(p_dec);
+    VLC_UNUSED(session);
+    return true;
+}
+
+static bool FillReorderInfoProRes(decoder_t *p_dec, const block_t *p_block,
+                                  frame_info_t *p_info)
+{
+    VLC_UNUSED(p_block);
+    decoder_sys_t *p_sys = p_dec->p_sys;
+    const struct prores_frame_header *hdr = p_sys->p_codec_context;
+
+    p_info->b_keyframe = true;
+    p_info->b_flush = true;
+    p_info->b_field = false;
+    p_info->b_progressive = hdr->interlace_mode == PRORES_PROGRESSIVE;
+    p_info->b_top_field_first = hdr->interlace_mode == PRORES_INTERLACED_TFF;
+    p_info->i_num_ts = 2;
+    return true;
+}
+
+static bool ConfigureVoutProRes(decoder_t *p_dec)
+{
+    decoder_sys_t *p_sys = p_dec->p_sys;
+    const struct prores_frame_header *hdr = p_sys->p_codec_context;
+    const video_format_t *in = &p_dec->fmt_in->video;
+    video_format_t *fmt = &p_dec->fmt_out.video;
+
+    video_color_primaries_t primaries;
+    video_transfer_func_t transfer;
+    video_color_space_t space;
+    video_color_range_t range;
+    prores_get_colorimetry(hdr, &primaries, &transfer, &space, &range);
+    if (in->primaries == COLOR_PRIMARIES_UNDEF)
+        fmt->primaries = primaries;
+    if (in->transfer == TRANSFER_FUNC_UNDEF)
+        fmt->transfer = transfer;
+    if (in->space == COLOR_SPACE_UNDEF)
+        fmt->space = space;
+    if (in->color_range == COLOR_RANGE_UNDEF)
+        fmt->color_range = range;
+
+    if (!in->i_visible_width || !in->i_visible_height)
+    {
+        fmt->i_visible_width = fmt->i_width = hdr->width;
+        fmt->i_visible_height = fmt->i_height = hdr->height;
+    }
+
+    if (!p_sys->b_cvpx_format_forced)
+        p_sys->i_cvpx_format = hdr->chroma_format == PRORES_CHROMA_444
+            ? kCVPixelFormatType_444YpCbCr10BiPlanarVideoRange
+            : kCVPixelFormatType_422YpCbCr10BiPlanarVideoRange;
+
+    return true;
+}
+
 /* !Codec Specific */
 
 static void DrainDPBLocked(decoder_t *p_dec, bool flush)
@@ -1467,32 +1621,50 @@ static CMVideoCodecType CodecPrecheck(decoder_t *p_dec)
             }
             return kCMVideoCodecType_AV1;
 
-#if !TARGET_OS_IPHONE
-        case VLC_CODEC_H263:
-            return kCMVideoCodecType_H263;
-
-            /* there are no DV or ProRes decoders on iOS, so bailout early */
         case VLC_CODEC_PRORES:
+        {
+            CMVideoCodecType codec;
             /* the VT decoder can't differentiate between the ProRes flavors, so we do it */
             switch (p_dec->fmt_in->i_original_fourcc) {
                 case VLC_FOURCC( 'a','p','4','c' ):
                 case VLC_FOURCC( 'a','p','4','h' ):
+                    codec = kCMVideoCodecType_AppleProRes4444;
+                    break;
+
                 case VLC_FOURCC( 'a','p','4','x' ):
-                    return kCMVideoCodecType_AppleProRes4444;
+                    codec = kCMVideoCodecType_AppleProRes4444XQ;
+                    break;
 
                 case VLC_FOURCC( 'a','p','c','h' ):
-                    return kCMVideoCodecType_AppleProRes422HQ;
+                    codec = kCMVideoCodecType_AppleProRes422HQ;
+                    break;
 
                 case VLC_FOURCC( 'a','p','c','s' ):
-                    return kCMVideoCodecType_AppleProRes422LT;
+                    codec = kCMVideoCodecType_AppleProRes422LT;
+                    break;
 
                 case VLC_FOURCC( 'a','p','c','o' ):
-                    return kCMVideoCodecType_AppleProRes422Proxy;
+                    codec = kCMVideoCodecType_AppleProRes422Proxy;
+                    break;
 
                 default:
-                    return kCMVideoCodecType_AppleProRes422;
+                    codec = kCMVideoCodecType_AppleProRes422;
+                    break;
             }
+            if (var_InheritBool(p_dec, "videotoolbox-hw-decoder-only") &&
+                !deviceSupportsHardwareDecode(codec))
+            {
+                msg_Warn(p_dec, "device doesn't support ProRes");
+                return 0;
+            }
+            return codec;
+        }
 
+#if !TARGET_OS_IPHONE
+        case VLC_CODEC_H263:
+            return kCMVideoCodecType_H263;
+
+            /* there are no DV decoders on iOS, so bailout early */
         case VLC_CODEC_DV:
             /* the VT decoder can't differentiate between PAL and NTSC, so we need to do it */
             switch (p_dec->fmt_in->i_original_fourcc) {
@@ -1691,8 +1863,8 @@ static int StartVideoToolbox(decoder_t *p_dec)
     OSStatus status = CMVideoFormatDescriptionCreate(
                                             kCFAllocatorDefault,
                                             p_sys->codec,
-                                            p_dec->fmt_out.video.i_visible_width,
-                                            p_dec->fmt_out.video.i_visible_height,
+                                            p_dec->fmt_out.video.i_width,
+                                            p_dec->fmt_out.video.i_height,
                                             decoderConfiguration,
                                             &p_sys->videoFormatDescription);
     if (status)
@@ -1968,6 +2140,11 @@ static int OpenDecoder(vlc_object_t *p_this)
             break;
 
         case kCMVideoCodecType_MPEG4Video:
+            p_sys->pf_codec_init = InitMPEG4;
+            p_sys->pf_codec_clean = free;
+            p_sys->pf_codec_supported = CodecSupportedMPEG4;
+            p_sys->pf_late_start = LateStartMPEG4;
+            p_sys->pf_process_block = ProcessBlockMPEG4;
             p_sys->pf_copy_extradata = CopyDecoderExtradataMPEG4;
             break;
 
@@ -1981,6 +2158,24 @@ static int OpenDecoder(vlc_object_t *p_this)
             p_sys->dpb.b_strict_reorder = true;
             p_sys->dpb.b_poc_based_reorder = false;
             p_sys->start_sync_state = STATE_BITSTREAM_WAITING_RAP;
+            break;
+
+        case kCMVideoCodecType_AppleProRes422Proxy:
+        case kCMVideoCodecType_AppleProRes422LT:
+        case kCMVideoCodecType_AppleProRes422:
+        case kCMVideoCodecType_AppleProRes422HQ:
+        case kCMVideoCodecType_AppleProRes4444:
+        case kCMVideoCodecType_AppleProRes4444XQ:
+            p_sys->pf_codec_init = InitProRes;
+            p_sys->pf_codec_clean = free;
+            p_sys->pf_late_start = LateStartProRes;
+            p_sys->pf_process_block = ProcessBlockProRes;
+            p_sys->pf_need_restart = VideoToolboxNeedsToRestartProRes;
+            p_sys->pf_configure_vout = ConfigureVoutProRes;
+            p_sys->pf_fill_reorder_info = FillReorderInfoProRes;
+            p_sys->dpb.b_strict_reorder = true;
+            p_sys->dpb.b_poc_based_reorder = false;
+            p_sys->start_sync_state = STATE_BITSTREAM_SYNCED;
             break;
 
         default:
@@ -2145,8 +2340,10 @@ static int ConfigureVout(decoder_t *p_dec)
         p_dec->fmt_out.video.i_visible_height = p_dec->fmt_out.video.i_height;
     }
 
-    p_dec->fmt_out.video.i_width = vlc_align(p_dec->fmt_out.video.i_width, VT_ALIGNMENT);
-    p_dec->fmt_out.video.i_height = vlc_align(p_dec->fmt_out.video.i_height, VT_ALIGNMENT);
+    p_dec->fmt_out.video.i_width = p_dec->fmt_out.video.i_x_offset +
+                                   p_dec->fmt_out.video.i_visible_width;
+    p_dec->fmt_out.video.i_height = p_dec->fmt_out.video.i_y_offset +
+                                    p_dec->fmt_out.video.i_visible_height;
 
     return VLC_SUCCESS;
 }
@@ -2707,13 +2904,25 @@ static int UpdateVideoFormat(decoder_t *p_dec, CVPixelBufferRef imageBuffer)
             case VLC_CODEC_CVPX_NV24:
             case VLC_CODEC_CVPX_P210:
             case VLC_CODEC_CVPX_P410:
+                if (p_sys->i_cvpx_format != 0 && !p_sys->b_cvpx_format_forced)
+                {
+                    msg_Warn(p_dec, "vout can't handle the %4.4s chroma, "
+                             "restarting with a fallback chroma",
+                             (const char *)&p_dec->fmt_out.i_codec);
+                    p_sys->i_cvpx_format = GetBestChroma(1, 10, 10);
+                    p_sys->b_cvpx_format_forced = true;
+                    p_sys->b_cvpx_format_fallback = true;
+                    p_sys->vtsession_status = VTSESSION_STATUS_RESTART;
+                    break;
+                }
                 msg_Warn(p_dec, "vout can't handle the %4.4s chroma, "
                          "falling back to software decoding",
                          (const char *)&p_dec->fmt_out.i_codec);
                 p_sys->vtsession_status = VTSESSION_STATUS_ABORT;
                 break;
             default:
-                p_sys->vtsession_status = VTSESSION_STATUS_VOUT_FAILURE;
+                p_sys->vtsession_status = p_sys->b_cvpx_format_fallback
+                    ? VTSESSION_STATUS_ABORT : VTSESSION_STATUS_VOUT_FAILURE;
                 break;
         }
         return -1;
@@ -2774,6 +2983,8 @@ static void DecoderCallback(void *decompressionOutputRefCon,
         goto end;
 
     if (unlikely(!p_sys->b_format_propagated)) {
+        if (p_sys->vtsession_status == VTSESSION_STATUS_RESTART)
+            goto end;
         p_sys->b_format_propagated =
             UpdateVideoFormat(p_dec, imageBuffer) == VLC_SUCCESS;
 

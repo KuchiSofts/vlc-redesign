@@ -5817,8 +5817,8 @@ msgstr "上一个标题"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "章节 %ld"
+msgid "Chapter %zu"
+msgstr "章节 %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59
@@ -40197,3 +40197,11 @@ msgstr "移除图片"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "无法删除该文件。"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "用双指捏合手势调节音量"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "在触控板上，在音量控件上双指捏合可调节音量：双指张开调高，双指合拢调低。"

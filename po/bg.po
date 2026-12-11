@@ -6074,8 +6074,8 @@ msgstr "Предишно заглавие"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Глава %ld"
+msgid "Chapter %zu"
+msgstr "Глава %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59
@@ -41146,3 +41146,11 @@ msgstr "Премахване на изображението"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "Файлът не можа да бъде изтрит."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Промяна на силата на звука с щипване"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "На сензорен панел щипване върху регулатора на звука променя силата на звука: разтварянето на пръстите я увеличава, събирането им я намалява."

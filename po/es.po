@@ -6126,8 +6126,8 @@ msgstr "Título anterior"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Capítulo %ld"
+msgid "Chapter %zu"
+msgstr "Capítulo %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59
@@ -41582,3 +41582,11 @@ msgstr "Quitar imagen"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "No se pudo eliminar el archivo."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Cambiar el volumen con un pellizco"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "En un panel táctil, un pellizco sobre el control de volumen cambia el volumen: separar los dedos lo sube y juntarlos lo baja."

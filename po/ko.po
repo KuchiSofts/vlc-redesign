@@ -5948,8 +5948,8 @@ msgstr "이전 타이틀"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "챕터 %ld"
+msgid "Chapter %zu"
+msgstr "챕터 %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59
@@ -40820,3 +40820,11 @@ msgstr "사진 제거"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "파일을 삭제할 수 없습니다."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "핀치로 볼륨 변경"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "트랙패드에서 볼륨 컨트롤 위에서 핀치하면 볼륨이 바뀝니다. 손가락을 벌리면 커지고 오므리면 작아집니다."

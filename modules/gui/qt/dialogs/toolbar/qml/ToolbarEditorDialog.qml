@@ -36,7 +36,6 @@ Controls.Popup {
 
     signal unload()
     property bool saved: false
-    property bool previousGlobalShortcuts: true
     // Held by the content item: the popup is not an item, the contexts of
     // the controls (and of the editor views reparented here) look for one
     // up their parent items, and without one they draw in magenta
@@ -140,8 +139,7 @@ Controls.Popup {
     onOpened: {
         VLCStyle.customizing = true
         saved = false
-        previousGlobalShortcuts = MainCtx.useGlobalShortcuts
-        MainCtx.useGlobalShortcuts = false
+        MainCtx.holdGlobalShortcuts(root, true)
         // Retain the current profile as the rollback point for Cancel/Escape.
         MainCtx.controlbarProfileModel.save(false)
         MainCtx.controlbarProfileModel.editing = true
@@ -161,7 +159,7 @@ Controls.Popup {
         MainCtx.controlbarProfileModel.editing = false
         if (!saved)
             MainCtx.controlbarProfileModel.reload()
-        MainCtx.useGlobalShortcuts = previousGlobalShortcuts
+        MainCtx.holdGlobalShortcuts(root, false)
         // opened from the library: back to it (unless something plays now)
         if (VLCStyle.customizeFromLibrary) {
             VLCStyle.customizeFromLibrary = false

@@ -24,6 +24,7 @@
 #ifndef QVLC_MAIN_INTERFACE_H_
 #define QVLC_MAIN_INTERFACE_H_
 
+#include "util/singleton.hpp"
 #include "qt.hpp"
 
 #include <QLockFile>
@@ -59,6 +60,7 @@ Q_MOC_INCLUDE( "medialibrary/medialib.hpp" )
 Q_MOC_INCLUDE( "player/player_controller.hpp" )
 Q_MOC_INCLUDE( "util/color_scheme_model.hpp" )
 Q_MOC_INCLUDE( "style/systempalette.hpp" )
+Q_MOC_INCLUDE( "util/varchoicemodel.hpp" )
 #ifdef UPDATE_CHECK
 Q_MOC_INCLUDE( "dialogs/help/help.hpp" )
 #endif
@@ -120,9 +122,11 @@ public:
 
 };
 
-class MainCtx : public QObject
+class MainCtx : public QObject, public QMLSingleton<MainCtx>
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
 
     Q_PROPERTY(double playerPlaylistWidth READ getPlayerPlaylistWidth WRITE setPlayerPlaylistWidth NOTIFY playerPlaylistWidthChanged FINAL)
     Q_PROPERTY(SidePanelCtx* playqueuePanel READ getPlayqueuePanel CONSTANT FINAL)
@@ -220,6 +224,9 @@ class MainCtx : public QObject
     // "Move the window by dragging the video" of the settings (discussion
     // #285; off unless turned on)
     Q_PROPERTY(bool videoDragWindow READ videoDragWindow NOTIFY videoDragWindowChanged FINAL)
+    // "Change the volume with a pinch" of the settings (discussion #297; off
+    // unless turned on)
+    Q_PROPERTY(bool volumePinch READ volumePinch NOTIFY volumePinchChanged FINAL)
     Q_PROPERTY(int volumeMeterPosition READ volumeMeterPosition NOTIFY volumeMeterPositionChanged FINAL)
     // a volume slider in sight is used (under the pointer, dragged): it shows
     // the volume itself, the meter (VolumeMeter.qml) does not
@@ -294,10 +301,13 @@ class MainCtx : public QObject
     Q_PROPERTY(UpdateModel* updateModel READ getUpdateModel CONSTANT FINAL)
 #endif
 
-public:
+protected:
     /* tors */
     MainCtx(qt_intf_t *);
     virtual ~MainCtx();
+    friend class QMLSingleton<MainCtx>;
+
+public:
 
     static const QEvent::Type ToolbarsNeedRebuild;
     static constexpr double MIN_INTF_USER_SCALE_FACTOR = 0.3;
@@ -458,8 +468,16 @@ public:
     inline void setDialogFilePath(const QUrl& filepath ){ m_dialogFilepath = filepath; }
     inline bool hasAcrylicSurface() const { return m_hasAcrylicSurface; }
     inline void reloadFromSettings() { loadFromSettingsImpl(true); }
-    inline bool getUseGlobalShortcuts() const { return m_useGlobalShortcuts; }
+    inline bool getUseGlobalShortcuts() const { return m_useGlobalShortcuts && m_shortcutHolders.isEmpty(); }
     void setUseGlobalShortcuts(bool useGlobalShortcuts );
+    // A popup that takes the keyboard turns the window's shortcuts off for
+    // as long as it is open, and so does a field while it is typed in. Each
+    // is listed by itself, so two that overlap may close in any order.
+    // (Keeping the switch met at opening and writing it back at closing left
+    // the shortcuts off for the rest of the session when the one opened
+    // first closed first: the tracks panel and the dialog it opens.)
+    Q_INVOKABLE void holdGlobalShortcuts(QObject *holder, bool hold);
+    void releaseGlobalShortcuts(QObject *holder) { holdGlobalShortcuts(holder, false); }
     inline int maxVolume() const { return m_maxVolume; }
 
     inline float safeArea() const { return m_safeArea; }
@@ -492,6 +510,15 @@ public:
     int videoFrame() const { return m_videoFrame; }
     bool videoFrameAutoHide() const { return m_videoFrameAutoHide; }
     bool videoDragWindow() const { return m_videoDragWindow; }
+    bool volumePinch() const { return m_volumePinch; }
+    // (discussion #297) a volume control has the pointer over it, or no
+    // longer: VolumeWidget.qml says so while the option is on
+    Q_INVOKABLE void setVolumePinchOver(QObject *control, bool over);
+    // the option is on and that place of the window is on one of them: the
+    // pinch there, and Windows' Ctrl + wheel for it, are the volume's. The
+    // place is asked, not the hover alone: a touch can leave a hover set
+    // with no pointer there.
+    Q_INVOKABLE bool volumePinchAt(const QPointF &scenePos) const;
     // where the volume meter shows: 0 by the direction of the language,
     // 1 right side, 2 left side, 3 top right corner, 4 top left corner
     int volumeMeterPosition() const { return m_volumeMeterPosition; }
@@ -855,6 +882,7 @@ protected:
     float                m_pinOpacity       = 1.0f;
 
     bool                 m_useGlobalShortcuts = true;
+    QList<QPointer<QObject>> m_shortcutHolders;
     QUrl                 m_dialogFilepath; /* Last path used in dialogs */
 
     /* States */
@@ -902,6 +930,8 @@ protected:
     int m_videoFrame = 1;
     bool m_videoFrameAutoHide = false;
     bool m_videoDragWindow = false;
+    bool m_volumePinch = false;
+    QList<QPointer<QObject>> m_volumePinchControls;
     int m_volumeMeterPosition = 0;
     bool m_volumeSliderActive = false;
     bool m_clickPauses = true;
@@ -1096,6 +1126,7 @@ signals:
     void doubleClickActionChanged();
     void videoFrameChanged();
     void videoDragWindowChanged();
+    void volumePinchChanged();
     void volumeMeterPositionChanged();
     void volumeSliderActiveChanged();
     void clickPausesChanged();

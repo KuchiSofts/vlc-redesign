@@ -40,7 +40,6 @@ Dialog {
     property bool _discarding: false
     // The last attempt to keep the changes failed (Discard changes shows)
     property bool applyFailed: false
-    property bool previousGlobalShortcuts: true
     property bool advancedExpanded: false
     // Edit Sidebar (Interface), made when first opened
     property var _sidebarDialog: null
@@ -141,8 +140,7 @@ Dialog {
         saved = false
         applyFailed = false
         _discarding = false
-        previousGlobalShortcuts = MainCtx.useGlobalShortcuts
-        MainCtx.useGlobalShortcuts = false
+        MainCtx.holdGlobalShortcuts(root, true)
         config.refresh()
         appearance.begin()
         subtitleLanguages.begin()
@@ -157,7 +155,7 @@ Dialog {
         commit()
         inlineEffects.cancel()
         audioOutputPreview.cancel()
-        MainCtx.useGlobalShortcuts = previousGlobalShortcuts
+        MainCtx.holdGlobalShortcuts(root, false)
     }
     // VLC quits with the window open (its close button, Quit): the changes
     // are kept as a close keeps them (the window is destroyed unclosed)

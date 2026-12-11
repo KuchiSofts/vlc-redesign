@@ -90,7 +90,8 @@ After the push to the public repository, before the release is published:
 7. **Windows ARM64 release files**: `make-release.ps1 -Arch aarch64` on the release PC (`-winarm64.zip`,
    `-winarm64-setup.exe`, `-winarm64-delta-from-*.vrdelta`, one `SHA256SUMS.txt` for both architectures), then
    `ci/pe-check.py <package> --arch arm64` on the package it used.
-8. Once 1 and 6 have passed: `continue-on-error` off in `build-macos.yml`; the plan, the roadmap and
+8. Once 1 and 6 have passed: the job's `continue-on-error` off in `build-macos.yml` (the one of its Tools step
+   stays); the plan, the roadmap and
    `platforms.yml` say macOS and Windows ARM64 run (and which checks were by hand).
 
 ## A full release or an update release

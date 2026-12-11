@@ -12,7 +12,7 @@
 // the updater and read by extras/juxtopposed/make-release.ps1: the release
 // it is, or the one it prepares (raised once the work for it starts, so a
 // build made in between does not read as the release before).
-#define VLC_REDESIGN_VERSION "0.9.5"
+#define VLC_REDESIGN_VERSION "0.9.6"
 // The product's name where the app names itself (window title, tray, message
 // boxes, the top bars, About): VideoLAN's trademark policy allows "VLC media
 // player" for GPL redistributions, and no use of the name "VideoLAN"
@@ -20,4 +20,8 @@
 // names, folders and keys stay "VLC Redesign": an update must find them.)
 #define VLC_REDESIGN_NAME "VLC Media Player Redesign"
 #define VLC_REDESIGN_REPO "KuchiSofts/vlc-redesign"
+// The id of the program's own Flatpak (extras/juxtopposed/linux-flatpak.sh):
+// FLATPAK_ID is compared with it, not only looked for, since a copy started
+// from inside another program's sandbox has that program's id.
+#define VLC_REDESIGN_FLATPAK_ID "org.kuchisofts.VLCRedesign"
 #define VLC_REDESIGN_REPO_URL "https://github.com/" VLC_REDESIGN_REPO

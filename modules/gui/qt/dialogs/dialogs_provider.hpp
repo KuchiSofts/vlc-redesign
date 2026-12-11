@@ -57,6 +57,8 @@
 
 #include <vlc_es.h>
 
+Q_MOC_INCLUDE(<QWindow>)
+
 #define TITLE_EXTENSIONS_MEDIA qtr( "Media Files" )
 #define TITLE_EXTENSIONS_VIDEO qtr( "Video Files" )
 #define TITLE_EXTENSIONS_AUDIO qtr( "Audio Files" )
@@ -79,6 +81,7 @@ enum {
 };
 
 class QEvent;
+class QWindow;
 class QSignalMapper;
 class VLCMenuBar;
 
@@ -99,11 +102,13 @@ class EpgDialog;
 class UpdateDialog;
 class PrefsDialog;
 
-class DialogsProvider : public QObject, public Singleton<DialogsProvider>
+class DialogsProvider : public QObject, public QMLSingleton<DialogsProvider>
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
     friend class VLCMenuBar;
-    friend class Singleton<DialogsProvider>;
+    friend class QMLSingleton<DialogsProvider>;
 
 public:
     enum Mode
@@ -132,16 +137,6 @@ public:
     Q_PROPERTY(bool updateDialogVisible READ updateDialogVisible NOTIFY updateDialogVisibleChanged FINAL)
 #endif
 
-    static DialogsProvider *getInstance()
-    {
-        const auto instance = Singleton<DialogsProvider>::getInstance<false>();
-        assert( instance );
-        return instance;
-    }
-    static DialogsProvider *getInstance( qt_intf_t *p_intf )
-    {
-        return Singleton<DialogsProvider>::getInstance( p_intf );
-    }
     QStringList showSimpleOpen( const QString& help = QString(),
                                 int filters = EXT_FILTER_MEDIA |
                                 EXT_FILTER_VIDEO | EXT_FILTER_AUDIO |
@@ -189,6 +184,7 @@ private:
     // A playlist file chosen by the user and the export module of its
     // type (empty: cancelled)
     QString askPlaylistFile( const QString& title, const char **module, bool m3uOnly = false );
+    void openFileGenericDialog( intf_dialog_args_t * );
 
     qt_intf_t *p_intf;
 
@@ -332,8 +328,6 @@ public slots:
     void epgDialog();
     void setPopupMenu();
     void destroyPopupMenu();
-
-    void openFileGenericDialog( intf_dialog_args_t * );
 
     void simpleOpenDialog( bool start = true );
 

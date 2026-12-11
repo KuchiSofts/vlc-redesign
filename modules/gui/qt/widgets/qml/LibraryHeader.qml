@@ -602,18 +602,9 @@ T.ToolBar {
                     }
                     Accessible.searchEdit: true
 
-                    property bool previousGlobalShortcuts: true
-                    onActiveFocusChanged: {
-                        if (activeFocus) {
-                            previousGlobalShortcuts = MainCtx.useGlobalShortcuts
-                            MainCtx.useGlobalShortcuts = false
-                        } else {
-                            MainCtx.useGlobalShortcuts = previousGlobalShortcuts
-                        }
-                    }
-                    Component.onDestruction: {
-                        if (activeFocus) MainCtx.useGlobalShortcuts = previousGlobalShortcuts
-                    }
+                    // (the window's shortcuts are off while this is typed in;
+                    // destroyed with the keyboard, it is taken off the list)
+                    onActiveFocusChanged: MainCtx.holdGlobalShortcuts(searchField, activeFocus)
                 }
 
                 // empties the field (shown while it holds text)

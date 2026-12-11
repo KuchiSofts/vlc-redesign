@@ -6001,8 +6001,8 @@ msgstr "Eelmine pealkiri"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Peatükk %ld"
+msgid "Chapter %zu"
+msgstr "Peatükk %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59
@@ -40632,3 +40632,11 @@ msgstr "Eemalda pilt"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "Faili ei õnnestunud kustutada."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Helitugevuse muutmine sõrmede kokku-lahku liigutamisega"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Puuteplaadil muudab sõrmede kokku- või lahkuliigutamine helitugevuse nupu kohal helitugevust: sõrmede lahkuviimine teeb heli valjemaks, kokkuviimine vaiksemaks."

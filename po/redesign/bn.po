@@ -1316,8 +1316,8 @@ msgstr "জুম: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "অধ্যায় %ld"
+msgid "Chapter %zu"
+msgstr "অধ্যায় %zu"
 
 #: src/player/player.c:1848
 #, c-format
@@ -3128,6 +3128,14 @@ msgstr "ভিডিও টেনে উইন্ডো সরান"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "উইন্ডো সরাতে ভিডিওটি মাউসের বাম বোতাম দিয়ে টানুন, শিরোনাম বারের মতো। ভিডিওতে ক্লিক ও ডাবল ক্লিক আগের মতোই কাজ করে। ভিডিওর ভেতরেই টানতে (360-ডিগ্রি ভিডিও) Shift চেপে ধরে রাখুন। পর্দা জুড়ে প্রদর্শনে নয়।"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "পিঞ্চ করে ভলিউম পরিবর্তন করুন"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "ট্র্যাকপ্যাডে ভলিউম নিয়ন্ত্রণের উপর পিঞ্চ করলে ভলিউম পরিবর্তন হয়: আঙুল ছড়ালে বাড়ে, আঙুল কাছে আনলে কমে।"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259

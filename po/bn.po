@@ -5939,8 +5939,8 @@ msgstr "পূর্ববর্তী শিরোনাম"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "অধ্যায় %ld"
+msgid "Chapter %zu"
+msgstr "অধ্যায় %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59
@@ -40619,3 +40619,11 @@ msgstr "ছবি সরান"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "ফাইলটি মোছা যায়নি।"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "পিঞ্চ করে ভলিউম পরিবর্তন করুন"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "ট্র্যাকপ্যাডে ভলিউম নিয়ন্ত্রণের উপর পিঞ্চ করলে ভলিউম পরিবর্তন হয়: আঙুল ছড়ালে বাড়ে, আঙুল কাছে আনলে কমে।"

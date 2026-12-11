@@ -6083,8 +6083,8 @@ msgstr "Forrige titel"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Kapitel %ld"
+msgid "Chapter %zu"
+msgstr "Kapitel %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59
@@ -41359,3 +41359,11 @@ msgstr "Fjern billede"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "Filen kunne ikke slettes."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Skift lydstyrke med et knib"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "På en pegeplade ændrer et knib over lydstyrkekontrollen lydstyrken: spred fingrene for at skrue op, og saml dem for at skrue ned."

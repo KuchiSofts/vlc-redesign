@@ -5906,7 +5906,7 @@ msgstr "Isahluko/isihloko sesdlule"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
+msgid "Chapter %zu"
 msgstr ""
 
 #: src/player/player.c:991

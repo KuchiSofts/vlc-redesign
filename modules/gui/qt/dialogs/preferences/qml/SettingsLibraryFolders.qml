@@ -26,7 +26,7 @@ Column {
     topPadding: px(6)
     bottomPadding: px(6)
 
-    Network.MLFolderModel {
+    Network.MLFoldersModel {
         id: folders
         ctx: MainCtx
         onOperationFailed: (op, url) => {

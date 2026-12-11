@@ -16,14 +16,14 @@
 #include "maininterface/mainctx.hpp"
 
 namespace {
+// The window's shortcuts are off while the system's dialog is open
 struct ShortcutGuard {
     MainCtx* ctx;
-    bool previous;
-    explicit ShortcutGuard(MainCtx* context)
-        : ctx(context), previous(ctx && ctx->getUseGlobalShortcuts()) {
-        if (ctx) ctx->setUseGlobalShortcuts(false);
+    QObject holder;
+    explicit ShortcutGuard(MainCtx* context) : ctx(context) {
+        if (ctx) ctx->holdGlobalShortcuts(&holder, true);
     }
-    ~ShortcutGuard() { if (ctx) ctx->setUseGlobalShortcuts(previous); }
+    ~ShortcutGuard() { if (ctx) ctx->holdGlobalShortcuts(&holder, false); }
 };
 }
 

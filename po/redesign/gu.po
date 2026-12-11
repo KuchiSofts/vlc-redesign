@@ -1303,8 +1303,8 @@ msgstr "ઝૂમ: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "પ્રકરણ %ld"
+msgid "Chapter %zu"
+msgstr "પ્રકરણ %zu"
 
 #: src/player/player.c:1848
 #, c-format
@@ -3106,6 +3106,14 @@ msgstr "વિડિયો ખેંચીને વિન્ડો ખસેડ
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "વિન્ડો ખસેડવા વિડિયોને માઉસના ડાબા બટનથી ખેંચો, શીર્ષક પટ્ટીની જેમ. વિડિયો પર ક્લિક અને ડબલ ક્લિક પહેલાંની જેમ જ કામ કરે છે. વિડિયોની અંદર જ ખેંચવા માટે (360-ડિગ્રી વિડિયો) Shift દબાવી રાખો. સંપૂર્ણસ્ક્રીનમાં નહીં."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "પિંચ વડે અવાજ બદલો"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "ટ્રેકપેડ પર, અવાજ નિયંત્રણ પર પિંચ કરવાથી અવાજ બદલાય છે: આંગળીઓ દૂર કરવાથી તે વધે છે, આંગળીઓ નજીક લાવવાથી તે ઘટે છે."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259

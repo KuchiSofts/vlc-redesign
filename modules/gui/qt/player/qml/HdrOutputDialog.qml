@@ -14,7 +14,6 @@ import VLC.Widgets as Widgets
 Controls.Popup {
     id: root
     objectName: "hdrOutputDialog"
-    property bool previousShortcuts: true
 
     function px(value) { return VLCStyle.dp(value, VLCStyle.scale) }
     function c(dark, light) { return VLCStyle.redesign.color(dark, light) }
@@ -26,8 +25,8 @@ Controls.Popup {
     // a press outside only closes it: the video under it does not pause
     modal: true
     dim: false
-    onOpened: { previousShortcuts = MainCtx.useGlobalShortcuts; MainCtx.useGlobalShortcuts = false }
-    onClosed: MainCtx.useGlobalShortcuts = previousShortcuts
+    onOpened: MainCtx.holdGlobalShortcuts(root, true)
+    onClosed: MainCtx.holdGlobalShortcuts(root, false)
     HdrOutput { id: output; ctx: MainCtx }
     background: null
     contentItem: Column {

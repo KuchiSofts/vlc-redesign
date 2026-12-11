@@ -38,7 +38,7 @@ QVariant DialogsProvider::getTextDialog(QWidget *parent,
 
     QString ret;
     int answer;
-    DialogsProvider *provider = Singleton<DialogsProvider>::getInstance<false>();
+    DialogsProvider *provider = DialogsProvider::getInstance();
     if (parent || !provider)
         answer = RedesignMessageBox::ask(provider ? provider->p_intf : nullptr, message, parent, &ret);
     else

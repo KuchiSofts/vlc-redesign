@@ -5943,8 +5943,8 @@ msgstr "Teitl Diwethaf"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Pennod %ld"
+msgid "Chapter %zu"
+msgstr "Pennod %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59
@@ -40422,3 +40422,11 @@ msgstr "Tynnu llun"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "Methu dileu'r ffeil."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Newid uchder y sain gyda phinsiad"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Ar bad cyffwrdd, mae pinsio dros y rheolydd sain yn newid uchder y sain: mae lledu'r bysedd yn ei godi, a dod â'r bysedd at ei gilydd yn ei ostwng."

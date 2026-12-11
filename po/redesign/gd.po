@@ -1349,8 +1349,8 @@ msgstr "Sùm: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Caibideal %ld"
+msgid "Chapter %zu"
+msgstr "Caibideal %zu"
 
 #: src/player/player.c:1848
 #, c-format
@@ -3226,6 +3226,14 @@ msgstr "Gluais an uinneag le slaodadh a’ video"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "Slaod a’ video le putan clì na luchaige airson an uinneag a ghluasad, mar le bàr an tiotail. Obraichidh briogaidhean is briogaidhean dùbailte air a’ video mar a b’ àbhaist. Airson slaodadh am broinn a’ video fhèin (video 360 ceum), cùm Shift sìos. Chan ann air làn-sgrìn."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Atharraich àirde na fuaime le gluasad dà chorraig"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Air pada-suathaidh, atharraichidh gluasad dà chorraig os cionn smachd na fuaime àirde na fuaime: àrdaichidh sgaoileadh nan corragan i, agus ìslichidh toirt nan corragan ri chèile i."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259

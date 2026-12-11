@@ -42,6 +42,10 @@
 #include <gnutls/gnutls.h>
 #include <gnutls/x509.h>
 
+#if defined(__linux__) && !defined(__ANDROID__)
+# include "ca_bundle.h"
+#endif
+
 typedef struct vlc_tls_gnutls
 {
     vlc_tls_t tls;
@@ -584,6 +588,21 @@ static int OpenClient(vlc_tls_client_t *crd)
                     "from %s: %s", "system", gnutls_strerror(val));
         else
             msg_Dbg(crd, "loaded %d trusted CAs from %s", val, "system");
+#if defined(__linux__) && !defined(__ANDROID__)
+        /* None: a GnuTLS that came with the package looks for the file where
+         * the distribution it was built on keeps it (ca_bundle.h) */
+        const char *file = (val <= 0) ? vlc_redesign_ca_bundle() : NULL;
+        if (file != NULL)
+        {
+            val = gnutls_certificate_set_x509_trust_file(x509, file,
+                                                         GNUTLS_X509_FMT_PEM);
+            if (val < 0)
+                msg_Err(crd, "cannot load trusted Certificate Authorities "
+                        "from %s: %s", file, gnutls_strerror(val));
+            else
+                msg_Dbg(crd, "loaded %d trusted CAs from %s", val, file);
+        }
+#endif
     }
 
     char *dir = var_InheritString(crd, "gnutls-dir-trust");

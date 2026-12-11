@@ -1337,8 +1337,8 @@ msgstr "Масштаб: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Частина %ld"
+msgid "Chapter %zu"
+msgstr "Частина %zu"
 
 #: src/player/player.c:1848
 #, c-format
@@ -3181,6 +3181,14 @@ msgstr "Переміщувати вікно перетягуванням від�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "Перетягніть відео лівою кнопкою миші, щоб перемістити вікно, як за заголовок. Клацання та подвійні клацання по відео працюють як раніше. Щоб перетягувати всередині самого відео (360-градусного), утримуйте Shift. Не в повноекранному режимі."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Змінювати гучність щипком"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "На трекпаді щипок над регулятором гучності змінює гучність: розведіть пальці, щоб зробити гучніше, зведіть, щоб зробити тихіше."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259

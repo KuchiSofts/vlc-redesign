@@ -5899,8 +5899,8 @@ msgstr "अघिल्लो शीर्षक"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "अध्याय %ld"
+msgid "Chapter %zu"
+msgstr "अध्याय %zu"
 
 #: src/player/player.c:991
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:59
@@ -40213,3 +40213,11 @@ msgstr "चित्र हटाउनुहोस्"
 #: modules/gui/qt/player/trash_state.cpp
 msgid "The file could not be deleted."
 msgstr "फाइल मेटाउन सकिएन।"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "पिन्च गरेर भोल्युम परिवर्तन गर्नुहोस्"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "ट्र्याकप्याडमा, भोल्युम नियन्त्रणमाथि पिन्च गर्दा भोल्युम परिवर्तन हुन्छ: औँलाहरू टाढा लैजाँदा बढ्छ, नजिक ल्याउँदा घट्छ।"

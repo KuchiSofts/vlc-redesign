@@ -1346,8 +1346,8 @@ msgstr "Zoomaus: x%.2f"
 
 #: src/player/player.c:978
 #, c-format
-msgid "Chapter %ld"
-msgstr "Luku %ld"
+msgid "Chapter %zu"
+msgstr "Luku %zu"
 
 #: src/player/player.c:1848
 #, c-format
@@ -3180,6 +3180,14 @@ msgstr "Siirrä ikkunaa vetämällä videota"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Drag the video with the left mouse button to move the window, as with its title bar. Clicks and double clicks on the video work as before. To drag inside the video itself (a 360-degree video), hold Shift. Not in fullscreen."
 msgstr "Vedä videota hiiren vasemmalla painikkeella siirtääksesi ikkunaa kuten otsikkopalkista. Napsautukset ja kaksoisnapsautukset videossa toimivat kuten ennenkin. Pidä Vaihto painettuna vetääksesi itse videon sisällä (360 asteen video). Ei koko näytön tilassa."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Change the volume with a pinch"
+msgstr "Muuta äänenvoimakkuutta nipistämällä"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
+msgstr "Kosketuslevyllä nipistys äänenvoimakkuuden säätimen päällä muuttaa äänenvoimakkuutta: sormien levittäminen lisää sitä ja sormien lähentäminen vähentää sitä."
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:280
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:259

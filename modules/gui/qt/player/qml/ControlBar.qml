@@ -367,7 +367,10 @@ T.Pane {
                 // the video and the empty parts of a page and of the bar take
                 // no focus, and the field stayed open with the shortcuts held.
                 // Over the whole window while the typing lasts, taking
-                // nothing: the press goes on to what it is on.
+                // nothing: the press goes on to what it is on. (A PointHandler,
+                // which only watches. A TapHandler accepts the mouse's press,
+                // and the items under it then got none: a button needed a
+                // second click and the caret could not be placed.)
                 Item {
                     id: pressElsewhere
                     parent: mediaTime.Window.contentItem
@@ -375,11 +378,10 @@ T.Pane {
                     z: 1
                     visible: mediaTime.editing
 
-                    TapHandler {
+                    PointHandler {
                         acceptedButtons: Qt.AllButtons
-                        gesturePolicy: TapHandler.DragThreshold
-                        onPressedChanged: {
-                            if (!pressed)
+                        onActiveChanged: {
+                            if (!active)
                                 return
                             const place = mediaTime.mapFromItem(pressElsewhere, point.position)
                             if (!mediaTime.contains(place))

@@ -244,10 +244,15 @@ T.Pane {
 
                 Layout.preferredWidth: (effectiveTextPosition === ControlBar.TimeTextPosition.LeftRightSlider) ? VLCStyle.redesign.timeWidth : -1
 
+                // The time shown. A property of its own: the label draws no text
+                // while the field lies over it, and the padding, the field and a
+                // screen reader still go by the time.
+                property string timeText
+
                 Binding {
                     when: mediaTime.visible
                     restoreMode: Binding.RestoreNone
-                    mediaTime.text: {
+                    mediaTime.timeText: {
                         // nothing plays (the bar of the library kept shown): the
                         // empty time of formatHMS(), not the 0 of the last stop
                         if (!Player.isStarted)
@@ -258,11 +263,12 @@ T.Pane {
                                                             | (length.isSubSecond() ? VLCTick.SubSecondFormattedAsMS : 0))
                     }
                 }
-                // (the colour of the two times: the length copies it. Not
-                // transparent while the field lies over this text: the length
-                // went away with it, and a theme's colour of the time took the
-                // transparency off, the running time showing under the typed
-                // one. The cover under the field hides this text.)
+                // (no text while the time is typed. It was text made transparent:
+                // the length copies this colour and went away with it, and a
+                // theme's colour of the time took the transparency off, the
+                // running time showing under the typed one. No theme sets a text.)
+                text: editing ? "" : timeText
+                Accessible.name: timeText
                 color: VLCStyle.redesign.color(VLCStyle.redesign.textMuted, "#2e2e2e", theme.palette?.isDark ?? VLCStyle.darkPalette.isDark)
                 font: timeTextMetrics.font
 
@@ -325,7 +331,7 @@ T.Pane {
                     MainCtx.holdGlobalShortcuts(mediaTime, editing)
                     if (editing) {
                         invalid = false
-                        timeInput.text = Player.length.isSubSecond() ? String(Player.time.toMilliseconds() / 1000) : text
+                        timeInput.text = Player.length.isSubSecond() ? String(Player.time.toMilliseconds() / 1000) : timeText
                         timeInput.forceActiveFocus(_startedByKey ? Qt.TabFocusReason : Qt.MouseFocusReason)
                         // the time shown is selected: what is typed replaces it
                         timeInput.selectAll()
@@ -347,7 +353,6 @@ T.Pane {
                         trackPositionSlider.focus = true
                 }
                 background: Rectangle {
-                    id: timeBox
                     visible: mediaTime.editing || (timeHover.hovered && mediaTime.editable) || mediaTime.activeFocus
                     y: Math.round((parent.height - height) / 2)
                     width: parent.width
@@ -391,17 +396,6 @@ T.Pane {
                                 mediaTime.editing = false
                         }
                     }
-                }
-                // This label's own text while the time is typed: covered by
-                // the box, in the box's colour (the field is drawn over it)
-                Rectangle {
-                    visible: mediaTime.editing
-                    x: timeBox.x
-                    y: timeBox.y
-                    width: timeBox.width
-                    height: timeBox.height
-                    radius: timeBox.radius
-                    color: timeBox.color
                 }
                 TextInput {
                     id: timeInput
@@ -475,14 +469,14 @@ T.Pane {
                 // Figma's box: the advance of Inter 3.19 rounded up (measured 16
                 // times larger, less the unit per glyph the bundled font adds)
                 leftPadding: (effectiveTextPosition === ControlBar.TimeTextPosition.LeftRightSlider)
-                             ? (width - Math.ceil(timeExact.advanceWidth / 16 - text.length * font.pixelSize / 2816 - 0.001)) / 2
+                             ? (width - Math.ceil(timeExact.advanceWidth / 16 - timeText.length * font.pixelSize / 2816 - 0.001)) / 2
                              : 0
 
                 TextMetrics {
                     id: timeExact
                     font.family: mediaTime.font.family
                     font.pixelSize: mediaTime.font.pixelSize * 16
-                    text: mediaTime.text
+                    text: mediaTime.timeText
                 }
 
                 // TODO: Do not use `Binding` when minimum Qt is 6.12:

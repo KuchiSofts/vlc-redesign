@@ -22,6 +22,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   and the album buttons of VLC's own macOS interface.
 - CI, macOS: the build takes GNU's files from the first server that answers (GNU's own, mirrors.kernel.org,
   GNU's redirector); on 12-10 GNU's server did not answer the Intel job.
+- CI, Windows: the tool tip test waits for a slow first start (70 s, was 10 s).
 
 ## [0.9.6] · 2026-12-10
 

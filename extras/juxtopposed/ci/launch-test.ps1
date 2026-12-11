@@ -148,10 +148,12 @@ while ($watch.Elapsed.TotalSeconds -lt 60 -and -not $process.HasExited) {
 if ($window) { Note ("ok: window after {0:N1} s" -f $watch.Elapsed.TotalSeconds) }
 else { Fail 'no window within 60 s' }
 # (the tool tip is shown a second after the interface loaded and looked at a
-# second later: up to 10 s for its line)
+# second later. Up to 70 s for its line: the minute the interface itself gives
+# its loading, and ten seconds more. With 10 s, a first start that took 18 s on
+# a slow ARM64 machine, 12-11, was told to quit before its line)
 $interfaceLog = Join-Path $work 'interface.log'
 $watch.Restart()
-while ($watch.Elapsed.TotalSeconds -lt 10 -and -not $process.HasExited) {
+while ($watch.Elapsed.TotalSeconds -lt 70 -and -not $process.HasExited) {
     if ($watch.Elapsed.TotalSeconds -ge 3 -and (Test-Path $interfaceLog) -and
         (Select-String -Path $interfaceLog -Pattern 'tool tip test:' -SimpleMatch -Quiet)) { break }
     Start-Sleep -Milliseconds 500

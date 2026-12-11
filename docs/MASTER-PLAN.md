@@ -1165,6 +1165,10 @@ What is being worked on, updated as it changes (2026-12-10):
     another network, then GNU's redirector ftpmirror.gnu.org, which is in GNU's own network) and takes GNU's files
     from the first that answers: asked before the tools and again before the contribs, and the log names the
     server; every file is checked against the SHA-512 sums of the tree whichever sends it.
+- 🟢 Windows launch test, the tool tip line (2026-12-11, the ARM64 install test of the 0.9.7 pull request failed
+  once): the machine's first start took 18 s (3 to 4 s in the runs before, 2 s on its next start; the same log
+  lines in the same order) and the test told the interface to quit after 10 s, before its line. The test now
+  waits up to 70 s for the line, the minute the interface gives its own loading and ten seconds more.
 - 🟢 About and the daily check (seen in the first dark screenshot of the macOS launch test: "GitHub was asked too
   often from this network" in red, on a runner that asked for nothing): About shows a failed check only when it was
   asked for, as the banner. Seen on Windows against a local server that answers 500: the daily check's request,

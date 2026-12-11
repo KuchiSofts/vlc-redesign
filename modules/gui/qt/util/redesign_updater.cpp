@@ -1412,8 +1412,16 @@ void RedesignUpdater::openReleasePage()
     // Always a page the project names, not a URL from the release data
     QString page = QString::fromLatin1(latestReleasePage);
 #ifdef __linux__
-    // A newer release may have no package for this copy.
-    if (systemPackageFormat() != Format::Other && m_state == Available)
+    // A copy from the .deb, the .rpm or the Flatpak: the page of the release
+    // found for it, as a newer release may have no package for this copy.
+    // Its tag is from GitHub's answer and was held to digits and dots where
+    // the release was chosen (RedesignLinuxPackage); looked at once more
+    // here, where it becomes an address
+    static const QString tagPage = QStringLiteral(VLC_REDESIGN_REPO_URL "/releases/tag/");
+    static const QRegularExpression plainTag(
+        QRegularExpression::anchoredPattern(QStringLiteral("v?[0-9]+(\\.[0-9]+){2}")));
+    if (systemPackageFormat() != Format::Other && m_state == Available && m_releaseUrl.startsWith(tagPage)
+        && plainTag.match(m_releaseUrl.mid(tagPage.size())).hasMatch())
         page = m_releaseUrl;
 #endif
     QDesktopServices::openUrl(QUrl(page));

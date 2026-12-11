@@ -360,6 +360,31 @@ T.Pane {
                     enabled: mediaTime.editable && !mediaTime.editing
                     onTapped: mediaTime.startEditing(false)
                 }
+                // A press anywhere else ends the typing. A press on a control
+                // moves the keyboard focus and the field sees that by itself;
+                // the video and the empty parts of a page and of the bar take
+                // no focus, and the field stayed open with the shortcuts held.
+                // Over the whole window while the typing lasts, taking
+                // nothing: the press goes on to what it is on.
+                Item {
+                    id: pressElsewhere
+                    parent: mediaTime.Window.contentItem
+                    anchors.fill: parent
+                    z: 1
+                    visible: mediaTime.editing
+
+                    TapHandler {
+                        acceptedButtons: Qt.AllButtons
+                        gesturePolicy: TapHandler.DragThreshold
+                        onPressedChanged: {
+                            if (!pressed)
+                                return
+                            const place = mediaTime.mapFromItem(pressElsewhere, point.position)
+                            if (!mediaTime.contains(place))
+                                mediaTime.editing = false
+                        }
+                    }
+                }
                 TextInput {
                     id: timeInput
                     visible: mediaTime.editing

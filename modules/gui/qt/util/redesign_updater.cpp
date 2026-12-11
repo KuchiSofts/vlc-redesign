@@ -278,9 +278,12 @@ Format systemPackageFormat()
     static const Format format = [] {
         if (!runningAppImage().isEmpty())
             return Format::Other;
-        if (qgetenv("FLATPAK_ID") == VLC_REDESIGN_FLATPAK_ID
-            && (QCoreApplication::applicationDirPath() + QLatin1Char('/'))
-                   .startsWith(QLatin1String("/app/vlc-redesign/")))
+        // (this program's own Flatpak, run from inside it: /app/vlc-redesign in
+        // the released bundle, /app/bin in one built from the manifest. The
+        // folder is named first: the plugin is built with QStringBuilder,
+        // whose "+" gives no string to ask startsWith of)
+        const QString folder = QCoreApplication::applicationDirPath() + QLatin1Char('/');
+        if (qgetenv("FLATPAK_ID") == VLC_REDESIGN_FLATPAK_ID && folder.startsWith(QLatin1String("/app/")))
             return Format::Flatpak;
         QFile kind(QCoreApplication::applicationDirPath() + QStringLiteral("/../package-kind"));
         if (!kind.open(QIODevice::ReadOnly))
@@ -1215,6 +1218,7 @@ void RedesignUpdater::onRelease(int status, const QByteArray &body)
     if (!document.isArray() && format != Format::Other
         && (release.value(QLatin1String("draft")).toBool()
             || release.value(QLatin1String("prerelease")).toBool() || !hasSystemPackage(release, format))) {
+        msg_Dbg(m_intf, "update check: the release sent has no package for this copy");
         setState(UpToDate);
         return;
     }

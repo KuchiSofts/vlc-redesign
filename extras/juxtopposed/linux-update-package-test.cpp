@@ -72,5 +72,9 @@ int main()
     assert(matches(Format::Deb, false, true,
         {asset("vlc-redesign_0.9.7_amd64.deb"), asset("vlc-redesign-livetv_0.9.7_amd64.deb")}));
     assert(matches(Format::Flatpak, false, false, {asset("vlc-redesign-0.9.7-x86_64.flatpak")}));
+    // Another kind of copy (an AppImage, the tarball) is never matched here, and a tag is three numbers.
+    assert(!matches(Format::Other, false, false, {asset("vlc-redesign-0.9.7-x86_64.AppImage")}));
+    assert(!matches(Format::Rpm, false, false, {asset("vlc-redesign-0.9-1.x86_64.rpm")}, "v0.9"));
+    assert(!matches(Format::Rpm, false, false, {asset("vlc-redesign-0.9.7.1-1.x86_64.rpm")}, "v0.9.7.1"));
     std::cout << "Linux update package checks passed\n";
 }

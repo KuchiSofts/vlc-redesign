@@ -284,6 +284,7 @@ libqt_plugin_la_SOURCES = \
 	util/http_request.cpp util/http_request.hpp \
 	iptv/iptv_addon.cpp iptv/iptv_addon.hpp iptv/iptv_channel_rows.hpp iptv/iptv_tune_requests.hpp \
 	util/redesign_updater.cpp util/redesign_updater.hpp \
+	util/redesign_linux_package.hpp \
 	util/redesign_update_key.h util/redesign_update_verify.h \
 	util/redesign_feedback.cpp util/redesign_feedback.hpp \
 	util/subtitle_preferences.cpp util/subtitle_preferences.hpp \

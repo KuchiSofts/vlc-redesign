@@ -172,6 +172,12 @@ g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC $http -I. -Imodules/gui/qt $(pkg-con
 # quitting: a stuck worker is let go on purpose (not a leak of the code)
 ASAN_OPTIONS=detect_leaks=0:abort_on_error=1 "$out/http-request-test" python3 extras/juxtopposed/http-test-server.py --shutdown
 
+echo "== Linux updater packages (the main package and the installed Live TV add-on)"
+g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC -I. $(pkg-config --cflags Qt6Core) \
+    extras/juxtopposed/linux-update-package-test.cpp \
+    $(pkg-config --libs Qt6Core) -o "$out/linux-update-package-test"
+"$out/linux-update-package-test"
+
 echo "== the updater's files: on the disk before they take their name (QSaveFile)"
 # (no sanitizer: the probe of the system's calls is preloaded first)
 gcc -shared -fPIC -O1 -Wall extras/juxtopposed/sync-probe.c -o "$out/sync-probe.so" -ldl

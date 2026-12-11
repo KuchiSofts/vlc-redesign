@@ -331,6 +331,7 @@ qt_plugin_sources = files(
     '../../iptv/iptv_tune_requests.hpp',
     '../../util/redesign_updater.cpp',
     '../../util/redesign_updater.hpp',
+    '../../util/redesign_linux_package.hpp',
     '../../util/redesign_update_key.h',
     '../../util/redesign_update_verify.h',
     '../../util/redesign_feedback.cpp',

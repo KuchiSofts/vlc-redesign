@@ -214,7 +214,9 @@ private:
     QString m_latestVersion;
     QString m_releaseTitle;
     QString m_summary;
+#ifdef __linux__
     QString m_releaseUrl;
+#endif
     QString m_installerUrl;
     QString m_installerName;
     qint64 m_installerSize = 0;

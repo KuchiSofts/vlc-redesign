@@ -52,6 +52,7 @@
 # include "util/redesign_update_verify.h"
 #elif defined(__linux__)
 # include <cstdio>
+# include "util/redesign_linux_package.hpp"
 # include "util/redesign_update_key.h"
 # include "util/redesign_update_verify.h"
 #elif defined(__APPLE__)
@@ -266,30 +267,41 @@ const char installerSuffix[] = "-x86_64.AppImage";
 #endif
 
 #ifdef __linux__
-// How the file of this copy's package ends in a release, when the copy came
-// from the project's .deb, .rpm or Flatpak: a small release has none of the
-// three. Empty for any other copy (an AppImage, the tarball, a build from
-// source). The .deb and the .rpm say what they are in a file of one word
-// beside the program's folders (linux-packages.sh writes it): the folder
-// alone says nothing, the tarball is unpacked in /opt/vlc-redesign too.
-QLatin1String systemPackageSuffix()
+using RedesignLinuxPackage::Format;
+QString runningAppImage();
+bool trustedUrl(const QString &address);
+
+// The distro packages carry a marker beside the program's folders. The
+// folder alone says nothing, since the tarball can be unpacked there too.
+Format systemPackageFormat()
 {
-    static const QLatin1String suffix = []() -> QLatin1String {
-# if defined(__aarch64__)
-        const QLatin1String deb("_arm64.deb"), rpm(".aarch64.rpm"), flatpak("-aarch64.flatpak");
-# else
-        const QLatin1String deb("_amd64.deb"), rpm(".x86_64.rpm"), flatpak("-x86_64.flatpak");
-# endif
-        // (this program's own Flatpak: redesign_version.hpp)
-        if (qgetenv("FLATPAK_ID") == VLC_REDESIGN_FLATPAK_ID)
-            return flatpak;
+    static const Format format = [] {
+        if (!runningAppImage().isEmpty())
+            return Format::Other;
+        if (qgetenv("FLATPAK_ID") == VLC_REDESIGN_FLATPAK_ID
+            && (QCoreApplication::applicationDirPath() + QLatin1Char('/'))
+                   .startsWith(QLatin1String("/app/vlc-redesign/")))
+            return Format::Flatpak;
         QFile kind(QCoreApplication::applicationDirPath() + QStringLiteral("/../package-kind"));
         if (!kind.open(QIODevice::ReadOnly))
-            return {};
+            return Format::Other;
         const QByteArray word = kind.read(16).trimmed();
-        return word == "deb" ? deb : word == "rpm" ? rpm : QLatin1String();
+        return word == "deb" ? Format::Deb : word == "rpm" ? Format::Rpm : Format::Other;
     }();
-    return suffix;
+    return format;
+}
+
+bool hasSystemPackage(const QJsonObject &release, Format format)
+{
+# if defined(__aarch64__)
+    constexpr bool arm64 = true;
+# else
+    constexpr bool arm64 = false;
+# endif
+    const bool liveTvInstalled = (format == Format::Deb || format == Format::Rpm)
+        && QFileInfo::exists(QCoreApplication::applicationDirPath()
+                            + QStringLiteral("/../lib/vlc/plugins/misc/libiptv_plugin.so"));
+    return RedesignLinuxPackage::hasMatchingAssets(release, format, arm64, liveTvInstalled, trustedUrl);
 }
 #endif
 
@@ -302,8 +314,10 @@ bool hasOwnPackage(const QJsonObject &release)
 #if defined(_WIN32)
     const QLatin1String suffix(installerSuffix);
 #elif defined(__linux__)
-    const QLatin1String package = systemPackageSuffix();
-    const QLatin1String suffix = package.isEmpty() ? QLatin1String(installerSuffix) : package;
+    const Format format = systemPackageFormat();
+    if (format != Format::Other)
+        return hasSystemPackage(release, format);
+    const QLatin1String suffix(installerSuffix);
 #elif defined(__APPLE__)
     const QLatin1String suffix(ownPackageSuffix);
 #else
@@ -912,13 +926,16 @@ QString RedesignUpdater::platformName() const
     // the package it runs from, when it says so
     if (!runningAppImage().isEmpty())
         name += QStringLiteral(" · AppImage");
+# ifdef __linux__
+    else if (systemPackageFormat() == Format::Flatpak)
+        name += QStringLiteral(" · Flatpak");
+    else if (systemPackageFormat() == Format::Deb)
+        name += QStringLiteral(" · deb");
+    else if (systemPackageFormat() == Format::Rpm)
+        name += QStringLiteral(" · rpm");
+# else
     else if (qgetenv("FLATPAK_ID") == VLC_REDESIGN_FLATPAK_ID)
         name += QStringLiteral(" · Flatpak");
-# ifdef __linux__
-    else if (systemPackageSuffix().endsWith(QLatin1String(".deb")))
-        name += QStringLiteral(" · deb");
-    else if (systemPackageSuffix().endsWith(QLatin1String(".rpm")))
-        name += QStringLiteral(" · rpm");
 # endif
     return name;
 #endif
@@ -1105,7 +1122,7 @@ void RedesignUpdater::check(bool manual)
             manual ? "asked" : "daily");
     QString url = QString::fromLatin1(releasesApi);
 #ifdef __linux__
-    if (!systemPackageSuffix().isEmpty())
+    if (systemPackageFormat() != Format::Other)
         url = QString::fromLatin1(releasesApiFar);
 #endif
 #if !defined(NDEBUG) && defined(VLC_REDESIGN_UPDATE_TEST_SERVER)
@@ -1192,10 +1209,24 @@ void RedesignUpdater::onRelease(int status, const QByteArray &body)
     }
     m_intf->mainSettings->setValue(keyLastCheck, QDateTime::currentDateTimeUtc().toString(Qt::ISODate));
 
+#ifdef __linux__
+    // The single-release response must pass the same filter as the list.
+    const Format format = systemPackageFormat();
+    if (!document.isArray() && format != Format::Other
+        && (release.value(QLatin1String("draft")).toBool()
+            || release.value(QLatin1String("prerelease")).toBool() || !hasSystemPackage(release, format))) {
+        setState(UpToDate);
+        return;
+    }
+#endif
+
     m_latestVersion = tag.startsWith('v') ? tag.mid(1) : tag;
     m_releaseTitle = release.value(QLatin1String("name")).toString();
     m_summary = summarise(release.value(QLatin1String("body")).toString());
-    m_releaseUrl = release.value(QLatin1String("html_url")).toString();
+#ifdef __linux__
+    if (format != Format::Other)
+        m_releaseUrl = QStringLiteral(VLC_REDESIGN_REPO_URL "/releases/tag/") + tag;
+#endif
     m_installerUrl.clear();
     m_installerName.clear();
     m_installerSize = 0;
@@ -1226,7 +1257,7 @@ void RedesignUpdater::onRelease(int status, const QByteArray &body)
             m_installerSize = size;
         }
 #elif defined(__linux__)
-        else if (name.endsWith(QLatin1String(installerSuffix), Qt::CaseInsensitive)) {
+        else if (format == Format::Other && name.endsWith(QLatin1String(installerSuffix), Qt::CaseInsensitive)) {
             m_installerUrl = url;
             m_installerName = name;
             m_installerSize = size;
@@ -1381,15 +1412,9 @@ void RedesignUpdater::openReleasePage()
     // Always a page the project names, not a URL from the release data
     QString page = QString::fromLatin1(latestReleasePage);
 #ifdef __linux__
-    // A copy from the .deb, the .rpm or the Flatpak: the page of the release
-    // found for it, as the newest release may have no such package. Its
-    // version is from GitHub's answer: only digits and dots go into the
-    // address.
-    static const QRegularExpression plain(
-        QRegularExpression::anchoredPattern(QStringLiteral("[0-9]+(\\.[0-9]+){1,3}")));
-    if (!systemPackageSuffix().isEmpty() && plain.match(m_latestVersion).hasMatch()
-        && versionLess(currentVersion(), m_latestVersion))
-        page = QStringLiteral(VLC_REDESIGN_REPO_URL "/releases/tag/v") + m_latestVersion;
+    // A newer release may have no package for this copy.
+    if (systemPackageFormat() != Format::Other && m_state == Available)
+        page = m_releaseUrl;
 #endif
     QDesktopServices::openUrl(QUrl(page));
 }

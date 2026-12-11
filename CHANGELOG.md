@@ -15,6 +15,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Linux updates:** updates require the main package for your format and architecture, plus a matching
+  Live TV package if you installed it separately.
+
 ## [0.9.6] · 2026-12-10
 
 A full release: every package of every system (the .deb, the .rpm and the Flatpak too), and Android 0.9.6.

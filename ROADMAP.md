@@ -10,7 +10,7 @@ Issues with a 👍 from many people move up this list.
 
 Status: ✅ done · 🔨 in progress · 📋 to do · 💡 idea
 
-**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-097-and-after) ·
+**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-098-and-after) ·
 [Each platform](#each-platform) · [Released versions](#released-versions) · [Staying close to VLC](#staying-close-to-vlc)
 
 The full plan, with every Figma frame, its status and the design tokens, is the
@@ -18,43 +18,28 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-11, 0.9.6 published, a full release of the desktop apps and Android, and its in-app update checked; 0.9.7 started).
+Updated as the work moves (last: 2026-12-11, 0.9.7 published, an update release of the desktop apps; Android stays at 0.9.6 and the Samsung TV app at 0.9.5; 0.9.8 started).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
-| **Windows x64** | ✅ released 0.9.6 | ██████████ 100 % | — fixes as the issues bring them |
-| **Windows on ARM64** | ✅ released 0.9.6 | ██████████ 100 % | a run by hand on a real ARM64 PC |
-| **Linux** (x86_64, ARM64) | ✅ released 0.9.6 | ██████████ 100 % | the Flatpak on Flathub |
-| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.6 | ██████████ 100 % | tests on a Mac by hand |
+| **Windows x64** | ✅ released 0.9.7 | ██████████ 100 % | — fixes as the issues bring them |
+| **Windows on ARM64** | ✅ released 0.9.7 | ██████████ 100 % | a run by hand on a real ARM64 PC |
+| **Linux** (x86_64, ARM64) | ✅ released 0.9.7 | ██████████ 100 % | the Flatpak on Flathub |
+| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.7 | ██████████ 100 % | tests on a Mac by hand |
 | **Android** (phones) | ✅ released 0.9.6 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
 | **Android** (tablets) | ✅ released 0.9.6 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
 | **Android TV** | ✅ released 0.9.6 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
 | **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.5 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
 | **iPhone, iPad** | 💡 later | ░░░░░░░░░░ 0 % | after Android |
 
-## Next: 0.9.7 and after
+## Next: 0.9.8 and after
 
-**0.9.7** is an update release of fixes, made as the issues bring them, and of the next contributions,
+**0.9.8** is an update release of fixes, made as the issues bring them, and of the next contributions,
 each reviewed before it is taken.
 
 - 🟡 macOS: the player stops answering the mouse (#282): three causes fixed in 0.9.4 and 0.9.5; the
   reporter's confirmation is awaited
-- ✅ Linux: the .deb, the .rpm and the Flatpak in every release, so a copy from a package gets every fix
-  (#298, by @dsrsouza)
-- ✅ Linux: the update check of a copy from a package asks for its own package by its full name, and for the
-  Live TV package when that is installed (#299, by @dsrsouza)
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
-- ✅ The time of the play bar: a press anywhere else ends its typing, on the video too, and the length stays
-  shown meanwhile
-- ✅ Small window: a right click beside the open play queue no longer opens a menu over the queue, and a
-  drag on the dimmed page no longer picks up the card under it (discussion #300)
-- ✅ A slip on the play bar or on one of its buttons no longer picks up the card hidden under the bar
-- ✅ Small window: Esc and the mouse's Back button close the queue or the sidebar that lies open over the
-  page
-- ✅ "Next" of the header and the mouse's Forward button go to the page left with "Back"
-- ✅ Esc goes back when no item has the keyboard (an empty page, or once the queue or a dialog has closed)
-- ✅ Esc and F leave the window's fullscreen at the first press after a fullscreen video has ended
-- ✅ F11 and the title bar's exit button leave a fullscreen that the video started (F or a double click on the video), with or without a picture
 - 📋 Interface sizes under 100% (discussion #300; the sizes go from 100% to 200% today)
 - 📋 Folders: a click selects, a double click opens, Ctrl and Shift select more, as Videos and Music do: an
   option, off (discussion #300)
@@ -138,6 +123,27 @@ Android and Swift files made from them and a check on every pull request that th
 ## Released versions
 
 Newest first. Every change is in the [changelog](CHANGELOG.md).
+
+### 0.9.7 (2026-12-11)
+
+**An update release** of the desktop apps (Android stays 0.9.6, the Samsung TV app 0.9.5):
+
+- ✅ Linux: the .deb, the .rpm and the Flatpak in every release, so a copy from a package gets every fix
+  (#298, by @dsrsouza)
+- ✅ Linux: the update check of a copy from a package asks for its own package by its full name, and for the
+  Live TV package when that is installed (#299, by @dsrsouza)
+- ✅ The time of the play bar: a press anywhere else ends its typing, on the video too, and the length stays
+  shown meanwhile
+- ✅ Small window: a right click beside the open play queue no longer opens a menu over the queue, and a
+  drag on the dimmed page no longer picks up the card under it (discussion #300)
+- ✅ A slip on the play bar or on one of its buttons no longer picks up the card hidden under the bar
+- ✅ Small window: Esc and the mouse's Back button close the queue or the sidebar that lies open over the
+  page
+- ✅ "Next" of the header and the mouse's Forward button go to the page left with "Back"
+- ✅ Esc goes back when no item has the keyboard (an empty page, or once the queue or a dialog has closed)
+- ✅ Esc and F leave the window's fullscreen at the first press after a fullscreen video has ended
+- ✅ F11 and the title bar's exit button leave a fullscreen that the video started (F or a double click on the video), with or without a picture
+- ✅ VideoLAN's master merged up to `901ca6ed24` (2026-12-10)
 
 ### 0.9.6 (2026-12-10)
 

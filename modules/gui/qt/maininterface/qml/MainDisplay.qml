@@ -75,19 +75,49 @@ FocusScope {
     property bool _historyMoving: false
     readonly property bool historyForwardEmpty: _historyForward.length === 0
 
+    // A small window: the panel that lies open over the dimmed page (the
+    // queue, or the wide sidebar). Esc closes it, and the keyboard of the
+    // page goes to it: the keys stayed with the dimmed page, so Esc went
+    // back in that page and the queue stayed open over another one.
+    readonly property Item panelOverPage: !VLCStyle.isScreenSmall ? null
+                                        : playlistLoader.shown ? playlistLoader.item
+                                        : (sidebar.visible && sidebar.state === "expanded") ? sidebar
+                                        : null
+    // the panel that was given the keyboard of the page
+    property Item _keyboardTaker: null
+    // (once the change has settled: a window made small closes its wide
+    // sidebar in the same step, and that one must not take the keyboard)
+    onPanelOverPageChanged: Qt.callLater(g_mainDisplay._movePanelKeyboard)
+
+    // From the page only: a dialog, the time field of the play bar or the
+    // button that opened the panel keeps the keyboard (Esc closes the panel
+    // from there too). The sidebar that took it gives it back to the page
+    // when it closes; the queue does so itself.
+    function _movePanelKeyboard() {
+        if (!g_mainDisplay)
+            return
+        if (panelOverPage) {
+            if (stackView.activeFocus) {
+                _keyboardTaker = panelOverPage
+                panelOverPage.forceActiveFocus(Qt.OtherFocusReason)
+            }
+        } else {
+            if (_keyboardTaker === sidebar && sidebar.activeFocus && sidebar.state !== "expanded")
+                stackView.forceActiveFocus(Qt.OtherFocusReason)
+            _keyboardTaker = null
+        }
+    }
+
     // functions
 
     function historyBack(focusReason) {
         if (History.previousEmpty)
             return
-        const current = { path: History.viewPath, properties: {} }
-        const properties = History.viewProp
-        if (properties) {
-            for (const key of properties.keys()) {
-                if (properties[key] !== undefined)
-                    current.properties[key] = properties[key]
-            }
-        }
+        // (copies, taken before History goes back: what is read from
+        // History here stays tied to it. The path read later was that of
+        // the page gone back to, and an id among the properties went with
+        // the map of the page left: "Next" opened the wrong page)
+        const current = { path: [...History.viewPath], properties: History.viewPropValues() }
         _historyMoving = true
         History.previous(focusReason ?? Qt.OtherFocusReason)
         _historyMoving = false
@@ -190,8 +220,12 @@ FocusScope {
         let container = false
         for (let p = g_mainDisplay.parent; p && !container; p = p.parent)
             container = (p === item)
-        if (!item || container || !item.visible)
-            g_mainDisplay.forceActiveFocus(Qt.OtherFocusReason)
+        if (!item || container || !item.visible) {
+            // (a small window: to the panel that lies over the dimmed page)
+            _keyboardTaker = panelOverPage
+            const taker = panelOverPage ?? g_mainDisplay
+            taker.forceActiveFocus(Qt.OtherFocusReason)
+        }
     }
 
     Connections {
@@ -200,9 +234,17 @@ FocusScope {
         function onActiveChanged() { Qt.callLater(g_mainDisplay._takeKeyboardIfNobodyHasIt) }
     }
 
-    Navigation.cancelAction: function() {
-        g_mainDisplay.historyBack(Qt.BacktabFocusReason)
+    // Esc (and the other keys of "back") in the library and on its play bar
+    function cancel() {
+        // a small window: the panel that lies over the dimmed page first
+        if (panelOverPage) {
+            pannelVisiblity.hideVisiblePanels()
+            return
+        }
+        historyBack(Qt.BacktabFocusReason)
     }
+
+    Navigation.cancelAction: function() { g_mainDisplay.cancel() }
 
     Keys.onPressed: (event) => {
         if (KeyHelper.matchSearch(event)) {
@@ -1048,6 +1090,10 @@ FocusScope {
 
         Navigation.parentItem: g_mainDisplay
         Navigation.upItem: loaderUpdatePane
+        // Esc on the bar is the library's: the bar's own went straight to
+        // the history, back in the page dimmed under the queue its button
+        // had just opened (and "Next" of the header was lost)
+        Navigation.cancelAction: function() { g_mainDisplay.cancel() }
 
         onVisibleChanged: {
             if (!visible && miniPlayer.activeFocus)
@@ -1073,7 +1119,12 @@ FocusScope {
         acceptedButtons: Qt.BackButton | Qt.ForwardButton
         cursorShape: undefined
         onClicked: (mouse) => {
-            if (mouse.button === Qt.ForwardButton)
+            // a small window: the panel that lies over the dimmed page
+            // closes first, as with any click on that page (Back went back
+            // in the dimmed page, and the queue stayed open)
+            if (g_mainDisplay.panelOverPage)
+                pannelVisiblity.hideVisiblePanels()
+            else if (mouse.button === Qt.ForwardButton)
                 g_mainDisplay.historyForward()
             else
                 g_mainDisplay.historyBack()

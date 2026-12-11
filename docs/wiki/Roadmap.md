@@ -41,6 +41,9 @@ each reviewed before it is taken.
 - ✅ Small window: a right click beside the open play queue no longer opens a menu over the queue, and a
   drag on the dimmed page no longer picks up the card under it (discussion #300)
 - ✅ A slip on the play bar or on one of its buttons no longer picks up the card hidden under the bar
+- ✅ Small window: Esc and the mouse's Back button close the queue or the sidebar that lies open over the
+  page
+- ✅ "Next" of the header and the mouse's Forward button go to the page left with "Back"
 - 📋 Interface sizes under 100% (discussion #300; the sizes go from 100% to 200% today)
 - 📋 Folders: a click selects, a double click opens, Ctrl and Shift select more, as Videos and Music do: an
   option, off (discussion #300)

@@ -875,6 +875,15 @@ void MainCtx::holdGlobalShortcuts(QObject *holder, bool hold)
         emit useGlobalShortcutsChanged(!before);
 }
 
+bool MainCtx::pressHeldOutside(QQuickItem *item) const
+{
+    const QQuickWindow *const window = item ? item->window() : nullptr;
+    if (!window)
+        return false;
+    const QQuickItem *const holder = window->mouseGrabberItem();
+    return holder && holder != item && !item->isAncestorOf(holder);
+}
+
 void MainCtx::setWindowSuportExtendedFrame(bool support) {
     if (m_windowSuportExtendedFrame == support)
         return;

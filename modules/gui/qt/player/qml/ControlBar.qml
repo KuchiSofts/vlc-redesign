@@ -258,10 +258,12 @@ T.Pane {
                                                             | (length.isSubSecond() ? VLCTick.SubSecondFormattedAsMS : 0))
                     }
                 }
-                // (the colour of the two times; this one's own text is hidden
-                // while the field lies over it)
-                readonly property color textColor: VLCStyle.redesign.color(VLCStyle.redesign.textMuted, "#2e2e2e", theme.palette?.isDark ?? VLCStyle.darkPalette.isDark)
-                color: editing ? "transparent" : textColor
+                // (the colour of the two times: the length copies it. Not
+                // transparent while the field lies over this text: the length
+                // went away with it, and a theme's colour of the time took the
+                // transparency off, the running time showing under the typed
+                // one. The cover under the field hides this text.)
+                color: VLCStyle.redesign.color(VLCStyle.redesign.textMuted, "#2e2e2e", theme.palette?.isDark ?? VLCStyle.darkPalette.isDark)
                 font: timeTextMetrics.font
 
                 // Figma "Current Time" (1904:7238): under the pointer, the box
@@ -345,6 +347,7 @@ T.Pane {
                         trackPositionSlider.focus = true
                 }
                 background: Rectangle {
+                    id: timeBox
                     visible: mediaTime.editing || (timeHover.hovered && mediaTime.editable) || mediaTime.activeFocus
                     y: Math.round((parent.height - height) / 2)
                     width: parent.width
@@ -388,6 +391,17 @@ T.Pane {
                                 mediaTime.editing = false
                         }
                     }
+                }
+                // This label's own text while the time is typed: covered by
+                // the box, in the box's colour (the field is drawn over it)
+                Rectangle {
+                    visible: mediaTime.editing
+                    x: timeBox.x
+                    y: timeBox.y
+                    width: timeBox.width
+                    height: timeBox.height
+                    radius: timeBox.radius
+                    color: timeBox.color
                 }
                 TextInput {
                     id: timeInput
@@ -499,10 +513,7 @@ T.Pane {
                                              ? "-" + Player.displayRemainingTime.formatHMS(VLCTick.ForceHours | VLCTick.SubSecondFormattedAsMS)
                                              : Player.length.formatHMS(VLCTick.ForceHours | VLCTick.SubSecondFormattedAsMS)
                 }
-                // (the colour of the time, a theme's own included; but not while
-                // the time is typed: transparent then, and the length, the limit of
-                // what can be typed, went away with it)
-                color: mediaTime.editing ? mediaTime.textColor : mediaTime.color
+                color: mediaTime.color
                 font: timeTextMetrics.font
 
                 // Figma "Current Time": the text box (17 px, a line of 100 %)

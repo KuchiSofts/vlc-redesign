@@ -92,6 +92,9 @@ static NSString* VLCHotkeysSettingToolbarIdentifier = @"Hotkeys Settings Item Id
     [toolbar setDisplayMode: NSToolbarDisplayModeIconAndLabel];
     [toolbar setSizeMode: NSToolbarSizeModeRegular];
     [toolbar setDelegate: self];
+    if (@available(macOS 11.0, *)) {
+        self.window.toolbarStyle = NSWindowToolbarStylePreference;
+    }
     [self.window setToolbar:toolbar];
 
     [self.window setCollectionBehavior: NSWindowCollectionBehaviorFullScreenAuxiliary];
@@ -110,10 +113,18 @@ static NSString* VLCHotkeysSettingToolbarIdentifier = @"Hotkeys Settings Item Id
     [_mediaLibraryManagementController setupControls];
 }
 
-#define CreateToolbarItem(name, desc, img, sel) \
-    toolbarItem = create_toolbar_item(itemIdent, name, desc, img, self, @selector(sel));
+#define CreateToolbarItem(name, desc, symbol, fallback, sel) \
+    toolbarItem = create_toolbar_item(itemIdent, NSTR(name), NSTR(desc), symbol, fallback, self, @selector(sel))
 static inline NSToolbarItem *
-create_toolbar_item(NSString *itemIdent, NSString *name, NSString *desc, NSString *img, id target, SEL selector)
+create_toolbar_item(
+    NSString *itemIdent,
+    NSString *name,
+    NSString *desc,
+    NSString *symbol,
+    NSImageName fallback,
+    id target,
+    SEL selector
+)
 {
     NSToolbarItem *toolbarItem = [[NSToolbarItem alloc] initWithItemIdentifier: itemIdent];
 
@@ -121,7 +132,15 @@ create_toolbar_item(NSString *itemIdent, NSString *name, NSString *desc, NSStrin
     [toolbarItem setPaletteLabel:desc];
 
     [toolbarItem setToolTip:desc];
-    [toolbarItem setImage:[NSImage imageNamed:img]];
+    NSImage *image = nil;
+    if (@available(macOS 11.0, *)) {
+        image = [NSImage imageWithSystemSymbolName:symbol accessibilityDescription:name];
+    }
+    if (image == nil) {
+        image = [[NSImage imageNamed:fallback] copy];
+        image.accessibilityDescription = name;
+    }
+    [toolbarItem setImage:image];
 
     [toolbarItem setTarget:target];
     [toolbarItem setAction:selector];
@@ -139,19 +158,19 @@ create_toolbar_item(NSString *itemIdent, NSString *name, NSString *desc, NSStrin
     NSToolbarItem *toolbarItem = nil;
 
     if ([itemIdent isEqual: VLCIntfSettingToolbarIdentifier]) {
-        CreateToolbarItem(NSTR(INTF_TITLE), NSTR(INTF_TOOLTIP), @"VLCInterfaceCone", showInterfaceSettings);
+        CreateToolbarItem(INTF_TITLE, INTF_TOOLTIP, @"macwindow", @"VLCInterfaceCone", showInterfaceSettings);
     } else if ([itemIdent isEqual: VLCAudioSettingToolbarIdentifier]) {
-        CreateToolbarItem(NSTR(AUDIO_TITLE), NSTR(AUDIO_TOOLTIP), @"VLCAudioCone", showAudioSettings);
+        CreateToolbarItem(AUDIO_TITLE, AUDIO_TOOLTIP, @"speaker.wave.2", @"VLCAudioCone", showAudioSettings);
     } else if ([itemIdent isEqual: VLCVideoSettingToolbarIdentifier]) {
-        CreateToolbarItem(NSTR(VIDEO_TITLE), NSTR(VIDEO_TOOLTIP), @"VLCVideoCone", showVideoSettings);
+        CreateToolbarItem(VIDEO_TITLE, VIDEO_TOOLTIP, @"film", @"VLCVideoCone", showVideoSettings);
     } else if ([itemIdent isEqual: VLCOSDSettingToolbarIdentifier]) {
-        CreateToolbarItem(NSTR(SUBPIC_TITLE), NSTR(SUBPIC_TOOLTIP), @"VLCSubtitleCone", showOSDSettings);
+        CreateToolbarItem(SUBPIC_TITLE, SUBPIC_TOOLTIP, @"captions.bubble", @"VLCSubtitleCone", showOSDSettings);
     } else if ([itemIdent isEqual: VLCInputSettingToolbarIdentifier]) {
-        CreateToolbarItem(NSTR(INPUT_TITLE), NSTR(INPUT_TOOLTIP), @"VLCInputCone", showInputSettings);
+        CreateToolbarItem(INPUT_TITLE, INPUT_TOOLTIP, @"cable.connector", @"VLCInputCone", showInputSettings);
     } else if ([itemIdent isEqual: VLCMediaLibrarySettingToolbarIdentifier]) {
-        CreateToolbarItem(NSTR(ML_TITLE), NSTR(ML_TOOLTIP), @"NXHelpBacktrack", showMediaLibrarySettings);
+        CreateToolbarItem(ML_TITLE, ML_TOOLTIP, @"books.vertical", NSImageNameFolderSmart, showMediaLibrarySettings);
     } else if ([itemIdent isEqual: VLCHotkeysSettingToolbarIdentifier]) {
-        CreateToolbarItem(NSTR(HOTKEYS_TITLE), NSTR(HOTKEYS_TOOLTIP), @"VLCHotkeysCone", showHotkeySettings);
+        CreateToolbarItem(HOTKEYS_TITLE, HOTKEYS_TOOLTIP, @"keyboard", @"VLCHotkeysCone", showHotkeySettings);
     }
 
     return toolbarItem;
@@ -312,8 +331,9 @@ create_toolbar_item(NSString *itemIdent, NSString *name, NSString *desc, NSStrin
     [NSNotificationCenter.defaultCenter postNotificationName:VLCConfigurationChangedNotification object:nil];
 }
 
-- (void)showSettingsForCategory:(NSView *)categoryView
+- (void)showSettingsForCategory:(NSView *)categoryView title:(NSString *)title
 {
+    self.window.title = title;
     [_contentView setSubviews:[NSArray array]];
     [_contentView addSubview:categoryView];
 
@@ -332,37 +352,37 @@ create_toolbar_item(NSString *itemIdent, NSString *name, NSString *desc, NSStrin
 
 - (void)showInterfaceSettings
 {
-    [self showSettingsForCategory:_interfacePreferencesController.view];
+    [self showSettingsForCategory:_interfacePreferencesController.view title:NSTR(INTF_TITLE)];
 }
 
 - (void)showAudioSettings
 {
-    [self showSettingsForCategory:_audioPreferencesController.view];
+    [self showSettingsForCategory:_audioPreferencesController.view title:NSTR(AUDIO_TITLE)];
 }
 
 - (void)showVideoSettings
 {
-    [self showSettingsForCategory:_videoPreferencesController.view];
+    [self showSettingsForCategory:_videoPreferencesController.view title:NSTR(VIDEO_TITLE)];
 }
 
 - (void)showOSDSettings
 {
-    [self showSettingsForCategory:_subtitlesPreferencesController.view];
+    [self showSettingsForCategory:_subtitlesPreferencesController.view title:NSTR(SUBPIC_TITLE)];
 }
 
 - (void)showInputSettings
 {
-    [self showSettingsForCategory:_inputPreferencesController.view];
+    [self showSettingsForCategory:_inputPreferencesController.view title:NSTR(INPUT_TITLE)];
 }
 
 - (void)showHotkeySettings
 {
-    [self showSettingsForCategory:_hotkeyPreferencesController.view];
+    [self showSettingsForCategory:_hotkeyPreferencesController.view title:NSTR(HOTKEYS_TITLE)];
 }
 
 - (void)showMediaLibrarySettings
 {
-    [self showSettingsForCategory:_mediaLibraryManagementController.view];
+    [self showSettingsForCategory:_mediaLibraryManagementController.view title:NSTR(ML_TITLE)];
 }
 
 

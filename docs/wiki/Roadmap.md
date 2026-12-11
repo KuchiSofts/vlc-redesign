@@ -46,6 +46,7 @@ each reviewed before it is taken.
 - ✅ "Next" of the header and the mouse's Forward button go to the page left with "Back"
 - ✅ Esc goes back when no item has the keyboard (an empty page, or once the queue or a dialog has closed)
 - ✅ Esc and F leave the window's fullscreen at the first press after a fullscreen video has ended
+- ✅ F11 and the title bar's exit button leave a fullscreen that the video started (F or a double click on the video), with or without a picture
 - 📋 Interface sizes under 100% (discussion #300; the sizes go from 100% to 200% today)
 - 📋 Folders: a click selects, a double click opens, Ctrl and Shift select more, as Videos and Music do: an
   option, off (discussion #300)

@@ -139,9 +139,14 @@ echo "host $HOST_TRIPLET, SDK $SDKROOT, $(xcodebuild -version | head -n 1)"
 step "Build tools"
 cd "$root/extras/tools"
 run tools-bootstrap ./bootstrap
-# (GNU's own server: ftpmirror.gnu.org sends to a random mirror, and one with an expired certificate failed
-# m4's download twice in a row, 11-23, after VideoLAN's copy was missing)
-run tools make -j"$jobs" GNU="${VLC_GNU_MIRROR:-https://ftp.gnu.org/gnu}"
+# (GNU's own server first: ftpmirror.gnu.org sends to a random mirror, and one with an expired certificate failed
+# m4's download twice in a row, 11-23, after VideoLAN's copy was missing. Then the mirrors: GNU's server did not
+# answer the Intel runner for a quarter of an hour, 12-10. make goes on from what the first try made)
+if ! make -j"$jobs" GNU="${VLC_GNU_MIRROR:-https://ftp.gnu.org/gnu}" > "$logs/tools.log" 2>&1; then
+    echo "macos-build: tools: a second try, GNU's files from its mirrors; the end of the first try ($logs/tools.log):" >&2
+    tail -n 20 "$logs/tools.log" >&2
+    run tools-mirror make -j"$jobs" GNU=https://ftpmirror.gnu.org/gnu
+fi
 
 # ---------------------------------------------------------------------------
 step "Contribs"

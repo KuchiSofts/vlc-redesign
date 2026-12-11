@@ -1159,7 +1159,10 @@ What is being worked on, updated as it changes (2026-12-10):
     building it and all it needs from source; its output was hidden), holding the release. The step now takes the
     ready-made package only (`--force-bottle`), shows the install's output, and after 10 minutes at most the job
     goes on without ccache. The Intel job never asks Homebrew: it compiles in full again, about 70 minutes, and
-    skips the cache steps.
+    skips the cache steps. The same day GNU's server (ftp.gnu.org) did not answer the Intel runner for a quarter
+    of an hour and the tools step failed on m4 and gettext (VideoLAN's copy does not have these versions); a rerun
+    passed. Since 2026-12-11 the tools step tries GNU's mirrors (ftpmirror.gnu.org) when its first try fails; every
+    file is checked against the SHA-512 sums of the tree either way.
 - 🟢 About and the daily check (seen in the first dark screenshot of the macOS launch test: "GitHub was asked too
   often from this network" in red, on a runner that asked for nothing): About shows a failed check only when it was
   asked for, as the banner. Seen on Windows against a local server that answers 500: the daily check's request,

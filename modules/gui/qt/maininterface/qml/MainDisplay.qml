@@ -76,20 +76,35 @@ FocusScope {
     readonly property bool historyForwardEmpty: _historyForward.length === 0
 
     // A small window: the panel that lies open over the dimmed page (the
-    // queue, or the wide sidebar). It takes the keyboard, and Esc closes
-    // it: the keys went on to the dimmed page, so Esc went back in that
-    // page and the queue stayed open over another one.
+    // queue, or the wide sidebar). Esc closes it, and the keyboard of the
+    // page goes to it: the keys stayed with the dimmed page, so Esc went
+    // back in that page and the queue stayed open over another one.
     readonly property Item panelOverPage: !VLCStyle.isScreenSmall ? null
                                         : playlistLoader.shown ? playlistLoader.item
                                         : (sidebar.visible && sidebar.state === "expanded") ? sidebar
                                         : null
+    // the panel has the keyboard of the page (the page gets it back)
+    property bool _keyboardFromPage: false
     // (once the change has settled: a window made small closes its wide
     // sidebar in the same step, and that one must not take the keyboard)
-    onPanelOverPageChanged: Qt.callLater(g_mainDisplay._focusPanelOverPage)
+    onPanelOverPageChanged: Qt.callLater(g_mainDisplay._movePanelKeyboard)
 
-    function _focusPanelOverPage() {
-        if (panelOverPage)
-            panelOverPage.forceActiveFocus(Qt.OtherFocusReason)
+    // From the page only: a dialog, a field of the top bar or the button
+    // that opened the panel keeps the keyboard (Esc closes the panel from
+    // there too). The queue gives it back itself when it closes.
+    function _movePanelKeyboard() {
+        if (!g_mainDisplay)
+            return
+        if (panelOverPage) {
+            if (stackView.activeFocus) {
+                _keyboardFromPage = true
+                panelOverPage.forceActiveFocus(Qt.OtherFocusReason)
+            }
+        } else if (_keyboardFromPage) {
+            _keyboardFromPage = false
+            if (sidebar.activeFocus)
+                stackView.forceActiveFocus(Qt.OtherFocusReason)
+        }
     }
 
     // functions
@@ -207,8 +222,12 @@ FocusScope {
         let container = false
         for (let p = g_mainDisplay.parent; p && !container; p = p.parent)
             container = (p === item)
-        if (!item || container || !item.visible)
-            g_mainDisplay.forceActiveFocus(Qt.OtherFocusReason)
+        if (!item || container || !item.visible) {
+            // (a small window: to the panel that lies over the dimmed page)
+            const taker = panelOverPage ?? g_mainDisplay
+            _keyboardFromPage = !!panelOverPage
+            taker.forceActiveFocus(Qt.OtherFocusReason)
+        }
     }
 
     Connections {
@@ -1092,6 +1111,10 @@ FocusScope {
         z:9
         anchors.fill: parent
         acceptedButtons: Qt.BackButton | Qt.ForwardButton
+        // (a small window: not in the page dimmed under the queue or the
+        // sidebar. These buttons go to the dim layer then, and any click
+        // on it closes the panel)
+        enabled: !g_mainDisplay.panelOverPage
         cursorShape: undefined
         onClicked: (mouse) => {
             if (mouse.button === Qt.ForwardButton)

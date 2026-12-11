@@ -27,8 +27,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   page keeps the press, and the queue closes.
 - **A slip on the play bar picked up the card under it**: a press on the bar or on one of its buttons that
   moved a little dragged the card or the row hidden under the bar. Only a press on the item itself drags it.
-- **Small window: Esc closes the open queue or sidebar**: it went back in the dimmed page under it, and the
-  queue stayed open.
+- **Small window: Esc and the mouse's Back button close the open queue or sidebar**: they went back in the
+  dimmed page under it, and the queue stayed open.
 - **The queue docked back while the sidebar lay open over a small window** was laid over the sidebar: the
   sidebar closes.
 - **Play bar: the time being typed ends with a press anywhere else**, on the video too: the field stayed

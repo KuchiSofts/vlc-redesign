@@ -261,7 +261,8 @@ FocusScope {
             // "back" that no item took: the keyboard is on the library
             // itself (a page with nothing in it, or any page once the queue
             // has closed), and Esc did nothing there until Tab
-            // (once for a key held down: it walked back page after page)
+            // (not for the repeats of a key held down: Esc held a moment
+            // too long on a dialog went on to leave the page under it)
             if (!event.isAutoRepeat)
                 cancel()
             event.accepted = true
@@ -280,13 +281,15 @@ FocusScope {
 
     // A cancel key that is a hotkey stays one: Alt+Left jumps back in the
     // media, and Esc leaves the fullscreen of the video from the library (the
-    // window's own fullscreen is left before the key gets here). In a window
-    // that is not fullscreen Esc has nothing to leave: it is "back"
+    // window's own fullscreen is left before the key gets here). With no
+    // fullscreen to leave, this window's or that of a video in a window of
+    // its own, Esc is "back"
     function _hotkeyNeeds(event) {
         if (MainCtx.isHotkeyFree(event.key, event.modifiers))
             return false
         return event.key !== Qt.Key_Escape
                || MainCtx.intfMainWindow.visibility === Window.FullScreen
+               || (Player.hasVideoOutput && Player.fullscreen)
     }
 
     readonly property var pageModel: sidebar.pageModel

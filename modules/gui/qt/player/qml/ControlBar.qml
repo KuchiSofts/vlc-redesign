@@ -245,8 +245,8 @@ T.Pane {
                 Layout.preferredWidth: (effectiveTextPosition === ControlBar.TimeTextPosition.LeftRightSlider) ? VLCStyle.redesign.timeWidth : -1
 
                 // The time shown. A property of its own: the label draws no text
-                // while the field lies over it, and the padding, the field and a
-                // screen reader still go by the time.
+                // while the field lies over it, and the field and a screen reader
+                // still go by the time.
                 property string timeText
                 // The time the padding goes by. Held while the time is typed: the
                 // field copies this label's padding, and the digits differ in
@@ -283,6 +283,7 @@ T.Pane {
                 // a click elsewhere leaves it
                 readonly property bool editable: effectiveTextPosition === ControlBar.TimeTextPosition.LeftRightSlider
                                                  && Player.isStarted && Player.seekable && Player.length.toMilliseconds() > 0
+                // (set true by startEditing() only: it holds the padding's time first)
                 property bool editing: false
                 // the time typed is out of the media or not a time: the box stays open
                 property bool invalid: false

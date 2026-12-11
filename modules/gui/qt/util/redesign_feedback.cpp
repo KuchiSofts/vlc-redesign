@@ -72,9 +72,11 @@ QString installType()
         return QStringLiteral("Linux AppImage");
     // a package: the project's deb and rpm say so in a file of one word
     // beside the program's folders (linux-packages.sh; they were told "Built
-    // from source"), a distribution's own is under /usr, a Flatpak in /app
+    // from source"), a distribution's own is under /usr, a Flatpak in /app.
+    // /usr/local is no distribution's: "make install" puts a build there
     const QString folder = QCoreApplication::applicationDirPath();
-    if (qgetenv("FLATPAK_ID") == VLC_REDESIGN_FLATPAK_ID || folder.startsWith(QLatin1String("/usr/"))
+    if (qgetenv("FLATPAK_ID") == VLC_REDESIGN_FLATPAK_ID
+        || (folder.startsWith(QLatin1String("/usr/")) && !folder.startsWith(QLatin1String("/usr/local/")))
         || QFileInfo::exists(folder + QStringLiteral("/../package-kind")))
         return QStringLiteral("Linux package (deb, rpm or Flatpak)");
     return QStringLiteral("Built from source");

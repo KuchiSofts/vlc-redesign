@@ -15,6 +15,12 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Linux: the update check of a copy from the .deb, the .rpm or the Flatpak** (#299, thanks @dsrsouza): a
+  release is offered only when it has the copy's own package, by its full name (version and architecture),
+  and the Live TV package too when that is installed.
+
 ### Changed
 
 - Version 0.9.7 started (VLC_REDESIGN_VERSION).

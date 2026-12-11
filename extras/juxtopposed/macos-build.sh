@@ -147,18 +147,20 @@ run tools-bootstrap ./bootstrap
 # the tree whichever sends it)
 gnu_first=${VLC_GNU_MIRROR:-https://ftp.gnu.org/gnu}
 m4_version=$(sed -n 's/^M4_VERSION=//p' packages.mak)
+[ -n "$m4_version" ] || die "no M4_VERSION in extras/tools/packages.mak"
 # Sets gnu: the first server that has the m4 the tools build (none: the first one, and make says why)
 gnu_server() {
     local base
-    gnu=$gnu_first
     for base in "$gnu_first" https://mirrors.kernel.org/gnu https://ftpmirror.gnu.org/gnu; do
         if curl -fsSIL --connect-timeout 20 --max-time 40 -o /dev/null "$base/m4/m4-$m4_version.tar.gz"; then
             gnu=$base
-            break
+            echo "  GNU's files from $gnu"
+            return 0
         fi
-        echo "  $base does not answer, the next server"
+        echo "  $base did not give m4-$m4_version.tar.gz"
     done
-    echo "  GNU's files from $gnu"
+    gnu=$gnu_first
+    echo "  no server gave it: $gnu is tried all the same"
 }
 gnu_server
 run tools make -j"$jobs" GNU="$gnu"

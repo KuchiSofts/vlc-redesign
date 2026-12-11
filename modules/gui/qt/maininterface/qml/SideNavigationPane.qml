@@ -118,6 +118,13 @@ T.Pane {
             pinMenu.close()
         }
     }
+    // (and when the sidebar itself goes, in a window too small for it)
+    onVisibleChanged: {
+        if (!visible) {
+            sidebarMenu.close()
+            pinMenu.close()
+        }
+    }
 
     // Edit Sidebar (its right-click menu, Settings > Interface), made when
     // first opened

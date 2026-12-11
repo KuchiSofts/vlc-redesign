@@ -50,7 +50,8 @@ Item {
     // About VLC in the main menu, as the classic Help menu
     ShortcutExt{ sequence:"Shift+F1"; onActivated: DialogsProvider.aboutDialog() }
     ShortcutExt{ sequence:"F10"; onActivated: MainCtx.toggleToolbarMenu() }
-    ShortcutExt{ sequence:"F11"; onActivated: MainCtx.toggleInterfaceFullScreen() }
+    // (once for a key held down: its repeats went in and out of fullscreen)
+    ShortcutExt{ sequence:"F11"; autoRepeat: false; onActivated: MainCtx.toggleInterfaceFullScreen() }
     // Ctrl+\ is the "Hide UI" shortcut of the redesign right-click menu
     ShortcutExt{ sequences: ["Ctrl+H", "Ctrl+\\"]; onActivated: MainCtx.minimalView = !MainCtx.minimalView; }
 

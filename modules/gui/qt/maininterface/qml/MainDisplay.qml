@@ -83,27 +83,28 @@ FocusScope {
                                         : playlistLoader.shown ? playlistLoader.item
                                         : (sidebar.visible && sidebar.state === "expanded") ? sidebar
                                         : null
-    // the panel has the keyboard of the page (the page gets it back)
-    property bool _keyboardFromPage: false
+    // the panel that was given the keyboard of the page
+    property Item _keyboardTaker: null
     // (once the change has settled: a window made small closes its wide
     // sidebar in the same step, and that one must not take the keyboard)
     onPanelOverPageChanged: Qt.callLater(g_mainDisplay._movePanelKeyboard)
 
-    // From the page only: a dialog, a field of the top bar or the button
-    // that opened the panel keeps the keyboard (Esc closes the panel from
-    // there too). The queue gives it back itself when it closes.
+    // From the page only: a dialog, the time field of the play bar or the
+    // button that opened the panel keeps the keyboard (Esc closes the panel
+    // from there too). The sidebar that took it gives it back to the page
+    // when it closes; the queue does so itself.
     function _movePanelKeyboard() {
         if (!g_mainDisplay)
             return
         if (panelOverPage) {
             if (stackView.activeFocus) {
-                _keyboardFromPage = true
+                _keyboardTaker = panelOverPage
                 panelOverPage.forceActiveFocus(Qt.OtherFocusReason)
             }
-        } else if (_keyboardFromPage) {
-            _keyboardFromPage = false
-            if (sidebar.activeFocus)
+        } else {
+            if (_keyboardTaker === sidebar && sidebar.activeFocus && sidebar.state !== "expanded")
                 stackView.forceActiveFocus(Qt.OtherFocusReason)
+            _keyboardTaker = null
         }
     }
 
@@ -224,8 +225,8 @@ FocusScope {
             container = (p === item)
         if (!item || container || !item.visible) {
             // (a small window: to the panel that lies over the dimmed page)
+            _keyboardTaker = panelOverPage
             const taker = panelOverPage ?? g_mainDisplay
-            _keyboardFromPage = !!panelOverPage
             taker.forceActiveFocus(Qt.OtherFocusReason)
         }
     }
@@ -1119,13 +1120,14 @@ FocusScope {
         z:9
         anchors.fill: parent
         acceptedButtons: Qt.BackButton | Qt.ForwardButton
-        // (a small window: not in the page dimmed under the queue or the
-        // sidebar. These buttons go to the dim layer then, and any click
-        // on it closes the panel)
-        enabled: !g_mainDisplay.panelOverPage
         cursorShape: undefined
         onClicked: (mouse) => {
-            if (mouse.button === Qt.ForwardButton)
+            // a small window: the panel that lies over the dimmed page
+            // closes first, as with any click on that page (Back went back
+            // in the dimmed page, and the queue stayed open)
+            if (g_mainDisplay.panelOverPage)
+                pannelVisiblity.hideVisiblePanels()
+            else if (mouse.button === Qt.ForwardButton)
                 g_mainDisplay.historyForward()
             else
                 g_mainDisplay.historyBack()

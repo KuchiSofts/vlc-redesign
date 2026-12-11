@@ -248,6 +248,11 @@ T.Pane {
                 // while the field lies over it, and the padding, the field and a
                 // screen reader still go by the time.
                 property string timeText
+                // The time the padding goes by. Held while the time is typed: the
+                // field copies this label's padding, and the digits differ in
+                // width, so the typed text moved a pixel as the seconds ran.
+                property string _heldTimeText
+                readonly property string _paddingText: editing ? _heldTimeText : timeText
 
                 Binding {
                     when: mediaTime.visible
@@ -288,6 +293,7 @@ T.Pane {
                     if (!editable || editing)
                         return
                     _startedByKey = byKey
+                    _heldTimeText = timeText
                     editing = true
                 }
 
@@ -469,14 +475,14 @@ T.Pane {
                 // Figma's box: the advance of Inter 3.19 rounded up (measured 16
                 // times larger, less the unit per glyph the bundled font adds)
                 leftPadding: (effectiveTextPosition === ControlBar.TimeTextPosition.LeftRightSlider)
-                             ? (width - Math.ceil(timeExact.advanceWidth / 16 - timeText.length * font.pixelSize / 2816 - 0.001)) / 2
+                             ? (width - Math.ceil(timeExact.advanceWidth / 16 - _paddingText.length * font.pixelSize / 2816 - 0.001)) / 2
                              : 0
 
                 TextMetrics {
                     id: timeExact
                     font.family: mediaTime.font.family
                     font.pixelSize: mediaTime.font.pixelSize * 16
-                    text: mediaTime.timeText
+                    text: mediaTime._paddingText
                 }
 
                 // TODO: Do not use `Binding` when minimum Qt is 6.12:

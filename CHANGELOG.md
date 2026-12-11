@@ -29,6 +29,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   open, and the keys went into it.
 - **Play bar: the length stays shown while the time is typed.**
 - **Play bar, a theme that colours the time**: the running time no longer shows under the time being typed.
+- **Play bar: the time being typed stays still**: it moved a pixel as the seconds ran.
 - **The sidebar's menu closes with its sidebar**: a window made small left "Edit Sidebar…" open over the page.
 
 ### Changed

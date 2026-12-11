@@ -20,6 +20,14 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Linux: the update check of a copy from the .deb, the .rpm or the Flatpak** (#299, thanks @dsrsouza): a
   release is offered only when it has the copy's own package, by its full name (version and architecture),
   and the Live TV package too when that is installed.
+- **Small window: a right click beside the open queue** opened a menu over the queue, as if through it
+  (discussion #300): the dimmed page takes every mouse button (any click there closes the queue), and the
+  sidebar's own menu waits until the queue is closed.
+- **The queue docked back while the sidebar lay open over a small window** was laid over the sidebar: the
+  sidebar closes.
+- **Play bar: the time being typed ends with a press anywhere else**, on the video too: the field stayed
+  open, and the keys went into it.
+- **Play bar: the length stays shown while the time is typed.**
 
 ### Changed
 

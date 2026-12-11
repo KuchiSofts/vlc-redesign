@@ -499,9 +499,10 @@ T.Pane {
                                              ? "-" + Player.displayRemainingTime.formatHMS(VLCTick.ForceHours | VLCTick.SubSecondFormattedAsMS)
                                              : Player.length.formatHMS(VLCTick.ForceHours | VLCTick.SubSecondFormattedAsMS)
                 }
-                // (not mediaTime.color: transparent while the time is typed, and the
-                // length, the limit of what can be typed, went away with it)
-                color: mediaTime.textColor
+                // (the colour of the time, a theme's own included; but not while
+                // the time is typed: transparent then, and the length, the limit of
+                // what can be typed, went away with it)
+                color: mediaTime.editing ? mediaTime.textColor : mediaTime.color
                 font: timeTextMetrics.font
 
                 // Figma "Current Time": the text box (17 px, a line of 100 %)

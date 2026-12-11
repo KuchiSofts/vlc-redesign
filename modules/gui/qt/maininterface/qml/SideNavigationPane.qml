@@ -107,6 +107,11 @@ T.Pane {
         return rows
     }
 
+    // The right-click menus of the pane and of its rows. Off beside the
+    // queue laid open over a small window: the menu opened over the queue,
+    // as if the click had gone through it (discussion #300).
+    property bool menusEnabled: true
+
     // Edit Sidebar (its right-click menu, Settings > Interface), made when
     // first opened
     property var _editDialog: null
@@ -143,6 +148,7 @@ T.Pane {
 
     TapHandler {
         acceptedButtons: Qt.RightButton
+        enabled: root.menusEnabled
         onTapped: (eventPoint) => {
             const p = root.mapToItem(listView.contentItem, eventPoint.position)
             const index = listView.indexAt(p.x, p.y)
@@ -326,6 +332,7 @@ T.Pane {
                 // only gets the empty part): Unpin for a pin
                 TapHandler {
                     acceptedButtons: Qt.RightButton
+                    enabled: root.menusEnabled
                     onTapped: (eventPoint) => {
                         const global = parent.mapToGlobal(eventPoint.position)
                         if (modelData.pin) {

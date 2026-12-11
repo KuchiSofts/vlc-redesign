@@ -90,6 +90,8 @@ SideNavigationPane {
 
     delegateShowText: (state === "expanded")
 
+    menusEnabled: !(VLCStyle.isScreenSmall && playqueueShown)
+
     visible: (width > 0.0)
 
     height: parent.height - sidebar.mainDisplay.displayMargin

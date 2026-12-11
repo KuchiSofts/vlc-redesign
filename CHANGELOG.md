@@ -35,7 +35,12 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   one: a copy from a package gets every fix without changing to the AppImage.
 - **The Flatpak button of the README and the website follows the version**: it stood at 0.7.0, written by hand.
 - The install page checks a download against `SHA256SUMS.txt`: it named two lists that no release has.
+
+### Technical
+
 - Version 0.9.7 started (VLC_REDESIGN_VERSION).
+- The changelog's lines for developers are under Technical again: 0.9.6 had them under Changed, and its
+  What's new window and release notes showed them. The release check stops an upload that has one elsewhere.
 - VideoLAN's master merged up to `e398e863db` (2026-12-10, 5 commits): the About window, the Preferences toolbar
   and the album buttons of VLC's own macOS interface.
 - CI, macOS: the build takes GNU's files from the first server that answers (GNU's own, mirrors.kernel.org,
@@ -73,7 +78,7 @@ The Samsung TV app stays at 0.9.5.
 - The tracks panel closes when "Add subtitles to the library" opens (it covered the dialog).
 - Library: the "+", "..." and Open media buttons of the headers show a tooltip.
 
-### Changed
+### Technical
 
 - Version 0.9.6 started (VLC_REDESIGN_VERSION).
 - VideoLAN's master merged up to `13038e68ad` (2026-12-10, 93 commits): a Matroska fix, ProRes and MPEG-4

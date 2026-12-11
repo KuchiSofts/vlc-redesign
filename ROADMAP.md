@@ -46,8 +46,9 @@ each reviewed before it is taken.
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
 - ✅ The time of the play bar: a press anywhere else ends its typing, on the video too, and the length stays
   shown meanwhile
-- ✅ Small window: a right click beside the open play queue no longer opens a menu over the queue
-  (discussion #300)
+- ✅ Small window: a right click beside the open play queue no longer opens a menu over the queue, and a
+  drag on the dimmed page no longer picks up the card under it (discussion #300)
+- ✅ A slip on the play bar or on one of its buttons no longer picks up the card hidden under the bar
 - 📋 Interface sizes under 100% (discussion #300; the sizes go from 100% to 200% today)
 - 📋 Folders: a click selects, a double click opens, Ctrl and Shift select more, as Videos and Music do: an
   option, off (discussion #300)

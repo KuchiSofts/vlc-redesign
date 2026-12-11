@@ -875,6 +875,19 @@ void MainCtx::holdGlobalShortcuts(QObject *holder, bool hold)
         emit useGlobalShortcutsChanged(!before);
 }
 
+bool MainCtx::pressHeldOutside(QQuickItem *item, const QPointF &scenePos) const
+{
+    const QQuickWindow *const window = item ? item->window() : nullptr;
+    if (!window)
+        return false;
+    const QQuickItem *const holder = window->mouseGrabberItem();
+    if (!holder || holder == item || item->isAncestorOf(holder))
+        return false;
+    // The one that took this press lies at it. A holder elsewhere is left
+    // from a press whose release never came (a window opened meanwhile).
+    return holder->contains(holder->mapFromScene(scenePos));
+}
+
 void MainCtx::setWindowSuportExtendedFrame(bool support) {
     if (m_windowSuportExtendedFrame == support)
         return;

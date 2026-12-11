@@ -478,6 +478,11 @@ public:
     // first closed first: the tracks panel and the dialog it opens.)
     Q_INVOKABLE void holdGlobalShortcuts(QObject *holder, bool hold);
     void releaseGlobalShortcuts(QObject *holder) { holdGlobalShortcuts(holder, false); }
+    // The mouse press being delivered at `scenePos` is held by an item that
+    // is neither `item` nor a part of it: something lying over `item` took
+    // the press. (Qt still shows such a press to the pointer handlers of the
+    // items under the one that took it.)
+    Q_INVOKABLE bool pressHeldOutside(QQuickItem *item, const QPointF &scenePos) const;
     inline int maxVolume() const { return m_maxVolume; }
 
     inline float safeArea() const { return m_safeArea; }

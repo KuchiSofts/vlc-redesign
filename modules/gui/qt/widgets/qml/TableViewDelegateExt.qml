@@ -132,6 +132,22 @@ T.Control {
 
         target: null
 
+        // Only a press of this item's own becomes its drag. Qt shows this
+        // handler a press that something lying over the item took as well
+        // (the play bar and its buttons, a pane, a dimmed page), and the
+        // handler took that press over once the pointer had moved: a slip
+        // on a button of the play bar picked up the item hidden under the
+        // bar. Such a press is left to the one that took it.
+        property bool ownPress: true
+        onGrabChanged: (transition, point) => {
+            if (transition === PointerDevice.GrabPassive)
+                ownPress = !MainCtx.pressHeldOutside(parent, point.scenePosition)
+        }
+        grabPermissions: ownPress ? (PointerHandler.CanTakeOverFromItems
+                                     | PointerHandler.CanTakeOverFromHandlersOfDifferentType
+                                     | PointerHandler.ApprovesTakeOverByAnything)
+                                  : PointerHandler.TakeOverForbidden
+
         onActiveChanged: {
             if (dragItem) {
                 if (active) {

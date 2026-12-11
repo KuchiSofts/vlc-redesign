@@ -109,13 +109,15 @@ else:
         check('CHANGELOG.md' in changed and entries(body_of_target), 'CHANGELOG: the changes of this upload',
               '%d code files changed, CHANGELOG.md [Unreleased] not updated' % len(code_changed))
 
-# The developers' lines (the version started, VideoLAN's master merged, CI) go under "### Technical":
-# the release notes and the What's new window leave that part out, and show every other line to users
+# The developers' lines (the version started, VideoLAN's master merged, CI, Weblate) go under
+# "### Technical": the release notes leave that part out and show every other one to users, and the
+# What's new window shows Added, Changed and Fixed
 part, stray = '', []
 for line in body_of_target.splitlines():
     if line.startswith('### '):
         part = line[4:].strip()
-    elif part != 'Technical' and re.match(r"- (?:\*\*)?(?:Version [\d.]+ started|CI\b|VideoLAN's master merged)", line):
+    elif part != 'Technical' and re.match(r"- (?:\*\*)?(?:Version [\d.]+ started|(?:\w+ )?CI\b|Weblate:"
+                                           r"|(?:Android: )?VideoLAN's (?:vlc-android )?master merged)", line):
         stray.append('"%s" under %s' % (line[2:32], part or 'no heading'))
 check(not stray, "CHANGELOG: the developers' lines under Technical",
       'shown to users as they are: %s' % '; '.join(stray))

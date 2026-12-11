@@ -24,7 +24,7 @@ python extras/juxtopposed/release/release-check.py --release 0.4.0  # the releas
 | Area | Every upload | A release X.Y.Z, in addition |
 |---|---|---|
 | Version | `redesign_version.hpp` is the version being prepared; `platforms.yml` `next:` is that version | `redesign_version.hpp` is X.Y.Z; `platforms.yml`: every platform at `version: X.Y.Z` (About's "Also on" line is built from it), `next:` after it |
-| Changelog | When code changed: `[Unreleased]` has entries, and CHANGELOG.md is part of the upload | A dated `## [X.Y.Z] · YYYY-MM-DD` section with entries, linked in **Contents**; `[Unreleased]` empty |
+| Changelog | When code changed: `[Unreleased]` has entries, and CHANGELOG.md is part of the upload. The developers' lines (version started, VideoLAN merge, CI, Weblate) stand under `### Technical`: the notes and What's new leave that part out | A dated `## [X.Y.Z] · YYYY-MM-DD` section with entries, linked in **Contents**; `[Unreleased]` empty |
 | Roadmap and plan | When code changed: `ROADMAP.md` and `docs/MASTER-PLAN.md` are part of the upload; both name the version | `README.md` is part of the upload too |
 | README, website | `README.md` names the version; the platform bar and `site/` match `platforms.yml` (`render.py --check`) | |
 | Wiki | | `docs/wiki/Home.md`, `docs/wiki/Install-and-Update.md` and `docs/wiki/Platforms.md` name X.Y.Z |

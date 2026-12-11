@@ -236,13 +236,17 @@ FocusScope {
         function onActiveChanged() { Qt.callLater(g_mainDisplay._takeKeyboardIfNobodyHasIt) }
     }
 
-    Navigation.cancelAction: function() {
-        if (g_mainDisplay.panelOverPage) {
+    // Esc (and the other keys of "back") in the library and on its play bar
+    function cancel() {
+        // a small window: the panel that lies over the dimmed page first
+        if (panelOverPage) {
             pannelVisiblity.hideVisiblePanels()
             return
         }
-        g_mainDisplay.historyBack(Qt.BacktabFocusReason)
+        historyBack(Qt.BacktabFocusReason)
     }
+
+    Navigation.cancelAction: function() { g_mainDisplay.cancel() }
 
     Keys.onPressed: (event) => {
         if (KeyHelper.matchSearch(event)) {
@@ -1088,6 +1092,10 @@ FocusScope {
 
         Navigation.parentItem: g_mainDisplay
         Navigation.upItem: loaderUpdatePane
+        // Esc on the bar is the library's: the bar's own went straight to
+        // the history, back in the page dimmed under the queue its button
+        // had just opened (and "Next" of the header was lost)
+        Navigation.cancelAction: function() { g_mainDisplay.cancel() }
 
         onVisibleChanged: {
             if (!visible && miniPlayer.activeFocus)

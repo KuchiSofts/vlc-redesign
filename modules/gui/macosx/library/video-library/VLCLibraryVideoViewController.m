@@ -27,7 +27,7 @@
 
 #import "library/VLCLibraryConnectableDataSource.h"
 #import "library/VLCLibraryCollectionView.h"
-#import "library/VLCLibraryCollectionViewDelegate.h"
+#import "library/VLCLibraryContainerCollectionViewDelegate.h"
 #import "library/VLCLibraryCollectionViewFlowLayout.h"
 #import "library/VLCLibraryCollectionViewItem.h"
 #import "library/VLCLibraryCollectionViewMediaItemSupplementaryDetailView.h"
@@ -36,6 +36,7 @@
 #import "library/VLCLibraryModel.h"
 #import "library/VLCLibrarySegment.h"
 #import "library/VLCLibraryTableCellView.h"
+#import "library/VLCLibraryPage.h"
 #import "library/VLCLibraryWindow.h"
 #import "library/VLCLibraryWindowPersistentPreferences.h"
 
@@ -205,7 +206,7 @@
     NSCollectionView * const collectionView = self.videoLibraryCollectionView;
     collectionView.collectionViewLayout = _collectionViewLayout;
 
-    _collectionViewDelegate = [[VLCLibraryCollectionViewDelegate alloc] init];
+    _collectionViewDelegate = [[VLCLibraryContainerCollectionViewDelegate alloc] initWithCollectionView:collectionView];
     _collectionViewDelegate.itemsAspectRatio = VLCLibraryCollectionViewItemAspectRatioVideoItem;
     _collectionViewDelegate.staticItemSize = VLCUIUnits.defaultVideoItemCollectionViewItemSize;
     collectionView.delegate = _collectionViewDelegate;
@@ -321,6 +322,7 @@
     if (_libraryVideoDataSource == nil) {
         [self setupVideoDataSource];
     }
+    _collectionViewLayout.headerReferenceSize = VLCLibraryCollectionViewSupplementaryElementView.defaultHeaderSize;
     self.videoLibraryCollectionView.dataSource = self.libraryVideoDataSource;
 
     self.videoLibraryGroupSelectionTableView.dataSource = self.libraryVideoDataSource;
@@ -347,6 +349,7 @@
     if (_libraryShowsDataSource == nil) {
         [self setupShowsDataSource];
     }
+    _collectionViewLayout.headerReferenceSize = NSZeroSize;
     self.videoLibraryCollectionView.dataSource = self.libraryShowsDataSource;
 
     self.videoLibraryGroupsTableView.dataSource = self.libraryShowsDataSource;
@@ -385,6 +388,7 @@
     if (_libraryMoviesDataSource == nil) {
         [self setupMoviesDataSource];
     }
+    _collectionViewLayout.headerReferenceSize = VLCLibraryCollectionViewSupplementaryElementView.defaultHeaderSize;
     self.videoLibraryCollectionView.dataSource = self.libraryMoviesDataSource;
 
     self.videoLibraryGroupSelectionTableView.dataSource = self.libraryMoviesDataSource;
@@ -426,7 +430,9 @@
     const NSInteger librarySegmentType = self.libraryWindow.librarySegmentType;
     const BOOL isShowsSegment = (librarySegmentType == VLCLibraryShowsVideoSubSegmentType);
 
-    [self.libraryWindow displayLibraryView:self.videoLibraryView];
+    VLCLibraryPage * const page = [[VLCLibraryPage alloc] initWithView:self.videoLibraryView
+                                                        showsPageTitle:NO];
+    [self.libraryWindow displayLibraryPage:page];
 
     if (viewModeSegment == VLCLibraryGridViewModeSegment) {
         self.videoLibrarySplitView.hidden = YES;

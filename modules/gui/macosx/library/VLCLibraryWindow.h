@@ -34,6 +34,8 @@ NS_ASSUME_NONNULL_BEGIN
 @class VLCInputNodePathControl;
 @class VLCLibraryAbstractSegmentViewController;
 @class VLCLibraryCollectionView;
+@class VLCLibraryPage;
+@class VLCLibraryRepresentedItem;
 @class VLCLibrarySortingMenuController;
 @class VLCPlayQueueController;
 @class VLCCustomEmptyLibraryBrowseButton;
@@ -85,11 +87,6 @@ extern NSString * const VLCLibraryWindowEmbeddedVideoPlaybackActiveKey;
 @property (readwrite, weak) IBOutlet NSTableView *audioLibrarySongsTableView;
 @property (readwrite, weak) IBOutlet NSScrollView *audioCollectionViewScrollView;
 @property (readwrite, weak) IBOutlet VLCLibraryCollectionView *audioLibraryCollectionView;
-@property (readwrite, weak) IBOutlet NSSplitView *audioLibraryGridModeSplitView;
-@property (readwrite, weak) IBOutlet NSScrollView *audioLibraryGridModeSplitViewListTableViewScrollView;
-@property (readwrite, weak) IBOutlet NSTableView *audioLibraryGridModeSplitViewListTableView;
-@property (readwrite, weak) IBOutlet NSScrollView *audioLibraryGridModeSplitViewListSelectionCollectionViewScrollView;
-@property (readwrite, weak) IBOutlet VLCLibraryCollectionView *audioLibraryGridModeSplitViewListSelectionCollectionView;
 @property (readwrite, weak) IBOutlet NSView *mediaSourceView;
 // These two media source controls are held strongly due to their handling within the media source view controller.
 // Specifically, we do some custom handling to give them the glass background on macOS 26.0 and later; to avoid deallocation
@@ -135,10 +132,17 @@ extern NSString * const VLCLibraryWindowEmbeddedVideoPlaybackActiveKey;
 - (void)updateFilterString;
 - (void)clearFilterString;
 - (void)updateToolbarDisplayFlags;
+- (void)updateLibraryToolbarSectionTitle;
 - (void)showLoadingOverlay;
 - (void)hideLoadingOverlay;
 
-- (void)displayLibraryView:(NSView *)view;
+- (void)displayLibraryPage:(VLCLibraryPage *)page;
+- (void)presentLibraryOverlayWithView:(NSView *)view;
+- (void)dismissLibraryOverlayWithView:(NSView *)view;
+- (BOOL)openLibraryContainer:(VLCLibraryRepresentedItem *)representedItem
+                    fromView:(NSView *)sourceView;
+- (void)dismissLibraryContainersFromView:(NSView *)view;
+- (void)dismissLibraryContainers;
 - (void)displayLibraryPlaceholderViewWithImage:(NSImage *)image
                               usingConstraints:(NSArray<NSLayoutConstraint *> *)constraints
                              displayingMessage:(NSString *)message;

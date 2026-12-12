@@ -35,8 +35,6 @@
 #include <vlc_block.h>
 #include <vlc_codecs.h>
 
-#include "../demux/windows_audio_commons.h"
-
 /*****************************************************************************
  * Module descriptor
  *****************************************************************************/
@@ -168,7 +166,7 @@ static int AddStream( sout_mux_t *p_mux, sout_input_t *p_input )
                 p_sys->i_channel_mask |= pi_vlc_chan_order_wg4[i];
 
         p_sys->i_chans_to_reorder =
-            aout_CheckChannelReorder( NULL, pi_channels_aout,
+            aout_CheckChannelReorder( NULL, vlc_wave_channel_order,
                                       p_sys->i_channel_mask,
                                       p_sys->pi_chan_table );
 

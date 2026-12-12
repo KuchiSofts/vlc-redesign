@@ -31,11 +31,13 @@ typedef NS_OPTIONS(NSUInteger, VLCLibraryWindowToolbarDisplayFlags) {
     VLCLibraryWindowToolbarDisplayFlagToggleViewModeSegmentButton = 1 << 1,
     VLCLibraryWindowToolbarDisplayFlagSortOrderButton = 1 << 2,
     VLCLibraryWindowToolbarDisplayFlagLibrarySearchBar = 1 << 3,
-    VLCLibraryWindowToolbarDisplayFlagClearHistoryButton = 1 << 4
+    VLCLibraryWindowToolbarDisplayFlagClearHistoryButton = 1 << 4,
+    VLCLibraryWindowToolbarDisplayFlagBackButton = 1 << 5
 };
 
 extern NSString * const VLCLibraryWindowTrackingSeparatorToolbarItemIdentifier;
 
+@class VLCLibraryPage;
 @class VLCLibraryWindow;
 
 @interface VLCLibraryWindowToolbarDelegate : NSObject<NSToolbarDelegate>
@@ -58,6 +60,7 @@ extern NSString * const VLCLibraryWindowTrackingSeparatorToolbarItemIdentifier;
 
 - (IBAction)rendererControlAction:(id)sender;
 - (void)applyVisiblityFlags:(VLCLibraryWindowToolbarDisplayFlags)flags;
+- (void)updateSectionTitle:(NSString *)title page:(nullable VLCLibraryPage *)page;
 
 @end
 

@@ -15,6 +15,12 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Technical
+
+- Version 0.9.8 started (VLC_REDESIGN_VERSION).
+- The release notes of a release without the Android app name its version and link its APK: 0.9.7's got the
+  line by hand.
+
 ## [0.9.7] · 2026-12-11
 
 An update release of the desktop apps (Android stays 0.9.6, the Samsung TV app 0.9.5). Esc and the

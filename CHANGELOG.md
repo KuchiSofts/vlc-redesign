@@ -15,6 +15,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Fixed
+
+- **A key held down acts once**: F held a moment too long went in and out of fullscreen (M, L and R the same).
+
 ### Technical
 
 - Version 0.9.8 started (VLC_REDESIGN_VERSION).

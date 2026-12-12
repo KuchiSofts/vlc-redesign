@@ -32,7 +32,7 @@ each reviewed before it is taken.
 - 🟡 macOS: the player stops answering the mouse (#282): three causes fixed in 0.9.4 and 0.9.5; the
   reporter's confirmation is awaited
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
-- 📋 F held a moment too long goes in and out of fullscreen (every repeat of the key reaches VLC's hotkeys): it acts once, as F11 does from 0.9.7
+- ✅ A key held down acts once (F went in and out of fullscreen at the key's repeat rate; volume and seek keys still repeat)
 - 📋 Interface sizes under 100% (discussion #300; the sizes go from 100% to 200% today)
 - 📋 Folders: a click selects, a double click opens, Ctrl and Shift select more, as Videos and Music do: an
   option, off (discussion #300)

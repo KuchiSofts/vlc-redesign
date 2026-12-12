@@ -22,6 +22,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 ### Technical
 
 - Version 0.9.8 started (VLC_REDESIGN_VERSION).
+- VideoLAN's master merged up to 723b5b29ee (the native macOS interface's library pages, a chroma probe
+  removed, the WAV channel order made public).
 - The release notes of a release without the Android app name its version and link its APK: 0.9.7's got the
   line by hand.
 

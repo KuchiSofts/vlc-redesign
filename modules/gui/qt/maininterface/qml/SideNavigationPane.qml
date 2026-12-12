@@ -196,7 +196,9 @@ T.Pane {
             if (entries[i].pin) {
                 if (pinned < 0 && _pinMatches(entries[i]))
                     pinned = i
-            } else if (History.match(History.viewPath, entries[i].uri)) {
+            } else if (History.match(History.viewPath, entries[i].uri)
+                       // (the services: a part of Network, #309)
+                       || (entries[i].key === "network" && History.viewPath[0] === "discover")) {
                 matched = i
             }
         }

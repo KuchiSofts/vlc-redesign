@@ -18,6 +18,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 ### Fixed
 
 - **A key held down acts once**: F held a moment too long went in and out of fullscreen (M, L and R the same).
+- **Services from the Network page** (#309): Radio Browser and the other services had no way in from the
+  library; a "Services" row at the end of the Network page opens them.
 
 ### Technical
 

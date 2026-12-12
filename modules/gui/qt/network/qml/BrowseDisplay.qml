@@ -88,6 +88,8 @@ Widgets.PageLoader {
                 root._showBrowseFolder(title, reason)
             }
 
+            onSeeAllServices: (reason) => History.push(["discover", "services"], reason)
+
             onBrowse: (tree, reason) => {
                 root._showBrowseNode(tree, reason)
             }

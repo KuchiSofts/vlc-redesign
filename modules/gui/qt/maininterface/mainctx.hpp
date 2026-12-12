@@ -933,6 +933,8 @@ protected:
     // A key sent to the hotkeys with the feedback on: shortcutFeedback(), and
     // no message of the core on the video for a moment
     void giveShortcutFeedback(int vlcKey);
+    /// whether the key is bound to an action that switches between states
+    bool isSwitchHotkey(int vlcKey) const;
     bool m_playlistTree = false;
     int m_doubleClickAction = 1;
     int m_videoFrame = 1;
@@ -1030,7 +1032,8 @@ public slots:
     void setMinimalView(bool);
     void setPlayerView(bool);
 
-    void sendHotkey(Qt::Key key, Qt::KeyboardModifiers modifiers );
+    /// @a autoRepeat: the key is held down and this is one of its repeats
+    void sendHotkey(Qt::Key key, Qt::KeyboardModifiers modifiers, bool autoRepeat = false );
     void sendVLCHotkey(int vlcHotkey);
 
     void emitBoss();

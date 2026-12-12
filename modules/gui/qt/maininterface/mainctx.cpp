@@ -1237,12 +1237,17 @@ void MainCtx::onVOutChanged( bool video )
 #ifdef KeyPress
 #undef KeyPress
 #endif
-void MainCtx::sendHotkey(Qt::Key key , Qt::KeyboardModifiers modifiers)
+void MainCtx::sendHotkey(Qt::Key key , Qt::KeyboardModifiers modifiers, bool autoRepeat)
 {
     QKeyEvent event(QEvent::KeyPress, key, modifiers );
     int vlckey = qtEventToVLCKey(&event);
     // the player knows the key it saw went to the hotkeys (PlayerView.qml)
     ++m_hotkeySerial;
+    // A key held down switches once: its repeats switched the fullscreen
+    // (the sound, the loop...) back and forth, to end where chance left it.
+    // The keys that step (volume, seek, speed, delays) keep their repeats
+    if (autoRepeat && isSwitchHotkey(vlckey))
+        return;
     if (m_shortcutFeedbackActive)
         giveShortcutFeedback(vlckey);
     // Play/Pause (Space) while nothing plays: the queue starts, as with the
@@ -1257,6 +1262,18 @@ void MainCtx::sendHotkey(Qt::Key key , Qt::KeyboardModifiers modifiers)
         return;
     }
     postHotkey(vlckey);
+}
+
+bool MainCtx::isSwitchHotkey(int vlcKey) const
+{
+    // the actions that a second press undoes or moves on from
+    static const char *const actions[] = {
+        "toggle-fullscreen", "play-pause", "vol-mute", "loop", "random",
+        "record", "subtitle-toggle", "deinterlace", "toggle-autoscale",
+        "wallpaper", "intf-show",
+    };
+    return std::any_of(std::begin(actions), std::end(actions),
+                       [this, vlcKey](const char *action) { return isHotkeyOf(action, vlcKey); });
 }
 
 bool MainCtx::isHotkeyOf(const char *action, int vlcKey) const

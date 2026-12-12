@@ -590,8 +590,10 @@ bool InterfaceWindowHandler::eventFilter(QObject*, QEvent* event)
             && !focusedItemTakesKeys()
             && isFullscreenKey(VLC_OBJECT(p_intf), qtEventToVLCKey(keyEvent)))
         {
-            // (the repeats of a key held down are taken and do nothing: F11
-            // held a moment too long entered the fullscreen and left it)
+            // (a repeat is taken and does nothing: F or Esc held after its
+            // press went elsewhere, to the hotkeys or to a field that closed,
+            // left the window's own fullscreen too. F11 never comes here: its
+            // shortcut does not repeat)
             if (!keyEvent->isAutoRepeat())
                 setInterfaceFullScreen(false);
             event->accept();

@@ -10,7 +10,7 @@ Status: ✅ done · 🔨 in progress · 📋 to do · 💡 idea
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-11, 0.9.7 published, an update release of the desktop apps; Android stays at 0.9.6 and the Samsung TV app at 0.9.5; 0.9.8 started).
+Updated as the work moves (last: 2026-12-12, 0.9.7 published, an update release of the desktop apps, and its in-app update checked; Android stays at 0.9.6 and the Samsung TV app at 0.9.5; 0.9.8 started).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -32,6 +32,7 @@ each reviewed before it is taken.
 - 🟡 macOS: the player stops answering the mouse (#282): three causes fixed in 0.9.4 and 0.9.5; the
   reporter's confirmation is awaited
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
+- 📋 F held a moment too long goes in and out of fullscreen (every repeat of the key reaches VLC's hotkeys): it acts once, as F11 does from 0.9.7
 - 📋 Interface sizes under 100% (discussion #300; the sizes go from 100% to 200% today)
 - 📋 Folders: a click selects, a double click opens, Ctrl and Shift select more, as Videos and Music do: an
   option, off (discussion #300)

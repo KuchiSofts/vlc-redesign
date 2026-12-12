@@ -153,6 +153,13 @@ if 'Samsung' not in have and samsung.get('version') and samsung.get('version') !
     also_on = ('**Samsung TV:** *Juxto Media Player* is unchanged, at '
                '[%s](https://github.com/KuchiSofts/vlc-redesign/releases/tag/v%s).\n\n'
                % (samsung['version'], samsung['version']))
+android = next((p for p in platform_data['platforms'] if p['id'] == 'android'), {})
+if 'Android' not in have and android.get('version') and android.get('version') != version:
+    # a release of the desktop apps only: where the Android app is (0.9.7's notes got this line by hand)
+    also_on = ('**Android:** the app is unchanged, at '
+               '[%(a)s](https://github.com/KuchiSofts/vlc-redesign/releases/tag/v%(a)s) '
+               '([APK](https://github.com/KuchiSofts/vlc-redesign/releases/download/v%(a)s/'
+               'vlc-redesign-%(a)s-android.apk)).\n\n' % {'a': android['version']}) + also_on
 windows = next((p for p in platform_data['platforms'] if p['id'] == 'windows'), {})
 if windows.get('version') != version:
     print('Note: platforms.yml names Windows %s: set its version and date to %s, then run '

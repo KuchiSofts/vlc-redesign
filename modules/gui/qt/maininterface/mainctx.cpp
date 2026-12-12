@@ -1818,17 +1818,31 @@ void MainCtx::toggleToolbarMenu()
 
 void MainCtx::toggleInterfaceFullScreen()
 {
-    emit setInterfaceFullScreen( m_windowVisibility != QWindow::FullScreen );
+    // In a fullscreen window this leaves the fullscreen, whoever holds it:
+    // F11 did nothing in a fullscreen that the video had started.
+    if (m_windowVisibility == QWindow::FullScreen)
+        exitFullscreen();
+    else
+        emit setInterfaceFullScreen(true);
 }
 
 void MainCtx::exitFullscreen()
 {
     PlayerController *player = p_intf->p_mainPlayerController;
-    if (player && hasEmbededVideo())
+    if (player)
     {
-        // The vout request can change before the player UI is notified.
-        const SharedVOutThread vout = player->getVout();
-        if (vout && var_GetBool(vout.get(), "fullscreen"))
+        // The video holds this window fullscreen, with or without a picture
+        // ("f" pressed after a video ended, the moment between two videos).
+        const QWindow *window = intfMainWindow();
+        bool videoFullscreen = window && WindowStateHolder::holdsFullscreen(
+            window, WindowStateHolder::VIDEO);
+        if (!videoFullscreen && hasEmbededVideo())
+        {
+            // The vout request can change before the player UI is notified.
+            const SharedVOutThread vout = player->getVout();
+            videoFullscreen = vout && var_GetBool(vout.get(), "fullscreen");
+        }
+        if (videoFullscreen)
             player->setFullscreen(false);
     }
     emit setInterfaceFullScreen(false);
@@ -2875,7 +2889,7 @@ bool WindowStateHolder::holdFullscreen(QWindow *window, Source source, bool hold
     return fullscreenCounter != 0;
 }
 
-bool WindowStateHolder::holdsFullscreen(QWindow *window, Source source)
+bool WindowStateHolder::holdsFullscreen(const QWindow *window, Source source)
 {
     bool ok = false;
     const unsigned holders = window->property("__windowFullScreen").toUInt(&ok);

@@ -45,7 +45,8 @@ each reviewed before it is taken.
 - ✅ A held Enter opens once; the second subtitle's switch, disc menu, boss key and sync marks act once when held
 - ✅ Android: Live TV out of the cloud backup; a sign-in or a subtitle service's key is never sent on to another server
 - ✅ A minimized window does no work for a theme's element rules; Android's right-to-left subtitle copies kept apart
-- 📋 Interface sizes under 100% (discussion #300; the sizes go from 100% to 200% today)
+- ✅ Android: subtitles read off the main thread (one sent from Remote Access, the files beside a video)
+- ✅ Interface sizes under 100%: 75% and 90% (discussion #300)
 - 📋 Folders: a click selects, a double click opens, Ctrl and Shift select more, as Videos and Music do: an
   option, off (discussion #300)
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)

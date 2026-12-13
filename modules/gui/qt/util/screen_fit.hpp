@@ -26,11 +26,11 @@ class QObject;
 namespace ScreenFit
 {
 
-// "Interface size" of the settings (Settings > Interface > Window), the
-// same on every app: Automatic, or one of these, in percent of the design's
-// own size (100 %: a pixel of the design is one of the system's scaled
-// pixels).
-inline constexpr int interfaceSizes[] = { 100, 110, 125, 150, 175, 200 };
+// "Interface size" of the settings (Settings > Interface > Window):
+// Automatic, or one of these, in percent of the design's own size (100 %: a
+// pixel of the design is one of the system's scaled pixels). The TV apps
+// have the same from 100 % (under it, too small to read from the sofa).
+inline constexpr int interfaceSizes[] = { 75, 90, 100, 110, 125, 150, 175, 200 };
 
 // The size Automatic finds for a screen, in percent: 100 whenever the system
 // already scales the screen (a device pixel ratio over 1: Windows, macOS,

@@ -1650,7 +1650,7 @@ void ConfigModel::buildEntries()
                                                          {QStringLiteral("label"), labels[value]}});
                 }
                 // Interface size: Automatic with the size found for the
-                // screen of the window, then the sizes (the same on every app)
+                // screen of the window, then the sizes (the TV apps: the same from 100 %)
                 if (entry.key == QLatin1String("redesign/interface-size")) {
                     entry.bounded = false;
                     // xgettext:no-c-format

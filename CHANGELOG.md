@@ -15,6 +15,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Added
+
+- **Smaller interface sizes**: 75 % and 90 % in Settings > Interface > Window (discussion #300).
+
 ### Fixed
 
 - **A key held down acts once**: F held a moment too long went in and out of fullscreen (M, L and R the same).
@@ -33,6 +37,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   longer overwrote another's while it was read.
 - **A minimized window costs no work for a theme's element rules**: they looked through the whole window
   every 2 seconds.
+- **Android: subtitles read off the main thread**: one sent from Remote Access, and the check of the files
+  beside a video, no longer made the picture stutter.
 
 ### Technical
 

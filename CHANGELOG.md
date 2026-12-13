@@ -15,9 +15,18 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Fixed
+
+- **A key held down acts once**: F held a moment too long went in and out of fullscreen (M, L and R the same).
+- **Services from the Network page** (#309): Radio Browser and the other services had no way in from the
+  library; a "Services" row at the end of the Network page opens them.
+- **Enter on a section's ›** opens the section ("Continue Watching ›", "Services ›"): only Space did.
+
 ### Technical
 
 - Version 0.9.8 started (VLC_REDESIGN_VERSION).
+- VideoLAN's master merged up to 723b5b29ee (the native macOS interface's library pages, a chroma probe
+  removed, the WAV channel order made public).
 - The release notes of a release without the Android app name its version and link its APK: 0.9.7's got the
   line by hand.
 

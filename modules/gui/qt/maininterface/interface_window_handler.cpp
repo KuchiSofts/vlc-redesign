@@ -592,8 +592,8 @@ bool InterfaceWindowHandler::eventFilter(QObject*, QEvent* event)
         {
             // (a repeat is taken and does nothing: F or Esc held after its
             // press went elsewhere, to the hotkeys or to a field that closed,
-            // left the window's own fullscreen too. F11 never comes here: its
-            // shortcut does not repeat)
+            // left the window's own fullscreen too. F11 is not seen here:
+            // its shortcut takes the key, repeats included)
             if (!keyEvent->isAutoRepeat())
                 setInterfaceFullScreen(false);
             event->accept();
@@ -643,7 +643,8 @@ bool InterfaceWindowHandler::eventFilter(QObject*, QEvent* event)
         if (applyKeyEvent(keyEvent) == false)
             return false;
 
-        m_mainCtx->sendHotkey(static_cast<Qt::Key> (keyEvent->key()), keyEvent->modifiers());
+        m_mainCtx->sendHotkey(static_cast<Qt::Key> (keyEvent->key()), keyEvent->modifiers(),
+                              keyEvent->isAutoRepeat());
 
         return true;
     }

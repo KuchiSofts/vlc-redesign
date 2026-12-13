@@ -61,6 +61,7 @@ Widgets.PageExt {
 
     signal seeAllDevices(var title, var sd_source, int reason)
     signal seeAllFolders(var title, int reason)
+    signal seeAllServices(int reason)
 
     signal browse(var tree, int reason)
 
@@ -102,6 +103,8 @@ Widgets.PageExt {
             deviceSection.setCurrentItemFocus(reason);
         else if (lanSection.visible)
             lanSection.setCurrentItemFocus(reason);
+        else if (servicesTitle.visible)
+            servicesTitle.forceActiveFocus(reason);
     }
 
     readonly property ColorContext colorContext: ColorContext {
@@ -311,6 +314,32 @@ Widgets.PageExt {
                     sortOrder: root.sort.order
                     sortCriteria: root.sort.criteria
                     searchPattern: root.search.pattern
+                }
+            }
+
+            // The services (Radio Browser, podcasts...): their page had no
+            // way in from the library, only from the player's panel (#309)
+            Widgets.ViewHeader {
+                id: servicesTitle
+
+                view: lanSection
+
+                text: qsTr("Services")
+
+                visible: root.search.pattern === ""
+                seeAllButton.visible: true
+
+                Navigation.parentItem: column
+
+                onSeeAllButtonClicked: (reason) => root.seeAllServices(reason)
+
+                // (the last row: shown when the keys reach it, as the sections are)
+                onActiveFocusChanged: {
+                    if (activeFocus) {
+                        contentYBehavior.enabled = true
+                        Helpers.positionFlickableToContainItem(flickable, this)
+                        contentYBehavior.enabled = false
+                    }
                 }
             }
         }

@@ -182,6 +182,24 @@ libmacosx_plugin_la_SOURCES = \
 	gui/macosx/library/VLCLibraryCollectionViewSupplementaryDetailView.m \
 	gui/macosx/library/VLCLibraryCollectionViewSupplementaryElementView.h \
 	gui/macosx/library/VLCLibraryCollectionViewSupplementaryElementView.m \
+	gui/macosx/library/VLCLibraryContainerAlbumsDataSource.h \
+	gui/macosx/library/VLCLibraryContainerAlbumsDataSource.m \
+	gui/macosx/library/VLCLibraryContainerCollectionViewDelegate.h \
+	gui/macosx/library/VLCLibraryContainerCollectionViewDelegate.m \
+	gui/macosx/library/VLCLibraryContainerViewController.h \
+	gui/macosx/library/VLCLibraryContainerViewController.m \
+	gui/macosx/library/VLCLibraryContainerDocumentView.h \
+	gui/macosx/library/VLCLibraryContainerDocumentView.m \
+	gui/macosx/library/VLCLibraryContainerArtworkView.h \
+	gui/macosx/library/VLCLibraryContainerArtworkView.m \
+	gui/macosx/library/VLCLibraryArtistTracksDataSource.h \
+	gui/macosx/library/VLCLibraryArtistTracksDataSource.m \
+	gui/macosx/library/VLCLibraryPage.h \
+	gui/macosx/library/VLCLibraryPage.m \
+	gui/macosx/library/VLCLibraryNavigationEntry.h \
+	gui/macosx/library/VLCLibraryNavigationStack.h \
+	gui/macosx/library/VLCLibraryNavigationEntry.m \
+	gui/macosx/library/VLCLibraryNavigationStack.m \
 	gui/macosx/library/VLCLibraryController.h \
 	gui/macosx/library/VLCLibraryController.m \
 	gui/macosx/library/VLCLibraryConnectableDataSource.h \
@@ -199,6 +217,8 @@ libmacosx_plugin_la_SOURCES = \
 	gui/macosx/library/VLCThumbnailRequest.m \
 	gui/macosx/library/VLCLibraryItemInternalMediaItemsDataSource.h \
 	gui/macosx/library/VLCLibraryItemInternalMediaItemsDataSource.m \
+	gui/macosx/library/VLCLibraryContainerMediaItemsDataSource.h \
+	gui/macosx/library/VLCLibraryContainerMediaItemsDataSource.m \
 	gui/macosx/library/VLCLibraryItemPresentingCapable.h \
 	gui/macosx/library/VLCLibraryMarkUnplayedButton.h \
 	gui/macosx/library/VLCLibraryMarkUnplayedButton.m \
@@ -222,6 +242,14 @@ libmacosx_plugin_la_SOURCES = \
 	gui/macosx/library/VLCLibrarySortingMenuController.m \
 	gui/macosx/library/VLCLibraryTableView.h \
 	gui/macosx/library/VLCLibraryTableView.m \
+	gui/macosx/library/VLCLibraryTrackRowView.h \
+	gui/macosx/library/VLCLibraryTrackRowView.m \
+	gui/macosx/library/VLCLibraryAlbumDetailTracksTableViewDelegate.h \
+	gui/macosx/library/VLCLibraryAlbumDetailTracksTableViewDelegate.m \
+	gui/macosx/library/VLCLibraryArtistTracksTableDelegate.h \
+	gui/macosx/library/VLCLibraryArtistTracksTableDelegate.m \
+	gui/macosx/library/VLCLibraryDetailTracksTableView.h \
+	gui/macosx/library/VLCLibraryDetailTracksTableView.m \
 	gui/macosx/library/VLCLibraryTableViewDataSource.h \
 	gui/macosx/library/VLCLibrarySectionedTableViewDataSource.h \
 	gui/macosx/library/VLCLibraryTableViewDelegate.h \

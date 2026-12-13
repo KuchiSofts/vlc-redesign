@@ -22,7 +22,7 @@
 
 #import "VLCLibraryCollectionView.h"
 
-#import "library/VLCLibraryCollectionViewDelegate.h"
+#import "library/VLCLibraryContainerCollectionViewDelegate.h"
 #import "library/VLCLibraryCollectionViewFlowLayout.h"
 
 #import "views/VLCUIUnits.h"
@@ -43,14 +43,26 @@ NSString * const VLCLibraryCollectionViewItemAdjustmentSmaller = @"VLCLibraryCol
 
 - (void)keyDown:(NSEvent *)event
 {
+    if ([self.delegate isKindOfClass:VLCLibraryContainerCollectionViewDelegate.class]) {
+        VLCLibraryContainerCollectionViewDelegate * const delegate =
+            (VLCLibraryContainerCollectionViewDelegate *)self.delegate;
+        if ([delegate collectionView:self handleKeyDown:event]) {
+            return;
+        }
+    }
+
+    NSString * const characters = event.charactersIgnoringModifiers;
     if (![self.collectionViewLayout isKindOfClass:VLCLibraryCollectionViewFlowLayout.class] ||
         ![self.delegate isKindOfClass:VLCLibraryCollectionViewDelegate.class] ||
-        !(event.modifierFlags & NSEventModifierFlagCommand)) {
+        !(event.modifierFlags & NSEventModifierFlagCommand) ||
+        characters.length == 0) {
+        [super keyDown:event];
         return;
     }
 
-    const unichar key = [event.charactersIgnoringModifiers.lowercaseString characterAtIndex:0];
+    const unichar key = [characters characterAtIndex:0];
     if (key != '+' && key != '-') {
+        [super keyDown:event];
         return;
     }
 

@@ -10,6 +10,12 @@ TESTS += $(macosx_gui_xctest_bundles)
 
 VLCMacOSXTests_SOURCES = \
 	gui/macosx/tests/VLCAppKitMockingTestCase.m \
+	gui/macosx/tests/VLCLibraryArtworkViewTest.m \
+	gui/macosx/tests/VLCLibraryArtistTracksDataSourceTest.m \
+	gui/macosx/tests/VLCLibraryNavigationStackTest.m \
+	gui/macosx/tests/VLCLibraryContainerCollectionViewDelegateTest.m \
+	gui/macosx/tests/VLCLibrarySearchContainerNavigationTest.m \
+	gui/macosx/tests/VLCLibraryImageCacheTest.m \
 	gui/macosx/tests/VLCCarouselViewTest.m \
 	gui/macosx/tests/VLCHexNumberFormatterTest.m \
 	gui/macosx/tests/NSStringHelpersTest.m \
@@ -58,8 +64,17 @@ VLCMacOSXTests_SOURCES = \
 	gui/macosx/library/VLCLibraryWindowPersistentPreferences.m \
 	gui/macosx/extensions/NSPasteboardItem+VLCAdditions.m \
 	gui/macosx/library/VLCLibraryCarouselView.m \
+	gui/macosx/library/VLCLibraryCollectionView.m \
 	gui/macosx/library/VLCLibraryCollectionViewDelegate.m \
 	gui/macosx/library/VLCLibraryCollectionViewFlowLayout.m \
+	gui/macosx/library/VLCLibraryContainerCollectionViewDelegate.m \
+	gui/macosx/library/VLCLibraryContainerArtworkView.m \
+	gui/macosx/library/VLCLibraryArtistTracksDataSource.m \
+	gui/macosx/library/VLCLibraryNavigationEntry.m \
+	gui/macosx/library/VLCLibraryNavigationStack.m \
+	gui/macosx/library/VLCLibraryPage.m \
+	gui/macosx/library/VLCLibraryImageCache.m \
+	gui/macosx/library/VLCThumbnailRequest.m \
 	gui/macosx/extensions/NSArray+VLCAdditions.m \
 	gui/macosx/library/VLCLibraryDataTypes.m \
 	gui/macosx/library/VLCInputItem.m \
@@ -125,8 +140,10 @@ VLCMacOSXTests_LDFLAGS = \
 	-Wl,-framework,XCTest \
 	-Wl,-framework,Foundation \
 	-Wl,-framework,Cocoa \
+	-Wl,-framework,CoreGraphics \
 	-Wl,-framework,CoreServices \
 	-Wl,-framework,CoreVideo \
+	-Wl,-framework,ImageIO \
 	-Wl,-framework,IOKit \
 	-Wl,-framework,QuartzCore
 
@@ -179,6 +196,12 @@ macosx_gui_xctest_shard_2 = \
 macosx_gui_xctest_shard_3 = \
 	VLCLibraryModelEventsTest \
 	VLCLibraryModelIntegrationTest \
+	VLCLibraryArtworkViewTest \
+	VLCLibraryArtistTracksDataSourceTest \
+	VLCLibraryNavigationStackTest \
+	VLCLibraryContainerCollectionViewDelegateTest \
+	VLCLibrarySearchContainerNavigationTest \
+	VLCLibraryImageCacheTest \
 	VLCLibraryModelShowsTest \
 	VLCLibraryModelTitlesIntegrationTest \
 	VLCLibraryHomeMediaDataSourceTest \

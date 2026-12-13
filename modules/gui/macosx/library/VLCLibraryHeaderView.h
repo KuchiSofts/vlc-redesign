@@ -33,8 +33,10 @@ extern NSString * const VLCLibraryHeaderViewIdentifier;
 
 @property (nullable, nonatomic) VLCLibraryRepresentedItem *representedItem;
 @property (readwrite, nonatomic) BOOL internalPaddingAddedForContentView;
+@property (readwrite, nonatomic) BOOL hidesTitle;
 
 + (instancetype)paddedHeaderView;
+- (instancetype)initWithFrame:(NSRect)frameRect showsBackground:(BOOL)showsBackground;
 - (instancetype)initWithFrame:(NSRect)frameRect withInternalPaddingAddedForContentView:(BOOL)internalPaddingAddedForContentView;
 - (void)updateWithRepresentedItem:(nullable VLCLibraryRepresentedItem *)representedItem
                     fallbackTitle:(nullable NSString *)fallbackTitle

@@ -40,12 +40,14 @@ each reviewed before it is taken.
 - 🟡 macOS: the player stops answering the mouse (#282): three causes fixed in 0.9.4 and 0.9.5; the
   reporter's confirmation is awaited
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
-- 📋 F held a moment too long goes in and out of fullscreen (every repeat of the key reaches VLC's hotkeys): it acts once, as F11 does from 0.9.7
+- ✅ A key held down acts once (F went in and out of fullscreen at the key's repeat rate; volume and seek keys still repeat)
+- ✅ The services (Radio Browser, podcasts) open from the Network page (#309; they had no way in from the library)
 - 📋 Interface sizes under 100% (discussion #300; the sizes go from 100% to 200% today)
 - 📋 Folders: a click selects, a double click opens, Ctrl and Shift select more, as Videos and Music do: an
   option, off (discussion #300)
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
-- 📋 The play queue: a quicker way to take a song off (discussion #300; its author was asked which one)
+- 📋 The play queue: an option in Settings, off at first, to clear it when its × closes it (discussion #300;
+  the queue's right-click menu has "Clear the play queue" today)
 
 And as the issues bring them:
 

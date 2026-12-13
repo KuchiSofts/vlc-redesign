@@ -269,7 +269,7 @@ FocusScope {
         }
         //unhandled keys are forwarded as hotkeys
         if (!event.accepted)
-            MainCtx.sendHotkey(event.key, event.modifiers);
+            MainCtx.sendHotkey(event.key, event.modifiers, event.isAutoRepeat);
     }
 
     // the keyboard is in a text field (it keeps its keys: Esc in the search

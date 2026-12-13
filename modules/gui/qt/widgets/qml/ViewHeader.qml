@@ -153,6 +153,9 @@ T.Pane {
             Navigation.parentItem: root
 
             onClicked: root.seeAllButtonClicked(focusReason)
+            // (a link: Enter opens it too, not only Space)
+            Keys.onReturnPressed: root.seeAllButtonClicked(focusReason)
+            Keys.onEnterPressed: root.seeAllButtonClicked(focusReason)
         }
 
         Item {

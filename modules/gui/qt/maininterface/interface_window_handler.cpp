@@ -524,6 +524,19 @@ bool InterfaceWindowHandler::eventFilter(QObject*, QEvent* event)
     {
         QKeyEvent * keyEvent = static_cast<QKeyEvent *> (event);
 
+        // a held Enter acts once: its repeats would open or play whatever
+        // the page it opened puts the focus on (a text field still takes
+        // them: new lines; the windows of their own get theirs as before)
+        if ((keyEvent->key() == Qt::Key_Return || keyEvent->key() == Qt::Key_Enter)
+            && keyEvent->isAutoRepeat())
+        {
+            QQuickItem *item = p_intf->p_compositor->activeFocusItem();
+            if (item && (item->inherits("QQuickTextInput") || item->inherits("QQuickTextEdit")))
+                break;
+            event->accept();
+            return true;
+        }
+
         if (keyEvent->key() == Qt::Key_Space)
         {
             const bool takeSpace = keyEvent->modifiers() == Qt::NoModifier

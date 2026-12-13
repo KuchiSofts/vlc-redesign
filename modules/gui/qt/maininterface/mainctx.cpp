@@ -1272,6 +1272,8 @@ bool MainCtx::isSwitchHotkey(int vlcKey) const
         "record", "subtitle-toggle", "deinterlace", "toggle-autoscale",
         "wallpaper", "intf-show", "projection-toggle",
         "snapshot", // (one picture per press, not one per repeat)
+        "subtitle-control-secondary", "disc-menu", "intf-boss",
+        "subsync-markaudio", "subsync-marksub", // (the moment of the press)
     };
     return std::any_of(std::begin(actions), std::end(actions),
                        [this, vlcKey](const char *action) { return isHotkeyOf(action, vlcKey); });

@@ -21,6 +21,14 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Services from the Network page** (#309): Radio Browser and the other services had no way in from the
   library; a "Services" row at the end of the Network page opens them.
 - **Enter on a section's ›** opens the section ("Continue Watching ›", "Services ›"): only Space did.
+- **A held Enter opens once**: its repeats went on to the page it opened and played what had the focus there.
+- **More keys act once when held**: the second subtitle's switch, the disc menu, the boss key and the subtitle
+  sync marks.
+- **Android: Live TV stays on the device**: its accounts and lists (with the providers' passwords) were in
+  the phone's cloud backup.
+- **Android: a sign-in goes only to its server**: a Live TV list or a subtitle download sent on to another
+  server no longer takes the password or the service's key with it.
+- **Android: a subtitle beside the video is read off the main thread**, and never added to the next video.
 
 ### Technical
 

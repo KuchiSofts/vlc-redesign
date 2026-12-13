@@ -83,12 +83,15 @@ jobs:
           test -n "$(ls cache)"
 
       # Qt's tools for the build machine, at the contribs' Qt version
-      # (win64-docker.sh builds them when missing, about 15 minutes)
+      # (win64-docker.sh builds them when missing, about 15 minutes). The Qt
+      # version and the builder image name the cache; the script checks the
+      # tools' version itself, so an edit of it keeps the cache. r1: raised
+      # when the way the tools are built changes
       - name: Qt tools cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: qt-tools
-          key: qt-tools-x64-${{ hashFiles('contrib/src/main.mak', 'contrib/src/qt/**', 'contrib/src/qtshadertools/**', 'contrib/src/qtdeclarative/**', 'extras/juxtopposed/win64.Dockerfile', 'extras/juxtopposed/win64-docker.sh') }}
+          key: qt-tools-x64-r1-${{ hashFiles('contrib/src/main.mak', 'contrib/src/qt/**', 'contrib/src/qtshadertools/**', 'contrib/src/qtdeclarative/**', 'extras/juxtopposed/win64.Dockerfile') }}
 
       - name: Build
         run: |
@@ -211,7 +214,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: qt-tools
-          key: qt-tools-arm64-${{ hashFiles('contrib/src/main.mak', 'contrib/src/qt/**', 'contrib/src/qtshadertools/**', 'contrib/src/qtdeclarative/**', 'extras/juxtopposed/winarm64.Dockerfile', 'extras/juxtopposed/win64-docker.sh') }}
+          key: qt-tools-arm64-r1-${{ hashFiles('contrib/src/main.mak', 'contrib/src/qt/**', 'contrib/src/qtshadertools/**', 'contrib/src/qtdeclarative/**', 'extras/juxtopposed/winarm64.Dockerfile') }}
 
       - name: Build
         run: |

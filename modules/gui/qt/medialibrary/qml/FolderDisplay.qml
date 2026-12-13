@@ -166,14 +166,42 @@ Widgets.PageExt {
     SidebarItems { id: sidebarPins }
 
     // (discussion #300, an option, off) a click selects, Ctrl+click one
-    // more, Shift+click the ones between; a double click opens. Read when
-    // the page opens
-    readonly property bool _selectOnClick:
-        String(MainCtx.settingValue("redesign/folders-select-on-click", false)) === "true"
+    // more, Shift+click the ones between; a double click opens
+    function _readSelectOnClick() {
+        return String(MainCtx.settingValue("redesign/folders-select-on-click", false)) === "true"
+    }
+    property bool _selectOnClick: _readSelectOnClick()
 
     ListSelectionModel {
         id: folderSelection
         model: folderModel
+    }
+
+    // The selection and its Shift anchor dropped (an invalid row: nothing
+    // selected)
+    function _clearSelection() {
+        folderSelection.updateSelection(Qt.NoModifier, -1, -1)
+    }
+
+    // (turned on or off in Settings while the page is open)
+    Connections {
+        target: MainCtx
+        function onSettingValueChanged(key) {
+            if (key !== "redesign/folders-select-on-click")
+                return
+            root._selectOnClick = root._readSelectOnClick()
+            root._clearSelection()
+        }
+    }
+
+    // The rows sorted again (a file played goes after the unwatched ones),
+    // listed again or searched: the selection names rows, it is dropped
+    Connections {
+        target: folderModel
+        function onLayoutChanged() { root._clearSelection() }
+        function onModelReset() { root._clearSelection() }
+        function onRowsInserted() { root._clearSelection() }
+        function onRowsRemoved() { root._clearSelection() }
     }
 
     // The media of the selection, in the page's order (the folders of it
@@ -419,6 +447,8 @@ Widgets.PageExt {
             padding: 0
             // (the card draws its own name: the one an assistive tool reads)
             Accessible.name: card.model?.name ?? ""
+            Accessible.selectable: root._selectOnClick
+            Accessible.selected: card.selected
 
             // Figma 970:3792: the row under the pointer has no background
             // (its name in the accent, its picture darkened with the play)
@@ -655,31 +685,31 @@ Widgets.PageExt {
             onClicked: card.activate()
 
             // With the option on, a click selects and a double click opens
-            // (over the card: the press brings its keys)
+            // (over the card; on the click, which a flick of the page
+            // cancels: scrolling keeps the selection)
             MouseArea {
                 anchors.fill: parent
                 enabled: root._selectOnClick
                 acceptedButtons: Qt.LeftButton
-                onPressed: (mouse) => {
+                onPressed: grid.forceActiveFocus(Qt.MouseFocusReason)
+                onClicked: (mouse) => {
                     folderSelection.updateSelection(mouse.modifiers, grid.currentIndex, card.index)
                     grid.currentIndex = card.index
-                    grid.forceActiveFocus(Qt.MouseFocusReason)
                 }
                 onDoubleClicked: card.activate()
             }
 
-            // A card of the selection: framed in the accent
+            // A card of the selection: framed in the accent, inside its cell
+            // (the grid clips what is out of it)
             Rectangle {
                 anchors.left: parent.left
                 anchors.top: parent.top
-                anchors.leftMargin: -VLCStyle.dp(4, VLCStyle.scale)
-                anchors.topMargin: -VLCStyle.dp(4, VLCStyle.scale)
                 z: 1
                 visible: card.selected
-                width: (root._listMode ? grid.rowWidth : grid.cardWidth) + VLCStyle.dp(8, VLCStyle.scale)
-                height: (root._listMode ? VLCStyle.dp(32, VLCStyle.scale)
-                                        : card.height - VLCStyle.dp(40, VLCStyle.scale)) + VLCStyle.dp(8, VLCStyle.scale)
-                radius: VLCStyle.dp(root._listMode ? 6 : 16, VLCStyle.scale)
+                width: root._listMode ? grid.rowWidth : grid.cardWidth
+                height: root._listMode ? VLCStyle.dp(32, VLCStyle.scale)
+                                       : card.height - VLCStyle.dp(40, VLCStyle.scale)
+                radius: VLCStyle.dp(root._listMode ? 4 : 12, VLCStyle.scale)
                 color: Qt.alpha(VLCStyle.redesign.accent, 0.12)
                 border.width: VLCStyle.dp(2, VLCStyle.scale)
                 border.color: VLCStyle.redesign.accent

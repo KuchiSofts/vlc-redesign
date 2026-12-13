@@ -17,7 +17,7 @@ RUN sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.s
         && apt-get build-dep -y --no-install-recommends vlc \
         && apt-get install -y --no-install-recommends \
            git curl ca-certificates autoconf automake libtool autopoint \
-           build-essential pkg-config flex bison nasm meson ninja-build \
+           build-essential pkg-config flex bison nasm meson ninja-build cmake \
            python3 qt6-base-dev qt6-base-private-dev qt6-declarative-dev \
            qt6-declarative-private-dev qt6-svg-dev qt6-shadertools-dev \
            qt6-tools-dev-tools qt6-wayland qt6-wayland-dev \

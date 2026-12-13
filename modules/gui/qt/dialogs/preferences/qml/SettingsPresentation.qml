@@ -86,6 +86,9 @@ readonly property var items: ({
                                            { info: false, labelsBaseline: 44, rowHeight: 57, controlTop: 1 }],
         // Figma 3046:10057: the queue under the folders of its media
         "playlist-tree": [qsTr("Playlist"), qsTr("Show the playlist as a tree"), "", null, { info: true }],
+        // (discussion #300: off)
+        "redesign/queue-clear-on-close": [qsTr("Playlist"), qsTr("Clear the play queue when its window is closed"), "", null,
+                                          { info: false }],
         // not in the design: after its sections (the page starts as it draws it)
         "redesign/always-show-player-bar": [qsTr("Player Bar"), qsTr("Always show the player bar"), "", null,
                                             { info: true }],
@@ -342,6 +345,8 @@ readonly property var items: ({
                       { "none": qsTr("Only this folder"), "collapse": qsTr("Include subfolders"),
                         "expand": qsTr("Include and expand subfolders") }, { info: true }],
         "show-hiddenfiles": [qsTr("Opening Files"), qsTr("Show hidden files"), "", null, { info: true }],
+        "redesign/folders-select-on-click": [qsTr("Opening Files"), qsTr("In folders, a click selects and a double-click opens"), "", null,
+                                             { info: false }],
         "x-fetch-metadata": [qsTr("Metadata & Artwork"), qsTr("Fetch titles and artwork"), "", null, { info: true }],
         // not in the design (discussion #290)
         "redesign/artist-pictures": [qsTr("Metadata & Artwork"), qsTr("Choose pictures for artists"), "", null, { info: true }],

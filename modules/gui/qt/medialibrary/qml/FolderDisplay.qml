@@ -165,6 +165,52 @@ Widgets.PageExt {
 
     SidebarItems { id: sidebarPins }
 
+    // (discussion #300, an option, off) a click selects, Ctrl+click one
+    // more, Shift+click the ones between; a double click opens
+    function _readSelectOnClick() {
+        return String(MainCtx.settingValue("redesign/folders-select-on-click", false)) === "true"
+    }
+    property bool _selectOnClick: _readSelectOnClick()
+
+    ListSelectionModel {
+        id: folderSelection
+        model: folderModel
+    }
+
+    // The selection and its Shift anchor dropped (an invalid row: nothing
+    // selected)
+    function _clearSelection() {
+        folderSelection.updateSelection(Qt.NoModifier, -1, -1)
+    }
+
+    // (turned on or off in Settings while the page is open)
+    Connections {
+        target: MainCtx
+        function onSettingValueChanged(key) {
+            if (key !== "redesign/folders-select-on-click")
+                return
+            root._selectOnClick = root._readSelectOnClick()
+            root._clearSelection()
+        }
+    }
+
+    // The rows sorted again (a file played goes after the unwatched ones),
+    // listed again or searched: the selection names rows, it is dropped
+    Connections {
+        target: folderModel
+        function onLayoutChanged() { root._clearSelection() }
+        function onModelReset() { root._clearSelection() }
+        function onRowsInserted() { root._clearSelection() }
+        function onRowsRemoved() { root._clearSelection() }
+    }
+
+    // The media of the selection, in the page's order (the folders of it
+    // have their own menu)
+    function _selectedFiles() {
+        return folderSelection.sortedSelectedIndexesFlat.filter(
+            i => !folderModel.data(folderModel.index(i, 0), LocalFolderModel.IsFolderRole))
+    }
+
     Widgets.RedesignContextMenu {
         id: folderMenu
 
@@ -191,7 +237,7 @@ Widgets.PageExt {
 
         actions: [
             { text: qsTr("Play"), icon: "play",
-              action: (dataList) => MainPlaylistController.append([fileMenu.file(dataList).url], true) },
+              action: (dataList) => MainPlaylistController.append(dataList.map(d => d.url), true) },
             { text: (dataList) => fileMenu.indexed(dataList) && dataList[0].played ? qsTr("Mark as Unwatched")
                                                                                      : qsTr("Mark as Watched"),
               icon: "mark-watched",
@@ -204,11 +250,11 @@ Widgets.PageExt {
               enabled: fileMenu.indexed },
             // the 2nd argument: transcode only (Convert), not the Stream output
             { text: qsTr("Stream"), icon: "streaming",
-              action: (dataList) => DialogsProvider.streamingDialog([fileMenu.file(dataList).url], false) },
+              action: (dataList) => DialogsProvider.streamingDialog(dataList.map(d => d.url), false) },
             { text: qsTr("Convert"), icon: "swap",
-              action: (dataList) => DialogsProvider.streamingDialog([fileMenu.file(dataList).url], true) },
+              action: (dataList) => DialogsProvider.streamingDialog(dataList.map(d => d.url), true) },
             { text: qsTr("Add to Queue"), icon: "queue",
-              action: (dataList) => MainPlaylistController.append([fileMenu.file(dataList).url], false) },
+              action: (dataList) => MainPlaylistController.append(dataList.map(d => d.url), false) },
             { text: qsTr("Add to Playlist"), icon: "playlist",
               action: (dataList, options, indexes) => DialogsProvider.playlistsDialog([folderModel.mediaId(fileMenu.row(indexes))]),
               enabled: fileMenu.indexed },
@@ -388,6 +434,9 @@ Widgets.PageExt {
             readonly property bool _current: grid.activeFocus && card.GridView.isCurrentItem
             // the look of the hover, given to the current card too
             readonly property bool _lit: card.hovered || card._current
+            // in the selection (only with the option on)
+            readonly property bool selected: root._selectOnClick
+                && folderSelection.selectedIndexesFlat.indexOf(card.index) !== -1
             // (the MRL of the library: the url as text decodes some characters)
             readonly property url previewSource: card.model.isFolder ? ""
                                                  : card.isVideo ? VLCThumbnail.uri(card.model.mrl, 0.1)
@@ -398,6 +447,8 @@ Widgets.PageExt {
             padding: 0
             // (the card draws its own name: the one an assistive tool reads)
             Accessible.name: card.model?.name ?? ""
+            Accessible.selectable: root._selectOnClick
+            Accessible.selected: card.selected
 
             // Figma 970:3792: the row under the pointer has no background
             // (its name in the accent, its picture darkened with the play)
@@ -627,16 +678,50 @@ Widgets.PageExt {
                 if (card.model.isFolder)
                     folderMenu.popup([card.index], point)
                 else
-                    fileMenu.popup([card.index], point)
+                    fileMenu.popup(card.selected ? root._selectedFiles() : [card.index], point)
             }
 
             onPressed: grid.currentIndex = card.index
             onClicked: card.activate()
 
-            // Figma "folder context menu"
+            // With the option on, a click selects and a double click opens
+            // (over the card; on the click, which a flick of the page
+            // cancels: scrolling keeps the selection)
+            MouseArea {
+                anchors.fill: parent
+                enabled: root._selectOnClick
+                acceptedButtons: Qt.LeftButton
+                onClicked: (mouse) => {
+                    folderSelection.updateSelection(mouse.modifiers, grid.currentIndex, card.index)
+                    grid.currentIndex = card.index
+                    grid.forceActiveFocus(Qt.MouseFocusReason)
+                }
+                onDoubleClicked: card.activate()
+            }
+
+            // A card of the selection: framed in the accent, inside its cell
+            // (the grid clips what is out of it)
+            Rectangle {
+                anchors.left: parent.left
+                anchors.top: parent.top
+                z: 1
+                visible: card.selected
+                width: root._listMode ? grid.rowWidth : grid.cardWidth
+                height: root._listMode ? VLCStyle.dp(32, VLCStyle.scale)
+                                       : card.height - VLCStyle.dp(40, VLCStyle.scale)
+                radius: VLCStyle.dp(root._listMode ? 4 : 12, VLCStyle.scale)
+                color: Qt.alpha(VLCStyle.redesign.accent, 0.12)
+                border.width: VLCStyle.dp(2, VLCStyle.scale)
+                border.color: VLCStyle.redesign.accent
+            }
+
+            // Figma "folder context menu"; with the option on, a card out of
+            // the selection is selected alone first
             TapHandler {
                 acceptedButtons: Qt.RightButton
                 onTapped: (eventPoint) => {
+                    if (root._selectOnClick && !card.selected)
+                        folderSelection.updateSelection(Qt.NoModifier, grid.currentIndex, card.index)
                     grid.currentIndex = card.index
                     card.showMenu(card.mapToGlobal(eventPoint.position))
                 }

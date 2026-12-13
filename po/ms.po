@@ -41240,3 +41240,11 @@ msgstr "Ubah volum dengan cubitan"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "Pada pad jejak, cubitan di atas kawalan volum mengubah volum: merenggangkan jari menaikkannya, merapatkan jari menurunkannya."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "Kosongkan baris gilir main apabila tetingkapnya ditutup"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "Dalam folder, klik memilih dan dwiklik membuka"

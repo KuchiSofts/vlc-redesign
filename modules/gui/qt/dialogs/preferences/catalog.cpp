@@ -62,6 +62,8 @@ static const Option entries[] = {
     // media (VLC 4's queue is flat: PlaylistPane.qml draws the folders as
     // headings, the rows move, select and drop as they did)
     {"interface", "playlist-tree"},
+    // (discussion #300: off, the queue kept as it always was)
+    {"interface", "qt:redesign/queue-clear-on-close"},
     // the bar of the library while nothing plays (MainDisplay.qml): not in
     // the design, after its sections
     {"interface", "qt:redesign/always-show-player-bar"},
@@ -174,6 +176,8 @@ static const Option entries[] = {
     {"library", "one-instance-when-started-from-file"},
     {"library", "playlist-enqueue"},
     {"library", "recursive"}, {"library", "show-hiddenfiles"},
+    // (discussion #300: off, a click opens as it always did)
+    {"library", "qt:redesign/folders-select-on-click"},
     {"library", "x:x-fetch-metadata"},
     // a picture of the user's for an artist (discussion #290): an option, off
     {"library", "qt:redesign/artist-pictures"},

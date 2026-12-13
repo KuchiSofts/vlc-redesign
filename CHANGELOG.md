@@ -18,6 +18,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 ### Added
 
 - **Smaller interface sizes**: 75 % and 90 % in Settings > Interface > Window (discussion #300).
+- **Clear the play queue when its window is closed**: an option in Settings > Interface > Playlist, off
+  (discussion #300).
+- **Folders: a click selects, a double-click opens**: Ctrl and Shift select more, the right-click menu plays or
+  queues the selection; an option in Settings > Library > Opening Files, off (discussion #300).
 
 ### Fixed
 
@@ -43,8 +47,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 ### Technical
 
 - Version 0.9.8 started (VLC_REDESIGN_VERSION).
-- VideoLAN's master merged up to 723b5b29ee (the native macOS interface's library pages, a chroma probe
-  removed, the WAV channel order made public).
+- VideoLAN's master merged up to 9254a8d770 (the native macOS interface's library pages, a chroma probe
+  removed, the WAV channel order made public; Qt 6.12.1 in the contribs, which the Windows builds use,
+  medialibrary 0.15.0 with utf8proc, named channel masks, librist 0.2.21).
+- Windows builds with Qt 6.12.1: its tools for the build machine are built once and kept in a CI cache; the
+  Live TV add-on no longer crashes VLC as it quits.
 - The release notes of a release without the Android app name its version and link its APK: 0.9.7's got the
   line by hand.
 

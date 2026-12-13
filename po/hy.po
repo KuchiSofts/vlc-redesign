@@ -40142,3 +40142,11 @@ msgstr "Փոխել ձայնի բարձրությունը կսմթելով"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "Հպավահանակի վրա ձայնի կառավարի վրա կսմթելը փոխում է ձայնի բարձրությունը. մատները հեռացնելը բարձրացնում է այն, մոտեցնելը՝ իջեցնում։"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "Մաքրել նվագարկման հերթը դրա պատուհանը փակելիս"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "Պանակներում սեղմումն ընտրում է, իսկ կրկնակի սեղմումը՝ բացում"

@@ -41360,3 +41360,11 @@ msgstr "Spreminjanje glasnosti s potezo ščipanja"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "Na sledilni ploščici poteza ščipanja nad kontrolnikom glasnosti spremeni glasnost: razmik prstov jo poveča, približanje prstov jo zmanjša."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "Počisti čakalno vrsto ob zaprtju njenega okna"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "V mapah klik izbere, dvoklik pa odpre"

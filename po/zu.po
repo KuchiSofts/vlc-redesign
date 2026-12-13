@@ -44152,3 +44152,11 @@ msgstr "Isiphathi sohlu semidiya"
 
 #~ msgid "...when VLC is in background"
 #~ msgstr "...uma i-VLC isemuva"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr ""
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr ""

@@ -578,14 +578,25 @@ modules:
         url: https://github.com/taglib/taglib/releases/download/v2.3.2/taglib-2.3.2.tar.gz
         sha512: d9f68d075c24cb3535e4ae5e5b062c05d732cbcd7c8a8c0fe4935da27dc7a01e897fd3158f2059e11e46a31b18c3a9caffc66510b7459e1e8c48f29d1ae84c82
 
+  # medialibrary 0.15 searches with utf8proc (VideoLAN's contrib 541bd80dd53e)
+  - name: utf8proc
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DBUILD_SHARED_LIBS=ON
+      - -DUTF8PROC_ENABLE_TESTING=OFF
+    sources:
+      - type: archive
+        url: https://github.com/JuliaStrings/utf8proc/releases/download/v2.12.0/utf8proc-2.12.0.tar.gz
+        sha512: 8fcbffbdfdea96309026c13d9a7f5e54447a31ce38c24c798221883752379b611f7a85e592f045fc5cfa58265a064da19e8f69646e3bd351f48e7f1513cd33ab
+
   - name: medialibrary
     buildsystem: meson
     config-opts:
       - -Dlibvlc=disabled
     sources:
       - type: archive
-        url: https://code.videolan.org/videolan/medialibrary/-/archive/0.14.1/medialibrary-0.14.1.tar.bz2
-        sha512: e7a67a7a2a7158e5b75517a82b8540efedb73e5d5f27b660a50d14e82e5d40ec64d9dbc90cf11dcaa7879d2c92a24b1e2007e3a8f0a9fe2f508d6826384c96cb
+        url: https://code.videolan.org/videolan/medialibrary/-/archive/0.15.0/medialibrary-0.15.0.tar.bz2
+        sha512: 1cb2ced30e8786cd17fe280e786e80126feb40f9d239493247bbb68120c1929a70290d615c383a5aab5324759ea854019e2eba4cc7e85ad9fb7681a0b11a9343
 
   - name: vlc-redesign
     buildsystem: simple

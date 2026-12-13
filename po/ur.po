@@ -39784,3 +39784,11 @@ msgstr "چٹکی کے اشارے سے والیوم تبدیل کریں"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "ٹریک پیڈ پر، والیوم کنٹرول کے اوپر چٹکی کا اشارہ والیوم تبدیل کرتا ہے: انگلیاں دور کرنے سے بڑھتا ہے، قریب لانے سے کم ہوتا ہے۔"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "اس کی ونڈو بند ہونے پر پلے قطار صاف کریں"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "فولڈرز میں کلک منتخب کرتا ہے اور ڈبل کلک کھولتا ہے"

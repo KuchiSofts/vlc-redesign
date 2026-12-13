@@ -3184,6 +3184,14 @@ msgid "Change the volume with a pinch"
 msgstr "Zmieniaj głośność gestem uszczypnięcia"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "Czyść kolejkę odtwarzania po zamknięciu jej okna"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "W folderach kliknięcie zaznacza, a dwukrotne kliknięcie otwiera"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "Na gładziku gest uszczypnięcia nad regulatorem głośności zmienia głośność: rozsunięcie palców ją zwiększa, zsunięcie zmniejsza."
 

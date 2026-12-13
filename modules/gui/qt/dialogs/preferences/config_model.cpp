@@ -425,6 +425,12 @@ const QtSettingOption qtSettingOptions[] = {
       N_("Drag the video with the left mouse button to move the window, as with its title bar. "
          "Clicks and double clicks on the video work as before. To drag inside the video itself "
          "(a 360-degree video), hold Shift. Not in fullscreen.") },
+    // (discussion #300: off; the × of the queue's own window empties the
+    // queue too. Its name says it all: no help text)
+    { "redesign/queue-clear-on-close", 'b', 0, 0, 0, N_("Clear the play queue when its window is closed"), nullptr },
+    // (discussion #300: off; Ctrl and Shift add to the selection, its menu
+    // plays or queues all of it. Its name says it: no help text)
+    { "redesign/folders-select-on-click", 'b', 0, 0, 0, N_("In folders, a click selects and a double-click opens"), nullptr },
     // (discussion #297: off, a pinch is the size of the interface)
     { "redesign/volume-pinch", 'b', 0, 0, 0, N_("Change the volume with a pinch"),
       N_("On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, "
@@ -1622,7 +1628,7 @@ void ConfigModel::buildEntries()
                 entry.key = QString::fromLatin1(qtOption.key);
                 entry.category = QString::fromLatin1(option.category);
                 entry.label = qtr(qtOption.label);
-                entry.help = qtr(qtOption.help);
+                entry.help = qtOption.help ? qtr(qtOption.help) : QString();
                 entry.qtSetting = true;
                 if (qtOption.type == 's') {
                     entry.type = QStringLiteral("string");

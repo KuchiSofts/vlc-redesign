@@ -40753,3 +40753,11 @@ msgstr "પિંચ વડે અવાજ બદલો"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "ટ્રેકપેડ પર, અવાજ નિયંત્રણ પર પિંચ કરવાથી અવાજ બદલાય છે: આંગળીઓ દૂર કરવાથી તે વધે છે, આંગળીઓ નજીક લાવવાથી તે ઘટે છે."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "તેની વિન્ડો બંધ થાય ત્યારે વગાડવાની કતાર ખાલી કરો"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "ફોલ્ડરોમાં ક્લિક પસંદ કરે છે અને ડબલ ક્લિક ખોલે છે"

@@ -40511,3 +40511,11 @@ msgstr "Промена јачине звука штипањем"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "На додирној табли штипање изнад контроле јачине звука мења јачину звука: размицање прстију је појачава, а скупљање прстију утишава."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "Испразни ред за пуштање када се затвори његов прозор"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "У фасциклама клик бира, а двоструки клик отвара"

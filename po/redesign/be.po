@@ -3174,6 +3174,14 @@ msgid "Change the volume with a pinch"
 msgstr "Змяняць гучнасць шчыпком"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "Ачышчаць чаргу прайгравання пры закрыцці яе акна"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "У папках пстрычка выбірае, а падвойная пстрычка адкрывае"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "На сэнсарнай панэлі шчыпок над рэгулятарам гучнасці змяняе гучнасць: развядзіце пальцы, каб зрабіць гучней, звядзіце, каб зрабіць цішэй."
 

@@ -3098,6 +3098,14 @@ msgid "Change the volume with a pinch"
 msgstr "ប្ដូរកម្រិតសំឡេងដោយការច្បិច"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "សម្អាតជួរចាក់ នៅពេលបិទបង្អួចរបស់វា"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "ក្នុងថត ចុចម្ដងដើម្បីជ្រើស ចុចពីរដងដើម្បីបើក"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "នៅលើបន្ទះប៉ះ ការច្បិចពីលើវត្ថុបញ្ជាកម្រិតសំឡេងនឹងប្ដូរកម្រិតសំឡេង៖ ញែកម្រាមដៃចេញដើម្បីបង្កើន ហើយបញ្ចូលម្រាមដៃចូលគ្នាដើម្បីបន្ថយ។"
 

@@ -21,6 +21,7 @@ import QtQuick.Window
 
 
 import VLC.MainInterface
+import VLC.Playlist
 import VLC.Style
 import VLC.Util
 import VLC.Widgets as Widgets
@@ -77,6 +78,16 @@ Window {
 
     onClosing: {
         MainCtx.playqueuePanel.visible = false
+    }
+
+    // The ×: the queue emptied too when Settings asks it (discussion #300;
+    // off). Only the ×: the keys that close the window (Escape, and
+    // Backspace, the "delete" key of a Mac that removes rows) never empty
+    // it, nor does VLC quitting with the window open
+    function closeByUser() {
+        if (String(MainCtx.settingValue("redesign/queue-clear-on-close", false)) === "true")
+            MainPlaylistController.clear()
+        root.close()
     }
 
     Component.onCompleted: {
@@ -170,7 +181,7 @@ Window {
         isThemeDark: VLCStyle.palette.isDark
         iconSource: "qrc:///redesign/player/close.svg"
         description: qsTr("Close")
-        onClicked: root.close()
+        onClicked: root.closeByUser()
     }
 
     Loader {

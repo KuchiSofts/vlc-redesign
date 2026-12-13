@@ -39849,3 +39849,11 @@ msgstr "పించ్‌తో శబ్దాన్ని మార్చు"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "ట్రాక్‌ప్యాడ్‌లో, శబ్ద నియంత్రణపై పించ్ చేస్తే శబ్దం మారుతుంది: వేళ్లను దూరం చేస్తే పెరుగుతుంది, దగ్గరకు తెస్తే తగ్గుతుంది."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "దాని విండో మూసినప్పుడు ప్రదర్శన వరుసను శుభ్రపరుచు"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "సంచయాలలో ఒకసారి నొక్కితే ఎంపిక, రెండుసార్లు నొక్కితే తెరుచుకుంటుంది"

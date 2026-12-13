@@ -40562,3 +40562,11 @@ msgstr "Candjî l' volume tot picant"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "So on pavé tactile, picî å dzeu del controle do volume candje li volume: drovi les doets l' monte, les raprepyî l' baxhe."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "Vûdî l' rote a djouwer cwand on clôt s' finiesse"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "Dins les ridants, on clitche po tchoezi et on doube-clitche po drovi"

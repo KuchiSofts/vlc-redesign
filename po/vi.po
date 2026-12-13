@@ -41205,3 +41205,11 @@ msgstr "Đổi âm lượng bằng cách chụm ngón tay"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "Trên bàn di chuột, chụm hoặc mở hai ngón tay trên nút điều khiển âm lượng sẽ đổi âm lượng: mở ngón tay ra để tăng, chụm ngón tay lại để giảm."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "Xóa sạch hàng đợi phát khi đóng cửa sổ của nó"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "Trong thư mục, nhấp để chọn và nhấp đúp để mở"

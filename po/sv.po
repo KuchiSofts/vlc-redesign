@@ -40804,3 +40804,11 @@ msgstr "Ändra volymen med en nypgest"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "På en styrplatta ändrar en nypgest över volymkontrollen volymen: för isär fingrarna för att höja, för ihop dem för att sänka."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "Töm spelkön när dess fönster stängs"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "I mappar markerar ett klick och ett dubbelklick öppnar"

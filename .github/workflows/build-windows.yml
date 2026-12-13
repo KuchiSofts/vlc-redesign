@@ -82,17 +82,29 @@ jobs:
           done
           test -n "$(ls cache)"
 
+      # Qt's tools for the build machine, at the contribs' Qt version
+      # (win64-docker.sh builds them when missing, about 15 minutes). The Qt
+      # version and the builder image name the cache; the script checks the
+      # tools' version itself, so an edit of it keeps the cache. r1: raised
+      # when the way the tools are built changes
+      - name: Qt tools cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: qt-tools
+          key: qt-tools-x64-r1-${{ hashFiles('contrib/src/main.mak', 'contrib/src/qt/**', 'contrib/src/qtshadertools/**', 'contrib/src/qtdeclarative/**', 'extras/juxtopposed/win64.Dockerfile') }}
+
       - name: Build
         run: |
-          mkdir -p out
+          mkdir -p out qt-tools
+          chmod 777 qt-tools
           docker run --rm -u root -v vlc-build:/build vlc-win64-redesign chown videolan:videolan /build
           # the image's user is not the runner's: let it write the package
           # (and the symbol maps)
           mkdir -p symbols
           chmod 777 out symbols
           docker run --rm \
-            -e CONTRIB_ARCHIVE="/cache/$CONTRIB" -e STRIP=1 -e SYMBOLS=/symbols \
-            -v "$PWD:/src:ro" -v "$PWD/cache:/cache:ro" -v "$PWD/out:/out" -v "$PWD/symbols:/symbols" -v vlc-build:/build \
+            -e CONTRIB_ARCHIVE="/cache/$CONTRIB" -e STRIP=1 -e SYMBOLS=/symbols -e QT_TOOLS=/qt-tools \
+            -v "$PWD:/src:ro" -v "$PWD/cache:/cache:ro" -v "$PWD/out:/out" -v "$PWD/symbols:/symbols" -v "$PWD/qt-tools:/qt-tools" -v vlc-build:/build \
             vlc-win64-redesign sh -c 'cp /src/extras/juxtopposed/win64-docker.sh /tmp/build.sh && exec sh /tmp/build.sh -r'
           test -s out/vlc.exe
           test -s out/plugins/gui/libqt_plugin.dll
@@ -196,16 +208,25 @@ jobs:
           done
           test -n "$(ls cache)"
 
+      # Qt's tools for the build machine, at the contribs' Qt version
+      # (win64-docker.sh builds them when missing, about 15 minutes)
+      - name: Qt tools cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: qt-tools
+          key: qt-tools-arm64-r1-${{ hashFiles('contrib/src/main.mak', 'contrib/src/qt/**', 'contrib/src/qtshadertools/**', 'contrib/src/qtdeclarative/**', 'extras/juxtopposed/winarm64.Dockerfile') }}
+
       - name: Build
         run: |
-          mkdir -p out
+          mkdir -p out qt-tools
+          chmod 777 qt-tools
           # (the image has a /build of its own, which fills an empty volume:
           # a file keeps the volume's owner)
           docker run --rm -u root -v vlc-build:/build vlc-winarm64-redesign sh -c 'chown videolan:videolan /build && touch /build/.volume'
           chmod 777 out
           docker run --rm \
-            -e ARCH=aarch64 -e CONTRIB_ARCHIVE="/cache/$CONTRIB" -e STRIP=1 \
-            -v "$PWD:/src:ro" -v "$PWD/cache:/cache:ro" -v "$PWD/out:/out" -v vlc-build:/build \
+            -e ARCH=aarch64 -e CONTRIB_ARCHIVE="/cache/$CONTRIB" -e STRIP=1 -e QT_TOOLS=/qt-tools \
+            -v "$PWD:/src:ro" -v "$PWD/cache:/cache:ro" -v "$PWD/out:/out" -v "$PWD/qt-tools:/qt-tools" -v vlc-build:/build \
             vlc-winarm64-redesign sh -c 'cp /src/extras/juxtopposed/win64-docker.sh /tmp/build.sh && exec sh /tmp/build.sh -r'
           test -s out/vlc.exe
           test -s out/plugins/gui/libqt_plugin.dll

@@ -111,110 +111,69 @@ const char * aout_FormatPrintChannels( const audio_sample_format_t * p_format )
     switch ( p_format->i_physical_channels )
     {
     case AOUT_CHAN_LEFT:
+        return "Left";
     case AOUT_CHAN_RIGHT:
-    case AOUT_CHAN_CENTER:
-        if ( (p_format->i_physical_channels & AOUT_CHAN_CENTER)
-              || (p_format->i_physical_channels
-                   & (AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT)) )
-            return "Mono";
-        else if ( p_format->i_physical_channels & AOUT_CHAN_LEFT )
-            return "Left";
         return "Right";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT:
+    case AOUT_CHAN_CENTER:
+        return "Mono";
+    case AOUT_CHANS_STEREO:
         if ( p_format->i_chan_mode & AOUT_CHANMODE_DOLBYSTEREO )
             return "Dolby";
-        else if ( p_format->i_chan_mode & AOUT_CHANMODE_DUALMONO )
+        if ( p_format->i_chan_mode & AOUT_CHANMODE_DUALMONO )
             return "Dual-mono";
-        else if ( p_format->i_physical_channels == AOUT_CHAN_CENTER )
-            return "Stereo/Mono";
-        else if ( !(p_format->i_physical_channels & AOUT_CHAN_RIGHT) )
-            return "Stereo/Left";
-        else if ( !(p_format->i_physical_channels & AOUT_CHAN_LEFT) )
-            return "Stereo/Right";
         return "Stereo";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER:
+    case AOUT_CHANS_3_0:
         return "3F";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_REARCENTER:
+    case AOUT_CHANS_3_0_BACK:
         return "2F1R";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_REARCENTER:
+    case AOUT_CHANS_4_0_BACK:
         return "3F1R";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT
-          | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT:
+    case AOUT_CHANS_4_0:
         return "2F2R";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT
-          | AOUT_CHAN_MIDDLELEFT | AOUT_CHAN_MIDDLERIGHT:
+    case AOUT_CHANS_4_0_MIDDLE:
         return "2F2M";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT:
+    case AOUT_CHANS_5_0:
         return "3F2R";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_MIDDLELEFT | AOUT_CHAN_MIDDLERIGHT:
+    case AOUT_CHANS_5_0_MIDDLE:
         return "3F2M";
 
-    case AOUT_CHAN_CENTER | AOUT_CHAN_LFE:
-        if ( (p_format->i_physical_channels & AOUT_CHAN_CENTER)
-              || (p_format->i_physical_channels
-                   & (AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT)) )
-            return "Mono/LFE";
-        else if ( p_format->i_physical_channels & AOUT_CHAN_LEFT )
-            return "Left/LFE";
-        return "Right/LFE";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_LFE:
+    case AOUT_CHANS_1_0_1:
+        return "Mono/LFE";
+    case AOUT_CHANS_2_1:
         if ( p_format->i_chan_mode & AOUT_CHANMODE_DOLBYSTEREO )
             return "Dolby/LFE";
-        else if ( p_format->i_chan_mode & AOUT_CHANMODE_DUALMONO )
+        if ( p_format->i_chan_mode & AOUT_CHANMODE_DUALMONO )
             return "Dual-mono/LFE";
-        else if ( p_format->i_physical_channels == AOUT_CHAN_CENTER )
-            return "Mono/LFE";
-        else if ( !(p_format->i_physical_channels & AOUT_CHAN_RIGHT) )
-            return "Stereo/Left/LFE";
-        else if ( !(p_format->i_physical_channels & AOUT_CHAN_LEFT) )
-            return "Stereo/Right/LFE";
          return "Stereo/LFE";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER | AOUT_CHAN_LFE:
+    case AOUT_CHANS_3_1:
         return "3F/LFE";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_REARCENTER
-          | AOUT_CHAN_LFE:
+    case AOUT_CHANS_3_1_BACK:
         return "2F1R/LFE";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_REARCENTER | AOUT_CHAN_LFE:
+    case AOUT_CHANS_4_1_BACK:
         return "3F1R/LFE";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT
-          | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT | AOUT_CHAN_LFE:
+    case AOUT_CHANS_4_1:
         return "2F2R/LFE";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT
-          | AOUT_CHAN_MIDDLELEFT | AOUT_CHAN_MIDDLERIGHT | AOUT_CHAN_LFE:
+    case AOUT_CHANS_4_1_MIDDLE:
         return "2F2M/LFE";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT | AOUT_CHAN_LFE:
+    case AOUT_CHANS_5_1:
         return "3F2R/LFE";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT | AOUT_CHAN_REARCENTER
-          | AOUT_CHAN_LFE:
+    case AOUT_CHANS_6_0_BACK:
+        return "3F3R";
+    case AOUT_CHANS_6_1_BACK:
         return "3F3R/LFE";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_MIDDLELEFT | AOUT_CHAN_MIDDLERIGHT | AOUT_CHAN_LFE:
+    case AOUT_CHANS_5_1_MIDDLE:
         return "3F2M/LFE";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT
-          | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT | AOUT_CHAN_MIDDLELEFT
-          | AOUT_CHAN_MIDDLERIGHT:
+    case AOUT_CHANS_6_0:
         return "2F2M2R";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT | AOUT_CHAN_MIDDLELEFT
-          | AOUT_CHAN_MIDDLERIGHT:
+    case AOUT_CHANS_7_0:
         return "3F2M2R";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT | AOUT_CHAN_MIDDLELEFT
-          | AOUT_CHAN_MIDDLERIGHT | AOUT_CHAN_LFE:
+    case AOUT_CHANS_7_1:
         return "3F2M2R/LFE";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_REARCENTER | AOUT_CHAN_MIDDLELEFT
-          | AOUT_CHAN_MIDDLERIGHT | AOUT_CHAN_LFE:
+    case AOUT_CHANS_6_1_MIDDLE:
         return "3F2M1R/LFE";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT | AOUT_CHAN_REARCENTER
-          | AOUT_CHAN_MIDDLELEFT | AOUT_CHAN_MIDDLERIGHT | AOUT_CHAN_LFE:
+    case AOUT_CHANS_8_0:
+        return "3F2M3R";
+    case AOUT_CHANS_8_1:
         return "3F2M3R/LFE";
     }
 

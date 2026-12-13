@@ -30,6 +30,7 @@
 #include <QPainter>
 #include <QQmlProperty>
 #include <QQuickItem>
+#include <QQuickRenderControl>
 #include <QQuickTextDocument>
 #include <QQuickWindow>
 #include <QRegularExpression>
@@ -575,6 +576,11 @@ ThemeItemWatcher::ThemeItemWatcher(QObject *parent)
     connect(&m_later, &QTimer::timeout, this, &ThemeItemWatcher::later);
     m_still.setInterval(watchStillNoWindow);
     connect(&m_still, &QTimer::timeout, this, [this]() {
+        // (the window minimized or in the tray: nothing is drawn to match, so
+        // no walk through all its elements every 2 s; one look when it comes
+        // back, see shownWindow)
+        if (windowDown())
+            return;
         if (m_seen && m_since.elapsed() >= m_gap)
             look();
     });
@@ -700,6 +706,34 @@ void ThemeItemWatcher::watchWindow()
         connect(m_window, &QQuickWindow::beforeSynchronizing, this, &ThemeItemWatcher::synced, Qt::DirectConnection);
 #endif
     }
+    shownWindow();
+}
+
+// The window the user sees and minimizes: the items' own window on Windows;
+// on X11 an offscreen one drawn into the real window, on macOS a child of it.
+// Its showing again calls a look (what changed meanwhile)
+QWindow *ThemeItemWatcher::shownWindow()
+{
+    QWindow *window = m_window ? QQuickRenderControl::renderWindowFor(m_window) : nullptr;
+    if (!window)
+        window = m_window;
+    while (window && window->parent())
+        window = window->parent();
+    if (window != m_shown)
+    {
+        if (m_shown)
+            disconnect(m_shown, &QWindow::visibilityChanged, this, &ThemeItemWatcher::stir);
+        m_shown = window;
+        if (m_shown)
+            connect(m_shown, &QWindow::visibilityChanged, this, &ThemeItemWatcher::stir);
+    }
+    return window;
+}
+
+bool ThemeItemWatcher::windowDown()
+{
+    const QWindow *const window = shownWindow();
+    return window && (!window->isVisible() || window->visibility() == QWindow::Minimized);
 }
 
 void ThemeItemWatcher::forget()
@@ -956,6 +990,10 @@ void ThemeItemWatcher::stir()
 
 void ThemeItemWatcher::later()
 {
+    // (the window down: an unfinished element's next look waits for it to
+    // come back, when stir() calls one)
+    if (windowDown())
+        return;
     // (the time to wait can have grown since: a matching in between)
     const qint64 wait = m_gap - m_since.elapsed();
     if (wait > 0 && m_active && m_seen)

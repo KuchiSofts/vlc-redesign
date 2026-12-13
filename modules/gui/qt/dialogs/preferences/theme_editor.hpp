@@ -272,6 +272,9 @@ private:
     QList<QPointer<QQuickItem>> m_skip;
     bool m_active = false;
     QPointer<QQuickWindow> m_window;
+    QPointer<QWindow> m_shown; // the window the user sees (see shownWindow)
+    QWindow *shownWindow();
+    bool windowDown();
     Node m_root;
     bool m_seen = false;
     bool m_looking = false;

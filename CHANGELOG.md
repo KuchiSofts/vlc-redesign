@@ -29,6 +29,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Android: a sign-in goes only to its server**: a Live TV list or a subtitle download sent on to another
   server no longer takes the password or the service's key with it.
 - **Android: a subtitle beside the video is read off the main thread**, and never added to the next video.
+- **Android: two subtitle files of one name keep their own fixed copy**: a release's right-to-left fix no
+  longer overwrote another's while it was read.
+- **A minimized window costs no work for a theme's element rules**: they looked through the whole window
+  every 2 seconds.
 
 ### Technical
 

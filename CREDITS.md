@@ -118,6 +118,8 @@ Thank you to everyone who tested, reported and translated:
     ([#296](https://github.com/KuchiSofts/vlc-redesign/issues/296)).
   - [@J-patel956](https://github.com/J-patel956): the volume changed with a pinch
     ([#297](https://github.com/KuchiSofts/vlc-redesign/discussions/297)).
+  - [@azeriboy23](https://github.com/azeriboy23): the services that had no way in from the library's Network page
+    ([#309](https://github.com/KuchiSofts/vlc-redesign/issues/309)).
 - **Translations:**
   - [@Kinglucas962](https://github.com/Kinglucas962): Brazilian Portuguese
     ([#6](https://github.com/KuchiSofts/vlc-redesign/pull/6)).

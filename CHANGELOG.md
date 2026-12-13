@@ -45,9 +45,9 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 ### Technical
 
 - Version 0.9.8 started (VLC_REDESIGN_VERSION).
-- VideoLAN's master merged up to 2de81aeef4 (the native macOS interface's library pages, a chroma probe
+- VideoLAN's master merged up to 9254a8d770 (the native macOS interface's library pages, a chroma probe
   removed, the WAV channel order made public; Qt 6.12.1 in the contribs, which the Windows builds use,
-  medialibrary 0.15.0 with utf8proc, named channel masks).
+  medialibrary 0.15.0 with utf8proc, named channel masks, librist 0.2.21).
 - Windows builds with Qt 6.12.1: its tools for the build machine are built once and kept in a CI cache; the
   Live TV add-on no longer crashes VLC as it quits.
 - The release notes of a release without the Android app name its version and link its APK: 0.9.7's got the

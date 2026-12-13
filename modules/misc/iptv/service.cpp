@@ -1484,42 +1484,56 @@ void Service::loadGuides(bool download, const QStringList& onlySources, bool for
         result.insert(w.url, data);
     }
 
-    std::lock_guard<std::mutex> guard(m_lock);
-    QSet<QString> keep;
-    for (auto it = result.cbegin(); it != result.cend(); ++it)
+    QStringList obsoleteDesc;
+    QSet<QString> inUse;
+    QSet<QString> known;
+    bool sweepAll = false;
     {
-        auto old = m_guides.value(it.key());
-        // a guide that could not be read again keeps what it had
-        if ((*it)->byKey.isEmpty() && old && !old->byKey.isEmpty())
+        std::lock_guard<std::mutex> guard(m_lock);
+        QSet<QString> keep;
+        for (auto it = result.cbegin(); it != result.cend(); ++it)
         {
-            auto kept = std::make_shared<GuideData>(*old);
-            kept->error = (*it)->error;
-            m_guides.insert(it.key(), kept);
+            auto old = m_guides.value(it.key());
+            // a guide that could not be read again keeps what it had
+            if ((*it)->byKey.isEmpty() && old && !old->byKey.isEmpty())
+            {
+                auto kept = std::make_shared<GuideData>(*old);
+                kept->error = (*it)->error;
+                m_guides.insert(it.key(), kept);
+            }
+            else
+            {
+                if (old && old->descPath != (*it)->descPath)
+                    obsoleteDesc << old->descPath;
+                m_guides.insert(it.key(), *it);
+            }
+            keep.insert(it.key());
         }
-        else
+        for (auto it = m_guides.begin(); it != m_guides.end();)
         {
-            if (old && old->descPath != (*it)->descPath)
-                QFile::remove(old->descPath);
-            m_guides.insert(it.key(), *it);
+            if (!keep.contains(it.key()) && onlySources.isEmpty())
+            {
+                obsoleteDesc << (*it)->descPath;
+                it = m_guides.erase(it);
+            }
+            else
+                ++it;
         }
-        keep.insert(it.key());
+        for (const auto& g : std::as_const(m_guides))
+            inUse.insert(QFileInfo(g->descPath).fileName());
+        sweepAll = onlySources.isEmpty() && !m_quit && m_secretsReady;
+        if (sweepAll)
+        {
+            for (const SourceConfig& s : std::as_const(m_sources))
+                for (const QString& url : guidesOf(s, m_state.value(s.id).headerGuides, true))
+                    known.insert(hashOf(url));
+        }
     }
-    for (auto it = m_guides.begin(); it != m_guides.end();)
-    {
-        if (!keep.contains(it.key()) && onlySources.isEmpty())
-        {
-            QFile::remove((*it)->descPath);
-            it = m_guides.erase(it);
-        }
-        else
-            ++it;
-    }
+    for (const QString& path : std::as_const(obsoleteDesc))
+        QFile::remove(path);
     // the descriptions of the guides read that nothing points to anymore:
     // the ones of an earlier start or reading (13 MB each for a guide of
     // 200 MB, one more at every start before the index)
-    QSet<QString> inUse;
-    for (const auto& g : std::as_const(m_guides))
-        inUse.insert(QFileInfo(g->descPath).fileName());
     QSet<QString> bases;
     for (auto it = result.cbegin(); it != result.cend(); ++it)
         bases.insert(hashOf(it.key()));
@@ -1536,13 +1550,8 @@ void Service::loadGuides(bool download, const QStringList& onlySources, bool for
     // file, index and descriptions). Those of a guide turned off or of a
     // source disabled stay (no download again when it is turned back on);
     // only after a reading of every source, with its secrets read.
-    // (m_lock is held: taken above for the guides kept)
-    if (!onlySources.isEmpty() || m_quit || !m_secretsReady)
+    if (!sweepAll)
         return;
-    QSet<QString> known;
-    for (const SourceConfig& s : std::as_const(m_sources))
-        for (const QString& url : guidesOf(s, m_state.value(s.id).headerGuides, true))
-            known.insert(hashOf(url));
     for (const QString& name : dir.entryList(QDir::Files))
     {
         const QString base = name.section(u'.', 0, 0).section(u'-', 0, 0);
@@ -1562,6 +1571,8 @@ void Service::loadGuides(bool download, const QStringList& onlySources, bool for
     int removed = 0;
     for (const QString& name : logos.entryList(QDir::Files))
     {
+        if (m_quit)
+            break;
         const qint64 age = ageOf(logos.filePath(name));
         if (age > 60 * 24 * 3600)
             removed += QFile::remove(logos.filePath(name)) ? 1 : 0;

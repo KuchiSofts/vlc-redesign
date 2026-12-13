@@ -40631,3 +40631,7 @@ msgstr "ট্র্যাকপ্যাডে ভলিউম নিয়ন�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "এর উইন্ডো বন্ধ হলে প্লে কিউ খালি করুন"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "ফোল্ডারে ক্লিকে নির্বাচন, ডাবল ক্লিকে খোলা"

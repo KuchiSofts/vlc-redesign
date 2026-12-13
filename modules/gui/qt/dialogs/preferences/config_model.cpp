@@ -428,6 +428,9 @@ const QtSettingOption qtSettingOptions[] = {
     // (discussion #300: off; the × of the queue's own window empties the
     // queue too. Its name says it all: no help text)
     { "redesign/queue-clear-on-close", 'b', 0, 0, 0, N_("Clear the play queue when its window is closed"), nullptr },
+    // (discussion #300: off; Ctrl and Shift add to the selection, its menu
+    // plays or queues all of it. Its name says it: no help text)
+    { "redesign/folders-select-on-click", 'b', 0, 0, 0, N_("In folders, a click selects and a double-click opens"), nullptr },
     // (discussion #297: off, a pinch is the size of the interface)
     { "redesign/volume-pinch", 'b', 0, 0, 0, N_("Change the volume with a pinch"),
       N_("On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, "

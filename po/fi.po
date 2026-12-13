@@ -41312,3 +41312,7 @@ msgstr "Kosketuslevyllä nipistys äänenvoimakkuuden säätimen päällä muutt
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "Tyhjennä toistojono, kun sen ikkuna suljetaan"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "Kansioissa napsautus valitsee ja kaksoisnapsautus avaa"

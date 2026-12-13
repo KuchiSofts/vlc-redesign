@@ -23838,6 +23838,11 @@ msgstr ""
 msgid "Clear the play queue when its window is closed"
 msgstr ""
 
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:433
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:348
+msgid "In folders, a click selects and a double-click opens"
+msgstr ""
+
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:430
 msgid ""
 "On a trackpad, a pinch over the volume control changes the volume: fingers "

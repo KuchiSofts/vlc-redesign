@@ -40072,3 +40072,7 @@ msgstr "На допирна подлога, штипнување над конт
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "Исчисти ја редицата за репродукција кога ќе се затвори нејзиниот прозорец"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "Во папките кликот избира, а двојниот клик отвора"

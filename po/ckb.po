@@ -40665,3 +40665,7 @@ msgstr "لەسەر تاچپاد، نزیککردنەوە یان دوورخستن
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "پاککردنەوەی ڕیزی لێدان کاتێک پەنجەرەکەی دادەخرێت"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "لە بوخچەکاندا کرتەیەک دیاری دەکات و دوو کرتە دەیکاتەوە"

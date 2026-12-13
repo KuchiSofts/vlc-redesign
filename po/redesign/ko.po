@@ -3134,6 +3134,10 @@ msgid "Clear the play queue when its window is closed"
 msgstr "창을 닫을 때 재생 대기열 비우기"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "폴더에서 클릭하면 선택하고 더블 클릭하면 열기"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "트랙패드에서 볼륨 컨트롤 위에서 핀치하면 볼륨이 바뀝니다. 손가락을 벌리면 커지고 오므리면 작아집니다."
 

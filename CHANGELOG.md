@@ -20,6 +20,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Smaller interface sizes**: 75 % and 90 % in Settings > Interface > Window (discussion #300).
 - **Clear the play queue when its window is closed**: an option in Settings > Interface > Playlist, off
   (discussion #300).
+- **Folders: a click selects, a double-click opens**: Ctrl and Shift select more, the right-click menu plays or
+  queues the selection; an option in Settings > Library > Opening Files, off (discussion #300).
 
 ### Fixed
 

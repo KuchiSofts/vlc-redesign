@@ -40367,3 +40367,7 @@ msgstr "Ar cheap tadhaill, athraíonn pinseáil os cionn an rialtáin airde an a
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "Glan an scuaine sheinnte nuair a dhúntar a fuinneog"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "I bhfillteáin, roghnaíonn cliceáil agus osclaíonn déchliceáil"

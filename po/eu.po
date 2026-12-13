@@ -41718,3 +41718,7 @@ msgstr "Ukipen-panelean, bolumenaren kontrolaren gainean atximurka egiteak bolum
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "Garbitu erreprodukzio-ilara bere leihoa ixtean"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "Karpetetan, klik batek hautatzen du eta klik bikoitzak irekitzen du"

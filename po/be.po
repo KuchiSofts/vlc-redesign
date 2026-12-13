@@ -41366,3 +41366,7 @@ msgstr "На сэнсарнай панэлі шчыпок над рэгулят�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "Ачышчаць чаргу прайгравання пры закрыцці яе акна"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "У папках пстрычка выбірае, а падвойная пстрычка адкрывае"

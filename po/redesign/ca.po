@@ -3226,6 +3226,10 @@ msgid "Clear the play queue when its window is closed"
 msgstr "Buida la cua de reproducció en tancar-ne la finestra"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "A les carpetes, un clic selecciona i un doble clic obre"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "En un ratolí tàctil, un pessic sobre el control de volum canvia el volum: separar els dits l'apuja i ajuntar-los l'abaixa."
 

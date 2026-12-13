@@ -3213,6 +3213,10 @@ msgid "Clear the play queue when its window is closed"
 msgstr "Golește coada de redare la închiderea ferestrei sale"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "În dosare, un clic selectează și un dublu clic deschide"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "Pe un trackpad, un gest de ciupire deasupra controlului de volum schimbă volumul: depărtarea degetelor îl mărește, apropierea lor îl micșorează."
 

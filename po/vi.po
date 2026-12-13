@@ -41209,3 +41209,7 @@ msgstr "Trên bàn di chuột, chụm hoặc mở hai ngón tay trên nút đi�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "Xóa sạch hàng đợi phát khi đóng cửa sổ của nó"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "Trong thư mục, nhấp để chọn và nhấp đúp để mở"

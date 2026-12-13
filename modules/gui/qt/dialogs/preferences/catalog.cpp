@@ -176,6 +176,8 @@ static const Option entries[] = {
     {"library", "one-instance-when-started-from-file"},
     {"library", "playlist-enqueue"},
     {"library", "recursive"}, {"library", "show-hiddenfiles"},
+    // (discussion #300: off, a click opens as it always did)
+    {"library", "qt:redesign/folders-select-on-click"},
     {"library", "x:x-fetch-metadata"},
     // a picture of the user's for an artist (discussion #290): an option, off
     {"library", "qt:redesign/artist-pictures"},

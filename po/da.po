@@ -41371,3 +41371,7 @@ msgstr "På en pegeplade ændrer et knib over lydstyrkekontrollen lydstyrken: sp
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "Ryd afspilningskøen, når dens vindue lukkes"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "I mapper vælger et klik, og et dobbeltklik åbner"

@@ -3178,6 +3178,10 @@ msgid "Clear the play queue when its window is closed"
 msgstr "Kosongkan antrean putar saat jendelanya ditutup"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "Di folder, klik memilih dan klik ganda membuka"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "Pada trackpad, cubitan di atas kontrol volume mengubah volume: merenggangkan jari menaikkannya, merapatkan jari menurunkannya."
 

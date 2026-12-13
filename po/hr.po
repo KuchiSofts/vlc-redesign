@@ -41332,3 +41332,7 @@ msgstr "Na dodirnoj plohi štipanje iznad kontrole jakosti zvuka mijenja jakost 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "Očisti red izvođenja kada se njegov prozor zatvori"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "U mapama klik odabire, a dvostruki klik otvara"

@@ -42032,3 +42032,7 @@ msgstr "Σε επιφάνεια αφής, το τσίμπημα πάνω από 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "Εκκαθάριση της ουράς αναπαραγωγής όταν κλείνει το παράθυρό της"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "Στους φακέλους, το κλικ επιλέγει και το διπλό κλικ ανοίγει"

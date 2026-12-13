@@ -40832,3 +40832,7 @@ msgstr "트랙패드에서 볼륨 컨트롤 위에서 핀치하면 볼륨이 바
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "창을 닫을 때 재생 대기열 비우기"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "폴더에서 클릭하면 선택하고 더블 클릭하면 열기"

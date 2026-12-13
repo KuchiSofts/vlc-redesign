@@ -40162,3 +40162,7 @@ msgstr "Сенсорлық тақтада дыбыс деңгейін ретте
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "Терезесі жабылғанда ойнату кезегін тазарту"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "Қалталарда шерту бөлектейді, екі рет шерту ашады"

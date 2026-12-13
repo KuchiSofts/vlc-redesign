@@ -39829,3 +39829,7 @@ msgstr "บนแทร็คแพด การบีบนิ้วเหน�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "ล้างคิวเล่นเมื่อปิดหน้าต่างของคิว"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "ในโฟลเดอร์ คลิกเพื่อเลือก ดับเบิลคลิกเพื่อเปิด"

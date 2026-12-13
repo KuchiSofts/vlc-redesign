@@ -41498,3 +41498,7 @@ msgstr "Em um trackpad, um gesto de pinça sobre o controle de volume altera o v
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "Limpar a fila de reprodução ao fechar sua janela"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "Nas pastas, um clique seleciona e um clique duplo abre"

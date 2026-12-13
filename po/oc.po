@@ -41601,3 +41601,7 @@ msgstr "Sus un pavat tactil, un pessuc sul contraròtle del volum càmbia lo vol
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "Escafar la fila de lectura en tampar sa fenèstra"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "Dins los dorsièrs, un clic selecciona e un doble clic dobrís"

@@ -39853,3 +39853,7 @@ msgstr "ట్రాక్‌ప్యాడ్‌లో, శబ్ద నియ
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "దాని విండో మూసినప్పుడు ప్రదర్శన వరుసను శుభ్రపరుచు"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "సంచయాలలో ఒకసారి నొక్కితే ఎంపిక, రెండుసార్లు నొక్కితే తెరుచుకుంటుంది"

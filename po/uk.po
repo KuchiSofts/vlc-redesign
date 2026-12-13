@@ -41353,3 +41353,7 @@ msgstr "На трекпаді щипок над регулятором гучн�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "Очищати чергу відтворення, коли її вікно закривається"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "У теках клацання вибирає, а подвійне клацання відкриває"

@@ -3180,6 +3180,10 @@ msgid "Clear the play queue when its window is closed"
 msgstr "Терезесі жабылғанда ойнату кезегін тазарту"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "Қалталарда шерту бөлектейді, екі рет шерту ашады"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "Сенсорлық тақтада дыбыс деңгейін реттегіштің үстінде шымшу қимылы дыбыс деңгейін өзгертеді: саусақтарды алшақтату оны көтереді, жақындату төмендетеді."
 

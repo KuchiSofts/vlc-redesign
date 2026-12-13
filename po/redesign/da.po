@@ -3198,6 +3198,10 @@ msgid "Clear the play queue when its window is closed"
 msgstr "Ryd afspilningskøen, når dens vindue lukkes"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "I mapper vælger et klik, og et dobbeltklik åbner"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "På en pegeplade ændrer et knib over lydstyrkekontrollen lydstyrken: spred fingrene for at skrue op, og saml dem for at skrue ned."
 

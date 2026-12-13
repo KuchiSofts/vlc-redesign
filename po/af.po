@@ -40149,3 +40149,7 @@ msgstr "Op 'n raakpaneel verander 'n knypgebaar oor die volumekontrole die volum
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "Maak die speeltou skoon wanneer sy venster toegemaak word"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "Klik in vouers om te kies en dubbelklik om oop te maak"

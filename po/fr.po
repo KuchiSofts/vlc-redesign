@@ -41679,3 +41679,7 @@ msgstr "Sur un pavé tactile, un pincement au-dessus du contrôle du volume chan
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "Vider la file de lecture à la fermeture de sa fenêtre"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "Dans les dossiers, un clic sélectionne et un double-clic ouvre"

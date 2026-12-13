@@ -41600,3 +41600,7 @@ msgstr "Na trackpade mení gesto zovretia prstov nad ovládačom hlasitosti hlas
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "Vyčistiť front prehrávania pri zatvorení jeho okna"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "V priečinkoch kliknutie vyberá a dvojklik otvára"

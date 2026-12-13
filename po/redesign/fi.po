@@ -3190,6 +3190,10 @@ msgid "Clear the play queue when its window is closed"
 msgstr "Tyhjennä toistojono, kun sen ikkuna suljetaan"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "Kansioissa napsautus valitsee ja kaksoisnapsautus avaa"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "Kosketuslevyllä nipistys äänenvoimakkuuden säätimen päällä muuttaa äänenvoimakkuutta: sormien levittäminen lisää sitä ja sormien lähentäminen vähentää sitä."
 

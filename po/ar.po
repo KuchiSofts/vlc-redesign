@@ -40435,3 +40435,7 @@ msgstr "على لوحة اللمس، حركة القرص فوق عنصر الت�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "مسح قائمة الانتظار عند إغلاق نافذتها"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "في المجلدات، النقر يختار والنقر المزدوج يفتح"

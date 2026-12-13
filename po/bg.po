@@ -41158,3 +41158,7 @@ msgstr "На сензорен панел щипване върху регула�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "Изчистване на опашката за възпроизвеждане при затваряне на прозореца ѝ"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "В папките щракването избира, а двойното щракване отваря"

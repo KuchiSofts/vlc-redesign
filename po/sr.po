@@ -40515,3 +40515,7 @@ msgstr "На додирној табли штипање изнад контро�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "Испразни ред за пуштање када се затвори његов прозор"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "У фасциклама клик бира, а двоструки клик отвара"

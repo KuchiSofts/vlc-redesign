@@ -3236,6 +3236,10 @@ msgid "Clear the play queue when its window is closed"
 msgstr "Falamhaich an ciutha-cluich nuair a thèid an uinneag aige a dhùnadh"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "Ann am pasganan, taghaidh briogadh agus fosglaidh briogadh dùbailte"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "Air pada-suathaidh, atharraichidh gluasad dà chorraig os cionn smachd na fuaime àirde na fuaime: àrdaichidh sgaoileadh nan corragan i, agus ìslichidh toirt nan corragan ri chèile i."
 

@@ -39923,3 +39923,7 @@ msgstr "ට්‍රැක්පෑඩයක, ශබ්ද පාලකය ම�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "එහි කවුළුව වසන විට ධාවන පෝලිම හිස් කරන්න"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "ෆෝල්ඩරවල ක්ලික් කිරීම තෝරයි, ද්විත්ව ක්ලික් කිරීම විවෘත කරයි"

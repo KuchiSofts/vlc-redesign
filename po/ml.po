@@ -41127,3 +41127,7 @@ msgstr "ട്രാക്ക്പാഡിൽ, വോളിയം നിയന
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "അതിന്റെ വിൻഡോ അടയ്ക്കുമ്പോൾ പ്ലേ ക്യൂ മായ്ക്കുക"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "ഫോൾഡറുകളിൽ ക്ലിക്ക് തിരഞ്ഞെടുക്കുന്നു, ഡബിൾ ക്ലിക്ക് തുറക്കുന്നു"

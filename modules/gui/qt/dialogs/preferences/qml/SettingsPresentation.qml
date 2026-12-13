@@ -345,6 +345,8 @@ readonly property var items: ({
                       { "none": qsTr("Only this folder"), "collapse": qsTr("Include subfolders"),
                         "expand": qsTr("Include and expand subfolders") }, { info: true }],
         "show-hiddenfiles": [qsTr("Opening Files"), qsTr("Show hidden files"), "", null, { info: true }],
+        "redesign/folders-select-on-click": [qsTr("Opening Files"), qsTr("In folders, a click selects and a double-click opens"), "", null,
+                                             { info: false }],
         "x-fetch-metadata": [qsTr("Metadata & Artwork"), qsTr("Fetch titles and artwork"), "", null, { info: true }],
         // not in the design (discussion #290)
         "redesign/artist-pictures": [qsTr("Metadata & Artwork"), qsTr("Choose pictures for artists"), "", null, { info: true }],

@@ -41366,3 +41366,7 @@ msgstr "На трекпаде щипок над регулятором гром�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "Очищать очередь воспроизведения при закрытии её окна"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "В папках щелчок выделяет, а двойной щелчок открывает"

@@ -39995,3 +39995,7 @@ msgstr "டிராக்பேடில், ஒலியளவுக் கட
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "அதன் சாளரம் மூடப்படும்போது இயக்க வரிசையை அழி"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "கோப்புறைகளில் சொடுக்கினால் தேர்வு, இருமுறை சொடுக்கினால் திறக்கும்"

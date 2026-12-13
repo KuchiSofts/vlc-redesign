@@ -3153,6 +3153,10 @@ msgid "Clear the play queue when its window is closed"
 msgstr "ウィンドウを閉じたときに再生キューをクリア"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "フォルダーではクリックで選択し、ダブルクリックで開く"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "トラックパッドで音量コントロールの上でピンチすると音量が変わります。指を広げると上がり、指を近づけると下がります。"
 

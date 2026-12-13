@@ -3233,6 +3233,10 @@ msgid "Clear the play queue when its window is closed"
 msgstr "Εκκαθάριση της ουράς αναπαραγωγής όταν κλείνει το παράθυρό της"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "Στους φακέλους, το κλικ επιλέγει και το διπλό κλικ ανοίγει"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "Σε επιφάνεια αφής, το τσίμπημα πάνω από το χειριστήριο έντασης αλλάζει την ένταση ήχου: με το άνοιγμα των δαχτύλων αυξάνεται και με το κλείσιμο μειώνεται."
 

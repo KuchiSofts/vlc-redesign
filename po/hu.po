@@ -41473,3 +41473,7 @@ msgstr "Érintőpadon a hangerőszabályzó fölötti csippentés módosítja a 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "Lejátszási sor törlése az ablakának bezárásakor"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "Mappákban a kattintás kijelöl, a dupla kattintás megnyit"

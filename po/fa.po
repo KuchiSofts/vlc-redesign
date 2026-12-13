@@ -40061,3 +40061,7 @@ msgstr "روی صفحهٔ لمسی، باز و بسته کردن دو انگشت
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "پاک کردن صف پخش هنگام بستن پنجره آن"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "در پوشه‌ها، کلیک انتخاب می‌کند و دوبار کلیک باز می‌کند"

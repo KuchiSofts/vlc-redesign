@@ -3218,6 +3218,10 @@ msgid "Clear the play queue when its window is closed"
 msgstr "Escafar la fila de lectura en tampar sa fenèstra"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "Dins los dorsièrs, un clic selecciona e un doble clic dobrís"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "Sus un pavat tactil, un pessuc sul contraròtle del volum càmbia lo volum: escartar los dets lo monta, los sarrar lo baissa."
 

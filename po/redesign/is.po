@@ -3164,6 +3164,10 @@ msgid "Clear the play queue when its window is closed"
 msgstr "Hreinsa spilunarröðina þegar glugga hennar er lokað"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "Í möppum velur smellur og tvísmellur opnar"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "Á snertifleti breytir klípa yfir hljóðstyrksstillinum hljóðstyrknum: fingur í sundur hækka hann og fingur saman lækka hann."
 

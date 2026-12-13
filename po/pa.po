@@ -39838,3 +39838,7 @@ msgstr "ਟਰੈਕਪੈਡ ਉੱਤੇ, ਵਾਲੀਅਮ ਕੰਟਰੋ�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "ਇਸਦੀ ਵਿੰਡੋ ਬੰਦ ਹੋਣ 'ਤੇ ਪਲੇਅ ਕਤਾਰ ਸਾਫ਼ ਕਰੋ"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "ਫੋਲਡਰਾਂ ਵਿੱਚ ਕਲਿੱਕ ਚੁਣਦਾ ਹੈ ਅਤੇ ਡਬਲ ਕਲਿੱਕ ਖੋਲ੍ਹਦਾ ਹੈ"

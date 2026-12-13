@@ -39788,3 +39788,7 @@ msgstr "ٹریک پیڈ پر، والیوم کنٹرول کے اوپر چٹکی 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "اس کی ونڈو بند ہونے پر پلے قطار صاف کریں"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "فولڈرز میں کلک منتخب کرتا ہے اور ڈبل کلک کھولتا ہے"

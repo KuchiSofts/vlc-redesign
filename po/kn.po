@@ -41154,3 +41154,7 @@ msgstr "ಟ್ರ್ಯಾಕ್‌ಪ್ಯಾಡ್‌ನಲ್ಲಿ, ವಾ�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "ಅದರ ವಿಂಡೋ ಮುಚ್ಚಿದಾಗ ಪ್ಲೇ ಸರತಿಯನ್ನು ತೆರವುಗೊಳಿಸಿ"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "ಕೋಶಗಳಲ್ಲಿ ಕ್ಲಿಕ್ ಆಯ್ಕೆಮಾಡುತ್ತದೆ, ಡಬಲ್ ಕ್ಲಿಕ್ ತೆರೆಯುತ್ತದೆ"

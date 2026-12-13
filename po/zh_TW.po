@@ -39833,3 +39833,7 @@ msgstr "在觸控板上，於音量控制項上雙指捏合可調整音量：雙
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "關閉其視窗時清除播放佇列"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "在資料夾中按一下選取、按兩下開啟"

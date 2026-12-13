@@ -41605,3 +41605,7 @@ msgstr "Nun panel táctil, un belisco sobre o control de volume cambia o volume:
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "Limpar a cola de reprodución ao pechar a súa xanela"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "Nos cartafoles, un clic selecciona e un dobre clic abre"

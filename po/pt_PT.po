@@ -41478,3 +41478,7 @@ msgstr "Num painel tátil, um gesto de pinça sobre o controlo de volume altera 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "Limpar a fila de reprodução ao fechar a respetiva janela"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "Nas pastas, um clique seleciona e um duplo clique abre"

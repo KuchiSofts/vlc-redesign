@@ -40225,3 +40225,7 @@ msgstr "ट्र्याकप्याडमा, भोल्युम नि
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "यसको विन्डो बन्द गर्दा बजाउने लाम खाली गर्नुहोस्"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "फोल्डरहरूमा क्लिकले चयन गर्छ र डबल क्लिकले खोल्छ"

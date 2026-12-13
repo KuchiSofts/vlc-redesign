@@ -41402,3 +41402,7 @@ msgstr "På en styreflate endrer en knipebevegelse over lydstyrkekontrollen lyds
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
 msgstr "Tøm avspillingskøen når vinduet dens lukkes"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "In folders, a click selects and a double-click opens"
+msgstr "I mapper velger et klikk, og et dobbeltklikk åpner"

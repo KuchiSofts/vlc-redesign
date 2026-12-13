@@ -691,10 +691,10 @@ Widgets.PageExt {
                 anchors.fill: parent
                 enabled: root._selectOnClick
                 acceptedButtons: Qt.LeftButton
-                onPressed: grid.forceActiveFocus(Qt.MouseFocusReason)
                 onClicked: (mouse) => {
                     folderSelection.updateSelection(mouse.modifiers, grid.currentIndex, card.index)
                     grid.currentIndex = card.index
+                    grid.forceActiveFocus(Qt.MouseFocusReason)
                 }
                 onDoubleClicked: card.activate()
             }

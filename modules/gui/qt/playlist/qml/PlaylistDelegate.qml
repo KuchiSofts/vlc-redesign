@@ -49,7 +49,8 @@ T.Control {
                                                       dropAreaLayout.dragPosition.x,
                                                       dropAreaLayout.dragPosition.y)
 
-    readonly property Item artworkTextureProvider: contentItem?.artworkTextureProvider ?? null
+    // (a compact row loads no cover: the drag preview then loads it itself)
+    readonly property Item artworkTextureProvider: (!compact && contentItem) ? contentItem.artworkTextureProvider : null
 
     // Model roles:
     required property int index

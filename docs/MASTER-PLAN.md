@@ -249,7 +249,7 @@ What is being worked on, updated as it changes (2026-12-12):
   Right, not OK), the history switch's two forced companions and the bookmark markers that go with their buttons
   (VideoLAN's rules). Next: the library pages, the player and Live TV's windows the same way, then the phone and
   tablet layouts, the desktop and the Samsung TV app.
-- 🟢 **Interface size, the same on every app** (desktop): Settings › Interface › Window ›
+- 🟢 **Interface size** (desktop; the TV apps have the same from 100 %): Settings › Interface › Window ›
   *Interface size*: Automatic (N %), 75, 90, 100, 110, 125, 150, 175, 200 %, applied at once; the one setting of the scale
   (VLC's kept factor migrates to the nearest choice, the zoom keys step through the choices). Automatic follows the
   screen of the window (`util/screen_fit.cpp`): 100 % whenever the system scales the screen or its density is

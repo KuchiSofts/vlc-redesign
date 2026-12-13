@@ -43,7 +43,7 @@ int main()
     // always 16:9 (a pixel of rounding), inside nine tenths of the area
     for (const QSize &area : { fullHd, laptop, hd, qhd, uhd, ultraWide, tiny, QSize(1024, 720), QSize(800, 1232) })
     {
-        for (double scale : { 1.0, 1.1, 1.25, 1.5, 1.75, 2.0 })
+        for (double scale : { 0.75, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0 })
         {
             const QSize size = defaultWindowSize(area, scale);
             CHECK(size.width() <= std::floor(area.width() * 0.9));
@@ -109,12 +109,14 @@ int main()
             }
 
     // ---- "Interface size": the choices ---------------------------------
-    CHECK(nearestInterfaceSize(100) == 100 && nearestInterfaceSize(30) == 100);
+    CHECK(nearestInterfaceSize(100) == 100 && nearestInterfaceSize(30) == 75);
+    CHECK(nearestInterfaceSize(80) == 75 && nearestInterfaceSize(85) == 90 && nearestInterfaceSize(96) == 100);
     CHECK(nearestInterfaceSize(104) == 100 && nearestInterfaceSize(106) == 110);
     CHECK(nearestInterfaceSize(120) == 125 && nearestInterfaceSize(115) == 110);
     CHECK(nearestInterfaceSize(140) == 150 && nearestInterfaceSize(160) == 150);
     CHECK(nearestInterfaceSize(190) == 200 && nearestInterfaceSize(300) == 200);
-    CHECK(steppedInterfaceSize(100, true) == 110 && steppedInterfaceSize(100, false) == 100);
+    CHECK(steppedInterfaceSize(100, true) == 110 && steppedInterfaceSize(100, false) == 90);
+    CHECK(steppedInterfaceSize(90, false) == 75 && steppedInterfaceSize(75, false) == 75 && steppedInterfaceSize(75, true) == 90);
     CHECK(steppedInterfaceSize(115, true) == 125 && steppedInterfaceSize(115, false) == 110);
     CHECK(steppedInterfaceSize(135, true) == 150 && steppedInterfaceSize(135, false) == 125);
     CHECK(steppedInterfaceSize(200, true) == 200 && steppedInterfaceSize(200, false) == 175);

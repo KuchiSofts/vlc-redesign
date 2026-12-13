@@ -510,30 +510,42 @@ public:
     {
         iptv::HttpReply reply;
         HttpSyncRequest sync;
+        HttpResponse response;
         {
-            std::lock_guard<std::mutex> guard(m_callsLock);
-            if (m_closing)
             {
-                reply.error = QStringLiteral("closing");
-                return reply;
+                std::lock_guard<std::mutex> guard(m_callsLock);
+                if (m_closing)
+                {
+                    reply.error = QStringLiteral("closing");
+                    return reply;
+                }
+                m_calls.push_back(&sync);
             }
-            m_calls.push_back(&sync);
-        }
-        HttpRequest request;
-        request.method = c.method;
-        request.url = QUrl(c.url);
-        request.headers = c.headers;
-        request.headers.append(qMakePair(QByteArray("User-Agent"), QByteArray("VLC-Redesign")));
-        request.body = c.body;
-        request.username = c.username;
-        request.password = c.password;
-        request.timeoutMs = c.timeoutMs;
-        request.deadlineMs = c.timeoutMs * 4;
-        request.maxBytes = c.maxBytes;
-        const HttpResponse response = sync.run(request);
-        {
-            std::lock_guard<std::mutex> guard(m_callsLock);
-            m_calls.erase(std::find(m_calls.begin(), m_calls.end(), &sync));
+            struct CallGuard
+            {
+                std::mutex& lock;
+                std::vector<HttpSyncRequest*>& calls;
+                HttpSyncRequest* call;
+                ~CallGuard()
+                {
+                    std::lock_guard<std::mutex> guard(lock);
+                    const auto it = std::find(calls.begin(), calls.end(), call);
+                    if (it != calls.end())
+                        calls.erase(it);
+                }
+            } registered { m_callsLock, m_calls, &sync };
+            HttpRequest request;
+            request.method = c.method;
+            request.url = QUrl(c.url);
+            request.headers = c.headers;
+            request.headers.append(qMakePair(QByteArray("User-Agent"), QByteArray("VLC-Redesign")));
+            request.body = c.body;
+            request.username = c.username;
+            request.password = c.password;
+            request.timeoutMs = c.timeoutMs;
+            request.deadlineMs = c.timeoutMs * 4;
+            request.maxBytes = c.maxBytes;
+            response = sync.run(request);
         }
         reply.status = response.status;
         reply.body = response.body;

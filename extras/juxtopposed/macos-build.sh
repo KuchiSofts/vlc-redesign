@@ -299,7 +299,7 @@ find "$dest/lib/vlc/plugins" -name 'lib*_plugin.dylib' -exec cp -a {} "$contents
 [ ! -f "$contents/Frameworks/plugins/libmacosx_plugin.dylib" ] || die "the macosx interface was built"
 # (an older prebuilt archive can hold an older medialibrary than configure
 # wants: it then drops the plugin without an error, and the library pages go)
-[ -f "$contents/Frameworks/plugins/libmedialibrary_plugin.dylib" ] || die "no medialibrary plugin: no library pages"
+[ -f "$contents/Frameworks/plugins/libmedialibrary_plugin.dylib" ] || die "no medialibrary plugin: no library pages (an older prebuilt archive? VLC_CONTRIB_SHA or -c builds the contribs)"
 # The Live TV (IPTV) add-on: a plugin of its own, with QtCore (deployed
 # with the interface's Qt below); the interface shows Live TV only when it
 # is there, Settings > Startup turns it off

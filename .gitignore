@@ -76,6 +76,7 @@ __pycache__/
 # contrib archive, the package and the release files. Never synced into a
 # build (win64-docker.sh copies the files git doesn't ignore).
 /cache/
+/qt-tools/
 /out/
 /dist/
 /package/

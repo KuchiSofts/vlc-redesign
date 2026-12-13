@@ -125,17 +125,24 @@ unset GIT_DIR GIT_WORK_TREE
 qt_host_tools() {
     tools=${QT_TOOLS:-/build/qt-tools}
     want=$(sed -n 's/^QTBASE_VERSION_MAJOR := //p' contrib/src/main.mak).$(sed -n 's/^QTBASE_VERSION := $(QTBASE_VERSION_MAJOR)\.//p' contrib/src/main.mak)
+    case $want in
+        [0-9]*.[0-9]*.[0-9]*) ;;
+        *) echo "Qt's version not read from contrib/src/main.mak ($want)" >&2; return 1 ;;
+    esac
     if [ "$("$tools/bin/qmake6" -query QT_VERSION 2>/dev/null)" != "$want" ] \
         || [ ! -x "$tools/libexec/qmlimportscanner" ] || [ ! -x "$tools/bin/qsb" ]; then
         echo "Building Qt $want's tools for this machine (once)"
         rm -rf /build/qt-host "${tools:?}"/*
         mkdir -p /build/qt-host "$tools"
         (cd /build/qt-host \
-            && /build/vlc/contrib/bootstrap --host=$triplet --prefix=/build/qt-host/$triplet > /dev/null \
+            && /build/vlc/contrib/bootstrap --host=$triplet --prefix=/build/qt-host/$triplet > /build/qt-host.log 2>&1 \
             && make -j"$jobs" BUILDPREFIX="$tools" TARBALLS=/build/vlc/contrib/tarballs \
-                .qt-tools .qtshadertools-tools .qtdeclarative-tools > /build/qt-host.log 2>&1) \
+                .qt-tools .qtshadertools-tools .qtdeclarative-tools >> /build/qt-host.log 2>&1) \
             || { tail -40 /build/qt-host.log >&2; echo "Qt $want's tools failed (/build/qt-host.log)" >&2; return 1; }
-        [ "$("$tools/bin/qmake6" -query QT_VERSION)" = "$want" ] || return 1
+        have=$("$tools/bin/qmake6" -query QT_VERSION 2>/dev/null || true)
+        [ "$have" = "$want" ] || { echo "Qt's tools are $have, not $want" >&2; return 1; }
+        # (the sources and build trees: several GB the build needs no more)
+        rm -rf /build/qt-host
     fi
     for d in "$tools"/*; do
         dst=/build/vlc/contrib/${d##*/}

@@ -88,7 +88,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: qt-tools
-          key: qt-tools-x64-${{ hashFiles('contrib/src/main.mak', 'contrib/src/qt/**', 'contrib/src/qtshadertools/**', 'contrib/src/qtdeclarative/**', 'extras/juxtopposed/win64.Dockerfile', 'extras/juxtopposed/winarm64.Dockerfile') }}
+          key: qt-tools-x64-${{ hashFiles('contrib/src/main.mak', 'contrib/src/qt/**', 'contrib/src/qtshadertools/**', 'contrib/src/qtdeclarative/**', 'extras/juxtopposed/win64.Dockerfile', 'extras/juxtopposed/win64-docker.sh') }}
 
       - name: Build
         run: |
@@ -211,7 +211,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: qt-tools
-          key: qt-tools-arm64-${{ hashFiles('contrib/src/main.mak', 'contrib/src/qt/**', 'contrib/src/qtshadertools/**', 'contrib/src/qtdeclarative/**', 'extras/juxtopposed/win64.Dockerfile', 'extras/juxtopposed/winarm64.Dockerfile') }}
+          key: qt-tools-arm64-${{ hashFiles('contrib/src/main.mak', 'contrib/src/qt/**', 'contrib/src/qtshadertools/**', 'contrib/src/qtdeclarative/**', 'extras/juxtopposed/winarm64.Dockerfile', 'extras/juxtopposed/win64-docker.sh') }}
 
       - name: Build
         run: |

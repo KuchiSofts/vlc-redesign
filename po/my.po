@@ -39900,3 +39900,7 @@ msgstr "မီဒီယာနှင့်အချက်အလက်(&I)"
 #, fuzzy
 #~ msgid "About this application"
 #~ msgstr "ပရိုဂရမ်"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr ""

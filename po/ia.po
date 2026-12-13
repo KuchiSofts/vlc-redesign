@@ -39013,3 +39013,7 @@ msgstr ""
 #, fuzzy
 #~ msgid "Instances"
 #~ msgstr "Installar"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr ""

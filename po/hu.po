@@ -41469,3 +41469,7 @@ msgstr "Hangerő módosítása csippentéssel"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "Érintőpadon a hangerőszabályzó fölötti csippentés módosítja a hangerőt: az ujjak széthúzása növeli, az összehúzása csökkenti."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "Lejátszási sor törlése az ablakának bezárásakor"

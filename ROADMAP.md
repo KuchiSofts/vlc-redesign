@@ -50,8 +50,7 @@ each reviewed before it is taken.
 - 📋 Folders: a click selects, a double click opens, Ctrl and Shift select more, as Videos and Music do: an
   option, off (discussion #300)
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
-- 📋 The play queue: an option in Settings, off at first, to clear it when its × closes it (discussion #300;
-  the queue's right-click menu has "Clear the play queue" today)
+- ✅ The play queue: an option in Settings, off at first, to clear it when its × closes it (discussion #300)
 
 And as the issues bring them:
 

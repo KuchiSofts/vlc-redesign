@@ -39919,3 +39919,7 @@ msgstr "පින්ච් කිරීමෙන් ශබ්දය වෙනස
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "ට්‍රැක්පෑඩයක, ශබ්ද පාලකය මත පින්ච් කිරීමෙන් ශබ්දය වෙනස් වේ: ඇඟිලි ඈත් කළ විට වැඩි වේ, ළං කළ විට අඩු වේ."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "එහි කවුළුව වසන විට ධාවන පෝලිම හිස් කරන්න"

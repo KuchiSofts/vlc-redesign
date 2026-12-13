@@ -21,6 +21,7 @@ import QtQuick.Window
 
 
 import VLC.MainInterface
+import VLC.Playlist
 import VLC.Style
 import VLC.Util
 import VLC.Widgets as Widgets
@@ -77,6 +78,15 @@ Window {
 
     onClosing: {
         MainCtx.playqueuePanel.visible = false
+    }
+
+    // The × or Escape: the queue emptied too when Settings asks it
+    // (discussion #300; off). Not on every closing: VLC quitting with the
+    // window open keeps the queue it restores next time
+    function closeByUser() {
+        if (String(MainCtx.settingValue("redesign/queue-clear-on-close", false)) === "true")
+            MainPlaylistController.clear()
+        root.close()
     }
 
     Component.onCompleted: {
@@ -170,7 +180,7 @@ Window {
         isThemeDark: VLCStyle.palette.isDark
         iconSource: "qrc:///redesign/player/close.svg"
         description: qsTr("Close")
-        onClicked: root.close()
+        onClicked: root.closeByUser()
     }
 
     Loader {
@@ -193,7 +203,7 @@ Window {
             item.focus = true
             // Escape closes the window: from the queue's pane, where the
             // list's keys end (the card itself is not on their way)
-            item.queue.Navigation.cancelAction = () => { root.close() }
+            item.queue.Navigation.cancelAction = () => { root.closeByUser() }
         }
     }
 

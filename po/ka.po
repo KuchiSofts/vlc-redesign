@@ -41772,3 +41772,7 @@ msgstr "ხმის შეცვლა ორი თითის მოძრ�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "სენსორულ პანელზე ხმის მართვის ელემენტის თავზე ორი თითის დაშორება ხმას უწევს, ხოლო მიახლოება უკლებს."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "დაკვრის რიგის გასუფთავება მისი ფანჯრის დახურვისას"

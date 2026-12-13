@@ -18,6 +18,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 ### Added
 
 - **Smaller interface sizes**: 75 % and 90 % in Settings > Interface > Window (discussion #300).
+- **Clear the play queue when its window is closed**: an option in Settings > Interface > Playlist, off
+  (discussion #300).
 
 ### Fixed
 

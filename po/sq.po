@@ -40142,3 +40142,7 @@ msgstr "Ndrysho volumin me pickim"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "Në një trackpad, pickimi mbi kontrollin e volumit ndryshon volumin: largimi i gishtave e ngre, afrimi i tyre e ul."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "Pastro radhën e luajtjes kur mbyllet dritarja e saj"

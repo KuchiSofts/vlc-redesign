@@ -3159,6 +3159,10 @@ msgid "Change the volume with a pinch"
 msgstr "பிஞ்ச் செய்து ஒலியளவை மாற்று"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "அதன் சாளரம் மூடப்படும்போது இயக்க வரிசையை அழி"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "டிராக்பேடில், ஒலியளவுக் கட்டுப்பாட்டின் மேல் பிஞ்ச் செய்தால் ஒலியளவு மாறும்: விரல்களை விரித்தால் கூடும், சேர்த்தால் குறையும்."
 

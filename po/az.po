@@ -38931,3 +38931,7 @@ msgstr ""
 
 #~ msgid "Select the directory to save to"
 #~ msgstr "Saxlamaq üçün direktiv seçin"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr ""

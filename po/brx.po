@@ -45624,3 +45624,7 @@ msgstr "मेडिया मेनेजार लिस्ट"
 
 #~ msgid "Filter threshold (%)"
 #~ msgstr "फिल्टार सिमा (%)"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr ""

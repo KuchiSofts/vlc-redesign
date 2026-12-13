@@ -41706,3 +41706,7 @@ msgstr "Cambia il volume con un pizzico"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "Su un trackpad, un pizzico sopra il controllo del volume cambia il volume: allargando le dita si alza, avvicinandole si abbassa."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "Svuota la coda di riproduzione alla chiusura della sua finestra"

@@ -40233,3 +40233,7 @@ msgstr "Endre lydstyrken med ei knipørsle"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "På ei styreflate endrar ei knipørsle over lydstyrkekontrollen lydstyrken: spre fingrane for å skru opp, og før dei saman for å skru ned."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "Tøm avspelingskøen når vindauget hennar blir lukka"

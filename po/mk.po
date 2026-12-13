@@ -40068,3 +40068,7 @@ msgstr "Промена на јачината на звукот со штипну
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "На допирна подлога, штипнување над контролата за звук ја менува јачината на звукот: раздалечувањето на прстите ја зголемува, а приближувањето ја намалува."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "Исчисти ја редицата за репродукција кога ќе се затвори нејзиниот прозорец"

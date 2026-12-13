@@ -40431,3 +40431,7 @@ msgstr "تغيير حجم الصوت بحركة القرص"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "على لوحة اللمس، حركة القرص فوق عنصر التحكم في حجم الصوت تغيّر حجم الصوت: إبعاد الإصبعين يرفعه وتقريبهما يخفضه."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "مسح قائمة الانتظار عند إغلاق نافذتها"

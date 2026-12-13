@@ -40145,3 +40145,7 @@ msgstr "Verander die volume met 'n knypgebaar"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "Op 'n raakpaneel verander 'n knypgebaar oor die volumekontrole die volume: vingers uitmekaar maak dit harder, vingers bymekaar maak dit sagter."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "Maak die speeltou skoon wanneer sy venster toegemaak word"

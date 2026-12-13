@@ -40117,3 +40117,7 @@ msgstr "Breyta hljóðstyrk með klípu"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "Á snertifleti breytir klípa yfir hljóðstyrksstillinum hljóðstyrknum: fingur í sundur hækka hann og fingur saman lækka hann."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "Hreinsa spilunarröðina þegar glugga hennar er lokað"

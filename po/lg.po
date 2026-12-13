@@ -44224,3 +44224,7 @@ msgstr "Olukalala lwe Mpulizinganya Enfugga"
 
 #~ msgid "...when VLC is in background"
 #~ msgstr "...nga VLC elimu lwaliro"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr ""

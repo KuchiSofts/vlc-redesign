@@ -86,6 +86,9 @@ readonly property var items: ({
                                            { info: false, labelsBaseline: 44, rowHeight: 57, controlTop: 1 }],
         // Figma 3046:10057: the queue under the folders of its media
         "playlist-tree": [qsTr("Playlist"), qsTr("Show the playlist as a tree"), "", null, { info: true }],
+        // (discussion #300: off)
+        "redesign/queue-clear-on-close": [qsTr("Playlist"), qsTr("Clear the play queue when its window is closed"), "", null,
+                                          { info: false }],
         // not in the design: after its sections (the page starts as it draws it)
         "redesign/always-show-player-bar": [qsTr("Player Bar"), qsTr("Always show the player bar"), "", null,
                                             { info: true }],

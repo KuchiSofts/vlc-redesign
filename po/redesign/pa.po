@@ -3109,6 +3109,10 @@ msgid "Change the volume with a pinch"
 msgstr "ਪਿੰਚ ਨਾਲ ਵਾਲੀਅਮ ਬਦਲੋ"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "ਇਸਦੀ ਵਿੰਡੋ ਬੰਦ ਹੋਣ 'ਤੇ ਪਲੇਅ ਕਤਾਰ ਸਾਫ਼ ਕਰੋ"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "ਟਰੈਕਪੈਡ ਉੱਤੇ, ਵਾਲੀਅਮ ਕੰਟਰੋਲ ਉੱਤੇ ਪਿੰਚ ਕਰਨ ਨਾਲ ਵਾਲੀਅਮ ਬਦਲਦਾ ਹੈ: ਉਂਗਲਾਂ ਦੂਰ ਕਰਨ ਨਾਲ ਵਧਦਾ ਹੈ, ਨੇੜੇ ਲਿਆਉਣ ਨਾਲ ਘਟਦਾ ਹੈ।"
 

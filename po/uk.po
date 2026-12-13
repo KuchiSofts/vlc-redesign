@@ -41349,3 +41349,7 @@ msgstr "Змінювати гучність щипком"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "На трекпаді щипок над регулятором гучності змінює гучність: розведіть пальці, щоб зробити гучніше, зведіть, щоб зробити тихіше."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "Очищати чергу відтворення, коли її вікно закривається"

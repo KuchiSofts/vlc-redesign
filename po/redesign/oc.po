@@ -3214,6 +3214,10 @@ msgid "Change the volume with a pinch"
 msgstr "Cambiar lo volum amb un pessuc"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "Escafar la fila de lectura en tampar sa fenèstra"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "Sus un pavat tactil, un pessuc sul contraròtle del volum càmbia lo volum: escartar los dets lo monta, los sarrar lo baissa."
 

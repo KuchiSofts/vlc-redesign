@@ -23834,6 +23834,11 @@ msgid "Change the volume with a pinch"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:430
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:90
+msgid "Clear the play queue when its window is closed"
+msgstr ""
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:430
 msgid ""
 "On a trackpad, a pinch over the volume control changes the volume: fingers "
 "apart turn it up, fingers together turn it down."

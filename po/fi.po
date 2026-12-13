@@ -41308,3 +41308,7 @@ msgstr "Muuta äänenvoimakkuutta nipistämällä"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "Kosketuslevyllä nipistys äänenvoimakkuuden säätimen päällä muuttaa äänenvoimakkuutta: sormien levittäminen lisää sitä ja sormien lähentäminen vähentää sitä."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "Tyhjennä toistojono, kun sen ikkuna suljetaan"

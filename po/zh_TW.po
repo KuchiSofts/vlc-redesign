@@ -39829,3 +39829,7 @@ msgstr "用雙指捏合手勢調整音量"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "在觸控板上，於音量控制項上雙指捏合可調整音量：雙指張開調高，雙指合攏調低。"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "關閉其視窗時清除播放佇列"

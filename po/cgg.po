@@ -43583,3 +43583,7 @@ msgstr "Ekipimo ky'ekirazaana"
 
 #~ msgid "...when VLC is in background"
 #~ msgstr "... VLC erikuba neezaana"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr ""

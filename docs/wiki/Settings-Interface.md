@@ -59,6 +59,7 @@ To come back from a skin, start VLC once with `--intf=qt` (for example from a sh
 | Option | Choices / default | What it does | VLC option |
 |---|---|---|---|
 | **Show the playlist as a tree** | Toggle. Default: off. | The play queue shows its media under the folder (or the website) they come from, as headings. Rows still move, select and drop as before. | `playlist-tree` |
+| **Clear the play queue when its window is closed** | Toggle. Default: off. | When the play queue has a window of its own, its × (or Escape) empties the queue as it closes. Quitting VLC keeps the queue as before (discussion #300).
 
 ## Player Bar
 

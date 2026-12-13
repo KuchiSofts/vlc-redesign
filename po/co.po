@@ -41349,3 +41349,7 @@ msgstr "Lista di u Ghjestiunariu di Media"
 
 #~ msgid "Path to the media in the Zip archive"
 #~ msgstr "Passeghju ver di u media in l'archiviu Zip"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr ""

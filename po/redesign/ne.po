@@ -3120,6 +3120,10 @@ msgid "Change the volume with a pinch"
 msgstr "पिन्च गरेर भोल्युम परिवर्तन गर्नुहोस्"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "यसको विन्डो बन्द गर्दा बजाउने लाम खाली गर्नुहोस्"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "ट्र्याकप्याडमा, भोल्युम नियन्त्रणमाथि पिन्च गर्दा भोल्युम परिवर्तन हुन्छ: औँलाहरू टाढा लैजाँदा बढ्छ, नजिक ल्याउँदा घट्छ।"
 

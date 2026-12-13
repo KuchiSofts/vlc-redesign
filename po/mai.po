@@ -45607,3 +45607,7 @@ msgstr "मीडिया प्रबंधन सूची"
 
 #~ msgid "----- Title"
 #~ msgstr "----- शीर्षक"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr ""

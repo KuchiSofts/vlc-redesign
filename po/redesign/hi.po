@@ -3131,6 +3131,10 @@ msgid "Change the volume with a pinch"
 msgstr "पिंच से वॉल्यूम बदलें"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "इसकी विंडो बंद होने पर प्ले कतार साफ़ करें"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "ट्रैकपैड पर, वॉल्यूम नियंत्रण के ऊपर पिंच करने से वॉल्यूम बदलता है: उंगलियाँ दूर करने से बढ़ता है, उंगलियाँ पास लाने से घटता है।"
 

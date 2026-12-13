@@ -40158,3 +40158,7 @@ msgstr "Дыбыс деңгейін шымшу қимылымен өзгерту
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "On a trackpad, a pinch over the volume control changes the volume: fingers apart turn it up, fingers together turn it down."
 msgstr "Сенсорлық тақтада дыбыс деңгейін реттегіштің үстінде шымшу қимылы дыбыс деңгейін өзгертеді: саусақтарды алшақтату оны көтереді, жақындату төмендетеді."
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Clear the play queue when its window is closed"
+msgstr "Терезесі жабылғанда ойнату кезегін тазарту"

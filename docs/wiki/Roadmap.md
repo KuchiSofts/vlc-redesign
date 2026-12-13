@@ -38,6 +38,7 @@ each reviewed before it is taken.
 - ✅ Android: Live TV out of the cloud backup; a sign-in or a subtitle service's key is never sent on to another server
 - ✅ A minimized window does no work for a theme's element rules; Android's right-to-left subtitle copies kept apart
 - ✅ Android: subtitles read off the main thread (one sent from Remote Access, the files beside a video)
+- ✅ Live TV: quitting VLC is safe and quick (two crashes and a wait on a stuck logo fixed); its answers no longer wait on the cache cleaning
 - ✅ Interface sizes under 100%: 75% and 90% (discussion #300)
 - ✅ Folders: a click selects, a double click opens, Ctrl and Shift select more, as Videos and Music do: an
   option, off (discussion #300)

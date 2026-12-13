@@ -933,6 +933,7 @@ void Stop(vlc_iptv_t* obj)
     if (const std::shared_ptr<iptv::Service> service = serviceOf(sys))
         service->stop();
     sys->executor->interrupt();
+    sys->logos->interrupt();
 }
 
 int Open(vlc_object_t* p_this)

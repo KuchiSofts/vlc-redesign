@@ -80,9 +80,10 @@ Window {
         MainCtx.playqueuePanel.visible = false
     }
 
-    // The × or Escape: the queue emptied too when Settings asks it
-    // (discussion #300; off). Not on every closing: VLC quitting with the
-    // window open keeps the queue it restores next time
+    // The ×: the queue emptied too when Settings asks it (discussion #300;
+    // off). Only the ×: the keys that close the window (Escape, and
+    // Backspace, the "delete" key of a Mac that removes rows) never empty
+    // it, nor does VLC quitting with the window open
     function closeByUser() {
         if (String(MainCtx.settingValue("redesign/queue-clear-on-close", false)) === "true")
             MainPlaylistController.clear()
@@ -203,7 +204,7 @@ Window {
             item.focus = true
             // Escape closes the window: from the queue's pane, where the
             // list's keys end (the card itself is not on their way)
-            item.queue.Navigation.cancelAction = () => { root.closeByUser() }
+            item.queue.Navigation.cancelAction = () => { root.close() }
         }
     }
 

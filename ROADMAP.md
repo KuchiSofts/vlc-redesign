@@ -44,6 +44,7 @@ each reviewed before it is taken.
 - ✅ The services (Radio Browser, podcasts) open from the Network page (#309; they had no way in from the library)
 - ✅ A held Enter opens once; the second subtitle's switch, disc menu, boss key and sync marks act once when held
 - ✅ Android: Live TV out of the cloud backup; a sign-in or a subtitle service's key is never sent on to another server
+- ✅ A minimized window does no work for a theme's element rules; Android's right-to-left subtitle copies kept apart
 - 📋 Interface sizes under 100% (discussion #300; the sizes go from 100% to 200% today)
 - 📋 Folders: a click selects, a double click opens, Ctrl and Shift select more, as Videos and Music do: an
   option, off (discussion #300)

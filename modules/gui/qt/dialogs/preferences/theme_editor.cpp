@@ -575,6 +575,11 @@ ThemeItemWatcher::ThemeItemWatcher(QObject *parent)
     connect(&m_later, &QTimer::timeout, this, &ThemeItemWatcher::later);
     m_still.setInterval(watchStillNoWindow);
     connect(&m_still, &QTimer::timeout, this, [this]() {
+        // (the window minimized or in the tray: nothing is drawn to match, so
+        // no walk through all its elements every 2 s; one look when it comes
+        // back, see watchWindow)
+        if (m_window && (!m_window->isVisible() || m_window->visibility() == QWindow::Minimized))
+            return;
         if (m_seen && m_since.elapsed() >= m_gap)
             look();
     });
@@ -682,6 +687,7 @@ void ThemeItemWatcher::watchWindow()
     {
         disconnect(m_window, &QQuickWindow::afterAnimating, this, &ThemeItemWatcher::frame);
         disconnect(m_window, &QQuickWindow::beforeSynchronizing, this, &ThemeItemWatcher::synced);
+        disconnect(m_window, &QWindow::visibilityChanged, this, &ThemeItemWatcher::stir);
         m_window->removeEventFilter(this);
     }
     m_window = window;
@@ -693,6 +699,7 @@ void ThemeItemWatcher::watchWindow()
         // the renderer: what the rules set then is drawn in that very frame;
         // what an element's new size moves around it, in the next one)
         connect(m_window, &QQuickWindow::afterAnimating, this, &ThemeItemWatcher::frame);
+        connect(m_window, &QWindow::visibilityChanged, this, &ThemeItemWatcher::stir);
         // (the user's input, counted: see input() and eventFilter)
         m_window->installEventFilter(this);
 #ifdef QT_QUICK_PRIVATE

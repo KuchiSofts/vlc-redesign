@@ -250,7 +250,7 @@ T.Control {
                 }
 
                 function resetSource() {
-                    artwork.source = Qt.binding(() => { return artwork.defaultSource })
+                    artwork.source = Qt.binding(() => { return delegate.compact ? "" : artwork.defaultSource })
                     artworkTimer.running = Qt.binding(() => { return artworkTimer.defaultRunning })
                 }
 
@@ -267,11 +267,11 @@ T.Control {
                 Timer {
                     id: artworkTimer
                     running: defaultRunning
-                    readonly property bool defaultRunning: (artwork.status === Image.Null)
+                    readonly property bool defaultRunning: !delegate.compact && (artwork.status === Image.Null)
                     interval: VLCStyle.duration_long
                     onTriggered: {
                         // Remove the preparse guard, enough time has passed:
-                        artwork.source = Qt.binding(() => { return artwork.targetSource; })
+                        artwork.source = Qt.binding(() => { return delegate.compact ? "" : artwork.targetSource; })
                     }
                 }
 

@@ -297,7 +297,9 @@ cp -a "$dest"/lib/libvlc*.dylib "$contents/Frameworks/"
 find "$dest/lib/vlc/plugins" -name 'lib*_plugin.dylib' -exec cp -a {} "$contents/Frameworks/plugins/" \;
 [ -f "$contents/Frameworks/plugins/libqt_plugin.dylib" ] || die "the Qt interface plugin was not built"
 [ ! -f "$contents/Frameworks/plugins/libmacosx_plugin.dylib" ] || die "the macosx interface was built"
-[ -f "$contents/Frameworks/plugins/libmedialibrary_plugin.dylib" ]     || echo "warning: no medialibrary in the contribs: no library pages"
+# (an older prebuilt archive can hold an older medialibrary than configure
+# wants: it then drops the plugin without an error, and the library pages go)
+[ -f "$contents/Frameworks/plugins/libmedialibrary_plugin.dylib" ] || die "no medialibrary plugin: no library pages"
 # The Live TV (IPTV) add-on: a plugin of its own, with QtCore (deployed
 # with the interface's Qt below); the interface shows Live TV only when it
 # is there, Settings > Startup turns it off

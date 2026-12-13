@@ -16,8 +16,8 @@ qt_cppargs = []
 qt_link_args = [gc_sections_linkargs]
 
 qt6_dep = dependency('qt6',
-    # The redesign uses Qt 6.8 APIs in C++ and QML (the Windows build ships
-    # 6.8.3): an older Qt builds a main window that cannot load
+    # The redesign uses Qt 6.8 APIs in C++ and QML (Linux and macOS ship
+    # 6.8.3, Windows 6.12.1): an older Qt builds a main window that cannot load
     version: '>=6.8',
     modules: [
         'Core', 'Gui', 'Widgets', 'Qml',

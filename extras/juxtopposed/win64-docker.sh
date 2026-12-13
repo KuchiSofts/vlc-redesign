@@ -54,7 +54,16 @@ mv /build/files.new /build/files.old
 cd /build/vlc
 
 strip_package() {
-    [ "${STRIP:-}" = 1 ] || return 0
+    if [ "${STRIP:-}" != 1 ]; then
+        # Windows loads no image of 2 GB or more (error 193, "not a valid
+        # Win32 application"): with Qt 6.12 the interface's debug build is
+        # 2.2 GB. Such a file keeps its symbols for gdb but loses the DWARF
+        find /build/package -name '*.dll' -size +2000M | while read -r f; do
+            echo "Over 2 GB, debug info dropped: $f"
+            $triplet-strip --strip-debug "$f"
+        done
+        return 0
+    fi
     # SYMBOLS=<dir>: first keep the function addresses of each binary there
     # (<path>.map: sorted, demangled), so that the offsets in a crash dump of
     # the stripped package can still be named
@@ -101,6 +110,49 @@ upnp_from_source() {
 git -C /src -c safe.directory='*' describe --tags --long --match '?.*.*' --always \
     > /build/revision.txt
 cmp -s /build/revision.txt src/revision.txt || cp /build/revision.txt src/revision.txt
+# The worktree's git variables were for the two commands above only: contribs
+# that fetch with git (fxc2, for the Qt tools a new Qt needs) refuse a
+# GIT_WORK_TREE without their own GIT_DIR
+unset GIT_DIR GIT_WORK_TREE
+
+# Qt's tools for this machine (moc, qmlimportscanner, qsb...) at the version
+# of the contribs' Qt. VideoLAN's images carry 6.8.3 in /opt/tools; the
+# prebuilt contribs of Qt 6.12 were built against tools of their own, looked
+# for in /build/vlc/contrib (their target_qt.conf: HostPrefix=../../), which
+# the archive leaves out. Built once (about 15 minutes) into QT_TOOLS (the
+# volume, or a folder the CI keeps between runs) and linked into
+# /build/vlc/contrib; `make prebuilt` only replaces contrib/<triplet>.
+qt_host_tools() {
+    tools=${QT_TOOLS:-/build/qt-tools}
+    want=$(sed -n 's/^QTBASE_VERSION_MAJOR := //p' contrib/src/main.mak).$(sed -n 's/^QTBASE_VERSION := $(QTBASE_VERSION_MAJOR)\.//p' contrib/src/main.mak)
+    if [ "$("$tools/bin/qmake6" -query QT_VERSION 2>/dev/null)" != "$want" ] \
+        || [ ! -x "$tools/libexec/qmlimportscanner" ] || [ ! -x "$tools/bin/qsb" ]; then
+        echo "Building Qt $want's tools for this machine (once)"
+        rm -rf /build/qt-host "${tools:?}"/*
+        mkdir -p /build/qt-host "$tools"
+        (cd /build/qt-host \
+            && /build/vlc/contrib/bootstrap --host=$triplet --prefix=/build/qt-host/$triplet > /dev/null \
+            && make -j"$jobs" BUILDPREFIX="$tools" TARBALLS=/build/vlc/contrib/tarballs \
+                .qt-tools .qtshadertools-tools .qtdeclarative-tools > /build/qt-host.log 2>&1) \
+            || { tail -40 /build/qt-host.log >&2; echo "Qt $want's tools failed (/build/qt-host.log)" >&2; return 1; }
+        [ "$("$tools/bin/qmake6" -query QT_VERSION)" = "$want" ] || return 1
+    fi
+    for d in "$tools"/*; do
+        dst=/build/vlc/contrib/${d##*/}
+        case ${d##*/} in src|tarballs|bootstrap|contrib-*|*-w64-mingw32) continue ;; esac
+        # (a folder of tools installed there directly by an older run)
+        [ -L "$dst" ] || rm -rf "$dst"
+        ln -sfn "$d" "$dst"
+    done
+    # What moc, qmlcachegen and rcc made with tools of another version does not
+    # compile against this Qt, and make never remakes it (its rules know the
+    # sources, not the tools): the interface's objects go
+    if [ "$(cat /build/.qt-tools-used 2>/dev/null)" != "$want" ]; then
+        rm -rf "$builddir/modules/gui/qt"
+        echo "$want" > /build/.qt-tools-used
+    fi
+}
+qt_host_tools
 
 archive=${CONTRIB_ARCHIVE:?prebuilt contrib archive of extras/ci/get-contrib-sha.sh}
 if [ ! -s "$archive" ]; then
@@ -127,7 +179,7 @@ check_package() {
              plugins/gui/libqt_plugin.dll plugins/codec/libavcodec_plugin.dll \
              plugins/demux/libmkv_plugin.dll plugins/video_output/libdirect3d11_plugin.dll \
              plugins/audio_output/libmmdevice_plugin.dll plugins/access/libfilesystem_plugin.dll \
-             plugins/lua/liblua_plugin.dll; do
+             plugins/lua/liblua_plugin.dll plugins/misc/libmedialibrary_plugin.dll; do
         test -s "/build/package/$f" || { echo "Not in the package: $f" >&2; return 1; }
     done
     plugins=$(find /build/package/plugins -name '*.dll' | wc -l)

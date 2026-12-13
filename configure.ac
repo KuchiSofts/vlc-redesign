@@ -4333,7 +4333,7 @@ AS_IF([test "${enable_qt}" != "no"], [
     QT_PATHS="${QMAKE6} -qtconf ${with_qtconf}"
   ])
 
-  dnl the redesign uses Qt 6.8 APIs in C++ and QML (Windows ships 6.8.3)
+  dnl the redesign uses Qt 6.8 APIs in C++ and QML (Linux and macOS ship 6.8.3, Windows 6.12.1)
   QT_MINIMUM_VERSION=6.8
   AC_MSG_CHECKING([Qt is at least ${QT_MINIMUM_VERSION}])
   QT_VERSION_CORE="$(${QT_PATHS}          -query QT_VERSION 2>/dev/null)"

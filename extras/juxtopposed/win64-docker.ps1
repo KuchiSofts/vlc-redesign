@@ -43,7 +43,7 @@ if ($Arch -eq 'aarch64') {
     # (qmllint-docker.sh runs the x86_64 tree's Qt tools: the QML is the same)
     if ($Lint) { throw '-Lint: run it without -Arch aarch64' }
 } else {
-    $image = 'vlc-win64-redesign:20260611225331'
+    $image = 'vlc-win64-redesign:20261109074440'
     $dockerfile = 'win64.Dockerfile'
     $triplet = 'x86_64-w64-mingw32'
     $contribJob = 'win64'

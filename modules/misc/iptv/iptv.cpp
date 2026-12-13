@@ -67,6 +67,24 @@
 // the catalog of free, legal sources this build knows (catalog/catalog.json)
 #include "catalog.h"
 
+#if defined(_WIN32) && defined(__GNUC__) && !defined(__clang__)
+#include <cxxabi.h>
+
+// Qt 6.12 ends a thread's Qt data (a thread here that used a QFile) from a
+// C++ thread_local destructor that reads another thread_local. GCC on Windows
+// emulates thread_locals with a thread key of their own, made at their first
+// use; the thread keys are ended in the order they were made, so that key,
+// the older one, was freed before the C++ list of thread_local destructors
+// ran: Qt read nothing there, and VLC crashed as each such thread ended (at
+// quit). One entry put in that list when this library loads, before anything
+// here uses a thread_local, makes its key the older one. (The entry, empty,
+// holds the library loaded until this thread ends, as every entry does.)
+__attribute__((constructor(101))) static void threadExitListFirst()
+{
+    abi::__cxa_thread_atexit([](void*) {}, nullptr, nullptr);
+}
+#endif
+
 namespace {
 
 // The reading of one download, on the thread that downloads: an interrupt
@@ -1025,4 +1043,6 @@ vlc_module_begin()
     set_capability("iptv", 10)
     set_callbacks(Open, Close)
     add_shortcut("iptv")
+    // (Qt in it: never unloaded, as the interface)
+    cannot_unload_broken_library()
 vlc_module_end()

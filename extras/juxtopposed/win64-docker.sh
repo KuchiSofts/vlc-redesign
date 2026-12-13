@@ -54,16 +54,15 @@ mv /build/files.new /build/files.old
 cd /build/vlc
 
 strip_package() {
-    if [ "${STRIP:-}" != 1 ]; then
-        # Windows loads no image of 2 GB or more (error 193, "not a valid
-        # Win32 application"): with Qt 6.12 the interface's debug build is
-        # 2.2 GB. Such a file keeps its symbols for gdb but loses the DWARF
-        find /build/package -name '*.dll' -size +2000M | while read -r f; do
-            echo "Over 2 GB, debug info dropped: $f"
-            $triplet-strip --strip-debug "$f"
-        done
-        return 0
-    fi
+    # Windows loads no image of 2 GB or more (error 193, "not a valid Win32
+    # application"): with Qt 6.12 the interface's debug build is 2.2 GB. Such
+    # a file loses its DWARF first and keeps its symbols, for gdb and for the
+    # map below (nm read nothing from the whole one)
+    find /build/package -name '*.dll' -size +2000M | while read -r f; do
+        echo "Over 2 GB, debug info dropped: $f"
+        $triplet-strip --strip-debug "$f"
+    done
+    [ "${STRIP:-}" = 1 ] || return 0
     # SYMBOLS=<dir>: first keep the function addresses of each binary there
     # (<path>.map: sorted, demangled), so that the offsets in a crash dump of
     # the stripped package can still be named

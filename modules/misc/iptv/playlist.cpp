@@ -8,7 +8,6 @@
  *****************************************************************************/
 #include "playlist.hpp"
 
-#include <QRegularExpression>
 #include <QSet>
 #include <QUrl>
 #include <QUrlQuery>
@@ -504,8 +503,18 @@ QString guideAddress(const QString& address, bool localList, bool windowsPaths)
                 break;
             }
         name = name.trimmed().toUpper();
-        static const QRegularExpression device(QStringLiteral("^(CON|PRN|AUX|NUL|CONIN\\$|CONOUT\\$|(COM|LPT)[0-9\\x{B9}\\x{B2}\\x{B3}])$"));
-        if (device.match(name).hasMatch())
+        // (no regular expressions in this plugin: their per-thread JIT stacks
+        // of the plugin's static Qt crashed VLC when the threads ended; see guide.cpp)
+        const bool isDevice =
+            name == QLatin1String("CON") || name == QLatin1String("PRN")
+            || name == QLatin1String("AUX") || name == QLatin1String("NUL")
+            || name == QLatin1String("CONIN$") || name == QLatin1String("CONOUT$")
+            || (name.size() == 4
+                && (name.startsWith(QLatin1String("COM")) || name.startsWith(QLatin1String("LPT")))
+                && ((name[3].unicode() >= u'0' && name[3].unicode() <= u'9')
+                    || name[3].unicode() == 0x00B9 || name[3].unicode() == 0x00B2
+                    || name[3].unicode() == 0x00B3));
+        if (isDevice)
             return {};
     }
     // (what is opened is the address checked, written out the same way)

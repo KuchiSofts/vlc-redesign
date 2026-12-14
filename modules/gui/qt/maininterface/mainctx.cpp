@@ -2501,6 +2501,9 @@ void MainCtx::paletteTrustRules()
     m_paletteRulesOff = false;
     m_paletteGuardBase = 0;
     setSettingValue(QStringLiteral("redesign/theme-guard"), 0);
+    // (guarded from now: the rules may already be on every element, so no
+    // new one would arm it)
+    paletteRulesApplied();
     emit paletteChanged();
 }
 
@@ -2709,6 +2712,8 @@ void MainCtx::savePalette(const QString &choice, const QString &theme)
 
 void MainCtx::restorePalette()
 {
+    // (the saved theme: an editor's preview of the rules in safe mode ends)
+    m_paletteRulesPreview = false;
     const QString choice = getSettings()->value(QStringLiteral("redesign/palette"),
                                                 RedesignPalette::originalChoice()).toString();
     const QString theme = getSettings()->value(QStringLiteral("redesign/theme")).toString();

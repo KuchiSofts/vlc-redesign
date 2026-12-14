@@ -651,14 +651,29 @@ void noStartFeedback(QProcess &process)
 }
 #endif
 
+// A link, of either kind: Qt tells a Windows junction apart from a symbolic
+// link, and QDir::removeRecursively() goes into a junction
+bool isLink(const QFileInfo &info)
+{
+    return info.isSymLink() || info.isJunction();
+}
+
 bool prepareHelper(const QString &dir)
 {
-    const QString helper = dir + QStringLiteral("/.update/vlc-redesign-update.exe");
+    const QString work = dir + QStringLiteral("/.update");
+    const QString helper = work + QStringLiteral("/vlc-redesign-update.exe");
+    const QString installed = dir + QStringLiteral("/vlc-redesign-update.exe");
+    if (isLink(QFileInfo(work)) || isLink(QFileInfo(installed)) || !publisherMismatch(installed).isEmpty())
+        return false;
     QFile::remove(helper);
     // (written to the disk too: ready.txt follows it)
-    QFile source(dir + QStringLiteral("/vlc-redesign-update.exe"));
+    QFile source(installed);
     if (!source.open(QIODevice::ReadOnly) || !writeDurably(helper, source.readAll()))
         return false;
+    if (isLink(QFileInfo(helper)) || !publisherMismatch(helper).isEmpty()) {
+        QFile::remove(helper);
+        return false;
+    }
     QProcess probe;
 #ifdef _WIN32
     noStartFeedback(probe);
@@ -694,13 +709,6 @@ QString installerFolder()
     const QString temp = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
     // (none known: nowhere, never at the root of the drive)
     return temp.isEmpty() ? QString() : temp + QStringLiteral("/vlc-redesign-update");
-}
-
-// A link, of either kind: Qt tells a Windows junction apart from a symbolic
-// link, and QDir::removeRecursively() goes into a junction
-bool isLink(const QFileInfo &info)
-{
-    return info.isSymLink() || info.isJunction();
 }
 
 bool removeFile(const QString &path)
@@ -1842,8 +1850,13 @@ void RedesignUpdater::findStagedUpdate()
     // helper runs at quit and puts VLC back as it was (the update is then
     // downloaded again). As it was, the update was taken for done and its
     // backup deleted.
-    if (QFileInfo::exists(appDir() + QStringLiteral("/.update/applying.txt"))
-        && QFileInfo::exists(appDir() + QStringLiteral("/.update/vlc-redesign-update.exe"))) {
+    const QString recoveryHelper = work + QStringLiteral("/vlc-redesign-update.exe");
+    if (!isLink(QFileInfo(work)) && QFileInfo::exists(work + QStringLiteral("/applying.txt"))
+        && QFileInfo::exists(recoveryHelper)) {
+        if (isLink(QFileInfo(recoveryHelper)) || !publisherMismatch(recoveryHelper).isEmpty()) {
+            msg_Warn(m_intf, "an update was cut off in the middle, but the update helper isn't trusted: not run");
+            return;
+        }
         QString version;
         if (ready.open(QIODevice::ReadOnly)) {
             version = QString::fromUtf8(ready.readAll()).trimmed();
@@ -1878,13 +1891,25 @@ void RedesignUpdater::findStagedUpdate()
         m_verifyingStaged = true;
         runInBackground(this, [error, dir]() {
             QThread::currentThread()->setPriority(QThread::LowPriority);
-            *error = stagedPublisherMismatch(dir + QStringLiteral("/.update/staged"));
+            const QString workDir = dir + QStringLiteral("/.update");
+            const QString helper = workDir + QStringLiteral("/vlc-redesign-update.exe");
+            if (isLink(QFileInfo(workDir)))
+                *error = QStringLiteral("update folder is a link");
+            else
+                *error = stagedPublisherMismatch(workDir + QStringLiteral("/staged"));
+            if (error->isEmpty() && QFileInfo::exists(helper)) {
+                if (isLink(QFileInfo(helper)))
+                    *error = QStringLiteral("update helper is a link");
+                else
+                    *error = publisherMismatch(helper);
+            }
         }, [this, error, dir, version]() {
             m_verifyingStaged = false;
             if (!error->isEmpty()) {
                 msg_Warn(m_intf, "update to %s: a program staged isn't of this copy's publisher: not used",
                          qtu(version));
                 QFile::remove(dir + QStringLiteral("/.update/ready.txt"));
+                QFile::remove(dir + QStringLiteral("/.update/vlc-redesign-update.exe"));
                 removeTree(dir + QStringLiteral("/.update/staged"));
                 return;
             }
@@ -1945,11 +1970,25 @@ bool RedesignUpdater::launchHelper(bool relaunch)
 {
     if (m_helperStarted || m_state != Ready)
         return m_helperStarted;
-    // The copy made with the update (prepareHelper)
+    // The copy made with the update (prepareHelper); verified before launch
     const QString dir = appDir();
-    const QString helper = dir + QStringLiteral("/.update/vlc-redesign-update.exe");
-    if (!QFileInfo::exists(helper) && !QFile::copy(dir + QStringLiteral("/vlc-redesign-update.exe"), helper))
+    const QString work = dir + QStringLiteral("/.update");
+    const QString helper = work + QStringLiteral("/vlc-redesign-update.exe");
+    const QString installed = dir + QStringLiteral("/vlc-redesign-update.exe");
+    if (isLink(QFileInfo(work)))
         return false;
+    if (!QFileInfo::exists(helper) || isLink(QFileInfo(helper)) || !publisherMismatch(helper).isEmpty()) {
+        QFile::remove(helper);
+        if (isLink(QFileInfo(installed)) || !publisherMismatch(installed).isEmpty())
+            return false;
+        QFile source(installed);
+        if (!source.open(QIODevice::ReadOnly) || !writeDurably(helper, source.readAll()))
+            return false;
+        if (isLink(QFileInfo(helper)) || !publisherMismatch(helper).isEmpty()) {
+            QFile::remove(helper);
+            return false;
+        }
+    }
     QStringList args = { QStringLiteral("--pid"), QString::number(QCoreApplication::applicationPid()),
                          QStringLiteral("--app"), QDir::toNativeSeparators(dir),
                          QStringLiteral("--version"), m_latestVersion };

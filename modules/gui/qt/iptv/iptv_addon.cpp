@@ -14,6 +14,7 @@
 #include "iptv_channel_rows.hpp"
 
 #include <QDateTime>
+#include <algorithm>
 #include <QImage>
 #include <QImageReader>
 #include <QJSEngine>
@@ -775,10 +776,15 @@ void IptvAddon::fetchNowNext()
             const qsizetype cutIndex = ages.size() - target;
             std::nth_element(ages.begin(), ages.begin() + cutIndex, ages.end());
             const quint64 cutoff = ages.at(cutIndex);
+            // (never the current channel nor what was just fetched; a row
+            // still on screen is told, asks again and is fetched again)
             for (auto it = m_nowNext.begin(); it != m_nowNext.end();)
             {
-                if (it->touched < cutoff && it.key() != m_currentKey)
+                if (it->touched < cutoff && it.key() != m_currentKey && !changed.contains(it.key()))
+                {
+                    changed.insert(it.key());
                     it = m_nowNext.erase(it);
+                }
                 else
                     ++it;
             }

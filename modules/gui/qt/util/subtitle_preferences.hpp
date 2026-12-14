@@ -95,6 +95,8 @@ signals:
 
 private:
     void syncCore();
+    // the chosen languages as the player takes them (ISO 639-2, a comma between)
+    QByteArray wantedIso() const;
 
     qt_intf_t *m_intf;
 };

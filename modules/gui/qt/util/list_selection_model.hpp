@@ -107,9 +107,12 @@ private:
 
     void updateSelectedIndexes() const;
     void updateSortedSelectedIndexes() const;
+    void connectModel(const QAbstractItemModel *model);
 
 private slots:
     void invalidateCache() const;
+    void onModelUpdated();
+    void onModelReset();
 };
 
 #endif // LISTSELECTIONMODEL_HPP

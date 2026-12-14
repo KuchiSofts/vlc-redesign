@@ -686,7 +686,7 @@ Widgets.PageExt {
                         if (item) {
                             contentYBehavior.enabled = true
                             Helpers.positionFlickableToContainItem(flickable, item)
-                            contentYBehavior.enabled = true
+                            contentYBehavior.enabled = false
                         }
                     }
                 }

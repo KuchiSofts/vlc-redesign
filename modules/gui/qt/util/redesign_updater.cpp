@@ -356,11 +356,28 @@ bool trustedUrl(const QString &address)
 {
     const QUrl url(address);
     const QString host = url.host().toLower();
+    static const QString prefix = QStringLiteral("/" VLC_REDESIGN_REPO "/releases/download/");
+    const QString path = url.path();
+    const QString encodedPath = url.path(QUrl::FullyEncoded);
     if (url.isValid() && url.scheme() == QLatin1String("https") && url.userInfo().isEmpty()
+        && !url.hasQuery() && !url.hasFragment()
         && url.port(443) == 443 && host == QLatin1String("github.com")
-        && url.path().startsWith(QLatin1String("/" VLC_REDESIGN_REPO "/releases/download/"), Qt::CaseInsensitive)
-        && !url.path().contains(QLatin1String("/../")))
-        return true;
+        && path.startsWith(prefix, Qt::CaseInsensitive)
+        && !path.contains(QLatin1Char('\\'))
+        && !encodedPath.contains(QLatin1String("%2f"), Qt::CaseInsensitive)
+        && !encodedPath.contains(QLatin1String("%5c"), Qt::CaseInsensitive)
+        && !encodedPath.contains(QLatin1String("%2e"), Qt::CaseInsensitive))
+    {
+        const QStringList rest = path.mid(prefix.size()).split(QLatin1Char('/'));
+        if (rest.size() == 2) {
+            bool ok = true;
+            for (const QString &part : rest)
+                if (part.isEmpty() || part == QLatin1String(".") || part == QLatin1String(".."))
+                    ok = false;
+            if (ok)
+                return true;
+        }
+    }
 #if !defined(NDEBUG) && defined(VLC_REDESIGN_UPDATE_TEST_SERVER)
     // the test server's own files
     const QUrl api(testApi());
@@ -501,6 +518,9 @@ HttpRequest githubRequest(const QString &url, qsizetype maxBytes, int timeoutMs)
     request.url = QUrl(url);
     request.maxBytes = maxBytes;
     request.timeoutMs = timeoutMs;
+    // the whole request capped too (the releases list and the downloads raise
+    // it): a slow-drip answer cannot hold Checking or Downloading forever
+    request.deadlineMs = std::max(timeoutMs * 3, 60 * 1000);
     // GitHub refuses API requests without a User-Agent
     request.headers.append(qMakePair(QByteArray("User-Agent"), QByteArray("VLC-Redesign/" VLC_REDESIGN_VERSION)));
     request.headers.append(qMakePair(QByteArray("Accept"), QByteArray("application/vnd.github+json")));
@@ -1140,7 +1160,11 @@ void RedesignUpdater::check(bool manual)
     if (!testApi().isEmpty())
         url = testApi();
 #endif
-    httpRequestAsync(this, githubRequest(url, releasesMaxBytes, 20000),
+    HttpRequest releases = githubRequest(url, releasesMaxBytes, 20000);
+    // (the list of a package install is megabytes, sent uncompressed: a slow
+    // link takes minutes, a stalled one still ends at the 20 s without data)
+    releases.deadlineMs = 5 * 60 * 1000;
+    httpRequestAsync(this, releases,
                      [this](const HttpResponse &response) {
         // (an update staged before became Ready meanwhile: it stays so)
         if (m_state != Checking)
@@ -2324,16 +2348,16 @@ void RedesignUpdater::launchInstaller(const QString &path)
     // The new AppImage is in place: opened again once this VLC has quit (not
     // before: a second VLC would hand the media to this one), where it was
     QStringList args = { QStringLiteral("-c"),
-                         QStringLiteral("while kill -0 %1 2>/dev/null; do sleep 0.2; done; exec \"$0\" \"$@\"")
+                         QStringLiteral("i=0; while kill -0 %1 2>/dev/null && [ $i -lt 600 ]; do sleep 0.2; i=$((i + 1)); done; kill -0 %1 2>/dev/null && exit 1; exec \"$0\" \"$@\"")
                              .arg(QCoreApplication::applicationPid()),
                          path };
     PlayerController *player = m_intf->p_mainPlayerController;
     const QUrl media = player ? player->getUrl() : QUrl();
-    if (media.isValid() && !media.isEmpty()) {
+    if (media.isValid() && !media.isEmpty() && !media.scheme().isEmpty()) {
         const int seconds = player->getTime().toMilliseconds() / 1000;
         if (seconds > 0)
             args << QStringLiteral("--redesign-resume-time=%1").arg(seconds);
-        args << media.toString(QUrl::FullyEncoded);
+        args << QStringLiteral("--") << media.toString(QUrl::FullyEncoded);
     }
     if (!QProcess::startDetached(QStringLiteral("/bin/sh"), args)) {
         // in place already: the next start is the new version
@@ -2349,11 +2373,11 @@ void RedesignUpdater::launchInstaller(const QString &path)
                          QString::number(QCoreApplication::applicationPid()), path, ownBundle() };
     PlayerController *player = m_intf->p_mainPlayerController;
     const QUrl media = player ? player->getUrl() : QUrl();
-    if (media.isValid() && !media.isEmpty()) {
+    if (media.isValid() && !media.isEmpty() && !media.scheme().isEmpty()) {
         const int seconds = player->getTime().toMilliseconds() / 1000;
         if (seconds > 0)
             args << QStringLiteral("--redesign-resume-time=%1").arg(seconds);
-        args << media.toString(QUrl::FullyEncoded);
+        args << QStringLiteral("--") << media.toString(QUrl::FullyEncoded);
     }
     if (!QProcess::startDetached(QStringLiteral("/bin/sh"), args)) {
         removeTree(path);

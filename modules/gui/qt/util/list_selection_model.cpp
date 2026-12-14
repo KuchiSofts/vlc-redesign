@@ -23,31 +23,62 @@ ListSelectionModel::ListSelectionModel(QAbstractItemModel *model, QObject *paren
     : QItemSelectionModel{model, parent}
 {
     connect(this, &QItemSelectionModel::modelChanged, this, [this](const QAbstractItemModel * const model) {
-        if (m_oldModel)
-        {
-            m_oldModel->disconnect(this);
-        }
-
-        m_oldModel = model;
-
-        if (model)
-        {
-            // For some reason, even if QItemSelectionModel changes its selection based on the changes
-            // in the target model it does not emit changed signal itself.
-            connect(model, &QAbstractItemModel::rowsAboutToBeRemoved, this, &ListSelectionModel::invalidateCache);
-            connect(model, &QAbstractItemModel::rowsAboutToBeInserted, this, &ListSelectionModel::invalidateCache);
-            connect(model, &QAbstractItemModel::rowsAboutToBeMoved, this, &ListSelectionModel::invalidateCache);
-            connect(model, &QAbstractItemModel::layoutChanged, this, &ListSelectionModel::invalidateCache);
-            connect(model, &QAbstractItemModel::modelReset, this, &ListSelectionModel::invalidateCache);
-        }
-
-        invalidateCache();
+        connectModel(model);
+        onModelReset();
     });
 
     connect(this, &QItemSelectionModel::selectionChanged, this, &ListSelectionModel::invalidateCache);
 
     connect(this, &QItemSelectionModel::selectionChanged, this, &ListSelectionModel::_selectionChanged);
     connect(this, &QItemSelectionModel::currentChanged, this, &ListSelectionModel::_currentChanged);
+
+    if (model)
+        connectModel(model);
+}
+
+void ListSelectionModel::connectModel(const QAbstractItemModel *model)
+{
+    if (m_oldModel)
+        m_oldModel->disconnect(this);
+
+    m_oldModel = model;
+
+    if (model)
+    {
+        // QItemSelectionModel updates its internal selection on model structural
+        // changes without emitting selectionChanged(), so refresh cached flat
+        // indices and notify QML bindings after the model change completes.
+        // (the Shift anchor follows its row: a change below it leaves the
+        // range the user is making as it was)
+        connect(model, &QAbstractItemModel::rowsRemoved, this, [this](const QModelIndex &, int first, int last) {
+            if (m_shiftIndex >= first && m_shiftIndex <= last)
+                m_shiftIndex = -1;
+            else if (m_shiftIndex > last)
+                m_shiftIndex -= last - first + 1;
+            onModelUpdated();
+        });
+        connect(model, &QAbstractItemModel::rowsInserted, this, [this](const QModelIndex &, int first, int last) {
+            if (m_shiftIndex >= first)
+                m_shiftIndex += last - first + 1;
+            onModelUpdated();
+        });
+        connect(model, &QAbstractItemModel::rowsMoved, this,
+                [this](const QModelIndex &, int start, int end, const QModelIndex &, int row) {
+            const int count = end - start + 1;
+            if (m_shiftIndex >= start && m_shiftIndex <= end)
+                m_shiftIndex += (row > end ? row - count : row) - start;
+            else if (m_shiftIndex > end && m_shiftIndex < row)
+                m_shiftIndex -= count;
+            else if (m_shiftIndex >= row && m_shiftIndex < start)
+                m_shiftIndex += count;
+            onModelUpdated();
+        });
+        connect(model, &QAbstractItemModel::layoutChanged, this, [this]() {
+            m_shiftIndex = -1;
+            onModelUpdated();
+        });
+        connect(model, &QAbstractItemModel::modelReset, this, &ListSelectionModel::onModelReset);
+    }
 }
 
 int ListSelectionModel::currentIndexInt() const
@@ -180,4 +211,18 @@ void ListSelectionModel::updateSortedSelectedIndexes() const
 void ListSelectionModel::invalidateCache() const
 {
     m_cache.status = Cache::Invalid;
+}
+
+void ListSelectionModel::onModelUpdated()
+{
+    invalidateCache();
+    emit _selectionChanged();
+}
+
+void ListSelectionModel::onModelReset()
+{
+    m_shiftIndex = -1;
+    invalidateCache();
+    emit _selectionChanged();
+    emit _currentChanged();
 }

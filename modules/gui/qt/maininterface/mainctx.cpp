@@ -545,6 +545,21 @@ MainCtx::MainCtx(qt_intf_t *_p_intf)
     connect(m_hotkeyThread, &QThread::finished, m_hotkeyContext, &QObject::deleteLater);
     m_hotkeyThread->start();
 
+    /* "Show minor warnings" (verbose is volatile in vlcrc): restore the saved
+     * verbosity unless -v/--verbose was given on the command line, before
+     * LiveSettings snapshots the initial log options. */
+    if (getSettings()->contains(QStringLiteral("redesign/verbose"))
+        && var_Type(libvlc, "verbose") == 0)
+    {
+        const int verbose = std::clamp(getSettings()->value(QStringLiteral("redesign/verbose"), 0).toInt(), 0, 2);
+        if (verbose != config_GetInt("verbose"))
+        {
+            config_PutInt("verbose", verbose);
+            if (!p_intf->logInMessages)
+                vlc_LogReload(libvlc);
+        }
+    }
+
     m_liveSettings = std::make_unique<LiveSettings>(p_intf);
 
 #ifdef Q_OS_MACOS
@@ -1181,9 +1196,17 @@ void MainCtx::loadFromSettingsImpl(const bool callSignals)
     // VLC Redesign: the palette of the surfaces and texts
     restorePalette();
 
-    // Reset clears the stored accent directly, bypassing setSettingValue().
+    // Reset clears QSettings directly, bypassing setSettingValue().
     if (callSignals)
+    {
         emit settingValueChanged(QStringLiteral("redesign/accent"));
+        emit settingValueChanged(QStringLiteral("MainWindow/sidebar-order"));
+        emit settingValueChanged(QStringLiteral("MainWindow/sidebar-hidden"));
+        emit settingValueChanged(QStringLiteral("MainWindow/sidebar-pins"));
+        emit settingValueChanged(QStringLiteral("redesign/folders-select-on-click"));
+        emit settingValueChanged(QStringLiteral("redesign/iptv-refresh"));
+        emit settingValueChanged(QStringLiteral("redesign/subtitle-primary"));
+    }
 }
 
 void MainCtx::reloadPrefs()

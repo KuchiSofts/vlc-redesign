@@ -46,6 +46,7 @@ each reviewed before it is taken.
 - ✅ Android: Live TV out of the cloud backup; a sign-in or a subtitle service's key is never sent on to another server
 - ✅ A minimized window does no work for a theme's element rules; Android's right-to-left subtitle copies kept apart
 - ✅ Android: subtitles read off the main thread (one sent from Remote Access, the files beside a video)
+- ✅ Settings that stay (Show minor warnings, Reset all settings, the audio device list); keyboard and selection fixes in the library; update checks on slow links
 - ✅ Faster start-up (theme editor, styler, menus and the code font on first use); leak and crash fixes at close; the update helper applies only a whole, checked stage
 - ✅ Live TV: logins sent only to their own server; guides cut at a safe size; subtitle search quits, cancels and names files safely
 - ✅ Live TV: quitting VLC is safe and quick (two crashes and a wait on a stuck logo fixed); its answers no longer wait on the cache cleaning

@@ -291,7 +291,15 @@ Tuner tunerOf(const QJsonObject &o)
     t.baseUrl = baseUrl(text(o, "BaseURL"), 0);
     if (t.baseUrl.isEmpty() && !text(o, "LocalIP").isEmpty())
         t.baseUrl = baseUrl(text(o, "LocalIP"), 0);
-    t.lineupUrl = text(o, "LineupURL");
+    const QString rawLineup = text(o, "LineupURL");
+    if (!rawLineup.isEmpty())
+    {
+        const QUrl u(rawLineup);
+        const bool web = u.isValid() && !u.host().isEmpty()
+            && (u.scheme() == QLatin1String("http") || u.scheme() == QLatin1String("https"));
+        if (web && (t.baseUrl.isEmpty() || sameOrigin(u, QUrl(t.baseUrl))))
+            t.lineupUrl = u.toString(QUrl::FullyEncoded);
+    }
     if (t.lineupUrl.isEmpty() && !t.baseUrl.isEmpty())
         t.lineupUrl = t.baseUrl + QStringLiteral("/lineup.json");
     t.deviceAuth = text(o, "DeviceAuth");

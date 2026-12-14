@@ -164,35 +164,6 @@ QString openSubtitlesHash(const QString &path, qint64 *size)
     return SubtitleProviders::openSubtitlesHashOf(*size, head, tail);
 }
 
-// The same of a file on a web server (#73): its first and last 64 KiB asked
-// by their byte range, its size from the answer's Content-Range; two small
-// requests of a few seconds at most. None when the server sends the whole
-// file instead (it is stopped at 64 KiB) or says no size
-QString openSubtitlesHashOverHttp(const QUrl &url, qint64 *size)
-{
-    constexpr qint64 chunk = 65536;
-    HttpRequest head;
-    head.url = url;
-    head.headers = { { "Range", "bytes=0-65535" } };
-    head.maxBytes = chunk;
-    head.timeoutMs = 5000;
-    head.deadlineMs = 8000;
-    const HttpResponse first = httpRequestSync(head);
-    if (!first.error.isEmpty() || first.status != 206 || first.body.size() != chunk)
-        return {};
-    const qint64 total = SubtitleProviders::contentRangeTotal(first.header("Content-Range"));
-    if (total < chunk)
-        return {};
-    HttpRequest end = head;
-    end.headers = { { "Range", "bytes=" + QByteArray::number(total - chunk) + '-' + QByteArray::number(total - 1) } };
-    const HttpResponse last = httpRequestSync(end);
-    if (!last.error.isEmpty() || last.status != 206 || last.body.size() != chunk
-        || SubtitleProviders::contentRangeTotal(last.header("Content-Range")) != total)
-        return {};
-    *size = total;
-    return SubtitleProviders::openSubtitlesHashOf(total, first.body, last.body);
-}
-
 // Lower case, without accents or punctuation: titles compare in any script
 QString simplified(const QString &text)
 {
@@ -783,32 +754,78 @@ void SubtitleSearch::prepare(std::function<void()> next)
         next();
         return;
     }
-    struct Hashed
-    {
-        QString hash;
-        qint64 size = 0;
-    };
     const quint64 revision = m_revision;
-    auto hashed = std::make_shared<Hashed>();
-    const QString path = m_media.path;
-    const QUrl url = m_url;
-    // (waited for at the exit, a few seconds at most: runInBackground; its
-    // answer dropped if the search is gone)
-    runInBackground(this, [hashed, path, url]() {
-        QThread::currentThread()->setPriority(QThread::LowPriority);
-        if (!path.isEmpty())
-            hashed->hash = openSubtitlesHash(path, &hashed->size);
-        else if (url.scheme() == QLatin1String("http") || url.scheme() == QLatin1String("https"))
-            hashed->hash = openSubtitlesHashOverHttp(url, &hashed->size);
-    }, [this, hashed, revision, next]() {
+    const auto finish = [this, revision, next](const QString &hash, qint64 size) {
         if (revision != m_revision)
             return;
-        m_media.hash = hashed->hash;
-        m_media.size = hashed->size;
-        m_media.key = !hashed->hash.isEmpty() ? hashed->hash + QLatin1Char(':') + QString::number(hashed->size)
-                                              : m_url.toString();
+        m_media.hash = hash;
+        m_media.size = size;
+        m_media.key = !hash.isEmpty() ? hash + QLatin1Char(':') + QString::number(size)
+                                      : m_url.toString();
         next();
-    });
+    };
+    if (!m_media.path.isEmpty())
+    {
+        struct Hashed
+        {
+            QString hash;
+            qint64 size = 0;
+        };
+        auto hashed = std::make_shared<Hashed>();
+        const QString path = m_media.path;
+        // (waited for at the exit, a few seconds at most: runInBackground; its
+        // answer dropped if the search is gone)
+        runInBackground(this, [hashed, path]() {
+            QThread::currentThread()->setPriority(QThread::LowPriority);
+            hashed->hash = openSubtitlesHash(path, &hashed->size);
+        }, [finish, hashed]() {
+            finish(hashed->hash, hashed->size);
+        });
+        return;
+    }
+    if ((m_url.scheme() == QLatin1String("http") || m_url.scheme() == QLatin1String("https"))
+        && httpRequestSupported())
+    {
+        // A file on a web server (#73): its first and last 64 KiB asked by
+        // their byte range via httpRequestAsync so quit and reset cancel them
+        // immediately rather than blocking on httpRequestSync.
+        constexpr qint64 chunk = 65536;
+        HttpRequest head;
+        head.url = m_url;
+        head.headers = { { "Range", "bytes=0-65535" } };
+        head.maxBytes = chunk;
+        head.timeoutMs = 5000;
+        head.deadlineMs = 8000;
+        httpRequestAsync(this, head, [this, revision, head, finish](const HttpResponse &first) {
+            if (revision != m_revision)
+                return;
+            if (!first.error.isEmpty() || first.status != 206 || first.body.size() != chunk)
+            {
+                finish({}, 0);
+                return;
+            }
+            const qint64 total = SubtitleProviders::contentRangeTotal(first.header("Content-Range"));
+            if (total < chunk)
+            {
+                finish({}, 0);
+                return;
+            }
+            HttpRequest end = head;
+            end.headers = { { "Range", "bytes=" + QByteArray::number(total - chunk) + '-' + QByteArray::number(total - 1) } };
+            const QByteArray headBytes = first.body;
+            httpRequestAsync(this, end, [total, headBytes, finish](const HttpResponse &last) {
+                if (!last.error.isEmpty() || last.status != 206 || last.body.size() != chunk
+                    || SubtitleProviders::contentRangeTotal(last.header("Content-Range")) != total)
+                {
+                    finish({}, 0);
+                    return;
+                }
+                finish(SubtitleProviders::openSubtitlesHashOf(total, headBytes, last.body), total);
+            });
+        });
+        return;
+    }
+    finish({}, 0);
 }
 
 void SubtitleSearch::setState(State state, const QString &error)

@@ -1557,17 +1557,17 @@ SyncControls::SyncControls( qt_intf_t *_p_intf, QWidget *_parent )
     connect( subSpeedSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, &SyncControls::adjustSubsSpeed);
     connect( subDurationSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, &SyncControls::adjustSubsDuration);
 
-    connect( THEMIM, &PlayerController::subtitleDelayChanged, [this](VLCDuration value) {
+    connect( THEMIM, &PlayerController::subtitleDelayChanged, this, [this](VLCDuration value) {
         b_userAction = false;
         subsSpin->setValue(value.toSecf());
         b_userAction = true;
     });
-    connect( THEMIM, &PlayerController::secondarySubtitleDelayChanged, [this](VLCDuration value) {
+    connect( THEMIM, &PlayerController::secondarySubtitleDelayChanged, this, [this](VLCDuration value) {
         b_userAction = false;
         secondarySubsSpin->setValue(value.toSecf());
         b_userAction = true;
     });
-    connect( THEMIM, &PlayerController::audioDelayChanged, [this](VLCDuration value) {
+    connect( THEMIM, &PlayerController::audioDelayChanged, this, [this](VLCDuration value) {
         b_userAction = false;
         AVSpin->setValue(value.toSecf());
         b_userAction = true;

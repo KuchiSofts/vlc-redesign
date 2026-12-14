@@ -135,7 +135,14 @@ Item {
         readonly property bool wantNow: MainCtx.paletteElementRules.length > 0 || themeEditorLoader.active
                                         || VLCStyle.themePicking || VLCStyle.themeHighlight.length > 0
         onWantNowChanged: if (wantNow) needed = true
-        Component.onCompleted: if (wantNow) needed = true
+        // (not made: the theme guard, armed for rules of the other colour
+        // mode, still hears that this start's rules are in place)
+        Component.onCompleted: {
+            if (wantNow)
+                needed = true
+            else
+                Qt.callLater(MainCtx.paletteRulesApplied)
+        }
         active: needed || wantNow
         visible: false
         source: "qrc:/qt/qml/VLC/Dialogs/ThemeStyler.qml"

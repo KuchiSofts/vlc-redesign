@@ -158,7 +158,8 @@ Window {
         message = what
     }
     // A text field that commits on editingFinished (a picked element's
-    // property, a 3-digit role hex) keeps focus when a Button is clicked:
+    // property, a 3-digit role hex; not the new-property fields, which wait
+    // for their Add) keeps focus when a Button is clicked:
     // commit it before Apply, Copy or Export reads `text`
     function _commitFocusedField() {
         const focused = root.activeFocusItem
@@ -762,6 +763,8 @@ Window {
 
     Shortcut {
         sequences: [StandardKey.Cancel]
+        // (a held Escape that closed the colour picker never goes on to cancel the editor)
+        autoRepeat: false
         onActivated: {
             if (VLCStyle.themePicking) {
                 VLCStyle.themePicking = false

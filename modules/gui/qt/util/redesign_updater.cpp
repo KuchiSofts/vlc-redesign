@@ -2324,16 +2324,16 @@ void RedesignUpdater::launchInstaller(const QString &path)
     // The new AppImage is in place: opened again once this VLC has quit (not
     // before: a second VLC would hand the media to this one), where it was
     QStringList args = { QStringLiteral("-c"),
-                         QStringLiteral("while kill -0 %1 2>/dev/null; do sleep 0.2; done; exec \"$0\" \"$@\"")
+                         QStringLiteral("i=0; while kill -0 %1 2>/dev/null && [ $i -lt 600 ]; do sleep 0.2; i=$((i + 1)); done; kill -0 %1 2>/dev/null && exit 1; exec \"$0\" \"$@\"")
                              .arg(QCoreApplication::applicationPid()),
                          path };
     PlayerController *player = m_intf->p_mainPlayerController;
     const QUrl media = player ? player->getUrl() : QUrl();
-    if (media.isValid() && !media.isEmpty()) {
+    if (media.isValid() && !media.isEmpty() && !media.scheme().isEmpty()) {
         const int seconds = player->getTime().toMilliseconds() / 1000;
         if (seconds > 0)
             args << QStringLiteral("--redesign-resume-time=%1").arg(seconds);
-        args << media.toString(QUrl::FullyEncoded);
+        args << QStringLiteral("--") << media.toString(QUrl::FullyEncoded);
     }
     if (!QProcess::startDetached(QStringLiteral("/bin/sh"), args)) {
         // in place already: the next start is the new version
@@ -2349,11 +2349,11 @@ void RedesignUpdater::launchInstaller(const QString &path)
                          QString::number(QCoreApplication::applicationPid()), path, ownBundle() };
     PlayerController *player = m_intf->p_mainPlayerController;
     const QUrl media = player ? player->getUrl() : QUrl();
-    if (media.isValid() && !media.isEmpty()) {
+    if (media.isValid() && !media.isEmpty() && !media.scheme().isEmpty()) {
         const int seconds = player->getTime().toMilliseconds() / 1000;
         if (seconds > 0)
             args << QStringLiteral("--redesign-resume-time=%1").arg(seconds);
-        args << media.toString(QUrl::FullyEncoded);
+        args << QStringLiteral("--") << media.toString(QUrl::FullyEncoded);
     }
     if (!QProcess::startDetached(QStringLiteral("/bin/sh"), args)) {
         removeTree(path);

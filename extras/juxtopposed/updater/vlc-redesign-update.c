@@ -513,14 +513,16 @@ static BOOL wait_folder(void)
     return !folder_in_use();
 }
 
-static void run_wait(const wchar_t *cmdline, DWORD ms, DWORD flags)
+static void run_wait(const wchar_t *exe, const wchar_t *cmdline, DWORD ms, DWORD flags)
 {
     STARTUPINFOW si;
     ZeroMemory(&si, sizeof si);
     si.cb = sizeof si;
     PROCESS_INFORMATION pi;
     wchar_t *cmd = _wcsdup(cmdline);
-    if (CreateProcessW(NULL, cmd, NULL, NULL, FALSE, CREATE_NO_WINDOW | flags, NULL, app, &si, &pi)) {
+    if (!cmd)
+        return;
+    if (CreateProcessW(exe, cmd, NULL, NULL, FALSE, CREATE_NO_WINDOW | flags, NULL, app, &si, &pi)) {
         WaitForSingleObject(pi.hProcess, ms);
         CloseHandle(pi.hThread);
         CloseHandle(pi.hProcess);
@@ -555,20 +557,25 @@ static void record_version(const wchar_t *version)
 /* VLC's process, to close, or NULL */
 static HANDLE relaunch(const wchar_t *resume, const wchar_t *time)
 {
-    wchar_t cmd[4 * MAX_PATH];
+    wchar_t exe[MAX_PATH], cmd[4 * MAX_PATH];
+    if (!join(exe, app, L"vlc.exe"))
+        return NULL;
     /* an encoded URL and a number of seconds, nothing else on the command line */
-    if (resume && wcschr(resume, L'"'))
-        resume = NULL;
+    if (resume) {
+        const size_t rlen = wcslen(resume);
+        if (wcschr(resume, L'"') || resume[0] == L'-' || (rlen > 0 && resume[rlen - 1] == L'\\'))
+            resume = NULL;
+    }
     if (time && wcsspn(time, L"0123456789") != wcslen(time))
         time = NULL;
     int n = -1;
     if (resume && *resume) {
         /* not :start-time, which makes the media a clip that starts there */
         if (time && *time)
-            n = _snwprintf(cmd, 4 * MAX_PATH, L"\"%ls\\vlc.exe\" --redesign-resume-time=%ls \"%ls\"", app, time,
+            n = _snwprintf(cmd, 4 * MAX_PATH, L"\"%ls\" --redesign-resume-time=%ls -- \"%ls\"", exe, time,
                            resume);
         else
-            n = _snwprintf(cmd, 4 * MAX_PATH, L"\"%ls\\vlc.exe\" \"%ls\"", app, resume);
+            n = _snwprintf(cmd, 4 * MAX_PATH, L"\"%ls\" -- \"%ls\"", exe, resume);
         /* a long URL (a deep path in another script, each letter %XX%XX)
          * would be cut and opened as another file: VLC opens without it */
         if (n < 0 || n >= 4 * MAX_PATH) {
@@ -577,13 +584,13 @@ static HANDLE relaunch(const wchar_t *resume, const wchar_t *time)
         }
     }
     if (n < 0)
-        _snwprintf(cmd, 4 * MAX_PATH, L"\"%ls\\vlc.exe\"", app);
+        _snwprintf(cmd, 4 * MAX_PATH, L"\"%ls\"", exe);
     cmd[4 * MAX_PATH - 1] = 0;
     STARTUPINFOW si;
     ZeroMemory(&si, sizeof si);
     si.cb = sizeof si;
     PROCESS_INFORMATION pi;
-    if (!CreateProcessW(NULL, cmd, NULL, NULL, FALSE, 0, NULL, app, &si, &pi)) {
+    if (!CreateProcessW(exe, cmd, NULL, NULL, FALSE, 0, NULL, app, &si, &pi)) {
         logf_(L"cannot open VLC Redesign again (error %lu)", GetLastError());
         return NULL;
     }
@@ -656,9 +663,9 @@ int wmain(int argc, wchar_t **argv)
             time = argv[++i];
     }
     size_t n = wcslen(app);
-    if (n && app[n - 1] == L'\\')
-        app[n - 1] = 0;
-    if (!*app)
+    while (n && app[n - 1] == L'\\')
+        app[--n] = 0;
+    if (!*app || wcschr(app, L'"'))
         return 2;
     /* (no name in the working folder is longer than update.lock's) */
     wchar_t lockpath[MAX_PATH];
@@ -804,11 +811,13 @@ int wmain(int argc, wchar_t **argv)
     }
     wchar_t self[MAX_PATH], recover_cmd[3 * MAX_PATH];
     const DWORD self_length = GetModuleFileNameW(NULL, self, MAX_PATH);
-    if (self_length > 0 && self_length < MAX_PATH
-        && _snwprintf(recover_cmd, 3 * MAX_PATH, L"\"%ls\" --recover --app \"%ls\"", self, app) > 0) {
-        recover_cmd[3 * MAX_PATH - 1] = 0;
-        RegSetKeyValueW(HKEY_CURRENT_USER, runonce_key, runonce_name, REG_SZ, recover_cmd,
-                        (DWORD)((wcslen(recover_cmd) + 1) * sizeof(wchar_t)));
+    if (self_length > 0 && self_length < MAX_PATH && !wcschr(self, L'"')) {
+        const int rn = _snwprintf(recover_cmd, 3 * MAX_PATH, L"\"%ls\" --recover --app \"%ls\"", self, app);
+        if (rn > 0 && rn < 3 * MAX_PATH) {
+            recover_cmd[3 * MAX_PATH - 1] = 0;
+            RegSetKeyValueW(HKEY_CURRENT_USER, runonce_key, runonce_name, REG_SZ, recover_cmd,
+                            (DWORD)((wcslen(recover_cmd) + 1) * sizeof(wchar_t)));
+        }
     }
 
     BOOL ok = TRUE;
@@ -867,9 +876,14 @@ int wmain(int argc, wchar_t **argv)
         WaitForInputIdle(vlc, 20000);
         CloseHandle(vlc);
     }
-    wchar_t cmd[3 * MAX_PATH];
-    _snwprintf(cmd, 3 * MAX_PATH, L"\"%ls\\vlc-cache-gen.exe\" \"%ls\\plugins\"", app, app);
-    run_wait(cmd, 120000, BELOW_NORMAL_PRIORITY_CLASS);
+    wchar_t cache_gen[MAX_PATH], plugins[MAX_PATH], cmd[3 * MAX_PATH];
+    if (join(cache_gen, app, L"vlc-cache-gen.exe") && join(plugins, app, L"plugins")) {
+        const int cn = _snwprintf(cmd, 3 * MAX_PATH, L"\"%ls\" \"%ls\"", cache_gen, plugins);
+        if (cn > 0 && cn < 3 * MAX_PATH) {
+            cmd[3 * MAX_PATH - 1] = 0;
+            run_wait(cache_gen, cmd, 120000, BELOW_NORMAL_PRIORITY_CLASS);
+        }
+    }
     logf_(L"done");
     if (logfile)
         fclose(logfile);

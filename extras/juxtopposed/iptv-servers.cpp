@@ -118,6 +118,9 @@ static void testHdhomerun()
     CHECK(tuner.baseUrl == QLatin1String("http://192.168.1.50:80"));
     CHECK(tuner.lineupUrl == QLatin1String("http://192.168.1.50:80/lineup.json"));
     CHECK(tuner.deviceAuth == QLatin1String("made-up-device-auth"));
+    // (a LineupURL on another host is never used: the tuner's own lineup)
+    const Tuner foreign = parseHdhrDiscover(R"({"DeviceID":"1","BaseURL":"http://192.168.1.50:80","LineupURL":"http://evil.example/x"})");
+    CHECK(foreign.lineupUrl == QLatin1String("http://192.168.1.50:80/lineup.json"));
     const QVector<Tuner> cloud = parseHdhrCloudDiscover(fixture("hdhr-cloud-discover.json"));
     CHECK(cloud.size() == 1 && cloud.value(0).baseUrl == QLatin1String("http://192.168.1.50"));
     const QVector<Channel> lineup = parseHdhrLineup(fixture("hdhr-lineup.json"));
@@ -214,6 +217,16 @@ static void testTvheadendAndChannels()
     const Playlist list = parseM3u(m3u, base);
     CHECK(list.channels.size() == 2 && list.channels.value(1).name == QLatin1String("Demo Two"));
     CHECK(tvheadendWithUser(fixture("tvheadend-playlist.m3u"), {}, {}) == fixture("tvheadend-playlist.m3u"));
+    // (the user only on the server's own streams: never another host)
+    CHECK(tvheadendWithUser(fixture("tvheadend-playlist.m3u"), QStringLiteral("me"), QStringLiteral("p@ss"), base)
+              .contains("http://me:p%40ss@192.168.1.20:9981/stream/channelid/12345?profile=pass"));
+    CHECK(!tvheadendWithUser(fixture("tvheadend-playlist.m3u"), QStringLiteral("me"), QStringLiteral("p@ss"),
+                             QStringLiteral("http://other:9981")).contains("me:"));
+    // (behind an https proxy: its own host written as http goes on the server's https)
+    const QByteArray proxied = tvheadendWithUser("#EXTM3U\n#EXTINF:-1,One\nhttp://tvh.example/stream/1\n",
+                                                 QStringLiteral("me"), QStringLiteral("pw"),
+                                                 QStringLiteral("https://tvh.example"));
+    CHECK(proxied.contains("https://me:pw@tvh.example/stream/1") && !proxied.contains("http://me"));
     CHECK(channelsPlaylistUrl(QStringLiteral("http://nas:8089")).toString() == QLatin1String("http://nas:8089/devices/ANY/channels.m3u"));
     CHECK(channelsGuideUrl(QStringLiteral("http://nas:8089")).toString() == QLatin1String("http://nas:8089/devices/ANY/guide/xmltv"));
 }

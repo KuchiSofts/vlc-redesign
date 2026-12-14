@@ -2039,15 +2039,8 @@ bool Service::downloadServer(const SourceConfig& cfg, SourceState& state)
             return refusedBy(discover);
         const servers::Tuner tuner = servers::parseHdhrDiscover(discover.body);
         // LineupURL must stay on the tuner's own origin (never another host)
-        const QUrl serverUrl(base);
         const QUrl lineupUrl(tuner.lineupUrl);
-        const auto portOf = [](const QUrl& u) {
-            return u.port(u.scheme().compare(QLatin1String("https"), Qt::CaseInsensitive) == 0 ? 443 : 80);
-        };
-        const bool ownLineup = lineupUrl.isValid()
-            && lineupUrl.scheme().compare(serverUrl.scheme(), Qt::CaseInsensitive) == 0
-            && lineupUrl.host().compare(serverUrl.host(), Qt::CaseInsensitive) == 0
-            && portOf(lineupUrl) == portOf(serverUrl);
+        const bool ownLineup = lineupUrl.isValid() && servers::sameOrigin(lineupUrl, QUrl(base));
         const HttpReply lineup = m_host.call(jsonCall(ownLineup ? tuner.lineupUrl
                                                                 : base + QStringLiteral("/lineup.json")));
         if (lineup.status != 200)

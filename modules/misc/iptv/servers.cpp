@@ -164,6 +164,8 @@ QString mediaBrowserBase(const QString &base, bool emby)
     return base;
 }
 
+} // namespace
+
 bool sameOrigin(const QUrl &a, const QUrl &b)
 {
     const auto port = [](const QUrl &u) {
@@ -172,8 +174,6 @@ bool sameOrigin(const QUrl &a, const QUrl &b)
     return a.scheme().compare(b.scheme(), Qt::CaseInsensitive) == 0
         && a.host().compare(b.host(), Qt::CaseInsensitive) == 0 && port(a) == port(b);
 }
-
-} // namespace
 
 QString baseUrl(const QString &address, int defaultPort)
 {
@@ -635,6 +635,14 @@ QByteArray tvheadendWithUser(const QByteArray &m3u, const QString &username, con
         QUrl url(QString::fromUtf8(trimmed));
         if (url.scheme() != QLatin1String("http") && url.scheme() != QLatin1String("https"))
             continue;
+        // (behind an https proxy that doesn't tell Tvheadend: its own host,
+        // written as http; moved onto the server's https, never sent clear)
+        if (checkOrigin && server.scheme() == QLatin1String("https") && url.scheme() == QLatin1String("http")
+            && url.host().compare(server.host(), Qt::CaseInsensitive) == 0)
+        {
+            url.setScheme(QStringLiteral("https"));
+            url.setPort(server.port());
+        }
         if (checkOrigin && !sameOrigin(url, server))
             continue;
         url.setUserName(username);

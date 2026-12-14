@@ -10,7 +10,7 @@ Status: ✅ done · 🔨 in progress · 📋 to do · 💡 idea
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-14, 0.9.8 published, a full release with Android and the Samsung TV app; 0.9.9 started).
+Updated as the work moves (last: 2026-12-14, 0.9.8 published, a full release with Android and the Samsung TV app, and its in-app update checked; 0.9.9 started).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|

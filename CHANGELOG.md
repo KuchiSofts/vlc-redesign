@@ -15,6 +15,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Technical
+
+- Version 0.9.9 started (VLC_REDESIGN_VERSION).
+
 ## [0.9.8] · 2026-12-14
 
 A full release: every package of every system, with Android 0.9.8 and the Samsung TV app 0.9.8. Smaller

@@ -157,8 +157,17 @@ Window {
         messageIsError = isError
         message = what
     }
+    // A text field that commits on editingFinished (a picked element's
+    // property, a 3-digit role hex) keeps focus when a Button is clicked:
+    // commit it before Apply, Copy or Export reads `text`
+    function _commitFocusedField() {
+        const focused = root.activeFocusItem
+        if (focused && focused !== codeArea && focused.cursorPosition !== undefined)
+            focused.focus = false
+    }
     // the theme as text, to and from the clipboard: how it is shared
     function copyTheme() {
+        _commitFocusedField()
         controller.copyText(text)
         say(qsTr("Copied. Paste it in a post to share it."), false)
     }
@@ -491,6 +500,7 @@ Window {
     // The theme kept (Custom), its accent with it (the one it opened with: no
     // new choice, Follow the Windows accent color stays on)
     function apply() {
+        _commitFocusedField()
         previewTimer.stop()
         preview()
         _applied = true
@@ -519,6 +529,7 @@ Window {
     }
 
     function exportTheme() {
+        _commitFocusedField()
         const file = filePicker.chooseSaveFile(qsTr("Export…"), controller.exportPath())
         if (!file)
             return

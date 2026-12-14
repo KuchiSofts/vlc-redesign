@@ -48,6 +48,12 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Theme editor: removing a property removes it everywhere** in the theme, and only real declarations.
 - **Theme editor: importing a theme or icon from a device or pipe** is refused; reads are capped.
 - **Theme safe mode stays on while you preview**: only Apply trusts the rules again.
+- **No crash on J/K after a language change**: the subtitle sync keys used a freed panel.
+- **No leaks when windows close**: the onboarding dialog, the window frame's event filter and Live TV's caches
+  are released.
+- **VLC opens faster**: the theme editor, theme styler, some menus and the code font load on first use.
+- **Updates apply only what VLC checked**: the update helper refuses a stage with a file missing, changed or
+  outside VLC's folder.
 - **Live TV logins stay on their server**: Tvheadend, HDHomeRun and other server passwords are sent only to
   that server, never to a link it hands out.
 - **Live TV guides have limits**: a huge or broken XMLTV guide is cut at a safe size, and what fits is kept.

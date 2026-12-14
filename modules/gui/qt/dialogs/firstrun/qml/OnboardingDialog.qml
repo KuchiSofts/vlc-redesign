@@ -21,6 +21,7 @@ Controls.Popup {
     objectName: "onboardingDialog"
     // (it asks what VLC may fetch from the network: see RedesignDialog)
     readonly property bool themeProtected: true
+    readonly property bool busy: controller.busy
     modal: true
     focus: true
     padding: 0

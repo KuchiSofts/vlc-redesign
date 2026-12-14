@@ -10,14 +10,10 @@ Item {
     id: root
     SleepTimerController { id: sleepTimer; player: Player; playlist: MainPlaylistController }
     // made the first time they are asked for (not with the window), then kept
-    Loader { id: playerMenu; active: false; onLoaded: item.open()
-        sourceComponent: Component { PlayerMenu { parent: root; x: root.centeredX(width); y: root.centeredY(height) } } }
-    Loader { id: timerMenu; active: false; onLoaded: item.open()
-        sourceComponent: Component { SleepTimerMenu { parent: root; x: root.centeredX(width); y: root.centeredY(height); timerController: sleepTimer } } }
-    Loader { id: visualization; active: false; onLoaded: item.open()
-        sourceComponent: Component { AudioVisualizationDialog { parent: root; x: root.centeredX(width); y: root.centeredY(height) } } }
-    Loader { id: hdr; active: false; onLoaded: item.open()
-        sourceComponent: Component { HdrOutputDialog { parent: root; x: root.centeredX(width); y: root.centeredY(height) } } }
+    Loader { id: playerMenu; onLoaded: root.openLoadedPopup(item) }
+    Loader { id: timerMenu; onLoaded: root.openLoadedPopup(item) }
+    Loader { id: visualization; onLoaded: root.openLoadedPopup(item) }
+    Loader { id: hdr; onLoaded: root.openLoadedPopup(item) }
     OnboardingController {
         id: setupState
         ctx: MainCtx
@@ -66,6 +62,17 @@ Item {
         else if (loader.item) {
             if (!loader.item.visible) loader.item.open()
         }
+    }
+    function openLoadedPopup(item) {
+        item.x = Qt.binding(() => root.centeredX(item.width))
+        item.y = Qt.binding(() => root.centeredY(item.height))
+        item.open()
+    }
+    function openPopup(loader, url, props) {
+        if (!loader.item)
+            loader.setSource(url, Object.assign({ parent: root }, props || {}))
+        else if (!loader.item.visible)
+            loader.item.open()
     }
     // shown, or closed when it shows
     function toggle(loader) {
@@ -125,10 +132,10 @@ Item {
             if (effects.item) effects.item.switchTab(page)
             root.show(effects)
         }
-        function onPlayerMenuRequested() { root.show(playerMenu) }
-        function onSleepTimerRequested() { root.show(timerMenu) }
-        function onAudioVisualizationRequested() { root.show(visualization) }
-        function onHdrOutputRequested() { root.show(hdr) }
+        function onPlayerMenuRequested() { root.openPopup(playerMenu, "qrc:/qt/qml/VLC/Dialogs/PlayerMenu.qml") }
+        function onSleepTimerRequested() { root.openPopup(timerMenu, "qrc:/qt/qml/VLC/Dialogs/SleepTimerMenu.qml", { timerController: sleepTimer }) }
+        function onAudioVisualizationRequested() { root.openPopup(visualization, "qrc:/qt/qml/VLC/Dialogs/AudioVisualizationDialog.qml") }
+        function onHdrOutputRequested() { root.openPopup(hdr, "qrc:/qt/qml/VLC/Dialogs/HdrOutputDialog.qml") }
         // (Ctrl+T and the menus show and hide it, as the classic window)
         function onGotoTimeRequested() { root.toggle(goToTime) }
         function onPluginsRequested() { root.toggle(plugins) }
@@ -149,7 +156,11 @@ Item {
         source: "qrc:/qt/qml/VLC/Dialogs/OnboardingDialog.qml"
         // (in the layer over the interface, as every question VLC asks: no
         // rule of a theme moves that layer, MainCtx.paletteRuleScope)
-        onLoaded: { item.parent = T.Overlay.overlay ?? root; item.open() }
+        onLoaded: {
+            item.parent = T.Overlay.overlay ?? root
+            item.closed.connect(setup, () => root.release(setup))
+            item.open()
+        }
     }
     Loader {
         id: whatsNew
@@ -269,7 +280,7 @@ Item {
     }
     Connections {
         target: setup.item
-        function onVisibleChanged() { DialogsProvider.setRedesignDialogVisible("firstRunDialog", setup.item.visible) }
+        function onVisibleChanged() { if (setup.item) DialogsProvider.setRedesignDialogVisible("firstRunDialog", setup.item.visible) }
     }
     Connections {
         target: preferences.item

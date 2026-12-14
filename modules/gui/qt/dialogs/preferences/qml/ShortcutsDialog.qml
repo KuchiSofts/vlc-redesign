@@ -299,7 +299,7 @@ Widgets.RedesignDialog {
 
             FontMetrics {
                 id: monoMetrics
-                font.family: VLCStyle.redesign.monoFontFamily
+                font.family: MainCtx.redesignMonoFontFamily
                 font.pixelSize: VLCStyle.dp(14, VLCStyle.scale)
             }
 
@@ -341,7 +341,7 @@ Widgets.RedesignDialog {
                         text: root.displayKeys(chip.modelData)
                         color: VLCStyle.redesign.color("#C6C6C6", "#2e2e2e")
                         // DM Mono (bundled): a line of 1.302 em, ascender 0.992
-                        font.family: VLCStyle.redesign.monoFontFamily
+                        font.family: MainCtx.redesignMonoFontFamily
                         lineRatio: 1.302
                         ascentRatio: 0.992
                     }

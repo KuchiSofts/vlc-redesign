@@ -320,7 +320,7 @@ Popup {
                     id: hexField
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - compare.width - parent.spacing
-                    font.family: VLCStyle.redesign.monoFontFamily
+                    font.family: MainCtx.redesignMonoFontFamily
                     maximumLength: 9
                     Accessible.name: qsTr("Hex color")
                     inputMethodHints: Qt.ImhNoPredictiveText

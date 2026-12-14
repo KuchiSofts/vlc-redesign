@@ -51,14 +51,10 @@ QtObject {
 
         // Inter 3.19 (variable, SIL OFL): the build Figma lays the design out
         // with (its text boxes are the advances of 3.19 rounded up), loaded
-        // once in C++ (RedesignMenuStyle::fontFamily)
+        // once in C++ (RedesignMenuStyle::fontFamily). DM Mono is loaded on
+        // first use via MainCtx.redesignMonoFontFamily so startup does not
+        // register a font only the Shortcuts and Theme Editor dialogs use.
         readonly property string fontFamily: MainCtx.redesignFontFamily
-        // DM Mono (SIL OFL), the keys of the design ("Keyboard Shortcuts"):
-        // a line of 1.302 em (ascender 0.992, descender 0.31)
-        readonly property FontLoader monoFont: FontLoader {
-            source: "qrc:///fonts/DMMono-Regular.ttf"
-        }
-        readonly property string monoFontFamily: monoFont.name
         // Inter as the design lays it out: a line is 1.2109 em (ascender
         // 0.96875, descender 0.2412) centred in a text box of whole pixels
         // (17 px for 14 px text), the box itself on whole pixels. Placing

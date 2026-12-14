@@ -106,37 +106,63 @@ Item {
     Loader {
         id: themeEditorLoader
         active: false
-        sourceComponent: ThemeEditor {}
+        source: "qrc:/qt/qml/VLC/Dialogs/ThemeEditor.qml"
     }
     Connections {
         target: VLCStyle
         function onThemeEditorRequested() {
+            themeStylerLoader.needed = true
             themeEditorLoader.active = true
-            themeEditorLoader.item.openWith(MainCtx.paletteChoice, MainCtx.paletteTheme, VLCStyle.redesign.accent)
+            if (themeEditorLoader.item)
+                themeEditorLoader.item.openWith(MainCtx.paletteChoice, MainCtx.paletteTheme, VLCStyle.redesign.accent)
         }
     }
-    ThemeElementPicker {
+    Loader {
         id: themeElementPicker
         anchors.fill: g_mainInterface
-        scope: g_mainInterface
         z: 300
+        active: themeEditorLoader.active || VLCStyle.themePicking
+        source: "qrc:/qt/qml/VLC/Dialogs/ThemeElementPicker.qml"
+        onLoaded: item.scope = g_mainInterface
     }
     // the theme's rules for the elements (any property of any of them),
-    // applied to the whole window: the interface, its dialogs and menus
-    ThemeStyler {
-        scope: root.Window.contentItem
-        skip: [themeElementPicker, themeHighlight]
-        // (the interface, the dialogs over it, the update's notice: no
-        // rule of a theme puts one over another, nor moves what the notice
-        // and the dialogs take their place from)
-        layers: root
-        fixed: [g_mainInterface, setupDialogs]
+    // applied to the whole window: the interface, its dialogs and menus.
+    // Compiled and created only when a theme has element rules or the editor
+    // opens, then kept so switching back to Original restores every binding.
+    Loader {
+        id: themeStylerLoader
+        property bool needed: false
+        readonly property bool wantNow: MainCtx.paletteElementRules.length > 0 || themeEditorLoader.active
+                                        || VLCStyle.themePicking || VLCStyle.themeHighlight.length > 0
+        onWantNowChanged: if (wantNow) needed = true
+        // (not made: the theme guard, armed for rules of the other colour
+        // mode, still hears that this start's rules are in place)
+        Component.onCompleted: {
+            if (wantNow)
+                needed = true
+            else
+                Qt.callLater(() => MainCtx.paletteRulesApplied())
+        }
+        active: needed || wantNow
+        visible: false
+        source: "qrc:/qt/qml/VLC/Dialogs/ThemeStyler.qml"
+        onLoaded: {
+            item.scope = Qt.binding(() => root.Window.contentItem)
+            item.skip = [themeElementPicker, themeHighlight, themeStylerLoader]
+            // (the interface, the dialogs over it, the update's notice: no
+            // rule of a theme puts one over another, nor moves what the notice
+            // and the dialogs take their place from)
+            item.layers = root
+            item.fixed = [g_mainInterface, setupDialogs]
+        }
     }
     // the elements a rule of the theme names, while the editor shows them
-    ThemeHighlight {
+    Loader {
         id: themeHighlight
         anchors.fill: g_mainInterface
         z: 299
+        active: themeEditorLoader.active || VLCStyle.themeHighlight.length > 0
+        source: "qrc:/qt/qml/VLC/Dialogs/ThemeHighlight.qml"
     }
     // a theme that hid or broke the interface: back to the design's own look
     Shortcut {

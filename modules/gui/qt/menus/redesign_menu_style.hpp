@@ -61,6 +61,8 @@ public:
     static QColor accentDim(const QColor &accent);
     // the family of the bundled Inter, loaded once
     static QString fontFamily();
+    // the family of the bundled DM Mono, loaded on first use
+    static QString monoFontFamily();
     // The 1 px frame of every window (the main window, the classic ones,
     // the menus; the QML cards draw it as VLCStyle.redesign.windowBorder)
     static QColor windowBorder(bool dark);

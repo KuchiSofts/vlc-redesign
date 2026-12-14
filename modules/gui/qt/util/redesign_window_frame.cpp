@@ -218,9 +218,20 @@ int resizeBorder(HWND hwnd)
  * The caption taken out of the native frame of the windows given the bar,
  * and the bar standing for it (as CSDWin32EventHandler for the main window)
  */
-class FrameEventFilter : public QAbstractNativeEventFilter
+class FrameEventFilter : public QObject, public QAbstractNativeEventFilter
 {
 public:
+    explicit FrameEventFilter(QObject *parent)
+        : QObject(parent)
+    {
+    }
+
+    ~FrameEventFilter() override
+    {
+        if (qApp)
+            qApp->removeNativeEventFilter(this);
+    }
+
     bool nativeEventFilter(const QByteArray &, void *message, qintptr *result) override
     {
         MSG *msg = static_cast<MSG *>(message);
@@ -307,7 +318,7 @@ public:
     }
 };
 
-FrameEventFilter *s_filter = nullptr;
+QPointer<FrameEventFilter> s_filter;
 
 void refreshNativeFrame(QWidget *window)
 {
@@ -425,9 +436,9 @@ void RedesignWindowFrame::install(QWidget *window)
     if (!window || !window->isWindow() || titleBarOf(window) || keepsItsFrame(window))
         return;
 
-    if (!s_filter)
+    if (!s_filter && qApp)
     {
-        s_filter = new FrameEventFilter;
+        s_filter = new FrameEventFilter(qApp);
         qApp->installNativeEventFilter(s_filter);
     }
 

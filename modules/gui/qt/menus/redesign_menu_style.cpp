@@ -219,6 +219,16 @@ QString RedesignMenuStyle::fontFamily()
     return family;
 }
 
+QString RedesignMenuStyle::monoFontFamily()
+{
+    static const QString family = []() {
+        const int id = QFontDatabase::addApplicationFont(QStringLiteral(":/fonts/DMMono-Regular.ttf"));
+        const QStringList families = QFontDatabase::applicationFontFamilies(id);
+        return families.isEmpty() ? QString() : families.first();
+    }();
+    return family;
+}
+
 QColor RedesignMenuStyle::accentColor(MainCtx *ctx)
 {
     if (!ctx)

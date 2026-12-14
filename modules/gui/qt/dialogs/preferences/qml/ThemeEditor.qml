@@ -1117,7 +1117,7 @@ Window {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: root.roleColor("field")
                                     color: root.c("#8f8f8f")
-                                    font.family: VLCStyle.redesign.monoFontFamily
+                                    font.family: MainCtx.redesignMonoFontFamily
                                     font.pixelSize: root.px(12)
                                 }
                             }
@@ -1197,7 +1197,7 @@ Window {
                                         textFormat: Text.PlainText
                                         text: levelChip.modelData.type
                                         color: levelChip.chosen ? VLCStyle.redesign.accent : root.c("#969696")
-                                        font.family: VLCStyle.redesign.monoFontFamily
+                                        font.family: MainCtx.redesignMonoFontFamily
                                         font.pixelSize: root.px(11)
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
@@ -1226,7 +1226,7 @@ Window {
                                 textFormat: Text.PlainText
                                 text: root.pickedSelector
                                 color: root.c("#6b6b6b")
-                                font.family: VLCStyle.redesign.monoFontFamily
+                                font.family: MainCtx.redesignMonoFontFamily
                                 font.pixelSize: root.px(11)
                                 horizontalAlignment: Text.AlignLeft
                                 wrapMode: Text.WrapAnywhere
@@ -1247,7 +1247,7 @@ Window {
                                     anchors.centerIn: parent
                                     text: root.pickedCount
                                     color: root.pickedCount > 0 ? VLCStyle.redesign.accent : root.c("#6b6b6b")
-                                    font.family: VLCStyle.redesign.monoFontFamily
+                                    font.family: MainCtx.redesignMonoFontFamily
                                     font.pixelSize: root.px(11)
                                 }
                             }
@@ -1277,7 +1277,7 @@ Window {
                                     textFormat: Text.PlainText
                                     text: propertyRow.modelData
                                     color: propertyRow.overridden ? VLCStyle.redesign.accent : root.c("#969696")
-                                    font.family: VLCStyle.redesign.monoFontFamily
+                                    font.family: MainCtx.redesignMonoFontFamily
                                     font.pixelSize: root.px(12)
                                     horizontalAlignment: Text.AlignLeft
                                     elide: Text.ElideRight
@@ -1332,7 +1332,7 @@ Window {
                                     anchors.rightMargin: root.px(4)
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: root.px(150)
-                                    font.family: VLCStyle.redesign.monoFontFamily
+                                    font.family: MainCtx.redesignMonoFontFamily
                                     Accessible.name: propertyRow.modelData
                                     inputMethodHints: Qt.ImhNoPredictiveText
                                     Binding on text {
@@ -1389,7 +1389,7 @@ Window {
                                 anchors.right: newPropertyValue.left
                                 anchors.rightMargin: root.px(6)
                                 anchors.verticalCenter: parent.verticalCenter
-                                font.family: VLCStyle.redesign.monoFontFamily
+                                font.family: MainCtx.redesignMonoFontFamily
                                 placeholderText: "implicitWidth"
                                 Accessible.name: qsTr("Property")
                                 inputMethodHints: Qt.ImhNoPredictiveText
@@ -1400,7 +1400,7 @@ Window {
                                 anchors.rightMargin: root.px(6)
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: root.px(110)
-                                font.family: VLCStyle.redesign.monoFontFamily
+                                font.family: MainCtx.redesignMonoFontFamily
                                 placeholderText: "40px"
                                 Accessible.name: qsTr("Value")
                                 inputMethodHints: Qt.ImhNoPredictiveText
@@ -1636,7 +1636,7 @@ Window {
                                     textFormat: Text.PlainText
                                     text: "--" + roleRow.modelData
                                     color: root.c("#6b6b6b")
-                                    font.family: VLCStyle.redesign.monoFontFamily
+                                    font.family: MainCtx.redesignMonoFontFamily
                                     font.pixelSize: root.px(11)
                                     horizontalAlignment: Text.AlignLeft
                                     elide: Text.ElideRight
@@ -1660,7 +1660,7 @@ Window {
                                     anchors.centerIn: parent
                                     text: roleRow.ratio.toFixed(1) + ":1"
                                     color: contrastBadge.low ? "#e15033" : root.c("#969696")
-                                    font.family: VLCStyle.redesign.monoFontFamily
+                                    font.family: MainCtx.redesignMonoFontFamily
                                     font.pixelSize: root.px(11)
                                 }
                             }
@@ -1670,7 +1670,7 @@ Window {
                                 anchors.rightMargin: root.px(6)
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: root.px(96)
-                                font.family: VLCStyle.redesign.monoFontFamily
+                                font.family: MainCtx.redesignMonoFontFamily
                                 maximumLength: 9
                                 Accessible.name: root.roleNames[roleRow.modelData]
                                 inputMethodHints: Qt.ImhNoPredictiveText
@@ -1820,7 +1820,7 @@ Window {
                         topPadding: root.px(10)
                         bottomPadding: root.px(10)
                         rightPadding: root.px(10)
-                        font.family: VLCStyle.redesign.monoFontFamily
+                        font.family: MainCtx.redesignMonoFontFamily
                         font.pixelSize: root.px(13)
                         color: root.c("#eaeaea")
                         selectionColor: VLCStyle.redesign.accentBackground
@@ -2034,7 +2034,7 @@ Window {
                         anchors.centerIn: parent
                         text: "● " + (VLCStyle.themeHighlightCount > 60 ? "60+" : Math.max(0, VLCStyle.themeHighlightCount))
                         color: VLCStyle.themeHighlightCount > 0 ? VLCStyle.redesign.accent : root.c("#6b6b6b")
-                        font.family: VLCStyle.redesign.monoFontFamily
+                        font.family: MainCtx.redesignMonoFontFamily
                         font.pixelSize: root.px(11)
                     }
                 }
@@ -2128,7 +2128,7 @@ Window {
                             textFormat: Text.PlainText
                             text: completionRow.modelData.text
                             color: completionRow.index === root.completionIndex ? VLCStyle.redesign.accent : root.c("#eaeaea")
-                            font.family: VLCStyle.redesign.monoFontFamily
+                            font.family: MainCtx.redesignMonoFontFamily
                             font.pixelSize: root.px(12)
                             elide: Text.ElideRight
                         }
@@ -2140,7 +2140,7 @@ Window {
                             textFormat: Text.PlainText
                             text: completionRow.modelData.hint
                             color: root.c("#6b6b6b")
-                            font.family: VLCStyle.redesign.monoFontFamily
+                            font.family: MainCtx.redesignMonoFontFamily
                             font.pixelSize: root.px(11)
                         }
                         MouseArea {

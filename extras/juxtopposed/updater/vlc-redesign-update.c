@@ -36,6 +36,7 @@
 #include <windows.h>
 #include <shellapi.h>
 #include <tlhelp32.h>
+#include <errno.h>
 #include <io.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -238,15 +239,32 @@ static void journal_end(void)
     }
 }
 
-/* A path of the journal: one of VLC's folder, as read_removed takes them */
+/* A path of the update (staged, removed, journal): inside VLC's folder,
+ * never the user's portable data or .update, as safeRelativePath() checks */
 static BOOL safe_rel(const wchar_t *rel)
 {
-    if (!*rel || rel[0] == L'\\' || rel[0] == L'/' || wcsstr(rel, L"..") || wcschr(rel, L':')
-        || !_wcsnicmp(rel, L"portable", 8) || !_wcsnicmp(rel, L".update", 7))
+    if (!rel || !*rel || rel[0] == L'\\' || rel[0] == L'/' || wcsstr(rel, L"..") || wcschr(rel, L':'))
         return FALSE;
-    for (const wchar_t *p = rel; *p; ++p)
-        if (*p == L'~')
+    const size_t len = wcslen(rel);
+    if (rel[len - 1] == L'\\' || rel[len - 1] == L'/')
+        return FALSE;
+    BOOL first = TRUE;
+    for (const wchar_t *part = rel; *part; ) {
+        const wchar_t *end = part;
+        while (*end && *end != L'\\' && *end != L'/')
+            ++end;
+        const size_t n = (size_t)(end - part);
+        if (n == 0 || (n == 1 && part[0] == L'.') || wmemchr(part, L'~', n)
+            || part[n - 1] == L'.' || part[n - 1] == L' ')
             return FALSE;
+        if (first) {
+            if ((n >= 8 && !_wcsnicmp(part, L"portable", 8))
+                || (n >= 7 && !_wcsnicmp(part, L".update", 7)))
+                return FALSE;
+            first = FALSE;
+        }
+        part = *end ? end + 1 : end;
+    }
     return TRUE;
 }
 
@@ -295,37 +313,70 @@ static BOOL recover_journal(void)
 }
 
 /* The stage as VLC wrote it (manifest.txt: "size<tab>path" for each of its
- * files): every one there with its size, and no other. False when it isn't
- * (one taken away since, by an antivirus): nothing is put in place. */
-static BOOL stage_whole(int listed_count)
+ * files): every one there with its size, matched 1-to-1 against files[], and
+ * no other. False when manifest.txt is missing or does not match (one taken
+ * away since, by an antivirus): nothing is put in place. */
+static BOOL stage_whole(wchar_t **files, int listed_count)
 {
     wchar_t path[MAX_PATH];
-    join(path, work, L"manifest.txt");
+    if (!join(path, work, L"manifest.txt"))
+        return FALSE;
     FILE *f = _wfopen(path, L"rt, ccs=UTF-8");
-    if (!f)
-        return TRUE; /* (the stage of a VLC before this list: as before) */
+    if (!f) {
+        logf_(L"the staged update has no manifest.txt: not applied");
+        return FALSE;
+    }
+    static unsigned char seen[MAX_FILES];
+    memset(seen, 0, sizeof(seen));
     wchar_t line[MAX_PATH + 32];
     int count = 0;
     BOOL ok = TRUE;
     while (ok && fgetws(line, MAX_PATH + 32, f)) {
+        if (!wcschr(line, L'\n') && !feof(f)) {
+            logf_(L"a line of manifest.txt is too long");
+            ok = FALSE;
+            break;
+        }
         line[wcscspn(line, L"\r\n")] = 0;
         if (!*line)
             continue;
         wchar_t *tab = wcschr(line, L'\t');
-        if (!tab) {
+        if (!tab || tab == line) {
             ok = FALSE;
             break;
         }
         *tab = 0;
-        const unsigned long long size = _wcstoui64(line, NULL, 10);
+        errno = 0;
+        wchar_t *end = NULL;
+        const unsigned long long size = _wcstoui64(line, &end, 10);
+        if (errno == ERANGE || !end || *end != 0) {
+            ok = FALSE;
+            break;
+        }
+        const wchar_t *rel = tab + 1;
         wchar_t file[MAX_PATH];
         WIN32_FILE_ATTRIBUTE_DATA data;
-        if (!safe_rel(tab + 1) || !join(file, staged, tab + 1)
+        if (!safe_rel(rel) || !join(file, staged, rel)
             || !GetFileAttributesExW(file, GetFileExInfoStandard, &data)
+            || (data.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT))
             || ((((unsigned long long)data.nFileSizeHigh) << 32) | data.nFileSizeLow) != size) {
-            logf_(L"the staged update lacks %ls as it was written", tab + 1);
+            logf_(L"the staged update lacks %ls as it was written", rel);
             ok = FALSE;
+            break;
         }
+        int match = -1;
+        for (int i = 0; i < listed_count; ++i) {
+            if (!seen[i] && !_wcsicmp(files[i], rel)) {
+                match = i;
+                break;
+            }
+        }
+        if (match < 0) {
+            logf_(L"the staged update manifest names %ls more than once or outside the stage", rel);
+            ok = FALSE;
+            break;
+        }
+        seen[match] = 1;
         ++count;
     }
     fclose(f);
@@ -567,26 +618,16 @@ static int read_removed(wchar_t **out)
             if (*p == L'/')
                 *p = L'\\';
         /* never outside the app, never the user's data, never the update's
-         * own files (as safeRelativePath of the interface): each part of it,
-         * none empty or ".", no short 8.3 name, none ending in a dot or a
-         * space; and a file, never a whole folder */
-        BOOL parts_ok = *line && line[wcslen(line) - 1] != L'\\';
-        for (const wchar_t *part = line; parts_ok && *part; ) {
-            const wchar_t *end = wcschr(part, L'\\');
-            const size_t n = end ? (size_t)(end - part) : wcslen(part);
-            if (n == 0 || (n == 1 && part[0] == L'.') || wmemchr(part, L'~', n)
-                || part[n - 1] == L'.' || part[n - 1] == L' ')
-                parts_ok = FALSE;
-            part = end ? end + 1 : part + n;
-        }
+         * own files (as safeRelativePath of the interface), and a file,
+         * never a whole folder */
+        BOOL parts_ok = safe_rel(line);
         wchar_t target[MAX_PATH];
         if (parts_ok && join(target, app, line)) {
             const DWORD attributes = GetFileAttributesW(target);
             if (attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY))
                 parts_ok = FALSE;
         }
-        if (parts_ok && !wcsstr(line, L"..") && line[0] != L'\\' && !wcschr(line, L':')
-            && _wcsnicmp(line, L"portable", 8) && _wcsnicmp(line, L".update", 7))
+        if (parts_ok)
             out[count++] = _wcsdup(line);
     }
     fclose(f);
@@ -713,21 +754,6 @@ int wmain(int argc, wchar_t **argv)
             CloseHandle(vlc);
         return 1;
     }
-    if (!stage_whole(count)) {
-        /* (VLC downloads it again) */
-        logf_(L"the staged update is not whole: not applied");
-        remove_tree(staged);
-        join(list, work, L"removed.txt");
-        DeleteFileW(list);
-        join(list, work, L"manifest.txt");
-        DeleteFileW(list);
-        join(list, work, L"ready.txt");
-        DeleteFileW(list);
-        HANDLE vlc = again ? relaunch(resume, time) : NULL;
-        if (vlc)
-            CloseHandle(vlc);
-        return 1;
-    }
     if (!count && !gone) {
         /* (applied already, by another VLC's updater): VLC opens again all
          * the same, and the next exit doesn't run this again */
@@ -742,6 +768,25 @@ int wmain(int argc, wchar_t **argv)
         if (vlc)
             CloseHandle(vlc);
         return 0;
+    }
+    BOOL files_safe = TRUE;
+    for (int i = 0; i < count && files_safe; ++i)
+        if (!safe_rel(files[i]))
+            files_safe = FALSE;
+    if (!files_safe || !stage_whole(files, count)) {
+        /* (VLC downloads it again) */
+        logf_(L"the staged update is not whole: not applied");
+        remove_tree(staged);
+        join(list, work, L"removed.txt");
+        DeleteFileW(list);
+        join(list, work, L"manifest.txt");
+        DeleteFileW(list);
+        join(list, work, L"ready.txt");
+        DeleteFileW(list);
+        HANDLE vlc = again ? relaunch(resume, time) : NULL;
+        if (vlc)
+            CloseHandle(vlc);
+        return 1;
     }
     remove_tree(backup);
     CreateDirectoryW(backup, NULL);

@@ -149,16 +149,7 @@ SubtitlePreferences::SubtitlePreferences(qt_intf_t *intf, QObject *parent)
             {
                 QByteArray iso;
                 if (chosen())
-                {
-                    QStringList codes;
-                    for (const QString &code : wanted())
-                    {
-                        const QString c = iso639_2(code);
-                        if (!c.isEmpty() && !codes.contains(c))
-                            codes.append(c);
-                    }
-                    iso = codes.join(',').toUtf8();
-                }
+                    iso = wantedIso();
                 else if (systemLanguage() != QLatin1String("en"))
                 {
                     iso = iso639_2(systemLanguage()).toUtf8();
@@ -505,7 +496,7 @@ void SubtitlePreferences::set(const QString &primary, const QString &secondary,
 
 // VLC picks the tracks of a media in these languages: its sub-language
 // option, for the next start, and the player's, at once
-void SubtitlePreferences::syncCore()
+QByteArray SubtitlePreferences::wantedIso() const
 {
     QStringList codes;
     for (const QString &code : wanted())
@@ -514,7 +505,12 @@ void SubtitlePreferences::syncCore()
         if (!iso.isEmpty() && !codes.contains(iso))
             codes.append(iso);
     }
-    const QByteArray value = codes.join(',').toUtf8();
+    return codes.join(',').toUtf8();
+}
+
+void SubtitlePreferences::syncCore()
+{
+    const QByteArray value = wantedIso();
     config_PutPsz("sub-language", value.constData());
     config_SaveConfigFile(m_intf);
     if (m_intf->p_player)

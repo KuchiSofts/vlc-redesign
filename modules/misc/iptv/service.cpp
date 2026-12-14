@@ -1405,6 +1405,8 @@ void Service::loadGuides(bool download, const QStringList& onlySources, bool for
                 return;
             if (!guide.error.isEmpty() && guide.programmes.isEmpty())
                 data->error = guide.error;
+            if (guide.truncated)
+                m_host.debug(QStringLiteral("a guide cut at its most programmes kept"));
             // the descriptions to a file of their own, the rest kept; a new
             // file each time: the last one may be open for a reading
             index.descName = QFileInfo(base).fileName()
@@ -2025,7 +2027,7 @@ bool Service::downloadServer(const SourceConfig& cfg, SourceState& state)
         const HttpReply guide = m_host.call(call);
         if (guide.status == 200 && guide.error.isEmpty() && !guide.body.isEmpty())
             writeAll(guidePath, guide.body);
-        const QByteArray m3u = tvh ? servers::tvheadendWithUser(playlist.body, cfg.username, cfg.password) : playlist.body;
+        const QByteArray m3u = tvh ? servers::tvheadendWithUser(playlist.body, cfg.username, cfg.password, base) : playlist.body;
         m_host.debug(QStringLiteral("%1: its playlist and guide in %2 ms").arg(cfg.kind).arg(took.elapsed()));
         return writeAll(playlistPath, m3uNamingGuide(m3u, guideUrl));
     }
@@ -2038,8 +2040,11 @@ bool Service::downloadServer(const SourceConfig& cfg, SourceState& state)
         if (discover.status != 200)
             return refusedBy(discover);
         const servers::Tuner tuner = servers::parseHdhrDiscover(discover.body);
-        const HttpReply lineup = m_host.call(jsonCall(tuner.lineupUrl.isEmpty() ? base + QStringLiteral("/lineup.json")
-                                                                                : tuner.lineupUrl));
+        // LineupURL must stay on the tuner's own origin (never another host)
+        const QUrl lineupUrl(tuner.lineupUrl);
+        const bool ownLineup = lineupUrl.isValid() && servers::sameOrigin(lineupUrl, QUrl(base));
+        const HttpReply lineup = m_host.call(jsonCall(ownLineup ? tuner.lineupUrl
+                                                                : base + QStringLiteral("/lineup.json")));
         if (lineup.status != 200)
             return refusedBy(lineup);
         channels = servers::parseHdhrLineup(lineup.body);

@@ -166,6 +166,15 @@ QString mediaBrowserBase(const QString &base, bool emby)
 
 } // namespace
 
+bool sameOrigin(const QUrl &a, const QUrl &b)
+{
+    const auto port = [](const QUrl &u) {
+        return u.port(u.scheme().compare(QLatin1String("https"), Qt::CaseInsensitive) == 0 ? 443 : 80);
+    };
+    return a.scheme().compare(b.scheme(), Qt::CaseInsensitive) == 0
+        && a.host().compare(b.host(), Qt::CaseInsensitive) == 0 && port(a) == port(b);
+}
+
 QString baseUrl(const QString &address, int defaultPort)
 {
     QString a = address.trimmed();
@@ -282,7 +291,15 @@ Tuner tunerOf(const QJsonObject &o)
     t.baseUrl = baseUrl(text(o, "BaseURL"), 0);
     if (t.baseUrl.isEmpty() && !text(o, "LocalIP").isEmpty())
         t.baseUrl = baseUrl(text(o, "LocalIP"), 0);
-    t.lineupUrl = text(o, "LineupURL");
+    const QString rawLineup = text(o, "LineupURL");
+    if (!rawLineup.isEmpty())
+    {
+        const QUrl u(rawLineup);
+        const bool web = u.isValid() && !u.host().isEmpty()
+            && (u.scheme() == QLatin1String("http") || u.scheme() == QLatin1String("https"));
+        if (web && (t.baseUrl.isEmpty() || sameOrigin(u, QUrl(t.baseUrl))))
+            t.lineupUrl = u.toString(QUrl::FullyEncoded);
+    }
     if (t.lineupUrl.isEmpty() && !t.baseUrl.isEmpty())
         t.lineupUrl = t.baseUrl + QStringLiteral("/lineup.json");
     t.deviceAuth = text(o, "DeviceAuth");
@@ -602,10 +619,13 @@ QUrl tvheadendGuideUrl(const QString &base)
     return QUrl(base + QStringLiteral("/xmltv/channels"));
 }
 
-QByteArray tvheadendWithUser(const QByteArray &m3u, const QString &username, const QString &password)
+QByteArray tvheadendWithUser(const QByteArray &m3u, const QString &username, const QString &password,
+                             const QString &base)
 {
     if (username.isEmpty())
         return m3u;
+    const QUrl server(base);
+    const bool checkOrigin = !base.isEmpty() && server.isValid() && !server.host().isEmpty();
     QList<QByteArray> lines = m3u.split('\n');
     for (QByteArray &line : lines)
     {
@@ -614,6 +634,16 @@ QByteArray tvheadendWithUser(const QByteArray &m3u, const QString &username, con
             continue;
         QUrl url(QString::fromUtf8(trimmed));
         if (url.scheme() != QLatin1String("http") && url.scheme() != QLatin1String("https"))
+            continue;
+        // (behind an https proxy that doesn't tell Tvheadend: its own host,
+        // written as http; moved onto the server's https, never sent clear)
+        if (checkOrigin && server.scheme() == QLatin1String("https") && url.scheme() == QLatin1String("http")
+            && url.host().compare(server.host(), Qt::CaseInsensitive) == 0)
+        {
+            url.setScheme(QStringLiteral("https"));
+            url.setPort(server.port());
+        }
+        if (checkOrigin && !sameOrigin(url, server))
             continue;
         url.setUserName(username);
         url.setPassword(password);

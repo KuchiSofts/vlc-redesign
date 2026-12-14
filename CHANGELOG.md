@@ -48,6 +48,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Theme editor: removing a property removes it everywhere** in the theme, and only real declarations.
 - **Theme editor: importing a theme or icon from a device or pipe** is refused; reads are capped.
 - **Theme safe mode stays on while you preview**: only Apply trusts the rules again.
+- **Live TV logins stay on their server**: Tvheadend, HDHomeRun and other server passwords are sent only to
+  that server, never to a link it hands out.
+- **Live TV guides have limits**: a huge or broken XMLTV guide is cut at a safe size, and what fits is kept.
+- **Subtitle search is safer and calmer**: VLC quits at once while a file is hashed, cancelled searches stop,
+  and old logins are no longer checked again.
 - **Live TV: quitting VLC is safe and quick**: no crash after a failed server request or a local guide
   check, and no wait on a stuck channel logo.
 - **Live TV answers while its caches are cleaned**: the channel list no longer waited on old logos being removed.

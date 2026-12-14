@@ -502,9 +502,25 @@ int main(int argc, char** argv)
         CHECK(source.pos() < (2 << 20));
     }
 
+    // a guide past the most programmes kept: cut there, kept, no error (it is indexed)
+    {
+        const QByteArray three =
+            "<tv><channel id=\"a\"><display-name>A</display-name></channel>"
+            "<programme start=\"20260101000000 +0000\" stop=\"20260101010000 +0000\" channel=\"a\"><title>1</title></programme>"
+            "<programme start=\"20260101010000 +0000\" stop=\"20260101020000 +0000\" channel=\"a\"><title>2</title></programme>"
+            "<programme start=\"20260101020000 +0000\" stop=\"20260101030000 +0000\" channel=\"a\"><title>3</title></programme></tv>";
+        GuideFilter capped;
+        capped.maxProgrammes = 2;
+        const Guide cut = parseXmltv(three, capped);
+        CHECK(cut.truncated && cut.error.isEmpty());
+        CHECK(cut.programmes.value(guideKey(QStringLiteral("a"))).size() == 2);
+        const Guide whole = parseXmltv(three, GuideFilter());
+        CHECK(!whole.truncated && whole.programmes.value(guideKey(QStringLiteral("a"))).size() == 3);
+    }
+
     if (failures == 0)
         std::puts("PASS: M3U attributes and groups, XMLTV plain/gzip/streamed with languages, catch-up addresses, Xtream, "
                   "gzip padding, tvg-shift and Xtream numbers out of range, categories by a hash, episode numbers "
-                  "and catch-up minutes out of range, templates and headers capped, texts too long and cancelled");
+                  "and catch-up minutes out of range, templates and headers capped, texts too long and cancelled, a guide cut at its most programmes");
     return failures == 0 ? 0 : 1;
 }

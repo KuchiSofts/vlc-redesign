@@ -442,13 +442,21 @@ void SubtitleFinder::selectAdded()
         const char *id = track ? vlc_es_id_GetStrId(track->es_id) : nullptr;
         if (id && !strncmp(id, prefix.constData(), size_t(prefix.size())))
         {
+            const bool alongside = m_selectAlongside;
             if (!track->selected)
-                vlc_player_SelectEsId(player, track->es_id, m_selectAlongside ? VLC_PLAYER_SELECT_SIMULTANEOUS
-                                                                              : VLC_PLAYER_SELECT_EXCLUSIVE);
+                vlc_player_SelectEsId(player, track->es_id, alongside ? VLC_PLAYER_SELECT_SIMULTANEOUS
+                                                                      : VLC_PLAYER_SELECT_EXCLUSIVE);
             m_selectHash.clear();
+            m_selectAlongside = false;
             // the default subtitle shown (alone): the secondary one with it
-            if (!m_selectAlongside)
-                QMetaObject::invokeMethod(this, &SubtitleFinder::ensureSecondary, Qt::QueuedConnection);
+            if (!alongside)
+            {
+                const quint64 revision = m_revision;
+                QMetaObject::invokeMethod(this, [this, revision]() {
+                    if (revision == m_revision)
+                        ensureSecondary();
+                }, Qt::QueuedConnection);
+            }
             break;
         }
     }
@@ -507,6 +515,8 @@ void SubtitleFinder::onInputChanged(bool hasInput)
     m_queue.clear();
     m_loadingId.clear();
     m_loadedIds.clear();
+    m_selectHash.clear();
+    m_selectAlongside = false;
     m_titleResults.clear();
     // (a title search for the media before: its answer is dropped)
     ++m_titleRevision;
@@ -842,23 +852,43 @@ QVariantMap SubtitleFinder::serviceCredentials(const QString &id) const
              { QStringLiteral("password"), c.password }, { QStringLiteral("email"), c.email } };
 }
 
+void SubtitleFinder::cancelServiceCheck(const QString &id)
+{
+    ++m_checkRevisions[id];
+    if (QObject *scope = m_checkScopes.take(id))
+        scope->deleteLater();
+}
+
 void SubtitleFinder::setServiceCredentials(const QString &id, const QVariantMap &credentials)
 {
     if (!SubtitleProviders::provider(id))
         return;
     if (SubtitleSearch::setCredentials(m_intf->mainSettings, id, credentialsOf(credentials)))
+    {
+        cancelServiceCheck(id);
         emit providersChanged();
+    }
 }
 
 void SubtitleFinder::checkService(const QString &id, const QVariantMap &credentials)
 {
+    cancelServiceCheck(id);
     const SubtitleProviders::Credentials typed = credentialsOf(credentials);
     if (!SubtitleProviders::provider(id) || !httpRequestSupported())
     {
         emit serviceChecked(id, QStringLiteral("noAnswer"), {});
         return;
     }
-    SubtitleProviders::check(this, id, typed, [this, id, typed](SubtitleProviders::Check check, const QString &who) {
+    const quint64 revision = m_checkRevisions.value(id);
+    QObject *scope = new QObject(this);
+    m_checkScopes.insert(id, scope);
+    SubtitleProviders::check(scope, id, typed,
+                             [this, id, typed, revision, scope](SubtitleProviders::Check check, const QString &who) {
+        if (m_checkRevisions.value(id) != revision)
+            return;
+        if (m_checkScopes.value(id) == scope)
+            m_checkScopes.remove(id);
+        scope->deleteLater();
         using SubtitleProviders::Check;
         static const char *const names[] = { "works", "signedIn", "keyRefused", "loginRefused", "noAnswer", "busy" };
         msg_Dbg(m_intf, "online subtitles: %s: the credentials checked: %s", qtu(id), names[int(check)]);

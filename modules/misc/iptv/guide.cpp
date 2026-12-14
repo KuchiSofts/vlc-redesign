@@ -359,14 +359,23 @@ Guide parseXmltv(QIODevice& device, const GuideFilter& filter)
     QHash<QString, QString> keyOfId;
     const bool all = filter.keys.isEmpty();
 
+    // Bounds on what a hostile guide (a small gzip inflating to gigabytes of
+    // short tags or huge texts) can keep in memory; real guides stay far below.
+    constexpr qsizetype kMaxIdEntries = 250000;
+    constexpr qsizetype kMaxLanguages = 256;
+    constexpr qsizetype kMaxKeyLen = 512;
+    qsizetype keptProgrammes = 0;
+    bool tooMany = false;
+
     auto keyFor = [&](const QString& id) -> QString {
         auto it = keyOfId.constFind(id);
         if (it != keyOfId.cend())
             return *it;
         // a programme of a channel the header did not list
-        const QString k = guideKey(id);
-        const QString key = all || filter.keys.contains(k) ? k : QString();
-        keyOfId.insert(id, key);
+        const QString k = id.size() <= kMaxKeyLen ? guideKey(id) : QString();
+        const QString key = !k.isEmpty() && (all || filter.keys.contains(k)) ? k : QString();
+        if (id.size() <= kMaxKeyLen && keyOfId.size() < kMaxIdEntries)
+            keyOfId.insert(id, key);
         return key;
     };
 
@@ -387,8 +396,8 @@ Guide parseXmltv(QIODevice& device, const GuideFilter& filter)
         {
             const QString id = xml.attributes().value(QLatin1String("id")).toString();
             QString key;
-            const QString idKey = guideKey(id);
-            if (all || filter.keys.contains(idKey))
+            const QString idKey = id.size() <= kMaxKeyLen ? guideKey(id) : QString();
+            if (!idKey.isEmpty() && (all || filter.keys.contains(idKey)))
                 key = idKey;
             // its display names: a channel without tvg-id is matched by one
             while (xml.readNextStartElement())
@@ -396,15 +405,17 @@ Guide parseXmltv(QIODevice& device, const GuideFilter& filter)
                 if (xml.name() == u"display-name")
                 {
                     const QString name = xml.readElementText();
-                    const QString nameKey = guideKey(name);
-                    guide.idByName.insert(nameKey, idKey);
-                    if (key.isEmpty() && filter.keys.contains(nameKey))
+                    const QString nameKey = name.size() <= kMaxKeyLen ? guideKey(name) : QString();
+                    if (!nameKey.isEmpty() && !idKey.isEmpty() && guide.idByName.size() < kMaxIdEntries)
+                        guide.idByName.insert(nameKey, idKey);
+                    if (key.isEmpty() && !nameKey.isEmpty() && filter.keys.contains(nameKey))
                         key = nameKey;
                 }
                 else
                     xml.skipCurrentElement();
             }
-            keyOfId.insert(id, key);
+            if (id.size() <= kMaxKeyLen && keyOfId.size() < kMaxIdEntries)
+                keyOfId.insert(id, key);
         }
         else if (xml.name() == u"programme")
         {
@@ -429,24 +440,29 @@ Guide parseXmltv(QIODevice& device, const GuideFilter& filter)
             {
                 const auto name = xml.name();
                 const QString lang = xml.attributes().value(QLatin1String("lang")).toString().toLower();
-                const bool wanted = !lang.isEmpty() && filter.languages.contains(lang);
+                const bool validLang = !lang.isEmpty() && lang.size() <= 16;
+                const bool wanted = validLang && filter.languages.contains(lang);
+                // (a text kept at its cut's size: left() alone may keep the whole buffer)
+                const auto cut = [](const QString& s, qsizetype n) {
+                    return QStringView(s).left(n).toString();
+                };
                 if (name == u"title" && (p.title.isEmpty() || (wanted && !titleWanted)))
                 {
-                    p.title = xml.readElementText().simplified();
-                    p.language = lang;
+                    p.title = cut(xml.readElementText().simplified(), 512);
+                    p.language = cut(lang, 16);
                     titleWanted = wanted;
-                    if (!lang.isEmpty())
+                    if (validLang && guide.languages.size() < kMaxLanguages)
                         guide.languages.insert(lang);
                 }
                 else if (name == u"sub-title" && p.subtitle.isEmpty())
-                    p.subtitle = xml.readElementText().simplified();
+                    p.subtitle = cut(xml.readElementText().simplified(), 512);
                 else if (name == u"desc" && (p.description.isEmpty() || (wanted && !descWanted)))
                 {
-                    p.description = xml.readElementText().trimmed().left(2000);
+                    p.description = cut(xml.readElementText().trimmed(), 2000);
                     descWanted = wanted;
                 }
                 else if (name == u"category" && p.category.isEmpty())
-                    p.category = xml.readElementText().simplified();
+                    p.category = cut(xml.readElementText().simplified(), 128);
                 else if (name == u"episode-num" && p.episode.isEmpty())
                 {
                     // "onscreen" (S01E02) reads as it is; xmltv_ns is
@@ -471,7 +487,7 @@ Guide parseXmltv(QIODevice& device, const GuideFilter& filter)
                                                    : QStringLiteral("S%1E%2").arg(season + 1).arg(episode + 1);
                     }
                     else if (system.isEmpty() || system == u"onscreen" || system == u"common")
-                        p.episode = text;
+                        p.episode = cut(text, 64);
                     // the others are no episode to show: "original-air-date"
                     // (19990101080000 +0000), "dd_progid", a provider's ids
                 }
@@ -483,9 +499,17 @@ Guide parseXmltv(QIODevice& device, const GuideFilter& filter)
             if (!filter.languages.isEmpty() && !p.language.isEmpty()
                 && !filter.languages.contains(p.language))
                 continue;
+            if (keptProgrammes >= filter.maxProgrammes)
+            {
+                // (cut there: what was read stays, and is indexed once)
+                tooMany = true;
+                break;
+            }
+            ++keptProgrammes;
             guide.programmes[key].append(std::move(p));
         }
     }
+    guide.truncated = tooMany;
     // (cancelled, or a text too long to read: an error, the guide not kept
     // as read whole even with the programmes before it)
     if (guarded.cancelled())

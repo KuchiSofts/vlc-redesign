@@ -8,6 +8,7 @@
  *****************************************************************************/
 #pragma once
 
+#include <QHash>
 #include <QObject>
 #include <QString>
 #include <QStringList>
@@ -186,6 +187,7 @@ private:
     QString folderSubtitle(const QString &language) const;
     // that file added to the media and shown (alongside: with the one shown)
     void attachFolderFile(const QString &path, bool alongside);
+    void cancelServiceCheck(const QString &id);
 
     // the language files of the video's own subtitle folder (a release's "Subs"),
     // found by scanFolder()
@@ -221,4 +223,8 @@ private:
     bool m_selectAlongside = false;
     // downloads waiting for the one going on: { id, alongside }
     QList<QPair<QString, bool>> m_queue;
+    // in-flight credential checks, per service (cancelled when superseded or
+    // when credentials change; destroyed with this on quit)
+    QHash<QString, QObject *> m_checkScopes;
+    QHash<QString, quint64> m_checkRevisions;
 };

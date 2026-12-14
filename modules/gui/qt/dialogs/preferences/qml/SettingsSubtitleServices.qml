@@ -125,7 +125,7 @@ SettingsSectionTitle {
         target: SubtitleFinder
         enabled: root._begun
         function onServiceChecked(id, result, who) {
-            if (!(id in root.states))
+            if (!(id in root.states) || !root.states[id].checking)
                 return
             const initial = root._initial[id]
             const changes = { result: result, who: who, checking: false }
@@ -323,7 +323,7 @@ SettingsSectionTitle {
                         T.ToolTip.visible: hovered || visualFocus
                         T.ToolTip.text: qsTr("Remove")
                         T.ToolTip.delay: VLCStyle.delayToolTipAppear
-                        onClicked: root.update(serviceRow.service.id, { removed: true })
+                        onClicked: root.update(serviceRow.service.id, { removed: true, checking: false })
                         background: Rectangle {
                             radius: root.px(6)
                             color: removeButton.down ? root.c("#090909") : removeButton.hovered ? root.c("#222222") : "transparent"
@@ -403,7 +403,7 @@ SettingsSectionTitle {
                             }
                         }
                         onEdited: (value) => {
-                            const changes = { result: "" }
+                            const changes = { result: "", checking: false }
                             changes[name] = value
                             root.update(serviceRow.service.id, changes)
                         }
@@ -430,7 +430,7 @@ SettingsSectionTitle {
                     text: serviceRow.login ? qsTr("Sign out") : qsTr("Clear")
                     onClicked: {
                         root.update(serviceRow.service.id, { key: "", username: "", password: "", email: "",
-                                                             result: "" })
+                                                             result: "", checking: false })
                         root.fieldsReset(serviceRow.service.id)
                     }
                 }

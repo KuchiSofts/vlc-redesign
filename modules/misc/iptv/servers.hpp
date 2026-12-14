@@ -117,14 +117,19 @@ struct Found
 };
 Found parseMediaBrowserDiscoverReply(const QByteArray &packet, bool emby);
 
+// the same scheme, host and port (80 and 443 when not written)
+bool sameOrigin(const QUrl &a, const QUrl &b);
+
 // ---------------------------------------------------------------------------
 // Tvheadend: its M3U and XMLTV, behind its user's name and password (Basic
 // or Digest); the streams carry the user, for the player
 
 QUrl tvheadendPlaylistUrl(const QString &base);
 QUrl tvheadendGuideUrl(const QString &base);
-// the playlist with each stream's address carrying the user
-QByteArray tvheadendWithUser(const QByteArray &m3u, const QString &username, const QString &password);
+// the playlist with each stream's address carrying the user (only streams on
+// the server's own origin when base is given)
+QByteArray tvheadendWithUser(const QByteArray &m3u, const QString &username, const QString &password,
+                             const QString &base = {});
 
 // ---------------------------------------------------------------------------
 // Channels DVR: its M3U and XMLTV (no account on the network)

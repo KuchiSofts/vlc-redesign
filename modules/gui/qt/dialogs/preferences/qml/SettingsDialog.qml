@@ -669,7 +669,7 @@ Dialog {
                 SettingsSectionTitle {
                     id: outputDeviceSection
                     width: parent.width
-                    readonly property string _aout: String(config.valueFor("aout") ?? "")
+                    readonly property string _aout: (config.revision, String(config.valueFor("aout") ?? ""))
                     readonly property bool _needed: !config.hasOption("mmdevice-audio-device")
                                                     || (_aout.length > 0 && _aout !== "any" && _aout !== "mmdevice")
                     visible: _needed && (searchField.text.length === 0

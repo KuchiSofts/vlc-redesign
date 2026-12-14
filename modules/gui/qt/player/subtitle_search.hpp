@@ -209,6 +209,8 @@ private:
     // the search took too long (m_watchdog): it ends with what it has
     void onWatchdog();
     bool strongTitle(double similarity, int year, bool series) const;
+    QObject *scopeOf(QObject *&scope);
+    void resetScope(QObject *&scope);
 
     qt_intf_t *m_intf;
     SubtitlePreferences *m_preferences;
@@ -225,6 +227,14 @@ private:
     // the downloads of this media (not m_revision: choosing another title
     // doesn't stop them)
     quint64 m_downloadRevision = 0;
+    // the title search going on (findTitles): dropped when another starts
+    quint64 m_titleRevision = 0;
+    // child scopes deleted on reset/timeout/override so in-flight HTTP
+    // requests and multi-step provider timers are cancelled immediately
+    QObject *m_identifyScope = nullptr;
+    QObject *m_searchScope = nullptr;
+    QObject *m_downloadScope = nullptr;
+    QObject *m_titleScope = nullptr;
     State m_state = Idle;
     QString m_error;
     Media m_media;

@@ -726,12 +726,34 @@ void SubtitleSearch::setMedia(const QUrl &url, const QString &name, double fps)
     m_media.fps = fps;
 }
 
+QObject *SubtitleSearch::scopeOf(QObject *&scope)
+{
+    if (!scope)
+        scope = new QObject(this);
+    return scope;
+}
+
+void SubtitleSearch::resetScope(QObject *&scope)
+{
+    if (!scope)
+        return;
+    // (deleteLater: safe when called from inside a request's own callback;
+    // still parented to this, so ~SubtitleSearch() destroys it on quit)
+    scope->deleteLater();
+    scope = nullptr;
+}
+
 void SubtitleSearch::reset()
 {
     m_watchdog.stop();
     ++m_revision;
     ++m_searchRevision;
     ++m_downloadRevision;
+    ++m_titleRevision;
+    resetScope(m_identifyScope);
+    resetScope(m_searchScope);
+    resetScope(m_downloadScope);
+    resetScope(m_titleScope);
     m_url.clear();
     m_media = Media();
     m_match = Match();
@@ -796,7 +818,7 @@ void SubtitleSearch::prepare(std::function<void()> next)
         head.maxBytes = chunk;
         head.timeoutMs = 5000;
         head.deadlineMs = 8000;
-        httpRequestAsync(this, head, [this, revision, head, finish](const HttpResponse &first) {
+        httpRequestAsync(scopeOf(m_identifyScope), head, [this, revision, head, finish](const HttpResponse &first) {
             if (revision != m_revision)
                 return;
             if (!first.error.isEmpty() || first.status != 206 || first.body.size() != chunk)
@@ -813,7 +835,7 @@ void SubtitleSearch::prepare(std::function<void()> next)
             HttpRequest end = head;
             end.headers = { { "Range", "bytes=" + QByteArray::number(total - chunk) + '-' + QByteArray::number(total - 1) } };
             const QByteArray headBytes = first.body;
-            httpRequestAsync(this, end, [total, headBytes, finish](const HttpResponse &last) {
+            httpRequestAsync(scopeOf(m_identifyScope), end, [total, headBytes, finish](const HttpResponse &last) {
                 if (!last.error.isEmpty() || last.status != 206 || last.body.size() != chunk
                     || SubtitleProviders::contentRangeTotal(last.header("Content-Range")) != total)
                 {
@@ -867,6 +889,8 @@ void SubtitleSearch::start()
     }
     if (m_state == Identifying || m_state == Searching)
         return;
+    resetScope(m_identifyScope);
+    resetScope(m_searchScope);
     m_results.clear();
     emit resultsChanged();
     setState(Identifying);
@@ -882,6 +906,7 @@ void SubtitleSearch::onWatchdog()
         // the answers of this media on their way are dropped (the next
         // search hashes and identifies it again)
         ++m_revision;
+        resetScope(m_identifyScope);
         msg_Warn(m_intf, "online subtitles: %s: not identified in %d s", qtu(m_media.name), identifyTimeoutMs / 1000);
         setState(Failed, qtr("The subtitle services took too long to answer."));
         emit finished();
@@ -891,6 +916,7 @@ void SubtitleSearch::onWatchdog()
         // the services that haven't answered are left out (their answers
         // dropped), the search ends with the others'
         ++m_searchRevision;
+        resetScope(m_searchScope);
         for (auto it = m_runs.begin(); it != m_runs.end(); ++it)
         {
             if (!it->busy)
@@ -928,6 +954,8 @@ void SubtitleSearch::identify()
 
 void SubtitleSearch::findTitles(const QString &query, std::function<void(const QVariantList &)> done)
 {
+    ++m_titleRevision;
+    resetScope(m_titleScope);
     if (query.trimmed().isEmpty() || !httpRequestSupported())
     {
         done({});
@@ -941,7 +969,7 @@ void SubtitleSearch::findTitles(const QString &query, std::function<void(const Q
 // know the title
 void SubtitleSearch::searchImdb(const QString &query, bool forMedia, std::function<void(const QVariantList &)> done)
 {
-    const quint64 revision = m_revision;
+    const quint64 revision = forMedia ? m_revision : m_titleRevision;
     QString words = simplified(query);
     if (forMedia && m_media.year > 0)
         words += QStringLiteral(" %1").arg(m_media.year);
@@ -953,11 +981,12 @@ void SubtitleSearch::searchImdb(const QString &query, bool forMedia, std::functi
     // (read on the worker thread of the request: a large answer doesn't
     // hold the interface)
     auto parsed = std::make_shared<QVariantList>();
-    httpRequestAsync(this, jsonRequest(url, 15000), [parsed](const HttpResponse &reply) {
+    QObject *scope = scopeOf(forMedia ? m_identifyScope : m_titleScope);
+    httpRequestAsync(scope, jsonRequest(url, 15000), [parsed](const HttpResponse &reply) {
         if (replyOk(reply))
             *parsed = imdbCandidates(reply.body);
     }, [this, revision, forMedia, query, done, parsed](const HttpResponse &) {
-        if (forMedia && revision != m_revision)
+        if (revision != (forMedia ? m_revision : m_titleRevision))
             return;
         const QVariantList candidates = *parsed;
         if (candidates.isEmpty())
@@ -974,7 +1003,7 @@ void SubtitleSearch::searchImdb(const QString &query, bool forMedia, std::functi
 // (P31) and their date (P577, or P580 for a series)
 void SubtitleSearch::searchTitles(const QString &query, bool forMedia, std::function<void(const QVariantList &)> done)
 {
-    const quint64 revision = m_revision;
+    const quint64 revision = forMedia ? m_revision : m_titleRevision;
     QUrl url(QStringLiteral("https://www.wikidata.org/w/api.php"));
     QUrlQuery params;
     params.addQueryItem(QStringLiteral("action"), QStringLiteral("wbsearchentities"));
@@ -986,11 +1015,12 @@ void SubtitleSearch::searchTitles(const QString &query, bool forMedia, std::func
     params.addQueryItem(QStringLiteral("format"), QStringLiteral("json"));
     url.setQuery(params);
     auto found = std::make_shared<WikidataFound>();
-    httpRequestAsync(this, jsonRequest(url), [found](const HttpResponse &reply) {
+    QObject *scope = scopeOf(forMedia ? m_identifyScope : m_titleScope);
+    httpRequestAsync(scope, jsonRequest(url), [found](const HttpResponse &reply) {
         if (replyOk(reply))
             *found = wikidataFound(reply.body);
     }, [this, revision, forMedia, done, found](const HttpResponse &reply) {
-        if (forMedia && revision != m_revision)
+        if (revision != (forMedia ? m_revision : m_titleRevision))
             return;
         if (!replyOk(reply))
         {
@@ -1018,11 +1048,12 @@ void SubtitleSearch::searchTitles(const QString &query, bool forMedia, std::func
         q.addQueryItem(QStringLiteral("format"), QStringLiteral("json"));
         entities.setQuery(q);
         auto candidates = std::make_shared<QVariantList>();
-        httpRequestAsync(this, jsonRequest(entities), [candidates, ids, labels](const HttpResponse &reply) {
+        QObject *entityScope = scopeOf(forMedia ? m_identifyScope : m_titleScope);
+        httpRequestAsync(entityScope, jsonRequest(entities), [candidates, ids, labels](const HttpResponse &reply) {
             if (replyOk(reply))
                 *candidates = wikidataCandidates(reply.body, ids, labels);
         }, [this, revision, forMedia, done, candidates](const HttpResponse &) {
-            if (forMedia && revision != m_revision)
+            if (revision != (forMedia ? m_revision : m_titleRevision))
                 return;
             onTitles(*candidates, forMedia, done);
         });
@@ -1115,7 +1146,7 @@ void SubtitleSearch::searchCinemeta()
                                            .arg(series ? QStringLiteral("series") : QStringLiteral("movie"), encoded)
                                            .toUtf8());
     auto metas = std::make_shared<QList<CinemetaMeta>>();
-    httpRequestAsync(this, jsonRequest(url), [metas](const HttpResponse &reply) {
+    httpRequestAsync(scopeOf(m_identifyScope), jsonRequest(url), [metas](const HttpResponse &reply) {
         if (replyOk(reply))
             *metas = cinemetaMetas(reply.body);
     }, [this, revision, series, metas](const HttpResponse &reply) {
@@ -1166,6 +1197,8 @@ void SubtitleSearch::useMatch(const Match &match)
                                                 m_match.series ? QStringLiteral("series") : QStringLiteral("movie") });
     remember(m_intf->mainSettings, m_media.key);
     ++m_revision;
+    resetScope(m_identifyScope);
+    resetScope(m_searchScope);
     m_results.clear();
     emit resultsChanged();
     querySubtitles();
@@ -1182,7 +1215,7 @@ void SubtitleSearch::querySubtitles()
     {
         m_hashAsked = true;
         const quint64 revision = m_revision;
-        SubtitleProviders::identifyByHash(this, m_media.hash, m_media.size,
+        SubtitleProviders::identifyByHash(scopeOf(m_identifyScope), m_media.hash, m_media.size,
             [this, revision](const SubtitleProviders::Identity &found) {
                 if (revision != m_revision)
                     return;
@@ -1203,6 +1236,8 @@ void SubtitleSearch::querySubtitles()
         return;
     }
     ++m_searchRevision;
+    resetScope(m_identifyScope);
+    resetScope(m_searchScope);
     const quint64 revision = m_searchRevision;
     msg_Dbg(m_intf, "online subtitles: \"%s\" is %s (%s%s), the hash %s",
             qtu(m_media.title), m_match.imdb.isEmpty() ? "unknown" : qtu(m_match.title),
@@ -1256,7 +1291,7 @@ void SubtitleSearch::querySubtitles()
         // (each its own credentials, never logged)
         SubtitleProviders::Query own = query;
         own.credentials = credentials(m_intf->mainSettings, id);
-        SubtitleProviders::search(this, id, own,
+        SubtitleProviders::search(scopeOf(m_searchScope), id, own,
             [this, revision, id, timer](const QList<SubtitleProviders::Result> &results, const QString &error,
                                         SubtitleProviders::Problem problem) {
                 if (revision != m_searchRevision)
@@ -1482,7 +1517,7 @@ void SubtitleSearch::download(const QString &id, const QString &folder, bool pru
     const quint64 revision = m_downloadRevision;
     const SubtitleProviders::Credentials own = credentials(m_intf->mainSettings, result.provider);
     // (OpenSubtitles.com gives the link of each when asked)
-    SubtitleProviders::prepareDownload(this, result, own,
+    SubtitleProviders::prepareDownload(scopeOf(m_downloadScope), result, own,
         [this, revision, done, result, folder, stem, pruneRoot](const SubtitleProviders::Download &prepared) {
         if (revision != m_downloadRevision)
             return;
@@ -1503,7 +1538,7 @@ void SubtitleSearch::download(const QString &id, const QString &folder, bool pru
         request.maxBytes = maxSubtitleBytes;
         request.headers = prepared.headers;
         const auto unwrap = prepared.unwrap;
-        httpRequestAsync(this, request, [this, revision, done, result, folder, stem, pruneRoot, unwrap](const HttpResponse &reply) {
+        httpRequestAsync(scopeOf(m_downloadScope), request, [this, revision, done, result, folder, stem, pruneRoot, unwrap](const HttpResponse &reply) {
             if (revision != m_downloadRevision)
                 return;
             // (a file inside the answer: Napisy24's)

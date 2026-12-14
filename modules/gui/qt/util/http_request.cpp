@@ -115,7 +115,7 @@ bool httpFollowRedirect(HttpRequest& request, int status, const QUrl& target, QS
             return false;
         }
         // Another server: only what is no secret goes with the request
-        static const char* const kept[] = { "User-Agent", "Accept", "Accept-Language", "Referer" };
+        static const char* const kept[] = { "User-Agent", "Accept", "Accept-Language", "Referer", "Range" };
         QList<QPair<QByteArray, QByteArray>> headers;
         for (const auto& header : std::as_const(request.headers))
         {

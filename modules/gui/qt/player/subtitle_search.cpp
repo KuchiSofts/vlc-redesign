@@ -738,7 +738,9 @@ void SubtitleSearch::resetScope(QObject *&scope)
     if (!scope)
         return;
     // (deleteLater: safe when called from inside a request's own callback;
-    // still parented to this, so ~SubtitleSearch() destroys it on quit)
+    // still parented to this, so ~SubtitleSearch() destroys it on quit.
+    // An answer already queued still arrives before the delete: whoever
+    // resets a scope raises the revision its callbacks check, too)
     scope->deleteLater();
     scope = nullptr;
 }

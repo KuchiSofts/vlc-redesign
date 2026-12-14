@@ -1494,13 +1494,19 @@ void SubtitleSearch::download(const QString &id, const QString &folder, bool pru
     const QString pruneRoot = prune ? QFileInfo(folder).absolutePath() : QString();
     // "<release>-<id>.<language>.<ext>": VLC reads the language from the name
     QString release = result.release;
-    static const QRegularExpression unsafeChars(QStringLiteral(R"([\\/:*?"<>|\s\p{Cc}]+)"));
+    static const QRegularExpression unsafeChars(QStringLiteral(R"([\\/:*?"<>|\s\p{Cc}\p{Cf}]+)"));
     release.replace(unsafeChars, QStringLiteral("."));
     while (release.contains(QLatin1String("..")))
         release.replace(QLatin1String(".."), QLatin1String("."));
     while (release.startsWith(QLatin1Char('.')))
         release.remove(0, 1);
     release = release.left(80);
+    // (in bytes too: 80 CJK characters are 240 bytes of UTF-8, past the 255
+    // of a name on Linux and macOS with the rest; never half a surrogate pair)
+    while (release.toUtf8().size() > 120)
+        release.chop(1);
+    if (!release.isEmpty() && release.back().isHighSurrogate())
+        release.chop(1);
     // (a name Windows keeps for a device, "Aux.Some.Film.2022...", CONIN$,
     // CONOUT$, COM1-9/¹²³, LPT1-9/¹²³, could not be saved)
     static const QRegularExpression deviceName(

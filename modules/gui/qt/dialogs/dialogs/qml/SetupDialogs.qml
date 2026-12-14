@@ -149,7 +149,11 @@ Item {
         source: "qrc:/qt/qml/VLC/Dialogs/OnboardingDialog.qml"
         // (in the layer over the interface, as every question VLC asks: no
         // rule of a theme moves that layer, MainCtx.paletteRuleScope)
-        onLoaded: { item.parent = T.Overlay.overlay ?? root; item.open() }
+        onLoaded: {
+            item.parent = T.Overlay.overlay ?? root
+            item.closed.connect(setup, () => root.release(setup))
+            item.open()
+        }
     }
     Loader {
         id: whatsNew
@@ -269,7 +273,7 @@ Item {
     }
     Connections {
         target: setup.item
-        function onVisibleChanged() { DialogsProvider.setRedesignDialogVisible("firstRunDialog", setup.item.visible) }
+        function onVisibleChanged() { if (setup.item) DialogsProvider.setRedesignDialogVisible("firstRunDialog", setup.item.visible) }
     }
     Connections {
         target: preferences.item

@@ -182,9 +182,11 @@ MainViewLoader {
 
             onActionAtIndex: (index) => {
                 if (selectionModel.selectedIndexes.length === 1) {
+                    const expanding = expandIndex === -1
                     switchExpandItem(index);
 
-                    expandItem.setCurrentItemFocus(Qt.TabFocusReason);
+                    if (expanding && expandItem)
+                        expandItem.setCurrentItemFocus(Qt.TabFocusReason);
                 } else {
                     _actionAtIndex(index);
                 }

@@ -718,7 +718,7 @@ HttpResponse performHop(const HttpRequest& request, RequestState& state, const Q
     const QByteArray password = request.password.toUtf8();
     if (!user.isEmpty())
     {
-        curl_easy_setopt(curl, CURLOPT_HTTPAUTH, static_cast<long>(CURLAUTH_ANY));
+        curl_easy_setopt(curl, CURLOPT_HTTPAUTH, static_cast<long>(CURLAUTH_BASIC | CURLAUTH_DIGEST));
         curl_easy_setopt(curl, CURLOPT_USERNAME, user.constData());
         curl_easy_setopt(curl, CURLOPT_PASSWORD, password.constData());
     }

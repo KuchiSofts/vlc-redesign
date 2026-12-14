@@ -18,44 +18,29 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-12, 0.9.7 published, an update release of the desktop apps, and its in-app update checked; Android stays at 0.9.6 and the Samsung TV app at 0.9.5; 0.9.8 started).
+Updated as the work moves (last: 2026-12-14, 0.9.8 published, a full release with Android and the Samsung TV app; 0.9.9 started).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
-| **Windows x64** | ✅ released 0.9.7 | ██████████ 100 % | — fixes as the issues bring them |
-| **Windows on ARM64** | ✅ released 0.9.7 | ██████████ 100 % | a run by hand on a real ARM64 PC |
-| **Linux** (x86_64, ARM64) | ✅ released 0.9.7 | ██████████ 100 % | the Flatpak on Flathub |
-| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.7 | ██████████ 100 % | tests on a Mac by hand |
-| **Android** (phones) | ✅ released 0.9.6 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
-| **Android** (tablets) | ✅ released 0.9.6 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
-| **Android TV** | ✅ released 0.9.6 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
-| **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.5 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
+| **Windows x64** | ✅ released 0.9.8 | ██████████ 100 % | — fixes as the issues bring them |
+| **Windows on ARM64** | ✅ released 0.9.8 | ██████████ 100 % | a run by hand on a real ARM64 PC |
+| **Linux** (x86_64, ARM64) | ✅ released 0.9.8 | ██████████ 100 % | the Flatpak on Flathub |
+| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.8 | ██████████ 100 % | tests on a Mac by hand |
+| **Android** (phones) | ✅ released 0.9.8 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
+| **Android** (tablets) | ✅ released 0.9.8 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
+| **Android TV** | ✅ released 0.9.8 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
+| **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.8 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
 | **iPhone, iPad** | 💡 later | ░░░░░░░░░░ 0 % | after Android |
 
-## Next: 0.9.8 and after
+## Next: 0.9.9 and after
 
-**0.9.8** is an update release of fixes, made as the issues bring them, and of the next contributions,
+**0.9.9** is an update release of fixes, made as the issues bring them, and of the next contributions,
 each reviewed before it is taken.
 
 - 🟡 macOS: the player stops answering the mouse (#282): three causes fixed in 0.9.4 and 0.9.5; the
   reporter's confirmation is awaited
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
-- ✅ A key held down acts once (F went in and out of fullscreen at the key's repeat rate; volume and seek keys still repeat)
-- ✅ The services (Radio Browser, podcasts) open from the Network page (#309; they had no way in from the library)
-- ✅ A held Enter opens once; the second subtitle's switch, disc menu, boss key and sync marks act once when held
-- ✅ Android: Live TV out of the cloud backup; a sign-in or a subtitle service's key is never sent on to another server
-- ✅ A minimized window does no work for a theme's element rules; Android's right-to-left subtitle copies kept apart
-- ✅ Android: subtitles read off the main thread (one sent from Remote Access, the files beside a video)
-- ✅ Settings that stay (Show minor warnings, Reset all settings, the audio device list); keyboard and selection fixes in the library; update checks on slow links
-- ✅ Faster start-up (theme editor, styler, menus and the code font on first use); leak and crash fixes at close; the update helper applies only a whole, checked stage
-- ✅ Live TV: logins sent only to their own server; guides cut at a safe size; subtitle search quits, cancels and names files safely
-- ✅ Live TV: quitting VLC is safe and quick (two crashes and a wait on a stuck logo fixed); its answers no longer wait on the cache cleaning
-- ✅ Theme editor: Escape in the colour picker, typed values on Apply, removing a property everywhere, imports from devices refused, safe mode kept during a preview
-- ✅ Interface sizes under 100%: 75% and 90% (discussion #300)
-- ✅ Folders: a click selects, a double click opens, Ctrl and Shift select more, as Videos and Music do: an
-  option, off (discussion #300)
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
-- ✅ The play queue: an option in Settings, off at first, to clear it when its × closes it (discussion #300)
 
 And as the issues bring them:
 
@@ -134,6 +119,27 @@ Android and Swift files made from them and a check on every pull request that th
 ## Released versions
 
 Newest first. Every change is in the [changelog](CHANGELOG.md).
+
+### 0.9.8 (2026-12-14)
+
+**A full release**: every package of every system, with Android 0.9.8 and the Samsung TV app 0.9.8:
+
+- ✅ A key held down acts once (F went in and out of fullscreen at the key's repeat rate; volume and seek keys still repeat)
+- ✅ The services (Radio Browser, podcasts) open from the Network page (#309; they had no way in from the library)
+- ✅ A held Enter opens once; the second subtitle's switch, disc menu, boss key and sync marks act once when held
+- ✅ Android: Live TV out of the cloud backup; a sign-in or a subtitle service's key is never sent on to another server
+- ✅ A minimized window does no work for a theme's element rules; Android's right-to-left subtitle copies kept apart
+- ✅ Android: subtitles read off the main thread (one sent from Remote Access, the files beside a video)
+- ✅ Settings that stay (Show minor warnings, Reset all settings, the audio device list); keyboard and selection fixes in the library; update checks on slow links
+- ✅ Faster start-up (theme editor, styler, menus and the code font on first use); leak and crash fixes at close; the update helper applies only a whole, checked stage
+- ✅ Live TV: logins sent only to their own server; guides cut at a safe size; subtitle search quits, cancels and names files safely
+- ✅ Live TV: quitting VLC is safe and quick (two crashes and a wait on a stuck logo fixed); its answers no longer wait on the cache cleaning
+- ✅ Theme editor: Escape in the colour picker, typed values on Apply, removing a property everywhere, imports from devices refused, safe mode kept during a preview
+- ✅ Interface sizes under 100%: 75% and 90% (discussion #300)
+- ✅ Folders: a click selects, a double click opens, Ctrl and Shift select more, as Videos and Music do: an
+  option, off (discussion #300)
+- ✅ The play queue: an option in Settings, off at first, to clear it when its × closes it (discussion #300)
+- ✅ VideoLAN's master merged up to `9e9e0f04d8`
 
 ### 0.9.7 (2026-12-11)
 

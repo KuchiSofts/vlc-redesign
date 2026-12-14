@@ -11,6 +11,7 @@
 #endif
 
 #include "subtitle_preferences.hpp"
+#include "maininterface/mainctx.hpp"
 #include "player/subtitle_services.hpp"
 #include "util/language_change.hpp"
 
@@ -139,6 +140,37 @@ SubtitlePreferences::SubtitlePreferences(qt_intf_t *intf, QObject *parent)
     : QObject(parent)
     , m_intf(intf)
 {
+    if (m_intf && m_intf->p_mi)
+    {
+        connect(m_intf->p_mi, &MainCtx::settingValueChanged, this, [this](const QString &key) {
+            if (key != QLatin1String(keyPrimary))
+                return;
+            if (m_intf->p_player)
+            {
+                QByteArray iso;
+                if (chosen())
+                {
+                    QStringList codes;
+                    for (const QString &code : wanted())
+                    {
+                        const QString c = iso639_2(code);
+                        if (!c.isEmpty() && !codes.contains(c))
+                            codes.append(c);
+                    }
+                    iso = codes.join(',').toUtf8();
+                }
+                else if (systemLanguage() != QLatin1String("en"))
+                {
+                    iso = iso639_2(systemLanguage()).toUtf8();
+                }
+                vlc_player_Lock(m_intf->p_player);
+                vlc_player_SelectSubtitleLanguage(m_intf->p_player, iso.constData());
+                vlc_player_Unlock(m_intf->p_player);
+            }
+            emit changed();
+        });
+    }
+
     // Not chosen yet: the subtitle track of a film in the language of the
     // computer is shown already, as the online search looks for it (not
     // English: an English film would always show its English subtitles). A

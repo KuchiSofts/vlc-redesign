@@ -1181,9 +1181,17 @@ void MainCtx::loadFromSettingsImpl(const bool callSignals)
     // VLC Redesign: the palette of the surfaces and texts
     restorePalette();
 
-    // Reset clears the stored accent directly, bypassing setSettingValue().
+    // Reset clears QSettings directly, bypassing setSettingValue().
     if (callSignals)
+    {
         emit settingValueChanged(QStringLiteral("redesign/accent"));
+        emit settingValueChanged(QStringLiteral("MainWindow/sidebar-order"));
+        emit settingValueChanged(QStringLiteral("MainWindow/sidebar-hidden"));
+        emit settingValueChanged(QStringLiteral("MainWindow/sidebar-pins"));
+        emit settingValueChanged(QStringLiteral("redesign/folders-select-on-click"));
+        emit settingValueChanged(QStringLiteral("redesign/iptv-refresh"));
+        emit settingValueChanged(QStringLiteral("redesign/subtitle-primary"));
+    }
 }
 
 void MainCtx::reloadPrefs()

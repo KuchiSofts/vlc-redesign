@@ -561,8 +561,10 @@ HttpResponse performHop(const HttpRequest& request, RequestState& state, const Q
         if (!WinHttpQueryHeaders(call.handle(), WINHTTP_QUERY_CONTENT_LENGTH | WINHTTP_QUERY_FLAG_NUMBER,
                                  WINHTTP_HEADER_NAME_BY_INDEX, &length, &lengthSize, WINHTTP_NO_HEADER_INDEX))
             length = 0;
+        // Cap the upfront reservation so a spoofed Content-Length header
+        // cannot force a huge allocation before any body bytes arrive.
         if (length > 0 && static_cast<qsizetype>(length) <= request.maxBytes)
-            response.body.reserve(length);
+            response.body.reserve(std::min<qsizetype>(length, 4 * 1024 * 1024));
 
         // What has come, a buffer at most at a time (not a full buffer
         // waited for: an answer a byte at a time ends at its deadline)

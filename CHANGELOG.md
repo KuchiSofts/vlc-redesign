@@ -48,6 +48,13 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Theme editor: removing a property removes it everywhere** in the theme, and only real declarations.
 - **Theme editor: importing a theme or icon from a device or pipe** is refused; reads are capped.
 - **Theme safe mode stays on while you preview**: only Apply trusts the rules again.
+- **"Show minor warnings" is kept after a restart**: it applies from when the window opens.
+- **Reset all settings resets everything at once**: the sidebar, folders, Live TV and subtitle languages too.
+- **The audio device list follows the chosen output** before Apply.
+- **Folders work with the keyboard**: the arrows leave the grid, Down reaches a last row with a gap.
+- **Selections stay right when a list changes**: Shift+click ranges keep their start.
+- **Home scrolls at once after the keyboard was used in Favorites.**
+- **Updates are checked on slow links** and the update helper reopens VLC on the right file.
 - **No crash on J/K after a language change**: the subtitle sync keys used a freed panel.
 - **No leaks when windows close**: the onboarding dialog, the window frame's event filter and Live TV's caches
   are released.

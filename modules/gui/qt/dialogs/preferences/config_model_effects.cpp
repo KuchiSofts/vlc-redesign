@@ -188,6 +188,10 @@ bool ConfigModel::applyWithEffects(AudioEffects *audio, VideoEffects *video)
     if (audio) audio->finalizeConfiguration();
     if (video) video->finalizeConfiguration();
     applySubtitleLook(m_ctx, values);
+    const auto verbose = values.constFind(QStringLiteral("verbose"));
+    if (verbose != values.cend())
+        m_ctx->setSettingValue(QStringLiteral("redesign/verbose"),
+                               std::clamp(verbose->toInt(), 0, 2));
     for (int i : changedQt)
         m_ctx->setSettingValue(m_entries[i].key, m_entries[i].staged);
     changed += changedQt;

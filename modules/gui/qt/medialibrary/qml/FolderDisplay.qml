@@ -371,7 +371,8 @@ Widgets.PageExt {
         bottomMargin: margin
         clip: true
         focus: true
-        activeFocusOnTab: true
+        // (an empty folder's grid shows nothing to stop on)
+        activeFocusOnTab: count > 0
 
         cellWidth: root._listMode ? rowWidth + rowGap : cardWidth + gap
         cellHeight: root._listMode ? VLCStyle.dp(32, VLCStyle.scale) + rowGap
@@ -423,9 +424,18 @@ Widgets.PageExt {
             const startKey = rtl ? Qt.Key_Right : Qt.Key_Left
             const endKey = rtl ? Qt.Key_Left : Qt.Key_Right
             const empty = count === 0 || currentIndex < 0
-            if (KeyHelper.matchCancel(event)
-                || (event.key === Qt.Key_Up && (empty || currentIndex < cols))
-                || (event.key === Qt.Key_Down && (empty || currentIndex + cols >= count))
+            // (above a gap of the last row, Down goes to its last card, as the
+            // other grids do; Esc and Backspace are left to the main display,
+            // which drops their repeats and lets fullscreen take them first)
+            if (event.key === Qt.Key_Down && !empty
+                && Math.floor(currentIndex / cols) !== Math.floor((count - 1) / cols)
+                && currentIndex + cols >= count) {
+                currentIndex = count - 1
+                event.accepted = true
+                return
+            }
+            if ((event.key === Qt.Key_Up && (empty || currentIndex < cols))
+                || (event.key === Qt.Key_Down && (empty || Math.floor(currentIndex / cols) === Math.floor((count - 1) / cols)))
                 || (event.key === startKey && (empty || currentIndex % cols === 0))
                 || (event.key === endKey && (empty || (currentIndex + 1) % cols === 0 || currentIndex === count - 1))) {
                 Navigation.defaultKeyAction(event)

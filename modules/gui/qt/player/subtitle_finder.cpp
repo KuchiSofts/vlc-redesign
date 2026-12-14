@@ -442,13 +442,21 @@ void SubtitleFinder::selectAdded()
         const char *id = track ? vlc_es_id_GetStrId(track->es_id) : nullptr;
         if (id && !strncmp(id, prefix.constData(), size_t(prefix.size())))
         {
+            const bool alongside = m_selectAlongside;
             if (!track->selected)
-                vlc_player_SelectEsId(player, track->es_id, m_selectAlongside ? VLC_PLAYER_SELECT_SIMULTANEOUS
-                                                                              : VLC_PLAYER_SELECT_EXCLUSIVE);
+                vlc_player_SelectEsId(player, track->es_id, alongside ? VLC_PLAYER_SELECT_SIMULTANEOUS
+                                                                      : VLC_PLAYER_SELECT_EXCLUSIVE);
             m_selectHash.clear();
+            m_selectAlongside = false;
             // the default subtitle shown (alone): the secondary one with it
-            if (!m_selectAlongside)
-                QMetaObject::invokeMethod(this, &SubtitleFinder::ensureSecondary, Qt::QueuedConnection);
+            if (!alongside)
+            {
+                const quint64 revision = m_revision;
+                QMetaObject::invokeMethod(this, [this, revision]() {
+                    if (revision == m_revision)
+                        ensureSecondary();
+                }, Qt::QueuedConnection);
+            }
             break;
         }
     }
@@ -507,6 +515,8 @@ void SubtitleFinder::onInputChanged(bool hasInput)
     m_queue.clear();
     m_loadingId.clear();
     m_loadedIds.clear();
+    m_selectHash.clear();
+    m_selectAlongside = false;
     m_titleResults.clear();
     // (a title search for the media before: its answer is dropped)
     ++m_titleRevision;

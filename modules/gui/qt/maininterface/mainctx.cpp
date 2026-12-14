@@ -2870,6 +2870,11 @@ QString MainCtx::redesignFontFamily() const
     return RedesignMenuStyle::fontFamily();
 }
 
+QString MainCtx::redesignMonoFontFamily() const
+{
+    return RedesignMenuStyle::monoFontFamily();
+}
+
 MainCtx::MainInterfaceMode MainCtx::getEffectiveMainInterfaceMode() const {
     //priority applies across modes
     if (m_mainInterfaceModes & MainCtx::MAININTERFACE_MODE_MINIMAL)

@@ -262,6 +262,7 @@ class MainCtx : public QObject, public QMLSingleton<MainCtx>
     Q_PROPERTY(MainInterfaceMode initialEffectiveMainInterfaceMode READ getInitialEffectiveMainInterfaceMode CONSTANT FINAL)
     Q_PROPERTY(QString volumeSliderColors READ volumeSliderColors CONSTANT FINAL)
     Q_PROPERTY(QString redesignFontFamily READ redesignFontFamily CONSTANT FINAL)
+    Q_PROPERTY(QString redesignMonoFontFamily READ redesignMonoFontFamily CONSTANT FINAL)
 
     //Property to get Operating System info
     Q_PROPERTY(OsType osName READ getOSName CONSTANT)
@@ -774,6 +775,7 @@ public:
 
     Q_INVOKABLE QString volumeSliderColors() const;
     QString redesignFontFamily() const;
+    QString redesignMonoFontFamily() const;
 
     Q_INVOKABLE static double dp(const double px, const double scale);
     Q_INVOKABLE double dp(const double px) const;

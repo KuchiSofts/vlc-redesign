@@ -123,8 +123,10 @@ Found parseMediaBrowserDiscoverReply(const QByteArray &packet, bool emby);
 
 QUrl tvheadendPlaylistUrl(const QString &base);
 QUrl tvheadendGuideUrl(const QString &base);
-// the playlist with each stream's address carrying the user
-QByteArray tvheadendWithUser(const QByteArray &m3u, const QString &username, const QString &password);
+// the playlist with each stream's address carrying the user (only streams on
+// the server's own origin when base is given)
+QByteArray tvheadendWithUser(const QByteArray &m3u, const QString &username, const QString &password,
+                             const QString &base = {});
 
 // ---------------------------------------------------------------------------
 // Channels DVR: its M3U and XMLTV (no account on the network)

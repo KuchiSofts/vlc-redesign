@@ -2025,7 +2025,7 @@ bool Service::downloadServer(const SourceConfig& cfg, SourceState& state)
         const HttpReply guide = m_host.call(call);
         if (guide.status == 200 && guide.error.isEmpty() && !guide.body.isEmpty())
             writeAll(guidePath, guide.body);
-        const QByteArray m3u = tvh ? servers::tvheadendWithUser(playlist.body, cfg.username, cfg.password) : playlist.body;
+        const QByteArray m3u = tvh ? servers::tvheadendWithUser(playlist.body, cfg.username, cfg.password, base) : playlist.body;
         m_host.debug(QStringLiteral("%1: its playlist and guide in %2 ms").arg(cfg.kind).arg(took.elapsed()));
         return writeAll(playlistPath, m3uNamingGuide(m3u, guideUrl));
     }

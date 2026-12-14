@@ -131,6 +131,7 @@ Popup {
             if (event.key === Qt.Key_Escape) {
                 root._escaped = true
                 sayTimer.stop()
+                event.accepted = true
             }
         }
         // (a popup: not under the mirrored interface, right to left)

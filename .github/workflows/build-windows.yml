@@ -96,7 +96,9 @@ jobs:
       - name: Build
         run: |
           mkdir -p out qt-tools
-          chmod 777 qt-tools
+          # (restored by the cache as the runner's user: the image's user
+          # writes into it too, contrib/bin and contrib/lib link there)
+          chmod -R a+rwX qt-tools
           docker run --rm -u root -v vlc-build:/build vlc-win64-redesign chown videolan:videolan /build
           # the image's user is not the runner's: let it write the package
           # (and the symbol maps)
@@ -219,7 +221,9 @@ jobs:
       - name: Build
         run: |
           mkdir -p out qt-tools
-          chmod 777 qt-tools
+          # (restored by the cache as the runner's user: the image's user
+          # writes into it too, contrib/bin and contrib/lib link there)
+          chmod -R a+rwX qt-tools
           # (the image has a /build of its own, which fills an empty volume:
           # a file keeps the volume's owner)
           docker run --rm -u root -v vlc-build:/build vlc-winarm64-redesign sh -c 'chown videolan:videolan /build && touch /build/.volume'

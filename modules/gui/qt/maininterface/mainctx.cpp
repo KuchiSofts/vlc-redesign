@@ -2495,12 +2495,22 @@ void MainCtx::clearPaletteGuard()
 
 void MainCtx::paletteTrustRules()
 {
+    m_paletteRulesPreview = false;
     if (!m_paletteRulesOff)
         return;
     m_paletteRulesOff = false;
     m_paletteGuardBase = 0;
     setSettingValue(QStringLiteral("redesign/theme-guard"), 0);
     emit paletteChanged();
+}
+
+void MainCtx::previewPaletteRules(bool on)
+{
+    if (m_paletteRulesPreview == on)
+        return;
+    m_paletteRulesPreview = on;
+    if (m_paletteRulesOff)
+        emit paletteChanged();
 }
 
 namespace
@@ -2599,7 +2609,7 @@ QStringList MainCtx::paletteIconNames() const
 QVariantList MainCtx::paletteElementRules() const
 {
     QVariantList rules;
-    if (m_paletteRulesOff)
+    if (m_paletteRulesOff && !m_paletteRulesPreview)
         return rules;
     const QList<RedesignPalette::ElementRule> &list = paletteDark() ? m_paletteScheme.darkElements
                                                                     : m_paletteScheme.lightElements;
@@ -2691,7 +2701,10 @@ void MainCtx::savePalette(const QString &choice, const QString &theme)
     if (m_paletteRulesOff)
         paletteTrustRules();
     else
+    {
+        m_paletteRulesPreview = false;
         setSettingValue(QStringLiteral("redesign/theme-guard"), 0);
+    }
 }
 
 void MainCtx::restorePalette()

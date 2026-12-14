@@ -482,10 +482,10 @@ Window {
         if (!visible)
             return
         MainCtx.previewPalette("custom", text)
-        // rules a start left off: a change made here turns them on again (or
-        // it would not be seen), once the changed theme is the one shown
+        // rules a start left off: a change made here previews them (without
+        // clearing the guard until Apply), once the changed theme is shown
         if (_userChanged && MainCtx.paletteRulesOff)
-            MainCtx.paletteTrustRules()
+            MainCtx.previewPaletteRules(true)
         // (compared as colors: the choice may be "system")
         const accent = values["accent"]
         if (accent === undefined)
@@ -720,6 +720,7 @@ Window {
             previewTimer.stop()
             codeCheck.stop()
             VLCStyle.themePicking = false
+            MainCtx.previewPaletteRules(false)
             themeBridge.cancel()
         }
     }
@@ -737,6 +738,7 @@ Window {
         if (_quitting)
             return
         if (!_applied) {
+            MainCtx.previewPaletteRules(false)
             MainCtx.previewPalette(_startPalette, _startTheme)
             VLCStyle.redesign.accentChoice = _startAccent
         }

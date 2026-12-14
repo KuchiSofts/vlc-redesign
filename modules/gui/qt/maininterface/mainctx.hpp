@@ -410,6 +410,7 @@ public:
     QVariantList paletteElementRules() const;
     bool paletteRulesOff() const { return m_paletteRulesOff; }
     Q_INVOKABLE void paletteTrustRules();
+    Q_INVOKABLE void previewPaletteRules(bool on);
     // the theme's rules were given to elements that came (ThemeStyler: the
     // start, a page opened, a list's new rows): the guard's clock starts
     // again
@@ -859,6 +860,7 @@ protected:
     RedesignPalette::Tint m_paletteTint;
     RedesignPalette::Theme m_paletteScheme;
     bool m_paletteRulesOff = false;
+    bool m_paletteRulesPreview = false;
     bool m_paletteGuardArmed = false;
     // the starts in a row that did not end well, as the settings had them
     // when this one began

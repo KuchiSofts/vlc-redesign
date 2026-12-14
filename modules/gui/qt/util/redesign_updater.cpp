@@ -356,11 +356,28 @@ bool trustedUrl(const QString &address)
 {
     const QUrl url(address);
     const QString host = url.host().toLower();
+    static const QString prefix = QStringLiteral("/" VLC_REDESIGN_REPO "/releases/download/");
+    const QString path = url.path();
+    const QString encodedPath = url.path(QUrl::FullyEncoded);
     if (url.isValid() && url.scheme() == QLatin1String("https") && url.userInfo().isEmpty()
+        && !url.hasQuery() && !url.hasFragment()
         && url.port(443) == 443 && host == QLatin1String("github.com")
-        && url.path().startsWith(QLatin1String("/" VLC_REDESIGN_REPO "/releases/download/"), Qt::CaseInsensitive)
-        && !url.path().contains(QLatin1String("/../")))
-        return true;
+        && path.startsWith(prefix, Qt::CaseInsensitive)
+        && !path.contains(QLatin1Char('\\'))
+        && !encodedPath.contains(QLatin1String("%2f"), Qt::CaseInsensitive)
+        && !encodedPath.contains(QLatin1String("%5c"), Qt::CaseInsensitive)
+        && !encodedPath.contains(QLatin1String("%2e"), Qt::CaseInsensitive))
+    {
+        const QStringList rest = path.mid(prefix.size()).split(QLatin1Char('/'));
+        if (rest.size() == 2) {
+            bool ok = true;
+            for (const QString &part : rest)
+                if (part.isEmpty() || part == QLatin1String(".") || part == QLatin1String(".."))
+                    ok = false;
+            if (ok)
+                return true;
+        }
+    }
 #if !defined(NDEBUG) && defined(VLC_REDESIGN_UPDATE_TEST_SERVER)
     // the test server's own files
     const QUrl api(testApi());
@@ -501,6 +518,9 @@ HttpRequest githubRequest(const QString &url, qsizetype maxBytes, int timeoutMs)
     request.url = QUrl(url);
     request.maxBytes = maxBytes;
     request.timeoutMs = timeoutMs;
+    // Cap the whole request too (large downloads raise this to downloadDeadlineMs)
+    // so a slow-drip response cannot hold Checking/Downloading forever.
+    request.deadlineMs = std::max(timeoutMs * 3, 60 * 1000);
     // GitHub refuses API requests without a User-Agent
     request.headers.append(qMakePair(QByteArray("User-Agent"), QByteArray("VLC-Redesign/" VLC_REDESIGN_VERSION)));
     request.headers.append(qMakePair(QByteArray("Accept"), QByteArray("application/vnd.github+json")));

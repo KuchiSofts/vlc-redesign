@@ -1406,7 +1406,7 @@ void Service::loadGuides(bool download, const QStringList& onlySources, bool for
             if (!guide.error.isEmpty() && guide.programmes.isEmpty())
                 data->error = guide.error;
             if (guide.truncated)
-                m_host.debug(QStringLiteral("a guide cut at its most programmes kept (2,000,000)"));
+                m_host.debug(QStringLiteral("a guide cut at its most programmes kept"));
             // the descriptions to a file of their own, the rest kept; a new
             // file each time: the last one may be open for a reading
             index.descName = QFileInfo(base).fileName()

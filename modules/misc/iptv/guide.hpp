@@ -61,6 +61,9 @@ struct GuideFilter
     QSet<QString> languages;
     // set from another thread to stop the reading (VLC quitting)
     const std::atomic<bool>* cancel = nullptr;
+    // the most programmes kept: a guide past it is cut there (an enormous or
+    // hostile one), what was read kept
+    qsizetype maxProgrammes = 2000000;
 };
 
 // A gzip-compressed device read inflated, a piece at a time: a guide of

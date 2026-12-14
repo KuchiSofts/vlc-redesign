@@ -361,7 +361,6 @@ Guide parseXmltv(QIODevice& device, const GuideFilter& filter)
 
     // Bounds on what a hostile guide (a small gzip inflating to gigabytes of
     // short tags or huge texts) can keep in memory; real guides stay far below.
-    constexpr qsizetype kMaxProgrammes = 2000000;
     constexpr qsizetype kMaxIdEntries = 250000;
     constexpr qsizetype kMaxLanguages = 256;
     constexpr qsizetype kMaxKeyLen = 512;
@@ -407,7 +406,7 @@ Guide parseXmltv(QIODevice& device, const GuideFilter& filter)
                 {
                     const QString name = xml.readElementText();
                     const QString nameKey = name.size() <= kMaxKeyLen ? guideKey(name) : QString();
-                    if (!nameKey.isEmpty() && guide.idByName.size() < kMaxIdEntries)
+                    if (!nameKey.isEmpty() && !idKey.isEmpty() && guide.idByName.size() < kMaxIdEntries)
                         guide.idByName.insert(nameKey, idKey);
                     if (key.isEmpty() && !nameKey.isEmpty() && filter.keys.contains(nameKey))
                         key = nameKey;
@@ -500,7 +499,7 @@ Guide parseXmltv(QIODevice& device, const GuideFilter& filter)
             if (!filter.languages.isEmpty() && !p.language.isEmpty()
                 && !filter.languages.contains(p.language))
                 continue;
-            if (keptProgrammes >= kMaxProgrammes)
+            if (keptProgrammes >= filter.maxProgrammes)
             {
                 // (cut there: what was read stays, and is indexed once)
                 tooMany = true;

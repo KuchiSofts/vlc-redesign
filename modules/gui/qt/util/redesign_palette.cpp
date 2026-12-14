@@ -978,6 +978,14 @@ QString withElementProperty(const QString &text, const QString &selector, const 
     }
 
     const QRegularExpression named(QStringLiteral("%1\\s*:").arg(QRegularExpression::escape(name)));
+    // (a declaration of its own: first in the block or after a ';', not the end
+    // of a longer name, width in implicitWidth, nor words in another's value)
+    const auto startsDeclaration = [](const QString& body, qsizetype at) {
+        qsizetype k = at - 1;
+        while (k >= 0 && body.at(k).isSpace())
+            --k;
+        return k < 0 || body.at(k) == QLatin1Char(';');
+    };
     if (remove)
     {
         bool removedBlock = false;
@@ -990,9 +998,7 @@ QString withElementProperty(const QString &text, const QString &selector, const 
             for (QRegularExpressionMatchIterator it = named.globalMatch(body); it.hasNext();)
             {
                 const qsizetype at = it.next().capturedStart();
-                // (its own name, not the end of a longer one: width in implicitWidth)
-                if (at > 0 && (body.at(at - 1).isLetterOrNumber() || body.at(at - 1) == QLatin1Char('-')
-                               || body.at(at - 1) == QLatin1Char('.') || body.at(at - 1) == QLatin1Char('_')))
+                if (!startsDeclaration(body, at))
                     continue;
                 matches.append(at);
             }
@@ -1045,9 +1051,7 @@ QString withElementProperty(const QString &text, const QString &selector, const 
     for (QRegularExpressionMatchIterator it = named.globalMatch(body); it.hasNext();)
     {
         const qsizetype at = it.next().capturedStart();
-        // (its own name, not the end of a longer one: width in implicitWidth)
-        if (at > 0 && (body.at(at - 1).isLetterOrNumber() || body.at(at - 1) == QLatin1Char('-')
-                       || body.at(at - 1) == QLatin1Char('.') || body.at(at - 1) == QLatin1Char('_')))
+        if (!startsDeclaration(body, at))
             continue;
         found = at;
     }

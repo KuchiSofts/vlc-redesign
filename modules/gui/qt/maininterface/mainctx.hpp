@@ -1004,6 +1004,7 @@ protected:
     bool isHotkeyOf(const char *action, int vlcKey) const;
 
     std::unique_ptr<ModelRecoveryAgent> m_playlistRecoveryAgent;
+    QMetaObject::Connection m_closeOnStopConnection;
 
 public slots:
     void toggleToolbarMenu();

@@ -1818,11 +1818,14 @@ void MainCtx::onWindowClose( QWindow* )
     //from the main window is still valid.
     //vlc_window_ReportClose is currently stubbed
     if (playerController && playerController->hasVideoOutput()) {
-        connect(playerController, &PlayerController::playingStateChanged, [this](PlayerController::PlayingState state){
-            if (state == PlayerController::PLAYING_STATE_STOPPED) {
-                emit askToQuit();
-            }
-        });
+        disconnect(m_closeOnStopConnection);
+        m_closeOnStopConnection = connect(playerController, &PlayerController::playingStateChanged, this,
+            [this](PlayerController::PlayingState state){
+                if (state == PlayerController::PLAYING_STATE_STOPPED) {
+                    disconnect(m_closeOnStopConnection);
+                    emit askToQuit();
+                }
+            });
         playlistController->stop();
     }
     else

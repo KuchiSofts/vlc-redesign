@@ -106,13 +106,14 @@ Item {
     Loader {
         id: themeEditorLoader
         active: false
-        sourceComponent: ThemeEditor {}
+        source: "qrc:/qt/qml/VLC/Dialogs/ThemeEditor.qml"
     }
     Connections {
         target: VLCStyle
         function onThemeEditorRequested() {
             themeEditorLoader.active = true
-            themeEditorLoader.item.openWith(MainCtx.paletteChoice, MainCtx.paletteTheme, VLCStyle.redesign.accent)
+            if (themeEditorLoader.item)
+                themeEditorLoader.item.openWith(MainCtx.paletteChoice, MainCtx.paletteTheme, VLCStyle.redesign.accent)
         }
     }
     ThemeElementPicker {

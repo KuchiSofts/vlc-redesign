@@ -45,6 +45,8 @@ struct Guide
     // the languages of the titles the guide gives
     QSet<QString> languages;
     QString error;
+    // cut at the most programmes kept (an enormous or hostile guide)
+    bool truncated = false;
 };
 
 // What the guide is asked to keep

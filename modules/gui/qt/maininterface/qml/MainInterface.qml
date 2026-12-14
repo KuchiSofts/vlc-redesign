@@ -141,7 +141,7 @@ Item {
             if (wantNow)
                 needed = true
             else
-                Qt.callLater(MainCtx.paletteRulesApplied)
+                Qt.callLater(() => MainCtx.paletteRulesApplied())
         }
         active: needed || wantNow
         visible: false

@@ -19,6 +19,7 @@
 #include <QEvent>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QFontMetricsF>
 #include <QGuiApplication>
 #include <QImage>
@@ -405,26 +406,41 @@ QVariantList ThemeEditorController::builtInThemes() const
 
 QString ThemeEditorController::readFile(const QString &path) const
 {
-    QFile file(path);
-    if (path.isEmpty() || file.size() > maxThemeSize || !file.open(QIODevice::ReadOnly))
+    if (path.isEmpty())
         return {};
-    return QString::fromUtf8(file.readAll());
+    const QFileInfo info(path);
+    if (!info.isFile() || info.size() > maxThemeSize)
+        return {};
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly) || file.isSequential())
+        return {};
+    const QByteArray bytes = file.read(maxThemeSize + 1);
+    if (bytes.size() > maxThemeSize)
+        return {};
+    return QString::fromUtf8(bytes);
 }
 
 QString ThemeEditorController::iconData(const QString &path) const
 {
     // (a picture the user chose on this computer: read here, once, and kept
     // in the theme as a small PNG; the theme itself never names a file)
-    QFile file(path);
-    if (path.isEmpty() || file.size() > 8 * 1024 * 1024)
+    constexpr qint64 maxIconFileSize = 8 * 1024 * 1024;
+    if (path.isEmpty())
         return {};
-    QImageReader reader(path);
+    const QFileInfo info(path);
+    if (!info.isFile() || info.size() > maxIconFileSize)
+        return {};
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly) || file.isSequential() || file.size() > maxIconFileSize)
+        return {};
+    QImageReader reader(&file);
     // (pictures made of pixels only: a drawing (SVG) can hold another file of
     // this computer, which would then be in a theme its user shares)
     static const QList<QByteArray> formats = { "png", "jpg", "jpeg", "bmp" };
+    if (!formats.contains(reader.format().toLower()))
+        return {};
     const QSize size = reader.size();
-    if (!formats.contains(reader.format().toLower()) || !size.isValid() || size.isEmpty()
-        || size.width() > 8192 || size.height() > 8192)
+    if (!size.isValid() || size.isEmpty() || size.width() > 8192 || size.height() > 8192)
         return {};
     // (made smaller, never larger: a small icon stays sharp)
     const int side = 96;

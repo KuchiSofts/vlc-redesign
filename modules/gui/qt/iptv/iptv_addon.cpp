@@ -340,8 +340,8 @@ IptvAddon::IptvAddon(qt_intf_t* intf, QObject* parent)
         QSet<QString> ended;
         for (auto it = m_nowNext.begin(); it != m_nowNext.end();)
         {
-            const qint64 stop = it->value(QStringLiteral("now")).toMap().value(QStringLiteral("stop")).toLongLong();
-            const qint64 nextStart = it->value(QStringLiteral("next")).toMap().value(QStringLiteral("start")).toLongLong();
+            const qint64 stop = it->data.value(QStringLiteral("now")).toMap().value(QStringLiteral("stop")).toLongLong();
+            const qint64 nextStart = it->data.value(QStringLiteral("next")).toMap().value(QStringLiteral("start")).toLongLong();
             if ((stop > 0 && stop <= m_now) || (stop == 0 && nextStart > 0 && nextStart <= m_now))
             {
                 ended.insert(it.key());
@@ -461,6 +461,8 @@ void IptvAddon::load()
 void IptvAddon::unload()
 {
     m_clock.stop();
+    m_nowNextTimer.stop();
+    m_sourcesSoon.stop();
     // the requests on their way end first: stopped (a download or a call of
     // a server would run to its timeout, or hang), then waited for
     {
@@ -469,6 +471,9 @@ void IptvAddon::unload()
             m_bridge->object->stop(m_bridge->object);
     }
     m_pool.waitForDone();
+    m_nowNext.clear();
+    m_nowNextWanted.clear();
+    m_answers.clear();
     QWriteLocker guard(&m_bridge->lock);
     if (!m_bridge->object)
         return;
@@ -702,9 +707,12 @@ void IptvAddon::loadChannels()
 
 QVariantMap IptvAddon::nowNextOf(const QString& key)
 {
-    auto it = m_nowNext.constFind(key);
-    if (it != m_nowNext.cend())
-        return *it;
+    auto it = m_nowNext.find(key);
+    if (it != m_nowNext.end())
+    {
+        it->touched = ++m_nowNextUse;
+        return it->data;
+    }
     if (m_enabled && !m_nowNextWanted.contains(key))
     {
         m_nowNextWanted.insert(key);
@@ -751,8 +759,29 @@ void IptvAddon::fetchNowNext()
         for (const QString& key : keys)
         {
             // known now, even when nothing is on (no question again)
-            m_nowNext.insert(key, channels.value(key).toObject().toVariantMap());
+            m_nowNext.insert(key, { channels.value(key).toObject().toVariantMap(), ++m_nowNextUse });
             changed.insert(key);
+        }
+        // Keep the cache bounded when scrolling through large playlists,
+        // evicting the least recently used entries while keeping the active channel.
+        constexpr int maxNowNextEntries = 2048;
+        if (m_nowNext.size() > maxNowNextEntries)
+        {
+            constexpr int target = maxNowNextEntries * 3 / 4;
+            QVector<quint64> ages;
+            ages.reserve(m_nowNext.size());
+            for (auto it = m_nowNext.cbegin(); it != m_nowNext.cend(); ++it)
+                ages.append(it->touched);
+            const qsizetype cutIndex = ages.size() - target;
+            std::nth_element(ages.begin(), ages.begin() + cutIndex, ages.end());
+            const quint64 cutoff = ages.at(cutIndex);
+            for (auto it = m_nowNext.begin(); it != m_nowNext.end();)
+            {
+                if (it->touched < cutoff && it.key() != m_currentKey)
+                    it = m_nowNext.erase(it);
+                else
+                    ++it;
+            }
         }
         m_channelModel->nowNextChanged(changed);
         m_playerModel->nowNextChanged(changed);

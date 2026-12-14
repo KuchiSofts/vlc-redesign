@@ -365,7 +365,13 @@ private:
     IptvChannelModel* m_channelModel = nullptr;
     IptvChannelModel* m_playerModel = nullptr;
 
-    QHash<QString, QVariantMap> m_nowNext;
+    struct NowNextEntry
+    {
+        QVariantMap data;
+        quint64 touched = 0;
+    };
+    QHash<QString, NowNextEntry> m_nowNext;
+    quint64 m_nowNextUse = 0;
     QSet<QString> m_nowNextWanted;
     QTimer m_nowNextTimer;
     // a download's progress: sourcesChanged gathered (onEvent)

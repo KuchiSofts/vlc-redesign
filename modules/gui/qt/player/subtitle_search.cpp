@@ -1492,12 +1492,18 @@ void SubtitleSearch::download(const QString &id, const QString &folder, bool pru
     const QString pruneRoot = prune ? QFileInfo(folder).absolutePath() : QString();
     // "<release>-<id>.<language>.<ext>": VLC reads the language from the name
     QString release = result.release;
-    release.replace(QRegularExpression(QStringLiteral(R"([\\/:*?"<>|\s\p{Cc}]+)")), QStringLiteral("."));
+    static const QRegularExpression unsafeChars(QStringLiteral(R"([\\/:*?"<>|\s\p{Cc}]+)"));
+    release.replace(unsafeChars, QStringLiteral("."));
+    while (release.contains(QLatin1String("..")))
+        release.replace(QLatin1String(".."), QLatin1String("."));
+    while (release.startsWith(QLatin1Char('.')))
+        release.remove(0, 1);
     release = release.left(80);
-    // (a name Windows keeps for a device, "Aux.Some.Film.2022..." read as AUX
-    // before Windows 11, could not be saved)
-    static const QRegularExpression deviceName(QStringLiteral(R"(^(con|prn|aux|nul|com\d|lpt\d)(\.|$))"),
-                                               QRegularExpression::CaseInsensitiveOption);
+    // (a name Windows keeps for a device, "Aux.Some.Film.2022...", CONIN$,
+    // CONOUT$, COM1-9/¹²³, LPT1-9/¹²³, could not be saved)
+    static const QRegularExpression deviceName(
+        QStringLiteral(R"(^(con|prn|aux|nul|conin\$|conout\$|(?:com|lpt)[0-9\x{00B9}\x{00B2}\x{00B3}])(\.|$))"),
+        QRegularExpression::CaseInsensitiveOption);
     if (deviceName.match(release).hasMatch())
         release.prepend(QLatin1Char('_'));
     // (the id comes from the service's answer: nothing of a path in it)

@@ -518,8 +518,8 @@ HttpRequest githubRequest(const QString &url, qsizetype maxBytes, int timeoutMs)
     request.url = QUrl(url);
     request.maxBytes = maxBytes;
     request.timeoutMs = timeoutMs;
-    // Cap the whole request too (large downloads raise this to downloadDeadlineMs)
-    // so a slow-drip response cannot hold Checking/Downloading forever.
+    // the whole request capped too (the releases list and the downloads raise
+    // it): a slow-drip answer cannot hold Checking or Downloading forever
     request.deadlineMs = std::max(timeoutMs * 3, 60 * 1000);
     // GitHub refuses API requests without a User-Agent
     request.headers.append(qMakePair(QByteArray("User-Agent"), QByteArray("VLC-Redesign/" VLC_REDESIGN_VERSION)));
@@ -1160,7 +1160,11 @@ void RedesignUpdater::check(bool manual)
     if (!testApi().isEmpty())
         url = testApi();
 #endif
-    httpRequestAsync(this, githubRequest(url, releasesMaxBytes, 20000),
+    HttpRequest releases = githubRequest(url, releasesMaxBytes, 20000);
+    // (the list of a package install is megabytes, sent uncompressed: a slow
+    // link takes minutes, a stalled one still ends at the 20 s without data)
+    releases.deadlineMs = 5 * 60 * 1000;
+    httpRequestAsync(this, releases,
                      [this](const HttpResponse &response) {
         // (an update staged before became Ready meanwhile: it stays so)
         if (m_state != Checking)

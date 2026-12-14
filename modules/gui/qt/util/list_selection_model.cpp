@@ -23,31 +23,37 @@ ListSelectionModel::ListSelectionModel(QAbstractItemModel *model, QObject *paren
     : QItemSelectionModel{model, parent}
 {
     connect(this, &QItemSelectionModel::modelChanged, this, [this](const QAbstractItemModel * const model) {
-        if (m_oldModel)
-        {
-            m_oldModel->disconnect(this);
-        }
-
-        m_oldModel = model;
-
-        if (model)
-        {
-            // For some reason, even if QItemSelectionModel changes its selection based on the changes
-            // in the target model it does not emit changed signal itself.
-            connect(model, &QAbstractItemModel::rowsAboutToBeRemoved, this, &ListSelectionModel::invalidateCache);
-            connect(model, &QAbstractItemModel::rowsAboutToBeInserted, this, &ListSelectionModel::invalidateCache);
-            connect(model, &QAbstractItemModel::rowsAboutToBeMoved, this, &ListSelectionModel::invalidateCache);
-            connect(model, &QAbstractItemModel::layoutChanged, this, &ListSelectionModel::invalidateCache);
-            connect(model, &QAbstractItemModel::modelReset, this, &ListSelectionModel::invalidateCache);
-        }
-
-        invalidateCache();
+        connectModel(model);
+        onModelReset();
     });
 
     connect(this, &QItemSelectionModel::selectionChanged, this, &ListSelectionModel::invalidateCache);
 
     connect(this, &QItemSelectionModel::selectionChanged, this, &ListSelectionModel::_selectionChanged);
     connect(this, &QItemSelectionModel::currentChanged, this, &ListSelectionModel::_currentChanged);
+
+    if (model)
+        connectModel(model);
+}
+
+void ListSelectionModel::connectModel(const QAbstractItemModel *model)
+{
+    if (m_oldModel)
+        m_oldModel->disconnect(this);
+
+    m_oldModel = model;
+
+    if (model)
+    {
+        // QItemSelectionModel updates its internal selection on model structural
+        // changes without emitting selectionChanged(), so refresh cached flat
+        // indices and notify QML bindings after the model change completes.
+        connect(model, &QAbstractItemModel::rowsRemoved, this, &ListSelectionModel::onModelUpdated);
+        connect(model, &QAbstractItemModel::rowsInserted, this, &ListSelectionModel::onModelUpdated);
+        connect(model, &QAbstractItemModel::rowsMoved, this, &ListSelectionModel::onModelUpdated);
+        connect(model, &QAbstractItemModel::layoutChanged, this, &ListSelectionModel::onModelUpdated);
+        connect(model, &QAbstractItemModel::modelReset, this, &ListSelectionModel::onModelReset);
+    }
 }
 
 int ListSelectionModel::currentIndexInt() const
@@ -180,4 +186,19 @@ void ListSelectionModel::updateSortedSelectedIndexes() const
 void ListSelectionModel::invalidateCache() const
 {
     m_cache.status = Cache::Invalid;
+}
+
+void ListSelectionModel::onModelUpdated()
+{
+    m_shiftIndex = -1;
+    invalidateCache();
+    emit _selectionChanged();
+}
+
+void ListSelectionModel::onModelReset()
+{
+    m_shiftIndex = -1;
+    invalidateCache();
+    emit _selectionChanged();
+    emit _currentChanged();
 }

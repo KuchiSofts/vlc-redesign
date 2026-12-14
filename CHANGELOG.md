@@ -43,6 +43,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   every 2 seconds.
 - **Android: subtitles read off the main thread**: one sent from Remote Access, and the check of the files
   beside a video, no longer made the picture stutter.
+- **Theme editor: Escape in the colour picker closes only the picker**; a held Escape no longer cancels the editor.
+- **Theme editor: a typed value is kept** when Apply, Copy or Export is clicked without Enter first.
+- **Theme editor: removing a property removes it everywhere** in the theme, and only real declarations.
+- **Theme editor: importing a theme or icon from a device or pipe** is refused; reads are capped.
+- **Theme safe mode stays on while you preview**: only Apply trusts the rules again.
 - **Live TV: quitting VLC is safe and quick**: no crash after a failed server request or a local guide
   check, and no wait on a stuck channel logo.
 - **Live TV answers while its caches are cleaned**: the channel list no longer waited on old logos being removed.

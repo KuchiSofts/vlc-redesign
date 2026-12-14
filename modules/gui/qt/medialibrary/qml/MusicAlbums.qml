@@ -182,7 +182,8 @@ MainViewLoader {
 
             onActionAtIndex: (index) => {
                 if (selectionModel.selectedIndexes.length === 1) {
-                    const expanding = expandIndex === -1
+                    // (collapsing the open album: focus stays on its card)
+                    const expanding = index !== expandIndex
                     switchExpandItem(index);
 
                     if (expanding && expandItem)

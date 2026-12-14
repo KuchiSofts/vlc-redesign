@@ -139,7 +139,7 @@ Newest first. Every change is in the [changelog](CHANGELOG.md).
 - ✅ Folders: a click selects, a double click opens, Ctrl and Shift select more, as Videos and Music do: an
   option, off (discussion #300)
 - ✅ The play queue: an option in Settings, off at first, to clear it when its × closes it (discussion #300)
-- ✅ VideoLAN's master merged up to `9254a8d770`
+- ✅ VideoLAN's master merged up to `9e9e0f04d8`
 
 ### 0.9.7 (2026-12-11)
 

@@ -48,10 +48,35 @@ void ListSelectionModel::connectModel(const QAbstractItemModel *model)
         // QItemSelectionModel updates its internal selection on model structural
         // changes without emitting selectionChanged(), so refresh cached flat
         // indices and notify QML bindings after the model change completes.
-        connect(model, &QAbstractItemModel::rowsRemoved, this, &ListSelectionModel::onModelUpdated);
-        connect(model, &QAbstractItemModel::rowsInserted, this, &ListSelectionModel::onModelUpdated);
-        connect(model, &QAbstractItemModel::rowsMoved, this, &ListSelectionModel::onModelUpdated);
-        connect(model, &QAbstractItemModel::layoutChanged, this, &ListSelectionModel::onModelUpdated);
+        // (the Shift anchor follows its row: a change below it leaves the
+        // range the user is making as it was)
+        connect(model, &QAbstractItemModel::rowsRemoved, this, [this](const QModelIndex &, int first, int last) {
+            if (m_shiftIndex >= first && m_shiftIndex <= last)
+                m_shiftIndex = -1;
+            else if (m_shiftIndex > last)
+                m_shiftIndex -= last - first + 1;
+            onModelUpdated();
+        });
+        connect(model, &QAbstractItemModel::rowsInserted, this, [this](const QModelIndex &, int first, int last) {
+            if (m_shiftIndex >= first)
+                m_shiftIndex += last - first + 1;
+            onModelUpdated();
+        });
+        connect(model, &QAbstractItemModel::rowsMoved, this,
+                [this](const QModelIndex &, int start, int end, const QModelIndex &, int row) {
+            const int count = end - start + 1;
+            if (m_shiftIndex >= start && m_shiftIndex <= end)
+                m_shiftIndex += (row > end ? row - count : row) - start;
+            else if (m_shiftIndex > end && m_shiftIndex < row)
+                m_shiftIndex -= count;
+            else if (m_shiftIndex >= row && m_shiftIndex < start)
+                m_shiftIndex += count;
+            onModelUpdated();
+        });
+        connect(model, &QAbstractItemModel::layoutChanged, this, [this]() {
+            m_shiftIndex = -1;
+            onModelUpdated();
+        });
         connect(model, &QAbstractItemModel::modelReset, this, &ListSelectionModel::onModelReset);
     }
 }
@@ -190,7 +215,6 @@ void ListSelectionModel::invalidateCache() const
 
 void ListSelectionModel::onModelUpdated()
 {
-    m_shiftIndex = -1;
     invalidateCache();
     emit _selectionChanged();
 }

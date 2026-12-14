@@ -934,9 +934,8 @@ QString withElementProperty(const QString &text, const QString &selector, const 
         start = end;
     }
 
-    // the element's last block, outside any @media
-    qsizetype blockOpen = -1;
-    qsizetype blockClose = -1;
+    // the element's blocks, outside any @media
+    QList<QPair<qsizetype, qsizetype>> blocks;
     int depth = 0;
     qsizetype from = 0;
     for (qsizetype i = 0; i < plain.size(); ++i)
@@ -960,10 +959,7 @@ QString withElementProperty(const QString &text, const QString &selector, const 
             if (close < 0)
                 break;
             if (depth == 0 && head == wanted)
-            {
-                blockOpen = i;
-                blockClose = close;
-            }
+                blocks.append({ i, close });
             i = close;
             from = close + 1;
         }
@@ -971,7 +967,7 @@ QString withElementProperty(const QString &text, const QString &selector, const 
 
     QString source = text;
     const bool remove = value.trimmed().isEmpty();
-    if (blockOpen < 0)
+    if (blocks.isEmpty())
     {
         if (remove)
             return source;
@@ -981,16 +977,81 @@ QString withElementProperty(const QString &text, const QString &selector, const 
         return source;
     }
 
+    const QRegularExpression named(QStringLiteral("%1\\s*:").arg(QRegularExpression::escape(name)));
+    // (a declaration of its own: first in the block or after a ';', not the end
+    // of a longer name, width in implicitWidth, nor words in another's value)
+    const auto startsDeclaration = [](const QString& body, qsizetype at) {
+        qsizetype k = at - 1;
+        while (k >= 0 && body.at(k).isSpace())
+            --k;
+        return k < 0 || body.at(k) == QLatin1Char(';');
+    };
+    if (remove)
+    {
+        bool removedBlock = false;
+        for (qsizetype b = blocks.size() - 1; b >= 0; --b)
+        {
+            const qsizetype bOpen = blocks.at(b).first;
+            qsizetype bClose = blocks.at(b).second;
+            const QString body = plain.mid(bOpen + 1, bClose - bOpen - 1);
+            QList<qsizetype> matches;
+            for (QRegularExpressionMatchIterator it = named.globalMatch(body); it.hasNext();)
+            {
+                const qsizetype at = it.next().capturedStart();
+                if (!startsDeclaration(body, at))
+                    continue;
+                matches.append(at);
+            }
+            if (matches.isEmpty())
+                continue;
+            for (qsizetype m = matches.size() - 1; m >= 0; --m)
+            {
+                qsizetype start = bOpen + 1 + matches.at(m);
+                qsizetype end = declarationEnd(plain, start, bClose);
+                if (end < bClose)
+                    ++end;
+                else
+                    while (end > start && plain.at(end - 1).isSpace())
+                        --end;
+                // its line with it (the spaces before it, the line break after it)
+                while (start > bOpen + 1 && (plain.at(start - 1) == QLatin1Char(' ') || plain.at(start - 1) == QLatin1Char('\t')))
+                    --start;
+                if (end < source.size() && source.at(end) == QLatin1Char('\n'))
+                    ++end;
+                source.remove(start, end - start);
+                plain.remove(start, end - start);
+                bClose -= (end - start);
+            }
+            // the block left empty goes too
+            if (bClose > bOpen && source.mid(bOpen + 1, bClose - bOpen - 1).trimmed().isEmpty())
+            {
+                qsizetype headStart = bOpen;
+                while (headStart > 0 && source.at(headStart - 1) != QLatin1Char('}')
+                       && source.at(headStart - 1) != QLatin1Char('/'))
+                    --headStart;
+                qsizetype tail = bClose + 1;
+                if (tail < source.size() && source.at(tail) == QLatin1Char('\n'))
+                    ++tail;
+                source.remove(headStart, tail - headStart);
+                plain.remove(headStart, tail - headStart);
+                removedBlock = true;
+            }
+        }
+        if (removedBlock)
+            while (source.endsWith(QLatin1String("\n\n")))
+                source.chop(1);
+        return source;
+    }
+
+    const qsizetype blockOpen = blocks.last().first;
+    const qsizetype blockClose = blocks.last().second;
     // the property where the block has it (its last time)
     const QString body = plain.mid(blockOpen + 1, blockClose - blockOpen - 1);
-    const QRegularExpression named(QStringLiteral("%1\\s*:").arg(QRegularExpression::escape(name)));
     qsizetype found = -1;
     for (QRegularExpressionMatchIterator it = named.globalMatch(body); it.hasNext();)
     {
         const qsizetype at = it.next().capturedStart();
-        // (its own name, not the end of a longer one: width in implicitWidth)
-        if (at > 0 && (body.at(at - 1).isLetterOrNumber() || body.at(at - 1) == QLatin1Char('-')
-                       || body.at(at - 1) == QLatin1Char('.') || body.at(at - 1) == QLatin1Char('_')))
+        if (!startsDeclaration(body, at))
             continue;
         found = at;
     }
@@ -1003,36 +1064,9 @@ QString withElementProperty(const QString &text, const QString &selector, const 
         else
             while (end > start && plain.at(end - 1).isSpace())
                 --end;
-        if (remove)
-        {
-            // its line with it (the spaces before it, the line break after it)
-            while (start > blockOpen + 1 && (plain.at(start - 1) == QLatin1Char(' ') || plain.at(start - 1) == QLatin1Char('\t')))
-                --start;
-            if (end < source.size() && source.at(end) == QLatin1Char('\n'))
-                ++end;
-            source.remove(start, end - start);
-            // the block left empty goes too
-            const qsizetype close = source.indexOf(QLatin1Char('}'), blockOpen);
-            if (close > blockOpen && source.mid(blockOpen + 1, close - blockOpen - 1).trimmed().isEmpty())
-            {
-                qsizetype headStart = blockOpen;
-                while (headStart > 0 && source.at(headStart - 1) != QLatin1Char('}')
-                       && source.at(headStart - 1) != QLatin1Char('/'))
-                    --headStart;
-                qsizetype tail = close + 1;
-                if (tail < source.size() && source.at(tail) == QLatin1Char('\n'))
-                    ++tail;
-                source.remove(headStart, tail - headStart);
-                while (source.endsWith(QLatin1String("\n\n")))
-                    source.chop(1);
-            }
-            return source;
-        }
         source.replace(start, end - start, declaration);
         return source;
     }
-    if (remove)
-        return source;
 
     // added at the block's end, indented as its declarations
     static const QRegularExpression indentOf(QStringLiteral("\\n([ \\t]*)[A-Za-z_-]"));

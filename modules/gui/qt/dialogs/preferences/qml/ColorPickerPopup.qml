@@ -49,6 +49,7 @@ Popup {
     function openWith(color) {
         initialColor = color
         _done = false
+        _escaped = false
         setColor(color, false)
         open()
     }
@@ -128,9 +129,10 @@ Popup {
 
     contentItem: FocusScope {
         Keys.onShortcutOverride: (event) => {
-            if (event.key === Qt.Key_Escape) {
+            if (event.key === Qt.Key_Escape && event.modifiers === Qt.NoModifier) {
                 root._escaped = true
                 sayTimer.stop()
+                event.accepted = true
             }
         }
         // (a popup: not under the mirrored interface, right to left)

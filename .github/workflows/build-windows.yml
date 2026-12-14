@@ -97,7 +97,9 @@ jobs:
         run: |
           mkdir -p out qt-tools
           chmod 777 qt-tools
-          docker run --rm -u root -v vlc-build:/build vlc-win64-redesign chown videolan:videolan /build
+          # (restored by the cache as the runner's user: the image's user owns
+          # it, as when it built it; contrib/bin and contrib/lib link there)
+          docker run --rm -u root -v vlc-build:/build -v "$PWD/qt-tools:/qt-tools" vlc-win64-redesign sh -c 'chown videolan:videolan /build && chown -R videolan:videolan /qt-tools'
           # the image's user is not the runner's: let it write the package
           # (and the symbol maps)
           mkdir -p symbols
@@ -221,8 +223,10 @@ jobs:
           mkdir -p out qt-tools
           chmod 777 qt-tools
           # (the image has a /build of its own, which fills an empty volume:
-          # a file keeps the volume's owner)
-          docker run --rm -u root -v vlc-build:/build vlc-winarm64-redesign sh -c 'chown videolan:videolan /build && touch /build/.volume'
+          # a file keeps the volume's owner; the Qt tools restored by the
+          # cache as the runner's user go to the image's user, as when it
+          # built them)
+          docker run --rm -u root -v vlc-build:/build -v "$PWD/qt-tools:/qt-tools" vlc-winarm64-redesign sh -c 'chown videolan:videolan /build && chown -R videolan:videolan /qt-tools && touch /build/.volume'
           chmod 777 out
           docker run --rm \
             -e ARCH=aarch64 -e CONTRIB_ARCHIVE="/cache/$CONTRIB" -e STRIP=1 -e QT_TOOLS=/qt-tools \

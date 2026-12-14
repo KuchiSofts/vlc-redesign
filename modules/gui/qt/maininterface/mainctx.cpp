@@ -2495,12 +2495,25 @@ void MainCtx::clearPaletteGuard()
 
 void MainCtx::paletteTrustRules()
 {
+    m_paletteRulesPreview = false;
     if (!m_paletteRulesOff)
         return;
     m_paletteRulesOff = false;
     m_paletteGuardBase = 0;
     setSettingValue(QStringLiteral("redesign/theme-guard"), 0);
+    // (guarded from now: the rules may already be on every element, so no
+    // new one would arm it)
+    paletteRulesApplied();
     emit paletteChanged();
+}
+
+void MainCtx::previewPaletteRules(bool on)
+{
+    if (m_paletteRulesPreview == on)
+        return;
+    m_paletteRulesPreview = on;
+    if (m_paletteRulesOff)
+        emit paletteChanged();
 }
 
 namespace
@@ -2599,7 +2612,7 @@ QStringList MainCtx::paletteIconNames() const
 QVariantList MainCtx::paletteElementRules() const
 {
     QVariantList rules;
-    if (m_paletteRulesOff)
+    if (m_paletteRulesOff && !m_paletteRulesPreview)
         return rules;
     const QList<RedesignPalette::ElementRule> &list = paletteDark() ? m_paletteScheme.darkElements
                                                                     : m_paletteScheme.lightElements;
@@ -2691,11 +2704,16 @@ void MainCtx::savePalette(const QString &choice, const QString &theme)
     if (m_paletteRulesOff)
         paletteTrustRules();
     else
+    {
+        m_paletteRulesPreview = false;
         setSettingValue(QStringLiteral("redesign/theme-guard"), 0);
+    }
 }
 
 void MainCtx::restorePalette()
 {
+    // (the saved theme: an editor's preview of the rules in safe mode ends)
+    m_paletteRulesPreview = false;
     const QString choice = getSettings()->value(QStringLiteral("redesign/palette"),
                                                 RedesignPalette::originalChoice()).toString();
     const QString theme = getSettings()->value(QStringLiteral("redesign/theme")).toString();

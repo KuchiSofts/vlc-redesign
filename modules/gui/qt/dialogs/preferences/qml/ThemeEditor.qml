@@ -157,8 +157,18 @@ Window {
         messageIsError = isError
         message = what
     }
+    // A text field that commits on editingFinished (a picked element's
+    // property, a 3-digit role hex; not the new-property fields, which wait
+    // for their Add) keeps focus when a Button is clicked:
+    // commit it before Apply, Copy or Export reads `text`
+    function _commitFocusedField() {
+        const focused = root.activeFocusItem
+        if (focused && focused !== codeArea && focused.cursorPosition !== undefined)
+            focused.focus = false
+    }
     // the theme as text, to and from the clipboard: how it is shared
     function copyTheme() {
+        _commitFocusedField()
         controller.copyText(text)
         say(qsTr("Copied. Paste it in a post to share it."), false)
     }
@@ -473,10 +483,10 @@ Window {
         if (!visible)
             return
         MainCtx.previewPalette("custom", text)
-        // rules a start left off: a change made here turns them on again (or
-        // it would not be seen), once the changed theme is the one shown
+        // rules a start left off: a change made here previews them (without
+        // clearing the guard until Apply), once the changed theme is shown
         if (_userChanged && MainCtx.paletteRulesOff)
-            MainCtx.paletteTrustRules()
+            MainCtx.previewPaletteRules(true)
         // (compared as colors: the choice may be "system")
         const accent = values["accent"]
         if (accent === undefined)
@@ -491,6 +501,7 @@ Window {
     // The theme kept (Custom), its accent with it (the one it opened with: no
     // new choice, Follow the Windows accent color stays on)
     function apply() {
+        _commitFocusedField()
         previewTimer.stop()
         preview()
         _applied = true
@@ -519,6 +530,7 @@ Window {
     }
 
     function exportTheme() {
+        _commitFocusedField()
         const file = filePicker.chooseSaveFile(qsTr("Export…"), controller.exportPath())
         if (!file)
             return
@@ -709,6 +721,7 @@ Window {
             previewTimer.stop()
             codeCheck.stop()
             VLCStyle.themePicking = false
+            MainCtx.previewPaletteRules(false)
             themeBridge.cancel()
         }
     }
@@ -726,6 +739,7 @@ Window {
         if (_quitting)
             return
         if (!_applied) {
+            MainCtx.previewPaletteRules(false)
             MainCtx.previewPalette(_startPalette, _startTheme)
             VLCStyle.redesign.accentChoice = _startAccent
         }
@@ -749,6 +763,8 @@ Window {
 
     Shortcut {
         sequences: [StandardKey.Cancel]
+        // (a held Escape that closed the colour picker never goes on to cancel the editor)
+        autoRepeat: false
         onActivated: {
             if (VLCStyle.themePicking) {
                 VLCStyle.themePicking = false

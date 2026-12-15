@@ -15,6 +15,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Linux: a build installed in `/usr/local` says "Built from source"** in a problem report, not "Linux package".
+
 ### Technical
 
 - Version 0.9.9 started (VLC_REDESIGN_VERSION).

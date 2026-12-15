@@ -722,6 +722,15 @@ bool prepareHelper(const QString &dir)
 }
 #endif
 
+// What a request of the updater found, for the log (the user is told in a
+// sentence): the transport's error, else the answer's status
+QByteArray failureOf(const HttpResponse &response)
+{
+    if (!response.error.isEmpty())
+        return response.error.toUtf8();
+    return QByteArray("HTTP ") + QByteArray::number(response.status);
+}
+
 // Where an installer (Windows) or a disk image (macOS) is saved before it is
 // run (downloadInstaller)
 QString installerFolder()
@@ -1556,6 +1565,8 @@ void RedesignUpdater::withChecksum(const QString &assetName, const QString &vers
         if (attempt != m_attempt)
             return; // cancelled
         if (!response.error.isEmpty() || response.status != 200) {
+            msg_Warn(m_intf, "update to %s: its checksums not downloaded: %s", qtu(version),
+                     failureOf(response).constData());
             setState(Failed, qtr("The update's checksum is missing; download it from the release page instead."));
             return;
         }
@@ -1571,6 +1582,8 @@ void RedesignUpdater::withChecksum(const QString &assetName, const QString &vers
             if (attempt != m_attempt)
                 return; // cancelled
             if (!signature.error.isEmpty() || signature.status == 0) {
+                msg_Warn(m_intf, "update to %s: the signature of its checksums not downloaded: %s", qtu(version),
+                         failureOf(signature).constData());
                 setState(Failed, qtr("The download failed. Check your connection and try again."));
                 return;
             }
@@ -1649,6 +1662,8 @@ void RedesignUpdater::downloadStep(int index, qint64 before, const QString &expe
             return; // cancelled
         m_cancel = {};
         if (!response.error.isEmpty() || response.status != 200) {
+            msg_Warn(m_intf, "update: file %d of %d not downloaded: %s", int(index) + 1, int(m_steps.size()),
+                     failureOf(response).constData());
             setState(Failed, qtr("The download failed. Check your connection and try again."));
             return;
         }
@@ -2131,6 +2146,7 @@ void RedesignUpdater::downloadInstaller(const QString &expectedSha256)
             return; // cancelled
         m_cancel = {};
         if (!response.error.isEmpty() || response.status != 200) {
+            msg_Warn(m_intf, "update: the installer not downloaded: %s", failureOf(response).constData());
             setState(Failed, qtr("The download failed. Try again, or download it from the release page."));
             return;
         }

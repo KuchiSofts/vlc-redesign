@@ -980,6 +980,7 @@ HttpCancel httpRequestAsync(QObject* context, HttpRequest request,
     if (registry && registry->isShutDown())
         return []() {};
 
+    const QString host = request.url.host();
     auto response = std::make_shared<HttpResponse>();
     auto state = std::make_shared<RequestState>();
     QThread* thread = QThread::create([request = std::move(request), response, state,
@@ -989,7 +990,15 @@ HttpCancel httpRequestAsync(QObject* context, HttpRequest request,
             onWorker(*response);
     });
     // The context connection drops done if context goes away first.
-    auto finished = [response, done = std::move(done)]() { done(*response); };
+    // (Why a request got no answer, in the log: its host, which names the
+    // service, and the transport's error; not a cancel, nor an answer of
+    // any status. On the thread of context, the interface's: the Live TV
+    // module's own requests are sync)
+    auto finished = [response, host, done = std::move(done)]() {
+        if (!response->error.isEmpty() && response->error != QLatin1String("Cancelled"))
+            qDebug("HTTP request to %s failed: %s", qUtf8Printable(host), qUtf8Printable(response->error));
+        done(*response);
+    };
     if (registry)
         registry->start(thread, context, std::move(finished), state);
     else

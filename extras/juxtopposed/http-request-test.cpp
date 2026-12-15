@@ -7,7 +7,8 @@
  * (extras/juxtopposed/http-test-server.py): what each server received,
  * deadlines, timeouts, cancels from another thread, sizes; the work of the
  * interface off its thread (runInBackground, an answer read on the worker
- * thread). With --shutdown, quitting: the requests cancelled, all of it
+ * thread); failures in the log, one line each.
+ * With --shutdown, quitting: the requests cancelled, all of it
  * waited for at most 5 s, a stuck worker let go with what it holds (run it
  * without the leak checker: that worker is left on purpose).
  *
@@ -149,6 +150,37 @@ static void testRules()
     put.method = "PUT";
     CHECK(httpFollowRedirect(put, 302, QUrl(QStringLiteral("https://api.example/b")), &error) && put.method == "PUT"
           && !put.body.isEmpty());
+}
+
+// Why a request of the interface failed, in the log: one line, its host
+// and the error
+static QStringList *logged = nullptr;
+static void captureMessages(QtMsgType, const QMessageLogContext &, const QString &message)
+{
+    if (logged)
+        logged->append(message);
+}
+
+static bool waitUntil(const std::function<bool()> &condition, int ms);
+
+// What an asynchronous request put in the log (messages); false when done
+// didn't get its answer within 10 s. cancel: stopped at once
+static bool requestLogged(const QUrl &url, QStringList &messages, bool cancel = false)
+{
+    QObject context;
+    auto done = std::make_shared<bool>(false);
+    HttpRequest request;
+    request.url = url;
+    messages.clear();
+    logged = &messages;
+    const QtMessageHandler previous = qInstallMessageHandler(captureMessages);
+    const HttpCancel stop = httpRequestAsync(&context, request, [done](const HttpResponse &) { *done = true; });
+    if (cancel)
+        stop();
+    const bool answered = waitUntil([&]() { return *done; }, 10000);
+    qInstallMessageHandler(previous);
+    logged = nullptr;
+    return answered;
 }
 
 // ---------------------------------------------------------------------------
@@ -545,6 +577,24 @@ static void testWorkers(const Servers *s)
     }
 }
 
+static void testLogging(const Servers *s)
+{
+    QStringList messages;
+    // (no server on port 1, or no backend in this build: a failure all the same)
+    CHECK(requestLogged(QUrl(QStringLiteral("https://127.0.0.1:1/echo?a=1")), messages));
+    const QString all = messages.join(QLatin1Char('\n'));
+    CHECK(messages.size() == 1 && all.startsWith(QLatin1String("HTTP request to 127.0.0.1 failed: "))
+          && !all.contains(QLatin1String("/echo")));
+    std::printf("a failure in the log: %s\n", qPrintable(all));
+    if (!s)
+        return;
+    // an answer (a 404 too: the caller judges its status), or a cancel, is
+    // no failure to log
+    CHECK(requestLogged(QUrl(s->url(s->first, "/echo")), messages) && messages.isEmpty());
+    CHECK(requestLogged(QUrl(s->url(s->first, "/none")), messages) && messages.isEmpty());
+    CHECK(requestLogged(QUrl(s->url(s->first, "/slow-headers?ms=3000")), messages, true) && messages.isEmpty());
+}
+
 // When the application quits: the requests cancelled, then all of them and
 // the work waited for together, at most 5 s; what still runs then let go,
 // what it holds alive. (Its own run: the stuck work is left on purpose, so
@@ -631,6 +681,7 @@ int main(int argc, char **argv)
         else
             std::printf("no HTTP backend in this build: its rules and the work off the thread only\n");
         testWorkers(network ? &servers : nullptr);
+        testLogging(network ? &servers : nullptr);
     }
     if (network)
     {

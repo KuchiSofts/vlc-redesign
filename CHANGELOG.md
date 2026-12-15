@@ -15,9 +15,16 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Linux: a build installed in `/usr/local` says "Built from source"** in a problem report, not "Linux package".
+
 ### Technical
 
 - Version 0.9.9 started (VLC_REDESIGN_VERSION).
+- An asynchronous request of the interface logs why it got no answer (`HTTP request to <host> failed: <error>`,
+  a debug line). The updater logs why a download of an update failed too (its checksums, their signature, a
+  small update, the installer): the transport's error or the HTTP status.
 
 ## [0.9.8] · 2026-12-14
 

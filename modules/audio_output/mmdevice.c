@@ -101,6 +101,8 @@ typedef struct
 
     float requested_volume; /**< Requested volume, negative if none */
     signed char requested_mute; /**< Requested mute, negative if none */
+    float session_volume; /**< Last session volume read, negative if none */
+    signed char session_mute; /**< Last session mute read, negative if none */
     enum device_acquisition_status device_status;
     _Atomic(wchar_t *) device_name; /**< device identifier to use, NULL if default */
     atomic_bool default_device_changed;
@@ -826,7 +828,10 @@ static void MMSessionMainloop(audio_output_t *aout, ISimpleAudioVolume *volume)
                 float level;
                 hr = ISimpleAudioVolume_GetMasterVolume(volume, &level);
                 if (SUCCEEDED(hr))
+                {
+                    sys->session_volume = level;
                     aout_VolumeReport(aout, cbrtf(level * sys->gain));
+                }
                 else
                     msg_Err(aout, "cannot get master volume (error 0x%lX)", hr);
                 report_volume = false;
@@ -848,7 +853,10 @@ static void MMSessionMainloop(audio_output_t *aout, ISimpleAudioVolume *volume)
                 BOOL mute;
                 hr = ISimpleAudioVolume_GetMute(volume, &mute);
                 if (SUCCEEDED(hr))
+                {
+                    sys->session_mute = mute != FALSE;
                     aout_MuteReport(aout, mute != FALSE);
+                }
                 else
                     msg_Err(aout, "cannot get mute (error 0x%lX)", hr);
                 report_mute = false;
@@ -889,6 +897,18 @@ static void MMSessionMainloop(audio_output_t *aout, ISimpleAudioVolume *volume)
                 /* The restart of the stream will be requested asynchronously */
             }
         }
+    }
+
+    /* A change from the volume mixer not read yet: the next session gets it */
+    if (volume != NULL && atomic_exchange(&sys->session_volume_changed, false))
+    {
+        float level;
+        BOOL mute;
+
+        if (SUCCEEDED(ISimpleAudioVolume_GetMasterVolume(volume, &level)))
+            sys->session_volume = level;
+        if (SUCCEEDED(ISimpleAudioVolume_GetMute(volume, &mute)))
+            sys->session_mute = mute != FALSE;
     }
 }
 
@@ -1078,6 +1098,15 @@ static HRESULT MMSession(audio_output_t *aout, IMMDeviceEnumerator *it)
     }
     else
         msg_Err(aout, "cannot activate endpoint volume (error 0x%lX)", hr);
+
+    /* The session of another device (or of the same one, reopened) starts at
+     * its own volume: 100% if Windows has none saved for it. Unless a new
+     * volume or mute was requested meanwhile, it gets the ones the previous
+     * session had, so that changing the device does not change the volume. */
+    if (sys->requested_volume < 0.f && sys->session_volume >= 0.f)
+        sys->requested_volume = sys->session_volume;
+    if (sys->requested_mute < 0 && sys->session_mute >= 0)
+        sys->requested_mute = sys->session_mute;
 
     MMSessionMainloop(aout, volume);
 
@@ -1418,6 +1447,8 @@ static int Open(vlc_object_t *obj)
     sys->gain = 1.f;
     sys->requested_volume = -1.f;
     sys->requested_mute = -1;
+    sys->session_volume = -1.f;
+    sys->session_mute = -1;
     atomic_init(&sys->default_device_changed, false);
     atomic_init(&sys->session_volume_changed, false);
 

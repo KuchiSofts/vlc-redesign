@@ -17,6 +17,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Fixed
 
+- **Windows: changing the sound device no longer sets the volume to 100 %**: plugging in headphones, docking a
+  laptop or picking another device during playback keeps the volume (and mute) you had.
 - **Linux: a build installed in `/usr/local` says "Built from source"** in a problem report, not "Linux package".
 
 ### Technical

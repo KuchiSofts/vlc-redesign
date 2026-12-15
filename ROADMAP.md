@@ -18,7 +18,7 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-14, 0.9.8 published, a full release with Android and the Samsung TV app, and its in-app update checked; 0.9.9 started).
+Updated as the work moves (last: 2026-12-15, two contributions taken for 0.9.9 and VideoLAN's master merged; 0.9.8 published, a full release with Android and the Samsung TV app).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -41,6 +41,10 @@ each reviewed before it is taken.
   reporter's confirmation is awaited
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
+- 🟡 Frame stepping held on a jog/shuttle controller: one steady message instead of one per repeat (#326)
+- ✅ A build installed in /usr/local is "Built from source" in a problem report (#324, @JBWortley)
+- ✅ Why a request or an update download failed is in the log (#325, @JBWortley)
+- ✅ VideoLAN's master merged up to `b8eca3d67d` (2026-12-15)
 
 And as the issues bring them:
 

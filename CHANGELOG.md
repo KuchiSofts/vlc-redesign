@@ -33,6 +33,9 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   out to black (two options, off by default), an item resumed while held at its end ends, the command line's
   volume up and down take one step by default, and VLC's own macOS controls redrawn. Our top bar keeps its
   own cone; an item resumed after a long hold at its end still gets its fade-out.
+- Windows build: a contrib built from source in a Windows checkout no longer stops at its checksum (upnp, and
+  Qt's tools for the build machine): `win64-docker.sh` copies the contribs' `SHA512SUMS` with LF line endings,
+  and `.gitattributes` keeps them LF in a new checkout.
 
 ## [0.9.8] · 2026-12-14
 

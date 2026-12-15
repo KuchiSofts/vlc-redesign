@@ -43,7 +43,20 @@ esac
 mkdir -p /build/vlc
 git -C /src -c safe.directory='*' ls-files -z --cached --others --exclude-standard \
     > /build/files.new
-rsync -rl --checksum --ignore-missing-args --from0 --files-from=/build/files.new /src/ /build/vlc/
+# The contribs' checksum lists are copied apart, with LF line endings: the
+# contribs' check (CHECK_SHA512) greps them for "<tarball>$", which no line
+# of a CRLF checkout (a Windows one) matches, and a contrib built from
+# source here stopped at its checksum. Written only when they differ, so
+# their time (a prerequisite of the .sum-* stamps) stays.
+grep -zv '^contrib/src/[^/]*/SHA512SUMS$' /build/files.new > /build/files.rsync || true
+rsync -rl --checksum --ignore-missing-args --from0 --files-from=/build/files.rsync /src/ /build/vlc/
+tr '\0' '\n' < /build/files.new | grep '^contrib/src/[^/]*/SHA512SUMS$' | while read -r f; do
+    # (one deleted in the checkout but not in git: left out, as rsync does)
+    [ -f "/src/$f" ] || continue
+    tr -d '\r' < "/src/$f" | cmp -s - "/build/vlc/$f" 2>/dev/null && continue
+    mkdir -p "$(dirname "/build/vlc/$f")"
+    tr -d '\r' < "/src/$f" > "/build/vlc/$f"
+done
 if [ -f /build/files.old ]; then
     tr '\0' '\n' < /build/files.old | sort > /build/files.old.txt
     tr '\0' '\n' < /build/files.new | sort > /build/files.new.txt

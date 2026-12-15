@@ -12,6 +12,9 @@ bootstrap       text eol=lf
 make-alias      text eol=lf
 autotools/config.rpath text eol=lf
 contrib/src/fxc2/fxc   text eol=lf
+# (the contribs' checksum lists: their check greps them for "<tarball>$",
+# which no line of a CRLF copy matches; all are stored with LF already)
+contrib/src/*/SHA512SUMS text eol=lf
 src/check_headers      text eol=lf
 src/check_symbols      text eol=lf
 

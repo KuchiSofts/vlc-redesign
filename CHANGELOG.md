@@ -31,6 +31,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **The TV guide scrolls more smoothly while it fills in**: it adds rows in slices under half a frame.
 - **"Up one folder" in the library no longer reads the disk** on the interface's thread (a slow network folder froze it).
 - **Live TV guide: a reminder you set shows its mark at once**, not only when the guide is opened again.
+- **Windows: the plugin cache is made after an update even when an antivirus slows the first load**, so later starts stay fast.
 
 ### Technical
 
@@ -3955,6 +3956,7 @@ the ones to watch when merging upstream, and the candidates to propose to VideoL
 | `modules/video_filter/{extract,gradfun,gradient,grain,invert,sepia,sharpen}.c` | Refuse differing input/output chromas |
 | `modules/text_renderer/freetype/freetype.c` | `freetype-fontsize` brought back; default text direction |
 | `bin/winvlc.c` | Portable language file read before the registry |
+| `bin/cachegen.c` | Windows: a watchdog ends vlc-cache-gen once no plugin has loaded for 90 s (10 minutes at most), so a hung plugin can't keep it running |
 | `src/win32/filesystem.c` | `vlc_pipe()` names pipes per process (`vlc-<pid>-<n>-<time>`), first instance only, no remote clients |
 | `src/preparser/preparser.c` | Falls back to the in-process preparser when the external one can't start |
 | `bin/Makefile.am`, `bin/meson.build` | Build the `vlc-waveform` helper |

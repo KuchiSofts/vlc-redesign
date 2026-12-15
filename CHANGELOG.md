@@ -15,6 +15,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Added
+
+- **Folders page: a folder plays or goes to the queue**: its menu, and the More options button for the page's
+  own folder, start with Play and Add to Queue. The folder goes as a whole, its subfolders too.
+
 ### Fixed
 
 - **Windows: with volume saving off, changing the sound device keeps the volume**: plugging in headphones,

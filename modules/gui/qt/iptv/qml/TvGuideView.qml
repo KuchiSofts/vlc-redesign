@@ -606,7 +606,10 @@ FocusScope {
                             focusPolicy: keyboardReachable ? Qt.TabFocus : Qt.NoFocus
                             onKeyboardReachableChanged: if (!keyboardReachable && focus) channelCell.focus = true
                             Accessible.role: Accessible.Button
+                            // (with its reminder, which the guide shows as a mark)
                             Accessible.name: (modelData.title || qsTr("Untitled")) + ", " + Iptv.timeText(modelData.start)
+                                             + (Iptv.reminders.length >= 0 && Iptv.hasReminder(row.model.key, modelData.start)
+                                                ? ", " + qsTr("Reminder Set") : "")
                             Accessible.onPressAction: cell.clicked()
                             Keys.onReturnPressed: (event) => { if (!event.isAutoRepeat) cell.clicked() }
                             Keys.onEnterPressed: (event) => { if (!event.isAutoRepeat) cell.clicked() }
@@ -703,6 +706,12 @@ FocusScope {
                                             source: visible ? SVGColorImage.colorize("qrc:///redesign/duo/info-small.svg")
                                                                          .color1(VLCStyle.redesign.accent).uri()
                                                             : ""
+                                            // what the mark means, on hover (the words of the
+                                            // player's button)
+                                            HoverHandler { id: reminderHover }
+                                            T.ToolTip.visible: reminderHover.hovered
+                                            T.ToolTip.text: qsTr("Reminder Set")
+                                            T.ToolTip.delay: 650
                                         }
                                     }
                                 }

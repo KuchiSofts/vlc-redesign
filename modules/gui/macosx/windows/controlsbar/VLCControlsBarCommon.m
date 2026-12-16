@@ -269,12 +269,16 @@
     self.artworkImageView.contentGravity = VLCImageViewContentGravityResize;
 
     if (!NSClassFromString(@"PIPViewController")) {
-        self.pipButtonWidthConstraint.constant = 0;
-        self.pipButton.hidden = YES;
+        self.pipButton.enabled = NO;
     }
 
     // Update verything post-init
     [self update];
+
+    // The overlay uses stack visibility priorities and has no controls-bar width outlet.
+    if (self.bottomBarView == nil) {
+        return;
+    }
 
     _jumpBackwardButtonOriginalWidth = self.jumpBackwardButtonWidthConstraint.constant;
     _jumpForwardButtonOriginalWidth = self.jumpForwardButtonWidthConstraint.constant;

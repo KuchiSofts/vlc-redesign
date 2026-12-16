@@ -230,6 +230,7 @@ typedef struct
 
     /* Used for buffering */
     bool        b_buffering;
+    vlc_tick_t  i_video_fade_in; /* until the first buffering is done */
     vlc_tick_t  i_buffering_extra_initial;
     vlc_tick_t  i_buffering_extra_stream;
     vlc_tick_t  i_buffering_extra_system;
@@ -242,6 +243,7 @@ typedef struct
     int         i_prev_stream_level;
 
     unsigned    cc_decoder;
+    vlc_tick_t  video_fade_out;
 
     enum vlc_mouse_pause_policy mouse_pause_policy;
 
@@ -1284,6 +1286,7 @@ static void EsOutDecodersStopBuffering(es_out_sys_t *p_sys, bool b_forced)
     msg_Dbg( p_sys->p_input, "Stream buffering done (%d ms in %d ms)",
               (int)MS_FROM_VLC_TICK(i_stream_duration), (int)MS_FROM_VLC_TICK(i_system_duration) );
     p_sys->b_buffering = false;
+    p_sys->i_video_fade_in = 0;
     p_sys->i_preroll_end = -1;
     p_sys->i_prev_stream_level = -1;
 
@@ -2669,6 +2672,7 @@ static void EsOutCreateDecoder(es_out_sys_t *p_sys, es_out_id_t *p_es)
         .sout = priv->p_sout,
         .input_type = p_sys->input_type,
         .hw_dec = priv->hw_dec,
+        .video_fade_in = p_sys->i_video_fade_in,
         .cc_decoder = p_sys->cc_decoder,
         .cbs = &decoder_cbs,
         .cbs_data = p_es,
@@ -4382,6 +4386,16 @@ static int EsOutVaPrivControlLocked(es_out_sys_t *p_sys, input_source_t *source,
         EsOutDrain(p_sys);
         return VLC_SUCCESS;
     }
+    case ES_OUT_PRIV_FADE_OUT:
+    {
+        es_out_id_t *es;
+        if (p_sys->video_fade_out == 0)
+            return VLC_EGENERIC;
+        foreach_es_then_es_slaves(es)
+            if (es->fmt.i_cat == VIDEO_ES && es->p_dec != NULL)
+                vlc_input_decoder_FadeOut(es->p_dec, p_sys->video_fade_out);
+        return VLC_SUCCESS;
+    }
     case ES_OUT_PRIV_SET_VBI_PAGE:
     case ES_OUT_PRIV_SET_VBI_TRANSPARENCY:
     {
@@ -4502,6 +4516,8 @@ input_EsOutNew(input_thread_t *p_input, input_source_t *main_source, float rate,
                     "sub-track-id", "sub-track", "sub-language", "sub" );
 
     p_sys->cc_decoder = var_InheritInteger( p_input, "captions" );
+    p_sys->video_fade_out =
+        VLC_TICK_FROM_MS( var_InheritInteger( p_input, "video-fade-out" ) );
     p_sys->mouse_pause_policy = mouse_pause_policy_inherit(p_sys->p_input);
 
     p_sys->i_group_id = var_GetInteger( p_input, "program" );
@@ -4520,6 +4536,8 @@ input_EsOutNew(input_thread_t *p_input, input_source_t *main_source, float rate,
     p_sys->b_rebuffering = false;
 
     p_sys->b_buffering = true;
+    p_sys->i_video_fade_in =
+        VLC_TICK_FROM_MS( var_InheritInteger( p_input, "video-fade-in" ) );
     p_sys->i_buffering_extra_initial = p_sys->i_buffering_extra_stream
                                      = p_sys->i_buffering_extra_system
                                      = VLC_TICK_INVALID;

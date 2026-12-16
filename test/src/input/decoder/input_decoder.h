@@ -33,6 +33,7 @@ struct input_decoder_scenario {
     const char *name;
     const char *source;
     const char *item_option;
+    void (*check_eof)(vlc_tick_t);
     const vlc_fourcc_t *subpicture_chromas;
     void (*decoder_setup)(decoder_t *);
     void (*decoder_destroy)(decoder_t *);
@@ -42,7 +43,8 @@ struct input_decoder_scenario {
     int (*cc_decoder_decode)(decoder_t *, vlc_frame_t *in);
     vlc_frame_t * (*packetizer_getcc)(decoder_t *, decoder_cc_desc_t *);
     void (*decoder_flush)(decoder_t *);
-    void (*display_prepare)(vout_display_t *vd, picture_t *pic);
+    void (*display_prepare)(vout_display_t *vd, picture_t *pic,
+                            const struct vlc_render_subpicture *subpic, vlc_tick_t date);
     void (*text_renderer_render)(filter_t *filter, const subpicture_region_t *region_in);
     void (*player_setup_before_start)(vlc_player_t *);
     void (*interface_setup)(intf_thread_t *intf);

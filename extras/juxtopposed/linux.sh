@@ -31,10 +31,18 @@ if ! pkg-config --atleast-version=1.23.0 wayland-scanner; then
     cd /work
 fi
 
-if ! pkg-config --atleast-version=0.15.0 medialibrary; then
+# (again when its rules or patches change: an older one lacks the lock fix)
+ml_sum=$(cat contrib/src/medialibrary/rules.mak contrib/src/medialibrary/*.patch | sha1sum | cut -d' ' -f1)
+if ! pkg-config --atleast-version=0.15.0 medialibrary \
+   || [ "$(cat build-m0/deps/.medialibrary-sum 2>/dev/null)" != "$ml_sum" ]; then
+    mkdir -p build-m0/contrib
     cd /work/build-m0/contrib
     ../../contrib/bootstrap --prefix=/work/build-m0/deps --disable-all --enable-medialibrary
+    rm -rf medialibrary .medialibrary
     make -j"$jobs" .medialibrary > ../logs/medialibrary.log 2>&1
+    echo "$ml_sum" > /work/build-m0/deps/.medialibrary-sum
+    # the plugin links it statically: linked again
+    rm -f /work/build-m0/linux/modules/libmedialibrary_plugin.la /work/build-qt68/linux/modules/libmedialibrary_plugin.la
     cd /work
 fi
 # DEPS_ONLY=1: the dependencies only, for linux-qt68.sh (the CI build)

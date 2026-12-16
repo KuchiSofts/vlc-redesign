@@ -207,7 +207,21 @@ if [ ! -d "$contrib/$HOST_TRIPLET/lib" ]; then
         if ! make -j"$jobs" -k > "$logs/contrib-build.log" 2>&1; then
             run contrib-build-serial make -j1
         fi
+        # (medialibrary was built with its patches: no second build below)
+        cat "$root"/contrib/src/medialibrary/rules.mak "$root"/contrib/src/medialibrary/*.patch | shasum | cut -d' ' -f1 \
+            > "$contrib/$HOST_TRIPLET/.medialibrary-from-source"
     fi
+fi
+# The prebuilt medialibrary can lock up for good when a media ends while the
+# library scans (its lock wakes one waiter where the player, with priority,
+# needs it; see contrib/src/medialibrary): built again with the fix, once per
+# version of its rules and patches
+ml_sum=$(cat "$root"/contrib/src/medialibrary/rules.mak "$root"/contrib/src/medialibrary/*.patch | shasum | cut -d' ' -f1)
+if [ "$(cat "$contrib/$HOST_TRIPLET/.medialibrary-from-source" 2>/dev/null)" != "$ml_sum" ]; then
+    # (unpacked again: a tree unpacked before the patch would be built without it)
+    run contrib-medialibrary sh -c 'rm -rf medialibrary .medialibrary && make .medialibrary'
+    echo "$ml_sum" > "$contrib/$HOST_TRIPLET/.medialibrary-from-source"
+    rm -f "$build/vlc/modules/libmedialibrary_plugin.la"
 fi
 vlcUnsetContribEnvironment > /dev/null
 vlcSetLibVLCEnvironment > /dev/null

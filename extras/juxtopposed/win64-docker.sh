@@ -108,14 +108,28 @@ build_updater() {
 # contrib/src/upnp): build it from source with the fix, once per contrib
 # prefix (a prebuilt archive brings the old one back), and link the UPnP
 # plugin again.
-upnp_from_source() {
-    stamp=$prefix/.upnp-from-source
-    sum=$(cat contrib/src/upnp/rules.mak contrib/src/upnp/*.patch | sha1sum | cut -d' ' -f1)
+# The prebuilt medialibrary can lock up for good when a media ends while the
+# library scans: its lock wakes one waiter where the one with priority (the
+# player saving the position) needs it (see contrib/src/medialibrary). Same
+# remedy.
+from_source() {
+    pkg=$1
+    stamp=$prefix/.$pkg-from-source
+    sum=$(cat contrib/src/$pkg/rules.mak contrib/src/$pkg/*.patch | sha1sum | cut -d' ' -f1)
     [ "$(cat "$stamp" 2>/dev/null)" = "$sum" ] && return 1
     # (set -e does not apply in a function called as a condition)
-    (cd $contribdir && rm -f .upnp && make .upnp) || exit 1
+    # (unpacked again: a tree unpacked before a new patch would be built without it)
+    (cd $contribdir && rm -rf $pkg .$pkg && make .$pkg) || exit 1
     echo "$sum" > "$stamp"
-    rm -f $builddir/modules/libupnp_plugin.la
+    rm -f $builddir/modules/lib${2}_plugin.la
+}
+
+# 0 when one of them was built again (the plugins need a new link)
+contribs_from_source() {
+    rebuilt=1
+    from_source upnp upnp && rebuilt=0
+    from_source medialibrary medialibrary && rebuilt=0
+    return $rebuilt
 }
 
 # The copy has no .git: src/Makefile then reads the version from revision.txt.
@@ -214,7 +228,7 @@ check_package() {
 # (a quick one went on without them and configure found no Lua).
 if [ "${QUICK:-}" = 1 ] && [ -f $builddir/Makefile ] && [ -d $prefix/include ]; then
     export PATH="/build/vlc/extras/tools/build/bin:$PATH"
-    upnp_from_source || true
+    contribs_from_source || true
     make -C $builddir -j"$jobs"
     make -C $builddir package-win-common
     check_package
@@ -266,7 +280,7 @@ if [ "$status" -ne 0 ]; then
 fi
 
 check_package
-if upnp_from_source; then
+if contribs_from_source; then
     make -C $builddir -j"$jobs"
     make -C $builddir package-win-common
 fi

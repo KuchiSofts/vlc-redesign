@@ -22,6 +22,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Fixed
 
+- **The player no longer freezes when a file ends while the library scans a folder.**
 - **Windows: with a fixed startup volume, changing the sound device keeps the volume**: plugging in headphones,
   docking a laptop or picking another device during playback no longer sets it to 100 % (or drops a mute).
 - **Linux: a build installed in `/usr/local` says "Built from source"** in a problem report, not "Linux package".
@@ -30,6 +31,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Technical
 
+- medialibrary built with a fix of its lock (`contrib/src/medialibrary`): when the last reader left, it woke
+  one waiter, perhaps one that had to give way to the player's priority access, and every thread waited for
+  good. It now wakes them all. Windows and macOS build it from source over the prebuilt one; Linux and the
+  Flatpak manifest apply the patch.
 - Version 0.9.9 started (VLC_REDESIGN_VERSION).
 - The wiki and the README brought up to date: a footer on every wiki page, a sidebar grouped by what you want to
   do, notes and warnings in GitHub's boxes, "On this page" on the long pages, and stale facts fixed (Linux and

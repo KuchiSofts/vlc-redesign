@@ -163,7 +163,7 @@ If you like how this looks, go subscribe to Juxtopposed's channel. That's where 
 </tr>
 </table>
 
-Also included: frame previews on the seek bar, a waveform seek bar for music, effects that apply live, small signed
+Also included: frame previews on the seek bar, a waveform seek bar for music, effects that apply live, small verified
 in-app updates on Windows, a sleep timer, A-B loop, picture-in-picture, a mini player, volume up to 200 % with a
 meter at the side of the window, the designer's cat living on the idle screen, a cable-box information bar on Live
 TV, and bookmarks and chapters. Every option is documented in the [wiki](https://github.com/KuchiSofts/vlc-redesign/wiki).
@@ -218,13 +218,19 @@ On each platform:
 </table>
 
 <sub>Click a clip to open its MP4. All clips are listed in [docs/media/demo](docs/media/demo/README.md) and in the
-[Feature Tour](https://github.com/KuchiSofts/vlc-redesign/wiki/Feature-Tour) on the wiki.</sub>
+[Feature tour](https://github.com/KuchiSofts/vlc-redesign/wiki/Feature-Tour) on the wiki.</sub>
 
 ## Download and install
 
+**Quick start**
+
+1. Download the file for your system from the table at the top.
+2. Run it: on Windows no administrator rights are needed.
+3. Follow the welcome steps, then drop a file on the window.
+
 All files are on the **[Releases](https://github.com/KuchiSofts/vlc-redesign/releases/latest)** page, with their
 SHA-256 checksums in `SHA256SUMS.txt`. The full guide is
-[Install and Update](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update) on the wiki.
+[Install and update](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update) on the wiki.
 
 | Platform | What to download |
 |---|---|
@@ -232,7 +238,7 @@ SHA-256 checksums in `SHA256SUMS.txt`. The full guide is
 | **Windows 11 on ARM64** (Snapdragon PCs) | The same two packages, built natively for ARM64. Available since 0.4.1, with in-app updates since 0.5.0. [Details](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update#windows-on-arm64) |
 | **Linux** x86_64 / ARM64 (glibc 2.38: Ubuntu 24.04+, Debian 13, Fedora 39+) | A .deb, .rpm, AppImage or tarball. It installs to `/opt/vlc-redesign` as `vlc-redesign`, next to your distribution's `vlc`. Live TV is an optional add-on package (.deb and .rpm). A Flatpak bundle is also attached to the release. [Which file to pick](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update#linux) |
 | **macOS 12+** (Apple Silicon / Intel) | Drag VLC Redesign to Applications. The app is signed ad hoc, not by Apple, so open it once via *System Settings › Privacy & Security › Open Anyway*. [Details](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update#macos) |
-| **Android 5.0+** (phones, tablets and Android TV) | The **APK** (`vlc-redesign-0.6.3-android.apk`). Open it on the device and allow installs from that app once. It installs alongside VLC as *VLC Media Player Redesign*. Not available on Google Play. [Details](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update#android) |
+| **Android 5.0+** (phones, tablets and Android TV) | The **APK** (`vlc-redesign-0.9.8-android.apk`). Open it on the device and allow installs from that app once. It installs alongside VLC as *VLC Media Player Redesign*. Not available on Google Play. [Details](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update#android) |
 | **Samsung TVs** (Tizen 3.0, 2017 models and later) | **Juxto Media Player**, a player of its own inspired by VLC (not VLC), in the design (`Juxto-Media-Player-TV-0.9.8-source.zip`), installed from a computer with the TV in developer mode. Not in Samsung's store. [Step by step](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update#samsung-tv) |
 
 > [!NOTE]
@@ -272,11 +278,11 @@ On Windows (x64 and ARM64), VLC Redesign checks this repository for a new releas
 (*Settings → General → Check for updates automatically*, or *⋯ → About → Check for updates*). When one is
 available, a card offers **Update now**:
 
-- **A small update** (installed or portable copy) downloads only the files that changed, usually a few megabytes.
+- **A small update** (installed or portable copy) downloads only the files that changed, usually much smaller than the installer.
   Each file is checked against the release's `SHA256SUMS.txt`, whose signature by the project's release key is
   verified first. **Restart now** applies it in about two seconds and reopens what was playing; **Later** applies it
   when you close VLC Redesign. If anything fails, every file is restored.
-- **The full installer** is used when no small update applies (more than three releases behind, or installed for
+- **The full installer** is used when no small update applies (more than fourteen releases behind, or installed for
   all users). It is downloaded, verified and run without prompts.
 
 On Linux the AppImage, and on macOS the app (from 0.5.5), update themselves the same way with the release's full
@@ -331,7 +337,7 @@ file, checked against the signed `SHA256SUMS.txt`; the other Linux packages upda
 <!-- platforms:end -->
 
 - **Windows on ARM64** since 0.4.1: tested on GitHub's ARM64 Windows runner, not yet by hand on an ARM64 PC.
-- **Linux** since 0.4.0: tested in containers on 7 distributions and on GitHub's x86_64 and ARM64 runners. A
+- **Linux** since 0.4.0: tested in containers on 6 distributions and on GitHub's x86_64 and ARM64 runners. A
   Flatpak bundle ships with each release since 0.5.0; a Flathub listing is next.
 - **macOS** since 0.4.0: built and tested on GitHub's macOS runners, signed ad hoc (not yet by Apple).
 - **Android** since 0.5.0 (phones and tablets): a separate app, forked from VLC for Android with the design applied,
@@ -347,13 +353,15 @@ on the wiki and the [platform study](docs/PLATFORMS.md).
 
 The [wiki](https://github.com/KuchiSofts/vlc-redesign/wiki) covers every screen and option.
 
+**Questions?** [FAQ](https://github.com/KuchiSofts/vlc-redesign/wiki/Troubleshooting-and-FAQ) · [Discussions](https://github.com/KuchiSofts/vlc-redesign/discussions) · [Support](SUPPORT.md) · [Report a problem](https://github.com/KuchiSofts/vlc-redesign/issues/new/choose)
+
 | Get started | Watch and listen | Make it yours | Help |
 |---|---|---|---|
-| [Install and Update](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update) | [The Player](https://github.com/KuchiSofts/vlc-redesign/wiki/The-Player) | [Customize the Player](https://github.com/KuchiSofts/vlc-redesign/wiki/Customize-the-Player) | [Troubleshooting and FAQ](https://github.com/KuchiSofts/vlc-redesign/wiki/Troubleshooting-and-FAQ) |
-| [Feature Tour](https://github.com/KuchiSofts/vlc-redesign/wiki/Feature-Tour) | [Subtitles](https://github.com/KuchiSofts/vlc-redesign/wiki/Subtitles) | [Colours and Themes](https://github.com/KuchiSofts/vlc-redesign/wiki/Colours-and-Themes) | [Keyboard Shortcuts](https://github.com/KuchiSofts/vlc-redesign/wiki/Keyboard-Shortcuts) |
-| [Platforms](https://github.com/KuchiSofts/vlc-redesign/wiki/Platforms) | [Live TV](https://github.com/KuchiSofts/vlc-redesign/wiki/Live-TV) | [Effects](https://github.com/KuchiSofts/vlc-redesign/wiki/Effects) | [Casting Troubleshooting](https://github.com/KuchiSofts/vlc-redesign/wiki/Casting-Troubleshooting) |
-| [Library](https://github.com/KuchiSofts/vlc-redesign/wiki/Library) | [Casting](https://github.com/KuchiSofts/vlc-redesign/wiki/Casting) | [Languages](https://github.com/KuchiSofts/vlc-redesign/wiki/Languages) | [TV Compatibility](https://github.com/KuchiSofts/vlc-redesign/wiki/TV-Compatibility) |
-| | | [Settings](https://github.com/KuchiSofts/vlc-redesign/wiki/Settings) | [Credits and License](https://github.com/KuchiSofts/vlc-redesign/wiki/Credits-and-License) |
+| [Install and update](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update) | [The player](https://github.com/KuchiSofts/vlc-redesign/wiki/The-Player) | [Customize the player](https://github.com/KuchiSofts/vlc-redesign/wiki/Customize-the-Player) | [Troubleshooting and FAQ](https://github.com/KuchiSofts/vlc-redesign/wiki/Troubleshooting-and-FAQ) |
+| [Feature tour](https://github.com/KuchiSofts/vlc-redesign/wiki/Feature-Tour) | [Subtitles](https://github.com/KuchiSofts/vlc-redesign/wiki/Subtitles) | [Colours and themes](https://github.com/KuchiSofts/vlc-redesign/wiki/Colours-and-Themes) | [Keyboard shortcuts](https://github.com/KuchiSofts/vlc-redesign/wiki/Keyboard-Shortcuts) |
+| [Platforms](https://github.com/KuchiSofts/vlc-redesign/wiki/Platforms) | [Live TV](https://github.com/KuchiSofts/vlc-redesign/wiki/Live-TV) | [Effects](https://github.com/KuchiSofts/vlc-redesign/wiki/Effects) | [When a TV does not play](https://github.com/KuchiSofts/vlc-redesign/wiki/Casting-Troubleshooting) |
+| [Library](https://github.com/KuchiSofts/vlc-redesign/wiki/Library) | [Casting](https://github.com/KuchiSofts/vlc-redesign/wiki/Casting) | [Languages](https://github.com/KuchiSofts/vlc-redesign/wiki/Languages) | [TV compatibility](https://github.com/KuchiSofts/vlc-redesign/wiki/TV-Compatibility) |
+| | | [Settings](https://github.com/KuchiSofts/vlc-redesign/wiki/Settings) | [Credits and license](https://github.com/KuchiSofts/vlc-redesign/wiki/Credits-and-License) |
 
 ## Building from source
 

@@ -14,6 +14,8 @@ buttons open, the seek bar, the volume, the queue, and what the mouse and the ke
 > The buttons of the control bar depend on the profile in use (**⋯ → Profile**) and can be moved, added and taken
 > out: see [Customize the player](Customize-the-Player). Every key is listed in [Keyboard shortcuts](Keyboard-Shortcuts).
 
+**On this page:** [The top bar](#the-top-bar) · [The control bar](#the-control-bar) · [The seek bar](#the-seek-bar) · [Volume](#volume) · [The queue card](#the-queue-card) · [Panels that open above the bar](#panels-that-open-above-the-bar) · [Speed](#speed) · [A-B loop](#a-b-loop) · [Sleep timer](#sleep-timer) · [Picture in picture](#picture-in-picture) · [The mini player](#the-mini-player) · [The library next to the video](#the-library-next-to-the-video) · [Mouse on the video](#mouse-on-the-video) · [Fullscreen](#fullscreen) · [Music](#music) · [When a media starts](#when-a-media-starts) · [Good to know](#good-to-know)
+
 ## The top bar
 
 From left to right:

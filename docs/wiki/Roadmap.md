@@ -6,11 +6,11 @@ every upload; the full plan, frame by frame, is the
 [master plan](https://github.com/KuchiSofts/vlc-redesign/blob/main/docs/MASTER-PLAN.md), and every change is in the
 [changelog](https://github.com/KuchiSofts/vlc-redesign/blob/main/CHANGELOG.md).
 
-Status: ✅ done · 🔨 in progress · 📋 to do · 💡 idea
+Status: ✅ done · 🟡 waiting for the reporter · 🔨 in progress · 📋 to do · 💡 idea
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-16, VideoLAN's master merged and a test of #325 made stricter; two contributions taken for 0.9.9 and VideoLAN's master merged; 0.9.8 published, a full release with Android and the Samsung TV app).
+Updated as the work moves (last: 2026-12-16, the wiki and README brought up to date; VideoLAN's master merged and a test of #325 made stricter; two contributions taken for 0.9.9 and VideoLAN's master merged; 0.9.8 published, a full release with Android and the Samsung TV app).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -37,6 +37,7 @@ each reviewed before it is taken.
 - ✅ A build installed in /usr/local is "Built from source" in a problem report (#324, @JBWortley)
 - ✅ Why a request or an update download failed is in the log (#325, @JBWortley); no path or query of the address in it, a test checks
 - ✅ VideoLAN's master merged up to `87566ff59e` (2026-12-16)
+- ✅ The wiki and the README brought up to date, with a footer, a clearer sidebar and GitHub's note boxes
 
 And as the issues bring them:
 

@@ -194,3 +194,7 @@ them), and a Jellyfin or Emby session lasts while VLC runs.
 Catch-up uses what the playlist says (`catchup`, `catchup-source`, `catchup-days`, `tvg-rec`): the *default*
 and *append* modes, templates (`{utc}`, `{duration}`, `{Y}{m}{d}`...), Flussonic archives and Xtream Codes
 timeshift.
+
+---
+
+**See also:** [Settings: General](Settings-General) · [Library](Library) · [The player](The-Player) · [Keyboard shortcuts](Keyboard-Shortcuts)

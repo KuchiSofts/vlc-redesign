@@ -15,6 +15,8 @@ The tables give the defaults of VLC Redesign on Windows. Where an action has sev
 > *Previous* / *Next*, and <kbd>,</kbd> and <kbd>.</kbd> to *Previous frame* / *Next frame*, as the first-run setup
 > teaches them.
 
+**On this page:** [The keys of the first-run setup](#the-keys-of-the-first-run-setup) · [VLC's shortcuts](#vlcs-shortcuts) · [The keys of the interface](#the-keys-of-the-interface) · [Change a shortcut](#change-a-shortcut)
+
 ## The keys of the first-run setup
 
 The last step of the first-run setup shows these twelve. It reads the keys in use, so a key you changed shows there

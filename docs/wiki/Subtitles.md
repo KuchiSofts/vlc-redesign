@@ -11,6 +11,8 @@ fix early or late subtitles, and move or resize them, while you watch.
 Everything here happens in the **Subtitles** tab of the **Languages and tracks** panel. The look of the subtitles
 (font, colours, outline, shadow, box) and the languages are also in [Settings: Subtitles](Settings-Subtitles).
 
+**On this page:** [Your languages](#your-languages) · [The Subtitles tab](#the-subtitles-tab) · [Learning your languages](#learning-your-languages) · [Subtitles that come with a download](#subtitles-that-come-with-a-download) · [Subtitles found online](#subtitles-found-online) · [Subtitle timing (sync timeline)](#subtitle-timing-sync-timeline) · [Position and size](#position-and-size) · [Font and style](#font-and-style) · [Dual subtitles](#dual-subtitles) · [Attach subtitles for good](#attach-subtitles-for-good) · [Online subtitles on Android and on Samsung TVs](#online-subtitles-on-android-and-on-samsung-tvs) · [Remembered choices](#remembered-choices) · [Subtitle keys](#subtitle-keys) · [Good to know](#good-to-know)
+
 ## Your languages
 
 Three languages decide which subtitles show by themselves:

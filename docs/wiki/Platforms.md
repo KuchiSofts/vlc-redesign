@@ -78,14 +78,14 @@ Home in the light theme. Click for the MP4.</sub>
   install VLC in `/opt/vlc-redesign` with the command `vlc-redesign`, a desktop entry *VLC Redesign* with VLC's media
   types and the logo in every size, so they install next to the distribution's `vlc` and replace nothing of it.
   Older systems (Ubuntu 22.04, Debian 12: glibc 2.35 and 2.36) are refused by apt, and the AppImage and the folder
-  say which glibc they need instead of starting. No Flatpak in this release: it comes next.
+  say which glibc they need instead of starting. A Flatpak bundle comes with every release; a Flathub listing is next.
 - **Live TV is an add-on you can leave out**, as in the Windows installer: with the .deb and .rpm it is the package
   `vlc-redesign-livetv` (leave its file out, or remove it later: `sudo apt remove vlc-redesign-livetv`,
   `sudo dnf remove vlc-redesign-livetv`); the AppImage and the folder carry it, and *Settings › General › Live TV
   (IPTV) add-on* turns it off. Building from the source: `./configure --disable-iptv` leaves it out.
 - **Updates:** the AppImage updates itself from the app (the new AppImage put in its place); the .deb, .rpm and the
   folder are updated with the new version's package (apt and dnf replace the older one).
-- **Tested:** in clean containers on 7 distributions (`linux-pkg-test.sh`: install, files and libraries, a UI tour
+- **Tested:** in clean containers on 6 distributions (`linux-pkg-test.sh`: install, files and libraries, a UI tour
   under Xvfb, removal): Ubuntu 24.04 and 26.04, Debian 13, Fedora 41 and 43, Arch with the AppImage; apt refuses the
   .deb on Ubuntu 22.04 and Debian 12, as it should. GitHub's x86_64 and ARM64 runners build the packages and test
   them on a clean runner: the .deb installed with apt next to the system's VLC, the AppImage, the .rpm in Fedora,
@@ -96,7 +96,7 @@ Home in the light theme. Click for the MP4.</sub>
   caught clicks, the memory growth while going from file to file, AV1 on Ubuntu 24.04 with a recent Intel GPU (dav1d
   decodes it), the video on Wayland with Intel or AMD graphics (now centred over black), and Weston 14 and 15 hanging
   VLC at the end of every video.
-- **Missing:** the Flatpak (built and on Flathub); an updater in the app; tests by hand on real desktops (Ubuntu,
+- **Missing:** a Flathub listing; tests by hand on real desktops (Ubuntu,
   Fedora, Debian, Arch), with X11 and Wayland, PipeWire and PulseAudio, Intel, AMD and NVIDIA; Ubuntu 22.04 and
   Debian 12 (they need a build on an older base); the pixel check of every frame.
 
@@ -225,7 +225,8 @@ Casting from the desktop to a Samsung TV works today through DLNA: see [Casting 
   release files, the small updates and the signing. On Windows 7, 8 and 32-bit Windows, VideoLAN's VLC 3 remains the
   player to use.
 
-> **Good to know.** Interested in a platform? Say so in
+> [!NOTE]
+> Interested in a platform? Say so in
 > [Discussions](https://github.com/KuchiSofts/vlc-redesign/discussions) (the **Ideas** category): it helps decide
 > what comes first.
 

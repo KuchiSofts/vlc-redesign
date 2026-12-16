@@ -97,7 +97,8 @@ A silent install takes `/UILANG=` and `/SUBLANG=` with the codes of the app (`he
 example `/VERYSILENT /UILANG=he /SUBLANG=en`. A copy that already has a language keeps it. Details:
 [Install and update](Install-and-Update#languages).
 
-> **Good to know.** The interface language is kept in a file named `language` in the copy's `portable` folder, not
+> [!TIP]
+> The interface language is kept in a file named `language` in the copy's `portable` folder, not
 > in the registry, so an installed official VLC keeps its own language.
 
 ## Translate

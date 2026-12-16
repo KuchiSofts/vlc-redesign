@@ -8,7 +8,7 @@ Have an idea? Open a **[suggestion](https://github.com/KuchiSofts/vlc-redesign/i
 Found a problem? Open a **[bug report](https://github.com/KuchiSofts/vlc-redesign/issues/new?template=bug_report.yml)**.
 Issues with a 👍 from many people move up this list.
 
-Status: ✅ done · 🔨 in progress · 📋 to do · 💡 idea
+Status: ✅ done · 🟡 waiting for the reporter · 🔨 in progress · 📋 to do · 💡 idea
 
 **Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-098-and-after) ·
 [Each platform](#each-platform) · [Released versions](#released-versions) · [Staying close to VLC](#staying-close-to-vlc)
@@ -18,7 +18,7 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-16, VideoLAN's master merged and a test of #325 made stricter; two contributions taken for 0.9.9 and VideoLAN's master merged; 0.9.8 published, a full release with Android and the Samsung TV app).
+Updated as the work moves (last: 2026-12-16, the wiki and README brought up to date; VideoLAN's master merged and a test of #325 made stricter; two contributions taken for 0.9.9 and VideoLAN's master merged; 0.9.8 published, a full release with Android and the Samsung TV app).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -45,6 +45,7 @@ each reviewed before it is taken.
 - ✅ A build installed in /usr/local is "Built from source" in a problem report (#324, @JBWortley)
 - ✅ Why a request or an update download failed is in the log (#325, @JBWortley); no path or query of the address in it, a test checks
 - ✅ VideoLAN's master merged up to `87566ff59e` (2026-12-16)
+- ✅ The wiki and the README brought up to date, with a footer, a clearer sidebar and GitHub's note boxes
 
 And as the issues bring them:
 

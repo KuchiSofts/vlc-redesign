@@ -120,9 +120,10 @@ FocusScope {
         interval: 1
         repeat: true
         onTriggered: {
-            // (about a frame's worth: a row of a day of shows takes a few ms)
+            // (under half a frame, at 120 Hz too, so that scrolling the guide
+            // goes on while it fills: a row of a day of shows takes a few ms)
             const queue = root._toDeliver
-            const until = Date.now() + 12
+            const until = Date.now() + 6
             while (queue.length > 0 && Date.now() < until) {
                 const d = queue.shift()
                 d.done(d.list)

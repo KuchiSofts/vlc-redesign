@@ -98,6 +98,8 @@ off, another choice in a dropdown, a path in a field. Besides those:
 - No background blur behind floating panels: they are solid at 95 %, so at most 5 % of what is behind would show
   through (13 grey levels at most, 4 measured under the ⋯ menu), under the tolerance; weak graphics cards are spared a
   blur pass. The artwork backdrop of the music player is blurred, as designed.
+- *Folder context menu* (2139:8935) on the Folders page starts with *Play* and *Add to Queue* and a separator
+  ([#335](https://github.com/KuchiSofts/vlc-redesign/pull/335)); the rows of the design follow unchanged.
 - *Player - Light* (2425:13624) draws the video to the right edge of the window; its dark frames (187:328, 247:445)
   and the app keep the 10 px frame there.
 

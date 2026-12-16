@@ -19,6 +19,8 @@ every file on the
 This page goes through the Windows installer page by page, the switches of a silent install, the portable copy, the
 updates and uninstalling, then Linux, macOS, Android and Samsung TVs.
 
+**On this page:** [The release files](#the-release-files) · [The installer](#the-installer) · [The portable zip](#the-portable-zip) · [Small updates](#small-updates) · [Uninstalling](#uninstalling) · [Linux](#linux) · [macOS](#macos) · [Android](#android) · [Samsung TV](#samsung-tv)
+
 ## The release files
 
 The files of version 0.9.8 ([release page](https://github.com/KuchiSofts/vlc-redesign/releases/tag/v0.9.8)), a
@@ -89,7 +91,8 @@ is out, and **Download** opens its page).
 |---|---|
 | [`Juxto-Media-Player-TV-0.9.8-source.zip`](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.8/Juxto-Media-Player-TV-0.9.8-source.zip) (0.9.8) | **Juxto Media Player**: the app's source and its install guide (see [Samsung TV](#samsung-tv)). |
 
-> **Good to know.** Windows SmartScreen may warn about an unknown publisher the first time, because the releases are
+> [!WARNING]
+> Windows SmartScreen may warn about an unknown publisher the first time, because the releases are
 > not code-signed yet: see
 > [Troubleshooting and FAQ](Troubleshooting-and-FAQ#windows-protected-your-pc-smartscreen). To check a download, in
 > PowerShell: `Get-FileHash .\vlc-redesign-0.9.8-win64-setup.exe`, and compare with `SHA256SUMS.txt`.
@@ -261,7 +264,8 @@ A new copy (installed or portable) whose `portable` folder is still empty starts
 used last: settings, theme and accent, library, playlists, history and downloaded subtitles. The copy it came from
 stays as it was. Each copy notes its profile under `HKCU\Software\VLC Redesign\Profiles` for that.
 
-> **Good to know.** An empty file named `standalone` in a copy's `portable` folder keeps that copy to itself: it
+> [!TIP]
+> An empty file named `standalone` in a copy's `portable` folder keeps that copy to itself: it
 > neither takes the settings of another copy nor gives its own.
 
 ## Small updates
@@ -272,7 +276,7 @@ updates** in **⋯ → About VLC**. When one is out, a card offers it:
 
 | Card | Buttons |
 |---|---|
-| *VLC Redesign 0.9.8 is available* · *You have 0.8.7.* | **What's new**, **Skip**, **Update now · 1 MB** (or **Download**) |
+| *VLC Redesign 0.9.8 is available* · *You have 0.9.7.* | **What's new**, **Skip**, **Update now · 42 MB** (or **Download**) |
 | *Downloading VLC Redesign 0.9.8… 40%* · *Only what changed: keep watching, it's checked in the background.* | **×** (cancels) |
 | *Preparing VLC Redesign 0.9.8…* | |
 | *VLC Redesign 0.9.8 is ready* · *It takes a few seconds: restart now, or it's done when you close VLC Redesign.* | **Restart now**, **Later** |
@@ -378,8 +382,9 @@ setting. The AppImage and the folder carry it: turn it off in *Settings › Gene
 
 ### Updating
 
-There is no update in the app on Linux. To update, download the new version's files and install them as above: apt
-and dnf replace the older version, and a new AppImage or folder replaces the old one.
+The AppImage updates itself from the app: **Update now** downloads the new AppImage, checks it against the release's
+`SHA256SUMS.txt` and puts it in its place. The .deb, .rpm, Flatpak and folder update by installing the new
+version's files: apt and dnf replace the older version.
 
 ### Uninstalling
 
@@ -486,3 +491,7 @@ not in the store, so it is installed from a computer, once (about 20 minutes):
 
 The app then shows in the TV's *Apps*. The guide in the zip (`README.md`) has the same steps in more detail. The
 app tells when a new version is out (Settings > General); to update, repeat step 6 with the new source.
+
+---
+
+**See also:** [Platforms](Platforms) · [Troubleshooting and FAQ](Troubleshooting-and-FAQ) · [Settings: General](Settings-General) · [Building from source](Building-from-Source)

@@ -29,7 +29,8 @@ for its own commits, so the script takes the newest one among the last 20 commit
 a portable VLC Redesign in the output folder: run its `vlc.exe`. At the end the script also writes the plugin cache
 (`plugins\plugins.dat`, with `vlc-cache-gen.exe`), without which every start scans all plugins.
 
-> **Good to know.** Close a VLC running from the output folder first: the script stops otherwise, since a running VLC
+> [!TIP]
+> Close a VLC running from the output folder first: the script stops otherwise, since a running VLC
 > locks its files. Files still held by a VLC that crashed are renamed aside (`*.old-<time>`) and deleted on a later
 > build.
 

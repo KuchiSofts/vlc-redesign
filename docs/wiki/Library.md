@@ -80,7 +80,8 @@ The pages of Music have a compact header: the page's name, then the list or grid
 ## Network
 
 The Network page lists **Folders**, **Computer** (the drives of this PC), **Devices** and **Network** (the shares
-found on the local network; *No network shares found* when there are none). A place opens as a folder, with a path
+found on the local network; *No network shares found* when there are none), and at the end **Services ›**: VLC's
+internet services, Radio Browser among them. A place opens as a folder, with a path
 of breadcrumbs. The header of a folder has **Add to medialibrary**, or **Remove from medialibrary** when it is in
 the library already.
 

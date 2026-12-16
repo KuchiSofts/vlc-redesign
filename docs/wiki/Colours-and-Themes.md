@@ -74,7 +74,8 @@ Windows' *Personalization > Colors*. Picking one of the nine colours turns the s
 or too light is brought to the range of the built-in accents, so it stays as readable. Outside Windows it follows the
 system accent (the desktop's, or orange). Profiles keep the choice.
 
-> **Good to know.** With *System*, VLC Redesign follows Windows' *Choose your default app mode*, not the Windows
+> [!TIP]
+> With *System*, VLC Redesign follows Windows' *Choose your default app mode*, not the Windows
 > mode: a Windows with a dark taskbar and light apps gives the light theme.
 
 ## Your own theme

@@ -34,6 +34,11 @@ page of the installer.
 - **KuchiSofts**: this fork, the Windows build, the installer and updates, and what the
   [changelog](https://github.com/KuchiSofts/vlc-redesign/blob/main/CHANGELOG.md) lists since.
 
+## Community
+
+Thank you to everyone who reported a problem, sent a fix, gave an idea or translated: each one is named, with what
+they did, in [CREDITS.md](https://github.com/KuchiSofts/vlc-redesign/blob/main/CREDITS.md#community).
+
 ## Translators
 
 The 72 languages build on the translations of VLC's own volunteer translators, completed for the texts of the
@@ -47,7 +52,7 @@ VLC media player is made by the volunteers of the [VideoLAN](https://www.videola
 [THANKS](https://github.com/KuchiSofts/vlc-redesign/blob/main/THANKS) for the libraries VLC uses.
 
 > [!IMPORTANT]
-> VLC Redesign is unofficial: it is not made, affiliated with, or endorsed by VideoLAN. *VLC*, *VLC media player*
+> VLC Redesign is unofficial: it is not made by, affiliated with, or endorsed by VideoLAN. *VLC*, *VLC media player*
 > and the cone logo are trademarks of VideoLAN.
 
 ## Live TV data

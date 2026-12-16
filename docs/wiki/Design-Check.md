@@ -15,6 +15,8 @@ Sandbox, where real mouse input can be used without touching the desktop. The ta
 One tile of 32 px fails: the Log file field, which holds a file name in the app and is empty in the frame. The other
 red pixels are edges of letters and icons, in tiles that pass.*
 
+**On this page:** [The 103 frames](#the-103-frames) · [How a frame is checked](#how-a-frame-is-checked) · [Results by area](#results-by-area) · [What differs, and why](#what-differs-and-why) · [Frame by frame](#frame-by-frame)
+
 ## The 103 frames
 
 The Figma file has 103 top-level frames: **57 screens** (onboarding, the player, the library, the dialogs, the
@@ -36,7 +38,8 @@ duplicate the file into your Figma drafts and open a frame with `?node-id=` and 
 5. **Record.** The result goes into the frame tables of the project plan and onto this page; a failure becomes a
    *Design mismatch* to fix.
 
-> **Good to know.** Found a screen that differs from the design? Open a
+> [!NOTE]
+> Found a screen that differs from the design? Open a
 > [Design mismatch](https://github.com/KuchiSofts/vlc-redesign/issues/new/choose) issue with the frame's node id (from
 > the tables below) and a screenshot.
 

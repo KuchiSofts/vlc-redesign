@@ -108,7 +108,8 @@ session, 3 seconds into a playing video, so they are already in the list when yo
   for the TV by the graphics card; films of 50 and 60 frames per second go at 25 and 30.
 - **Show the video here too** works with a DLNA TV.
 
-> **Good to know.** To cast a film exactly as it is (no conversion, least work for this computer), turn the
+> [!TIP]
+> To cast a film exactly as it is (no conversion, least work for this computer), turn the
 > subtitles off before casting: a subtitle shown is drawn into the picture, which needs a conversion.
 
 ## Settings for casting

@@ -97,6 +97,9 @@ Thank you to everyone who tested, reported and translated:
   - [@dsrsouza](https://github.com/dsrsouza): the Linux packages in every release
     ([#298](https://github.com/KuchiSofts/vlc-redesign/pull/298)) and the update check that asks for a copy's
     own package by its full name ([#299](https://github.com/KuchiSofts/vlc-redesign/pull/299)).
+  - [@JBWortley](https://github.com/JBWortley): a build installed in `/usr/local` named "Built from source" in a
+    problem report ([#324](https://github.com/KuchiSofts/vlc-redesign/pull/324)) and why a request or an update
+    download failed written to the log ([#325](https://github.com/KuchiSofts/vlc-redesign/pull/325)).
 - **Ideas:**
   - [@muhammadali-og](https://github.com/muhammadali-og): buttons that show what is open, and Ctrl + wheel for
     the subtitle size ([#10](https://github.com/KuchiSofts/vlc-redesign/issues/10)).

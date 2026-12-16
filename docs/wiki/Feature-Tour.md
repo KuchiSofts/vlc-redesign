@@ -1,10 +1,11 @@
 # Feature tour
 
-A guided tour of **VLC Redesign 0.4.0**, platform by platform, in short clips. Each clip is the real app, recorded
+A guided tour of **VLC Redesign**, platform by platform, in short clips recorded with 0.4.0. Each clip is the real app, recorded
 frame by frame from its window with a drawn pointer: the clicks, wheel turns and keys shown in the corner are the
 input the app got. **Click a clip to open its MP4**, the same clip in better quality. Under each clip, a link leads
 to the page that explains the feature in full.
 
+> [!NOTE]
 > **Design by Juxtopposed.** Every screen in these clips comes from the
 > ["VLC Redesign (Community)"](https://www.figma.com/community/file/1691465999134370980) Figma file by
 > [Juxtopposed](https://www.youtube.com/@juxtopposed), licensed under
@@ -12,11 +13,12 @@ to the page that explains the feature in full.
 
 | Platform | In this tour | Status |
 |---|---|---|
-| **[Windows](#windows)** | 17 clips: every main feature of 0.4.0 | Released, 0.5.2 (2026-11-02) |
-| **[Linux](#linux)** | The AppImage on Arch Linux | Released, 0.5.2 (2026-11-02) |
-| **[macOS](#macos)** | A screenshot of the app | Released, 0.5.2 (2026-11-02) |
-| **[Windows on ARM64](Platforms#windows-on-arm64)** | No clips: the same app as Windows | Released, 0.5.2 (2026-11-02); the first was 0.4.1 |
-| **[Android](#android)** | 8 phone clips and 1 tablet clip | Released in **0.5.0**; recorded before it, on the emulator |
+| **[Windows](#windows)** | 17 clips: the main features | Released, see [Platforms](Platforms) |
+| **[Linux](#linux)** | The AppImage on Arch Linux | Released, see [Platforms](Platforms) |
+| **[macOS](#macos)** | A screenshot of the app | Released, see [Platforms](Platforms) |
+| **[Windows on ARM64](Platforms#windows-on-arm64)** | No clips: the same app as Windows | Released, see [Platforms](Platforms) |
+| **[Android](#android)** | 8 phone clips and 1 tablet clip | Released, see [Platforms](Platforms); recorded on the emulator |
+| **[Samsung TV](Install-and-Update#samsung-tv)** | No clips yet | Released, see [Platforms](Platforms) |
 
 Where each platform stands, with its requirements and files: [Platforms](Platforms).
 

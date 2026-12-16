@@ -36,6 +36,7 @@ each reviewed before it is taken.
 - 🟡 Frame stepping held on a jog/shuttle controller: one steady message instead of one per repeat (#326)
 - ✅ A build installed in /usr/local is "Built from source" in a problem report (#324, @JBWortley)
 - ✅ Why a request or an update download failed is in the log (#325, @JBWortley); no path or query of the address in it, a test checks
+- ✅ Windows: with a fixed startup volume, changing the sound device keeps the volume and mute (#327, @JBWortley)
 - ✅ VideoLAN's master merged up to `87566ff59e` (2026-12-16)
 - ✅ The wiki and the README brought up to date, with a footer, a clearer sidebar and GitHub's note boxes
 - ✅ Speed: the TV guide fills in without stutter, and "Up one folder" does not wait for the disk; a 20-minute memory soak showed no leak

@@ -52,7 +52,7 @@ VLC media player is made by the volunteers of the [VideoLAN](https://www.videola
 [THANKS](https://github.com/KuchiSofts/vlc-redesign/blob/main/THANKS) for the libraries VLC uses.
 
 > [!IMPORTANT]
-> VLC Redesign is unofficial: it is not made, affiliated with, or endorsed by VideoLAN. *VLC*, *VLC media player*
+> VLC Redesign is unofficial: it is not made by, affiliated with, or endorsed by VideoLAN. *VLC*, *VLC media player*
 > and the cone logo are trademarks of VideoLAN.
 
 ## Live TV data

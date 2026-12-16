@@ -1,6 +1,6 @@
 # Feature tour
 
-A guided tour of **VLC Redesign**, platform by platform, in short clips. Each clip is the real app, recorded
+A guided tour of **VLC Redesign**, platform by platform, in short clips recorded with 0.4.0. Each clip is the real app, recorded
 frame by frame from its window with a drawn pointer: the clicks, wheel turns and keys shown in the corner are the
 input the app got. **Click a clip to open its MP4**, the same clip in better quality. Under each clip, a link leads
 to the page that explains the feature in full.
@@ -13,7 +13,7 @@ to the page that explains the feature in full.
 
 | Platform | In this tour | Status |
 |---|---|---|
-| **[Windows](#windows)** | 17 clips: every main feature | Released, see [Platforms](Platforms) |
+| **[Windows](#windows)** | 17 clips: the main features | Released, see [Platforms](Platforms) |
 | **[Linux](#linux)** | The AppImage on Arch Linux | Released, see [Platforms](Platforms) |
 | **[macOS](#macos)** | A screenshot of the app | Released, see [Platforms](Platforms) |
 | **[Windows on ARM64](Platforms#windows-on-arm64)** | No clips: the same app as Windows | Released, see [Platforms](Platforms) |

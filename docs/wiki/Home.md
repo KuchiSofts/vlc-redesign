@@ -8,7 +8,7 @@ from the design. This wiki explains every screen, every option and every switch 
 
 <sub>The 56-second tour (animated picture). [Watch it in full quality (MP4)](https://github.com/KuchiSofts/vlc-redesign/blob/main/docs/media/tour/tour.mp4).
 Every picture is the real app, with free films and music.
-Every feature in short clips, Windows, Linux, macOS and the Android app: the **[Feature tour](Feature-Tour)**.</sub>
+The main features in short clips (recorded with 0.4.0), Windows, Linux, macOS and the Android app: the **[Feature tour](Feature-Tour)**.</sub>
 
 > [!NOTE]
 > **Design by Juxtopposed.** Every screen comes from the
@@ -42,7 +42,7 @@ Every feature in short clips, Windows, Linux, macOS and the Android app: the **[
 
 | Page | What it covers |
 |---|---|
-| **[Feature tour](Feature-Tour)** | Every feature in short clips, platform by platform, each linked to the page that explains it |
+| **[Feature tour](Feature-Tour)** | The main features in short clips (recorded with 0.4.0), platform by platform, each linked to the page that explains it |
 | **[Install and update](Install-and-Update)** | The installer page by page, silent install switches, the portable zip, [small updates](Install-and-Update#small-updates), uninstalling; [Linux](Install-and-Update#linux) and [macOS](Install-and-Update#macos) |
 | **[The player](The-Player)** | Every control of the player: seek bar previews, volume up to 200 %, the panels above the bar, speed, sleep timer, A-B loop, picture in picture |
 | **[Library](Library)** | Home, Videos, Music, Network, Playlists, Recent, media folders, and the library next to the video |

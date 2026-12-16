@@ -83,7 +83,7 @@ Home in the light theme. Click for the MP4.</sub>
   `vlc-redesign-livetv` (leave its file out, or remove it later: `sudo apt remove vlc-redesign-livetv`,
   `sudo dnf remove vlc-redesign-livetv`); the AppImage and the folder carry it, and *Settings › General › Live TV
   (IPTV) add-on* turns it off. Building from the source: `./configure --disable-iptv` leaves it out.
-- **Updates:** the AppImage updates itself from the app (the new AppImage put in its place); the .deb, .rpm and the
+- **Updates:** the AppImage updates itself from the app (the new AppImage put in its place); the .deb, .rpm, Flatpak and the
   folder are updated with the new version's package (apt and dnf replace the older one).
 - **Tested:** in clean containers on 6 distributions (`linux-pkg-test.sh`: install, files and libraries, a UI tour
   under Xvfb, removal): Ubuntu 24.04 and 26.04, Debian 13, Fedora 41 and 43, Arch with the AppImage; apt refuses the

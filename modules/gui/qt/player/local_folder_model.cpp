@@ -135,10 +135,17 @@ QUrl LocalFolderModel::parentFolder() const
 {
     if (!m_folder.isLocalFile())
         return {};
-    QDir dir(m_folder.toLocalFile());
-    if (!dir.cdUp())
+    // (from the path alone: asking the disk, as QDir::cdUp does, holds up
+    // the interface on a share that is slow to answer)
+    const QString path = QDir::cleanPath(m_folder.toLocalFile());
+    if (QDir(path).isRoot())
         return {};
-    return coreUrl(dir.absolutePath());
+    const QString parent = QFileInfo(path).path();
+    // (the parent of a UNC share, //server, is no folder)
+    if (parent == path || parent.isEmpty()
+        || (parent.startsWith(QLatin1String("//")) && parent.indexOf(QLatin1Char('/'), 2) < 0))
+        return {};
+    return coreUrl(parent);
 }
 
 QString LocalFolderModel::folderName() const

@@ -99,7 +99,8 @@ Thank you to everyone who tested, reported and translated:
     own package by its full name ([#299](https://github.com/KuchiSofts/vlc-redesign/pull/299)).
   - [@JBWortley](https://github.com/JBWortley): a build installed in `/usr/local` named "Built from source" in a
     problem report ([#324](https://github.com/KuchiSofts/vlc-redesign/pull/324)) and why a request or an update
-    download failed written to the log ([#325](https://github.com/KuchiSofts/vlc-redesign/pull/325)).
+    download failed written to the log ([#325](https://github.com/KuchiSofts/vlc-redesign/pull/325)), and the volume kept
+    when the sound device changes on Windows ([#327](https://github.com/KuchiSofts/vlc-redesign/pull/327)).
 - **Ideas:**
   - [@muhammadali-og](https://github.com/muhammadali-og): buttons that show what is open, and Ctrl + wheel for
     the subtitle size ([#10](https://github.com/KuchiSofts/vlc-redesign/issues/10)).

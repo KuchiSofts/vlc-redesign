@@ -38,9 +38,11 @@ if ! pkg-config --atleast-version=0.15.0 medialibrary \
     mkdir -p build-m0/contrib
     cd /work/build-m0/contrib
     ../../contrib/bootstrap --prefix=/work/build-m0/deps --disable-all --enable-medialibrary
-    rm -f .medialibrary
+    rm -rf medialibrary .medialibrary
     make -j"$jobs" .medialibrary > ../logs/medialibrary.log 2>&1
     echo "$ml_sum" > /work/build-m0/deps/.medialibrary-sum
+    # the plugin links it statically: linked again
+    rm -f /work/build-m0/linux/modules/libmedialibrary_plugin.la /work/build-qt68/linux/modules/libmedialibrary_plugin.la
     cd /work
 fi
 # DEPS_ONLY=1: the dependencies only, for linux-qt68.sh (the CI build)

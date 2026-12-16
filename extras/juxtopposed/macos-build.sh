@@ -207,6 +207,9 @@ if [ ! -d "$contrib/$HOST_TRIPLET/lib" ]; then
         if ! make -j"$jobs" -k > "$logs/contrib-build.log" 2>&1; then
             run contrib-build-serial make -j1
         fi
+        # (medialibrary was built with its patches: no second build below)
+        cat "$root"/contrib/src/medialibrary/rules.mak "$root"/contrib/src/medialibrary/*.patch | shasum | cut -d' ' -f1 \
+            > "$contrib/$HOST_TRIPLET/.medialibrary-from-source"
     fi
 fi
 # The prebuilt medialibrary can lock up for good when a media ends while the
@@ -215,7 +218,8 @@ fi
 # version of its rules and patches
 ml_sum=$(cat "$root"/contrib/src/medialibrary/rules.mak "$root"/contrib/src/medialibrary/*.patch | shasum | cut -d' ' -f1)
 if [ "$(cat "$contrib/$HOST_TRIPLET/.medialibrary-from-source" 2>/dev/null)" != "$ml_sum" ]; then
-    run contrib-medialibrary sh -c 'rm -f .medialibrary && make .medialibrary'
+    # (unpacked again: a tree unpacked before the patch would be built without it)
+    run contrib-medialibrary sh -c 'rm -rf medialibrary .medialibrary && make .medialibrary'
     echo "$ml_sum" > "$contrib/$HOST_TRIPLET/.medialibrary-from-source"
     rm -f "$build/vlc/modules/libmedialibrary_plugin.la"
 fi

@@ -118,7 +118,8 @@ from_source() {
     sum=$(cat contrib/src/$pkg/rules.mak contrib/src/$pkg/*.patch | sha1sum | cut -d' ' -f1)
     [ "$(cat "$stamp" 2>/dev/null)" = "$sum" ] && return 1
     # (set -e does not apply in a function called as a condition)
-    (cd $contribdir && rm -f .$pkg && make .$pkg) || exit 1
+    # (unpacked again: a tree unpacked before a new patch would be built without it)
+    (cd $contribdir && rm -rf $pkg .$pkg && make .$pkg) || exit 1
     echo "$sum" > "$stamp"
     rm -f $builddir/modules/lib${2}_plugin.la
 }

@@ -209,6 +209,16 @@ if [ ! -d "$contrib/$HOST_TRIPLET/lib" ]; then
         fi
     fi
 fi
+# The prebuilt medialibrary can lock up for good when a media ends while the
+# library scans (its lock wakes one waiter where the player, with priority,
+# needs it; see contrib/src/medialibrary): built again with the fix, once per
+# version of its rules and patches
+ml_sum=$(cat "$root"/contrib/src/medialibrary/rules.mak "$root"/contrib/src/medialibrary/*.patch | shasum | cut -d' ' -f1)
+if [ "$(cat "$contrib/$HOST_TRIPLET/.medialibrary-from-source" 2>/dev/null)" != "$ml_sum" ]; then
+    run contrib-medialibrary sh -c 'rm -f .medialibrary && make .medialibrary'
+    echo "$ml_sum" > "$contrib/$HOST_TRIPLET/.medialibrary-from-source"
+    rm -f "$build/vlc/modules/libmedialibrary_plugin.la"
+fi
 vlcUnsetContribEnvironment > /dev/null
 vlcSetLibVLCEnvironment > /dev/null
 if [ -z "$keep_symbols" ]; then

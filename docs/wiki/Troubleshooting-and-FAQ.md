@@ -107,6 +107,10 @@ VLC Redesign decodes video on the graphics card when it can (*Hardware-accelerat
 **A file opened from Explorer does not play.** It plays at once in a running VLC Redesign, in front of the other
 windows. If VLC Redesign stopped answering, the file opens in a new one.
 
+**The player froze at the end of a file, just after adding a folder to the library.** Up to 0.9.8, a file that
+ended while the library was still scanning could freeze VLC Redesign for good; 0.9.9 fixes it. Until then, close it
+from the Task Manager and let the scan finish (the bar at the bottom of the sidebar) before playing.
+
 **The language changed back to English.** VLC Redesign starts in English until you choose a language in
 *Settings → General → Appearance → Interface language*; *Reset all settings* goes back to English. See [Languages](Languages).
 

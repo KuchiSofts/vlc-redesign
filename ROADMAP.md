@@ -49,6 +49,7 @@ each reviewed before it is taken.
 - ✅ VideoLAN's master merged up to `fedbc1aeb05` (2026-12-16)
 - ✅ The wiki and the README brought up to date, with a footer, a clearer sidebar and GitHub's note boxes
 - ✅ Speed: the TV guide fills in without stutter, and "Up one folder" does not wait for the disk; a 20-minute memory soak showed no leak
+- ✅ The player no longer freezes when a file ends while the library scans a folder (a lock of medialibrary)
 
 And as the issues bring them:
 

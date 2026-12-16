@@ -1,0 +1,26 @@
+From: KuchiSofts <32385966+KuchiSofts@users.noreply.github.com>
+Subject: [PATCH] SWMRLock: wake every waiter when the last reader leaves
+
+A thread with priority access that waits to write is only woken by the
+last reader. notify_one() can wake another waiter instead, one that must
+give way to the priority access: it sleeps again and the priority thread
+is never woken. Every thread of the library then waits forever, and VLC's
+player with them (it holds its own lock while it saves the position of a
+media that ended, with priority access).
+
+---
+ src/utils/SWMRLock.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/utils/SWMRLock.cpp b/src/utils/SWMRLock.cpp
+--- a/src/utils/SWMRLock.cpp
++++ b/src/utils/SWMRLock.cpp
+@@ -54,7 +54,7 @@ void SWMRLock::unlock_read()
+     std::unique_lock<compat::Mutex> lock( m_lock );
+     --m_nbReader;
+     if ( m_nbReader == 0 && m_nbWriterWaiting > 0 )
+-        m_cond.notify_one();
++        m_cond.notify_all();
+ }
+
+ void SWMRLock::lock_write()

@@ -1099,14 +1099,19 @@ static HRESULT MMSession(audio_output_t *aout, IMMDeviceEnumerator *it)
     else
         msg_Err(aout, "cannot activate endpoint volume (error 0x%lX)", hr);
 
-    /* The session of another device (or of the same one, reopened) starts at
-     * its own volume: 100% if Windows has none saved for it. Unless a new
-     * volume or mute was requested meanwhile, it gets the ones the previous
-     * session had, so that changing the device does not change the volume. */
-    if (sys->requested_volume < 0.f && sys->session_volume >= 0.f)
-        sys->requested_volume = sys->session_volume;
-    if (sys->requested_mute < 0 && sys->session_mute >= 0)
-        sys->requested_mute = sys->session_mute;
+    /* Without volume-save, the session has no GUID and Windows saves no
+     * volume for it: the session of another device (or of the same one,
+     * reopened) starts at 100%. Unless a new volume or mute was requested
+     * meanwhile, it gets the ones the previous session had, so that changing
+     * the device does not change the volume. With volume-save, the volume
+     * Windows saved for the device applies. */
+    if (!var_GetBool(aout, "volume-save"))
+    {
+        if (sys->requested_volume < 0.f && sys->session_volume >= 0.f)
+            sys->requested_volume = sys->session_volume;
+        if (sys->requested_mute < 0 && sys->session_mute >= 0)
+            sys->requested_mute = sys->session_mute;
+    }
 
     MMSessionMainloop(aout, volume);
 

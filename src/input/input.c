@@ -652,7 +652,8 @@ static void MainLoopStatistics( input_thread_t *p_input )
 /* The decoders empty at the end of the media in about the buffering delay.
  * A picture or a sound with a broken date (a damaged file) was waited for
  * forever: the media never ended, and a playlist stopped there. */
-static bool InputDrainOverdue( input_thread_t *p_input, vlc_tick_t *since )
+static bool InputDrainOverdue( input_thread_t *p_input, vlc_tick_t *since,
+                               bool fading )
 {
     const vlc_tick_t now = vlc_tick_now();
     if( *since == VLC_TICK_INVALID )
@@ -663,7 +664,9 @@ static bool InputDrainOverdue( input_thread_t *p_input, vlc_tick_t *since )
     input_thread_private_t *priv = input_priv(p_input);
     const float rate = priv->rate > 0.f ? priv->rate : 1.f;
     const vlc_tick_t limit = __MAX( (vlc_tick_t)( 2 * priv->master->i_pts_delay / rate ),
-                                    VLC_TICK_FROM_SEC(10) );
+                                    VLC_TICK_FROM_SEC(10) )
+        /* (a fade-out takes its own length on top) */
+        + ( fading ? VLC_TICK_FROM_MS( var_InheritInteger( p_input, "video-fade-out" ) ) : 0 );
     if( now - *since < limit )
         return false;
     msg_Warn( p_input, "the decoders did not empty in %"PRId64" s: the end",
@@ -711,6 +714,8 @@ static void MainLoop( input_thread_t *p_input, bool b_interactive )
     bool eof_signaled = false;
     /* since when the decoders are waited for, at the end */
     vlc_tick_t drain_since = VLC_TICK_INVALID;
+    bool eof_fading = false;
+    bool eof_resumed = false;
 
     demux_t *p_demux = input_priv(p_input)->master->p_demux;
     const bool b_can_demux = p_demux->ops != NULL ?
@@ -749,13 +754,17 @@ static void MainLoop( input_thread_t *p_input, bool b_interactive )
                     i_intf_update = 0;
 
                 eof_signaled = false;
+                eof_fading = false;
+                eof_resumed = false;
             }
             else if( !es_out_IsEmpty( input_priv(p_input)->p_es_out )
-                  && !InputDrainOverdue( p_input, &drain_since ) )
+                  && !InputDrainOverdue( p_input, &drain_since, eof_fading ) )
             {
                 msg_Dbg( p_input, "waiting decoder fifos to empty" );
                 i_wakeup = vlc_tick_now() + INPUT_IDLE_SLEEP;
             }
+            else if( eof_fading )
+                break; /* The fade-out is over, or there was none */
             else
             {
                 bool eof_handled;
@@ -768,12 +777,26 @@ static void MainLoop( input_thread_t *p_input, bool b_interactive )
                     eof_signaled = true;
                 }
                 else
-                    eof_handled = true;
+                    eof_handled = !eof_resumed;
 
                 if (eof_handled)
                     i_wakeup = -1;
-                else
+                /* (decoders that did not empty in time cannot fade out) */
+                else if( !es_out_IsEmpty( input_priv(p_input)->p_es_out )
+                      || !es_out_FadeOut( input_priv(p_input)->p_es_out ) )
                     break;
+                else
+                {
+                    /* Nothing holds the input at EOF: it ends once the last
+                     * picture has faded out. A decoder is not empty while it
+                     * fades out, so the input waits for it above, like for
+                     * the audio drain. When nothing fades, it ends at once. */
+                    eof_fading = true;
+                    /* (the fade-out gets its own time: the input may have
+                     * been held at EOF for long) */
+                    drain_since = VLC_TICK_INVALID;
+                    i_wakeup = 0;
+                }
             }
 
             /* Update interface and statistics */
@@ -816,11 +839,21 @@ static void MainLoop( input_thread_t *p_input, bool b_interactive )
                 break; /* Wake-up time reached */
             }
 
+            const bool resume = i_type == INPUT_CONTROL_SET_STATE
+                             && param.val.i_int == PLAYING_S;
+
             if( Control( p_input, i_type, param ) )
             {
                 if( ControlIsSeekRequest( i_type ) )
                     i_last_seek_mdate = vlc_tick_now();
                 i_intf_update = 0;
+            }
+
+            /* Nothing else ends an input that is resumed while held at EOF. */
+            if( eof_signaled && resume )
+            {
+                eof_resumed = true;
+                i_wakeup = 0;
             }
 
             /* Update the wakeup time */

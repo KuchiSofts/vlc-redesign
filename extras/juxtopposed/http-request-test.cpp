@@ -584,7 +584,7 @@ static void testLogging(const Servers *s)
     CHECK(requestLogged(QUrl(QStringLiteral("https://127.0.0.1:1/echo?a=1")), messages));
     const QString all = messages.join(QLatin1Char('\n'));
     CHECK(messages.size() == 1 && all.startsWith(QLatin1String("HTTP request to 127.0.0.1 failed: "))
-          && !all.contains(QLatin1String("/echo")));
+          && !all.contains(QLatin1String("/echo")) && !all.contains(QLatin1String("a=1")));
     std::printf("a failure in the log: %s\n", qPrintable(all));
     if (!s)
         return;

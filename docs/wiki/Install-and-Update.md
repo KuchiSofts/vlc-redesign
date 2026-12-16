@@ -335,7 +335,8 @@ An update never removes your settings, and a new version in another folder start
 
 VLC Redesign for Linux needs **glibc 2.38 or later** (Ubuntu 24.04 and later, Debian 13, Fedora 39 and later), on
 x86_64 or ARM64. Older systems (Ubuntu 22.04, Debian 12) are refused: apt does not install the .deb, and the AppImage
-and the folder say which glibc they need instead of starting.
+and the folder say which glibc they need instead of starting. The Flatpak runs on its own runtime (KDE 6.8, from
+Flathub), not on the system's glibc; it has not been tried on those older systems yet.
 
 The .deb and the .rpm install VLC Redesign **next to the distribution's own `vlc`** and replace nothing of it: the
 program goes in `/opt/vlc-redesign`, the command is `vlc-redesign`, and the menu entry is *VLC Redesign*.
@@ -348,6 +349,7 @@ program goes in `/opt/vlc-redesign`, the command is `vlc-redesign`, and the menu
 | Fedora 39 or later | `vlc-redesign-0.9.8-1.x86_64.rpm` (+ `vlc-redesign-livetv-0.9.8-1.x86_64.rpm`) | `vlc-redesign-0.9.8-1.aarch64.rpm` (+ `vlc-redesign-livetv-0.9.8-1.aarch64.rpm`) |
 | Any other distribution with glibc 2.38 or later (Arch…) | `vlc-redesign-0.9.8-x86_64.AppImage` | `vlc-redesign-0.9.8-aarch64.AppImage` |
 | A folder to run from, nothing installed | `vlc-redesign-0.9.8-linux-x86_64.tar.xz` | `vlc-redesign-0.9.8-linux-aarch64.tar.xz` |
+| A Flatpak (its runtime comes from Flathub) | `vlc-redesign-0.9.8-x86_64.flatpak` | `vlc-redesign-0.9.8-aarch64.flatpak` |
 | Checksums | `SHA256SUMS.txt` | `SHA256SUMS.txt` |
 
 The ARM64 files are about the same size as the x86_64 ones. To check a download, in the folder of the files:
@@ -364,6 +366,8 @@ In a terminal, in the folder of the downloads (ARM64: the same with the ARM64 fi
 - **The AppImage:** `chmod +x vlc-redesign-0.9.8-x86_64.AppImage`, then run it
   (`./vlc-redesign-0.9.8-x86_64.AppImage`).
 - **The folder:** `tar -xf vlc-redesign-0.9.8-linux-x86_64.tar.xz`, then run `vlc-redesign/vlc`.
+- **The Flatpak:** `flatpak install --user ./vlc-redesign-0.9.8-x86_64.flatpak`, then start **VLC Redesign** from
+  the menu, or `flatpak run org.kuchisofts.VLCRedesign`.
 
 After a .deb or .rpm, start **VLC Redesign** from the menu, or `vlc-redesign` in a terminal.
 
@@ -378,18 +382,22 @@ install instead of starting.
 **Live TV is an add-on you can leave out**, as in the Windows installer. With the .deb and .rpm it is the package
 `vlc-redesign-livetv`: leave its file out of the command above, or remove it later
 (`sudo apt remove vlc-redesign-livetv`, `sudo dnf remove vlc-redesign-livetv`); VLC then has no TV page, button or
-setting. The AppImage and the folder carry it: turn it off in *Settings › General › Live TV (IPTV) add-on*.
+setting. The AppImage, the folder and the Flatpak carry it: turn it off in *Settings › General › Live TV (IPTV)
+add-on*.
 
 ### Updating
 
 The AppImage updates itself from the app: **Update now** downloads the new AppImage, checks it against the release's
 `SHA256SUMS.txt` and puts it in its place. The .deb, .rpm, Flatpak and folder update by installing the new
-version's files: apt and dnf replace the older version.
+version's files: apt and dnf replace the older version. The new Flatpak takes `--reinstall`, as some versions of
+Flatpak refuse a bundle of an app that is installed already:
+`flatpak install --user --reinstall ./vlc-redesign-0.9.8-x86_64.flatpak`.
 
 ### Uninstalling
 
 - **Ubuntu, Debian:** `sudo apt remove vlc-redesign vlc-redesign-livetv`
 - **Fedora:** `sudo dnf remove vlc-redesign vlc-redesign-livetv`
+- **The Flatpak:** `flatpak uninstall --user org.kuchisofts.VLCRedesign`
 - **The AppImage or the folder:** delete it.
 
 The distribution's own `vlc` is not touched.

@@ -25,6 +25,9 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - The wiki and the README brought up to date: a footer on every wiki page, a sidebar grouped by what you want to
   do, notes and warnings in GitHub's boxes, "On this page" on the long pages, and stale facts fixed (Linux and
   macOS updates, the Flatpak, file names, update sizes). A quick start in the README, and the community credited.
+- The wiki's Linux install page has the Flatpak in its file list, with the commands to install, update
+  (`--reinstall`) and remove it; the Flatpak carries Live TV too, and the Feature tour's "a Flatpak comes next" is
+  a Flathub listing.
 - An asynchronous request of the interface logs why it got no answer (`HTTP request to <host> failed: <error>`,
   a debug line). The updater logs why a download of an update failed too (its checksums, their signature, a
   small update, the installer): the transport's error or the HTTP status. A test checks that neither the

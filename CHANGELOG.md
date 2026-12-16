@@ -24,7 +24,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - Version 0.9.9 started (VLC_REDESIGN_VERSION).
 - An asynchronous request of the interface logs why it got no answer (`HTTP request to <host> failed: <error>`,
   a debug line). The updater logs why a download of an update failed too (its checksums, their signature, a
-  small update, the installer): the transport's error or the HTTP status.
+  small update, the installer): the transport's error or the HTTP status. A test checks that neither the
+  path nor the query of the address reaches the log.
 - VideoLAN's master merged up to `b8eca3d67d` (2026-12-15, 5 commits): the advanced settings save only the
   settings of modules that exist, WASAPI capture orders its channels, the SMB2 share list, a texture cache
   released on error on macOS, and a test helper of VLC's own macOS interface.

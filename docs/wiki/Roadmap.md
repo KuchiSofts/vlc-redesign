@@ -10,7 +10,7 @@ Status: ✅ done · 🔨 in progress · 📋 to do · 💡 idea
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-15, two contributions taken for 0.9.9 and VideoLAN's master merged; 0.9.8 published, a full release with Android and the Samsung TV app).
+Updated as the work moves (last: 2026-12-16, a test of #325 made stricter; two contributions taken for 0.9.9 and VideoLAN's master merged; 0.9.8 published, a full release with Android and the Samsung TV app).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -35,7 +35,7 @@ each reviewed before it is taken.
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
 - 🟡 Frame stepping held on a jog/shuttle controller: one steady message instead of one per repeat (#326)
 - ✅ A build installed in /usr/local is "Built from source" in a problem report (#324, @JBWortley)
-- ✅ Why a request or an update download failed is in the log (#325, @JBWortley)
+- ✅ Why a request or an update download failed is in the log (#325, @JBWortley); no path or query of the address in it, a test checks
 - ✅ VideoLAN's master merged up to `b8eca3d67d` (2026-12-15)
 
 And as the issues bring them:

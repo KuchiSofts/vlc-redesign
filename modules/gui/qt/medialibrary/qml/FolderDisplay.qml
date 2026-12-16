@@ -131,6 +131,13 @@ Widgets.PageExt {
     // of the page's folder (the more button of the header gives no data)
     function _folderOf(dataList) { return dataList.length > 0 ? dataList[0].url : root.folderUrl }
     readonly property var _folderActions: [
+        // A folder goes to the queue as itself: the core lists its media
+        // (and those of its subfolders) when it plays
+        { text: qsTr("Play"), icon: "play",
+          action: (dataList) => MainPlaylistController.append([root._folderOf(dataList)], true) },
+        { text: qsTr("Add to Queue"), icon: "queue",
+          action: (dataList) => MainPlaylistController.append([root._folderOf(dataList)], false) },
+        { separator: true },
         { text: qsTr("Add File"), icon: "add",
           action: () => DialogsProvider.simpleOpenDialog() },
         { text: qsTr("Add Folder"), icon: "folder-add",

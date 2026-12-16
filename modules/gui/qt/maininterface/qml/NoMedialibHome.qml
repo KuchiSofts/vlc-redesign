@@ -65,10 +65,10 @@ FocusScope {
 
         property real spacing: VLCStyle.margin_large
 
-        implicitWidth: orientation === Qt.Vertical ? Math.max(cone.implicitWidth, buttons.implicitWidth)
-                                                   : cone.implicitWidth + spacing + buttons.implicitWidth
-        implicitHeight: orientation === Qt.Vertical ? cone.implicitHeight + spacing + buttons.implicitHeight
-                                                    : cone.implicitHeight
+        implicitWidth: orientation === Qt.Vertical ? Math.max(cone.effectiveImplicitWidth, buttons.implicitWidth)
+                                                   : cone.effectiveImplicitWidth + spacing + buttons.implicitWidth
+        implicitHeight: orientation === Qt.Vertical ? cone.effectiveImplicitHeight + spacing + buttons.implicitHeight
+                                                    : cone.effectiveImplicitHeight
 
         states: [
             State {
@@ -119,12 +119,18 @@ FocusScope {
         Image {
             id: cone
 
-            property real _eDPR: MainCtx.effectiveDevicePixelRatio(Window.window)
+            property real _eDPR: MainCtx.effectiveDevicePixelRatio(Window.window) || 1.0
 
-            sourceSize: Qt.size(0, orientation === Qt.Vertical ? VLCStyle.colWidth(1)
+            readonly property real effectiveImplicitWidth: implicitWidth / _eDPR
+            readonly property real effectiveImplicitHeight: implicitHeight / _eDPR
+
+            width: effectiveImplicitWidth
+            height: effectiveImplicitHeight
+
+            sourceSize: Qt.size(0, orientation === Qt.Vertical ? VLCStyle.colWidth(1) * _eDPR
                                                                : buttons.implicitHeight * 1.618 * _eDPR) // 1.618 = golden ratio approximation
 
-            source: MainCtx.useXmasCone() ? "qrc:///logo/vlc48-xmas.png" // TODO: new xmas cone designs
+            source: MainCtx.useXmasCone() ? "qrc:///logo/vlc128-xmas.png" // TODO: new xmas cone designs
                                           : "qrc:///redesign/logo.svg"
 
             Connections {
@@ -136,7 +142,7 @@ FocusScope {
                     // want, and we don't want to re-load all images on DPR change. But
                     // in this case we depend on the implicit size, so we should re-load
                     // the image with the updated DPR:
-                    cone._eDPR = MainCtx.effectiveDevicePixelRatio(cone.Window.window)
+                    cone._eDPR = MainCtx.effectiveDevicePixelRatio(cone.Window.window) || 1.0
                 }
             }
         }

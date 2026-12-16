@@ -101,7 +101,8 @@ Thank you to everyone who tested, reported and translated:
     problem report ([#324](https://github.com/KuchiSofts/vlc-redesign/pull/324)) and why a request or an update
     download failed written to the log ([#325](https://github.com/KuchiSofts/vlc-redesign/pull/325)), and the volume kept
     when the sound device changes on Windows ([#327](https://github.com/KuchiSofts/vlc-redesign/pull/327)), and a
-    Windows build from a Windows checkout passing the contribs' checksums ([#332](https://github.com/KuchiSofts/vlc-redesign/pull/332)).
+    Windows build from a Windows checkout passing the contribs' checksums ([#332](https://github.com/KuchiSofts/vlc-redesign/pull/332)),
+    and Play and Add to Queue for a whole folder on the Folders page ([#335](https://github.com/KuchiSofts/vlc-redesign/pull/335)).
 - **Ideas:**
   - [@muhammadali-og](https://github.com/muhammadali-og): buttons that show what is open, and Ctrl + wheel for
     the subtitle size ([#10](https://github.com/KuchiSofts/vlc-redesign/issues/10)).

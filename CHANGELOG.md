@@ -17,6 +17,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Fixed
 
+- **Windows: with volume saving off, changing the sound device keeps the volume**: plugging in headphones,
+  docking a laptop or picking another device during playback no longer sets it to 100 % (or drops a mute).
 - **Linux: a build installed in `/usr/local` says "Built from source"** in a problem report, not "Linux package".
 - **The TV guide scrolls more smoothly while it fills in**: it adds rows in slices under half a frame.
 - **"Up one folder" in the library no longer reads the disk** on the interface's thread (a slow network folder froze it).

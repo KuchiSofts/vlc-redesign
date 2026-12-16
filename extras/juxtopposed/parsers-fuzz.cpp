@@ -2478,7 +2478,7 @@ std::vector<Target> makeTargets()
         t.run(c.input);
         const long long t1 = nowNs();
         slot->callStart = 0;
-        const double secs = double(t1 - t0) / 1e9;
+        double secs = double(t1 - t0) / 1e9;
         const long long peak = g_peak - base;
         slot->tried++;
         if (secs > slot->maxSecs)
@@ -2507,15 +2507,33 @@ std::vector<Target> makeTargets()
         else
         {
             // a ladder: how the time grows with the size
-            std::string &tr = trail[c.group];
-            char buf[64];
-            std::snprintf(buf, sizeof buf, "%s%s %.3fs", tr.empty() ? "" : ", ", sizeLabel(c.scale).c_str(), secs);
-            tr += buf;
             const auto it = last.find(c.group);
             const double prevSecs = it != last.end() ? it->second.second : 0;
-            double exponent = -1;   // unknown (times too short to tell: noise)
-            if (it != last.end() && prevSecs >= 0.01 && c.scale > it->second.first)
-                exponent = std::log(std::max(secs, 1e-6) / prevSecs) / std::log(double(c.scale) / double(it->second.first));
+            const auto exponentOf = [&](double s) {
+                return it != last.end() && prevSecs >= 0.01 && c.scale > it->second.first
+                    ? std::log(std::max(s, 1e-6) / prevSecs) / std::log(double(c.scale) / double(it->second.first))
+                    : -1.0;     // unknown (times too short to tell: noise)
+            };
+            // a step that looks faster than the size is timed once more and
+            // the faster time kept: one time alone can be the noise of the
+            // other jobs of the runner
+            bool timedTwice = false;
+            if (c.judged && secs >= 0.25 && secs <= S.hangSecs * 0.5 && exponentOf(secs) >= 1.35)
+            {
+                timedTwice = true;
+                const long long r0 = nowNs();
+                slot->callStart = r0;
+                t.run(c.input);
+                const long long r1 = nowNs();
+                slot->callStart = 0;
+                secs = std::min(secs, double(r1 - r0) / 1e9);
+            }
+            std::string &tr = trail[c.group];
+            char buf[64];
+            std::snprintf(buf, sizeof buf, "%s%s %.3fs%s", tr.empty() ? "" : ", ", sizeLabel(c.scale).c_str(), secs,
+                          timedTwice ? " (best of 2)" : "");
+            tr += buf;
+            const double exponent = exponentOf(secs);
             last[c.group] = { c.scale, secs };
             const auto pe = lastExponent.find(c.group);
             const double prevExponent = pe != lastExponent.end() ? pe->second : -1;

@@ -59,6 +59,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - Windows build: a contrib built from source in a Windows checkout no longer stops at its checksum (upnp, and
   Qt's tools for the build machine): `win64-docker.sh` copies the contribs' `SHA512SUMS` with LF line endings,
   and `.gitattributes` keeps them LF in a new checkout.
+- Parser fuzz test: a size step that looks slower than linear is timed a second time and the faster time
+  kept (marked "best of 2"), so one slow moment of a shared CI machine no longer fails the tests.
 
 ## [0.9.8] · 2026-12-14
 

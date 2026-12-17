@@ -86,6 +86,20 @@ jobs:
           docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
             -v "$PWD:/work" vlc-redesign-linux:qt68 sh extras/juxtopposed/linux-qt68.sh
 
+      # VideoLAN's unit test of the subpictures, with our case for the OSD's
+      # message (issue #326): the build makes no test program, so it is made
+      # and run here, from the build tree (its first start reads every plugin:
+      # more time than the test's own 10 seconds)
+      - name: Core test (subpictures)
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e VLC_TEST_TIMEOUT=300 \
+            -v "$PWD:/work" vlc-redesign-linux:qt68 sh -c '
+              set -eu
+              export LD_LIBRARY_PATH="/work/build-m0/deps/lib:${LD_LIBRARY_PATH:-}"
+              make -C /work/build-qt68/linux/test test_src_video_output_spu
+              cd /work/build-qt68/linux/test
+              ./test_src_video_output_spu'
+
       - name: Bundle
         run: |
           docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \

@@ -43,6 +43,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   do, notes and warnings in GitHub's boxes, "On this page" on the long pages, and stale facts fixed (Linux and
   macOS updates, the Flatpak, file names, update sizes). A quick start in the README, and the community credited.
 - The wiki's Linux pages: the Flatpak's file, how to install, update and remove it, and its Live TV.
+- Linux CI builds and runs the core's subpicture test, with a new case for the frame-step message (#326).
 - An asynchronous request of the interface logs why it got no answer (`HTTP request to <host> failed: <error>`,
   a debug line). The updater logs why a download of an update failed too (its checksums, their signature, a
   small update, the installer): the transport's error or the HTTP status. A test checks that neither the

@@ -576,6 +576,13 @@ Widgets.PageExt {
                         text: card.model.name
                         horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideMiddle
+                        // (#342) a name cut short shows in full under the mouse
+                        T.ToolTip.delay: VLCStyle.delayToolTipAppear
+                        T.ToolTip.text: text
+                        T.ToolTip.visible: rowNameHover.hovered && truncated
+                        HoverHandler {
+                            id: rowNameHover
+                        }
                         color: card._lit ? VLCStyle.redesign.accent
                                             : VLCStyle.redesign.color(card.played ? "#6B6B6B" : VLCStyle.redesign.textSecondary)
                         font.family: VLCStyle.redesign.fontFamily
@@ -674,6 +681,13 @@ Widgets.PageExt {
                         text: card.model.name
                         horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
+                        // (#342) a name cut short shows in full under the mouse
+                        T.ToolTip.delay: VLCStyle.delayToolTipAppear
+                        T.ToolTip.text: text
+                        T.ToolTip.visible: cardNameHover.hovered && truncated
+                        HoverHandler {
+                            id: cardNameHover
+                        }
                         // #6B6B6B once played
                         color: card._lit ? VLCStyle.redesign.accent
                                             : VLCStyle.redesign.color(card.played ? "#6B6B6B" : VLCStyle.redesign.textSecondary)

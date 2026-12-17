@@ -368,7 +368,7 @@ T.ItemDelegate {
             // of a series differ only at the end of a long name
             T.ToolTip.delay: VLCStyle.delayToolTipAppear
             T.ToolTip.text: titleLabel.text
-            T.ToolTip.visible: titleHover.hovered && titleTextRect.requiredTextWidth > titleLabel.width + 0.5
+            T.ToolTip.visible: titleHover.hovered && titleTextRect.requiredTextWidth > titleLabel.width
 
             HoverHandler {
                 id: titleHover

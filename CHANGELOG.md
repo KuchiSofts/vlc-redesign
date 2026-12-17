@@ -60,6 +60,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - VideoLAN's master merged up to `7eda1c152d` (2026-12-17, 6 commits): an audio channel mixer built on FFmpeg's
   swresample (FFmpeg 8 and later; built without it otherwise), the Windows build can put its contribs in another
   folder, and the top and bottom bars of the player fade together (our bars keep their look).
+- VideoLAN's master merged up to `0b897afed2` (2026-12-17, 2 commits): ASS subtitles use the fonts attached to a
+  Matroska file under any of its font types, and a cleanup of Android's audio output.
 - Windows build: a contrib built from source in a Windows checkout no longer stops at its checksum (upnp, and
   Qt's tools for the build machine): `win64-docker.sh` copies the contribs' `SHA512SUMS` with LF line endings,
   and `.gitattributes` keeps them LF in a new checkout.

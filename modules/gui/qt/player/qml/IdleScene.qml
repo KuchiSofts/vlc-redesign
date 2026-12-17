@@ -86,7 +86,7 @@ Item {
     // between two steps, and nothing at all while the scene is hidden.
     // (The main window's state, not the attached Window's: with the X11
     // compositor the interface is drawn in an offscreen window, which is
-    // never minimized and was never shown before 0.9.10: the cat stood still.)
+    // hidden at the start and never minimized: the cat stood still.)
     readonly property bool _live: visible && MainCtx.intfMainWindow.visibility !== Window.Minimized
                                   && MainCtx.intfMainWindow.visibility !== Window.Hidden
     property bool _blink: false

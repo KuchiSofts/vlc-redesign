@@ -17,8 +17,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Fixed
 
-- **Linux (X11): the cat of the empty player moves**: it stood still there, and it now rests while the window is
-  minimized.
+- **Linux (X11): the cat of the empty player moves**: it stood still there.
 
 ### Technical
 
@@ -28,7 +27,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   taken); the third builds the X11 compositor's offscreen window class, which was compiled out. The other three
   commits are build files: Qt's sources are fetched from its `official_releases` folder again, and VideoLAN's own
   CI images and Raspberry Pi packaging.
-- CI, macOS: a failed job fails its run (it could fail and leave the run green).
+- CI, macOS: a failed job fails its run (it could fail and leave the run green), and before the tools' build
+  the GNU servers are asked up to four times, a minute apart.
 - Release notes: the newest small update is found by number (0.9.10 after 0.9.9).
 
 ## [0.9.9] · 2026-12-17

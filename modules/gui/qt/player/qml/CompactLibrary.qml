@@ -2068,6 +2068,10 @@ FocusScope {
                 textFormat: Text.PlainText
                 text: libraryRow.label
                 elide: Text.ElideMiddle
+                // (#342) a name cut short shows in full under the mouse
+                T.ToolTip.delay: VLCStyle.delayToolTipAppear
+                T.ToolTip.text: libraryRow.label
+                T.ToolTip.visible: libraryRow.hovered && truncated
                 horizontalAlignment: Text.AlignLeft
                 // Figma "Player - Light" (2425:13624): #8F8F8F, the watched
                 // ones #6B6B6B; dark: #969696

@@ -43,6 +43,8 @@ each reviewed before it is taken.
 - ✅ Speed: the TV guide fills in without stutter, and "Up one folder" does not wait for the disk; a 20-minute memory soak showed no leak
 - ✅ The player no longer freezes when a file ends while the library scans a folder (a lock of medialibrary)
 - ✅ Folders page: a folder plays or goes to the queue from its menu (#335, @JBWortley)
+- ✅ Live TV guide: the reminder mark says what it is, on hover and to screen readers, and shows at once (#334, @JBWortley)
+- ✅ The wiki's Linux pages cover the Flatpak: its file, install, update and removal (#331, @JBWortley)
 - ✅ The parser tests no longer fail on one slow moment of a shared CI machine (a slow-looking step is timed twice)
 
 And as the issues bring them:

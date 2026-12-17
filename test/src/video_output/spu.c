@@ -34,6 +34,7 @@
 #include <vlc_plugin.h>
 #include <vlc_filter.h>
 #include <vlc_vout_display.h>
+#include <vlc_vout.h>
 #include "../lib/libvlc_internal.h"
 #include "../../../modules/codec/substext.h"
 
@@ -1007,6 +1008,48 @@ failed:
     return 1;
 }
 
+/* VLC Redesign (issue #326): a message put on the OSD's channel while a frame
+ * is being rendered is in that frame, and it takes the place of the message
+ * before it. The frame took its time a moment before the put: the message
+ * starts after that time, and was left out as too early. */
+static int test_osd_put_while_rendering(spu_t *spu)
+{
+    video_format_t fmt;
+    video_format_Init(&fmt, VLC_CODEC_RGBA);
+    fmt.i_width = fmt.i_visible_width = 1920;
+    fmt.i_height = fmt.i_visible_height = 1080;
+    fmt.i_sar_num = fmt.i_sar_den = 1;
+
+    const vlc_tick_t frame_time = VLC_TICK_0 + VLC_TICK_FROM_MS(100);
+    vlc_render_subpicture *output = NULL;
+    for (int message = 0; message < 2; ++message)
+    {
+        /* one region for the first message, two for the second */
+        subpicture_t *subpic = create_subtitle(100, 100, message + 1);
+        if (!subpic)
+            return 1;
+        subpic->i_channel = VOUT_SPU_CHANNEL_OSD;
+        subpic->b_subtitle = false;
+        subpic->b_ephemer = true;
+        subpic->i_start = frame_time + VLC_TICK_FROM_MS(1 + message);
+        subpic->i_stop = subpic->i_start + vlc_tick_from_sec(1);
+        spu_PutSubpicture(spu, subpic);
+
+        output = spu_Render(spu, NULL, &fmt, &fmt, true, NULL,
+                            frame_time, frame_time, false);
+        EXPECT(output != NULL);
+        EXPECT_EQ_INT((int)output->regions.size, message + 1);
+        vlc_render_subpicture_Delete(output);
+        output = NULL;
+    }
+    return 0;
+
+failed:
+    if (output)
+        vlc_render_subpicture_Delete(output);
+    return 1;
+}
+
 int main(int argc, char **argv)
 {
     test_init();
@@ -1050,6 +1093,11 @@ int main(int argc, char **argv)
     test_reset_SPU(spu);
 
     ret |= test_spu_crop(spu);
+
+    /* flush SPU before running other test */
+    test_reset_SPU(spu);
+
+    ret |= test_osd_put_while_rendering(spu);
 
     spu_Destroy(spu);
 

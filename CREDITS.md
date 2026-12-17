@@ -75,6 +75,8 @@ Thank you to everyone who tested, reported and translated:
     ([#259](https://github.com/KuchiSofts/vlc-redesign/issues/259)).
   - [@yamtartunga](https://github.com/yamtartunga): the chosen item of a list that was unreadable in the light theme
     ([#266](https://github.com/KuchiSofts/vlc-redesign/issues/266)).
+  - [@fredinGit](https://github.com/fredinGit): the frame-step message that blinked with a jog wheel
+    ([#326](https://github.com/KuchiSofts/vlc-redesign/issues/326)).
 - **Code:**
   - [@SHR1F](https://github.com/SHR1F): the restored full screen held from the start
     ([#49](https://github.com/KuchiSofts/vlc-redesign/pull/49)), video without waiting for the graphics driver's warm-up

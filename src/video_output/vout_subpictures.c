@@ -856,6 +856,14 @@ spu_render_entry_IsSelected(spu_render_entry_t *render_entry, size_t channel_id,
         return false;
 
     assert(render_date != VLC_TICK_INVALID);
+    /* VLC Redesign (issue #326): what is put on the OSD's channel is shown
+     * from then on, and its put removed what the channel showed. A frame
+     * being rendered took its time a moment before that put: too early by
+     * that moment, the new message was left out and the frame had none.
+     * (Not a subtitle: one left on this channel, the default of a new
+     * subpicture, keeps its start.) */
+    if (subpic->i_channel == VOUT_SPU_CHANNEL_OSD && !subpic->b_subtitle)
+        return true;
     // is it too early for this entry ?
     return render_date >= render_entry->start;
 }
@@ -2197,10 +2205,6 @@ void spu_PutSubpicture(spu_t *spu, subpicture_t *subpic)
         return;
     }
 
-    /* SPU_DEFAULT_CHANNEL always reset itself */
-    if (subpic->i_channel == VOUT_SPU_CHANNEL_OSD)
-        spu_ClearChannel(spu, VOUT_SPU_CHANNEL_OSD);
-
     /* p_private is for spu only and cannot be non NULL here */
     subpicture_region_t *r;
     vlc_spu_regions_foreach(r, &subpic->regions)
@@ -2210,6 +2214,16 @@ void spu_PutSubpicture(spu_t *spu, subpicture_t *subpic)
     vlc_mutex_lock(&sys->lock);
     struct spu_channel *channel = spu_GetChannel(spu, subpic->i_channel, NULL);
 
+    /* SPU_DEFAULT_CHANNEL always reset itself
+     * (VLC Redesign, issue #326: under the lock the new one is pushed under.
+     * Cleared before it was taken, the channel was empty in between, and a
+     * frame rendered then had no message. The OSD's channel has no clock to
+     * reset: spu_ClearChannel.) */
+    if (subpic->i_channel == VOUT_SPU_CHANNEL_OSD)
+    {
+        assert(channel->clock == NULL);
+        spu_channel_Clean(sys, channel);
+    }
 
     /* Convert all spu ts */
     vlc_tick_t orgstart = subpic->i_start;

@@ -33,7 +33,7 @@ each reviewed before it is taken.
   reporter's confirmation is awaited
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
-- 🟡 Frame stepping held on a jog/shuttle controller: one steady message instead of one per repeat (#326)
+- ✅ Frame stepping held on a key or a jog/shuttle controller: the message stays on, it no longer blinks off between steps (#326)
 - ✅ A build installed in /usr/local is "Built from source" in a problem report (#324, @JBWortley)
 - ✅ Why a request or an update download failed is in the log (#325, @JBWortley); no path or query of the address in it, a test checks
 - ✅ Windows: with a fixed startup volume, changing the sound device keeps the volume and mute (#327, @JBWortley)

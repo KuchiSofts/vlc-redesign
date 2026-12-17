@@ -24,6 +24,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 ### Fixed
 
 - **The player no longer freezes when a file ends while the library scans a folder.**
+- **Frame by frame with a key held (or a jog wheel): the "Next frame" message no longer blinks** (#326).
 - **Windows: with a fixed startup volume, changing the sound device keeps the volume**: plugging in headphones,
   docking a laptop or picking another device during playback no longer sets it to 100 % (or drops a mute).
 - **Linux: a build installed in `/usr/local` says "Built from source"** in a problem report, not "Linux package".

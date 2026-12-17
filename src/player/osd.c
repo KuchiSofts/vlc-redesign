@@ -47,15 +47,24 @@ vlc_player_osd_IsTaken(vlc_object_t *obj)
         && vlc_tick_now() < var_GetInteger(libvlc, "intf-key-feedback");
 }
 
+/* The vouts, their sliders flushed, and their message too when flush_message
+ * is set.
+ * VLC Redesign (issue #326): a caller that puts a message or an icon next
+ * leaves the message: that put takes the place of what the channel shows in
+ * one step (spu_PutSubpicture). Flushed here first, the channel was empty for
+ * a moment, and a frame rendered in that moment had no message. Frame by
+ * frame it happened often: the frame is rendered as the player says "Next
+ * frame", so with the key held the message blinked. */
 static vout_thread_t **
-vlc_player_osd_HoldAll(vlc_player_t *player, size_t *count)
+vlc_player_osd_HoldAll(vlc_player_t *player, size_t *count, bool flush_message)
 {
     vout_thread_t **vouts;
     input_resource_HoldVouts(player->resource, &vouts, count);
 
     for (size_t i = 0; i < *count; ++i)
     {
-        vout_FlushSubpictureChannel(vouts[i], VOUT_SPU_CHANNEL_OSD);
+        if (flush_message)
+            vout_FlushSubpictureChannel(vouts[i], VOUT_SPU_CHANNEL_OSD);
         vout_FlushSubpictureChannel(vouts[i], VOUT_SPU_CHANNEL_OSD_HSLIDER);
         vout_FlushSubpictureChannel(vouts[i], VOUT_SPU_CHANNEL_OSD_HSLIDER);
     }
@@ -107,7 +116,9 @@ void
 vlc_player_osd_Message(vlc_player_t *player, const char *fmt, ...)
 {
     size_t count;
-    vout_thread_t **vouts = vlc_player_osd_HoldAll(player, &count);
+    /* (a message that goes to the interface is not put on the video: what the
+     * video shows is flushed where that is decided, in vout_OSDMessageVa) */
+    vout_thread_t **vouts = vlc_player_osd_HoldAll(player, &count, false);
 
     va_list args;
     va_start(args, fmt);
@@ -131,7 +142,7 @@ vlc_player_osd_Icon(vlc_player_t *player, vlc_osd_widget_type type)
         return;
 
     size_t count;
-    vout_thread_t **vouts = vlc_player_osd_HoldAll(player, &count);
+    vout_thread_t **vouts = vlc_player_osd_HoldAll(player, &count, false);
 
     vouts_osd_Icon(vouts, count, type);
 
@@ -156,7 +167,9 @@ vlc_player_osd_Position(vlc_player_t *player,
     }
 
     size_t count;
-    vout_thread_t **vouts = vlc_player_osd_HoldAll(player, &count);
+    /* (without a time, no message is put) */
+    vout_thread_t **vouts =
+        vlc_player_osd_HoldAll(player, &count, time == VLC_TICK_INVALID);
 
     if (time != VLC_TICK_INVALID)
     {
@@ -191,7 +204,8 @@ vlc_player_osd_Volume(vlc_player_t *player, bool mute_action)
         return;
 
     size_t count;
-    vout_thread_t **vouts = vlc_player_osd_HoldAll(player, &count);
+    /* (the mute icon or the message is put on it) */
+    vout_thread_t **vouts = vlc_player_osd_HoldAll(player, &count, false);
 
     bool mute = vlc_player_aout_IsMuted(player);
     int volume = lroundf(vlc_player_aout_GetVolume(player) * 100.f);

@@ -271,6 +271,12 @@ What is being worked on, updated as it changes (2026-12-16):
   cause). Removed: the settings file rewritten at each change of page, the subtitle services read at every
   opening of Settings, a system call per control made. No gain shows in the numbers (they are within the noise);
   resizing the window costs more since the cards grow with it (a longest wait of 50-57 ms, 6-9 ms before).
+  Measured again 2026-12-17 on main (`6e503125e1`), the longest wait of the interface's thread over six openings:
+  Settings opens with 0.13-0.18 s (0.30 s once); its pages wait 20-50 ms, but Interface and Video 60-95 ms, Audio
+  90-100 ms and Subtitles 110-170 ms. (The "about 1 s" above was the time until the picture stopped changing, with
+  the test's own 0.6 s pause between its two clicks in it.) A build with timers: the dialog is made at each
+  opening, before its opened handler (3 ms); the services of the Subtitles page take 25-33 ms of its wait. A
+  resize of Home and Videos with three cards waits 10-11 ms; with a large library it is still to measure.
 - ✅ **0.6.0** published 2026-11-11 (a full release of every app, with every package; VideoLAN merged to `fb39292a88`): the
   work planned as 0.5.9 (the stability round, #72's keys without the controls, the subtitle work below, the
   interface size) with Android TV gone through option by option with the remote; Windows x64 and ARM64, Linux and

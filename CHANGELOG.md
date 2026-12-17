@@ -27,6 +27,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   everywhere for Qt Quick's private headers. Two of the places had our own rename since 2026-11 (their lines
   taken); the third builds the X11 compositor's offscreen window class, which was compiled out.
 - CI, macOS: a failed job fails its run (it could fail and leave the run green).
+- Release notes: the newest small update is found by number (0.9.10 after 0.9.9).
 
 ## [0.9.9] · 2026-12-17
 

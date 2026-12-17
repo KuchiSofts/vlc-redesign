@@ -18,7 +18,7 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-17, 0.9.9 published, an update release of the desktop apps: the frame-step message (#326), the guide's reminder mark, the Flatpak on the wiki's Linux pages and VideoLAN's master merged; Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-17, 0.9.10 started with VideoLAN's master merged; 0.9.9 published, an update release of the desktop apps: the frame-step message (#326), the guide's reminder mark, the Flatpak on the wiki's Linux pages and VideoLAN's master merged; Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -41,6 +41,8 @@ each reviewed before it is taken.
   reporter's confirmation is awaited
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
+- 🟡 Frame stepping with a key held (#326): fixed in 0.9.9; the reporter's confirmation is awaited
+- ✅ VideoLAN's master merged up to `37bd9ab301` (2026-12-17)
 
 And as the issues bring them:
 

@@ -19,15 +19,18 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 - **Folders page: a folder plays or goes to the queue**: its menu, and the More options button for the page's
   own folder, start with Play and Add to Queue. The folder goes as a whole, its subfolders too.
+- **Live TV guide: the reminder mark says "Reminder Set"** on hover and to screen readers.
 
 ### Fixed
 
 - **The player no longer freezes when a file ends while the library scans a folder.**
+- **Frame by frame with a key held (or a jog wheel): the "Next frame" message no longer blinks** (#326).
 - **Windows: with a fixed startup volume, changing the sound device keeps the volume**: plugging in headphones,
   docking a laptop or picking another device during playback no longer sets it to 100 % (or drops a mute).
 - **Linux: a build installed in `/usr/local` says "Built from source"** in a problem report, not "Linux package".
 - **The TV guide scrolls more smoothly while it fills in**: it adds rows in slices under half a frame.
 - **"Up one folder" in the library no longer reads the disk** on the interface's thread (a slow network folder froze it).
+- **Live TV guide: a reminder you set shows its mark at once**, not only when the guide is opened again.
 
 ### Technical
 
@@ -39,6 +42,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - The wiki and the README brought up to date: a footer on every wiki page, a sidebar grouped by what you want to
   do, notes and warnings in GitHub's boxes, "On this page" on the long pages, and stale facts fixed (Linux and
   macOS updates, the Flatpak, file names, update sizes). A quick start in the README, and the community credited.
+- The wiki's Linux pages: the Flatpak's file, how to install, update and remove it, and its Live TV.
+- Linux CI builds and runs the core's subpicture test, with a new case for the frame-step message (#326).
 - An asynchronous request of the interface logs why it got no answer (`HTTP request to <host> failed: <error>`,
   a debug line). The updater logs why a download of an update failed too (its checksums, their signature, a
   small update, the installer): the transport's error or the HTTP status. A test checks that neither the
@@ -56,6 +61,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - VideoLAN's master merged up to `7eda1c152d` (2026-12-17, 6 commits): an audio channel mixer built on FFmpeg's
   swresample (FFmpeg 8 and later; built without it otherwise), the Windows build can put its contribs in another
   folder, and the top and bottom bars of the player fade together (our bars keep their look).
+- VideoLAN's master merged up to `0b897afed2` (2026-12-17, 2 commits): ASS subtitles use the fonts attached to a
+  Matroska file under any of its font types, and a cleanup of Android's audio output.
 - Windows build: a contrib built from source in a Windows checkout no longer stops at its checksum (upnp, and
   Qt's tools for the build machine): `win64-docker.sh` copies the contribs' `SHA512SUMS` with LF line endings,
   and `.gitattributes` keeps them LF in a new checkout.

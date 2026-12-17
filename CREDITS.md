@@ -75,6 +75,8 @@ Thank you to everyone who tested, reported and translated:
     ([#259](https://github.com/KuchiSofts/vlc-redesign/issues/259)).
   - [@yamtartunga](https://github.com/yamtartunga): the chosen item of a list that was unreadable in the light theme
     ([#266](https://github.com/KuchiSofts/vlc-redesign/issues/266)).
+  - [@fredinGit](https://github.com/fredinGit): the frame-step message that blinked with a jog wheel
+    ([#326](https://github.com/KuchiSofts/vlc-redesign/issues/326)).
 - **Code:**
   - [@SHR1F](https://github.com/SHR1F): the restored full screen held from the start
     ([#49](https://github.com/KuchiSofts/vlc-redesign/pull/49)), video without waiting for the graphics driver's warm-up
@@ -102,7 +104,9 @@ Thank you to everyone who tested, reported and translated:
     download failed written to the log ([#325](https://github.com/KuchiSofts/vlc-redesign/pull/325)), and the volume kept
     when the sound device changes on Windows ([#327](https://github.com/KuchiSofts/vlc-redesign/pull/327)), and a
     Windows build from a Windows checkout passing the contribs' checksums ([#332](https://github.com/KuchiSofts/vlc-redesign/pull/332)),
-    and Play and Add to Queue for a whole folder on the Folders page ([#335](https://github.com/KuchiSofts/vlc-redesign/pull/335)).
+    and Play and Add to Queue for a whole folder on the Folders page ([#335](https://github.com/KuchiSofts/vlc-redesign/pull/335)),
+    the words of the TV guide's reminder mark ([#334](https://github.com/KuchiSofts/vlc-redesign/pull/334)) and the
+    Flatpak on the wiki's Linux pages ([#331](https://github.com/KuchiSofts/vlc-redesign/pull/331)).
 - **Ideas:**
   - [@muhammadali-og](https://github.com/muhammadali-og): buttons that show what is open, and Ctrl + wheel for
     the subtitle size ([#10](https://github.com/KuchiSofts/vlc-redesign/issues/10)).

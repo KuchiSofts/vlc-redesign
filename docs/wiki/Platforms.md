@@ -74,15 +74,17 @@ The tour of every Windows feature in clips: [Feature tour: Windows](Feature-Tour
 Home in the light theme. Click for the MP4.</sub>
 
 - **The packages.** A .deb (Ubuntu 24.04 and later, Debian 13), an .rpm (Fedora), an AppImage (any distribution
-  with glibc 2.38 or later, Arch among them) and a folder to run from, for x86_64 and ARM64. The .deb and .rpm
-  install VLC in `/opt/vlc-redesign` with the command `vlc-redesign`, a desktop entry *VLC Redesign* with VLC's media
-  types and the logo in every size, so they install next to the distribution's `vlc` and replace nothing of it.
+  with glibc 2.38 or later, Arch among them), a Flatpak and a folder to run from, for x86_64 and ARM64. The .deb
+  and .rpm install VLC in `/opt/vlc-redesign` with the command `vlc-redesign`, a desktop entry *VLC Redesign* with
+  VLC's media types and the logo in every size, so they install next to the distribution's `vlc` and replace
+  nothing of it.
   Older systems (Ubuntu 22.04, Debian 12: glibc 2.35 and 2.36) are refused by apt, and the AppImage and the folder
-  say which glibc they need instead of starting. A Flatpak bundle comes with every release; a Flathub listing is next.
+  say which glibc they need instead of starting. The Flatpak is a bundle attached to every release, with its runtime
+  from Flathub; a Flathub listing is next.
 - **Live TV is an add-on you can leave out**, as in the Windows installer: with the .deb and .rpm it is the package
   `vlc-redesign-livetv` (leave its file out, or remove it later: `sudo apt remove vlc-redesign-livetv`,
-  `sudo dnf remove vlc-redesign-livetv`); the AppImage and the folder carry it, and *Settings › General › Live TV
-  (IPTV) add-on* turns it off. Building from the source: `./configure --disable-iptv` leaves it out.
+  `sudo dnf remove vlc-redesign-livetv`); the AppImage and the folder carry it, as does the Flatpak, and *Settings ›
+  General › Live TV (IPTV) add-on* turns it off. Building from the source: `./configure --disable-iptv` leaves it out.
 - **Updates:** the AppImage updates itself from the app (the new AppImage put in its place); the .deb, .rpm, Flatpak and the
   folder are updated with the new version's package (apt and dnf replace the older one).
 - **Tested:** in clean containers on 6 distributions (`linux-pkg-test.sh`: install, files and libraries, a UI tour

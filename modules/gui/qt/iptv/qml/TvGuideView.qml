@@ -52,6 +52,8 @@ FocusScope {
     readonly property real leftTime: origin + timeX / pxPerSec
     readonly property int firstBlock: Math.max(0, Math.floor(timeX / (blockSecs * pxPerSec)) - 1)
     readonly property int lastBlock: Math.floor((timeX + gridWidth) / (blockSecs * pxPerSec)) + 1
+    // The add-on's reminders, read once here: every cell follows this, and none asks for the list itself.
+    readonly property var reminders: Iptv.reminders
 
     // the rows in sight that show a programme: none of them, once they have
     // been answered, is the guide's empty state (the hours shown lie outside
@@ -605,8 +607,15 @@ FocusScope {
                                                                       && x + width > root.timeX && x < root.timeX + root.gridWidth
                             focusPolicy: keyboardReachable ? Qt.TabFocus : Qt.NoFocus
                             onKeyboardReachableChanged: if (!keyboardReachable && focus) channelCell.focus = true
+                            // Its reminder, tested once for the mark and for the name. The list is
+                            // read first: the test is a call, and a binding that read nothing else
+                            // would not run again when a reminder is set.
+                            readonly property bool hasReminder: root.reminders.length >= 0
+                                                                && Iptv.hasReminder(row.model.key, modelData.start)
                             Accessible.role: Accessible.Button
+                            // (a reminder is in the name: on the screen it is a picture)
                             Accessible.name: (modelData.title || qsTr("Untitled")) + ", " + Iptv.timeText(modelData.start)
+                                             + (hasReminder ? ", " + qsTr("Reminder Set") : "")
                             Accessible.onPressAction: cell.clicked()
                             Keys.onReturnPressed: (event) => { if (!event.isAutoRepeat) cell.clicked() }
                             Keys.onEnterPressed: (event) => { if (!event.isAutoRepeat) cell.clicked() }
@@ -692,17 +701,26 @@ FocusScope {
                                                                          .color2(VLCStyle.redesign.accent).uri()
                                                             : ""
                                         }
-                                        Image {
+                                        // The mark of a reminder, with its hover and its tool tip: made
+                                        // only for a programme that has one, of the guide's thousands.
+                                        Loader {
                                             id: reminderMark
-                                            visible: Iptv.hasReminder(row.model.key, cell.modelData.start)
-                                                     && Iptv.reminders.length >= 0 && texts.width >= root.px(48)
+                                            active: cell.hasReminder && texts.width >= root.px(48)
+                                            visible: active
                                             anchors.verticalCenter: parent.verticalCenter
-                                            width: root.px(13)
-                                            height: width
-                                            sourceSize: Qt.size(width, height)
-                                            source: visible ? SVGColorImage.colorize("qrc:///redesign/duo/info-small.svg")
-                                                                         .color1(VLCStyle.redesign.accent).uri()
-                                                            : ""
+                                            sourceComponent: Image {
+                                                width: root.px(13)
+                                                height: width
+                                                sourceSize: Qt.size(width, height)
+                                                source: SVGColorImage.colorize("qrc:///redesign/duo/info-small.svg")
+                                                                     .color1(VLCStyle.redesign.accent).uri()
+                                                // its name under the pointer, as the badges have theirs
+                                                // (TvBadge): the text of the player's reminder button
+                                                HoverHandler { id: markHover }
+                                                T.ToolTip.visible: markHover.hovered
+                                                T.ToolTip.text: qsTr("Reminder Set")
+                                                T.ToolTip.delay: 650
+                                            }
                                         }
                                     }
                                 }

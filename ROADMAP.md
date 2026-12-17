@@ -41,23 +41,24 @@ each reviewed before it is taken.
   reporter's confirmation is awaited
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
-- 🟡 Frame stepping held on a jog/shuttle controller: one steady message instead of one per repeat (#326)
+- ✅ Frame stepping held on a key or a jog/shuttle controller: the message stays on, it no longer blinks off between steps (#326)
 - ✅ A build installed in /usr/local is "Built from source" in a problem report (#324, @JBWortley)
 - ✅ Why a request or an update download failed is in the log (#325, @JBWortley); no path or query of the address in it, a test checks
 - ✅ Windows: with a fixed startup volume, changing the sound device keeps the volume and mute (#327, @JBWortley)
 - ✅ The Windows build from a Windows checkout passes the contribs' checksums (#332, @JBWortley)
-- ✅ VideoLAN's master merged up to `7eda1c152d` (2026-12-17)
+- ✅ VideoLAN's master merged up to `0b897afed2` (2026-12-17)
 - ✅ The wiki and the README brought up to date, with a footer, a clearer sidebar and GitHub's note boxes
 - ✅ Speed: the TV guide fills in without stutter, and "Up one folder" does not wait for the disk; a 20-minute memory soak showed no leak
 - ✅ The player no longer freezes when a file ends while the library scans a folder (a lock of medialibrary)
 - ✅ Folders page: a folder plays or goes to the queue from its menu (#335, @JBWortley)
+- ✅ Live TV guide: the reminder mark says what it is, on hover and to screen readers, and shows at once (#334, @JBWortley)
+- ✅ The wiki's Linux pages cover the Flatpak: its file, install, update and removal (#331, @JBWortley)
 - ✅ The parser tests no longer fail on one slow moment of a shared CI machine (a slow-looking step is timed twice)
 
 And as the issues bring them:
 
-- 📋 Hardening still to do, from the reviews of 11-27: the Windows update helper resumes or rolls back after a
-  power cut in the middle of an update; subtitle service passwords in the system's keystore on macOS and Linux;
-  a long pause of a cast to a Samsung TV (over an hour) keeps the cast
+- 📋 Hardening still to do, from the reviews of 11-27: subtitle service passwords in the system's keystore on
+  macOS and Linux; a long pause of a cast to a Samsung TV (over an hour) keeps the cast
 - 📋 Windows: the media controls (#210) on Windows 10 1809, and the contrast themes (#261, #212) with a real
   contrast theme turned on (both were checked on Windows 11 with the theme off)
 - 📋 Live TV: the servers tried on real ones (Tvheadend, NextPVR, Channels DVR, an HDHomeRun tuner) and a paid

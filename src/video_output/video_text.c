@@ -150,6 +150,10 @@ void vout_OSDMessageVa(vout_thread_t *vout, int channel,
          * not two. Without the variable nothing changes. */
         if (channel == VOUT_SPU_CHANNEL_OSD && var_Type(libvlc, "intf-key-feedback") != 0
          && vlc_tick_now() < var_GetInteger(libvlc, "intf-key-feedback")) {
+            /* (an older message goes from the video: the interface has the
+             * new one. Here, where it is decided, and not in the caller:
+             * decided twice, the two could differ, issue #326) */
+            vout_FlushSubpictureChannel(vout, VOUT_SPU_CHANNEL_OSD);
             var_SetString(libvlc, "intf-key-feedback-text", string);
             free(string);
             return;

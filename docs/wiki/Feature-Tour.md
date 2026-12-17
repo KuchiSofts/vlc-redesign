@@ -205,7 +205,7 @@ In depth: [Languages](Languages) · [Right to left](Languages#right-to-left)
 ## Linux
 
 **Released, 0.5.0.** A .deb, an .rpm, an AppImage, a Flatpak and a tar.xz for x86_64 and ARM64, next to the distribution's own
-VLC; a Flatpak comes next. How to install: [Install and update: Linux](Install-and-Update#linux). Requirements and
+VLC; a listing on Flathub is next. How to install: [Install and update: Linux](Install-and-Update#linux). Requirements and
 what is tested: [Platforms: Linux](Platforms#linux).
 
 <a href="https://github.com/KuchiSofts/vlc-redesign/blob/main/docs/media/demo/linux.mp4"><img src="https://raw.githubusercontent.com/KuchiSofts/vlc-redesign/main/docs/media/demo/linux.gif" alt="The Linux AppImage on Arch Linux: About with Linux x86_64 AppImage, Settings in the dark theme, Home in the light theme" width="960"></a>

@@ -28,7 +28,7 @@ The main features in short clips (recorded with 0.4.0), Windows, Linux, macOS an
 
 | | |
 |---|---|
-| **Current version** | **0.9.8**, released 2026-12-14 ([release page](https://github.com/KuchiSofts/vlc-redesign/releases/tag/v0.9.8), [changelog](https://github.com/KuchiSofts/vlc-redesign/blob/main/CHANGELOG.md)) |
+| **Current version** | **0.9.9**, released 2026-12-17 ([release page](https://github.com/KuchiSofts/vlc-redesign/releases/tag/v0.9.9), [changelog](https://github.com/KuchiSofts/vlc-redesign/blob/main/CHANGELOG.md)) |
 | **Runs on** | Windows 10 (version 1809 or later) and Windows 11, 64-bit; Windows 11 on ARM64; Linux (x86_64, ARM64; glibc 2.38 or later); macOS 12 or later (Apple Silicon, Intel); Android 5.0 or later (phones, tablets, TV); Samsung TVs (Tizen 3.0 or later, [its own app](Install-and-Update#samsung-tv)). Other systems: [Platforms](Platforms) |
 | **Based on** | VLC 4.0 (development branch), with fixes from VideoLAN merged in regularly |
 | **Download** | Windows x64: an installer (no administrator rights) or a portable zip; the same two for Windows on ARM64. Linux: a .deb, an .rpm, an AppImage, a Flatpak bundle or a folder. macOS: a disk image for Apple Silicon or Intel. Sizes are on the [release page](https://github.com/KuchiSofts/vlc-redesign/releases/latest). Android: an APK. All on [Install and update](Install-and-Update) |

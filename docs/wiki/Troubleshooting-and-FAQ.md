@@ -31,7 +31,7 @@ run the installer or `vlc.exe`. Click **More info → Run anyway**.
   projects, and the signing is being set up. See the
   [code signing policy](https://github.com/KuchiSofts/vlc-redesign/blob/main/CODE_SIGNING_POLICY.md).
 - Until then, every release lists the SHA-256 of its files in `SHA256SUMS.txt`. To check a download, in PowerShell:
-  `Get-FileHash .\vlc-redesign-0.9.8-win64-setup.exe` and compare the hash with the one in the file.
+  `Get-FileHash .\vlc-redesign-0.9.9-win64-setup.exe` and compare the hash with the one in the file.
 - You can also build it yourself from the source code.
 
 ## Is it the official VLC? Does it replace mine?
@@ -108,9 +108,9 @@ VLC Redesign decodes video on the graphics card when it can (*Hardware-accelerat
 windows. If VLC Redesign stopped answering, the file opens in a new one.
 
 **The player froze at the end of a file, just after adding a folder to the library.** Up to 0.9.8, a file that
-ended while the library was still scanning could freeze VLC Redesign for good; 0.9.9 fixes it. Until then, close it
-(Task Manager on Windows, Activity Monitor on a Mac, `kill` on Linux) and let the scan finish (the bar at the
-bottom of the sidebar) before playing.
+ended while the library was still scanning could freeze VLC Redesign for good; 0.9.9 fixes it, so update. On an
+older version, close it (Task Manager on Windows, Activity Monitor on a Mac, `kill` on Linux) and let the scan
+finish (the bar at the bottom of the sidebar) before playing.
 
 **The language changed back to English.** VLC Redesign starts in English until you choose a language in
 *Settings → General → Appearance → Interface language*; *Reset all settings* goes back to English. See [Languages](Languages).

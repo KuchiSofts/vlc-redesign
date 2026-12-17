@@ -198,8 +198,8 @@ Checked, nothing to change:
 
 ## 7. Still to do on a Mac
 
-- ✅ The first green build of each architecture (28 October 2026). `continue-on-error` off once the 0.4.0 checks
-  pass on the public repository.
+- ✅ The first green build of each architecture (28 October 2026). `continue-on-error` is off since 0.9.10: a
+  failed macOS job fails its run.
 - 🟡 The unified title bar on a real Mac: the look in the smoke screenshots, then by hand: clicks on the top bar's
   buttons under the title bar's band, dragging, double-click to zoom, full screen and back, a saved geometry that
   stays the same over restarts, always on top.

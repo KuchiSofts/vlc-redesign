@@ -596,6 +596,10 @@ FocusScope {
                             }
                             readonly property bool onNow: modelData.start <= Iptv.now && Iptv.now < modelData.stop
                             readonly property bool past: modelData.stop <= Iptv.now
+                            // once per cell, for the mark and the accessible name (the
+                            // list read first: else a reminder set later is not followed)
+                            readonly property bool hasReminder: Iptv.reminders.length >= 0
+                                                                && Iptv.hasReminder(row.model.key, modelData.start)
                             x: (modelData.start - root.origin) * root.pxPerSec + 1
                             width: Math.max(root.px(4), (modelData.stop - modelData.start) * root.pxPerSec - 2)
                             height: row.height
@@ -608,8 +612,7 @@ FocusScope {
                             Accessible.role: Accessible.Button
                             // (with its reminder, which the guide shows as a mark)
                             Accessible.name: (modelData.title || qsTr("Untitled")) + ", " + Iptv.timeText(modelData.start)
-                                             + (Iptv.reminders.length >= 0 && Iptv.hasReminder(row.model.key, modelData.start)
-                                                ? ", " + qsTr("Reminder Set") : "")
+                                             + (cell.hasReminder ? ", " + qsTr("Reminder Set") : "")
                             Accessible.onPressAction: cell.clicked()
                             Keys.onReturnPressed: (event) => { if (!event.isAutoRepeat) cell.clicked() }
                             Keys.onEnterPressed: (event) => { if (!event.isAutoRepeat) cell.clicked() }
@@ -697,8 +700,7 @@ FocusScope {
                                         }
                                         Image {
                                             id: reminderMark
-                                            visible: Iptv.hasReminder(row.model.key, cell.modelData.start)
-                                                     && Iptv.reminders.length >= 0 && texts.width >= root.px(48)
+                                            visible: cell.hasReminder && texts.width >= root.px(48)
                                             anchors.verticalCenter: parent.verticalCenter
                                             width: root.px(13)
                                             height: width
@@ -707,11 +709,17 @@ FocusScope {
                                                                          .color1(VLCStyle.redesign.accent).uri()
                                                             : ""
                                             // what the mark means, on hover (the words of the
-                                            // player's button)
-                                            HoverHandler { id: reminderHover }
-                                            T.ToolTip.visible: reminderHover.hovered
-                                            T.ToolTip.text: qsTr("Reminder Set")
-                                            T.ToolTip.delay: 650
+                                            // player's button); made only where the mark shows
+                                            Loader {
+                                                active: reminderMark.visible
+                                                anchors.fill: parent
+                                                sourceComponent: Item {
+                                                    HoverHandler { id: reminderHover }
+                                                    T.ToolTip.visible: reminderHover.hovered
+                                                    T.ToolTip.text: qsTr("Reminder Set")
+                                                    T.ToolTip.delay: 650
+                                                }
+                                            }
                                         }
                                     }
                                 }

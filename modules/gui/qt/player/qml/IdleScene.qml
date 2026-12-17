@@ -18,6 +18,8 @@
 import QtQuick
 import QtQuick.Window
 
+import VLC.MainInterface
+
 // The player with nothing to show: the picture of Figma's "Player" frames
 // (their video.png, 1920 x 1080), the white pixel cat sitting on the floor
 // of a dark room. Drawn in blocks, not from the picture: sharp at any size,
@@ -82,8 +84,11 @@ Item {
     // eyes blink every 6 s, its tail goes up a block and back every 2.4 s,
     // its right ear twitches every 9 s. Timers, not animations: nothing runs
     // between two steps, and nothing at all while the scene is hidden.
-    readonly property bool _live: visible && Window.visibility !== Window.Minimized
-                                  && Window.visibility !== Window.Hidden
+    // (The main window's state, not the attached Window's: with the X11
+    // compositor the interface is drawn in an offscreen window, which is
+    // hidden at the start and never minimized: the cat stood still.)
+    readonly property bool _live: visible && MainCtx.intfMainWindow.visibility !== Window.Minimized
+                                  && MainCtx.intfMainWindow.visibility !== Window.Hidden
     property bool _blink: false
     property bool _tailUp: false
     property bool _earUp: false

@@ -174,7 +174,6 @@ bool CompositorX11::init()
         }
     }
 
-// (VLC Redesign: the flag by its new name, QT_QUICK_PRIVATE since 2026-11; VideoLAN's rename left this line)
 #if !defined(QT_NO_ACCESSIBILITY) && defined(QT_QUICK_PRIVATE)
    QAccessible::installFactory(&compositionAccessibleFactory);
 #endif

@@ -148,21 +148,28 @@ run tools-bootstrap ./bootstrap
 gnu_first=${VLC_GNU_MIRROR:-https://ftp.gnu.org/gnu}
 m4_version=$(sed -n 's/^M4_VERSION=//p' packages.mak)
 [ -n "$m4_version" ] || die "no M4_VERSION in extras/tools/packages.mak"
-# Sets gnu: the first server that has the m4 the tools build (none: the first one, and make says why)
+# Sets gnu: the first server that has the m4 the tools build (none: the first one, and make says why).
+# $1: how many times the three are asked, a minute apart (once when not given)
 gnu_server() {
-    local base
-    for base in "$gnu_first" https://mirrors.kernel.org/gnu https://ftpmirror.gnu.org/gnu; do
-        if curl -fsSIL --connect-timeout 20 --max-time 40 -o /dev/null "$base/m4/m4-$m4_version.tar.gz"; then
-            gnu=$base
-            echo "  GNU's files from $gnu"
-            return 0
-        fi
-        echo "  $base did not give m4-$m4_version.tar.gz"
+    local base round rounds=${1:-1}
+    for (( round = 1; round <= rounds; round++ )); do
+        for base in "$gnu_first" https://mirrors.kernel.org/gnu https://ftpmirror.gnu.org/gnu; do
+            if curl -fsSIL --connect-timeout 20 --max-time 40 -o /dev/null "$base/m4/m4-$m4_version.tar.gz"; then
+                gnu=$base
+                echo "  GNU's files from $gnu"
+                return 0
+            fi
+            echo "  $base did not give m4-$m4_version.tar.gz"
+        done
+        [ "$round" = "$rounds" ] || { echo "  no server gave it: asked again in a minute ($round of $rounds)"; sleep 60; }
     done
     gnu=$gnu_first
     echo "  no server gave it: $gnu is tried all the same"
 }
-gnu_server
+# (four times on GitHub's runners: none of the three answered either runner, 12-17, both builds failed at the
+# tools' first download, and the next attempt passed. Once on a Mac at hand: its tools may be built already, and
+# it may be offline. Once before the contribs too: the usual, prebuilt ones take nothing from GNU)
+gnu_server ${GITHUB_ACTIONS:+4}
 run tools make -j"$jobs" GNU="$gnu"
 
 # ---------------------------------------------------------------------------

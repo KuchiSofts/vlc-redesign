@@ -118,8 +118,10 @@ for name in sums:
         small.setdefault('ARM64' if m.group(1) else 'x64', []).append((m.group(2), size(name)))
 update_line = '**Already have it?** The app updates itself: *About › Check for updates*.'
 if small.get('x64'):
-    old, mb = sorted(small['x64'])[-1]
-    arm = sorted(small['ARM64'])[-1][1] if small.get('ARM64') else ''
+    # (by number: as text "0.9.9" would come after "0.9.10")
+    newest = lambda found: max(found, key=lambda t: tuple(int(x) if x.isdigit() else 0 for x in t[0].split('.')))
+    old, mb = newest(small['x64'])
+    arm = newest(small['ARM64'])[1] if small.get('ARM64') else ''
     # (the way through several releases: the updater of 0.7.0 and later; an older copy takes the installer once)
     update_line += (' On Windows that is a small update: %s from %s%s. A copy that is several versions behind takes '
                     'the small updates between, one after the other, by itself (from 0.7.0 on; an older copy updates '

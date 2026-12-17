@@ -5,9 +5,8 @@
 # (extras/juxtopposed/macos-build.sh: VideoLAN's prebuilt contribs, Qt
 # 6.8.3, the Qt interface), uploads each disk image and starts it
 # (extras/juxtopposed/ci/macos-smoke.sh: the bundle, the launch, the
-# unified title bar, screenshots light, dark and About). A failure never
-# blocks a pull request (continue-on-error) until the checks added for
-# 0.4.0 have passed once on GitHub's Macs (docs/RELEASE-CHECKLIST.md).
+# unified title bar, screenshots light, dark and About). A job that fails
+# fails the run (until 0.9.9 it did not: the run and the badge read green).
 #
 # Minutes: free on the public repository, where it runs on every pull
 # request and push to main. On a private one (the test repository) macOS
@@ -53,7 +52,6 @@ jobs:
     # Apple Silicon: macos-15; Intel: macos-15-intel (GitHub retired its
     # macos-13 image in December 2025 and retires macos-14 on 2026-11-02)
     runs-on: ${{ matrix.arch == 'arm64' && 'macos-15' || 'macos-15-intel' }}
-    continue-on-error: true
     timeout-minutes: ${{ github.event.repository.private && 40 || 360 }}
     env:
       BUILD_DIR: ${{ github.workspace }}/build-macos-${{ matrix.arch }}

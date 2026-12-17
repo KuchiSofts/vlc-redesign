@@ -74,7 +74,7 @@ The tour of every Windows feature in clips: [Feature tour: Windows](Feature-Tour
 Home in the light theme. Click for the MP4.</sub>
 
 - **The packages.** A .deb (Ubuntu 24.04 and later, Debian 13), an .rpm (Fedora), an AppImage (any distribution
-  with glibc 2.38 or later, Arch among them) and a folder to run from, for x86_64 and ARM64. The .deb and .rpm
+  with glibc 2.38 or later, Arch among them), a Flatpak and a folder to run from, for x86_64 and ARM64. The .deb and .rpm
   install VLC in `/opt/vlc-redesign` with the command `vlc-redesign`, a desktop entry *VLC Redesign* with VLC's media
   types and the logo in every size, so they install next to the distribution's `vlc` and replace nothing of it.
   Older systems (Ubuntu 22.04, Debian 12: glibc 2.35 and 2.36) are refused by apt, and the AppImage and the folder

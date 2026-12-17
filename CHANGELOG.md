@@ -15,6 +15,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Linux (X11): the cat of the empty player moves**: it stood still there, and it now rests while the window is
+  minimized.
+
 ### Technical
 
 - Version 0.9.10 started (VLC_REDESIGN_VERSION).

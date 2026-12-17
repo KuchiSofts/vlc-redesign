@@ -517,10 +517,7 @@ static void vlc_ToWave(WAVEFORMATEXTENSIBLE *restrict wf,
 
     wf->Samples.wValidBitsPerSample = audio->i_bitspersample;
 
-    wf->dwChannelMask = 0;
-    for (unsigned i = 0; pi_vlc_chan_order_wg4[i]; i++)
-        if (audio->i_physical_channels & pi_vlc_chan_order_wg4[i])
-            wf->dwChannelMask |= pi_channels_in[i];
+    wf->dwChannelMask = VLCToWindowsSpeakers(audio->i_physical_channels);
 }
 
 static void LogWaveFormat(struct vlc_logger *l, const WAVEFORMATEX *restrict wf)
@@ -589,9 +586,7 @@ static int vlc_FromWave(const WAVEFORMATEX *restrict wf,
         if (wfe->Samples.wValidBitsPerSample != wf->wBitsPerSample)
             return -1;
 
-        for (unsigned i = 0; pi_channels_in[i]; i++)
-            if (wfe->dwChannelMask & pi_channels_in[i])
-                physical_channels |= pi_vlc_chan_order_wg4[i];
+        physical_channels = windowsSpeakersToVLC(wfe->dwChannelMask);
     }
     else
         return -1;
@@ -609,15 +604,15 @@ static int vlc_FromWave(const WAVEFORMATEX *restrict wf,
 static unsigned vlc_CheckWaveOrder (const WAVEFORMATEX *restrict wf,
                                     uint8_t *restrict table)
 {
-    uint32_t mask = 0;
+    vlc_channel_mask mask = 0;
 
     if (wf->wFormatTag == WAVE_FORMAT_EXTENSIBLE)
     {
         const WAVEFORMATEXTENSIBLE *wfe = (void *)wf;
 
-        mask = wfe->dwChannelMask;
+        mask = windowsSpeakersToVLC(wfe->dwChannelMask);
     }
-    return aout_CheckChannelReorder(pi_channels_in, pi_channels_wfex, mask, table);
+    return aout_CheckChannelReorder(NULL, vlc_wave_channel_order, mask, table);
 }
 
 static void Stop(aout_stream_t *s)

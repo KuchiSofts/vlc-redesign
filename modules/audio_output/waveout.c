@@ -91,7 +91,7 @@ struct lkwavehdr
 
 /* local functions */
 static int OpenWaveOut   ( audio_output_t *, uint32_t,
-                           int, vlc_channel_mask, int, int, bool );
+                           vlc_fourcc_t, vlc_channel_mask, int, int, bool );
 static int OpenWaveOutPCM( audio_output_t *, uint32_t,
                            vlc_fourcc_t*, vlc_channel_mask, int, int, bool );
 static int PlayWaveOut   ( audio_output_t *, HWAVEOUT, struct lkwavehdr *,
@@ -414,7 +414,7 @@ static void Stop( audio_output_t *p_aout )
 /*****************************************************************************
  * OpenWaveOut: open the waveout sound device
  ****************************************************************************/
-static int OpenWaveOut( audio_output_t *p_aout, uint32_t i_device_id, int i_format,
+static int OpenWaveOut( audio_output_t *p_aout, uint32_t i_device_id, vlc_fourcc_t i_format,
                         vlc_channel_mask i_channels, int i_nb_channels, int i_rate,
                         bool b_probe )
 {
@@ -425,17 +425,12 @@ static int OpenWaveOut( audio_output_t *p_aout, uint32_t i_device_id, int i_form
 
 #define waveformat sys->waveformat
 
-    waveformat.dwChannelMask = 0;
-    for( unsigned i = 0; pi_vlc_chan_order_wg4[i]; i++ )
-        if( i_channels & pi_vlc_chan_order_wg4[i] )
-            waveformat.dwChannelMask |= pi_channels_in[i];
-
     switch( i_format )
     {
     case VLC_CODEC_SPDIFL:
         i_nb_channels = 2;
         /* To prevent channel re-ordering */
-        waveformat.dwChannelMask = SPEAKER_FRONT_LEFT | SPEAKER_FRONT_RIGHT;
+        i_channels = AOUT_CHANS_STEREO;
         waveformat.Format.wBitsPerSample = 16;
         waveformat.Samples.wValidBitsPerSample =
             waveformat.Format.wBitsPerSample;
@@ -459,6 +454,8 @@ static int OpenWaveOut( audio_output_t *p_aout, uint32_t i_device_id, int i_form
         waveformat.SubFormat = __KSDATAFORMAT_SUBTYPE_PCM;
         break;
     }
+
+    waveformat.dwChannelMask = VLCToWindowsSpeakers( i_channels );
 
     waveformat.Format.nChannels = i_nb_channels;
     waveformat.Format.nSamplesPerSec = i_rate;
@@ -525,8 +522,8 @@ static int OpenWaveOut( audio_output_t *p_aout, uint32_t i_device_id, int i_form
     }
 
     sys->chans_to_reorder =
-        aout_CheckChannelReorder( pi_channels_in, pi_channels_wfex,
-                                  waveformat.dwChannelMask,
+        aout_CheckChannelReorder( NULL, vlc_wave_channel_order,
+                                  i_channels,
                                   sys->chan_table );
     if( sys->chans_to_reorder )
         msg_Dbg( p_aout, "channel reordering needed" );

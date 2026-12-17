@@ -66,6 +66,22 @@ FocusScope {
         onTriggered: hideResumePanel()
     }
 
+    Shortcut {
+        sequences: ["Return", "Enter"]
+        context: Qt.WindowShortcut
+        enabled: continueBtn.visible && !closeBtn.visualFocus
+        autoRepeat: false
+        onActivated: continueBtn.click()
+    }
+
+    Shortcut {
+        sequence: "Escape"
+        context: Qt.WindowShortcut
+        enabled: closeBtn.visible
+        autoRepeat: false
+        onActivated: hideResumePanel()
+    }
+
     Connections {
         target: Player
         // (canRestorePlayback notifies through playbackRestoreQueried)

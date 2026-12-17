@@ -181,7 +181,7 @@ FocusScope {
         rootPlayer.Navigation.defaultKeyAction(event)
 
         //unhandled keys are forwarded as hotkeys
-        if (!event.accepted || controlBar.state !== "visible")
+        if (!event.accepted || toolbarVisibility.state !== "visible")
             MainCtx.sendHotkey(event.key, event.modifiers, event.isAutoRepeat);
     }
 
@@ -551,6 +551,21 @@ FocusScope {
         }
     }
 
+    // the bars show and hide together, one fade for both
+    FadeControllerStateGroup {
+        id: toolbarVisibility
+        //initial state value is "", using a binding avoid animation on startup
+        Binding on state {
+            when: playerToolbarVisibilityFSM.started
+            value: (playerToolbarVisibilityFSM.isVisible || rootPlayer._controlsUnderVideo) ? "visible" : "hidden"
+        }
+
+        onStateChanged: {
+            if (state === "visible")
+                controlBar.showChapterMarks()
+        }
+    }
+
     TopBar {
         id: topBar
 
@@ -569,6 +584,9 @@ FocusScope {
 
         // In fullscreen both bars show on mouse moves and hide again, the
         // title stays reachable (pinned or not).
+        visible: toolbarVisibility.fadeVisible
+        opacity: toolbarVisibility.fadeOpacity
+
         focus: true
         title: Player.title
         barIdentifier: controlBar.identifier
@@ -601,12 +619,6 @@ FocusScope {
             return controlBar
         }
 
-        //initial state value is "", using a binding avoid animation on startup
-        Binding on state {
-            when: playerToolbarVisibilityFSM.started
-            value: (playerToolbarVisibilityFSM.isVisible || rootPlayer._controlsUnderVideo) ? "visible" : "hidden"
-        }
-
         onTogglePlaylistVisibility: playlistVisibility.togglePlaylistVisibility()
 
         libraryVisible: rootPlayer.libraryVisible
@@ -629,10 +641,6 @@ FocusScope {
                MainPlaylistController.stop()
             }
             MainCtx.playerView = false
-        }
-
-        FadeControllerStateGroup {
-            target: topBar
         }
 
         // TODO: Make TopBar a Control and use background
@@ -898,14 +906,14 @@ FocusScope {
                  && MainCtx.hasEmbededVideo
                  && !(MainCtx.pinVideoControls && !Player.fullscreen)
                  && (interactiveAutoHideTimer.running === true
-                     || controlBar.state !== "hidden" || toggleControlBarButton.hovered)
+                     || toolbarVisibility.state !== "hidden" || toggleControlBarButton.hovered)
         focus: true
         anchors {
-            bottom: controlBar.state === "hidden" ? parent.bottom : controlBar.top
+            bottom: toolbarVisibility.state === "hidden" ? parent.bottom : controlBar.top
             horizontalCenter: parent.horizontalCenter
         }
         iconSize: VLCStyle.icon_large
-        iconTxt: controlBar.state === "hidden" ? VLCIcons.expand_inverted : VLCIcons.expand
+        iconTxt: toolbarVisibility.state === "hidden" ? VLCIcons.expand_inverted : VLCIcons.expand
 
         Navigation.parentItem: rootPlayer
         Navigation.upItem: playlistVisibility.isPlaylistVisible ? playlistpopup : (MainCtx.hasEmbededVideo ? playerSpecializationLoader : topBar)
@@ -921,7 +929,7 @@ FocusScope {
     Widgets.IconToolButton {
         id: visualizerButton
         visible: MainCtx.hasEmbededVideo && Player.videoTracks.count === 0
-                 && controlBar.state !== "hidden" && !toggleControlBarButton.visible
+                 && toolbarVisibility.state !== "hidden" && !toggleControlBarButton.visible
         anchors {
             bottom: controlBar.top
             bottomMargin: VLCStyle.margin_small
@@ -950,7 +958,7 @@ FocusScope {
         source: "qrc:///qt/qml/VLC/Network/TvPlayerOverlay.qml"
         onLoaded: {
             item.restoreFocus = rootPlayer
-            item.bottomInset = Qt.binding(() => controlBar.state === "visible" ? rootPlayer.height - controlBar.y : 0)
+            item.bottomInset = Qt.binding(() => toolbarVisibility.state === "visible" ? rootPlayer.height - controlBar.y : 0)
             // (its banner and list beside the library next to the video, not
             // over its channels)
             item.startInset = Qt.binding(() => compactLibrary.visible ? compactLibrary.width : 0)
@@ -999,7 +1007,7 @@ FocusScope {
         objectName: "shortcutFeedback"
         anchors.fill: parent
         z: 10
-        controlsVisible: controlBar.state === "visible"
+        controlsVisible: toolbarVisibility.state === "visible"
         // where the player's messages show (subtitleSizeToast): under the
         // top bar while it shows
         messageTop: topBar.opacity > 0.5 ? Math.max(0, topBar.y + topBar.height) : 0
@@ -1027,6 +1035,9 @@ FocusScope {
             right: parent.right
         }
 
+        opacity: toolbarVisibility.fadeOpacity
+        visible: toolbarVisibility.fadeVisible
+
         hoverEnabled: true
 
         focus: true
@@ -1042,11 +1053,6 @@ FocusScope {
         showRemainingTime: (textPosition !== ControlBar.TimeTextPosition.AboveSlider)
                            || !playlistVisibility.isPlaylistVisible
 
-        onStateChanged: {
-            if (state === "visible")
-                showChapterMarks()
-        }
-
         Navigation.parentItem: rootPlayer
         Navigation.upItem: {
             if (playlistVisibility.isPlaylistVisible)
@@ -1056,12 +1062,6 @@ FocusScope {
             if (!MainCtx.hasEmbededVideo)
                 return playerSpecializationLoader
             return topBar
-        }
-
-        //initial state value is "", using a binding avoid animation on startup
-        Binding on state {
-            when: playerToolbarVisibilityFSM.started
-            value: (playerToolbarVisibilityFSM.isVisible || rootPlayer._controlsUnderVideo) ? "visible" : "hidden"
         }
 
         onRequestLockUnlockAutoHide: (lock) => rootPlayer.lockUnlockAutoHide(lock)
@@ -1101,10 +1101,6 @@ FocusScope {
             }
 
             color: windowTheme.bg.primary
-        }
-
-        FadeControllerStateGroup {
-            target: controlBar
         }
     }
 

@@ -46,10 +46,12 @@ each reviewed before it is taken.
 - ✅ Why a request or an update download failed is in the log (#325, @JBWortley); no path or query of the address in it, a test checks
 - ✅ Windows: with a fixed startup volume, changing the sound device keeps the volume and mute (#327, @JBWortley)
 - ✅ The Windows build from a Windows checkout passes the contribs' checksums (#332, @JBWortley)
-- ✅ VideoLAN's master merged up to `fedbc1aeb05` (2026-12-16)
+- ✅ VideoLAN's master merged up to `7eda1c152d` (2026-12-17)
 - ✅ The wiki and the README brought up to date, with a footer, a clearer sidebar and GitHub's note boxes
 - ✅ Speed: the TV guide fills in without stutter, and "Up one folder" does not wait for the disk; a 20-minute memory soak showed no leak
 - ✅ The player no longer freezes when a file ends while the library scans a folder (a lock of medialibrary)
+- ✅ Folders page: a folder plays or goes to the queue from its menu (#335, @JBWortley)
+- ✅ The parser tests no longer fail on one slow moment of a shared CI machine (a slow-looking step is timed twice)
 
 And as the issues bring them:
 

@@ -111,6 +111,16 @@ libsimple_channel_mixer_plugin_la_SOURCES += \
 	audio_filter/channel_mixer/simple_neon.h
 endif
 
+if !MERGE_FFMPEG
+libswrmixer_plugin_la_SOURCES = audio_filter/channel_mixer/swresample.c audio_filter/channel_mixer/swresample.h
+libswrmixer_plugin_la_CFLAGS = $(AM_CFLAGS) $(SWRESAMPLE_CFLAGS)
+libswrmixer_plugin_la_LIBADD = $(SWRESAMPLE_LIBS)
+if HAVE_SWRESAMPLE
+audio_filter_PLUGINS += libswrmixer_plugin.la
+endif
+endif
+
+
 audio_filter_PLUGINS += \
 	libdolby_surround_decoder_plugin.la \
 	libheadphone_channel_mixer_plugin.la \

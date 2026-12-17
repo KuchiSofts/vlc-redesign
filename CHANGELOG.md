@@ -19,6 +19,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 - **Folders page: a folder plays or goes to the queue**: its menu, and the More options button for the page's
   own folder, start with Play and Add to Queue. The folder goes as a whole, its subfolders too.
+- **Live TV guide: the reminder mark says "Reminder Set"** on hover and to screen readers.
 
 ### Fixed
 
@@ -28,6 +29,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Linux: a build installed in `/usr/local` says "Built from source"** in a problem report, not "Linux package".
 - **The TV guide scrolls more smoothly while it fills in**: it adds rows in slices under half a frame.
 - **"Up one folder" in the library no longer reads the disk** on the interface's thread (a slow network folder froze it).
+- **Live TV guide: a reminder you set shows its mark at once**, not only when the guide is opened again.
 
 ### Technical
 

@@ -74,11 +74,10 @@ Widgets.DualKawaseBlur {
         if (!item || item.status !== Image.Ready || item.width < 1 || item.height < 1 || !item.visible)
             return
         // a small copy of the cover as drawn: any source, any renderer
-        item.grabToImage(function(result) {
-            const bright = MainCtx.imageBrightParts(result.image)
-            if (bright >= 0)
-                blurredBackground.brightParts = bright
-        }, Qt.size(96, 96))
+        // (MainCtx grabs it: the view and its cover may go before it is done)
+        MainCtx.measureBrightParts(item, Qt.size(96, 96), function(bright) {
+            blurredBackground.brightParts = bright
+        })
     }
 
     Timer {

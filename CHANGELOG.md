@@ -15,6 +15,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Fixed
+
+- **No crash when a video starts in full screen on a PC without a graphics driver** (seen in Windows Sandbox):
+  the player was still measuring the music cover while the music view was being closed.
+
 ### Technical
 
 - Version 0.9.12 started (VLC_REDESIGN_VERSION).

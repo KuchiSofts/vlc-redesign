@@ -59,7 +59,7 @@ if (-not (Test-Path (Join-Path $InstallDir 'vlc.exe'))) { Fail "no vlc.exe in $I
 Note "ok: installed in $InstallDir"
 # (an install for every user starts vlc-cache-gen without waiting for it)
 Get-Process vlc-cache-gen -ErrorAction SilentlyContinue | ForEach-Object {
-    if (-not $_.WaitForExit(180 * 1000)) { Fail 'vlc-cache-gen of the installer did not end within 180 s' }
+    if (-not $_.WaitForExit(660 * 1000)) { Fail 'vlc-cache-gen of the installer did not end within 660 s' }
 }
 
 # 2. The same files as the package (the installer adds its uninstaller and

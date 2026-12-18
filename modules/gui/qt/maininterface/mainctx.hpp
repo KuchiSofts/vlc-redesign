@@ -475,6 +475,8 @@ public:
     inline bool hasAcrylicSurface() const { return m_hasAcrylicSurface; }
     inline void reloadFromSettings() { loadFromSettingsImpl(true); }
     inline bool getUseGlobalShortcuts() const { return m_useGlobalShortcuts && m_shortcutHolders.isEmpty(); }
+    // a dialog holds the keys (RedesignDialog): what is typed goes to it
+    inline bool shortcutsHeld() const { return !m_shortcutHolders.isEmpty(); }
     void setUseGlobalShortcuts(bool useGlobalShortcuts );
     // A popup that takes the keyboard turns the window's shortcuts off for
     // as long as it is open, and so does a field while it is typed in. Each

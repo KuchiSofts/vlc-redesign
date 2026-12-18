@@ -27,9 +27,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   an attached property, in place of the `ColorContext` object. Every screen of the redesign is converted the same
   way; windows and popups take their palette from their window now, so the main window, the play queue's window,
   the theme editor and the popups that follow their button set it.
-- With the debug log (`-vv`), each key the window gets is written with its native code and scan code and the item
-  that had the focus, and each key that goes on to the hotkeys too: a key from a jog/shuttle or a macro program can
-  be followed (#345). Keys typed into a text field are not written.
+- At log level 2 (debug), each key the main window gets is written with its native code, its scan code and the
+  item that had the focus, each key that goes on to the hotkeys too, and on Windows each media key: a key from a
+  jog/shuttle or a macro program can be followed (#345). While a text field or a dialog has the keys, only that a
+  key was pressed is written, not which one.
 
 ## [0.9.11] · 2026-12-18
 

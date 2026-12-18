@@ -1132,6 +1132,8 @@ bool InterfaceWindowHandlerWin32::nativeEventFilter(const QByteArray &, void *me
     {
         case WM_APPCOMMAND:
             cmd = GET_APPCOMMAND_LPARAM(msg->lParam);
+            // (-vv) a media key, as some jog/shuttles send: not a key press
+            msg_Dbg(p_intf, "app command %d", cmd);
 
             if( m_disableVolumeKeys &&
                     (   cmd == APPCOMMAND_VOLUME_DOWN   ||

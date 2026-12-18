@@ -525,13 +525,15 @@ bool InterfaceWindowHandler::eventFilter(QObject*, QEvent* event)
         QKeyEvent * keyEvent = static_cast<QKeyEvent *> (event);
 
         // (-vv) what a key from a device or a program came as, and where it
-        // went: compared with the hotkey line of MainCtx::sendHotkey. Not the
-        // keys typed into a text field
+        // went: compared with the hotkey line of MainCtx::sendHotkey. Not
+        // which key while a text field or a dialog (its first key goes to
+        // its field) has it
         {
             QQuickItem *focus = p_intf->p_compositor->activeFocusItem();
-            const bool typing = focus && (focus->inherits("QQuickTextInput") || focus->inherits("QQuickTextEdit"));
+            const bool typing = m_mainCtx->shortcutsHeld()
+                || (focus && (focus->inherits("QQuickTextInput") || focus->inherits("QQuickTextEdit")));
             if (typing)
-                msg_Dbg(p_intf, "key press in a text field");
+                msg_Dbg(p_intf, "key press in a text field or a dialog");
             else
                 msg_Dbg(p_intf, "key press: key 0x%x, modifiers 0x%x, native key 0x%x, scan code 0x%x%s, focus on %s",
                         static_cast<unsigned>(keyEvent->key()), static_cast<unsigned>(keyEvent->modifiers().toInt()),

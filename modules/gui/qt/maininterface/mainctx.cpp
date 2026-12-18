@@ -1264,6 +1264,11 @@ void MainCtx::sendHotkey(Qt::Key key , Qt::KeyboardModifiers modifiers, bool aut
 {
     QKeyEvent event(QEvent::KeyPress, key, modifiers );
     int vlckey = qtEventToVLCKey(&event);
+    if (char *name = vlc_keycode2str(vlckey, false))
+    {
+        msg_Dbg(p_intf, "key to the hotkeys: %s%s", name, autoRepeat ? " (repeat)" : "");
+        free(name);
+    }
     // the player knows the key it saw went to the hotkeys (PlayerView.qml)
     ++m_hotkeySerial;
     // A key held down switches once: its repeats switched the fullscreen

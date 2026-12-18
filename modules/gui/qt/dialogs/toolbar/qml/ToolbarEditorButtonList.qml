@@ -43,10 +43,7 @@ Flickable {
     signal controlDragStarted(int id)
     signal controlDragStopped(int id)
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.View
-    }
+    Theme.colorSet: Theme.View
 
     // the controls the player's bars hold (ToolbarEditorDialog)
     property var usedControls: []

@@ -29,10 +29,7 @@ FocusScope {
 
     property var pagePrefix // behave like a Page (no default, see PageExt)
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.View
-    }
+    Theme.colorSet: Theme.View
 
     Accessible.role: Accessible.Client
     Accessible.name: qsTr("Home View")

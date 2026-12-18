@@ -200,11 +200,8 @@ T.Pane {
             menu.close()
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        palette: VLCStyle.palette
-        colorSet: ColorContext.Window
-    }
+    Theme.palette: VLCStyle.palette
+    Theme.colorSet: Theme.Window
 
     FontMetrics {
         id: timeFontMetrics
@@ -226,7 +223,7 @@ T.Pane {
     }
 
     background: Rectangle {
-        color: theme.bg.primary
+        color: root.Theme.bg.primary
     }
 
     contentItem: ColumnLayout {
@@ -274,7 +271,7 @@ T.Pane {
                 // running time showing under the typed one. No theme sets a text.)
                 text: editing ? "" : timeText
                 Accessible.name: timeText
-                color: VLCStyle.redesign.color(VLCStyle.redesign.textMuted, "#2e2e2e", theme.palette?.isDark ?? VLCStyle.darkPalette.isDark)
+                color: VLCStyle.redesign.color(VLCStyle.redesign.textMuted, "#2e2e2e", root.Theme.palette?.isDark ?? VLCStyle.darkPalette.isDark)
                 font: timeTextMetrics.font
 
                 // Figma "Current Time" (1904:7238): under the pointer, the box
@@ -367,7 +364,7 @@ T.Pane {
                     radius: VLCStyle.dp(4, VLCStyle.scale)
                     color: VLCStyle.redesign.color("#090909", "#dedede")
                     border.width: (mediaTime.activeFocus && !mediaTime.editing) ? VLCStyle.dp(1, VLCStyle.scale) : 0
-                    border.color: theme.visualFocus
+                    border.color: root.Theme.visualFocus
                 }
                 HoverHandler {
                     id: timeHover

@@ -111,10 +111,7 @@ FocusScope {
     ///@type {function}
     required property var altFocusAction
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Window
-    }
+    Theme.colorSet: Theme.Window
 
     property bool _componentCompleted: false
 

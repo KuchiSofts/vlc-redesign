@@ -47,10 +47,7 @@ FocusScope {
         playActionBtn.forceActiveFocus(reason);
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.View
-    }
+    Theme.colorSet: Theme.View
 
 
     Rectangle{
@@ -58,7 +55,7 @@ FocusScope {
 
         anchors.fill: parent
         implicitHeight: contentLayout.implicitHeight + ( VLCStyle.margin_normal * 2 )
-        color: theme.bg.secondary
+        color: root.Theme.bg.secondary
 
         Rectangle {
             anchors {
@@ -66,7 +63,7 @@ FocusScope {
                 left: parent.left
                 right: parent.right
             }
-            color: theme.border
+            color: root.Theme.border
             height: VLCStyle.expandDelegate_border
         }
 
@@ -76,7 +73,7 @@ FocusScope {
                 left: parent.left
                 right: parent.right
             }
-            color: theme.border
+            color: root.Theme.border
             height: VLCStyle.expandDelegate_border
         }
 
@@ -120,7 +117,7 @@ FocusScope {
                             source: model.thumbnail || VLCStyle.noArtVideoCover
                             sourceSize: Qt.size(width * eDPR, height * eDPR)
                             radius: VLCStyle.gridCover_radius
-                            backgroundColor: theme.bg.primary
+                            backgroundColor: root.Theme.bg.primary
 
                             readonly property real eDPR: MainCtx.effectiveDevicePixelRatio(Window.window)
 
@@ -178,7 +175,7 @@ FocusScope {
 
                     Widgets.SubtitleLabel {
                         text: model.title || qsTr("Unknown title")
-                        color: theme.fg.primary
+                        color: root.Theme.fg.primary
                         horizontalAlignment: Text.AlignLeft
 
                         Layout.fillWidth: true
@@ -204,7 +201,7 @@ FocusScope {
 
                 Widgets.CaptionLabel {
                     text: (model && model.duration) ? model.duration.formatHMS() : ""
-                    color: theme.fg.primary
+                    color: root.Theme.fg.primary
                     width: parent.width
                     horizontalAlignment: Text.AlignLeft
                 }
@@ -216,7 +213,7 @@ FocusScope {
                           + String(root.model.fileName ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
                     width: parent.width
                     horizontalAlignment: Text.AlignLeft
-                    color: theme.fg.secondary
+                    color: root.Theme.fg.secondary
                     textFormat: Text.StyledText
                 }
 
@@ -241,8 +238,8 @@ FocusScope {
                         return "<b>" + qsTr("Path:") + "</b> " + escaped(root.model.display_mrl)
                     }
 
-                    linkColor: theme.fg.link
-                    color: theme.fg.secondary
+                    linkColor: root.Theme.fg.link
+                    color: root.Theme.fg.secondary
                     topPadding: VLCStyle.margin_xsmall
                     bottomPadding: VLCStyle.margin_large
                     width: parent.width
@@ -356,7 +353,7 @@ FocusScope {
             id: titleTxt
 
             anchors.left: parent.left
-            color: theme.fg.secondary
+            color: root.Theme.fg.secondary
             font.bold: true
             bottomPadding: VLCStyle.margin_small
         }
@@ -383,7 +380,7 @@ FocusScope {
                     visible: !!description
                     text: modelData.text + " " + description
                     topPadding: (!delegateRepeater.isFirst) && (index === 0) ? VLCStyle.margin_small : 0
-                    color: theme.fg.secondary
+                    color: root.Theme.fg.secondary
                     bottomPadding: VLCStyle.margin_xsmall
                 }
             }

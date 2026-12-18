@@ -169,9 +169,9 @@ Widgets.PageExt {
 
             coverProvider: function(index, data) {
                 const fallbackImage = SVGColorImage.colorize(data.artworkFallback)
-                    .background(networkDragItem.colorContext.bg.secondary)
-                    .color1(networkDragItem.colorContext.fg.primary)
-                    .accent(networkDragItem.colorContext.accent)
+                    .background(networkDragItem.Theme.bg.secondary)
+                    .color1(networkDragItem.Theme.fg.primary)
+                    .accent(networkDragItem.Theme.accent)
                     .uri()
 
                 return {
@@ -379,10 +379,10 @@ Widgets.PageExt {
 
                 background: Rectangle {
                     // NOTE: This is necessary because MainViewLoader may position this indicator over the shown header when height is small.
-                    border.color: emptyLabel.colorContext.border
+                    border.color: emptyLabel.Theme.border
                     border.pixelAligned: (radius < Number.EPSILON)
                     radius: VLCStyle.dp(6, VLCStyle.scale)
-                    color: emptyLabel.colorContext.bg.primary
+                    color: emptyLabel.Theme.bg.primary
                     opacity: 0.8
                 }
 

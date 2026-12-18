@@ -367,11 +367,8 @@ FocusScope {
         }
     }
 
-    ColorContext {
-        id: theme
-        palette: VLCStyle.palette
-        colorSet: ColorContext.View
-    }
+    Theme.palette: VLCStyle.palette
+    Theme.colorSet: Theme.View
 
     Loader {
         id: voronoiSnowLoader
@@ -581,14 +578,11 @@ FocusScope {
 
                     required property int index
 
-                    ColorContext {
-                        id: frostedTheme
-                        palette: VLCStyle.palette
-                        colorSet: ColorContext.Window
-                    }
+                    Theme.palette: VLCStyle.palette
+                    Theme.colorSet: Theme.Window
 
                     backgroundColor: (ready ? "transparent" : stackViewParent.color)
-                    tint: frostedTheme.bg.secondary
+                    tint: frostedGlassEffect.Theme.bg.secondary
 
                     // Prevent overdraw (the extension margin should not be painted).
                     // This also saves video memory compared to solely using visual rect.

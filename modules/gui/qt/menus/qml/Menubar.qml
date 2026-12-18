@@ -38,9 +38,7 @@ Item {
     // right to left (Hebrew, Arabic...): the menus from the right
     readonly property bool _mirrored: LayoutMirroring.enabled
 
-    readonly property ColorContext colorContext: ColorContext {
-        colorSet: ColorContext.MenuBar
-    }
+    Theme.colorSet: Theme.MenuBar
 
     readonly property var toolbarModel: [
         QmlMenuBar.MEDIA,
@@ -239,25 +237,21 @@ Item {
 
         Accessible.onPressAction: control.clicked()
 
-        ColorContext {
-            id: theme
-            colorSet: root.colorContext.colorSet
-
-            enabled: control.enabled
-            focused: control.focused
-            hovered: control.hovered
-        }
+        Theme.colorSet: root.Theme.colorSet
+        Theme.enabled: control.enabled
+        Theme.focused: control.focused
+        Theme.hovered: control.hovered
 
         contentItem: IconLabel {
             text: control.text
             font: control.font
             opacity: enabled ? 1.0 : 0.3
-            color: theme.fg.primary
+            color: control.Theme.fg.primary
             visible: control.textVisible
         }
 
         background: Rectangle {
-            color: theme.bg.primary
+            color: control.Theme.bg.primary
         }
     }
 }

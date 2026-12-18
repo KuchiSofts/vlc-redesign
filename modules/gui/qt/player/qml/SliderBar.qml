@@ -101,8 +101,8 @@ T.ProgressBar {
     property bool _currentChapterHovered: false
     property real _tooltipPosition: (Widgets.PointingToolTipAttached.instance?.pos.x ?? 0.0) / width
 
-    property color backgroundColor: redesign ? VLCStyle.redesign.color(VLCStyle.redesign.seekBackground, "#dedede", theme.palette?.isDark ?? VLCStyle.darkPalette.isDark) : theme.bg.primary
-    readonly property color progressColor: redesign ? VLCStyle.redesign.color(VLCStyle.redesign.seekFill, theme.fg.primary, theme.palette?.isDark ?? VLCStyle.darkPalette.isDark) : theme.fg.primary
+    property color backgroundColor: redesign ? VLCStyle.redesign.color(VLCStyle.redesign.seekBackground, "#dedede", control.Theme.palette?.isDark ?? VLCStyle.darkPalette.isDark) : control.Theme.bg.primary
+    readonly property color progressColor: redesign ? VLCStyle.redesign.color(VLCStyle.redesign.seekFill, control.Theme.fg.primary, control.Theme.palette?.isDark ?? VLCStyle.darkPalette.isDark) : control.Theme.fg.primary
     property real touchHandlerMargin: VLCStyle.touchHandlerMargin
 
     Keys.onRightPressed: Player.jumpFwd()
@@ -116,14 +116,10 @@ T.ProgressBar {
         seekpointTimer.restart()
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Slider
-
-        enabled: control.enabled
-        focused: control.visualFocus
-        hovered: hoverHandler.hovered
-    }
+    Theme.colorSet: Theme.Slider
+    Theme.enabled: control.enabled
+    Theme.focused: control.visualFocus
+    Theme.hovered: hoverHandler.hovered
 
     Timer {
         id: seekpointTimer
@@ -182,7 +178,7 @@ T.ProgressBar {
         timeText: Player.length.scale(_hoverPosition)
                       .formatHMS(VLCTick.ForceHours
                                  | (Player.length.isSubSecond() ? VLCTick.SubSecondFormattedAsMS : 0))
-        darkTheme: theme.palette?.isDark ?? VLCStyle.darkPalette.isDark
+        darkTheme: control.Theme.palette?.isDark ?? VLCStyle.darkPalette.isDark
         cueText: visible && subtitleCues.ready ? subtitleCues.textAt(_hoverPosition) : ""
 
         width: implicitWidth
@@ -596,7 +592,7 @@ T.ProgressBar {
                         && Player.seekable && Player.length.valid()
                 // Dark/FG/A3 of the design (#5A5A59 in the light theme)
                 color: VLCStyle.redesign.highContrast ? VLCStyle.redesign.textPrimary
-                       : (theme.palette?.isDark ?? VLCStyle.darkPalette.isDark) ? VLCStyle.redesign._tint("#6B6B6B", true)
+                       : (control.Theme.palette?.isDark ?? VLCStyle.darkPalette.isDark) ? VLCStyle.redesign._tint("#6B6B6B", true)
                                                                                  : VLCStyle.redesign._tint("#5A5A59", false)
                 minimumWidth: VLCStyle.dp(1, VLCStyle.scale)
                 // closer lines are one mark
@@ -637,7 +633,7 @@ T.ProgressBar {
 
             height: control.barHeight
             opacity: 0.4
-            color: theme.fg.neutral //FIXME buffer color ?
+            color: control.Theme.fg.neutral //FIXME buffer color ?
             radius: control.barHeight
 
             // TODO: Do not use `Binding` when minimum Qt is 6.12:
@@ -765,8 +761,8 @@ T.ProgressBar {
         implicitHeight: control.redesign ? control.barHeight - VLCStyle.redesign.seekInset * 2 : sliderHandle._size
         radius: control.redesign ? VLCStyle.redesign.controlRadius : VLCStyle.margin_small
         color: control.redesign && VLCStyle.redesign.highContrast ? VLCStyle.redesign.highlightedText
-               : control.redesign ? VLCStyle.redesign.color(VLCStyle.redesign.accent, theme.fg.primary, theme.palette?.isDark ?? VLCStyle.darkPalette.isDark)
-                                  : theme.fg.primary
+               : control.redesign ? VLCStyle.redesign.color(VLCStyle.redesign.accent, control.Theme.fg.primary, control.Theme.palette?.isDark ?? VLCStyle.darkPalette.isDark)
+                                  : control.Theme.fg.primary
         border.width: control.redesign && VLCStyle.redesign.highContrast ? 1 : 0
         border.color: VLCStyle.redesign.accent
 

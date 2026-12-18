@@ -37,8 +37,7 @@ T.Pane {
     property bool paintOnly: false
 
     readonly property color sliderColor: {
-        const theme = volControl.colorContext
-        return (volControl.position > _fullvolpos) ? theme.fg.negative : theme.fg.primary
+        return (volControl.position > _fullvolpos) ? volControl.Theme.fg.negative : volControl.Theme.fg.primary
     }
 
     readonly property var _player: paintOnly ? ({ muted: false, volume: .5 }) : Player
@@ -343,7 +342,7 @@ T.Pane {
                     color: "transparent"
                     radius: VLCStyle.redesign.controlRadius
                     border.width: volControl.visualFocus ? VLCStyle.dp(1, VLCStyle.scale) : 0
-                    border.color: volControl.colorContext.visualFocus
+                    border.color: volControl.Theme.visualFocus
                 }
             }
 

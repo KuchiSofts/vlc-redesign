@@ -57,13 +57,13 @@ Widgets.GridItem {
     readonly property bool watched: (model?.playcount ?? 0) > 0
     titleColor: redesignTitle
                 ? VLCStyle.redesign.color(watched ? "#6B6B6B" : VLCStyle.redesign.textSecondary, undefined,
-                                          colorContext.palette?.isDark ?? true)
-                : colorContext.fg.primary
+                                          root.Theme.palette?.isDark ?? true)
+                : root.Theme.fg.primary
     selectedTitleColor: redesignTitle
                         ? VLCStyle.redesign.color(VLCStyle.redesign.textSecondary,
                                                   "#4d4d4d",
-                                                  colorContext.palette?.isDark ?? true)
-                        : colorContext.fg.highlight
+                                                  root.Theme.palette?.isDark ?? true)
+                        : root.Theme.fg.highlight
 
     // Bottom rounding is provided by the progress bar if it is visible:
     mediaCover.radiusBottomLeft: progressBar.visible ? 0.0 : mediaCover.radius

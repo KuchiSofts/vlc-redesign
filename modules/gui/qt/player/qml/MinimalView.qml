@@ -32,15 +32,10 @@ FocusScope {
                             && (!MainCtx.hasEmbededVideo || _csdOnVideo)
     property bool _csdOnVideo: true
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-
-        palette: (MainCtx.hasEmbededVideo && MainCtx.pinVideoControls === false)
+    Theme.palette: (MainCtx.hasEmbededVideo && MainCtx.pinVideoControls === false)
                  ? VLCStyle.darkPalette
                  : VLCStyle.palette
-
-        colorSet: ColorContext.Window
-    }
+    Theme.colorSet: Theme.Window
 
     // In a window, the video keeps the border of the player (Figma "Player -
     // hide UI"). Its width is the player's setting (discussion #285: Border
@@ -128,7 +123,7 @@ FocusScope {
     //       here, this should ideally be a translucent rectangle. It is
     //       is only used to provide the tint color and animations.
     Widgets.AcrylicBackground {
-        tintColor: theme.bg.primary
+        tintColor: root.Theme.bg.primary
 
         anchors.fill: parent
 

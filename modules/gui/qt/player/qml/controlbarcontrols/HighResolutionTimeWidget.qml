@@ -59,16 +59,12 @@ Controls.Control {
         _adjustSMPTETimer(false)
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.ToolButton
-
-        focused: highResolutionTimeWidget.visualFocus
-    }
+    Theme.colorSet: Theme.ToolButton
+    Theme.focused: highResolutionTimeWidget.visualFocus
 
     background: Widgets.AnimatedBackground {
-        enabled: theme.initialized
-        border.color: visualFocus ? theme.visualFocus : Qt.alpha(theme.visualFocus, 0.0)
+        enabled: highResolutionTimeWidget.Theme.initialized
+        border.color: visualFocus ? highResolutionTimeWidget.Theme.visualFocus : Qt.alpha(highResolutionTimeWidget.Theme.visualFocus, 0.0)
     }
 
     contentItem: Item {
@@ -82,7 +78,7 @@ Controls.Control {
             anchors.fill: parent
 
             text: paintOnly ? "00:00:00:00" : timeText
-            color: theme.fg.primary
+            color: highResolutionTimeWidget.Theme.fg.primary
 
             horizontalAlignment: Text.AlignHCenter
 

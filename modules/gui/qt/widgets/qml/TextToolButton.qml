@@ -52,21 +52,17 @@ T.ToolButton {
 
     Accessible.onPressAction: control.clicked()
 
-    readonly property ColorContext colorContext : ColorContext {
-        id: theme
-        colorSet: ColorContext.ToolButton
-
-        enabled: control.enabled
-        focused: control.visualFocus
-        hovered: control.hovered
-        pressed: control.down
-    }
+    Theme.colorSet: Theme.ToolButton
+    Theme.enabled: control.enabled
+    Theme.focused: control.visualFocus
+    Theme.hovered: control.hovered
+    Theme.pressed: control.down
 
     contentItem: T.Label {
         textFormat: Text.PlainText
         text: control.text
         font: control.font
-        color: theme.fg.primary
+        color: control.Theme.fg.primary
         verticalAlignment: Text.AlignVCenter
         horizontalAlignment: Text.AlignHCenter
 
@@ -75,15 +71,15 @@ T.ToolButton {
     }
 
     background: AnimatedBackground {
-        enabled: theme.initialized
+        enabled: control.Theme.initialized
         color: (!control.font.underline && (!control.flat || (control.enabled && (control.hovered || control.down))))
-               ? theme.bg.primary : Qt.alpha(theme.bg.primary, 0.0)
+               ? control.Theme.bg.primary : Qt.alpha(control.Theme.bg.primary, 0.0)
         border.color: {
             if (control.visualFocus)
-                return theme.visualFocus
+                return control.Theme.visualFocus
             if (!control.font.underline && (!control.flat || (control.enabled && (control.hovered || control.down))))
-                return theme.border
-            return Qt.alpha(theme.border, 0.0)
+                return control.Theme.border
+            return Qt.alpha(control.Theme.border, 0.0)
         }
         radius: control.radius
     }

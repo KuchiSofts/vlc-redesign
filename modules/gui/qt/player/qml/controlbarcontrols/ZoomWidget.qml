@@ -43,7 +43,7 @@ Widgets.ComboBoxExt {
                    : VLCStyle.redesign.color(VLCStyle.redesign.controlHoverBackground, "#9c9c9b")
         }
         border.width: root.visualFocus ? VLCStyle.focus_border : 0
-        border.color: root.colorContext.visualFocus
+        border.color: root.Theme.visualFocus
         Behavior on color { ColorAnimation { duration: 120 } }
     }
     // the icon in an item: as the content itself it was stretched over the box

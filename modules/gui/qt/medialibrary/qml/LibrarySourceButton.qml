@@ -20,7 +20,7 @@ Widgets.ButtonExt {
     property bool iconOnly: false
     // (as an icon alone, the text is its tooltip)
     showText: !iconOnly
-    colorContext.palette: VLCStyle.palette
+    Theme.palette: VLCStyle.palette
     padding: iconOnly ? 0 : VLCStyle.dp(8, VLCStyle.scale)
     contentItem: RowLayout {
         spacing: 0

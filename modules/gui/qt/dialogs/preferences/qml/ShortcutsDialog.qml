@@ -34,10 +34,8 @@ Widgets.RedesignDialog {
     property string conflictAction: ""
     readonly property bool dark: VLCStyle.palette.isDark
     // the scroll bar and the fields look their colours up here
-    readonly property ColorContext colorContext: ColorContext {
-        colorSet: ColorContext.Window
-        palette: VLCStyle.palette
-    }
+    Theme.colorSet: Theme.Window
+    Theme.palette: VLCStyle.palette
     readonly property var actionLabels: ({
         "key-toggle-fullscreen": qsTr("Toggle fullscreen"),
         "key-leave-fullscreen": qsTr("Exit fullscreen / close dialog"),

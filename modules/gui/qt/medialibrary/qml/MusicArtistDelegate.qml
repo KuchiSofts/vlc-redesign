@@ -79,14 +79,10 @@ T.ItemDelegate {
 
     // Childs
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Item
-
-        focused: root.activeFocus
-        hovered: root.hovered
-        enabled: root.enabled
-    }
+    Theme.colorSet: Theme.Item
+    Theme.focused: root.activeFocus
+    Theme.hovered: root.hovered
+    Theme.enabled: root.enabled
 
     TapHandler {
         // We need this for extra information such as modifiers
@@ -152,9 +148,9 @@ T.ItemDelegate {
     }
 
     background: Widgets.AnimatedBackground {
-        enabled: theme.initialized
-        color: (root.isCurrent || root.selected) ? theme.bg.highlight : theme.bg.primary
-        border.color: visualFocus ? theme.visualFocus : Qt.alpha(theme.visualFocus, 0.0)
+        enabled: root.Theme.initialized
+        color: (root.isCurrent || root.selected) ? root.Theme.bg.highlight : root.Theme.bg.primary
+        border.color: visualFocus ? root.Theme.visualFocus : Qt.alpha(root.Theme.visualFocus, 0.0)
 
         Widgets.CurrentIndicator {
             anchors {
@@ -189,8 +185,8 @@ T.ItemDelegate {
 
             readonly property real eDPR: MainCtx.effectiveDevicePixelRatio(Window.window)
 
-            borderColor: (isCurrent || _isHover) ? theme.accent
-                                                 : theme.border
+            borderColor: (isCurrent || _isHover) ? root.Theme.accent
+                                                 : root.Theme.border
 
             borderWidth: VLCStyle.dp(1, VLCStyle.scale)
 
@@ -226,7 +222,7 @@ T.ItemDelegate {
                 text: (model.name) ? model.name
                                    : qsTr("Unknown artist")
 
-                color: theme.fg.primary
+                color: root.Theme.fg.primary
             }
         }
 

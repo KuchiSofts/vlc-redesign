@@ -30,11 +30,8 @@ import VLC.Dialogs
 Item {
     id: paneResizeHandle
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        palette: VLCStyle.palette
-        colorSet: ColorContext.View
-    }
+    Theme.palette: VLCStyle.palette
+    Theme.colorSet: Theme.View
     required property Item target
     required property QtObject panelObject
     required property string accessibleName
@@ -61,7 +58,7 @@ Item {
         }
 
         width: VLCStyle.border
-        color: theme.separator
+        color: paneResizeHandle.Theme.separator
     }
 
     // Mark the resize edge on hover, during a drag, and with keyboard focus.
@@ -76,7 +73,7 @@ Item {
 
         width: VLCStyle.dp(2, VLCStyle.scale)
         radius: width / 2
-        color: theme.accent
+        color: paneResizeHandle.Theme.accent
         visible: resizeHandle.visible && opacity > 0
         opacity: (resizeHandle.containsMouse || resizeHandle.pressed || resizeHandle.visualFocus) ? 1.0 : 0.0
 

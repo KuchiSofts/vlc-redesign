@@ -71,10 +71,7 @@ T.ToolBar {
                              implicitContentWidth + leftPadding + rightPadding + (_showCSD ? csdButtons.implicitWidth : 0)
                              + _insetStart + _insetEnd)
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Window
-    }
+    Theme.colorSet: Theme.Window
 
     // Figma "topbar": #1B1B1B (the same bar as the player)
     background: Rectangle {
@@ -212,13 +209,13 @@ T.ToolBar {
                         onBadgeTypeChanged: {
                             switch (badgeType) {
                             case SidePanelCtx.BadgePositive:
-                                badgeIndicator.color = Qt.binding(() => theme.fg.positive)
+                                badgeIndicator.color = Qt.binding(() => root.Theme.fg.positive)
                                 break
                             case SidePanelCtx.BadgeNegative:
-                                badgeIndicator.color = Qt.binding(() => theme.fg.negative)
+                                badgeIndicator.color = Qt.binding(() => root.Theme.fg.negative)
                                 break
                             case SidePanelCtx.BadgeNeutral:
-                                badgeIndicator.color = Qt.binding(() => theme.fg.neutral)
+                                badgeIndicator.color = Qt.binding(() => root.Theme.fg.neutral)
                                 break
                             default:
                                 break

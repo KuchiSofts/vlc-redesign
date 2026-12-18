@@ -36,7 +36,6 @@
 
 class SystemPalette;
 class ColorProperty;
-class ColorContextState;
 
 Q_MOC_INCLUDE("maininterface/mainctx.hpp")
 
@@ -153,13 +152,13 @@ public:
     bool isDark() const { return m_isDark; }
     QPalette contrastPalette() const;
 
-    void setColor(ColorContext::ColorSet colorSet,  ColorContext::ColorSection section,
-                  ColorContext::ColorName name, ColorContext::ColorState state, QColor color);
-    QColor getColor(ColorContext::ColorSet colorSet,  ColorContext::ColorSection section,
-                    ColorContext::ColorName name, ColorContext::ColorState state) const;
+    void setColor(Theme::ColorSet colorSet,  Theme::ColorSection section,
+                  Theme::ColorName name, Theme::ColorState state, QColor color);
+    QColor getColor(Theme::ColorSet colorSet,  Theme::ColorSection section,
+                    Theme::ColorName name, Theme::ColorState state) const;
     // (as the palette has it, before the palette of Settings > Appearance > Colors)
-    QColor rawColor(ColorContext::ColorSet colorSet,  ColorContext::ColorSection section,
-                    ColorContext::ColorName name, ColorContext::ColorState state) const;
+    QColor rawColor(Theme::ColorSet colorSet,  Theme::ColorSection section,
+                    Theme::ColorName name, Theme::ColorState state) const;
 
     void classBegin() override { }
     void componentComplete() override;
@@ -173,7 +172,7 @@ signals:
     void sourceChanged();
     void paletteChanged();
     // the palette of Settings > Appearance > Colors changed: the same colors
-    // are drawn in another one (ColorContext)
+    // are drawn in another one (Theme)
     void tintChanged();
     void hasCSDImageChanged();
     void ctxChanged();

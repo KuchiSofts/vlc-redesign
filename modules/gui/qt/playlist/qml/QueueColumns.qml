@@ -23,12 +23,11 @@ import VLC.Util
 import VLC.Widgets as Widgets
 
 RowLayout {
+    id: queueColumns
+
     required property var listView
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.View
-        palette: VLCStyle.palette
-    }
+    Theme.colorSet: Theme.View
+    Theme.palette: VLCStyle.palette
     visible: listView.count !== 0
 
     Layout.fillHeight: false
@@ -46,7 +45,7 @@ RowLayout {
         text: VLCIcons.album_cover
         font.pixelSize: VLCStyle.icon_playlistHeader
 
-        color: theme.fg.secondary
+        color: queueColumns.Theme.fg.secondary
 
         Accessible.role: Accessible.ColumnHeader
         Accessible.name: qsTr("Cover")
@@ -65,7 +64,7 @@ RowLayout {
         horizontalAlignment: Text.AlignLeft
         verticalAlignment: Text.AlignVCenter
         text: qsTr("Title")
-        color: theme.fg.secondary
+        color: queueColumns.Theme.fg.secondary
 
         Accessible.role: Accessible.ColumnHeader
         Accessible.name: text
@@ -75,7 +74,7 @@ RowLayout {
         Layout.preferredWidth: durationMetric.width
 
         text: VLCIcons.time
-        color: theme.fg.secondary
+        color: queueColumns.Theme.fg.secondary
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         font.pixelSize: VLCStyle.icon_playlistHeader

@@ -75,23 +75,19 @@ T.TabButton {
 
     // Childs
 
-    ColorContext {
-        id: theme
-        colorSet: ColorContext.TabButton
-
-        focused: control.visualFocus
-        hovered: control.hovered
-        pressed: control.down
-        enabled: control.enabled
-    }
+    Theme.colorSet: Theme.TabButton
+    Theme.focused: control.visualFocus
+    Theme.hovered: control.hovered
+    Theme.pressed: control.down
+    Theme.enabled: control.enabled
 
     background: Widgets.AnimatedBackground {
-        enabled: theme.initialized
+        enabled: control.Theme.initialized
 
         animationDuration: VLCStyle.duration_short
 
-        color: theme.bg.primary
-        border.color: visualFocus ? theme.visualFocus : Qt.alpha(theme.visualFocus, 0.0)
+        color: control.Theme.bg.primary
+        border.color: visualFocus ? control.Theme.visualFocus : Qt.alpha(control.Theme.visualFocus, 0.0)
 
         Widgets.CurrentIndicator {
             anchors {
@@ -124,8 +120,8 @@ T.TabButton {
             verticalAlignment: Text.AlignVCenter
 
             color: (control.selected || control.activeFocus || control.hovered)
-                    ? theme.accent
-                    : theme.fg.primary
+                    ? control.Theme.accent
+                    : control.Theme.fg.primary
 
             font.pixelSize: VLCStyle.icon_banner
 
@@ -143,7 +139,7 @@ T.TabButton {
 
             verticalAlignment: Text.AlignVCenter
 
-            color: control.selected ? theme.fg.secondary : theme.fg.primary
+            color: control.selected ? control.Theme.fg.secondary : control.Theme.fg.primary
 
             elide: Text.ElideRight
 
@@ -163,7 +159,7 @@ T.TabButton {
             Layout.leftMargin: iconLabel.visible ? VLCStyle.margin_xsmall : 0
 
             DelayedBehavior on color {
-                delayedEnabled: theme.initialized
+                delayedEnabled: control.Theme.initialized
 
                 ColorAnimation {
                     duration: VLCStyle.duration_short

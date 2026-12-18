@@ -70,7 +70,7 @@ Widgets.PageLoader {
                         text: qsTr("New playlist")
                         // (an icon alone: the text is its tooltip)
                         showText: false
-                        colorContext.palette: VLCStyle.palette
+                        Theme.palette: VLCStyle.palette
                         padding: 0
                         contentItem: Image {
                             source: "qrc:///redesign/add.svg"
@@ -85,7 +85,7 @@ Widgets.PageLoader {
                         objectName: "musicPlaylistActionsButton"
                         text: qsTr("Playlist actions")
                         showText: false
-                        colorContext.palette: VLCStyle.palette
+                        Theme.palette: VLCStyle.palette
                         padding: 0
                         contentItem: Image {
                             source: "qrc:///redesign/icons/more/default.svg"

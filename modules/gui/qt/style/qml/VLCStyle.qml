@@ -31,23 +31,25 @@ QtObject {
     readonly property QtObject redesign: QtObject {
         // (?.: at quit the main context, which owns the palette, goes first)
         readonly property bool highContrast: vlc_style.palette?.highContrast ?? false
-        readonly property ColorContext _contrastView: ColorContext {
-            palette: vlc_style.palette
-            colorSet: ColorContext.View
+        // (Theme is only attached: to an object outside the items, with its
+        // palette given, as it finds no parent to inherit from)
+        readonly property QtObject _contrastView: QtObject {
+            Theme.palette: vlc_style.palette
+            Theme.colorSet: Theme.View
         }
-        readonly property ColorContext _contrastButton: ColorContext {
-            palette: vlc_style.palette
-            colorSet: ColorContext.ButtonStandard
+        readonly property QtObject _contrastButton: QtObject {
+            Theme.palette: vlc_style.palette
+            Theme.colorSet: Theme.ButtonStandard
         }
-        readonly property ColorContext _contrastDisabled: ColorContext {
-            palette: vlc_style.palette
-            colorSet: ColorContext.View
-            enabled: false
+        readonly property QtObject _contrastDisabled: QtObject {
+            Theme.palette: vlc_style.palette
+            Theme.colorSet: Theme.View
+            Theme.enabled: false
         }
-        readonly property color buttonBackground: _contrastButton.bg.primary
-        readonly property color buttonText: _contrastButton.fg.primary
-        readonly property color highlightedText: _contrastView.fg.highlight
-        readonly property color linkColor: highContrast ? _contrastView.fg.link : accent
+        readonly property color buttonBackground: _contrastButton.Theme.bg.primary
+        readonly property color buttonText: _contrastButton.Theme.fg.primary
+        readonly property color highlightedText: _contrastView.Theme.fg.highlight
+        readonly property color linkColor: highContrast ? _contrastView.Theme.fg.link : accent
 
         // Inter 3.19 (variable, SIL OFL): the build Figma lays the design out
         // with (its text boxes are the advances of 3.19 rounded up), loaded
@@ -109,7 +111,7 @@ QtObject {
         property string accentChoice: MainCtx.settingValue("redesign/accent", "#D37918")
         readonly property bool followsSystemAccent: accentChoice === systemAccentChoice
         readonly property color systemAccent: MainCtx.systemAccent
-        readonly property color accent: highContrast ? _contrastView.accent
+        readonly property color accent: highContrast ? _contrastView.Theme.accent
                                                      : followsSystemAccent ? systemAccent
                                                                            : MainCtx.readableAccent(accentChoice)
         // The color a choice stands for (a custom one made as readable as
@@ -177,24 +179,24 @@ QtObject {
         // it, a ColorImage tints them with the others (transparent: no tint)
         readonly property bool defaultAccent: !highContrast && Qt.colorEqual(accent, "#D37918")
         readonly property color accentTint: defaultAccent ? "transparent" : accent
-        readonly property color windowBackground: highContrast ? _contrastView.bg.primary : _token("#0E0E0E")
+        readonly property color windowBackground: highContrast ? _contrastView.Theme.bg.primary : _token("#0E0E0E")
         readonly property color sidebarBackground: highContrast ? windowBackground : _token("#191919")
         readonly property color controlBackground: highContrast ? buttonBackground : _token("#191919")
         readonly property color playerControlBackground: highContrast ? windowBackground : _token("#1B1B1B")
         readonly property color playerTopbarBackground: highContrast ? windowBackground : _token("#1B1B1B")
         readonly property color controlHoverBackground: highContrast ? buttonBackground : _token("#222222")
-        readonly property color selectionBackground: highContrast ? _contrastView.bg.highlight : accentBackground
-        readonly property color textPrimary: highContrast ? _contrastView.fg.primary : _token("#EAEAEA")
-        readonly property color textSecondary: highContrast ? _contrastView.fg.secondary : _token("#969696")
+        readonly property color selectionBackground: highContrast ? _contrastView.Theme.bg.highlight : accentBackground
+        readonly property color textPrimary: highContrast ? _contrastView.Theme.fg.primary : _token("#EAEAEA")
+        readonly property color textSecondary: highContrast ? _contrastView.Theme.fg.secondary : _token("#969696")
         readonly property color textMuted: highContrast ? textSecondary : _token("#8F8F8F")
-        readonly property color textDisabled: highContrast ? _contrastDisabled.fg.primary : _token("#404040")
-        readonly property color separator: highContrast ? _contrastView.separator : _token("#222222")
-        readonly property color border: highContrast ? _contrastView.border : _token("#373737")
+        readonly property color textDisabled: highContrast ? _contrastDisabled.Theme.fg.primary : _token("#404040")
+        readonly property color separator: highContrast ? _contrastView.Theme.separator : _token("#222222")
+        readonly property color border: highContrast ? _contrastView.Theme.border : _token("#373737")
         // The 1 px frame of a window (the main window's, which the system
         // draws: RedesignMenuStyle::windowBorder), around every dialog, menu
         // and card opened over the interface (Widgets.RedesignWindowBorder)
         readonly property color windowBorder: highContrast ? border : "#4C4A48"
-        readonly property color focusColor: highContrast ? _contrastView.visualFocus : accent
+        readonly property color focusColor: highContrast ? _contrastView.Theme.visualFocus : accent
         readonly property int topbarHeight: MainCtx.dp(40, vlc_style.scale)
         readonly property int sidebarWidth: MainCtx.dp(217, vlc_style.scale)
         readonly property int navigationRowHeight: MainCtx.dp(46, vlc_style.scale)
@@ -213,7 +215,7 @@ QtObject {
         readonly property int seekHeight: MainCtx.dp(28, vlc_style.scale)
         readonly property int seekHandleWidth: MainCtx.dp(8, vlc_style.scale)
         readonly property int seekInset: MainCtx.dp(2, vlc_style.scale)
-        readonly property color seekBackground: highContrast ? _contrastView.bg.secondary : _token("#090909")
+        readonly property color seekBackground: highContrast ? _contrastView.Theme.bg.secondary : _token("#090909")
         readonly property color seekFill: highContrast ? accent : accentBackground
         readonly property int volumeWidth: MainCtx.dp(88, vlc_style.scale)
         readonly property int volumeHeight: MainCtx.dp(28, vlc_style.scale)
@@ -321,7 +323,7 @@ QtObject {
             const value = _themed(isDark ? _designGrey(darkValue) : darkValue,
                                   isDark ? _designGrey(lightValue) : lightValue, isDark)
             // (the light value itself, given as a color and not a text: a
-            // ColorContext's, drawn in the palette already)
+            // Theme's, drawn in the palette already)
             if (!isDark && lightValue !== undefined && typeof lightValue !== "string" && value === lightValue)
                 return value
             if (!increaseContrast)

@@ -64,16 +64,16 @@ T.ItemDelegate {
     // picture of radius 12, the line under it 13 in the dim colour. The
     // pages of the music, Recent and the network take it with this.
     property bool redesign: false
-    readonly property bool _dark: theme.palette?.isDark ?? true
+    readonly property bool _dark: root.Theme.palette?.isDark ?? true
     property int titleFontPixelSize: redesign ? VLCStyle.dp(16, VLCStyle.scale) : VLCStyle.fontSize_normal
     property string titleFontFamily: redesign ? VLCStyle.redesign.fontFamily : ""
     property int titleFontWeight: redesign ? Font.Normal : Font.DemiBold
     property color titleColor: redesign ? VLCStyle.redesign.color(VLCStyle.redesign.textSecondary, undefined, _dark)
-                                        : theme.fg.primary
+                                        : root.Theme.fg.primary
     property color selectedTitleColor: redesign ? VLCStyle.redesign.color(VLCStyle.redesign.textSecondary, "#4d4d4d", _dark)
-                                                : theme.fg.highlight
+                                                : root.Theme.fg.highlight
     property alias subtitle: subtitleTxt.text
-    property color subtitleColor: redesign ? VLCStyle.redesign.color("#6B6B6B", undefined, _dark) : theme.fg.secondary
+    property color subtitleColor: redesign ? VLCStyle.redesign.color("#6B6B6B", undefined, _dark) : root.Theme.fg.secondary
     property int subtitleFontPixelSize: redesign ? VLCStyle.dp(13, VLCStyle.scale) : 0
     property string subtitleFontFamily: redesign ? VLCStyle.redesign.fontFamily : ""
     // Text boxes of the design (0: the line height of the font): the
@@ -180,13 +180,9 @@ T.ItemDelegate {
 
     // Childs
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Item
-
-        focused: root.visualFocus
-        hovered: root.hovered
-    }
+    Theme.colorSet: Theme.Item
+    Theme.focused: root.visualFocus
+    Theme.hovered: root.hovered
 
     DragHandler {
         id: dragHandler
@@ -282,14 +278,14 @@ T.ItemDelegate {
         x: - selectedBorderWidth
         y: - selectedBorderWidth
 
-        enabled: theme.initialized
+        enabled: root.Theme.initialized
 
         // (the redesign's card: the highlight follows the card's corners)
         radius: root.redesign ? Math.min(picture.radius, VLCStyle.dp(12, VLCStyle.scale)) + selectedBorderWidth : 0
 
         //don't show the backgroud unless selected
-        color: root.selected ?  theme.bg.highlight : theme.bg.primary
-        border.color: visualFocus ? theme.visualFocus : Qt.alpha(theme.visualFocus, 0.0)
+        color: root.selected ?  root.Theme.bg.highlight : root.Theme.bg.primary
+        border.color: visualFocus ? root.Theme.visualFocus : Qt.alpha(root.Theme.visualFocus, 0.0)
     }
 
     contentItem: ColumnLayout {
@@ -302,7 +298,7 @@ T.ItemDelegate {
 
             implicitPlayCoverShowPlay: false
             radius: VLCStyle.gridCover_radius
-            color: theme.bg.secondary
+            color: root.Theme.bg.secondary
 
             Layout.preferredWidth: root.width
             Layout.preferredHeight: (root.pictureHeight / root.pictureWidth) * root.width
@@ -403,7 +399,7 @@ T.ItemDelegate {
             text: root.subtitle
             elide: Text.ElideRight
             color: (root.selected && !root.redesign)
-                ? theme.fg.highlight
+                ? root.Theme.fg.highlight
                 : root.subtitleColor
             font.pixelSize: root.subtitleFontPixelSize > 0 ? root.subtitleFontPixelSize : VLCStyle.fontSize_normal
             font.family: root.subtitleFontFamily || Qt.application.font.family

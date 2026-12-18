@@ -61,27 +61,23 @@ T.ToolButton {
     T.ToolTip.delay: VLCStyle.delayToolTipAppear
     T.ToolTip.text: description
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.ToolButton
-
-        enabled: control.enabled || control.paintOnly
-        focused: control.visualFocus
-        hovered: control.hovered
-        pressed: control.down
-    }
+    Theme.colorSet: Theme.ToolButton
+    Theme.enabled: control.enabled || control.paintOnly
+    Theme.focused: control.visualFocus
+    Theme.hovered: control.hovered
+    Theme.pressed: control.down
 
     background: AnimatedBackground {
         width: control.sourceSize.width
         height: control.sourceSize.height
 
-        enabled: theme.initialized
+        enabled: control.Theme.initialized
 
         color: (control.checked || control.active) && !(control.hovered || control.down)
-               ? Qt.alpha(theme.accent, theme.palette.isDark ? 0.18 : 0.14)
-               : theme.bg.primary
+               ? Qt.alpha(control.Theme.accent, control.Theme.palette?.isDark ? 0.18 : 0.14)
+               : control.Theme.bg.primary
         animationDuration: 120
-        border.color: control.visualFocus ? theme.visualFocus : Qt.alpha(theme.visualFocus, 0.0)
+        border.color: control.visualFocus ? control.Theme.visualFocus : Qt.alpha(control.Theme.visualFocus, 0.0)
     }
 
     contentItem: Image {

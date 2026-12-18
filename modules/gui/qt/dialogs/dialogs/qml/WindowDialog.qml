@@ -38,11 +38,13 @@ Window {
     width: VLCStyle.appWidth * 0.75
     height: VLCStyle.appHeight * 0.85
 
-    color: root.colorContext.bg.primary
+    Theme.palette: VLCStyle.palette
+    Theme.colorSet: Theme.Window
+
+    color: Theme.bg.primary
 
     property alias contentComponent: loader.sourceComponent
     property alias standardButtons: buttonBox.standardButtons
-    property alias colorContext: layout.colorContext
 
     signal accepted()
     signal rejected(bool byButton)
@@ -84,11 +86,6 @@ Window {
         LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
         LayoutMirroring.childrenInherit: true
 
-        readonly property ColorContext colorContext: ColorContext {
-            palette: VLCStyle.palette
-            colorSet: ColorContext.Window
-        }
-
         Loader {
             id: loader
             Layout.fillHeight: true
@@ -116,7 +113,6 @@ Window {
             onApplied: root.applied()
             onDiscarded: root.discarded()
             onReset: root.reset()
-
 
             delegate: Widgets.ButtonExt {
 

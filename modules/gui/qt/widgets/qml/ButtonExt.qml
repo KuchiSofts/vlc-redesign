@@ -42,8 +42,8 @@ T.RoundButton {
 
     property int iconSize: VLCStyle.icon_normal
 
-    property color color: theme.fg.primary
-    property color colorFocus: theme.visualFocus
+    property color color: root.Theme.fg.primary
+    property color colorFocus: root.Theme.visualFocus
 
     radius: VLCStyle.button_radius
 
@@ -93,22 +93,18 @@ T.RoundButton {
     // Childs
 
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.ButtonStandard
-
-        focused: root.visualFocus
-        hovered: root.hovered
-        enabled: root.enabled
-        pressed: root.down
-    }
+    Theme.colorSet: Theme.ButtonStandard
+    Theme.focused: root.visualFocus
+    Theme.hovered: root.hovered
+    Theme.enabled: root.enabled
+    Theme.pressed: root.down
 
     background: Widgets.AnimatedBackground {
-        enabled: theme.initialized && !root.extBackgroundAnimation
+        enabled: root.Theme.initialized && !root.extBackgroundAnimation
 
-        color: theme.bg.primary
+        color: root.Theme.bg.primary
         border.color: root.visualFocus ? root.colorFocus
-                                       : (theme.border.a > 0.0 ? theme.border : color)
+                                       : (root.Theme.border.a > 0.0 ? root.Theme.border : color)
 
         radius: root.radius
 

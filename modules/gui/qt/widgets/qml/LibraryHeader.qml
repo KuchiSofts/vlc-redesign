@@ -202,11 +202,8 @@ T.ToolBar {
 
     Navigation.navigable: true
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.View
-    }
-    readonly property bool darkTheme: theme.palette ? theme.palette.isDark : true
+    Theme.colorSet: Theme.View
+    readonly property bool darkTheme: root.Theme.palette ? root.Theme.palette.isDark : true
 
     background: Rectangle {
         color: VLCStyle.redesign.color(VLCStyle.redesign.windowBackground,

@@ -287,7 +287,7 @@ Widgets.PageExt {
 
                     width: VLCStyle.dp(2, VLCStyle.scale)
                     radius: width / 2
-                    color: artistList.colorContext.accent
+                    color: artistList.Theme.accent
                     visible: resizeHandle.visualFocus
                 }
 
@@ -321,7 +321,7 @@ Widgets.PageExt {
             Layout.fillHeight: true
 
             implicitWidth: VLCStyle.border
-            color: artistList.colorContext.separator
+            color: artistList.Theme.separator
             visible: artistList.visible
         }
 

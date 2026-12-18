@@ -230,13 +230,10 @@ T.Page {
 
         // Children
 
-        readonly property ColorContext colorContext: ColorContext {
-            id: theme
-            colorSet: ColorContext.View
-        }
+        Theme.colorSet: Theme.View
 
         background: Rectangle {
-            color: VLCStyle.redesign.color(VLCStyle.redesign.windowBackground, "#c2c2c1", theme.palette?.isDark ?? true)
+            color: VLCStyle.redesign.color(VLCStyle.redesign.windowBackground, "#c2c2c1", defaultPageHeader.Theme.palette?.isDark ?? true)
         }
 
         contentItem: GridLayout {
@@ -251,7 +248,7 @@ T.Page {
                 Layout.column: 0
                 Layout.fillWidth: true
 
-                color: VLCStyle.redesign.color(VLCStyle.redesign.textSecondary, "#4d4d4d", theme.palette?.isDark ?? true)
+                color: VLCStyle.redesign.color(VLCStyle.redesign.textSecondary, "#4d4d4d", defaultPageHeader.Theme.palette?.isDark ?? true)
                 font.pixelSize: VLCStyle.dp(16, VLCStyle.scale)
             }
 

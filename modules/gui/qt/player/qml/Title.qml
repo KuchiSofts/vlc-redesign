@@ -37,10 +37,7 @@ T.Label {
     property real leftLimit: 0
     property real rightLimit: parent ? parent.width : 0
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Window
-    }
+    Theme.colorSet: Theme.Window
 
     // the title of the media (from a playlist, a stream, a file's tags): drawn as typed, never as HTML
     textFormat: Text.PlainText
@@ -52,7 +49,7 @@ T.Label {
 
     leftPadding: VLCStyle.margin_small
     rightPadding: VLCStyle.margin_small
-    color: VLCStyle.redesign.color(VLCStyle.redesign.textMuted, "#2e2e2e", (theme.palette?.isDark ?? VLCStyle.darkPalette.isDark))
+    color: VLCStyle.redesign.color(VLCStyle.redesign.textMuted, "#2e2e2e", (control.Theme.palette?.isDark ?? VLCStyle.darkPalette.isDark))
     font.family: VLCStyle.redesign.fontFamily
     font.pixelSize: VLCStyle.redesign.fontNormal
     font.weight: Font.Normal

@@ -25,7 +25,7 @@ import VLC.Style
 T.RoundButton {
     id: control
 
-    property color backgroundColor: theme.bg.secondary // ###
+    property color backgroundColor: control.Theme.bg.secondary // ###
 
     implicitWidth: text.length !== 1 ? Math.max(implicitBackgroundWidth + leftInset + rightInset,
                                                 implicitContentWidth + leftPadding + rightPadding)
@@ -43,21 +43,17 @@ T.RoundButton {
     //Accessible
     Accessible.onPressAction: control.clicked()
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.ToolButton // ###
-
-        enabled: control.enabled
-        focused: control.visualFocus
-        hovered: control.hovered
-        pressed: control.down
-    }
+    Theme.colorSet: Theme.ToolButton // ###
+    Theme.enabled: control.enabled
+    Theme.focused: control.visualFocus
+    Theme.hovered: control.hovered
+    Theme.pressed: control.down
 
     contentItem: Text {
         textFormat: Text.PlainText
         text: control.text
         font: control.font
-        color: theme.fg.primary
+        color: control.Theme.fg.primary
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
 
@@ -70,6 +66,6 @@ T.RoundButton {
         enabled: control.enabled
         visible: !control.flat || control.down || control.checked || control.highlighted
         color: control.backgroundColor
-        border.color: theme.border
+        border.color: control.Theme.border
     }
 }

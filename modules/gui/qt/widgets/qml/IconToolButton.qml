@@ -41,11 +41,11 @@ T.ToolButton {
 
     readonly property bool lit: control.checked || control.active
 
-    property color color: control.lit ? theme.accent : theme.fg.primary
+    property color color: control.lit ? control.Theme.accent : control.Theme.fg.primary
 
     property color backgroundColor: control.lit && !(control.hovered || control.down)
-                                    ? Qt.alpha(theme.accent, theme.palette.isDark ? 0.18 : 0.14)
-                                    : theme.bg.primary
+                                    ? Qt.alpha(control.Theme.accent, control.Theme.palette?.isDark ? 0.18 : 0.14)
+                                    : control.Theme.bg.primary
 
     // the open and ON states come and go quickly
     property int backgroundAnimationDuration: VLCStyle.duration_long
@@ -107,27 +107,23 @@ T.ToolButton {
 
     // Children
 
-    readonly property ColorContext colorContext : ColorContext {
-        id: theme
-        colorSet: ColorContext.ToolButton
-
-        enabled: control.paintOnly || control.enabled
-        focused: control.visualFocus
-        hovered: control.hovered
-        pressed: control.down
-    }
+    Theme.colorSet: Theme.ToolButton
+    Theme.enabled: control.paintOnly || control.enabled
+    Theme.focused: control.visualFocus
+    Theme.hovered: control.hovered
+    Theme.pressed: control.down
 
     background: Widgets.AnimatedBackground {
         implicitWidth: control.font.pixelSize
         implicitHeight: control.font.pixelSize
 
-        enabled: theme.initialized
+        enabled: control.Theme.initialized
 
         animationDuration: control.backgroundAnimationDuration
 
         color: control.backgroundColor
 
-        border.color: visualFocus ? theme.visualFocus : theme.border
+        border.color: visualFocus ? control.Theme.visualFocus : control.Theme.border
 
         radius: control.radius
     }
@@ -138,7 +134,7 @@ T.ToolButton {
         color: control.color
 
         DelayedBehavior on color {
-            delayedEnabled: theme.initialized
+            delayedEnabled: control.Theme.initialized
 
             ColorAnimation {
                 duration: VLCStyle.duration_long

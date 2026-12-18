@@ -25,19 +25,15 @@ import VLC.Style
 TextField {
     id: control
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.TextField
+    Theme.colorSet: Theme.TextField
+    Theme.focused: control.activeFocus
+    Theme.hovered: control.hovered
+    Theme.enabled: control.enabled
 
-        focused: control.activeFocus
-        hovered: control.hovered
-        enabled: control.enabled
-    }
-
-    selectedTextColor : theme.fg.highlight
-    selectionColor : theme.bg.highlight
-    color : theme.fg.primary
-    placeholderTextColor: theme.fg.secondary
+    selectedTextColor : control.Theme.fg.highlight
+    selectionColor : control.Theme.bg.highlight
+    color : control.Theme.fg.primary
+    placeholderTextColor: control.Theme.fg.secondary
 
     font.pixelSize: VLCStyle.fontSize_normal
 
@@ -52,8 +48,8 @@ TextField {
         implicitWidth: 200
         implicitHeight: 40
         border.width: control.enabled ? VLCStyle.dp(2, VLCStyle.scale) : 0
-        color: theme.bg.primary
-        border.color: theme.border
+        color: control.Theme.bg.primary
+        border.color: control.Theme.border
         border.pixelAligned: (radius < Number.EPSILON)
         radius: control.radius
     }

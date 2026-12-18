@@ -38,6 +38,7 @@ each reviewed before it is taken.
   confirmation is awaited
 - ✅ VideoLAN's master merged up to `25931ecef1` (2026-12-18)
 - ✅ Windows: the plugin cache is made even when an antivirus slows the plugins down (#346, by JBWortley)
+- 🟡 A crash in software drawing (no graphics driver, as in Remote Desktop) when the window is resized while a video opens in full screen: being traced
 
 And as the issues bring them:
 

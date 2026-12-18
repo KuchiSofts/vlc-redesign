@@ -36,6 +36,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - `vlc-cache-gen` on Windows ends once no library has loaded for 90 s (10 minutes at most), not after a fixed
   90 s; its clock leaves out the time the PC sleeps. The updater waits for a `vlc-cache-gen` of its folder before
   it replaces files, as for VLC (#346, @JBWortley).
+- The Windows build's symbol maps are read once the debug information is gone, and an empty map is named in the
+  log with nm's answer: the interface's came out empty (its DLL has no symbol table), so its crashes can't be named yet.
 
 ## [0.9.10] · 2026-12-18
 

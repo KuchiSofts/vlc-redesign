@@ -18,7 +18,7 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-18, 0.9.12 started with VideoLAN's master merged up to `8c0ebc1e4c` (the interface's colours as an attached `Theme`); 0.9.11 published, an update release of the desktop apps: the plugin cache made on Windows when an antivirus slows the plugins down (#346), karaoke DVDs' names and guide mixing, and VideoLAN's master merged up to `25931ecef1`; Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-19, keys in the debug log for #345; 2026-12-18, 0.9.12 started with VideoLAN's master merged up to `8c0ebc1e4c` (the interface's colours as an attached `Theme`); 0.9.11 published, an update release of the desktop apps: the plugin cache made on Windows when an antivirus slows the plugins down (#346), karaoke DVDs' names and guide mixing, and VideoLAN's master merged up to `25931ecef1`; Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -42,7 +42,8 @@ each reviewed before it is taken.
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
 - 🟡 Next frame on the first video with a shuttle (#345): the case of a video opened paused fixed in 0.9.10;
-  not seen here with real keys in any way of opening; the reporter is asked what the first E does
+  not seen here with real keys in any way of opening, nor with six ways a program can send E; the debug log now
+  shows what each key came as, for the reporter's shuttle
 - ✅ VideoLAN's master merged up to `8c0ebc1e4c` (2026-12-18): the colours of every screen through the new `Theme`
 - 🟡 A crash in software drawing (no graphics driver, as in Remote Desktop) when the window is resized while a video opens in full screen: being traced
 

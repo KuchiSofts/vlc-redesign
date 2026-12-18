@@ -42,7 +42,7 @@ each reviewed before it is taken.
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
 - 🟡 Frame stepping with a key held (#326): fixed in 0.9.9; the reporter's confirmation is awaited
-- ✅ VideoLAN's master merged up to `7cc2e5cdad` (2026-12-17)
+- ✅ VideoLAN's master merged up to `0e819a81d0` (2026-12-18)
 - ✅ Long names cut short show in full under the mouse (#342)
 - ✅ Next frame (E) on a video opened paused (#345)
 

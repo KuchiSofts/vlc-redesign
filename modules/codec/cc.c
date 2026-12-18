@@ -79,7 +79,6 @@ typedef enum
     EIA608_MODE_ROLLUP_3 = 2,
     EIA608_MODE_ROLLUP_4 = 3,
     EIA608_MODE_PAINTON = 4,
-    EIA608_MODE_TEXT = 5
 } eia608_mode_t;
 
 typedef enum
@@ -91,15 +90,33 @@ typedef enum
     EIA608_COLOR_RED = 4,
     EIA608_COLOR_YELLOW = 5,
     EIA608_COLOR_MAGENTA = 6,
-    EIA608_COLOR_USERDEFINED = 7
+    EIA608_COLOR_BLACK = 7, /* Foreground Black, an optional attribute code */
 } eia608_color_t;
+
+/* The background of a cell: a colour, opaque, semi-transparent or
+ * transparent, from the optional attribute codes */
+typedef enum
+{
+    EIA608_BACKGROUND_BLACK   = 0, /* the default */
+    EIA608_BACKGROUND_WHITE   = 1,
+    EIA608_BACKGROUND_GREEN   = 2,
+    EIA608_BACKGROUND_BLUE    = 3,
+    EIA608_BACKGROUND_CYAN    = 4,
+    EIA608_BACKGROUND_RED     = 5,
+    EIA608_BACKGROUND_YELLOW  = 6,
+    EIA608_BACKGROUND_MAGENTA = 7,
+    EIA608_BACKGROUND_SEMI        = 0x08, /* semi-transparent */
+    EIA608_BACKGROUND_TRANSPARENT = 0x10, /* Background Transparent */
+} eia608_background_t;
+#define EIA608_BACKGROUND_DEFAULT EIA608_BACKGROUND_BLACK
 
 typedef enum
 {
     EIA608_FONT_REGULAR    = 0x00,
     EIA608_FONT_ITALICS    = 0x01,
     EIA608_FONT_UNDERLINE  = 0x02,
-    EIA608_FONT_UNDERLINE_ITALICS = EIA608_FONT_UNDERLINE | EIA608_FONT_ITALICS
+    EIA608_FONT_UNDERLINE_ITALICS = EIA608_FONT_UNDERLINE | EIA608_FONT_ITALICS,
+    EIA608_FONT_FLASH      = 0x04, /* Flash On, until the next PAC or mid-row code */
 } eia608_font_t;
 
 #define EIA608_SCREEN_ROWS 15
@@ -107,13 +124,25 @@ typedef enum
 
 #define EIA608_MARGIN  0.10f
 #define EIA608_VISIBLE (1.0f - EIA608_MARGIN * 2)
+
+/* The automatic erasure of a displayed caption. The decoder gives the
+ * caption a stop this far ahead, and pushes that stop back while data keeps
+ * arriving, by queueing the screen again once the stop is nearer than the
+ * renewal margin. The caption therefore lives from the margin to the whole
+ * span after the last pair of its channel, and the screen is queued again
+ * at most once per the difference of the two. CTA-608-E Annex C.9 asks for
+ * no less than sixteen seconds, longer than the most enduring caption of a
+ * service. */
+#define EIA608_EXPIRY        VLC_TICK_FROM_SEC(24)
+#define EIA608_EXPIRY_RENEW  VLC_TICK_FROM_SEC(16)
 #define FONT_TO_LINE_HEIGHT_RATIO 1.06
 
 struct eia608_screen // A CC buffer
 {
-    uint8_t characters[EIA608_SCREEN_ROWS][EIA608_SCREEN_COLUMNS+1];
+    uint8_t characters[EIA608_SCREEN_ROWS][EIA608_SCREEN_COLUMNS+1]; // 0: a cell nothing has addressed
     eia608_color_t colors[EIA608_SCREEN_ROWS][EIA608_SCREEN_COLUMNS+1];
     eia608_font_t fonts[EIA608_SCREEN_ROWS][EIA608_SCREEN_COLUMNS+1]; // Extra char at the end for a 0
+    uint8_t backgrounds[EIA608_SCREEN_ROWS][EIA608_SCREEN_COLUMNS+1]; // eia608_background_t
     int row_used[EIA608_SCREEN_ROWS]; // Any data in row?
 };
 typedef struct eia608_screen eia608_screen;
@@ -124,8 +153,90 @@ typedef enum
     EIA608_STATUS_CHANGED         = 0x01, /* current screen has been altered */
     EIA608_STATUS_CAPTION_ENDED   = 0x02, /* screen flip */
     EIA608_STATUS_CAPTION_CLEARED = 0x04, /* active screen erased */
+    EIA608_STATUS_DATA            = 0x08, /* the pair carried data of the channel */
     EIA608_STATUS_DISPLAY         = EIA608_STATUS_CAPTION_CLEARED | EIA608_STATUS_CAPTION_ENDED,
 } eia608_status_t;
+
+/* The first byte of a pair tells what it carries: a code of the XDS data
+ * channel, a control code, or a displayable character (CTA-608-E 6.1) */
+#define EIA608_CHAR_FIRST 0x20
+
+/* The decoder keeps the special and the extended characters in the room
+ * above the standard set, so that one byte names any character a service
+ * can send. The transparent space is the tenth special character. */
+#define EIA608_CHAR_SPECIAL     0x80 /* 11h 30h to 3Fh, sixteen of them */
+#define EIA608_CHAR_TRANSPARENT 0x89
+#define EIA608_CHAR_EXTENDED_1  0x90 /* 12h 20h to 3Fh, thirty-two */
+#define EIA608_CHAR_EXTENDED_2  0xb0 /* 13h 20h to 3Fh, thirty-two */
+
+/* Bit 7 of a byte carries the odd parity, the rest the data */
+#define EIA608_DATA_BITS 0x7f
+
+/* An XDS packet opens with a class code and closes with End All. XDS
+ * travels in field 2 only (CTA-608-E 8.6) */
+enum eia608_xds_code
+{
+    EIA608_XDS_CLASS_FIRST = 0x01,
+    EIA608_XDS_CLASS_LAST  = 0x0e,
+    EIA608_XDS_END         = 0x0f, /* End All */
+};
+
+/* The first byte of a control code pair, for the first data channel; the
+ * second channel sets EIA608_CTRL_CHANNEL2 on it. The specification gives
+ * these no abbreviation, so each is named after what its second byte
+ * carries. 16h carries nothing. */
+enum eia608_control_byte
+{
+    EIA608_CTRL_FIRST      = 0x10,
+    EIA608_CTRL_BACKGROUND = 0x10, /* background attributes, and row 11 PACs */
+    EIA608_CTRL_MIDROW     = 0x11, /* mid-row codes and the special characters */
+    EIA608_CTRL_EXTENDED_1 = 0x12, /* the extended set of Tables 5 to 7 */
+    EIA608_CTRL_EXTENDED_2 = 0x13, /* the extended set of Tables 8 to 10 */
+    EIA608_CTRL_MISC       = 0x14, /* the miscellaneous control codes */
+    EIA608_CTRL_MISC_ALT   = 0x15, /* the same, under the other first byte */
+    EIA608_CTRL_TAB        = 0x17, /* the tab offsets and the attribute codes */
+    EIA608_CTRL_LAST       = 0x17,
+    EIA608_CTRL_CHANNEL2   = 0x08, /* the bit that names the second channel */
+};
+
+/* The miscellaneous control codes, the second byte of a 14h or 15h pair
+ * (CTA-608-E 6.4) */
+enum eia608_misc_code
+{
+    EIA608_MISC_RCL = 0x20, /* Resume caption loading */
+    EIA608_MISC_BS,         /* Backspace */
+    EIA608_MISC_AOF,        /* Reserved, once Alarm Off */
+    EIA608_MISC_AON,        /* Reserved, once Alarm On */
+    EIA608_MISC_DER,        /* Delete to end of row */
+    EIA608_MISC_RU2,        /* Roll-up captions, two rows */
+    EIA608_MISC_RU3,        /* Roll-up captions, three rows */
+    EIA608_MISC_RU4,        /* Roll-up captions, four rows */
+    EIA608_MISC_FON,        /* Flash on */
+    EIA608_MISC_RDC,        /* Resume direct captioning */
+    EIA608_MISC_TR,         /* Text restart */
+    EIA608_MISC_RTD,        /* Resume text display */
+    EIA608_MISC_EDM,        /* Erase displayed memory */
+    EIA608_MISC_CR,         /* Carriage return */
+    EIA608_MISC_ENM,        /* Erase non-displayed memory */
+    EIA608_MISC_EOC,        /* End of caption */
+};
+
+/* The tab offsets, the second byte of a 17h pair (CTA-608-E 6.3) */
+enum eia608_tab_code
+{
+    EIA608_TAB_TO1 = 0x21,  /* Move the cursor on by one column */
+    EIA608_TAB_TO2,         /* by two */
+    EIA608_TAB_TO3,         /* by three */
+};
+
+/* The attribute codes that follow the tab offsets in a 17h pair, which the
+ * spec names after what they do to the foreground (CTA-608-E 6.2) */
+enum eia608_attribute_code
+{
+    EIA608_ATTR_BT = 0x2d,  /* Background transparent */
+    EIA608_ATTR_FA,         /* Foreground black */
+    EIA608_ATTR_FAU,        /* Foreground black, underline */
+};
 
 static const struct {
     eia608_color_t  i_color;
@@ -177,13 +288,28 @@ static const uint32_t rgi_eia608_colors[] = {
     0xff0000,  // red
     0xffff00,  // yellow
     0xff00ff,  // magenta
-    0xffffff,  // user defined XXX we use white
+    0x000000,  // black
+};
+
+static const uint32_t rgi_eia608_backgrounds[] = {
+    0x000000,  // black
+    0xffffff,  // white
+    0x00ff00,  // green
+    0x0000ff,  // blue
+    0x00ffff,  // cyan
+    0xff0000,  // red
+    0xffff00,  // yellow
+    0xff00ff,  // magenta
 };
 
 typedef struct
 {
     /* Current channel (used to reject packet without channel information) */
     int i_channel;
+
+    /* The field the data channel travels in: 0 for field 1, which doubles
+     * its control codes, 1 for field 2, which does not */
+    int i_field;
 
     /* */
     int           i_screen; /* Displayed screen */
@@ -197,11 +323,13 @@ typedef struct
 
     /* */
     eia608_mode_t mode;
+    bool b_text; /* Text mode: the data channel carries text, not captions */
     eia608_color_t color;
     eia608_font_t font;
-    int i_row_rollup;
+    uint8_t background; /* eia608_background_t */
 
-    /* Last command pair (used to reject duplicated command) */
+    /* The control code acted upon in the previous pair: its copy in this
+     * one is redundant */
     struct
     {
         uint8_t d1;
@@ -209,9 +337,11 @@ typedef struct
     } last;
 } eia608_t;
 
-static void         Eia608Init( eia608_t * );
+static void         Eia608Init( eia608_t *, int i_field );
 static eia608_status_t Eia608Parse( eia608_t *h, int i_channel_selected, const uint8_t data[2] );
 static void         Eia608FillUpdaterRegions( subtext_updater_sys_t *p_updater, eia608_t *h );
+static bool         Eia608IsDisplayed( const eia608_t *h );
+static void         Eia608Expire( eia608_t *h );
 
 /* It will be enough up to 63 B frames, which is far too high for
  * broadcast environment */
@@ -231,6 +361,10 @@ typedef struct
     cea708_t *p_cea708;
     eia608_t *p_eia608;
     bool b_opaque;
+
+    /* The stop of the subpicture queued last, which the automatic erasure
+     * of the displayed caption is due at */
+    vlc_tick_t i_expiry;
 } decoder_sys_t;
 
 static int Decode( decoder_t *, block_t * );
@@ -286,7 +420,7 @@ static int Open( vlc_object_t *p_this )
             free( p_sys );
             return VLC_ENOMEM;
         }
-        Eia608Init( p_sys->p_eia608 );
+        Eia608Init( p_sys->p_eia608, p_sys->i_field );
     }
     else
     {
@@ -309,6 +443,7 @@ static int Open( vlc_object_t *p_this )
     }
 
     p_sys->b_opaque = var_InheritBool( p_dec, "cc-opaque" );
+    p_sys->i_expiry = VLC_TICK_INVALID;
     p_sys->i_reorder_depth = p_dec->fmt_in->subs.cc.i_reorder_depth;
 
     p_dec->fmt_out.i_codec = VLC_CODEC_TEXT;
@@ -325,7 +460,7 @@ static void Flush( decoder_t *p_dec )
 
     if( p_sys->p_eia608 )
     {
-        Eia608Init( p_sys->p_eia608 );
+        Eia608Init( p_sys->p_eia608, p_sys->i_field );
     }
     else
     {
@@ -336,6 +471,7 @@ static void Flush( decoder_t *p_dec )
     block_ChainRelease( p_sys->p_queue );
     p_sys->p_queue = NULL;
     p_sys->i_queue = 0;
+    p_sys->i_expiry = VLC_TICK_INVALID;
 }
 
 /****************************************************************************
@@ -372,7 +508,8 @@ static int Decode( decoder_t *p_dec, block_t *p_block )
             for( ; DoDecode( p_dec, true ) ; );
             if( p_sys->p_eia608 )
             {
-                Eia608Init( p_sys->p_eia608 );
+                Eia608Init( p_sys->p_eia608, p_sys->i_field );
+                p_sys->i_expiry = VLC_TICK_INVALID;
             }
             else
             {
@@ -502,7 +639,11 @@ static subpicture_t *Subtitle( decoder_t *p_dec, eia608_t *h, vlc_tick_t i_pts )
         return NULL;
 
     p_spu->i_start    = i_pts;
-    p_spu->i_stop     = i_pts + VLC_TICK_FROM_SEC(10);   /* 10s max */
+    /* A caption stays until the stream erases or replaces it, or until the
+     * automatic erasure that the loss of data calls for: the next
+     * subpicture ends this one, and the decoder pushes that stop back
+     * while the stream keeps carrying data */
+    p_spu->i_stop     = i_pts + EIA608_EXPIRY;
     p_spu->b_ephemer  = true;
 
     subtext_updater_sys_t *p_spu_sys = p_spu->updater.sys;
@@ -551,6 +692,17 @@ static void Convert( decoder_t *p_dec, vlc_tick_t i_pts,
             if ( p_sys->p_eia608 &&
                 (p_buffer[0] & 0x03) == p_sys->i_field )
             {
+                /* The caption left the screen at its stop: erase it before
+                 * the pair is parsed, so that a later pair of its channel
+                 * does not show it again. An End of Caption arriving now
+                 * still shows the caption it ends */
+                if( p_sys->i_expiry != VLC_TICK_INVALID &&
+                    i_spupts >= p_sys->i_expiry )
+                {
+                    Eia608Expire( p_sys->p_eia608 );
+                    p_sys->i_expiry = VLC_TICK_INVALID;
+                }
+
                 eia608_status_t i_status = Eia608Parse( p_sys->p_eia608,
                                                         p_sys->i_channel, &p_buffer[1] );
 
@@ -561,12 +713,22 @@ static void Convert( decoder_t *p_dec, vlc_tick_t i_pts,
                  * Batch decoding might be incorrect if those in
                  * large number of commands (mp4, ...) then.
                  * see CEAv1.2zero.trp tests */
-                if( i_status & (EIA608_STATUS_DISPLAY | EIA608_STATUS_CHANGED) )
+                /* and the screen is queued again as its stop comes close,
+                 * while the stream carries data for the channel, so that
+                 * the automatic erasure only follows the loss of data */
+                if( (i_status & (EIA608_STATUS_DISPLAY | EIA608_STATUS_CHANGED)) ||
+                    ( (i_status & EIA608_STATUS_DATA) &&
+                      p_sys->i_expiry != VLC_TICK_INVALID &&
+                      i_spupts + EIA608_EXPIRY_RENEW >= p_sys->i_expiry &&
+                      Eia608IsDisplayed( p_sys->p_eia608 ) ) )
                 {
                     Debug(printf("\n"));
                     subpicture_t *p_spu = Subtitle( p_dec, p_sys->p_eia608, i_spupts );
                     if( p_spu )
+                    {
+                        p_sys->i_expiry = p_spu->i_stop;
                         decoder_QueueSub( p_dec, p_spu );
+                    }
                 }
             }
             else if( p_sys->p_cea708 && (p_buffer[0] & 0x03) >= 2 )
@@ -607,9 +769,10 @@ static void Eia608ClearScreenRowX( eia608_t *h, int i_screen, int i_row, int x )
         screen->row_used[i_row] = false;
         for( int i = 0; i < x; i++ )
         {
-            if( screen->characters[i_row][i] != ' ' ||
+            if( screen->characters[i_row][i] != 0 ||
                 screen->colors[i_row][i] != EIA608_COLOR_DEFAULT ||
-                screen->fonts[i_row][i] != EIA608_FONT_REGULAR )
+                screen->fonts[i_row][i] != EIA608_FONT_REGULAR ||
+                screen->backgrounds[i_row][i] != EIA608_BACKGROUND_DEFAULT )
             {
                 screen->row_used[i_row] = true;
                 break;
@@ -619,9 +782,10 @@ static void Eia608ClearScreenRowX( eia608_t *h, int i_screen, int i_row, int x )
 
     for( ; x < EIA608_SCREEN_COLUMNS+1; x++ )
     {
-        screen->characters[i_row][x] = x < EIA608_SCREEN_COLUMNS ? ' ' : '\0';
+        screen->characters[i_row][x] = 0;
         screen->colors[i_row][x] = EIA608_COLOR_DEFAULT;
         screen->fonts[i_row][x] = EIA608_FONT_REGULAR;
+        screen->backgrounds[i_row][x] = EIA608_BACKGROUND_DEFAULT;
     }
 }
 
@@ -666,16 +830,26 @@ static void Eia608Write( eia608_t *h, const uint8_t c )
     const int i_column = h->cursor.i_column;
     eia608_screen *screen;
 
-    if( h->mode == EIA608_MODE_TEXT )
-        return;
-
     screen = &h->screen[Eia608GetWritingScreenIndex( h )];
 
     screen->characters[i_row][i_column] = c;
     screen->colors[i_row][i_column] = h->color;
     screen->fonts[i_row][i_column] = h->font;
+    screen->backgrounds[i_row][i_column] = h->background;
     screen->row_used[i_row] = true;
     Eia608Cursor( h, 1 );
+}
+
+/* The optional attribute codes are non-spacing and carry an automatic
+ * backspace: the decoder steps over the standard space that the service
+ * is expected to send before the code, and writes a space of its own,
+ * which takes the new attributes. The row then holds a single space in
+ * either case, and the code shows like the cell of a mid-row code. */
+static void Eia608AttributeSpace( eia608_t *h )
+{
+    if( h->cursor.i_column > 0 )
+        Eia608Cursor( h, -1 );
+    Eia608Write( h, ' ' );
 }
 static void Eia608Erase( eia608_t *h )
 {
@@ -683,47 +857,104 @@ static void Eia608Erase( eia608_t *h )
     const int i_column = h->cursor.i_column - 1;
     eia608_screen *screen;
 
-    if( h->mode == EIA608_MODE_TEXT )
-        return;
     if( i_column < 0 )
         return;
 
     screen = &h->screen[Eia608GetWritingScreenIndex( h )];
 
-    /* FIXME do we need to reset row_used/colors/font ? */
-    screen->characters[i_row][i_column] = ' ';
+    /* The cell is empty again */
+    screen->characters[i_row][i_column] = 0;
+    screen->colors[i_row][i_column] = EIA608_COLOR_DEFAULT;
+    screen->fonts[i_row][i_column] = EIA608_FONT_REGULAR;
+    screen->backgrounds[i_row][i_column] = EIA608_BACKGROUND_DEFAULT;
     Eia608Cursor( h, -1 );
 }
 static void Eia608EraseToEndOfRow( eia608_t *h )
 {
-    if( h->mode == EIA608_MODE_TEXT )
-        return;
-
     Eia608ClearScreenRowX( h, Eia608GetWritingScreenIndex( h ), h->cursor.i_row, h->cursor.i_column );
+}
+
+/* The height of the roll-up window, 0 outside roll-up style */
+static int Eia608RollUpRows( const eia608_t *h )
+{
+    switch( h->mode )
+    {
+    case EIA608_MODE_ROLLUP_2: return 2;
+    case EIA608_MODE_ROLLUP_3: return 3;
+    case EIA608_MODE_ROLLUP_4: return 4;
+    default:                   return 0;
+    }
+}
+
+/* Erase the rows above the roll-up window: a smaller window turns its top
+ * rows off at once. Returns whether anything was displayed there. */
+static bool Eia608TrimRollUpWindow( eia608_t *h )
+{
+    const int i_rows = Eia608RollUpRows( h );
+    bool b_changed = false;
+
+    if( i_rows == 0 )
+        return false;
+
+    const int i_screen = Eia608GetWritingScreenIndex( h );
+    for( int i = 0; i <= h->cursor.i_row - i_rows; i++ )
+    {
+        if( h->screen[i_screen].row_used[i] )
+            b_changed = true;
+        Eia608ClearScreenRow( h, i_screen, i );
+    }
+    return b_changed;
+}
+
+/* A preamble address code naming another base row moves the whole roll-up
+ * window there, intact and without erasing */
+static void Eia608MoveRollUpWindow( eia608_t *h, int i_row )
+{
+    const int i_rows = Eia608RollUpRows( h );
+    const int i_screen = Eia608GetWritingScreenIndex( h );
+    eia608_screen *screen = &h->screen[i_screen];
+    const eia608_screen old = *screen;
+
+    for( int i = 0; i < i_rows; i++ )
+    {
+        const int i_from = h->cursor.i_row - i;
+        if( i_from >= 0 )
+            Eia608ClearScreenRow( h, i_screen, i_from );
+    }
+    for( int i = 0; i < i_rows; i++ )
+    {
+        const int i_from = h->cursor.i_row - i;
+        const int i_to = i_row - i;
+        if( i_from < 0 || i_to < 0 )
+            continue;
+        memcpy( screen->characters[i_to], old.characters[i_from], sizeof(screen->characters[0]) );
+        memcpy( screen->colors[i_to], old.colors[i_from], sizeof(screen->colors[0]) );
+        memcpy( screen->fonts[i_to], old.fonts[i_from], sizeof(screen->fonts[0]) );
+        memcpy( screen->backgrounds[i_to], old.backgrounds[i_from], sizeof(screen->backgrounds[0]) );
+        screen->row_used[i_to] = old.row_used[i_from];
+    }
+    h->cursor.i_row = i_row;
 }
 
 static void Eia608RollUp( eia608_t *h )
 {
-    if( h->mode == EIA608_MODE_TEXT )
-        return;
-
     const int i_screen = Eia608GetWritingScreenIndex( h );
     eia608_screen *screen = &h->screen[i_screen];
 
-    int keep_lines;
-
     /* Window size */
-    if( h->mode == EIA608_MODE_ROLLUP_2 )
-        keep_lines = 2;
-    else if( h->mode == EIA608_MODE_ROLLUP_3 )
-        keep_lines = 3;
-    else if( h->mode == EIA608_MODE_ROLLUP_4 )
-        keep_lines = 4;
-    else
+    const int keep_lines = Eia608RollUpRows( h );
+    if( keep_lines == 0 )
         return;
 
     /* Reset the cursor */
     h->cursor.i_column = 0;
+
+    /* The row the carriage return creates carries no attribute of the row
+     * that rolled up: a preamble address code sets them, or they are the
+     * default ones */
+    h->color = EIA608_COLOR_DEFAULT;
+    h->font = EIA608_FONT_REGULAR;
+    h->background = EIA608_BACKGROUND_DEFAULT;
 
     /* Erase lines above our window */
     for( int i = 0; i < h->cursor.i_row - keep_lines; i++ )
@@ -739,30 +970,53 @@ static void Eia608RollUp( eia608_t *h )
         memcpy( screen->characters[i_row], screen->characters[i_row+1], sizeof(*screen->characters) );
         memcpy( screen->colors[i_row], screen->colors[i_row+1], sizeof(*screen->colors) );
         memcpy( screen->fonts[i_row], screen->fonts[i_row+1], sizeof(*screen->fonts) );
+        memcpy( screen->backgrounds[i_row], screen->backgrounds[i_row+1], sizeof(*screen->backgrounds) );
         screen->row_used[i_row] = screen->row_used[i_row+1];
     }
     /* Reset current row */
     Eia608ClearScreenRow( h, i_screen, h->cursor.i_row );
 }
-static void Eia608ParseChannel( eia608_t *h, const uint8_t d[2] )
+/* Check the odd parity of the pair and follow the data channel of the
+ * control codes. A pair with a parity error is dropped: the pairs that
+ * follow a lost character still belong to the current channel, while a
+ * lost control or XDS code leaves the channel unknown. b_copy_expected
+ * says that the pair before this one was a control code that was acted
+ * on, so this one stands where its copy belongs. */
+static bool Eia608ParseChannel( eia608_t *h, const uint8_t d[2],
+                                bool b_copy_expected )
 {
-    /* Check odd parity */
     static const int p4[16] = {
         0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0
     };
     if( p4[d[0] & 0xf] == p4[d[0] >> 4] ||
         p4[d[1] & 0xf] == p4[ d[1] >> 4] )
     {
-        h->i_channel = -1;
-        return;
+        /* The pair is dropped and the row goes on. 47 CFR 15.119 (j)(1)
+         * would rather a solid block (7Fh) took the place of a lost
+         * character, which asks for the parity of each byte on its own.
+         *
+         * A control code of the XDS data channel is sent once (CTA-608-E
+         * 8.6.2), so a lost one is not followed by a copy that would name
+         * the channel again: the characters of its packet must not be
+         * written into the caption. Field 1 carries no XDS and doubles its
+         * control codes (CTA-608-E D.2), so a pair lost where the copy of
+         * a code belongs is that copy and the channel stands. Field 2
+         * sends its codes once, and a lost XDS Start can directly follow
+         * one of them. */
+        if( (d[0] & EIA608_DATA_BITS) < EIA608_CHAR_FIRST &&
+            !( h->i_field == 0 && b_copy_expected ) )
+            h->i_channel = -1;
+        return false;
     }
 
     /* */
-    const int d1 = d[0] & 0x7f;
-    if( d1 >= 0x10 && d1 <= 0x1f )
-        h->i_channel = 1 + ((d1 & 0x08) != 0);
-    else if( d1 < 0x10 )
-        h->i_channel = 3;
+    const int d1 = d[0] & EIA608_DATA_BITS;
+    if( d1 >= EIA608_CTRL_FIRST &&
+        d1 <= (EIA608_CTRL_LAST | EIA608_CTRL_CHANNEL2) )
+        h->i_channel = 1 + ((d1 & EIA608_CTRL_CHANNEL2) != 0);
+    else if( d1 < EIA608_CTRL_FIRST )
+        h->i_channel = 3; /* the XDS data channel */
+    return true;
 }
 static eia608_status_t Eia608ParseTextAttribute( eia608_t *h, uint8_t d2 )
 {
@@ -770,12 +1024,60 @@ static eia608_status_t Eia608ParseTextAttribute( eia608_t *h, uint8_t d2 )
     assert( d2 >= 0x20 && d2 <= 0x2f );
 
     Debug(printf("[TA %d]", i_index));
-    h->color = pac2_attribs[i_index].i_color;
-    h->font  = pac2_attribs[i_index].i_font;
-    Eia608Cursor( h, 1 );
+    /* The italics code keeps the colour; a colour code turns italics off */
+    if( pac2_attribs[i_index].i_font & EIA608_FONT_ITALICS )
+        h->font = pac2_attribs[i_index].i_font;
+    else
+    {
+        h->color = pac2_attribs[i_index].i_color;
+        h->font  = pac2_attribs[i_index].i_font;
+    }
+    /* A mid-row code occupies a cell, shown as a space with the new
+     * attributes */
+    Eia608Write( h, ' ' );
 
-    return EIA608_STATUS_DEFAULT;
+    return EIA608_STATUS_CHANGED;
 }
+/* 10h 20h to 2Fh: the background colour, opaque or semi-transparent */
+static eia608_status_t Eia608ParseBackground( eia608_t *h, uint8_t d2 )
+{
+    static const uint8_t pi_background[8] = {
+        EIA608_BACKGROUND_WHITE, EIA608_BACKGROUND_GREEN,
+        EIA608_BACKGROUND_BLUE,  EIA608_BACKGROUND_CYAN,
+        EIA608_BACKGROUND_RED,   EIA608_BACKGROUND_YELLOW,
+        EIA608_BACKGROUND_MAGENTA, EIA608_BACKGROUND_BLACK,
+    };
+    assert( d2 >= 0x20 && d2 <= 0x2f );
+
+    Debug(printf("[BG %d]", d2 - 0x20));
+    h->background = pi_background[(d2 - 0x20) >> 1] |
+                    ((d2 & 1) ? EIA608_BACKGROUND_SEMI : 0);
+    Eia608AttributeSpace( h );
+    return EIA608_STATUS_CHANGED;
+}
+
+/* 17h 2Dh Background Transparent, 2Eh Foreground Black, 2Fh Foreground
+ * Black Underline */
+static eia608_status_t Eia608ParseForeground( eia608_t *h, uint8_t d2 )
+{
+    assert( d2 >= EIA608_ATTR_BT && d2 <= EIA608_ATTR_FAU );
+
+    Debug(printf("[%s]", d2 == EIA608_ATTR_BT ? "BT" :
+                         d2 == EIA608_ATTR_FA ? "FA" : "FAU"));
+    if( d2 == EIA608_ATTR_BT )
+        h->background |= EIA608_BACKGROUND_TRANSPARENT;
+    else
+    {
+        /* A foreground attribute code turns italics and flash off, like a
+         * mid-row code, and its least significant bit sets the underline */
+        h->color = EIA608_COLOR_BLACK;
+        h->font = ( d2 == EIA608_ATTR_FAU ) ? EIA608_FONT_UNDERLINE
+                                            : EIA608_FONT_REGULAR;
+    }
+    Eia608AttributeSpace( h );
+    return EIA608_STATUS_CHANGED;
+}
+
 static eia608_status_t Eia608ParseSingle( eia608_t *h, const uint8_t dx )
 {
     assert( dx >= 0x20 );
@@ -785,18 +1087,18 @@ static eia608_status_t Eia608ParseSingle( eia608_t *h, const uint8_t dx )
 static eia608_status_t Eia608ParseDouble( eia608_t *h, uint8_t d2 )
 {
     assert( d2 >= 0x30 && d2 <= 0x3f );
-    Debug(printf("\033[0;33m%s\033[0m", d2 + 0x50));
-    Eia608Write( h, d2 + 0x50 ); /* We use characters 0x80...0x8f */
+    Debug(printf("\033[0;33m%s\033[0m", d2 - 0x30 + EIA608_CHAR_SPECIAL));
+    Eia608Write( h, d2 - 0x30 + EIA608_CHAR_SPECIAL );
     return EIA608_STATUS_CHANGED;
 }
 static eia608_status_t Eia608ParseExtended( eia608_t *h, uint8_t d1, uint8_t d2 )
 {
     assert( d2 >= 0x20 && d2 <= 0x3f );
-    assert( d1 == 0x12 || d1 == 0x13 );
-    if( d1 == 0x12 )
-        d2 += 0x70; /* We use characters 0x90-0xaf */
+    assert( d1 == EIA608_CTRL_EXTENDED_1 || d1 == EIA608_CTRL_EXTENDED_2 );
+    if( d1 == EIA608_CTRL_EXTENDED_1 )
+        d2 += EIA608_CHAR_EXTENDED_1 - EIA608_CHAR_FIRST;
     else
-        d2 += 0x90; /* We use characters 0xb0-0xcf */
+        d2 += EIA608_CHAR_EXTENDED_2 - EIA608_CHAR_FIRST;
 
     Debug(printf("[EXT %x->'%c']", d2, d2));
     /* The extended characters replace the previous one with a more
@@ -805,131 +1107,153 @@ static eia608_status_t Eia608ParseExtended( eia608_t *h, uint8_t d1, uint8_t d2 
     Eia608Write( h, d2 );
     return EIA608_STATUS_CHANGED;
 }
-static eia608_status_t Eia608ParseCommand0x14( eia608_t *h, uint8_t d2 )
+static eia608_status_t Eia608ParseMisc( eia608_t *h, uint8_t d2 )
 {
     eia608_status_t i_status = EIA608_STATUS_DEFAULT;
     eia608_mode_t proposed_mode;
 
     switch( d2 )
     {
-    case 0x20:  /* Resume caption loading */
+    case EIA608_MISC_RCL:
         Debug(printf("[RCL]"));
+        h->b_text = false;
         h->mode = EIA608_MODE_POPUP;
         break;
-    case 0x21:  /* Backspace */
+    case EIA608_MISC_BS:
         Debug(printf("[BS]"));
         Eia608Erase( h );
         i_status = EIA608_STATUS_CHANGED;
         break;
-    case 0x22:  /* Reserved */
-    case 0x23:
-        Debug(printf("[ALARM %d]", d2 - 0x22));
+    case EIA608_MISC_AOF: /* reserved */
+    case EIA608_MISC_AON:
+        Debug(printf("[ALARM %d]", d2 - EIA608_MISC_AOF));
         break;
-    case 0x24:  /* Delete to end of row */
+    case EIA608_MISC_DER:
         Debug(printf("[DER]"));
         Eia608EraseToEndOfRow( h );
+        i_status = EIA608_STATUS_CHANGED;
         break;
-    case 0x25:  /* Rollup 2 */
-    case 0x26:  /* Rollup 3 */
-    case 0x27:  /* Rollup 4 */
-        Debug(printf("[RU%d]", d2 - 0x23));
-        if( h->mode == EIA608_MODE_POPUP || h->mode == EIA608_MODE_PAINTON )
+    case EIA608_MISC_RU2:
+    case EIA608_MISC_RU3:
+    case EIA608_MISC_RU4:
+        Debug(printf("[RU%d]", d2 - EIA608_MISC_RU2 + 2));
+        h->b_text = false;
+        if( Eia608RollUpRows( h ) == 0 )
         {
+            /* A pop-on or paint-on caption is erased from both memories;
+             * the base row is row 15 until a preamble address code says
+             * otherwise */
             Eia608EraseScreen( h, true );
             Eia608EraseScreen( h, false );
+            h->cursor.i_column = 0;
+            h->cursor.i_row = EIA608_SCREEN_ROWS - 1;
             i_status = EIA608_STATUS_CHANGED | EIA608_STATUS_CAPTION_CLEARED;
         }
 
-        if( d2 == 0x25 )
+        if( d2 == EIA608_MISC_RU2 )
             proposed_mode = EIA608_MODE_ROLLUP_2;
-        else if( d2 == 0x26 )
+        else if( d2 == EIA608_MISC_RU3 )
             proposed_mode = EIA608_MODE_ROLLUP_3;
         else
             proposed_mode = EIA608_MODE_ROLLUP_4;
+        h->mode = proposed_mode;
 
-        if ( proposed_mode != h->mode )
-        {
-            h->mode = proposed_mode;
-            h->cursor.i_column = 0;
-            h->cursor.i_row = h->i_row_rollup;
-        }
+        /* Fewer rows turn the top ones off at once */
+        if( Eia608TrimRollUpWindow( h ) )
+            i_status |= EIA608_STATUS_CHANGED;
         break;
-    case 0x28:  /* Flash on */
+    case EIA608_MISC_FON: /* a spacing attribute, shown as a space */
         Debug(printf("[FON]"));
-        /* TODO */
+        h->font |= EIA608_FONT_FLASH;
+        Eia608Write( h, ' ' );
+        i_status = EIA608_STATUS_CHANGED;
         break;
-    case 0x29:  /* Resume direct captionning */
+    case EIA608_MISC_RDC:
         Debug(printf("[RDC]"));
+        h->b_text = false;
         h->mode = EIA608_MODE_PAINTON;
         break;
-    case 0x2a:  /* Text restart */
-        Debug(printf("[TR]"));
-        /* TODO */
+    case EIA608_MISC_TR:
+    case EIA608_MISC_RTD: /* the data channel carries text now */
+        Debug(printf(d2 == EIA608_MISC_TR ? "[TR]" : "[RTD]"));
+        h->b_text = true;
         break;
 
-    case 0x2b: /* Resume text display */
-        Debug(printf("[RTD]"));
-        h->mode = EIA608_MODE_TEXT;
-        break;
-
-    case 0x2c: /* Erase displayed memory */
+    case EIA608_MISC_EDM:
         Debug(printf("[EDM]"));
         Eia608EraseScreen( h, true );
         i_status = EIA608_STATUS_CHANGED | EIA608_STATUS_CAPTION_CLEARED;
         break;
-    case 0x2d: /* Carriage return */
+    case EIA608_MISC_CR:
         Debug(printf("[CR]"));
         Eia608RollUp(h);
         i_status = EIA608_STATUS_CHANGED;
         break;
-    case 0x2e: /* Erase non displayed memory */
+    case EIA608_MISC_ENM:
         Debug(printf("[ENM]"));
         Eia608EraseScreen( h, false );
         break;
-    case 0x2f: /* End of caption (flip screen if not paint on) */
+    case EIA608_MISC_EOC: /* flip the memories, pop-on style follows */
         Debug(printf("[EOC]"));
-        if( h->mode != EIA608_MODE_PAINTON )
-            h->i_screen = 1 - h->i_screen;
+        h->b_text = false;
+        h->i_screen = 1 - h->i_screen;
         h->mode = EIA608_MODE_POPUP;
         h->cursor.i_column = 0;
         h->cursor.i_row = 0;
         h->color = EIA608_COLOR_DEFAULT;
         h->font = EIA608_FONT_REGULAR;
+        h->background = EIA608_BACKGROUND_DEFAULT;
         i_status = EIA608_STATUS_CHANGED | EIA608_STATUS_CAPTION_ENDED;
         break;
     }
     return i_status;
 }
-static bool Eia608ParseCommand0x17( eia608_t *h, uint8_t d2 )
+static bool Eia608ParseTab( eia608_t *h, uint8_t d2 )
 {
     switch( d2 )
     {
-    case 0x21:  /* Tab offset 1 */
-    case 0x22:  /* Tab offset 2 */
-    case 0x23:  /* Tab offset 3 */
-        Debug(printf("[TO%d]", d2 - 0x20));
-        Eia608Cursor( h, d2 - 0x20 );
+    case EIA608_TAB_TO1:
+    case EIA608_TAB_TO2:
+    case EIA608_TAB_TO3:
+    {
+        const int i_columns = d2 - EIA608_TAB_TO1 + 1;
+        Debug(printf("[TO%d]", i_columns));
+        Eia608Cursor( h, i_columns );
         break;
+    }
     }
     return false;
 }
-static bool Eia608ParsePac( eia608_t *h, uint8_t d1, uint8_t d2 )
+static eia608_status_t Eia608ParsePac( eia608_t *h, uint8_t d1, uint8_t d2 )
 {
     static const int pi_row[] = {
         11, -1, 1, 2, 3, 4, 12, 13, 14, 15, 5, 6, 7, 8, 9, 10
     };
     const int i_row_index = ( (d1<<1) & 0x0e) | ( (d2>>5) & 0x01 );
+    eia608_status_t i_status = EIA608_STATUS_DEFAULT;
 
     Debug(printf("[PAC,%d]", i_row_index));
     assert( d2 >= 0x40 && d2 <= 0x7f );
 
     if( pi_row[i_row_index] <= 0 )
-        return false;
+        return EIA608_STATUS_DEFAULT;
 
     /* Row */
-    if( h->mode != EIA608_MODE_TEXT )
-        h->cursor.i_row = pi_row[i_row_index] - 1;
-    h->i_row_rollup = pi_row[i_row_index] - 1;
+    int i_row = pi_row[i_row_index] - 1;
+    const int i_rows = Eia608RollUpRows( h );
+    /* The caption depth has precedence over the base row: a window that
+     * does not fit above the row addressed moves down until it does, so
+     * that no row of the caption is lost */
+    if( i_rows > 0 && i_row < i_rows - 1 )
+        i_row = i_rows - 1;
+    if( i_rows > 0 && i_row != h->cursor.i_row )
+    {
+        /* The roll-up window follows its base row */
+        Eia608MoveRollUpWindow( h, i_row );
+        i_status = EIA608_STATUS_CHANGED;
+    }
+    else
+        h->cursor.i_row = i_row;
     /* Column */
     if( d2 >= 0x60 )
         d2 -= 0x60;
@@ -938,45 +1262,72 @@ static bool Eia608ParsePac( eia608_t *h, uint8_t d1, uint8_t d2 )
     h->cursor.i_column = pac2_attribs[d2].i_column;
     h->color = pac2_attribs[d2].i_color;
     h->font  = pac2_attribs[d2].i_font;
+    h->background = EIA608_BACKGROUND_DEFAULT;
 
-    return false;
+    return i_status;
 }
 
 static eia608_status_t Eia608ParseData( eia608_t *h, uint8_t d1, uint8_t d2 )
 {
     eia608_status_t i_status = EIA608_STATUS_DEFAULT;
 
-    if( d1 >= 0x18 && d1 <= 0x1f )
-        d1 -= 8;
+    if( d1 >= (EIA608_CTRL_FIRST | EIA608_CTRL_CHANNEL2) &&
+        d1 <= (EIA608_CTRL_LAST | EIA608_CTRL_CHANNEL2) )
+        d1 -= EIA608_CTRL_CHANNEL2;
+
+    /* Text mode: the data channel addresses a text screen, which is not
+     * displayed. The commands that choose a caption style concern the
+     * caption, and so do the two erasures, which act on its memories
+     * without ending the stream of text; its cursor and its attributes
+     * wait as they are */
+    if( h->b_text )
+    {
+        if( d1 == EIA608_CTRL_MISC || d1 == EIA608_CTRL_MISC_ALT )
+            switch( d2 )
+            {
+            case EIA608_MISC_RCL: case EIA608_MISC_RDC:
+            case EIA608_MISC_RU2: case EIA608_MISC_RU3:
+            case EIA608_MISC_RU4: case EIA608_MISC_TR:
+            case EIA608_MISC_RTD: case EIA608_MISC_EDM:
+            case EIA608_MISC_ENM: case EIA608_MISC_EOC:
+                return Eia608ParseMisc( h, d2 );
+            default:
+                break;
+            }
+        return EIA608_STATUS_DEFAULT;
+    }
 
 #define ON( d2min, d2max, cmd ) do { if( d2 >= d2min && d2 <= d2max ) i_status = cmd; } while(0)
     switch( d1 )
     {
-    case 0x11:
+    case EIA608_CTRL_BACKGROUND:
+        ON( 0x20, 0x2f, Eia608ParseBackground( h, d2 ) );
+        break;
+    case EIA608_CTRL_MIDROW:
         ON( 0x20, 0x2f, Eia608ParseTextAttribute( h, d2 ) );
         ON( 0x30, 0x3f, Eia608ParseDouble( h, d2 ) );
         break;
-    case 0x12: case 0x13:
+    case EIA608_CTRL_EXTENDED_1: case EIA608_CTRL_EXTENDED_2:
         ON( 0x20, 0x3f, Eia608ParseExtended( h, d1, d2 ) );
         break;
-    case 0x14: case 0x15:
-        ON( 0x20, 0x2f, Eia608ParseCommand0x14( h, d2 ) );
+    case EIA608_CTRL_MISC: case EIA608_CTRL_MISC_ALT:
+        ON( EIA608_MISC_RCL, EIA608_MISC_EOC, Eia608ParseMisc( h, d2 ) );
         break;
-    case 0x17:
-        ON( 0x21, 0x23, Eia608ParseCommand0x17( h, d2 ) );
-        ON( 0x2e, 0x2f, Eia608ParseTextAttribute( h, d2 ) );
+    case EIA608_CTRL_TAB:
+        ON( EIA608_TAB_TO1, EIA608_TAB_TO3, Eia608ParseTab( h, d2 ) );
+        ON( EIA608_ATTR_BT, EIA608_ATTR_FAU, Eia608ParseForeground( h, d2 ) );
         break;
     }
-    if( d1 == 0x10 )
+    if( d1 == EIA608_CTRL_BACKGROUND )
         ON( 0x40, 0x5f, Eia608ParsePac( h, d1, d2 ) );
-    else if( d1 >= 0x11 && d1 <= 0x17 )
+    else if( d1 > EIA608_CTRL_FIRST && d1 <= EIA608_CTRL_LAST )
         ON( 0x40, 0x7f, Eia608ParsePac( h, d1, d2 ) );
 #undef ON
-    if( d1 >= 0x20 )
+    if( d1 >= EIA608_CHAR_FIRST )
     {
         Debug(printf("\033[0;33m%c", d1));
         i_status = Eia608ParseSingle( h, d1 );
-        if( d2 >= 0x20 )
+        if( d2 >= EIA608_CHAR_FIRST )
         {
             Debug(printf("%c", d2));
             i_status |= Eia608ParseSingle( h, d2 );
@@ -1010,6 +1361,7 @@ static void Eia608TextUtf8( char *psz_utf8, uint8_t c ) // Returns number of byt
         E2( 0x7c, 0xc3,0xb7), // division symbol
         E2( 0x7d, 0xc3,0x91), // uppercase N tilde
         E2( 0x7e, 0xc3,0xb1), // lowercase n tilde
+        E3( 0x7f, 0xe2,0x96,0x88), // solid block
         // THIS BLOCK INCLUDES THE 16 EXTENDED (TWO-BYTE) LINE 21 CHARACTERS
         // THAT COME FROM HI BYTE=0x11 AND LOW BETWEEN 0x30 AND 0x3F
         E2( 0x80, 0xc2,0xae), // Registered symbol (R)
@@ -1036,14 +1388,14 @@ static void Eia608TextUtf8( char *psz_utf8, uint8_t c ) // Returns number of byt
         E2( 0x93, 0xc3,0x9a), // capital letter U with acute
         E2( 0x94, 0xc3,0x9c), // capital letter U with diaeresis
         E2( 0x95, 0xc3,0xbc), // lowercase letter U with diaeresis
-        E1( 0x96, 0x27), // apostrophe
+        E3( 0x96, 0xe2,0x80,0x98), // left single quotation mark
         E2( 0x97, 0xc2,0xa1), // inverted exclamation mark
         E1( 0x98, 0x2a), // asterisk
-        E1( 0x99, 0x27), // apostrophe (yes, duped). See CCADI source code.
-        E1( 0x9a, 0x2d), // hyphen-minus
+        E3( 0x99, 0xe2,0x80,0x99), // right single quotation mark
+        E3( 0x9a, 0xe2,0x80,0x94), // em dash
         E2( 0x9b, 0xc2,0xa9), // copyright sign
         E3( 0x9c, 0xe2,0x84,0xa0), // Service mark
-        E1( 0x9d, 0x2e), // Full stop (.)
+        E3( 0x9d, 0xe2,0x80,0xa2), // bullet
         E3( 0x9e, 0xe2,0x80,0x9c), // Quotation mark
         E3( 0x9f, 0xe2,0x80,0x9d), // Quotation mark
         E2( 0xa0, 0xc3,0x80), // uppercase A, grave accent
@@ -1078,7 +1430,7 @@ static void Eia608TextUtf8( char *psz_utf8, uint8_t c ) // Returns number of byt
         E1( 0xbb, 0x5c), // Backslash
         E1( 0xbc, 0x5e), // Caret
         E1( 0xbd, 0x5f), // Underscore
-        E2( 0xbe, 0xc2,0xa6), // Pipe (broken bar)
+        E1( 0xbe, 0x7c), // Vertical bar
         E1( 0xbf, 0x7e), // Tilde (utf8 code unsure)
         E2( 0xc0, 0xc3,0x84), // Uppercase A, umlaut
         E2( 0xc1, 0xc3,0xa4), // Lowercase A, umlaut
@@ -1087,15 +1439,15 @@ static void Eia608TextUtf8( char *psz_utf8, uint8_t c ) // Returns number of byt
         E2( 0xc4, 0xc3,0x9f), // Esszett (sharp S)
         E2( 0xc5, 0xc2,0xa5), // Yen symbol
         E2( 0xc6, 0xc2,0xa4), // Currency symbol
-        E1( 0xc7, 0x7c), // Vertical bar
+        E2( 0xc7, 0xc2,0xa6), // Broken bar
         E2( 0xc8, 0xc3,0x85), // Uppercase A, ring
         E2( 0xc9, 0xc3,0xa5), // Lowercase A, ring
         E2( 0xca, 0xc3,0x98), // Uppercase O, slash
         E2( 0xcb, 0xc3,0xb8), // Lowercase o, slash
-        E3( 0xcc, 0xe2,0x8c,0x9c), // Upper left corner
-        E3( 0xcd, 0xe2,0x8c,0x9d), // Upper right corner
-        E3( 0xce, 0xe2,0x8c,0x9e), // Lower left corner
-        E3( 0xcf, 0xe2,0x8c,0x9f), // Lower right corner
+        E3( 0xcc, 0xe2,0x94,0x8c), // box drawings light down and right (upper left corner)
+        E3( 0xcd, 0xe2,0x94,0x90), // box drawings light down and left (upper right corner)
+        E3( 0xce, 0xe2,0x94,0x94), // box drawings light up and right (lower left corner)
+        E3( 0xcf, 0xe2,0x94,0x98), // box drawings light up and left (lower right corner)
 
         E1(0,0)
     };
@@ -1109,7 +1461,7 @@ static void Eia608TextUtf8( char *psz_utf8, uint8_t c ) // Returns number of byt
             return;
         }
 
-    psz_utf8[0] = c < 0x80 ? c : '?';   /* Normal : Unsupported */
+    psz_utf8[0] = c < EIA608_CHAR_SPECIAL ? c : '?'; /* Normal : Unsupported */
     psz_utf8[1] = '\0';
 }
 
@@ -1128,30 +1480,25 @@ static text_segment_t * Eia608TextLine( struct eia608_screen *screen, int i_row 
     const uint8_t *p_char = screen->characters[i_row];
     const eia608_color_t *p_color = screen->colors[i_row];
     const eia608_font_t *p_font = screen->fonts[i_row];
+    const uint8_t *p_background = screen->backgrounds[i_row];
     int i_start;
     int i_end;
     int x;
     eia608_color_t prev_color = EIA608_COLOR_DEFAULT;
     eia608_font_t prev_font = EIA608_FONT_REGULAR;
+    uint8_t prev_background = EIA608_BACKGROUND_DEFAULT;
 
     char utf8[4];
     char psz_text[(4 * EIA608_SCREEN_COLUMNS + 1) + 1];
     psz_text[0] = '\0';
 
-    /* Search the start */
+    /* The first and the last cell addressed: the indent before the text is
+     * not part of the caption, nor are the empty cells after it */
     i_start = 0;
-
-    /* Convert leading spaces to non-breaking so that they don't get
-       stripped by the RenderHtml routine as regular whitespace */
-    while( i_start < EIA608_SCREEN_COLUMNS && p_char[i_start] == ' ' ) {
-        Eia608TextUtf8( utf8, 0x89 );
-        CAT( utf8 );
+    while( i_start < EIA608_SCREEN_COLUMNS && p_char[i_start] == 0 )
         i_start++;
-    }
-
-    /* Search the end */
     i_end = EIA608_SCREEN_COLUMNS-1;
-    while( i_end > i_start && p_char[i_end] == ' ' )
+    while( i_end > i_start && p_char[i_end] == 0 )
         i_end--;
 
     /* */
@@ -1171,28 +1518,72 @@ static text_segment_t * Eia608TextLine( struct eia608_screen *screen, int i_row 
     /* Ensure we get a monospaced font (required for accurate positioning */
     p_segment->style->i_style_flags |= STYLE_MONOSPACED;
 
-    for( x = i_start; x <= i_end; x++ )
+    /* Whether a displayed character other than a space stands before, or
+     * after, a cell within its element: the spaces at the ends of an element
+     * stay in the box as non-breaking ones, which the renderer does not
+     * strip, the ones between characters are regular spaces. Such a space
+     * keeps the background of its box only once the renderer lets a
+     * non-breaking space hold its place; until then it shows the video,
+     * the coloured space of a background code among them */
+    bool b_char_before[EIA608_SCREEN_COLUMNS], b_char_after[EIA608_SCREEN_COLUMNS];
+    for( x = 0, b_char_before[0] = false; x < EIA608_SCREEN_COLUMNS; x++ )
     {
-        eia608_color_t color = p_color[x];
-        eia608_font_t font = p_font[x];
+        if( x > 0 )
+            b_char_before[x] = p_char[x-1] == 0 ? false :
+                               p_char[x-1] == ' ' ? b_char_before[x-1] : true;
+    }
+    for( x = EIA608_SCREEN_COLUMNS - 1, b_char_after[x] = false; x >= 0; x-- )
+    {
+        if( x < EIA608_SCREEN_COLUMNS - 1 )
+            b_char_after[x] = p_char[x+1] == 0 ? false :
+                              p_char[x+1] == ' ' ? b_char_after[x+1] : true;
+    }
 
-        if(font != prev_font || color != prev_color)
+    for( x = 0; x <= i_end; x++ )
+    {
+        /* The empty cells, the indent and the gaps between the elements of
+         * the row, are written as non-breaking spaces over the video, so
+         * that the text keeps its place */
+        const bool b_empty = p_char[x] == 0;
+        eia608_color_t color = b_empty ? EIA608_COLOR_DEFAULT : p_color[x];
+        eia608_font_t font = b_empty ? EIA608_FONT_REGULAR : p_font[x];
+        uint8_t background = b_empty ? EIA608_BACKGROUND_TRANSPARENT : p_background[x];
+        uint8_t c = b_empty ? EIA608_CHAR_TRANSPARENT : p_char[x];
+
+        /* A transparent space shows the video, unless a displayed character
+         * touches it and needs the box to stay legible */
+        if( c == EIA608_CHAR_TRANSPARENT && !b_empty &&
+            !( x > 0 && p_char[x-1] != 0 &&
+               p_char[x-1] != EIA608_CHAR_TRANSPARENT ) &&
+            !( x < i_end && p_char[x+1] != 0 &&
+               p_char[x+1] != EIA608_CHAR_TRANSPARENT ) )
+            background = EIA608_BACKGROUND_TRANSPARENT;
+
+        if( c == ' ' && ( !b_char_before[x] || !b_char_after[x] ) )
+            c = EIA608_CHAR_TRANSPARENT;
+
+        if(font != prev_font || color != prev_color || background != prev_background)
         {
-            EnsureUTF8(psz_text);
-            p_segment->psz_text = strdup(psz_text);
-            psz_text[0] = '\0';
-            p_segment->p_next = text_segment_New( NULL );
-            p_segment = p_segment->p_next;
-            if(!p_segment)
-                return p_segments_head;
-
-            p_segment->style = text_style_Create( STYLE_NO_DEFAULTS );
-            if(!p_segment->style)
+            /* The text so far keeps its style in its own segment; an empty
+             * one takes the new style instead */
+            if(psz_text[0] != '\0')
             {
-                text_segment_Delete(p_segment);
-                return p_segments_head;
+                EnsureUTF8(psz_text);
+                p_segment->psz_text = strdup(psz_text);
+                psz_text[0] = '\0';
+                p_segment->p_next = text_segment_New( NULL );
+                p_segment = p_segment->p_next;
+                if(!p_segment)
+                    return p_segments_head;
+
+                p_segment->style = text_style_Create( STYLE_NO_DEFAULTS );
+                if(!p_segment->style)
+                {
+                    text_segment_Delete(p_segment);
+                    return p_segments_head;
+                }
+                p_segment->style->i_style_flags |= STYLE_MONOSPACED;
             }
-            p_segment->style->i_style_flags |= STYLE_MONOSPACED;
 
             /* start segment with new style */
             if(font & EIA608_FONT_ITALICS)
@@ -1205,20 +1596,43 @@ static text_segment_t * Eia608TextLine( struct eia608_screen *screen, int i_row 
                 p_segment->style->i_style_flags |= STYLE_UNDERLINE;
                 p_segment->style->i_features |= STYLE_HAS_FLAGS;
             }
+            if(font & EIA608_FONT_FLASH)
+            {
+                /* The updater turns the foreground alpha over at each
+                 * phase without declaring it, and freetype takes an alpha
+                 * from a segment only when the segment declares one: the
+                 * text stands steady until the renderer declares the alpha
+                 * of the off phase */
+                p_segment->style->i_style_flags |= STYLE_BLINK_FOREGROUND;
+                p_segment->style->i_features |= STYLE_HAS_FLAGS;
+            }
 
             if(color != EIA608_COLOR_DEFAULT)
             {
                 p_segment->style->i_font_color = rgi_eia608_colors[color];
                 p_segment->style->i_features |= STYLE_HAS_FONT_COLOR;
             }
+
+            if(background != EIA608_BACKGROUND_DEFAULT)
+            {
+                p_segment->style->i_background_color = rgi_eia608_backgrounds[background & 7];
+                p_segment->style->i_background_alpha =
+                    (background & EIA608_BACKGROUND_TRANSPARENT) ? STYLE_ALPHA_TRANSPARENT :
+                    (background & EIA608_BACKGROUND_SEMI) ? 0x80 : STYLE_ALPHA_OPAQUE;
+                p_segment->style->i_style_flags |= STYLE_BACKGROUND;
+                p_segment->style->i_features |= STYLE_HAS_BACKGROUND_COLOR |
+                                                STYLE_HAS_BACKGROUND_ALPHA |
+                                                STYLE_HAS_FLAGS;
+            }
         }
 
-        Eia608TextUtf8( utf8, p_char[x] );
+        Eia608TextUtf8( utf8, c );
         CAT( utf8 );
 
         /* */
         prev_font = font;
         prev_color = color;
+        prev_background = background;
     }
 
 #undef CAT
@@ -1233,70 +1647,72 @@ static text_segment_t * Eia608TextLine( struct eia608_screen *screen, int i_row 
     return p_segments_head;
 }
 
+/* The automatic erasure of the caption on screen, once its stop has passed.
+ * CTA-608-E Annex C.9 prefers that only the displayed memory be erased, so
+ * the caption that the service is loading lives through it */
+static void Eia608Expire( eia608_t *h )
+{
+    Eia608EraseScreen( h, true );
+}
+/* Whether the displayed screen holds a caption */
+static bool Eia608IsDisplayed( const eia608_t *h )
+{
+    for( int i = 0; i < EIA608_SCREEN_ROWS; i++ )
+    {
+        if( h->screen[h->i_screen].row_used[i] )
+            return true;
+    }
+    return false;
+}
+
 static void Eia608FillUpdaterRegions( subtext_updater_sys_t *p_updater, eia608_t *h )
 {
     struct eia608_screen *screen = &h->screen[h->i_screen];
     substext_updater_region_t *p_region = &p_updater->region;
-    text_segment_t **pp_last = &p_region->p_segments;
-    bool b_newregion = false;
 
+    /* Every row is a region of its own, placed at its fifteenth of the
+     * caption area: the rows' pitch is the grid's, not the text renderer's
+     * line height */
     for( int i = 0; i < EIA608_SCREEN_ROWS; i++ )
     {
         if( !screen->row_used[i] )
             continue;
 
         text_segment_t *p_segments = Eia608TextLine( screen, i );
-        if( p_segments )
-        {
-            if( b_newregion )
-            {
-                substext_updater_region_t *p_newregion;
-                p_newregion = SubpictureUpdaterSysRegionNew();
-                if( !p_newregion )
-                {
-                    text_segment_ChainDelete( p_segments );
-                    return;
-                }
-                /* Copy defaults */
-                p_newregion->align = p_region->align;
-                p_newregion->inner_align = p_region->inner_align;
-                p_newregion->flags = p_region->flags;
-                SubpictureUpdaterSysRegionAdd( p_region, p_newregion );
-                p_region = p_newregion;
-                pp_last = &p_region->p_segments;
-                b_newregion = false;
-            }
+        if( !p_segments )
+            continue;
 
-            if( p_region->p_segments == NULL ) /* First segment in the [new] region */
-            {
-                p_region->origin.y = (float) i /* start line number */
-                                     / (EIA608_SCREEN_ROWS * FONT_TO_LINE_HEIGHT_RATIO);
-                p_region->flags |= UPDT_REGION_ORIGIN_Y_IS_RATIO;
-            }
-            else /* Insert line break between region lines */
-            {
-                *pp_last = text_segment_New( "\n" );
-                if( *pp_last )
-                    pp_last = &((*pp_last)->p_next);
-            }
-
-            *pp_last = p_segments;
-            do { pp_last = &((*pp_last)->p_next); } while ( *pp_last != NULL );
-        }
-        else
+        if( p_region->p_segments )
         {
-            b_newregion = !!p_region->p_segments;
+            substext_updater_region_t *p_newregion;
+            p_newregion = SubpictureUpdaterSysRegionNew();
+            if( !p_newregion )
+            {
+                text_segment_ChainDelete( p_segments );
+                return;
+            }
+            /* Copy defaults */
+            p_newregion->align = p_region->align;
+            p_newregion->inner_align = p_region->inner_align;
+            p_newregion->flags = p_region->flags;
+            SubpictureUpdaterSysRegionAdd( p_region, p_newregion );
+            p_region = p_newregion;
         }
+
+        p_region->origin.y = (float) i / EIA608_SCREEN_ROWS;
+        p_region->flags |= UPDT_REGION_ORIGIN_Y_IS_RATIO;
+        p_region->p_segments = p_segments;
     }
 }
 
 /* */
-static void Eia608Init( eia608_t *h )
+static void Eia608Init( eia608_t *h, int i_field )
 {
     memset( h, 0, sizeof(*h) );
 
     /* */
     h->i_channel = -1;
+    h->i_field = i_field;
 
     h->i_screen = 0;
     Eia608ClearScreen( h, 0 );
@@ -1311,34 +1727,53 @@ static void Eia608Init( eia608_t *h )
     h->mode = EIA608_MODE_POPUP;
     h->color = EIA608_COLOR_DEFAULT;
     h->font = EIA608_FONT_REGULAR;
-    h->i_row_rollup = EIA608_SCREEN_ROWS-1;
 }
 static eia608_status_t Eia608Parse( eia608_t *h, int i_channel_selected, const uint8_t data[2] )
 {
-    const uint8_t d1 = data[0] & 0x7f; /* Removed parity bit */
-    const uint8_t d2 = data[1] & 0x7f;
+    const uint8_t d1 = data[0] & EIA608_DATA_BITS;
+    const uint8_t d2 = data[1] & EIA608_DATA_BITS;
     eia608_status_t i_screen_status = EIA608_STATUS_DEFAULT;
 
+    /* Ignore padding (parity check are sometimes invalid on them); an
+     * encoder inserts null pairs to align a two-byte control code with the
+     * frame, so padding may stand between the two copies of a code */
     if( d1 == 0 && d2 == 0 )
-        return EIA608_STATUS_DEFAULT;   /* Ignore padding (parity check are sometimes invalid on them) */
+        return EIA608_STATUS_DEFAULT;
 
-    Eia608ParseChannel( h, data );
+    /* A control code is acted upon at once and the copy that follows in the
+     * next frame is ignored. Whatever else comes in between, a dropped
+     * pair, characters or a pair of the other data channel, ends the
+     * expectation: the same code after that is a new command */
+    const uint8_t last_d1 = h->last.d1;
+    const uint8_t last_d2 = h->last.d2;
+    h->last.d1 = 0x00;
+    h->last.d2 = 0x00;
+
+    if( !Eia608ParseChannel( h, data, last_d1 != 0x00 ) )
+        return EIA608_STATUS_DEFAULT;
     if( h->i_channel != i_channel_selected )
-        return false;
+        return EIA608_STATUS_DEFAULT;
     //fprintf( stderr, "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC %x %x\n", data[0], data[1] );
 
-    if( d1 >= 0x10 )
+    if( d1 >= EIA608_CHAR_FIRST )
+        i_screen_status = Eia608ParseData( h, d1,d2 );
+    else if( d1 >= EIA608_CTRL_FIRST )
     {
-        if( d1 >= 0x20 ||
-            d1 != h->last.d1 || d2 != h->last.d2 ) /* Command codes can be repeated */
+        if( d1 != last_d1 || d2 != last_d2 )
+        {
             i_screen_status = Eia608ParseData( h, d1,d2 );
-
-        h->last.d1 = d1;
-        h->last.d2 = d2;
+            h->last.d1 = d1;
+            h->last.d2 = d2;
+        }
     }
-    else if( ( d1 >= 0x01 && d1 <= 0x0E ) || d1 == 0x0F )
+    else if( ( d1 >= EIA608_XDS_CLASS_FIRST && d1 <= EIA608_XDS_CLASS_LAST ) ||
+             d1 == EIA608_XDS_END )
     {
         /* XDS block / End of XDS block */
     }
-    return i_screen_status;
+    /* The pair belonged to the channel, whatever it did: the stream still
+     * carries data for it, unless it is Text mode data */
+    if( h->b_text )
+        return i_screen_status;
+    return i_screen_status | EIA608_STATUS_DATA;
 }

@@ -17,6 +17,7 @@
  *****************************************************************************/
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Window
 import QtQuick.Templates as T
 
 
@@ -64,6 +65,30 @@ FocusScope {
         id: resumeTimeout
         interval: 10000
         onTriggered: hideResumePanel()
+    }
+
+    // Enter continues and Escape dismisses wherever the keyboard is (VideoLAN's,
+    // without their close button: the redesign's panel has one button), but
+    // never from a field being typed in
+    readonly property bool _typing: {
+        const item = resumePanel.Window.activeFocusItem
+        return item instanceof TextInput || item instanceof TextEdit
+    }
+
+    Shortcut {
+        sequences: ["Return", "Enter"]
+        context: Qt.WindowShortcut
+        enabled: continueBtn.visible && !resumePanel._typing
+        autoRepeat: false
+        onActivated: continueBtn.click()
+    }
+
+    Shortcut {
+        sequence: "Escape"
+        context: Qt.WindowShortcut
+        enabled: resumePanel.visible && !resumePanel._typing
+        autoRepeat: false
+        onActivated: hideResumePanel()
     }
 
     Connections {

@@ -40,7 +40,7 @@ Widgets.DualKawaseBlur {
     height: ((sar < dar) ? parent.width / sar : parent.height) * 1952 / 1920
     source: coverItem ? coverItem.sourceTextureProviderItem : null
     postprocess: true
-    tint: bgtheme.palette.isDark ? "black" : "white"
+    tint: blurredBackground.Theme.palette.isDark ? "black" : "white"
     // the artwork as it is (Figma); the light placeholder of a media without
     // one stays dimmed
     readonly property bool _artwork: MainCtx.bgCone && !!Player.artwork && Player.artwork.toString() !== ""
@@ -62,7 +62,7 @@ Widgets.DualKawaseBlur {
             return 0
         return 1 - Math.pow(most / brightParts, 1 / 2.2)
     }
-    tintStrength: bgtheme.palette.isDark ? (_artwork ? _readableDim : 0.82) : 0.6
+    tintStrength: blurredBackground.Theme.palette.isDark ? (_artwork ? _readableDim : 0.82) : 0.6
     // (the software renderer makes the picture again for each strength)
     Behavior on tintStrength {
         enabled: blurredBackground.GraphicsInfo.api !== GraphicsInfo.Software
@@ -101,7 +101,7 @@ Widgets.DualKawaseBlur {
         }
     }
 
-    backgroundColor: bgtheme.bg.primary
+    backgroundColor: blurredBackground.Theme.bg.primary
     viewportRect: Qt.rect((width - parent.width) / 2,
                           (height - parent.height) / 2, parent.width, parent.height)
 
@@ -117,15 +117,12 @@ Widgets.DualKawaseBlur {
         source: visible && blurredBackground.coverItem
                 ? Effects.url(Effects.ArtworkBlur, {
                     "source": blurredBackground.coverItem.source,
-                    "tint": bgtheme.palette.isDark ? "black" : "white",
+                    "tint": blurredBackground.Theme.palette.isDark ? "black" : "white",
                     "tintStrength": blurredBackground.tintStrength
                 }) : ""
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: bgtheme
-        colorSet: ColorContext.View
-    }
+    Theme.colorSet: Theme.View
 
     sourceTextureProviderObserver.onTextureChanged: liveTimer.transientTurnOnLive()
 

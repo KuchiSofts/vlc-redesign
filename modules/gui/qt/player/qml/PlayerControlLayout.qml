@@ -66,10 +66,7 @@ FocusScope {
             return null
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Window
-    }
+    Theme.colorSet: Theme.Window
 
     // Signals
 

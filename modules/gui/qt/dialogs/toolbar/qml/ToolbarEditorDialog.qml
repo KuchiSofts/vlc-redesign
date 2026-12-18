@@ -36,10 +36,10 @@ Controls.Popup {
 
     signal unload()
     property bool saved: false
-    // Held by the content item: the popup is not an item, the contexts of
-    // the controls (and of the editor views reparented here) look for one
-    // up their parent items, and without one they draw in magenta
-    readonly property ColorContext colorContext: scene.colorContext
+    // popups inherit from their window: the palette of the interface, or the
+    // controls in it draw in magenta
+    Theme.palette: VLCStyle.palette
+    Theme.colorSet: Theme.Window
 
     // Undo and Redo: each layout of the profile's bars before a change (as
     // the controls are dropped, moved, removed); Cancel still leaves them all
@@ -206,11 +206,6 @@ Controls.Popup {
         LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
         LayoutMirroring.childrenInherit: true
 
-        readonly property ColorContext colorContext: ColorContext {
-            palette: VLCStyle.palette
-            colorSet: ColorContext.Window
-        }
-
         // This strip sits over the actual player's control bar. Its editor
         // views are reparented here; no static screenshot or parallel model.
         Rectangle {
@@ -223,7 +218,7 @@ Controls.Popup {
             visible: false
             height: 0
             color: VLCStyle.redesign.color("#1b1b1b", "#ababaa")
-            border.color: VLCStyle.redesign.color("#343434", root.colorContext.border)
+            border.color: VLCStyle.redesign.color("#343434", root.Theme.border)
             border.width: 1
         }
 
@@ -241,7 +236,7 @@ Controls.Popup {
             Rectangle {
                 anchors.fill: parent
                 radius: panel.radius
-                color: VLCStyle.redesign.color(Qt.rgba(14 / 255, 14 / 255, 14 / 255, 0.95), root.colorContext.bg.primary)
+                color: VLCStyle.redesign.color(Qt.rgba(14 / 255, 14 / 255, 14 / 255, 0.95), root.Theme.bg.primary)
 
                 Widgets.RoundedRectangleShadow {
                     yOffset: VLCStyle.dp(8, VLCStyle.scale)

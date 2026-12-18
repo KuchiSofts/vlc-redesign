@@ -50,10 +50,7 @@ Item {
         return text + " *"
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.View
-    }
+    Theme.colorSet: Theme.View
 
     ColumnLayout {
         id: editorColumn
@@ -328,7 +325,7 @@ Item {
             anchors.centerIn: parent
             visible: buttonDragItem.iconSource.toString().length === 0
             text: buttonDragItem.text
-            color: theme.fg.primary
+            color: root.Theme.fg.primary
         }
 
         Drag.onActiveChanged: {

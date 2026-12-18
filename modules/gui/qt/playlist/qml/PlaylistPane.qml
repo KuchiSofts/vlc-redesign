@@ -81,15 +81,11 @@ T.Pane {
     Accessible.name: qsTr("Play Queue")
     AccessibleCompat.id: "playqueuePane"
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        palette: VLCStyle.palette
-        colorSet: ColorContext.View
-
-        focused: root.activeFocus
-        hovered: root.hovered
-        enabled: root.enabled
-    }
+    Theme.palette: VLCStyle.palette
+    Theme.colorSet: Theme.View
+    Theme.focused: root.activeFocus
+    Theme.hovered: root.hovered
+    Theme.enabled: root.enabled
 
     Widgets.DragItem {
         id: dragItem
@@ -675,7 +671,7 @@ T.Pane {
 
                     text: VLCIcons.playlist
 
-                    color: theme.fg.primary
+                    color: root.Theme.fg.primary
 
                     font.pixelSize: VLCStyle.dp(48, VLCStyle.scale)
                 }

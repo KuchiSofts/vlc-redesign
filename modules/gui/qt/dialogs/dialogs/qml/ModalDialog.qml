@@ -46,11 +46,8 @@ Dialog {
 
     closePolicy: Popup.CloseOnEscape
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        palette: VLCStyle.palette
-        colorSet: ColorContext.Window
-    }
+    Theme.palette: VLCStyle.palette
+    Theme.colorSet: Theme.Window
 
     T.Overlay.modal: Item {
         Rectangle {
@@ -58,7 +55,7 @@ Dialog {
 
             visible: !blur.visible
 
-            color: theme.bg.primary
+            color: control.Theme.bg.primary
 
             opacity: 0.6
         }
@@ -84,7 +81,7 @@ Dialog {
     }
 
     background: Rectangle {
-        color: theme.bg.primary
+        color: control.Theme.bg.primary
 
         Widgets.RoundedRectangleShadow {
             yOffset: VLCStyle.dp(4, VLCStyle.scale)
@@ -111,13 +108,13 @@ Dialog {
         elide: Label.ElideRight
         horizontalAlignment: Text.AlignLeft
         font.bold: true
-        color: theme.fg.primary
+        color: control.Theme.fg.primary
         padding: 6
         background: Rectangle {
             x: 1; y: 1
             width: parent.width - 2
             height: parent.height - 1
-            color: theme.bg.primary
+            color: control.Theme.bg.primary
         }
     }
 

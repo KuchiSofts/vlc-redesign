@@ -33,19 +33,14 @@ T.Slider {
     readonly property real maximumValue: to
 
     // helper to set colors based on given particular theme
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-
-        colorSet: ColorContext.Slider
-
-        enabled: control.enabled
-        focused: control.visualFocus
-        hovered: control.hovered
-    }
+    Theme.colorSet: Theme.Slider
+    Theme.enabled: control.enabled
+    Theme.focused: control.visualFocus
+    Theme.hovered: control.hovered
 
     // colors based on different parts and states
-    property color color: theme.fg.primary
-    property color bgColor: theme.bg.primary
+    property color color: control.Theme.fg.primary
+    property color bgColor: control.Theme.bg.primary
 
     property real handleWidth: VLCStyle.icon_xsmall
 

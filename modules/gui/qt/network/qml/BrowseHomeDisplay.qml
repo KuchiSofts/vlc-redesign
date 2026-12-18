@@ -107,10 +107,7 @@ Widgets.PageExt {
             servicesTitle.forceActiveFocus(reason);
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.View
-    }
+    Theme.colorSet: Theme.View
 
     //FIXME use the right xxxLabel class
     T.Label {
@@ -125,7 +122,7 @@ Widgets.PageExt {
                  .every(section => !section.model.loading && section.model.count === 0)
 
         font.pixelSize: VLCStyle.fontHeight_xxlarge
-        color: root.activeFocus ? theme.accent : theme.fg.primary
+        color: root.activeFocus ? root.Theme.accent : root.Theme.fg.primary
         text: qsTr("No network shares found")
     }
 

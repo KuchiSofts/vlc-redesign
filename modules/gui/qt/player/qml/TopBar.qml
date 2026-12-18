@@ -56,11 +56,8 @@ FocusScope{
     property bool showToolbar: false
     property bool pinControls: false
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        palette: VLCStyle.palette
-        colorSet: ColorContext.Window
-    }
+    Theme.palette: VLCStyle.palette
+    Theme.colorSet: Theme.Window
 
     // Private
 
@@ -507,7 +504,7 @@ FocusScope{
         enabled: visible
         text: root.title || (Player.isStarted && Player.name.length ? Player.name : "VLC Media Player Redesign")
         Accessible.name: root.title || text
-        colorContext.palette: theme.palette
+        Theme.palette: root.Theme.palette
 
         // The text box of the design (17 px for 14 px) centred in the bar, on
         // a whole pixel as Figma draws it
@@ -550,7 +547,7 @@ FocusScope{
         leftPadding: root._mirrored ? VLCStyle.margin_small : root._logoInset
         rightPadding: root._mirrored ? root._logoInset : VLCStyle.margin_small
         text: root.title
-        colorContext.palette: theme.palette
+        Theme.palette: root.Theme.palette
     }
 
     Loader {

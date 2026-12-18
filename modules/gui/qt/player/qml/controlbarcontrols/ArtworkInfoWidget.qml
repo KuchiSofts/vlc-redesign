@@ -46,14 +46,9 @@ T.AbstractButton {
 
     property bool _keyPressed: false
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-
-        colorSet: ColorContext.ToolButton
-
-        focused: root.visualFocus
-        hovered: root.hovered
-    }
+    Theme.colorSet: Theme.ToolButton
+    Theme.focused: root.visualFocus
+    Theme.hovered: root.hovered
 
     // Settings
 
@@ -139,8 +134,8 @@ T.AbstractButton {
     }
 
     background: Widgets.AnimatedBackground {
-        enabled: theme.initialized
-        border.color: visualFocus ? theme.visualFocus : Qt.alpha(theme.visualFocus, 0.0)
+        enabled: root.Theme.initialized
+        border.color: visualFocus ? root.Theme.visualFocus : Qt.alpha(root.Theme.visualFocus, 0.0)
     }
 
     contentItem: RowLayout {
@@ -194,7 +189,7 @@ T.AbstractButton {
                 height: parent.paintedHeight
                 z: -1
 
-                color: theme.bg.primary
+                color: root.Theme.bg.primary
 
                 visible: (coverImage.status === Image.Ready)
             }
@@ -230,7 +225,7 @@ T.AbstractButton {
                     else
                         return Player.name
                 }
-                color: theme.fg.primary
+                color: root.Theme.fg.primary
             }
 
             Widgets.MenuCaption {
@@ -257,7 +252,7 @@ T.AbstractButton {
                         Player.artist
                 }
 
-                color: theme.fg.secondary
+                color: root.Theme.fg.secondary
             }
 
             Widgets.MenuCaption {
@@ -280,7 +275,7 @@ T.AbstractButton {
                                 length.formatHMS()
                     }
                 }
-                color: theme.fg.secondary
+                color: root.Theme.fg.secondary
 
                 // TODO: Do not use `Binding` when minimum Qt is 6.12:
                 Binding {

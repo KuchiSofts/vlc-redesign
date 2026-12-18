@@ -215,16 +215,11 @@ FocusScope {
     }
 
     //we draw both the view and the window here
-    ColorContext {
-        id: windowTheme
-
-        // NOTE: We force the night theme when playing a video.
-        palette: (MainCtx.hasEmbededVideo && MainCtx.pinVideoControls === false)
+    // NOTE: We force the night theme when playing a video.
+    Theme.palette: (MainCtx.hasEmbededVideo && MainCtx.pinVideoControls === false)
                  ? VLCStyle.darkPalette
                  : VLCStyle.palette
-
-        colorSet: ColorContext.Window
-    }
+    Theme.colorSet: Theme.Window
 
     PlayerToolbarVisibilityFSM {
         id: playerToolbarVisibilityFSM
@@ -663,7 +658,7 @@ FocusScope {
                 }
             }
 
-            tintColor: windowTheme.bg.primary
+            tintColor: rootPlayer.Theme.bg.primary
 
             visible: MainCtx.pinVideoControls || (MainCtx.hasEmbededVideo && !rootPlayer.displayFadeRectangles)
         }
@@ -1100,7 +1095,7 @@ FocusScope {
                 }
             }
 
-            color: windowTheme.bg.primary
+            color: rootPlayer.Theme.bg.primary
         }
     }
 

@@ -109,6 +109,9 @@ RedesignIconButton {
 
             parent: root._parentItem
 
+            // popups inherit from their window, follow the button
+            Theme.palette: root.Theme.palette
+
             z: 1
 
             focus: true

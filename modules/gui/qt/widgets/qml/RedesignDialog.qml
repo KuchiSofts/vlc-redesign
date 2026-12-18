@@ -162,12 +162,10 @@ T.Popup {
             }
         }
 
-        // the controls (scroll bars, fields) look their colours up their
-        // parent items: the popup is not one, its content holds the context
-        readonly property ColorContext colorContext: ColorContext {
-            colorSet: ColorContext.Window
-            palette: VLCStyle.palette
-        }
+        // popups inherit from their window: the palette of the interface for
+        // the controls (scroll bars, fields) of its content
+        Theme.colorSet: Theme.Window
+        Theme.palette: VLCStyle.palette
 
         // "Frame 120": "Dark/BG/B2", padding 9, 12 between its rows
         Rectangle {

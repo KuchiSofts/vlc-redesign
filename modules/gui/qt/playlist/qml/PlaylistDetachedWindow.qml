@@ -40,6 +40,10 @@ Window {
 
     transientParent: MainCtx.intfMainWindow
 
+    // a window inherits from its transient parent, which sets no palette
+    Theme.palette: VLCStyle.palette
+    Theme.colorSet: Theme.View
+
     // The play queue page of the card (drag and drop, selection, navigation)
     readonly property Item playlistView: cardLoader.item ? cardLoader.item.queue : null
 

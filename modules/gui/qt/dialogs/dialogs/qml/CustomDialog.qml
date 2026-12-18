@@ -71,7 +71,7 @@ ModalDialog {
         LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
         focus: false
         font.pixelSize: VLCStyle.fontSize_normal
-        color: root.colorContext.fg.primary
+        color: root.Theme.fg.primary
         wrapMode: Text.WordWrap
         horizontalAlignment: Text.AlignLeft
         text: root.text
@@ -85,14 +85,11 @@ ModalDialog {
         LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
         LayoutMirroring.childrenInherit: true
 
-        readonly property ColorContext colorContext: ColorContext {
-            id: footerTheme
-            palette: root.colorContext.palette
-            colorSet: ColorContext.Window
-        }
+        Theme.palette: root.Theme.palette
+        Theme.colorSet: Theme.Window
 
         Rectangle {
-            color: footerTheme.bg.primary
+            color: questionButtons.Theme.bg.primary
             anchors.fill: parent
             anchors.leftMargin: VLCStyle.margin_xxsmall
             anchors.rightMargin: VLCStyle.margin_xxsmall

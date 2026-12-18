@@ -118,23 +118,19 @@ T.ItemDelegate {
 
     // Childs
 
-    ColorContext {
-        id: theme
-        colorSet: ColorContext.TabButton
-
-        focused: control.visualFocus
-        hovered: control.hovered
-        pressed: control.down
-        enabled: control.enabled
-    }
+    Theme.colorSet: Theme.TabButton
+    Theme.focused: control.visualFocus
+    Theme.hovered: control.hovered
+    Theme.pressed: control.down
+    Theme.enabled: control.enabled
 
     background: Widgets.AnimatedBackground {
-        enabled: theme.initialized
+        enabled: control.Theme.initialized
         // Figma "sidebar": the current page has its icon in the accent
         // color, no background; hovered and pressed items do
         color: VLCStyle.redesign.color(control.down || control.hovered ? VLCStyle.redesign.controlHoverBackground
                                                                        : "transparent")
-        border.color: visualFocus ? VLCStyle.redesign.color(VLCStyle.redesign.focusColor, theme.visualFocus)
+        border.color: visualFocus ? VLCStyle.redesign.color(VLCStyle.redesign.focusColor, control.Theme.visualFocus)
                      : VLCStyle.redesign.highContrast && control.hovered ? VLCStyle.redesign.border
                      : "transparent"
 
@@ -273,7 +269,7 @@ T.ItemDelegate {
             Accessible.ignored: true
 
             Behavior on color {
-                enabled: theme.initialized
+                enabled: control.Theme.initialized
 
                 ColorAnimation {
                     duration: VLCStyle.duration_short

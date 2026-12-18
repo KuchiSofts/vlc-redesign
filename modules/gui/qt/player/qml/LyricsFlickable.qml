@@ -31,9 +31,7 @@ Flickable {
     // changes on every frame (a new texture each time), the edges plain then
     property bool fadingEdgeLayering: true
 
-    readonly property ColorContext colorContext: ColorContext {
-        colorSet: ColorContext.View
-    }
+    Theme.colorSet: Theme.View
 
     implicitWidth: contentWidth
     implicitHeight: contentHeight
@@ -178,7 +176,7 @@ Flickable {
                 font.pixelSize: VLCStyle.fontSize_xlarge
                 font.weight: isCurrent ? Font.Bold : Font.Normal
 
-                color: lyricsFlickable.colorContext.fg.primary
+                color: lyricsFlickable.Theme.fg.primary
                 opacity: emphasized ? 1.0 : 0.45
                 scale: isCurrent ? 1.0 : (VLCStyle.fontSize_large / VLCStyle.fontSize_xlarge)
 

@@ -67,10 +67,7 @@ T.Pane {
     implicitHeight: contentItem.implicitHeight + topPadding + bottomPadding
     Accessible.name: qsTr("Sidebar")
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Window
-    }
+    Theme.colorSet: Theme.Window
 
     // VideoLAN's update button of this pane (2026-11): their update check is not part of this interface, which has
     // its own in About and its "ready" toast. MainDisplay asks for the button by this name: it is never active.
@@ -303,7 +300,7 @@ T.Pane {
             clip: true
             focus: true
             model: root.entries
-            colorContext.colorSet: ColorContext.Window
+            Theme.colorSet: Theme.Window
             Navigation.parentItem: root
             Navigation.downItem: addItem
             onActionAtIndex: (index) => root.activateEntry(index, Qt.TabFocusReason)

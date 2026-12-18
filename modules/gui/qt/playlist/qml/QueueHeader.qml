@@ -35,10 +35,7 @@ Column {
     // right to left (Hebrew, Arabic...): the row mirrored
     readonly property bool _mirrored: LayoutMirroring.enabled
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.View
-    }
+    Theme.colorSet: Theme.View
 
     Layout.fillHeight: false
     Layout.fillWidth: true
@@ -61,7 +58,7 @@ Column {
             Layout.fillWidth: true
 
             text: qsTr("Queue")
-            color: theme.fg.primary
+            color: root.Theme.fg.primary
             font.weight: Font.Medium
             font.pixelSize: VLCStyle.dp(16, VLCStyle.scale)
         }
@@ -146,7 +143,7 @@ Column {
     }
 
     Widgets.CaptionLabel {
-        color: theme.fg.secondary
+        color: root.Theme.fg.secondary
         visible: listView.count !== 0
         text: {
             if (listView.count <= 0)

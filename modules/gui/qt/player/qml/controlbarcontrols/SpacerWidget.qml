@@ -39,17 +39,13 @@ Item {
     property alias spacetextExt: spacetext
     property bool paintOnly: false
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.ToolButton
-
-        enabled: spacer.enabled || spacer.paintOnly
-    }
+    Theme.colorSet: Theme.ToolButton
+    Theme.enabled: spacer.enabled || spacer.paintOnly
 
     T.Label {
         id: spacetext
         text: VLCIcons.space
-        color: theme.fg.secondary
+        color: spacer.Theme.fg.secondary
         visible: parent.paintOnly || parent.shown
 
         anchors.centerIn: parent

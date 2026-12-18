@@ -36,16 +36,11 @@ T.Control {
 
     property bool paintOnly: false
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-
-        colorSet: ColorContext.ToolButton
-
-        enabled: root.enabled || root.paintOnly
-        focused: root.activeFocus
-        hovered: root.cursorInside
-        pressed: mouseArea.containsPress
-    }
+    Theme.colorSet: Theme.ToolButton
+    Theme.enabled: root.enabled || root.paintOnly
+    Theme.focused: root.activeFocus
+    Theme.hovered: root.cursorInside
+    Theme.pressed: mouseArea.containsPress
 
     property bool _keyOkPressed: false
 
@@ -196,7 +191,7 @@ T.Control {
             return ""
         }
 
-        color: VLCStyle.redesign.color(VLCStyle.redesign.windowBackground, "#c2c2c1", theme.palette?.isDark ?? VLCStyle.darkPalette.isDark)
+        color: VLCStyle.redesign.color(VLCStyle.redesign.windowBackground, "#c2c2c1", root.Theme.palette?.isDark ?? VLCStyle.darkPalette.isDark)
 
         font.pixelSize: VLCStyle.redesign.iconSize
 
@@ -236,7 +231,7 @@ T.Control {
         }
 
         DelayedBehavior on color {
-            delayedEnabled: theme.initialized
+            delayedEnabled: root.Theme.initialized
 
             ColorAnimation {
                 duration: VLCStyle.duration_veryShort
@@ -253,8 +248,8 @@ T.Control {
             anchors.fill: parent
             radius: VLCStyle.redesign.controlRadius
             border.pixelAligned: false
-            enabled: theme.initialized
-            border.color: root.visualFocus ? theme.visualFocus : Qt.alpha(theme.visualFocus, 0.0)
+            enabled: root.Theme.initialized
+            border.color: root.visualFocus ? root.Theme.visualFocus : Qt.alpha(root.Theme.visualFocus, 0.0)
         }
 
         Rectangle {
@@ -267,8 +262,8 @@ T.Control {
             // Figma "play" type=pause: a grey pill while playing
             color: VLCStyle.redesign.highContrast ? VLCStyle.redesign.selectionBackground
                    : root._redesignPlaying
-                   ? VLCStyle.redesign.color("#6B6B6B", "#6b6b6b", theme.palette?.isDark ?? VLCStyle.darkPalette.isDark)
-                   : VLCStyle.redesign.color(VLCStyle.redesign.accent, theme.accent, theme.palette?.isDark ?? VLCStyle.darkPalette.isDark)
+                   ? VLCStyle.redesign.color("#6B6B6B", "#6b6b6b", root.Theme.palette?.isDark ?? VLCStyle.darkPalette.isDark)
+                   : VLCStyle.redesign.color(VLCStyle.redesign.accent, root.Theme.accent, root.Theme.palette?.isDark ?? VLCStyle.darkPalette.isDark)
             opacity: state === "diminished" && !VLCStyle.redesign.highContrast ? 0.75 : 1
             border.width: VLCStyle.redesign.highContrast && root.visualFocus ? 1 : 0
             border.color: VLCStyle.redesign.highlightedText

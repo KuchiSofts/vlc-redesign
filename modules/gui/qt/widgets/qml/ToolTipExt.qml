@@ -63,15 +63,13 @@ T.ToolTip {
     //       tool tip is shown (single event loop cycle).
     delay: 1
 
-    // (its colours come from a ColorContext above it; one of its own outside
-    // the main interface, in the update notice or a question that takes no
-    // theme rules, needs `colorContext.palette: VLCStyle.palette`, or it is
-    // magenta. A tool tip in what takes no theme rules is one of its own,
-    // not the shared attached one, which a theme's rules reach.)
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Tooltip
-    }
+    // popups inherit from their window, follow the item the tool tip is shown for
+    // (one of its own outside the main interface, in the update notice or a
+    // question that takes no theme rules, sets `Theme.palette: VLCStyle.palette`,
+    // or it is magenta. A tool tip in what takes no theme rules is one of its
+    // own, not the shared attached one, which a theme's rules reach.)
+    Theme.palette: control.parent?.Theme.palette
+    Theme.colorSet: Theme.Tooltip
 
     contentItem: Text {
         id: contentText
@@ -80,7 +78,7 @@ T.ToolTip {
         text: control.text
         font: control.font
         wrapMode: textMetrics.width > maxContentWidth ? Text.WordWrap : Text.NoWrap
-        color: theme.fg.primary
+        color: control.Theme.fg.primary
 
         property QtWindow _lastWindowForNoRedirectionSurface
 
@@ -138,7 +136,7 @@ T.ToolTip {
         // the frame of the main window
         border.color: VLCStyle.redesign.color(VLCStyle.redesign.windowBorder)
         border.pixelAligned: (radius < Number.EPSILON)
-        color: theme.bg.primary
+        color: control.Theme.bg.primary
         radius: control.radius
     }
 }

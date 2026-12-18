@@ -185,8 +185,8 @@ static bool systemDrawsMenuFrame()
 QColor RedesignMenuStyle::windowBorder(bool dark)
 {
     if (const auto *source = contrastSource(nullptr))
-        return source->getColor(ColorContext::View, ColorContext::Decoration,
-                                ColorContext::Border, ColorContext::Normal);
+        return source->getColor(Theme::View, Theme::Decoration,
+                                Theme::Border, Theme::Normal);
     // What Windows 11 draws around the main window (its accent #4C4A48,
     // "Show accent color on title bars and window borders"), set on every
     // window so that the frame is the same on every system, in both themes

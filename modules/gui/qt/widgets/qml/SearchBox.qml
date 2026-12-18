@@ -64,9 +64,6 @@ FocusScope {
         popup.close()
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-    }
 
     // right to left (Hebrew, Arabic...): the field opens on the other side
     // of the button, its buttons on its left (a popup is not under the
@@ -167,7 +164,7 @@ FocusScope {
                 LayoutMirroring.enabled: root._rtl
                 LayoutMirroring.childrenInherit: true
 
-                colorContext.palette: theme.palette
+                Theme.palette: root.Theme.palette
 
                 implicitWidth: VLCStyle.widthSearchInput
 

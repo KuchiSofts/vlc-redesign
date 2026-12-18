@@ -58,10 +58,7 @@ T.Control {
         show = !show
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.ButtonStandard
-    }
+    Theme.colorSet: Theme.ButtonStandard
 
     Connections {
         target: MainCtx
@@ -78,7 +75,7 @@ T.Control {
 
         Widgets.ActionButtonOverlay {
             id: closeButton
-            color: theme.fg.secondary
+            color: navigationBox.Theme.fg.secondary
             Layout.alignment: Qt.AlignRight | Qt.AlignTop
             Layout.column: 2
             Layout.row: 0
@@ -95,7 +92,7 @@ T.Control {
 
         Widgets.ActionButtonOverlay {
             id: upButton
-            color: theme.fg.secondary
+            color: navigationBox.Theme.fg.secondary
             Layout.column: 1
             Layout.row: 0
             iconTxt: VLCIcons.ic_fluent_chevron_up_24
@@ -109,7 +106,7 @@ T.Control {
 
         Widgets.ActionButtonOverlay {
             id: leftButton
-            color: theme.fg.secondary
+            color: navigationBox.Theme.fg.secondary
             Layout.column: 0
             Layout.row: 1
             iconTxt: VLCIcons.ic_fluent_chevron_left_24
@@ -123,7 +120,7 @@ T.Control {
 
         Widgets.ActionButtonOverlay {
             id: selectButton
-            color: theme.fg.secondary
+            color: navigationBox.Theme.fg.secondary
             Layout.column: 1
             Layout.row: 1
             iconTxt: VLCIcons.ok
@@ -138,7 +135,7 @@ T.Control {
 
         Widgets.ActionButtonOverlay {
             id: rightButton
-            color: theme.fg.secondary
+            color: navigationBox.Theme.fg.secondary
             Layout.column: 2
             Layout.row: 1
             iconTxt: VLCIcons.ic_fluent_chevron_right_24
@@ -152,7 +149,7 @@ T.Control {
 
         Widgets.ActionButtonOverlay {
             id: downButton
-            color: theme.fg.secondary
+            color: navigationBox.Theme.fg.secondary
             Layout.column: 1
             Layout.row: 2
             iconTxt: VLCIcons.ic_fluent_chevron_down_24
@@ -170,7 +167,7 @@ T.Control {
         color: "black"
         opacity: 0.4
         radius: VLCStyle.navBoxButton_radius
-        border.color: theme.bg.secondary
+        border.color: navigationBox.Theme.bg.secondary
         border.width: VLCStyle.border
         border.pixelAligned: (radius < Number.EPSILON)
 

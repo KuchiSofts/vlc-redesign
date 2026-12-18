@@ -12,10 +12,8 @@ T.Control {
     property url iconSource: ""
     property string value: ""
     property string placeholder: ""
-    readonly property ColorContext colorContext: ColorContext {
-        palette: VLCStyle.palette
-        colorSet: ColorContext.ToolButton
-    }
+    Theme.palette: VLCStyle.palette
+    Theme.colorSet: Theme.ToolButton
     // Figma 2160:8732: as the folder of the top bar, 28 high, the icon (24)
     // at 2, the text at 32, Inter 14 #8F8F8F, 4 after it
     readonly property bool _hasIcon: iconSource.toString().length > 0

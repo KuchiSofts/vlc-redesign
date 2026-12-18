@@ -84,11 +84,8 @@ Widgets.RedesignDialog {
         return false
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Window
-        palette: VLCStyle.palette
-    }
+    Theme.colorSet: Theme.Window
+    Theme.palette: VLCStyle.palette
 
     title: root.audio ? qsTr("Add Audio Tracks") : qsTr("Add Subtitles")
     cardColor: VLCStyle.redesign.color("#0F0F0F", "#c2c2c1")

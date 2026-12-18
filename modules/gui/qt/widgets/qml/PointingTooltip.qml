@@ -55,7 +55,7 @@ ToolTipExt {
     background: Rectangle {
         // the frame of the main window (the arrow's too)
         border.color: VLCStyle.redesign.color(VLCStyle.redesign.windowBorder)
-        color: pointingTooltip.colorContext.bg.primary
+        color: pointingTooltip.Theme.bg.primary
         radius: pointingTooltip.radius
         border.pixelAligned: (radius < Number.EPSILON)
 
@@ -89,7 +89,7 @@ ToolTipExt {
 
                 rotation: 45
 
-                color: pointingTooltip.colorContext.bg.primary
+                color: pointingTooltip.Theme.bg.primary
                 border.color: VLCStyle.redesign.color(VLCStyle.redesign.windowBorder)
                 border.pixelAligned: false
             }

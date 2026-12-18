@@ -62,7 +62,7 @@ Widgets.GridItem {
     fallbackImage: {
         return SVGColorImage.colorize(model.artworkFallback)
                             .color1(VLCStyle.redesign.color("#8F8F8F"))
-                            .accent(root.colorContext.accent)
+                            .accent(root.Theme.accent)
                             .uri()
     }
 

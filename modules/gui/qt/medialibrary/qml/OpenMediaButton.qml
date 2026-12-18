@@ -32,7 +32,7 @@ Widgets.ButtonExt {
     showText: !iconOnly
     // The design has no add button in the header: its action goes in the menu
     property bool libraryFolder: false
-    colorContext.palette: VLCStyle.palette
+    Theme.palette: VLCStyle.palette
     padding: iconOnly ? 0 : VLCStyle.dp(8, VLCStyle.scale)
     contentItem: RowLayout {
         spacing: 0

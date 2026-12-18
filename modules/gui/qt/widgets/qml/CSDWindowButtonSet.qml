@@ -37,8 +37,8 @@ Row {
     // set shows there too, Maximize gives way to Exit Fullscreen, lit
     readonly property bool _fullscreen: MainCtx.intfMainWindow.visibility === Window.FullScreen
 
-    property color color: theme.fg.primary
-    property color hoverColor: theme.bg.primary.alpha(0.5)
+    property color color: root.Theme.fg.primary
+    property color hoverColor: root.Theme.bg.primary.alpha(0.5)
 
     readonly property bool buttonHovered: {
         for (let i = 0; i < repeater.count; ++i) {
@@ -48,10 +48,7 @@ Row {
         return false
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Window
-    }
+    Theme.colorSet: Theme.Window
 
     Repeater {
         id: repeater
@@ -73,7 +70,7 @@ Row {
                 externalPressed: modelData.externalPressed
                 color: root.color
                 hoverColor: modelData.type === CSDButton.Close ? "#c42b1c" : root.hoverColor
-                isThemeDark: theme.palette.isDark
+                isThemeDark: root.Theme.palette.isDark
                 readonly property bool restore: modelData.type === CSDButton.MaximizeRestore
                                                 && MainCtx.intfMainWindow.visibility === Window.Maximized
                 iconSource: {
@@ -183,7 +180,7 @@ Row {
                 visible: modelData.type === CSDButton.MaximizeRestore && (!root.fullscreenHidden || root._fullscreen)
                 color: root.color
                 hoverColor: root.hoverColor
-                isThemeDark: theme.palette.isDark
+                isThemeDark: root.Theme.palette.isDark
                 iconSource: "qrc:///redesign/player/fullscreen.svg"
                 // lit as the bar's fullscreen button (RedesignIconButton)
                 iconColor: !root._fullscreen ? "transparent"

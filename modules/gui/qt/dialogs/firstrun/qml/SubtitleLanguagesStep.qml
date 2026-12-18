@@ -153,7 +153,7 @@ Item {
         HoverHandler { id: pickerLabelHover }
         // (a tool tip of its own: the shared one takes a theme's rules)
         Widgets.ToolTipExt {
-            colorContext.palette: VLCStyle.palette
+            Theme.palette: VLCStyle.palette
             visible: pickerLabelHover.hovered && pickerLabel.truncated
             text: pickerLabel.text
             delay: 650

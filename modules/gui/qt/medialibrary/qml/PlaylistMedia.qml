@@ -206,6 +206,6 @@ Widgets.TableViewExt {
 
         visible: root._item !== null
 
-        color: root.colorContext.accent
+        color: root.Theme.accent
     }
 }

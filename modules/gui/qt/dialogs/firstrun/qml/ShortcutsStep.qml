@@ -148,7 +148,7 @@ Item {
                 HoverHandler { id: actionHover }
                 // (a tool tip of its own: the shared one takes a theme's rules)
                 Widgets.ToolTipExt {
-                    colorContext.palette: VLCStyle.palette
+                    Theme.palette: VLCStyle.palette
                     visible: actionHover.hovered && actionText.truncated
                     text: actionText.text
                     delay: 650

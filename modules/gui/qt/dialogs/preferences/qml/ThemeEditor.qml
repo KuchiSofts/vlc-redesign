@@ -30,6 +30,10 @@ Window {
     id: root
     objectName: "redesignThemeEditor"
 
+    // a window inherits from its transient parent, which sets no palette
+    Theme.palette: VLCStyle.palette
+    Theme.colorSet: Theme.Window
+
     // the theme's text being edited
     property string text: ""
     // the scheme edited, and shown on the interface (Dark or Light)
@@ -1009,7 +1013,7 @@ Window {
             // (the app's own scroll bar: there whenever the page is longer,
             // not only while it moves)
             T.ScrollBar.vertical: Widgets.ScrollBarExt {
-                colorContext.palette: VLCStyle.palette
+                Theme.palette: VLCStyle.palette
                 policy: visualFlick.contentHeight > visualFlick.height ? T.ScrollBar.AlwaysOn : T.ScrollBar.AlwaysOff
             }
 
@@ -1801,11 +1805,11 @@ Window {
                     onWidthChanged: redrawCode()
                     onHeightChanged: redrawCode()
                     T.ScrollBar.vertical: Widgets.ScrollBarExt {
-                        colorContext.palette: VLCStyle.palette
+                        Theme.palette: VLCStyle.palette
                         policy: codeFlick.contentHeight > codeFlick.height ? T.ScrollBar.AlwaysOn : T.ScrollBar.AlwaysOff
                     }
                     T.ScrollBar.horizontal: Widgets.ScrollBarExt {
-                        colorContext.palette: VLCStyle.palette
+                        Theme.palette: VLCStyle.palette
                         policy: codeFlick.contentWidth > codeFlick.width ? T.ScrollBar.AlwaysOn : T.ScrollBar.AlwaysOff
                     }
 

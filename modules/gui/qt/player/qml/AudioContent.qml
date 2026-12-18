@@ -70,10 +70,7 @@ MouseArea {
     property alias lyricsPanel: lyricsLoader
     readonly property alias audioControls: audioControls
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: centerTheme
-        colorSet: ColorContext.View
-    }
+    Theme.colorSet: Theme.View
 
     onWheel: (wheel) => {
         wheel.accepted = true
@@ -393,7 +390,7 @@ MouseArea {
             text: Player.album
             font.weight: Font.Normal
             horizontalAlignment: Text.AlignHCenter
-            color: centerTheme.fg.primary
+            color: centerContent.Theme.fg.primary
             Accessible.description: qsTr("Album")
 
             property bool componentCompleted: false
@@ -444,7 +441,7 @@ MouseArea {
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             wrapMode: Text.WordWrap
-            color: centerTheme.fg.primary
+            color: centerContent.Theme.fg.primary
 
             // TODO: Do not use `Binding` when minimum Qt is 6.12:
             Binding {
@@ -605,7 +602,7 @@ MouseArea {
 
         text: qsTr("Volume %1%").arg(Math.round(Math.max(0, Player.volume) * 100))
 
-        color: centerTheme.fg.primary
+        color: centerContent.Theme.fg.primary
 
         font.weight: Font.Normal
 

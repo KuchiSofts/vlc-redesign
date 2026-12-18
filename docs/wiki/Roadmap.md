@@ -10,7 +10,7 @@ Status: ✅ done · 🟡 waiting for the reporter · 🔨 in progress · 📋 to
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-18, 0.9.11 started with VideoLAN's master merged up to `97a997b6d6`; 0.9.10 published, an update release of the desktop apps: next frame on a video opened paused (#345), long names in full under the mouse (#342), the resume prompt's Enter and Escape, the moving cat on Linux (X11), a stricter macOS CI and VideoLAN's master merged up to `0e819a81d0`; Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-18, 0.9.11 started with VideoLAN's master merged up to `49bbcc214c`; 0.9.10 published, an update release of the desktop apps: next frame on a video opened paused (#345), long names in full under the mouse (#342), the resume prompt's Enter and Escape, the moving cat on Linux (X11), a stricter macOS CI and VideoLAN's master merged up to `0e819a81d0`; Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -36,7 +36,7 @@ each reviewed before it is taken.
 - 🟡 Frame stepping with a key held (#326): fixed in 0.9.9; the reporter's confirmation is awaited
 - 🟡 Next frame on the first video (#345): the case of a video opened paused fixed in 0.9.10; the reporter's
   confirmation is awaited
-- ✅ VideoLAN's master merged up to `97a997b6d6` (2026-12-18)
+- ✅ VideoLAN's master merged up to `49bbcc214c` (2026-12-18)
 - ✅ Windows: the plugin cache is made even when an antivirus slows the plugins down (#346, by JBWortley)
 
 And as the issues bring them:

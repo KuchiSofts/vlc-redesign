@@ -10,7 +10,7 @@ Status: ✅ done · 🟡 waiting for the reporter · 🔨 in progress · 📋 to
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-18, 0.9.11 published, an update release of the desktop apps: the plugin cache made on Windows when an antivirus slows the plugins down (#346), karaoke DVDs' names and guide mixing, and VideoLAN's master merged up to `25931ecef1`; Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-18, 0.9.12 started; 0.9.11 published, an update release of the desktop apps: the plugin cache made on Windows when an antivirus slows the plugins down (#346), karaoke DVDs' names and guide mixing, and VideoLAN's master merged up to `25931ecef1`; Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|

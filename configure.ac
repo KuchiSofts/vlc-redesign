@@ -4649,14 +4649,6 @@ AM_CONDITIONAL([HAVE_QT_XCB], [test "${have_qt_xcb}" = "yes"])
 AM_CONDITIONAL([HAVE_QT_LIBCURL], [test "${have_qt_libcurl}" = "yes"])
 
 dnl
-dnl detect kde4-config patch (used for kde solids).
-dnl
-AC_ARG_VAR([KDE4_CONFIG], [kde4-config utility])
-AS_IF([test "x$KDE4_CONFIG" = "x"], [
-  KDE4_CONFIG="kde4-config"
-])
-
-dnl
 dnl Simple test for skins2 dependency
 dnl
 AS_IF([test "$enable_qt" = "no" -a "${SYS}" != "darwin"], [
@@ -5190,12 +5182,7 @@ fi
 soliddatadir=""
 AS_IF([test "${with_kde_solid}" != "no"], [
   AS_IF([test "${with_kde_solid}" = "yes"], [
-    dnl automatic detection of the path via KDE4_CONFIG
-    AS_IF([test -x "${KDE4_CONFIG}"], [
-      kde4datadir="`${KDE4_CONFIG} --install data`"
-    ])
-    AS_IF([test "x$kde4datadir" = "x"], [kde4datadir='${datadir}/kde4/apps'])
-    soliddatadir="${kde4datadir}/solid/actions"
+    soliddatadir='${datadir}/solid/actions'
   ], [
     soliddatadir="${with_kde_solid}"
   ])

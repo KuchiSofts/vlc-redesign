@@ -44,7 +44,7 @@ T.ToolButton {
     property color color: control.lit ? control.Theme.accent : control.Theme.fg.primary
 
     property color backgroundColor: control.lit && !(control.hovered || control.down)
-                                    ? Qt.alpha(control.Theme.accent, control.Theme.palette.isDark ? 0.18 : 0.14)
+                                    ? Qt.alpha(control.Theme.accent, control.Theme.palette?.isDark ? 0.18 : 0.14)
                                     : control.Theme.bg.primary
 
     // the open and ON states come and go quickly

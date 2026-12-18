@@ -70,7 +70,7 @@ Row {
                 externalPressed: modelData.externalPressed
                 color: root.color
                 hoverColor: modelData.type === CSDButton.Close ? "#c42b1c" : root.hoverColor
-                isThemeDark: root.Theme.palette.isDark
+                isThemeDark: root.Theme.palette?.isDark ?? true
                 readonly property bool restore: modelData.type === CSDButton.MaximizeRestore
                                                 && MainCtx.intfMainWindow.visibility === Window.Maximized
                 iconSource: {
@@ -180,7 +180,7 @@ Row {
                 visible: modelData.type === CSDButton.MaximizeRestore && (!root.fullscreenHidden || root._fullscreen)
                 color: root.color
                 hoverColor: root.hoverColor
-                isThemeDark: root.Theme.palette.isDark
+                isThemeDark: root.Theme.palette?.isDark ?? true
                 iconSource: "qrc:///redesign/player/fullscreen.svg"
                 // lit as the bar's fullscreen button (RedesignIconButton)
                 iconColor: !root._fullscreen ? "transparent"

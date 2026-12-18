@@ -161,7 +161,7 @@ T.Control {
                 if (delegate.isCurrent)
                     return delegate.Theme.accent
 
-                // based on design, ColorContext can't handle this case
+                // based on design, Theme can't handle this case
                 if (!delegate.hovered)
                     return delegate.Theme.indicator.alpha(0)
 

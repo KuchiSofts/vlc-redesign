@@ -150,7 +150,7 @@ T.Pane {
                      !!root.contentItem?.artworkTextureProvider
 
             postprocess: true
-            tint: root.theme.palette?.isDark ? "black" : "white"
+            tint: root.Theme.palette?.isDark ? "black" : "white"
             tintStrength: 0.7
             backgroundColor: root.Theme.bg.secondary
         }

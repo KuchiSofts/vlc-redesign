@@ -74,7 +74,7 @@ T.ToolButton {
         enabled: control.Theme.initialized
 
         color: (control.checked || control.active) && !(control.hovered || control.down)
-               ? Qt.alpha(control.Theme.accent, control.Theme.palette.isDark ? 0.18 : 0.14)
+               ? Qt.alpha(control.Theme.accent, control.Theme.palette?.isDark ? 0.18 : 0.14)
                : control.Theme.bg.primary
         animationDuration: 120
         border.color: control.visualFocus ? control.Theme.visualFocus : Qt.alpha(control.Theme.visualFocus, 0.0)

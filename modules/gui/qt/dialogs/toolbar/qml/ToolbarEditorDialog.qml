@@ -206,8 +206,8 @@ Controls.Popup {
         LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
         LayoutMirroring.childrenInherit: true
 
-        // This strip sits over the actual player's control bar. Its editor
-        // views are reparented here; no static screenshot or parallel model.
+        // A strip over the player's control bar, kept hidden: the bar of the
+        // player is edited in place.
         Rectangle {
             id: playerDropHost
             objectName: "toolbarEditorPlayerDropHost"

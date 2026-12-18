@@ -10,34 +10,31 @@ Status: ✅ done · 🟡 waiting for the reporter · 🔨 in progress · 📋 to
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-18, 0.9.11 started with VideoLAN's master merged up to `25931ecef1`; 0.9.10 published, an update release of the desktop apps: next frame on a video opened paused (#345), long names in full under the mouse (#342), the resume prompt's Enter and Escape, the moving cat on Linux (X11), a stricter macOS CI and VideoLAN's master merged up to `0e819a81d0`; Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-18, 0.9.11 published, an update release of the desktop apps: the plugin cache made on Windows when an antivirus slows the plugins down (#346), karaoke DVDs' names and guide mixing, and VideoLAN's master merged up to `25931ecef1`; Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
-| **Windows x64** | ✅ released 0.9.10 | ██████████ 100 % | — fixes as the issues bring them |
-| **Windows on ARM64** | ✅ released 0.9.10 | ██████████ 100 % | a run by hand on a real ARM64 PC |
-| **Linux** (x86_64, ARM64) | ✅ released 0.9.10 | ██████████ 100 % | the Flatpak on Flathub |
-| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.10 | ██████████ 100 % | tests on a Mac by hand |
+| **Windows x64** | ✅ released 0.9.11 | ██████████ 100 % | — fixes as the issues bring them |
+| **Windows on ARM64** | ✅ released 0.9.11 | ██████████ 100 % | a run by hand on a real ARM64 PC |
+| **Linux** (x86_64, ARM64) | ✅ released 0.9.11 | ██████████ 100 % | the Flatpak on Flathub |
+| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.11 | ██████████ 100 % | tests on a Mac by hand |
 | **Android** (phones) | ✅ released 0.9.8 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
 | **Android** (tablets) | ✅ released 0.9.8 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
 | **Android TV** | ✅ released 0.9.8 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
 | **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.8 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
 | **iPhone, iPad** | 💡 later | ░░░░░░░░░░ 0 % | after Android |
 
-## Next: 0.9.11 and after
+## Next: 0.9.12 and after
 
-**0.9.11** is an update release of fixes, made as the issues bring them, and of the next contributions,
+**0.9.12** is an update release of fixes, made as the issues bring them, and of the next contributions,
 each reviewed before it is taken.
 
 - 🟡 macOS: the player stops answering the mouse (#282): three causes fixed in 0.9.4 and 0.9.5; the
   reporter's confirmation is awaited
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
-- 🟡 Frame stepping with a key held (#326): fixed in 0.9.9; the reporter's confirmation is awaited
-- 🟡 Next frame on the first video (#345): the case of a video opened paused fixed in 0.9.10; the reporter's
-  confirmation is awaited
-- ✅ VideoLAN's master merged up to `25931ecef1` (2026-12-18)
-- ✅ Windows: the plugin cache is made even when an antivirus slows the plugins down (#346, by JBWortley)
+- 🟡 Next frame on the first video with a shuttle (#345): the case of a video opened paused fixed in 0.9.10;
+  not seen here with real keys in any way of opening; the reporter is asked what the first E does
 - 🟡 A crash in software drawing (no graphics driver, as in Remote Desktop) when the window is resized while a video opens in full screen: being traced
 
 And as the issues bring them:

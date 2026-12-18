@@ -91,8 +91,8 @@ Remove-Item (Join-Path $VlcDir 'plugins\plugins.dat') -ErrorAction SilentlyConti
 $gen = Start-Process -FilePath (Join-Path $VlcDir 'vlc-cache-gen.exe') -ArgumentList "`"$(Join-Path $VlcDir 'plugins')`"" `
     -PassThru -NoNewWindow
 $null = $gen.Handle
-if (-not $gen.WaitForExit(180 * 1000)) {
-    Fail 'vlc-cache-gen did not end within 180 s'
+if (-not $gen.WaitForExit(660 * 1000)) {
+    Fail 'vlc-cache-gen did not end within 660 s'
     try { $gen.Kill() } catch { }
 } elseif ($gen.ExitCode -ne 0) {
     Fail "vlc-cache-gen ended with exit code $($gen.ExitCode)"

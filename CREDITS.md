@@ -109,7 +109,8 @@ Thank you to everyone who tested, reported and translated:
     Windows build from a Windows checkout passing the contribs' checksums ([#332](https://github.com/KuchiSofts/vlc-redesign/pull/332)),
     and Play and Add to Queue for a whole folder on the Folders page ([#335](https://github.com/KuchiSofts/vlc-redesign/pull/335)),
     the words of the TV guide's reminder mark ([#334](https://github.com/KuchiSofts/vlc-redesign/pull/334)) and the
-    Flatpak on the wiki's Linux pages ([#331](https://github.com/KuchiSofts/vlc-redesign/pull/331)).
+    Flatpak on the wiki's Linux pages ([#331](https://github.com/KuchiSofts/vlc-redesign/pull/331)), and the plugin cache
+    made on Windows when an antivirus slows the plugins down ([#346](https://github.com/KuchiSofts/vlc-redesign/pull/346)).
 - **Ideas:**
   - [@muhammadali-og](https://github.com/muhammadali-og): buttons that show what is open, and Ctrl + wheel for
     the subtitle size ([#10](https://github.com/KuchiSofts/vlc-redesign/issues/10)).

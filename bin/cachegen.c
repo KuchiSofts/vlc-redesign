@@ -34,15 +34,70 @@
 #endif
 
 #ifdef _WIN32
-/* Installers and updaters wait for this program: a plugin that blocks while
+/* What runs this program may wait for it (the updater for 120 s at most,
+ * the ARM64 tests of the CI for 11 minutes, longer than LIMIT_MS, the
+ * package scripts without a limit), so a plugin that blocks while
  * it loads (a library of another program injected in this one, a security
- * suite holding the file) must not make them wait forever */
-#define WATCHDOG_MS (90 * 1000)
+ * suite holding the file) must not keep it running for ever. Loading every
+ * plugin can take long without blocking, though: after an install or an
+ * update each one is a new file, which an antivirus scans as it loads (more
+ * than 90 s for all of them on a PC), and a cut at a fixed time left that
+ * copy without a cache, loading every plugin at each start where it can't
+ * write one (Program Files). So it gives up only once no library has loaded
+ * or unloaded for STALL_MS (the old fixed limit: a single slow load is never
+ * cut sooner than it was), or after LIMIT_MS in all; after FALLBACK_MS if
+ * the loader can't tell it (LdrRegisterDllNotification, Windows Vista and
+ * later). */
+#define STALL_MS    (90 * 1000)
+#define LIMIT_MS    (10 * 60 * 1000)
+#define FALLBACK_MS (90 * 1000)
+#define TICK_MS     1000
+
+/* The libraries loaded and unloaded so far */
+static volatile LONG loads;
+static bool counting;
+
+typedef VOID (CALLBACK *dll_notification_cb) (ULONG, const void *, PVOID);
+typedef LONG (NTAPI *dll_notification_register) (ULONG, dll_notification_cb,
+                                                 PVOID, PVOID *);
+
+/* (called with the loader lock held: it only counts) */
+static VOID CALLBACK DllNotified (ULONG reason, const void *data, PVOID opaque)
+{
+    (void) reason; (void) data; (void) opaque;
+    InterlockedIncrement (&loads);
+}
+
+/* Milliseconds, without the time the PC was asleep (GetTickCount64 counts
+ * it: woken after a sleep during the scan, it ended at once, no cache) */
+static ULONGLONG Now (void)
+{
+    ULONGLONG t; /* (in 100 ns; it fails only on a bad pointer) */
+    QueryUnbiasedInterruptTime (&t);
+    return t / 10000;
+}
 
 static DWORD WINAPI Watchdog (void *data)
 {
     SetEvent ((HANDLE) data);
-    Sleep (WATCHDOG_MS);
+    LONG seen = loads;
+    /* (the time that passed, not the ticks slept: a busy PC wakes it late) */
+    const ULONGLONG start = Now ();
+    ULONGLONG last = start;
+    for (;;)
+    {
+        Sleep (TICK_MS);
+        const ULONGLONG now = Now ();
+        const LONG count = loads;
+        if (count != seen)
+        {
+            seen = count;
+            last = now;
+        }
+        if (counting ? now - last >= STALL_MS || now - start >= LIMIT_MS
+                     : now - start >= FALLBACK_MS)
+            break;
+    }
     fputs ("vlc-cache-gen: the plugins did not load in time\n", stderr);
     /* not ExitProcess(): the loader lock may be held by the hung load */
     TerminateProcess (GetCurrentProcess (), 2);
@@ -51,6 +106,13 @@ static DWORD WINAPI Watchdog (void *data)
 
 static void StartWatchdog (void)
 {
+    HMODULE ntdll = GetModuleHandleW (L"ntdll.dll");
+    dll_notification_register reg = ntdll == NULL ? NULL :
+        (dll_notification_register) (void (*) (void))
+            GetProcAddress (ntdll, "LdrRegisterDllNotification");
+    PVOID cookie;
+    counting = reg != NULL && reg (0, DllNotified, NULL, &cookie) >= 0;
+
     HANDLE started = CreateEvent (NULL, TRUE, FALSE, NULL);
     if (started == NULL)
         return;

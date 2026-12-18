@@ -216,8 +216,16 @@ names = sorted(n for n in os.listdir(dist)
                    or n.startswith('vlc-redesign-livetv') and version in n or n == tv)
                and not n.endswith(('.md', '.sha256')))
 deltas = [n for n in names if n.endswith('.vrdelta')]
-if len(deltas) != 2:
-    sys.exit('A release has one small update for each Windows architecture, not %d: %s' % (len(deltas), deltas))
+# one small update for each Windows architecture, both from the same version (the notes give the version of one
+# and the size of the other; a copy of the other architecture got no small update)
+froms = {}
+for n in deltas:
+    m = re.match(r'vlc-redesign-%s(-winarm64)?-delta-from-(.+)\.vrdelta$' % re.escape(version), n)
+    if m:
+        froms.setdefault('arm64' if m.group(1) else 'x64', []).append(m.group(2))
+if (len(deltas) != 2 or sorted(froms) != ['arm64', 'x64'] or len(froms['x64']) != 1 or len(froms['arm64']) != 1
+        or froms['x64'] != froms['arm64']):
+    sys.exit('A release has one small update for each Windows architecture, from the same version: %s' % deltas)
 sums = os.path.join(dist, 'SHA256SUMS.txt')
 with open(sums, 'w', encoding='ascii', newline='\n') as f:
     f.write(''.join('%s  %s\n' % (sha256(os.path.join(dist, n)), n) for n in names))

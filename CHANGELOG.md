@@ -40,6 +40,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - CI, macOS: a failed job fails its run (it could fail and leave the run green), and before the tools' build
   the GNU servers are asked up to four times, a minute apart.
 - Release notes: the newest small update is found by number (0.9.10 after 0.9.9).
+- Release tools: a release needs one small update for each Windows architecture, both from the same version, and
+  the Linux package test takes the newest package of a folder (by version, not by name).
 
 ## [0.9.9] · 2026-12-17
 

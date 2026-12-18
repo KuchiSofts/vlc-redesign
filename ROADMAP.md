@@ -10,7 +10,7 @@ Issues with a 👍 from many people move up this list.
 
 Status: ✅ done · 🟡 waiting for the reporter · 🔨 in progress · 📋 to do · 💡 idea
 
-**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-0910-and-after) ·
+**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-0911-and-after) ·
 [Each platform](#each-platform) · [Released versions](#released-versions) · [Staying close to VLC](#staying-close-to-vlc)
 
 The full plan, with every Figma frame, its status and the design tokens, is the
@@ -18,23 +18,23 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-17, 0.9.10 started with VideoLAN's master merged; 0.9.9 published, an update release of the desktop apps: the frame-step message (#326), the guide's reminder mark, the Flatpak on the wiki's Linux pages and VideoLAN's master merged; Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-18, 0.9.10 published, an update release of the desktop apps: next frame on a video opened paused (#345), long names in full under the mouse (#342), the resume prompt's Enter and Escape, the moving cat on Linux (X11), a stricter macOS CI and VideoLAN's master merged up to `0e819a81d0`; Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
-| **Windows x64** | ✅ released 0.9.9 | ██████████ 100 % | — fixes as the issues bring them |
-| **Windows on ARM64** | ✅ released 0.9.9 | ██████████ 100 % | a run by hand on a real ARM64 PC |
-| **Linux** (x86_64, ARM64) | ✅ released 0.9.9 | ██████████ 100 % | the Flatpak on Flathub |
-| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.9 | ██████████ 100 % | tests on a Mac by hand |
+| **Windows x64** | ✅ released 0.9.10 | ██████████ 100 % | — fixes as the issues bring them |
+| **Windows on ARM64** | ✅ released 0.9.10 | ██████████ 100 % | a run by hand on a real ARM64 PC |
+| **Linux** (x86_64, ARM64) | ✅ released 0.9.10 | ██████████ 100 % | the Flatpak on Flathub |
+| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.10 | ██████████ 100 % | tests on a Mac by hand |
 | **Android** (phones) | ✅ released 0.9.8 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
 | **Android** (tablets) | ✅ released 0.9.8 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
 | **Android TV** | ✅ released 0.9.8 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
 | **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.8 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
 | **iPhone, iPad** | 💡 later | ░░░░░░░░░░ 0 % | after Android |
 
-## Next: 0.9.10 and after
+## Next: 0.9.11 and after
 
-**0.9.10** is an update release of fixes, made as the issues bring them, and of the next contributions,
+**0.9.11** is an update release of fixes, made as the issues bring them, and of the next contributions,
 each reviewed before it is taken.
 
 - 🟡 macOS: the player stops answering the mouse (#282): three causes fixed in 0.9.4 and 0.9.5; the
@@ -42,9 +42,6 @@ each reviewed before it is taken.
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
 - 🟡 Frame stepping with a key held (#326): fixed in 0.9.9; the reporter's confirmation is awaited
-- ✅ VideoLAN's master merged up to `0e819a81d0` (2026-12-18)
-- ✅ Long names cut short show in full under the mouse (#342)
-- ✅ Next frame (E) on a video opened paused (#345)
 
 And as the issues bring them:
 
@@ -122,6 +119,17 @@ Android and Swift files made from them and a check on every pull request that th
 ## Released versions
 
 Newest first. Every change is in the [changelog](CHANGELOG.md).
+
+### 0.9.10 (2026-12-18)
+
+**An update release of the desktop apps** (Android and the Samsung TV app stay at 0.9.8):
+
+- ✅ Next frame (E) on a video opened paused: its first picture shows, and E steps from it (#345)
+- ✅ Long names cut short show in full under the mouse: Folders, the grids, Home, the queue's headings, the player's library (#342)
+- ✅ The resume prompt takes Enter (continue) and Escape (dismiss), from VideoLAN, fitted to the one-button panel
+- ✅ Linux (X11): the cat of the empty player moves
+- ✅ VideoLAN's master merged up to `0e819a81d0` (2026-12-18)
+- ✅ CI: a failed macOS job fails its run; the release tools pair the small updates by version
 
 ### 0.9.9 (2026-12-17)
 

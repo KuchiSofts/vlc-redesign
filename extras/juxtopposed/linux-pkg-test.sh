@@ -82,8 +82,8 @@ packages() {
 packages > /tmp/packages-before.txt
 
 # --- install ----------------------------------------------------------------
-main=$(ls /pkg/vlc-redesign_*.deb /pkg/vlc-redesign-[0-9]*.rpm 2>/dev/null | grep -E "\.$kind\$" | head -n 1)
-tv=$(ls /pkg/vlc-redesign-livetv*."$kind" 2>/dev/null | head -n 1)
+main=$(ls /pkg/vlc-redesign_*.deb /pkg/vlc-redesign-[0-9]*.rpm 2>/dev/null | grep -E "\.$kind\$" | sort -V | tail -n 1)
+tv=$(ls /pkg/vlc-redesign-livetv*."$kind" 2>/dev/null | sort -V | tail -n 1)
 vlc=
 case $kind in
     deb) apt-get install -y -q "$main" "$tv" > "$out/install.log" 2>&1 \
@@ -96,17 +96,17 @@ case $kind in
          rpm -V vlc-redesign vlc-redesign-livetv > "$out/rpm-verify.log" 2>&1 \
             && pass "rpm -V" || fail "rpm -V (rpm-verify.log)"
          vlc=/usr/bin/vlc-redesign ;;
-    appimage) app=$(ls /pkg/vlc-redesign-*-x86_64.AppImage | head -n 1)
+    appimage) app=$(ls /pkg/vlc-redesign-*-x86_64.AppImage | sort -V | tail -n 1)
          install -m 755 "$app" /opt/test.AppImage
          # (no FUSE in a container)
          printf '#!/bin/sh\nexec /opt/test.AppImage --appimage-extract-and-run "$@"\n' > /usr/local/bin/vlc-test
          chmod 755 /usr/local/bin/vlc-test
          vlc=/usr/local/bin/vlc-test
          pass "AppImage copied: $(basename "$app")" ;;
-    tarball) tar -C /opt -xJf "$(ls /pkg/vlc-redesign-*-linux-x86_64.tar.xz | head -n 1)"
+    tarball) tar -C /opt -xJf "$(ls /pkg/vlc-redesign-*-linux-x86_64.tar.xz | sort -V | tail -n 1)"
          vlc=/opt/vlc-redesign/vlc
          pass "tarball unpacked" ;;
-    flatpak) fp=$(ls /pkg/vlc-redesign-*.flatpak | head -n 1)
+    flatpak) fp=$(ls /pkg/vlc-redesign-*.flatpak | sort -V | tail -n 1)
          # (flatpak run talks to the system bus: "Could not connect" without it)
          mkdir -p /run/dbus && dbus-daemon --system --fork
          flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo

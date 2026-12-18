@@ -479,7 +479,7 @@ static BOOL wait_process(DWORD pid)
 
 /* Another VLC of this folder still runs (a second window, a copy Explorer
  * opened): the files it uses can't be replaced under it */
-static BOOL folder_in_use(void)
+static BOOL folder_in_use(BOOL cache_gen)
 {
     HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
     if (snap == INVALID_HANDLE_VALUE)
@@ -489,7 +489,12 @@ static BOOL folder_in_use(void)
     BOOL found = FALSE;
     const size_t n = wcslen(app);
     for (BOOL more = Process32FirstW(snap, &pe); more && !found; more = Process32NextW(snap, &pe)) {
-        if (pe.th32ProcessID == GetCurrentProcessId() || _wcsicmp(pe.szExeFile, L"vlc.exe"))
+        /* (cache_gen: vlc-cache-gen too. After an update it can run on for
+         * minutes with every plugin open, while an antivirus scans them: an
+         * update then set aside files in use, and its cache was overwritten) */
+        if (pe.th32ProcessID == GetCurrentProcessId()
+            || (_wcsicmp(pe.szExeFile, L"vlc.exe")
+                && (!cache_gen || _wcsicmp(pe.szExeFile, L"vlc-cache-gen.exe"))))
             continue;
         HANDLE p = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pe.th32ProcessID);
         if (!p)
@@ -505,12 +510,12 @@ static BOOL folder_in_use(void)
     return found;
 }
 
-/* every VLC of this folder gone, waited for a minute at most */
+/* every VLC (and vlc-cache-gen) of this folder gone, waited for a minute at most */
 static BOOL wait_folder(void)
 {
-    for (int i = 0; i < 600 && folder_in_use(); ++i)
+    for (int i = 0; i < 600 && folder_in_use(TRUE); ++i)
         Sleep(100);
-    return !folder_in_use();
+    return !folder_in_use(TRUE);
 }
 
 static void run_wait(const wchar_t *exe, const wchar_t *cmdline, DWORD ms, DWORD flags)
@@ -692,7 +697,7 @@ int wmain(int argc, wchar_t **argv)
         logf_(L"VLC Redesign is still running: the update waits for the next time");
         /* (asked to open VLC again: it does when none of this folder runs
          * any more; after "Restart now", nothing came back) */
-        HANDLE vlc = again && !folder_in_use() ? relaunch(resume, time) : NULL;
+        HANDLE vlc = again && !folder_in_use(FALSE) ? relaunch(resume, time) : NULL;
         if (vlc)
             CloseHandle(vlc);
         return 3;

@@ -68,17 +68,26 @@ static VOID CALLBACK DllNotified (ULONG reason, const void *data, PVOID opaque)
     InterlockedIncrement (&loads);
 }
 
+/* Milliseconds, without the time the PC was asleep (GetTickCount64 counts
+ * it: woken after a sleep during the scan, it ended at once, no cache) */
+static ULONGLONG Now (void)
+{
+    ULONGLONG t; /* (in 100 ns; it fails only on a bad pointer) */
+    QueryUnbiasedInterruptTime (&t);
+    return t / 10000;
+}
+
 static DWORD WINAPI Watchdog (void *data)
 {
     SetEvent ((HANDLE) data);
     LONG seen = loads;
     /* (the time that passed, not the ticks slept: a busy PC wakes it late) */
-    const ULONGLONG start = GetTickCount64 ();
+    const ULONGLONG start = Now ();
     ULONGLONG last = start;
     for (;;)
     {
         Sleep (TICK_MS);
-        const ULONGLONG now = GetTickCount64 ();
+        const ULONGLONG now = Now ();
         const LONG count = loads;
         if (count != seen)
         {

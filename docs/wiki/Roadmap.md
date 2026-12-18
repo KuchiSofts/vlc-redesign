@@ -10,7 +10,7 @@ Status: ✅ done · 🟡 waiting for the reporter · 🔨 in progress · 📋 to
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-18, 0.9.12 started with VideoLAN's master merged up to `8c0ebc1e4c` (the interface's colours as an attached `Theme`); 0.9.11 published, an update release of the desktop apps: the plugin cache made on Windows when an antivirus slows the plugins down (#346), karaoke DVDs' names and guide mixing, and VideoLAN's master merged up to `25931ecef1`; Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-19, the full-screen crash without a graphics driver fixed; 2026-12-18, 0.9.12 started with VideoLAN's master merged up to `8c0ebc1e4c` (the interface's colours as an attached `Theme`); 0.9.11 published, an update release of the desktop apps: the plugin cache made on Windows when an antivirus slows the plugins down (#346), karaoke DVDs' names and guide mixing, and VideoLAN's master merged up to `25931ecef1`; Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -36,7 +36,7 @@ each reviewed before it is taken.
 - 🟡 Next frame on the first video with a shuttle (#345): the case of a video opened paused fixed in 0.9.10;
   not seen here with real keys in any way of opening; the reporter is asked what the first E does
 - ✅ VideoLAN's master merged up to `8c0ebc1e4c` (2026-12-18): the colours of every screen through the new `Theme`
-- 🟡 A crash in software drawing (no graphics driver, as in Remote Desktop) when the window is resized while a video opens in full screen: being traced
+- ✅ A crash in software drawing (no graphics driver, seen in Windows Sandbox) when a video opens in full screen: fixed (the music cover was still being measured while its view closed; 0 crashes in 20 starts, 5 in 10 before)
 
 And as the issues bring them:
 

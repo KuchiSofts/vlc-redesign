@@ -76,7 +76,8 @@ Thank you to everyone who tested, reported and translated:
   - [@yamtartunga](https://github.com/yamtartunga): the chosen item of a list that was unreadable in the light theme
     ([#266](https://github.com/KuchiSofts/vlc-redesign/issues/266)).
   - [@fredinGit](https://github.com/fredinGit): the frame-step message that blinked with a jog wheel
-    ([#326](https://github.com/KuchiSofts/vlc-redesign/issues/326)).
+    ([#326](https://github.com/KuchiSofts/vlc-redesign/issues/326)), and next frame that failed on a video opened paused
+    ([#345](https://github.com/KuchiSofts/vlc-redesign/issues/345)).
   - [@peteruithoven](https://github.com/peteruithoven): long names cut short with no way to read them in full
     ([#342](https://github.com/KuchiSofts/vlc-redesign/issues/342)).
 - **Code:**

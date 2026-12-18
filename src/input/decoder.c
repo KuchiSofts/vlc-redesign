@@ -2013,6 +2013,15 @@ static void DecoderThread_Flush( vlc_input_decoder_t *p_owner )
 static void Decoder_VideoDrained(vlc_input_decoder_t *owner)
 {
     owner->video.drained = true;
+    /* Drained with no picture ever shown (a paused video that never decoded
+     * one, #345): nothing to wait for, and no vout to ask */
+    if (owner->frames_countdown > 0
+     && (owner->video.vout == NULL || !owner->video.started))
+    {
+        owner->frames_countdown = 0;
+        owner->frames_countdown_quiet = false;
+        return;
+    }
     if (owner->frames_countdown > 0)
     {
         if (unlikely(vout_IsEmpty(owner->video.vout)))
@@ -2135,7 +2144,8 @@ static void *DecoderThread( void *p_data )
                 p_owner->b_idle = true;
                 vlc_cond_signal( &p_owner->wait_acknowledge );
 
-                if (p_owner->cat == VIDEO_ES && p_owner->frames_countdown > 0)
+                if (p_owner->cat == VIDEO_ES && p_owner->frames_countdown > 0
+                 && !p_owner->error) /* (failed: the paused input read on) */
                 {
                     /* next-frames are requested but the FIFO is empty, ask for
                      * more buffering. Not for a subtitle (one shown after a
@@ -3037,6 +3047,15 @@ void vlc_input_decoder_ChangePause( vlc_input_decoder_t *p_owner,
     p_owner->pause_date = i_date;
     p_owner->frames_countdown = 0;
     p_owner->frames_countdown_quiet = false;
+    /* Paused before its first picture (Start paused, a pause during the
+     * start): it decodes that one picture, shown at once. Without it nothing
+     * was shown and a next-frame step failed with "no video found" (#345) */
+    if( b_paused && p_owner->cat == VIDEO_ES && p_owner->p_sout == NULL
+     && ( p_owner->video.vout == NULL || !p_owner->video.started ) )
+    {
+        p_owner->frames_countdown = 1;
+        p_owner->frames_countdown_quiet = true;
+    }
     vlc_fifo_Signal( p_owner->p_fifo );
     vlc_fifo_Unlock( p_owner->p_fifo );
 }

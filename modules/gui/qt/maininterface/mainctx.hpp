@@ -40,6 +40,7 @@
 #include <QMargins>
 #include <QTimer>
 #include <QPointer>
+#include <QJSValue>
 
 #include <atomic>
 #include <memory>
@@ -597,7 +598,12 @@ public:
     // How bright the bright parts of a picture are (the same luminance, of
     // the tenth of its areas that is the brightest), for the texts over a
     // backdrop made of it; -1 for no picture
-    Q_INVOKABLE double imageBrightParts(const QImage &image) const;
+    double imageBrightParts(const QImage &image) const;
+    // imageBrightParts of an item as drawn, at size, given to callback once
+    // the scene graph drew it; never called once the item is gone. (QML's
+    // own grabToImage(callback) leaves its grab a child of the item: the
+    // render thread finished a grab the item had taken with it, a crash.)
+    Q_INVOKABLE void measureBrightParts(QQuickItem *item, const QSize &size, const QJSValue &callback);
 
     Q_INVOKABLE static inline void setCursor(Qt::CursorShape cursor) { QApplication::setOverrideCursor(QCursor(cursor)); }
     Q_INVOKABLE static inline void restoreCursor(void) { QApplication::restoreOverrideCursor(); }

@@ -37,6 +37,7 @@ each reviewed before it is taken.
 - 🟡 Next frame on the first video (#345): the case of a video opened paused fixed in 0.9.10; the reporter's
   confirmation is awaited
 - ✅ VideoLAN's master merged up to `97a997b6d6` (2026-12-18)
+- ✅ Windows: the plugin cache is made even when an antivirus slows the plugins down (#346, by JBWortley)
 
 And as the issues bring them:
 

@@ -24,7 +24,7 @@ DVDs name their titles, chapters and audio tracks. With VideoLAN's work up to 20
 ### Added
 
 - **Karaoke DVDs name their titles, chapters and audio tracks**, and an AC-3 karaoke stream can mix in its guide
-  melody and vocal (Effects and Filters › Audio › Karaoke). From VideoLAN.
+  melody and vocal. From VideoLAN.
 
 ### Fixed
 
@@ -41,8 +41,8 @@ DVDs name their titles, chapters and audio tracks. With VideoLAN's work up to 20
 - VideoLAN's master merged up to `49bbcc214c` (2026-12-18, 1 more commit): an MKV track that fails to start is kept
   with an unknown codec, so the rest of the file still plays.
 - VideoLAN's master merged up to `25931ecef1` (2026-12-18, 11 more commits): karaoke DVDs name their titles, chapters
-  and audio tracks, an AC-3 karaoke stream can mix in its guide melody and vocal (Effects and Filters › Audio ›
-  Karaoke), the DVD reader stays inside its audio and subtitle tables, and the spatial audio mixer uses the front
+  and audio tracks, an AC-3 karaoke stream can mix in its guide melody and vocal (a Karaoke tab in VideoLAN's own
+  effects window, not in the redesign's Effects panel), the DVD reader stays inside its audio and subtitle tables, and the spatial audio mixer uses the front
   channels only when they are there.
 - The local Linux package test takes the package of its container's architecture when the folder holds both.
 - `vlc-cache-gen` on Windows ends once no library has loaded for 90 s (10 minutes at most), not after a fixed

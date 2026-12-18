@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: vlc 4.0.0-dev\n"
 "Report-Msgid-Bugs-To: vlc-devel@videolan.org\n"
-"POT-Creation-Date: 2026-12-17 10:16+0000\n"
+"POT-Creation-Date: 2026-12-18 13:44+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -109,7 +109,7 @@ msgstr ""
 #: include/vlc_config_cat.h:44 src/libvlc-module.c:2050
 #: src/libvlc-module.c:2159
 #: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:315
-#: modules/gui/qt/dialogs/extended/extended.cpp:110
+#: modules/gui/qt/dialogs/extended/extended.cpp:114
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:82
 #: modules/gui/qt/qt.cpp:415
 msgid "Advanced"
@@ -753,57 +753,57 @@ msgstr ""
 msgid "Unknown error"
 msgstr ""
 
-#: src/input/decoder.c:2502
+#: src/input/decoder.c:2512
 msgid "No description for this codec"
 msgstr ""
 
-#: src/input/decoder.c:2504
+#: src/input/decoder.c:2514
 msgid "Codec not supported"
 msgstr ""
 
-#: src/input/decoder.c:2505
+#: src/input/decoder.c:2515
 #, c-format
 msgid "VLC could not decode the format \"%4.4s\" (%s)"
 msgstr ""
 
-#: src/input/decoder.c:2509
+#: src/input/decoder.c:2519
 msgid "Unidentified codec"
 msgstr ""
 
-#: src/input/decoder.c:2510
+#: src/input/decoder.c:2520
 msgid "VLC could not identify the audio or video codec"
 msgstr ""
 
-#: src/input/decoder.c:2518
+#: src/input/decoder.c:2528
 msgid "packetizer"
 msgstr ""
 
-#: src/input/decoder.c:2518
+#: src/input/decoder.c:2528
 msgid "decoder"
 msgstr ""
 
-#: src/input/decoder.c:2525 src/input/decoder.c:3013
+#: src/input/decoder.c:2535 src/input/decoder.c:3023
 #: modules/codec/avcodec/encoder.c:376 modules/codec/avcodec/encoder.c:930
 #: modules/stream_out/es.c:201 modules/stream_out/es.c:224
 msgid "Streaming / Transcoding failed"
 msgstr ""
 
-#: src/input/decoder.c:2526
+#: src/input/decoder.c:2536
 #, c-format
 msgid "VLC could not open the %s module."
 msgstr ""
 
-#: src/input/decoder.c:2686
+#: src/input/decoder.c:2696
 #, c-format
 msgid "Closed captions %u"
 msgstr ""
 
-#: src/input/decoder.c:2687
+#: src/input/decoder.c:2697
 #, c-format
 msgid "DTVCC Closed captions %u"
 msgstr ""
 
-#: src/input/decoder.c:3014
+#: src/input/decoder.c:3024
 msgid "VLC could not open the decoder module."
 msgstr ""
 
@@ -2261,7 +2261,7 @@ msgstr ""
 #: modules/access/v4l2/v4l2.c:65 modules/demux/rawvid.c:46
 #: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:274
 #: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:237
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1378
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1379
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:34
 #: modules/spu/mosaic.c:95 modules/video_output/vmem.c:41
 #: share/lua/http/dialogs/mosaic_window.html:108
@@ -2491,7 +2491,7 @@ msgstr ""
 
 #: src/libvlc-module.c:628
 #: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:252
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:941
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:942
 msgid "Enable"
 msgstr ""
 
@@ -8427,51 +8427,152 @@ msgid ""
 "external media in \"Files and Folders\" section."
 msgstr ""
 
-#: modules/access/dvd_description.h:30
+#: modules/access/dvd_description.h:32
 msgid "Audio for visually impaired"
 msgstr ""
 
-#: modules/access/dvd_description.h:31 modules/access/dvd_description.h:58
+#: modules/access/dvd_description.h:33 modules/access/dvd_description.h:60
 msgid "Director's comments"
 msgstr ""
 
-#: modules/access/dvd_description.h:32
+#: modules/access/dvd_description.h:34
 msgid "Alternate director's comments"
 msgstr ""
 
-#: modules/access/dvd_description.h:47
+#: modules/access/dvd_description.h:49
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:276
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:283
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:299
 msgid "Large"
 msgstr ""
 
-#: modules/access/dvd_description.h:48
+#: modules/access/dvd_description.h:50
 msgid "For children"
 msgstr ""
 
-#: modules/access/dvd_description.h:50
+#: modules/access/dvd_description.h:52
 msgid "Closed caption"
 msgstr ""
 
-#: modules/access/dvd_description.h:51
+#: modules/access/dvd_description.h:53
 msgid "Closed caption (large)"
 msgstr ""
 
-#: modules/access/dvd_description.h:52
+#: modules/access/dvd_description.h:54
 msgid "Closed caption (children)"
 msgstr ""
 
-#: modules/access/dvd_description.h:54
+#: modules/access/dvd_description.h:56
 msgid "Forced caption"
 msgstr ""
 
-#: modules/access/dvd_description.h:59
+#: modules/access/dvd_description.h:61
 msgid "Director's comments (large)"
 msgstr ""
 
-#: modules/access/dvd_description.h:60
+#: modules/access/dvd_description.h:62
 msgid "Director's comments (children)"
+msgstr ""
+
+#: modules/access/dvd_description.h:78
+msgid "Title picture"
+msgstr ""
+
+#: modules/access/dvd_description.h:79
+msgid "Intro"
+msgstr ""
+
+#: modules/access/dvd_description.h:80
+msgid "Song"
+msgstr ""
+
+#: modules/access/dvd_description.h:81
+msgid "First climax"
+msgstr ""
+
+#: modules/access/dvd_description.h:82
+msgid "Second climax"
+msgstr ""
+
+#: modules/access/dvd_description.h:83
+msgid "Male vocal"
+msgstr ""
+
+#: modules/access/dvd_description.h:84
+msgid "Female vocal"
+msgstr ""
+
+#: modules/access/dvd_description.h:85
+msgid "Mixed vocals"
+msgstr ""
+
+#: modules/access/dvd_description.h:86
+msgid "Interlude"
+msgstr ""
+
+#: modules/access/dvd_description.h:87
+msgid "Interlude fade-in"
+msgstr ""
+
+#: modules/access/dvd_description.h:88
+msgid "Interlude fade-out"
+msgstr ""
+
+#: modules/access/dvd_description.h:89
+msgid "First ending"
+msgstr ""
+
+#: modules/access/dvd_description.h:90
+msgid "Second ending"
+msgstr ""
+
+#: modules/access/dvd_description.h:110 modules/access/dvd_description.h:137
+msgid "Karaoke without guide vocal"
+msgstr ""
+
+#: modules/access/dvd_description.h:111
+msgid "Karaoke with separate guide melody"
+msgstr ""
+
+#: modules/access/dvd_description.h:112
+msgid "Karaoke with separate guide vocal"
+msgstr ""
+
+#: modules/access/dvd_description.h:113
+msgid "Karaoke with separate guide melody and vocal"
+msgstr ""
+
+#: modules/access/dvd_description.h:114
+msgid "Karaoke with separate guide vocals"
+msgstr ""
+
+#: modules/access/dvd_description.h:115
+msgid "Karaoke with separate guide melody and vocals"
+msgstr ""
+
+#: modules/access/dvd_description.h:142 modules/audio_filter/karaoke.c:42
+#: modules/demux/xiph_metadata.h:48
+#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:295
+#: modules/gui/qt/dialogs/extended/extended.cpp:98
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:244
+msgid "Karaoke"
+msgstr ""
+
+#: modules/access/dvd_description.h:149
+msgid "Karaoke with guide vocal"
+msgstr ""
+
+#: modules/access/dvd_description.h:157
+msgid "duet"
+msgstr ""
+
+#: modules/access/dvd_description.h:159
+msgid "MC intro"
+msgstr ""
+
+#: modules/access/dvd_description.h:161
+#, c-format
+msgid ", performance %u"
 msgstr ""
 
 #: modules/access/dshow/dshow.cpp:90
@@ -9625,7 +9726,7 @@ msgstr ""
 #: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:271
 #: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:633
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignFolderInfoDialog.qml:64
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1377
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1378
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:33
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:197
 msgid "Size"
@@ -10839,7 +10940,7 @@ msgid "50 Hz"
 msgstr ""
 
 #: modules/access/v4l2/v4l2.c:137
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1129
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1130
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizerPanel.qml:30
 msgid "60 Hz"
 msgstr ""
@@ -11194,19 +11295,19 @@ msgstr ""
 msgid "VNC client access"
 msgstr ""
 
-#: modules/access/wasapi.c:534
+#: modules/access/wasapi.c:525
 msgid "Loopback mode"
 msgstr ""
 
-#: modules/access/wasapi.c:535
+#: modules/access/wasapi.c:526
 msgid "Record an audio rendering endpoint."
 msgstr ""
 
-#: modules/access/wasapi.c:538
+#: modules/access/wasapi.c:529
 msgid "WASAPI"
 msgstr ""
 
-#: modules/access/wasapi.c:539
+#: modules/access/wasapi.c:530
 msgid "Windows Audio Session API input"
 msgstr ""
 
@@ -11792,7 +11893,7 @@ msgstr ""
 
 #: modules/audio_filter/chorus_flanger.c:80
 #: modules/audio_filter/stereo_widen.c:57
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1397
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1398
 msgid "Delay time"
 msgstr ""
 
@@ -11820,7 +11921,7 @@ msgstr ""
 
 #: modules/audio_filter/chorus_flanger.c:89
 #: modules/audio_filter/stereo_widen.c:60
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1398
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1399
 msgid "Feedback gain"
 msgstr ""
 
@@ -12041,13 +12142,29 @@ msgstr ""
 msgid "Gain control filter"
 msgstr ""
 
-#: modules/audio_filter/karaoke.c:33 modules/demux/xiph_metadata.h:48
-#: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:295
-#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:244
-msgid "Karaoke"
+#: modules/audio_filter/karaoke.c:34
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1418
+msgid "Guide melody"
 msgstr ""
 
-#: modules/audio_filter/karaoke.c:34
+#: modules/audio_filter/karaoke.c:35
+msgid ""
+"Keep the guide melody of karaoke streams that carry it on a channel of its "
+"own."
+msgstr ""
+
+#: modules/audio_filter/karaoke.c:37
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1419
+msgid "Guide vocal"
+msgstr ""
+
+#: modules/audio_filter/karaoke.c:38
+msgid ""
+"Keep the guide vocals of karaoke streams that carry them on channels of "
+"their own."
+msgstr ""
+
+#: modules/audio_filter/karaoke.c:43
 #: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:296
 msgid "Simple Karaoke filter"
 msgstr ""
@@ -12276,21 +12393,21 @@ msgstr ""
 
 #: modules/audio_filter/spatializer/spatializer.cpp:62
 #: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:276
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1379
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1380
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:35
 msgid "Wet"
 msgstr ""
 
 #: modules/audio_filter/spatializer/spatializer.cpp:65
 #: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:277
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1380
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1381
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:36
 msgid "Dry"
 msgstr ""
 
 #: modules/audio_filter/spatializer/spatializer.cpp:68
 #: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:278
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1381
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1382
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:37
 msgid "Damp"
 msgstr ""
@@ -12326,7 +12443,7 @@ msgid ""
 msgstr ""
 
 #: modules/audio_filter/stereo_widen.c:64
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1399
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1400
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:40
 msgid "Crossfeed"
 msgstr ""
@@ -12339,7 +12456,7 @@ msgid ""
 msgstr ""
 
 #: modules/audio_filter/stereo_widen.c:68
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1400
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1401
 msgid "Dry mix"
 msgstr ""
 
@@ -12642,11 +12759,11 @@ msgstr ""
 msgid "OpenBSD sndio audio output"
 msgstr ""
 
-#: modules/audio_output/wasapi.c:995
+#: modules/audio_output/wasapi.c:990
 msgid "Use exclusive mode"
 msgstr ""
 
-#: modules/audio_output/wasapi.c:997
+#: modules/audio_output/wasapi.c:992
 msgid ""
 "VLC will have a direct connection of the audio endpoint device. This mode "
 "can be used to reduce the audio latency or to assure that the audio stream "
@@ -12654,7 +12771,7 @@ msgid ""
 "soundcard format is not handled by VLC."
 msgstr ""
 
-#: modules/audio_output/wasapi.c:1005
+#: modules/audio_output/wasapi.c:1000
 msgid "Windows Audio Session API output"
 msgstr ""
 
@@ -12682,7 +12799,7 @@ msgstr ""
 msgid "WaveOut audio output"
 msgstr ""
 
-#: modules/audio_output/waveout.c:709
+#: modules/audio_output/waveout.c:706
 msgid "Microsoft Soundmapper"
 msgstr ""
 
@@ -17744,7 +17861,7 @@ msgstr ""
 #: modules/gui/qt/iptv/qml/TvGroupChips.qml:30
 #: modules/gui/qt/iptv/qml/TvPlayerOverlay.qml:963
 #: modules/gui/qt/medialibrary/qml/HomeDisplay.qml:144
-#: modules/gui/qt/medialibrary/qml/HomePage.qml:598
+#: modules/gui/qt/medialibrary/qml/HomePage.qml:605
 #: modules/gui/qt/player/qml/CompactLibrary.qml:471
 msgid "Favorites"
 msgstr ""
@@ -19098,7 +19215,7 @@ msgid "2 Pass"
 msgstr ""
 
 #: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:256
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1154
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1155
 #: modules/gui/qt/dialogs/extended/qml/EqualizerPanel.qml:126
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizer.qml:192
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizerPanel.qml:30
@@ -19110,40 +19227,40 @@ msgid "Enable dynamic range compressor"
 msgstr ""
 
 #: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:261
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1311
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1333
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1355
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1312
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1334
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1356
 msgid "RMS/peak"
 msgstr ""
 
 #: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:262
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1312
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1334
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1356
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1313
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1335
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1357
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:27
 msgid "Attack"
 msgstr ""
 
 #: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:263
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1313
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1335
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1357
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1314
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1336
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1358
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:28
 msgid "Release"
 msgstr ""
 
 #: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:264
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1314
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1336
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1358
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1315
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1337
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1359
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:29
 msgid "Threshold"
 msgstr ""
 
 #: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:265
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1315
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1337
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1359
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1316
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1338
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1360
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:30
 msgid "Ratio"
 msgstr ""
@@ -19174,12 +19291,12 @@ msgid "Maximum level"
 msgstr ""
 
 #: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:306
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1414
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1456
 msgid "Adjust pitch"
 msgstr ""
 
 #: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:307
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1423
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1465
 msgid "Adjust pan"
 msgstr ""
 
@@ -19190,7 +19307,7 @@ msgstr ""
 
 #: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:317
 #: modules/gui/macosx/preferences/VLCAudioPreferencesController.m:47
-#: modules/gui/qt/dialogs/extended/extended.cpp:114
+#: modules/gui/qt/dialogs/extended/extended.cpp:118
 msgid "Audio Effects"
 msgstr ""
 
@@ -19454,13 +19571,13 @@ msgid "hr"
 msgstr ""
 
 #: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:88
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1484
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1526
 #: modules/gui/qt/qt.cpp:432
 msgid "Audio/Video"
 msgstr ""
 
 #: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:89
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1488
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1530
 msgid "Audio track synchronization:"
 msgstr ""
 
@@ -19479,7 +19596,7 @@ msgid "A positive value means that the audio is ahead of the video"
 msgstr ""
 
 #: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:92
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1496
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1538
 msgid "Subtitles/Video"
 msgstr ""
 
@@ -19492,7 +19609,7 @@ msgid "A positive value means that the subtitles are ahead of the video"
 msgstr ""
 
 #: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:96
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1516
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1558
 msgid "Subtitle speed:"
 msgstr ""
 
@@ -19502,26 +19619,26 @@ msgid "fps"
 msgstr ""
 
 #: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:98
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1530
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1572
 msgid "Subtitle duration factor:"
 msgstr ""
 
 #: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:106
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1664
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1706
 msgid ""
 "Extend subtitle duration by this value.\n"
 "Set 0 to disable."
 msgstr ""
 
 #: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:110
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1669
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1711
 msgid ""
 "Multiply subtitle duration by this value.\n"
 "Set 0 to disable."
 msgstr ""
 
 #: modules/gui/macosx/panels/VLCTrackSynchronizationWindowController.m:114
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1674
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1716
 msgid ""
 "Recalculate subtitle duration according\n"
 "to their content and this value.\n"
@@ -19529,7 +19646,7 @@ msgid ""
 msgstr ""
 
 #: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:264
-#: modules/gui/qt/dialogs/extended/extended.cpp:126
+#: modules/gui/qt/dialogs/extended/extended.cpp:130
 msgid "Video Effects"
 msgstr ""
 
@@ -20896,12 +21013,12 @@ msgid "VLC Debug Log (%s).txt"
 msgstr ""
 
 #: modules/gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m:247
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1312
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1313
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1334
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1314
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1335
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1356
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1336
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1357
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1358
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:27
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:28
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:38
@@ -21502,7 +21619,7 @@ msgstr ""
 
 #: modules/gui/qt/dialogs/bookmarks/bookmarks.cpp:67
 #: modules/gui/qt/dialogs/epg/epg.cpp:91
-#: modules/gui/qt/dialogs/extended/extended.cpp:148
+#: modules/gui/qt/dialogs/extended/extended.cpp:152
 #: modules/gui/qt/dialogs/help/help.cpp:70
 #: modules/gui/qt/dialogs/help/help.cpp:422
 #: modules/gui/qt/dialogs/mediainfo/mediainfo.cpp:79
@@ -22196,30 +22313,30 @@ msgstr ""
 msgid "Stereo Widener"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended.cpp:129
+#: modules/gui/qt/dialogs/extended/extended.cpp:133
 msgid "Synchronization"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended.cpp:134
+#: modules/gui/qt/dialogs/extended/extended.cpp:138
 msgid "v4l2 controls"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended.cpp:143
+#: modules/gui/qt/dialogs/extended/extended.cpp:147
 #: modules/gui/qt/dialogs/preferences/preferences.cpp:89
 msgid "&Save"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:374
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:375
 #: modules/spu/logo.c:47
 msgid "Logo filenames"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:387
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:388
 #: modules/video_filter/erase.c:53
 msgid "Image mask"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:621
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:622
 msgid ""
 "No v4l2 instance found.\n"
 "Please check that the device has been opened with VLC and is playing.\n"
@@ -22227,7 +22344,6 @@ msgid ""
 "Controls will automatically appear here."
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1129
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1130
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1131
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1132
@@ -22237,7 +22353,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1136
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1137
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1138
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1142
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1139
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1143
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1144
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1145
@@ -22247,16 +22363,17 @@ msgstr ""
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1149
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1150
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1151
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1154
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1314
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1316
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1152
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1155
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1315
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1317
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1336
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1338
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1318
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1337
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1339
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1358
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1360
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1340
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1359
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1361
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1362
 #: modules/gui/qt/dialogs/extended/qml/EqualizerPanel.qml:127
 #: modules/gui/qt/dialogs/extended/qml/EqualizerPanel.qml:143
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:29
@@ -22265,116 +22382,116 @@ msgstr ""
 msgid "dB"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1130
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1131
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizerPanel.qml:30
 msgid "170 Hz"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1131
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1132
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizerPanel.qml:30
 msgid "310 Hz"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1132
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1133
 #: modules/gui/qt/dialogs/preferences/qml/SettingsEqualizerPanel.qml:31
 msgid "600 Hz"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1133
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1147
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1134
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1148
 msgid "1 KHz"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1134
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1135
 msgid "3 KHz"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1135
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1136
 msgid "6 KHz"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1136
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1137
 msgid "12 KHz"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1137
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1138
 msgid "14 KHz"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1138
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1151
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1139
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1152
 msgid "16 KHz"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1142
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1143
 msgid "31 Hz"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1143
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1144
 msgid "63 Hz"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1144
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1145
 msgid "125 Hz"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1145
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1146
 msgid "250 Hz"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1146
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1147
 msgid "500 Hz"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1148
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1149
 msgid "2 KHz"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1149
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1150
 msgid "4 KHz"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1150
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1151
 msgid "8 KHz"
-msgstr ""
-
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1316
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1338
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1360
-msgid ""
-"Knee\n"
-"radius"
 msgstr ""
 
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1317
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1339
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1361
 msgid ""
+"Knee\n"
+"radius"
+msgstr ""
+
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1318
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1340
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1362
+msgid ""
 "Makeup\n"
 "gain"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1458
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1500
 msgid "(Hastened)"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1460
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1502
 msgid "(Delayed)"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1499
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1541
 msgid "Subtitle track synchronization"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1505
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1547
 msgid "Primary subtitle track:"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1505
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1547
 msgid "Secondary subtitle track:"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1547
+#: modules/gui/qt/dialogs/extended/extended_panels.cpp:1589
 msgid "Eject the disc"
 msgstr ""
 
@@ -25292,7 +25409,7 @@ msgstr ""
 #: modules/gui/qt/medialibrary/qml/MusicGenres.qml:311
 #: modules/gui/qt/medialibrary/qml/MusicTracksDisplay.qml:134
 #: modules/gui/qt/medialibrary/qml/VideoAll.qml:259
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:692
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:699
 msgid "No results"
 msgstr ""
 
@@ -28714,13 +28831,13 @@ msgstr ""
 
 #: modules/gui/qt/medialibrary/qml/HomeDisplay.qml:96
 #: modules/gui/qt/medialibrary/qml/HomePage.qml:285
-#: modules/gui/qt/player/qml/ResumeDialog.qml:145
+#: modules/gui/qt/player/qml/ResumeDialog.qml:170
 #: modules/gui/qt/player/qml/CompactLibrary.qml:468
 msgid "Continue Watching"
 msgstr ""
 
 #: modules/gui/qt/medialibrary/qml/HomeDisplay.qml:176
-#: modules/gui/qt/medialibrary/qml/HomePage.qml:702
+#: modules/gui/qt/medialibrary/qml/HomePage.qml:709
 #: modules/gui/qt/player/qml/CompactLibrary.qml:472
 msgid "New Videos"
 msgstr ""
@@ -28732,7 +28849,7 @@ msgid "Listen Again"
 msgstr ""
 
 #: modules/gui/qt/medialibrary/qml/HomeDisplay.qml:299
-#: modules/gui/qt/medialibrary/qml/HomePage.qml:801
+#: modules/gui/qt/medialibrary/qml/HomePage.qml:808
 #: modules/gui/qt/player/qml/CompactLibrary.qml:473
 msgid "New Music"
 msgstr ""
@@ -29158,15 +29275,15 @@ msgstr ""
 msgid "Pin to Sidebar"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:767
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:781
 msgid "No media matches the search"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:768
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:782
 msgid "The library has no folders yet"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:769
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:783
 msgid "No media in this folder"
 msgstr ""
 
@@ -30523,15 +30640,15 @@ msgstr ""
 msgid "Playing"
 msgstr ""
 
-#: modules/gui/qt/player/qml/ResumeDialog.qml:45
+#: modules/gui/qt/player/qml/ResumeDialog.qml:46
 msgid "Resume dialog"
 msgstr ""
 
-#: modules/gui/qt/player/qml/ResumeDialog.qml:134
+#: modules/gui/qt/player/qml/ResumeDialog.qml:159
 msgid "You’ve watched till %1 already."
 msgstr ""
 
-#: modules/gui/qt/player/qml/ResumeDialog.qml:136
+#: modules/gui/qt/player/qml/ResumeDialog.qml:161
 msgid "Continue where you left off?"
 msgstr ""
 
@@ -31360,15 +31477,15 @@ msgstr ""
 msgid "Add files to the queue"
 msgstr ""
 
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:693
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:700
 msgid "No content yet"
 msgstr ""
 
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:711
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:718
 msgid "Drag & Drop some content here!"
 msgstr ""
 
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:776
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:783
 msgid "Play queue"
 msgstr ""
 

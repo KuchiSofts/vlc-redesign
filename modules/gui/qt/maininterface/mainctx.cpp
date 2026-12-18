@@ -96,6 +96,7 @@
 
 #include <QQmlProperty>
 #include <QQuickWindow>
+#include <QQuickItemGrabResult>
 
 #include <QWindow>
 #include <QScreen>
@@ -1478,6 +1479,29 @@ double MainCtx::imageBrightParts(const QImage &image) const
     std::nth_element(areas.begin(), areas.begin() + nth, areas.begin() + count);
     msg_Dbg(p_intf, "bright parts of the artwork: %.3f", areas[nth]);
     return areas[nth];
+}
+
+void MainCtx::measureBrightParts(QQuickItem *item, const QSize &size, const QJSValue &callback)
+{
+    if (!item || !callback.isCallable())
+        return;
+    // The C++ grab: shared and no child of the item, so the item may go
+    // meanwhile (as the music view does once a video shows). Kept here until
+    // ready (Qt 6.12's render thread also takes its own reference); a grab
+    // that never completes (no frame drawn again) lives until MainCtx goes
+    QSharedPointer<QQuickItemGrabResult> grab = item->grabToImage(size);
+    if (!grab)
+        return;
+    QQuickItemGrabResult *result = grab.get();
+    const QPointer<QQuickItem> guard(item);
+    auto keep = std::make_shared<QSharedPointer<QQuickItemGrabResult>>(std::move(grab));
+    connect(result, &QQuickItemGrabResult::ready, this, [this, keep, guard, callback]() mutable {
+        const double bright = guard ? imageBrightParts((*keep)->image()) : -1;
+        // let go after its signal, not inside the grab's own event
+        QMetaObject::invokeMethod(this, [held = std::move(*keep)] {}, Qt::QueuedConnection);
+        if (guard && bright >= 0)
+            callback.call({ QJSValue(bright) });
+    }, Qt::SingleShotConnection);
 }
 
 bool MainCtx::isHotkeyFree(Qt::Key key, Qt::KeyboardModifiers modifiers) const

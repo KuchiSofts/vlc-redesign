@@ -35,6 +35,8 @@ each reviewed before it is taken.
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
 - 🟡 Frame stepping with a key held (#326): fixed in 0.9.9; the reporter's confirmation is awaited
 - ✅ VideoLAN's master merged up to `7cc2e5cdad` (2026-12-17)
+- ✅ Long names cut short show in full under the mouse (#342)
+- ✅ Next frame (E) on a video opened paused (#345)
 
 And as the issues bring them:
 

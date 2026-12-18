@@ -80,18 +80,19 @@ strip_package() {
     # (<path>.map: sorted, demangled), so that the offsets in a crash dump of
     # the stripped package can still be named
     if [ -n "${SYMBOLS:-}" ]; then
-        # (read from a copy without its DWARF: nm of the interface's whole
-        # debug build gave nothing, so its crashes could not be named; an
-        # empty map is said in the log)
+        # (read once its DWARF is gone, which the strip below removes anyway:
+        # nm of the interface's whole debug build gave nothing, so its
+        # crashes could not be named. An empty map is said in the log, and
+        # never stops the build)
         (cd /build/package && find . -type f \( -name '*.dll' -o -name '*.exe' \)) | while read -r f; do
             mkdir -p "$SYMBOLS/$(dirname "$f")"
-            $triplet-strip --strip-debug -o /tmp/symbols.bin "/build/package/$f" \
-                || cp "/build/package/$f" /tmp/symbols.bin
-            $triplet-nm -C -n --defined-only /tmp/symbols.bin 2>/tmp/symbols.err \
-                | grep -E '^[0-9a-f]+ [Tt] ' > "$SYMBOLS/$f.map" || true
+            $triplet-strip --strip-debug "/build/package/$f" || true
+            $triplet-nm -C -n --defined-only "/build/package/$f" \
+                >/tmp/symbols.txt 2>/tmp/symbols.err && rc=0 || rc=$?
+            grep -E '^[0-9a-f]+ [Tt] ' /tmp/symbols.txt > "$SYMBOLS/$f.map" || true
             [ -s "$SYMBOLS/$f.map" ] \
-                || echo "No symbols for $f: $(head -c 300 /tmp/symbols.err)"
-            rm -f /tmp/symbols.bin /tmp/symbols.err
+                || echo "No symbols for $f (nm exit $rc): $(head -c 300 /tmp/symbols.err)"
+            rm -f /tmp/symbols.txt /tmp/symbols.err
         done
     fi
     find /build/package -type f \( -name '*.dll' -o -name '*.exe' \)         -exec $triplet-strip --strip-unneeded {} +

@@ -364,6 +364,16 @@ T.ItemDelegate {
             Layout.topMargin: root.titleTopMargin
             Layout.alignment: root.textAlignHCenter ? Qt.AlignCenter : Qt.AlignLeft
 
+            // (#342) a name cut short shows in full under the mouse: episodes
+            // of a series differ only at the end of a long name
+            T.ToolTip.delay: VLCStyle.delayToolTipAppear
+            T.ToolTip.text: titleLabel.text
+            T.ToolTip.visible: titleHover.hovered && titleTextRect.requiredTextWidth > titleLabel.width
+
+            HoverHandler {
+                id: titleHover
+            }
+
             Widgets.ListLabel {
                 id: titleLabel
                 font.pixelSize: root.titleFontPixelSize

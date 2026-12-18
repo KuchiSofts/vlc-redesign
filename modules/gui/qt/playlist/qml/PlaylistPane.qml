@@ -577,6 +577,13 @@ T.Pane {
                     font.pixelSize: VLCStyle.dp(13, VLCStyle.scale)
                     elide: Text.ElideMiddle
                     horizontalAlignment: Text.AlignLeft
+                    // (#342) a name cut short shows in full under the mouse
+                    T.ToolTip.delay: VLCStyle.delayToolTipAppear
+                    T.ToolTip.text: text
+                    T.ToolTip.visible: folderHeadingHover.hovered && truncated
+                    HoverHandler {
+                        id: folderHeadingHover
+                    }
                 }
             }
 

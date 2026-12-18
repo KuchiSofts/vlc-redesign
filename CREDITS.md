@@ -77,6 +77,8 @@ Thank you to everyone who tested, reported and translated:
     ([#266](https://github.com/KuchiSofts/vlc-redesign/issues/266)).
   - [@fredinGit](https://github.com/fredinGit): the frame-step message that blinked with a jog wheel
     ([#326](https://github.com/KuchiSofts/vlc-redesign/issues/326)).
+  - [@peteruithoven](https://github.com/peteruithoven): long names cut short with no way to read them in full
+    ([#342](https://github.com/KuchiSofts/vlc-redesign/issues/342)).
 - **Code:**
   - [@SHR1F](https://github.com/SHR1F): the restored full screen held from the start
     ([#49](https://github.com/KuchiSofts/vlc-redesign/pull/49)), video without waiting for the graphics driver's warm-up

@@ -568,6 +568,13 @@ Widgets.PageExt {
                             // to left layout), whatever the script of the name
                             horizontalAlignment: Text.AlignLeft
                             elide: Text.ElideMiddle
+                            // (#342) a name cut short shows in full under the mouse
+                            T.ToolTip.delay: VLCStyle.delayToolTipAppear
+                            T.ToolTip.text: text
+                            T.ToolTip.visible: folderNameHover.hovered && truncated
+                            HoverHandler {
+                                id: folderNameHover
+                            }
                             color: VLCStyle.redesign.color(VLCStyle.redesign.textSecondary, "#4d4d4d")
                             font.family: VLCStyle.redesign.fontFamily
                             font.pixelSize: VLCStyle.dp(16, VLCStyle.scale)

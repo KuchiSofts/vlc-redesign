@@ -18,6 +18,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 ### Fixed
 
 - **Linux (X11): the cat of the empty player moves**: it stood still there.
+- **A long name cut short shows in full under the mouse**: the cards and rows of Folders, the cards of the other
+  grids, Home's folders, the queue's folder headings and the player's library panel (#342, @peteruithoven).
 
 ### Technical
 

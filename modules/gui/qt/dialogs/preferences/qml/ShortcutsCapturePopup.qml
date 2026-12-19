@@ -43,6 +43,9 @@ Popup {
     onOpened: keyInput.forceActiveFocus(Qt.PopupFocusReason)
     // the window lets the wheel with Ctrl come here (not the zoom)
     onOpenedChanged: MainCtx.wheelCapture = opened
+    // (never left set: the window gives the capture the wheel with Ctrl and
+    // the mouse's side buttons while it is)
+    Component.onDestruction: if (opened) MainCtx.wheelCapture = false
     background: Rectangle {
         color: VLCStyle.redesign.color("#1b1b1b", "#ababaa")
         // the frame of the main window

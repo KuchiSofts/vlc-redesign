@@ -2334,6 +2334,8 @@ bool MainCtx::wheelKeyAction(int vlcKey, const QPointF &scenePos, bool apply)
 
 bool MainCtx::takeMouseKey(Qt::Key key, Qt::KeyboardModifiers modifiers)
 {
+    // (not held back while a text field has the keys, as a key is: a mouse
+    // button on the video types nothing)
     modifiers &= Qt::ControlModifier | Qt::AltModifier | Qt::ShiftModifier | Qt::MetaModifier;
     QKeyEvent event(QEvent::KeyPress, key, modifiers);
     const int vlcKey = qtEventToVLCKey(&event);

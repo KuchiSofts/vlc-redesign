@@ -35,6 +35,12 @@ public:
     explicit InterfaceWindowHandler(qt_intf_t *_p_intf, MainCtx* mainCtx, QWindow* window, QObject *parent = nullptr);
     virtual ~InterfaceWindowHandler();
 
+    // (#361) The window of the interface's items, where it is not the
+    // interface's own window (the platform compositor, every macOS build:
+    // the items are in a child window, and the mouse goes to it): the capture
+    // of the shortcuts editor takes the mouse's side buttons there too
+    void watchCaptureButtons(QObject* itemsWindow);
+
 public slots:
     virtual void onVideoEmbedChanged( bool embed );
 

@@ -25,9 +25,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 - Version 0.9.14 started (VLC_REDESIGN_VERSION).
 - #361: the shortcuts editor takes the mouse's Back and Forward buttons as the Browser Back and Browser Forward
-  keys (no new text), wherever the pointer is in the window (the window's event filter). In the player and with
-  its controls hidden the button does what that key does (`MainCtx::takeMouseKey`): Live TV's keys, the subtitles'
-  size and the interface's zoom as from the keyboard, any other action through the hotkeys.
+  keys (no new text), wherever the pointer is (an event filter on the window that gets the mouse: the items' own
+  child window on macOS). In the player and with its controls hidden the button does what that key does
+  (`MainCtx::takeMouseKey`): the subtitles' size and the interface's zoom as from the keyboard, any other action
+  through the hotkeys. The player asks Live TV's assigned keys first (not with the controls hidden, as the keys).
 - VideoLAN's master merged up to `7f7eceeab0` (2026-12-19, 1 commit, read before the merge): the mysofa contrib
   (the HRTF files of the headphones mode) updated to 1.3.4. It reaches the Windows and macOS packages through
   VideoLAN's prebuilt contrib archive.

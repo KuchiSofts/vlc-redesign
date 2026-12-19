@@ -20,8 +20,9 @@ has a filter: *All Fields* / *Action* / *Hotkey* / *Global Hotkey*.
 - The mouse's **Back** and **Forward** side buttons can be given to an action too: click the key field, then press
   the side button. It is listed as *Browser Back* or *Browser Forward*, the keys these buttons stand for. In the
   player the button then does that action (a jump backward or forward, for example), also with the player's
-  controls hidden. Without one, Back leaves the player as before. In the library the two buttons keep moving
-  between the pages. Not for global hotkeys.
+  controls hidden (except Live TV's actions, which need the controls, as with their keys). Without one, Back
+  leaves the player as before. In the library the two buttons keep moving between the pages. Not for global
+  hotkeys.
 - A key already used by another action asks *This key is assigned to … Replace that assignment?*.
 - **Save** keeps the changes; they apply at once, global hotkeys included.
 

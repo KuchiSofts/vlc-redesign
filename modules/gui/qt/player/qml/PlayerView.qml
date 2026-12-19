@@ -1454,13 +1454,23 @@ FocusScope {
         }
     }
 
+    // The mouse's Back and Forward buttons. With an action of the user's
+    // choice on the Browser Back or Browser Forward key (the shortcuts
+    // editor takes these buttons as those keys, #361): that action, as from
+    // the keyboard. Else Back leaves the player, as it always did
     MouseArea {
         anchors.fill: parent
-        acceptedButtons: Qt.BackButton
+        acceptedButtons: Qt.BackButton | Qt.ForwardButton
         propagateComposedEvents: true
         cursorShape: undefined
-        onClicked: {
-            MainCtx.playerView = false
+        onClicked: (mouse) => {
+            const key = mouse.button === Qt.BackButton ? Qt.Key_Back : Qt.Key_Forward
+            const modifiers = mouse.modifiers & (Qt.ControlModifier | Qt.AltModifier
+                                                 | Qt.ShiftModifier | Qt.MetaModifier)
+            if (!MainCtx.isHotkeyFree(key, modifiers))
+                MainCtx.sendHotkey(key, modifiers)
+            else if (mouse.button === Qt.BackButton)
+                MainCtx.playerView = false
         }
     }
 

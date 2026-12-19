@@ -61,11 +61,21 @@ Popup {
             capturePopup.cancel()
         }
         // Ctrl (Alt, Shift) and a turn of the wheel: a key of the wheel (a
-        // whole step, once: a touchpad sends many small ones)
+        // whole step, once: a touchpad sends many small ones).
+        // The mouse's Back and Forward buttons: the Browser Back and Browser
+        // Forward keys, which they are to the player (PlayerView.qml, #361)
         MouseArea {
             anchors.fill: parent
-            acceptedButtons: Qt.NoButton
+            acceptedButtons: Qt.BackButton | Qt.ForwardButton
             property int turned: 0
+            onClicked: (mouse) => {
+                // (not for a global hotkey: the system's keys, no mouse button)
+                if (capturePopup.captureGlobal || capturePopup.conflictAction.length > 0)
+                    return
+                capturePopup.keyCaptured(mouse.button === Qt.BackButton ? Qt.Key_Back : Qt.Key_Forward,
+                                         mouse.modifiers & (Qt.ControlModifier | Qt.AltModifier
+                                                            | Qt.ShiftModifier | Qt.MetaModifier))
+            }
             onWheel: (wheel) => {
                 wheel.accepted = true
                 const modifiers = wheel.modifiers & (Qt.ControlModifier | Qt.AltModifier

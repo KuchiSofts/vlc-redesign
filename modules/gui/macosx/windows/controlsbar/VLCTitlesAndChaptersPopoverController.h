@@ -1,7 +1,7 @@
 /*****************************************************************************
- * VLCLibraryWindowAbstractSidebarViewController.h: MacOS X interface module
+ * VLCTitlesAndChaptersPopoverController.h: MacOS X interface module
  *****************************************************************************
- * Copyright (C) 2024 VLC authors and VideoLAN
+ * Copyright (C) 2026 VLC authors and VideoLAN
  *
  * Authors: Claudio Cambra <developer@claudiocambra.com>
  *
@@ -20,23 +20,11 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
  *****************************************************************************/
 
-#import <Cocoa/Cocoa.h>
-
-#import "library/VLCLibraryWindowSidebarChildViewController.h"
+#import "VLCPlaybackSettingsPopoverController.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
-@class VLCLibraryWindow;
-
-@interface VLCLibraryWindowAbstractSidebarViewController : NSViewController<VLCLibraryWindowSidebarChildViewController>
-
-@property (readonly, weak) VLCLibraryWindow *libraryWindow;
-@property (readwrite, weak) IBOutlet NSBox *titleSeparator;
-
-- (instancetype)initWithLibraryWindow:(VLCLibraryWindow *)libraryWindow
-                              nibName:(NSString *)nibName;
-- (void)updateColorsBasedOnAppearance:(NSAppearance *)appearance;
-
+@interface VLCTitlesAndChaptersPopoverController : VLCPlaybackSettingsPopoverController <NSTableViewDataSource>
 @end
 
 NS_ASSUME_NONNULL_END

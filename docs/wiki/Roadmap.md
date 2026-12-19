@@ -10,7 +10,7 @@ Status: ✅ done · 🟡 waiting for the reporter · 🔨 in progress · 📋 to
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-19, 0.9.12 published, an update release of the desktop apps: no crash when a video starts in full screen without a graphics driver, the keys in the debug log for #345, and VideoLAN's master merged up to `8c0ebc1e4c` (the interface's colours as an attached `Theme`); Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-19, 0.9.13 started with VideoLAN's master merged up to `9d33b3a54c`; 0.9.12 published, an update release of the desktop apps: no crash when a video starts in full screen without a graphics driver, the keys in the debug log for #345, and VideoLAN's master merged up to `8c0ebc1e4c` (the interface's colours as an attached `Theme`); Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -32,10 +32,11 @@ each reviewed before it is taken.
 - 🟡 macOS: the player stops answering the mouse (#282): three causes fixed in 0.9.4 and 0.9.5; the
   reporter's confirmation is awaited
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
+- ✅ VideoLAN's master merged up to `9d33b3a54c` (2026-12-19)
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
 - 🟡 Next frame on the first video with a shuttle (#345): the case of a video opened paused fixed in 0.9.10;
-  not seen here with real keys in any way of opening, nor with six ways a program can send E; the debug log now
-  shows what each key came as, for the reporter's shuttle
+  not seen here with real keys in any way of opening, nor with six ways a program can send E; since 0.9.12 the debug
+  log shows what each key came as; the reporter is asked for that log of the shuttle
 
 And as the issues bring them:
 

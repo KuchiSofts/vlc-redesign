@@ -32,7 +32,6 @@
 #import "library/VLCInputItem.h"
 #import "library/VLCLibraryDataTypes.h"
 #import "library/VLCLibraryWindow.h"
-#import "library/VLCLibraryWindowSidebarRootViewController.h"
 #import "library/VLCLibraryWindowSplitViewController.h"
 
 #import "main/VLCMain.h"
@@ -148,6 +147,7 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
 @property (readwrite, weak) IBOutlet NSStackView *trailingPlaybackControls;
 @property (readwrite, weak) IBOutlet NSView *trailingPlaybackSpacer;
 @property (readwrite, weak) IBOutlet NSStackView *seekControlsStack;
+@property (readwrite, weak) IBOutlet NSView *titlesAndChaptersHost;
 @property (readwrite, weak) IBOutlet NSView *playbackRateHost;
 @property (readonly) BOOL classic;
 @property (readwrite) BOOL voutTaken;
@@ -224,7 +224,7 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
             [self setupPlaybackControlsGlass];
 #endif
         }
-        [self setupPlaybackRateButton];
+        [self setupStandalonePlaybackButtons];
     }
 
     BOOL floatOnTopActive = NO;
@@ -239,7 +239,6 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
     _autohideControls = YES;
 
     [self setDisplayLibraryControls:NO];
-    [self updatePlayQueueToggleState];
     [self updateLibraryControls];
 
     _returnButtonBottomConstraint = [NSLayoutConstraint constraintWithItem:_returnButton
@@ -356,6 +355,12 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
     [self setupTransportControlsGlass];
     [self setupGlassForControlView:self.seekControlsStack];
 
+    NSButton * const titlesAndChaptersButton = self.controlsBar.titlesAndChaptersButton;
+    titlesAndChaptersButton.bezelStyle = NSBezelStyleGlass;
+    titlesAndChaptersButton.borderShape = NSControlBorderShapeCircle;
+    titlesAndChaptersButton.bordered = YES;
+    titlesAndChaptersButton.showsBorderOnlyWhileMouseInside = NO;
+
     NSButton * const rateButton = self.controlsBar.playbackRateButton;
     rateButton.bezelStyle = NSBezelStyleGlass;
     rateButton.borderShape = NSControlBorderShapeCapsule;
@@ -471,28 +476,33 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
 }
 #endif
 
-- (void)setupPlaybackRateButton
+- (void)setupStandalonePlaybackButtons
 {
-    NSView * const host = self.playbackRateHost;
-    NSView * const spacer = self.trailingPlaybackSpacer;
-    NSLayoutConstraint * const trailingConstraint =
-        [host.trailingAnchor constraintEqualToAnchor:spacer.trailingAnchor
-                                            constant:-VLCUIUnits.smallSpacing];
-    trailingConstraint.active = YES;
+    NSView * const leading = self.leadingPlaybackSpacer;
+    NSView * const trailing = self.trailingPlaybackSpacer;
+    const CGFloat spacing = VLCUIUnits.smallSpacing;
+    [NSLayoutConstraint activateConstraints:@[
+        [self.titlesAndChaptersHost.leadingAnchor constraintEqualToAnchor:leading.leadingAnchor constant:spacing],
+        [self.playbackRateHost.trailingAnchor constraintEqualToAnchor:trailing.trailingAnchor constant:-spacing]
+    ]];
 
-    spacer.postsFrameChangedNotifications = YES;
-    [NSNotificationCenter.defaultCenter addObserver:self
-                                           selector:@selector(updatePlaybackRateButtonVisibility:)
-                                               name:NSViewFrameDidChangeNotification
-                                             object:spacer];
-    [self updatePlaybackRateButtonVisibility:nil];
+    for (NSView * const spacer in @[leading, trailing]) {
+        spacer.postsFrameChangedNotifications = YES;
+        [NSNotificationCenter.defaultCenter addObserver:self
+                                               selector:@selector(updateStandalonePlaybackButtonVisibility:)
+                                                   name:NSViewFrameDidChangeNotification
+                                                 object:spacer];
+    }
+    [self updateStandalonePlaybackButtonVisibility:nil];
 }
 
-- (void)updatePlaybackRateButtonVisibility:(NSNotification *)notification
+- (void)updateStandalonePlaybackButtonVisibility:(NSNotification *)notification
 {
-    NSView * const host = self.playbackRateHost;
-    const CGFloat availableWidth = NSWidth(self.trailingPlaybackSpacer.frame);
-    host.hidden = availableWidth < NSWidth(host.frame) + VLCUIUnits.smallSpacing;
+    const CGFloat spacing = VLCUIUnits.smallSpacing;
+    self.titlesAndChaptersHost.hidden =
+        NSWidth(self.leadingPlaybackSpacer.frame) < NSWidth(self.titlesAndChaptersHost.frame) + spacing;
+    self.playbackRateHost.hidden =
+        NSWidth(self.trailingPlaybackSpacer.frame) < NSWidth(self.playbackRateHost.frame) + spacing;
 }
 
 - (void)setupTransportButtonStack
@@ -793,7 +803,6 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
     }
 
     [self stopAutohideTimer];
-    [self updatePlayQueueToggleState];
     [self updateLibraryControls];
 
     if (self.classic) {
@@ -826,15 +835,6 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
     _playQueueButton.hidden = !displayLibraryControls;
     for (NSLayoutConstraint * const constraint in _playbackTitleButtonConstraints) {
         constraint.active = displayLibraryControls;
-    }
-}
-
-- (void)updatePlayQueueToggleState
-{
-    VLCLibraryWindow * const libraryWindow = (VLCLibraryWindow*)self.view.window;
-    if (libraryWindow != nil && _displayLibraryControls) {
-        const BOOL sidebarCollapsed = libraryWindow.splitViewController.multifunctionSidebarItem.isCollapsed;
-        self.playQueueButton.state = sidebarCollapsed ? NSControlStateValueOff : NSControlStateValueOn;
     }
 }
 
@@ -1013,7 +1013,7 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
 {
     VLCLibraryWindow * const libraryWindow = (VLCLibraryWindow*)self.view.window;
     if (libraryWindow != nil) {
-        [libraryWindow.splitViewController toggleMultifunctionSidebar:self];
+        [libraryWindow.splitViewController togglePlayQueueSidebar:self];
     }
 }
 

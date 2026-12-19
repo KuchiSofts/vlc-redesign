@@ -263,10 +263,6 @@ libmacosx_plugin_la_SOURCES = \
 	gui/macosx/library/VLCLibraryWindow.m \
 	gui/macosx/library/VLCLibraryWindowController.h \
 	gui/macosx/library/VLCLibraryWindowController.m \
-	gui/macosx/library/VLCLibraryWindowAbstractSidebarViewController.h \
-	gui/macosx/library/VLCLibraryWindowAbstractSidebarViewController.m \
-	gui/macosx/library/VLCLibraryWindowChaptersSidebarViewController.h \
-	gui/macosx/library/VLCLibraryWindowChaptersSidebarViewController.m \
 	gui/macosx/library/VLCLibraryWindowNavigationSidebarOutlineView.h \
 	gui/macosx/library/VLCLibraryWindowNavigationSidebarOutlineView.m \
 	gui/macosx/library/VLCLibraryWindowNavigationSidebarViewController.h \
@@ -275,13 +271,8 @@ libmacosx_plugin_la_SOURCES = \
 	gui/macosx/library/VLCLibraryWindowPersistentPreferences.m \
 	gui/macosx/library/VLCLibraryWindowPlayQueueSidebarViewController.h \
 	gui/macosx/library/VLCLibraryWindowPlayQueueSidebarViewController.m \
-	gui/macosx/library/VLCLibraryWindowSidebarChildViewController.h \
-	gui/macosx/library/VLCLibraryWindowSidebarRootViewController.h \
-	gui/macosx/library/VLCLibraryWindowSidebarRootViewController.m \
 	gui/macosx/library/VLCLibraryWindowSplitViewController.h \
 	gui/macosx/library/VLCLibraryWindowSplitViewController.m \
-	gui/macosx/library/VLCLibraryWindowTitlesSidebarViewController.h \
-	gui/macosx/library/VLCLibraryWindowTitlesSidebarViewController.m \
 	gui/macosx/library/VLCLibraryWindowToolbarDelegate.h \
 	gui/macosx/library/VLCLibraryWindowToolbarDelegate.m \
 	gui/macosx/library/VLCLyricEntry.h \
@@ -635,6 +626,22 @@ libmacosx_plugin_la_SOURCES = \
 	gui/macosx/windows/logging/VLCLogMessage.m \
 	gui/macosx/windows/logging/VLCLogWindowController.h \
 	gui/macosx/windows/logging/VLCLogWindowController.m \
+	gui/macosx/windows/controlsbar/VLCAudioPopoverController.h \
+	gui/macosx/windows/controlsbar/VLCAudioPopoverController.m \
+	gui/macosx/windows/controlsbar/VLCBookmarksPopoverController.h \
+	gui/macosx/windows/controlsbar/VLCBookmarksPopoverController.m \
+	gui/macosx/windows/controlsbar/VLCPlaybackAdjustmentControl.h \
+	gui/macosx/windows/controlsbar/VLCPlaybackAdjustmentControl.m \
+	gui/macosx/windows/controlsbar/VLCPlaybackPopoverTableView.h \
+	gui/macosx/windows/controlsbar/VLCPlaybackPopoverTableView.m \
+	gui/macosx/windows/controlsbar/VLCPlaybackRatePopoverController.h \
+	gui/macosx/windows/controlsbar/VLCPlaybackRatePopoverController.m \
+	gui/macosx/windows/controlsbar/VLCSubtitlesPopoverController.h \
+	gui/macosx/windows/controlsbar/VLCSubtitlesPopoverController.m \
+	gui/macosx/windows/controlsbar/VLCTitlesAndChaptersPopoverController.h \
+	gui/macosx/windows/controlsbar/VLCTitlesAndChaptersPopoverController.m \
+	gui/macosx/windows/controlsbar/VLCVideoPopoverController.h \
+	gui/macosx/windows/controlsbar/VLCVideoPopoverController.m \
 	gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.h \
 	gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m \
 	gui/macosx/windows/controlsbar/VLCControlsBarCommon.h \
@@ -685,11 +692,8 @@ libmacosx_plugin_la_XIB_SOURCES = \
 	gui/macosx/UI/VLCDetachedAudioWindow.xib \
 	gui/macosx/UI/VLCLibraryAlbumTableCellView.xib \
 	gui/macosx/UI/VLCLibraryWindow.xib \
-	gui/macosx/UI/VLCLibraryWindowChaptersView.xib \
 	gui/macosx/UI/VLCLibraryWindowNavigationSidebarView.xib \
 	gui/macosx/UI/VLCLibraryWindowPlayQueueView.xib \
-	gui/macosx/UI/VLCLibraryWindowSidebarRootView.xib \
-	gui/macosx/UI/VLCLibraryWindowTitlesView.xib \
 	gui/macosx/UI/VLCLibraryTableCellView.xib \
 	gui/macosx/UI/VLCLibraryVideoTableCellView.xib \
 	gui/macosx/UI/VLCPlayQueueTableCellView.xib \

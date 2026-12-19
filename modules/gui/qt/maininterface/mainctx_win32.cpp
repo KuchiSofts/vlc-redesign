@@ -33,6 +33,7 @@
 #include "dialogs/dialogs_provider.hpp"
 #include "widgets/native/interface_widgets.hpp"
 #include "util/csdbuttonmodel.hpp"
+#include "util/win_key_flags.hpp"
 
 #include <QBitmap>
 #include <QPlatformSurfaceEvent>
@@ -1104,6 +1105,19 @@ bool InterfaceWindowHandlerWin32::eventFilter(QObject* obj, QEvent* ev)
 bool InterfaceWindowHandlerWin32::nativeEventFilter(const QByteArray &, void *message, qintptr *result)
 {
     MSG* msg = static_cast<MSG*>( message );
+
+    // (#345) a letter, digit or punctuation key typed with the extended-key
+    // flag, as some jog/shuttle drivers do: Qt kept "no key" for it and its
+    // shortcut map swallowed the presses. The flag is dropped here, before
+    // the message is translated and dispatched (util/win_key_flags.hpp)
+    if (vlc::winkeys::hasStrayExtendedFlag(msg->message, msg->wParam, msg->lParam))
+    {
+        // (which key is not written: a text field or a dialog may have it)
+        if (msg->message == WM_KEYDOWN || msg->message == WM_SYSKEYDOWN)
+            msg_Dbg(p_intf, "a key came with the extended-key flag: the flag is dropped");
+        msg->lParam = static_cast<LPARAM>(
+            vlc::winkeys::withoutStrayExtendedFlag(msg->message, msg->wParam, msg->lParam));
+    }
 
     if (m_setupQuitMessage && msg->message == m_setupQuitMessage &&
         msg->wParam == GetCurrentProcessId() && m_window && msg->hwnd == WinId(m_window))

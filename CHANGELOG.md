@@ -5,7 +5,7 @@ Changes of **VLC Redesign**, an unofficial VLC 4 build with the interface design
 For changes to VLC itself, see [NEWS](NEWS).
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each section groups changes by
-what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `35e1105ee4c` (2026-12-19).
+what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `fe18a9e272` (2026-12-19; its audio channel series is held back, see Unreleased).
 
 **Contents:** [Unreleased](#unreleased) · [0.9.12](#0912--2026-12-19) · [0.9.11](#0911--2026-12-18) · [0.9.10](#0910--2026-12-18) · [0.9.9](#099--2026-12-17) · [0.9.8](#098--2026-12-14) · [0.9.7](#097--2026-12-11) · [0.9.6](#096--2026-12-10) · [0.9.5](#095--2026-12-07) · [0.9.4](#094--2026-12-02) · [0.9.3](#093--2026-11-30) · [0.9.2](#092--2026-11-30) · [0.9.1](#091--2026-11-29) · [0.9.0](#090--2026-11-28) · [0.8.9](#089--2026-11-27) · [0.8.8](#088--2026-11-26) · [0.8.7](#087--2026-11-26) · [0.8.6](#086--2026-11-26) · [0.8.5](#085--2026-11-26) · [0.8.4](#084--2026-11-26) · [0.8.3](#083--2026-11-25) · [0.8.2](#082--2026-11-23) · [0.8.1](#081--2026-11-23) · [0.8.0](#080--2026-11-23) · [0.7.8](#078--2026-11-22) · [0.7.7](#077--2026-11-22) · [0.7.6](#076--2026-11-22) · [0.7.5](#075--2026-11-18) · [0.7.4](#074--2026-11-17) · [0.7.3](#073--2026-11-17) · [0.7.2](#072--2026-11-16) · [0.7.1](#071--2026-11-16) · [0.7.0](#070--2026-11-16) · [0.6.9](#069--2026-11-15) · [0.6.8](#068--2026-11-15) · [0.6.7](#067--2026-11-15) · [0.6.6](#066--2026-11-14) · [0.6.5](#065--2026-11-14) · [0.6.4](#064--2026-11-14) · [0.6.3](#063--2026-11-13) · [0.6.2](#062--2026-11-12) · [0.6.1](#061--2026-11-12) · [0.6.0](#060--2026-11-11) · [0.5.8](#058--2026-11-08) · [0.5.7](#057--2026-11-08) · [0.5.6](#056--2026-11-07) · [0.5.5](#055--2026-11-07) · [0.5.4](#054--2026-11-06) · [0.5.3](#053--2026-11-06) · [0.5.2](#052--2026-11-02) · [0.5.1](#051--2026-11-01) · [0.5.0](#050--2026-10-31) · [0.4.1](#041--2026-10-30) · [0.4.0](#040--2026-10-30) · [0.3.1](#031--2026-10-25) · [0.3.0](#030--2026-10-25) · [0.2.6](#026--2026-10-22) · [0.2.5](#025--2026-10-22) · [0.2.4](#024--2026-10-22) · [0.2.3](#023--2026-10-20) · [0.2.2](#022--2026-10-20) · [0.2.1](#021--2026-10-20) · [0.2.0](#020--2026-10-20) · [0.1.0](#010--2026-10-20) · [M3](#m3--dialogs-settings-and-playback-tools--2026-10-13) ·
 [M2](#m2--library-playlists-and-subtitles--2026-10-13) · [M1](#m1--first-native-shell-and-player--2026-10-12) ·
@@ -15,12 +15,32 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Windows: a key typed with the extended-key flag works at its first press**, as some jog/shuttle drivers and
+  macro programs may type it (found for #345, @fredinGit). Such a letter, digit or punctuation key did nothing, and
+  stopped the same key of the keyboard too, until it had been pressed once on the keyboard. The fault is in Qt's
+  key handling on Windows.
+
 ### Technical
 
 - Version 0.9.13 started (VLC_REDESIGN_VERSION).
+- The cause of #345, in Qt's Windows key mapper: the table of a key is made from the first message of that key;
+  with the extended flag ToUnicode is asked with scan code 0xE0xx (bit 15, "key up"), gives no character, and
+  an empty key is kept until the input language changes; the shortcut map takes that empty key as a partial match
+  of every shortcut and swallows the press and the next one, each time. The flag is dropped from these keys'
+  messages before Qt reads them (`util/win_key_flags.hpp`, tested in `win-key-flags.cpp`); at log level 2 a line
+  says so, without the key.
 - VideoLAN's master merged up to `35e1105ee4c` (2026-12-19, 4 commits): the values in the statistics of the media
   information window are centred in their rows; on Windows the contribs link libgcc statically and the meson build
   its runtimes; the contrib checks for the Vulkan and glslang headers no longer take the ones an earlier build left.
+- VideoLAN's master merged up to `fe18a9e272` (2026-12-19, 20 more commits): meson options (D-Bus, the UPnP server,
+  udisks, LIRC, KWallet) and the authors list are taken. Its 11 commits of new audio channels
+  (`a3b44628634`..`fe18a9e2721`) are recorded as merged and **held back**: their 20 files stay as they were, so the
+  sound is as in 0.9.12. Read before the merge, three faults were found in them: `simple.c` remixes every input as
+  a 7.x one (`input == AOUT_CHANS_7_0 || AOUT_CHANS_7_0_FRONT` is always true), `remap.c` keeps the old indices of
+  centre and LFE after the channel table was reordered, and `trivial.c` takes the wrong pair for the new front
+  centre channels. They are taken once fixed upstream (cherry-pick the series, merge, compare the mixers' output).
 
 ## [0.9.12] · 2026-12-19
 

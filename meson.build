@@ -1124,11 +1124,6 @@ if get_option('stream_outputs')
     cdata.set('ENABLE_SOUT', 1)
 endif
 
-# Enable UPnP server
-if not get_option('upnp_server').disabled()
-    cdata.set('ENABLE_UPNP_SERVER', 1)
-endif
-
 # Enable VLM
 if get_option('videolan_manager')
     if not get_option('stream_outputs')
@@ -1241,6 +1236,19 @@ if host_system == 'windows'
         redesign_version_parts[1].to_int(),
         redesign_version_parts[2].to_int()))
 endif
+
+# The core needs to know which plugins are selected before building them.
+modules_enabled_by_default = 'all' not in get_option('disable_modules')
+module_enabled = {}
+foreach name : get_option('disable_modules')
+    module_enabled += {name: false}
+endforeach
+foreach name : get_option('enable_modules')
+    module_enabled += {name: true}
+endforeach
+
+dbus_dep = dependency('dbus-1', version: '>= 1.6.0', required: get_option('dbus'))
+have_dbus = dbus_dep.found() and module_enabled.get('dbus', modules_enabled_by_default)
 
 # libvlccore
 subdir('src')

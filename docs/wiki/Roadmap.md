@@ -31,6 +31,8 @@ each reviewed before it is taken.
 
 - 🟡 macOS: the player stops answering the mouse (#282): three causes fixed in 0.9.4 and 0.9.5; the
   reporter's confirmation is awaited
+- 🟡 macOS 27 (Golden Gate): a white screen reported with 0.9.13 (#364). Not seen on macOS 15, where the Mac
+  app is started for every build; it is being tried on macOS 26 and 27, and a screenshot is asked from the reporter
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
 - 🟡 VideoLAN's new audio channels (11 commits of 2026-12-19) are held back until three faults found in them
   are fixed upstream: the sound stays as in 0.9.12

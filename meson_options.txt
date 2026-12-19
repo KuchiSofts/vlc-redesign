@@ -185,6 +185,11 @@ option('dbus',
     value : 'auto',
     description : 'Enable/disable D-Bus message bus support')
 
+option('lirc',
+    type: 'feature',
+    value: 'disabled',
+    description: 'LIRC infrared remote control')
+
 option('wayland',
     type : 'feature',
     value : 'auto',
@@ -469,6 +474,11 @@ option('gnutls',
     type : 'feature',
     value : 'auto',
     description : 'Enable/disable GnuTLS support')
+
+option('kwallet',
+    type: 'feature',
+    value: 'auto',
+    description: 'KWallet keystore over D-Bus')
 
 option('libsecret',
     type : 'feature',
@@ -870,8 +880,6 @@ option('wix',
 # TODO: Missing libtar
 # TODO: Missing macosx
 # TODO: Missing sparkle
-# TODO: Missing lirc
 # TODO: Missing vsxu
-# TODO: Missing kwallet
 # TODO: Missing osx_notifications
 # TODO: Missing chromecast

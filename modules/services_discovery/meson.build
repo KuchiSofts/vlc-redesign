@@ -45,6 +45,11 @@ endif
 
 # UPnP Plugin (Intel SDK)
 upnp_dep = dependency('libupnp', 'UPNP', version: '>= 1.8.5', required: get_option('upnp'))
+upnp_server = get_option('upnp_server').require(
+    upnp_dep.found() and module_enabled.get('upnp', modules_enabled_by_default) and
+    medialibrary_dep.found() and module_enabled.get('medialibrary', modules_enabled_by_default),
+    error_message: 'The UPnP server requires the upnp and medialibrary plugins')
+
 if upnp_dep.found()
 
     upnp_darwin_deps = []
@@ -60,7 +65,10 @@ if upnp_dep.found()
         '../stream_out/dlna/dlna.cpp',
     )
 
-    if not get_option('upnp_server').disabled()
+    if upnp_server.allowed()
+        cdata.set('ENABLE_UPNP_SERVER', 1)
+        install_subdir('../../share/upnp_server',
+            install_dir: host_system == 'windows' ? prefix_path : pkgdatadir_path)
         upnp_sources += files(
             '../control/upnp_server/cds/Object.hpp',
             '../control/upnp_server/cds/Container.hpp',
@@ -115,13 +123,36 @@ endif
 # Linux udev device discovery
 libudev_dep = dependency('libudev', version: '>= 142', required: get_option('udev'))
 if libudev_dep.found()
+    udev_deps = [libudev_dep]
+    udev_cargs = []
+    if alsa_dep.found() and module_enabled.get('access_alsa', modules_enabled_by_default)
+        udev_deps += alsa_dep
+        udev_cargs += '-DHAVE_ALSA'
+    endif
     vlc_modules += {
         'name' : 'udev',
         'sources' : files('udev.c'),
-        'dependencies' : [libudev_dep],
+        'dependencies' : udev_deps,
+        'c_args' : udev_cargs,
         'plugin_dir' : 'services_discovery',
     }
 endif
+
+# UDisks uses the sd-bus API, available from several providers.
+foreach provider, header_dir : {'libsystemd': 'systemd', 'libelogind': 'elogind', 'basu': 'basu'}
+    sdbus_dep = dependency(provider, required: false)
+    if sdbus_dep.found() and cc.has_function('sd_bus_match_signal',
+            prefix: f'#include <@header_dir@/sd-bus.h>', dependencies: sdbus_dep)
+        vlc_modules += {
+            'name' : 'udisks',
+            'sources' : files('udisks.c'),
+            'dependencies' : [sdbus_dep],
+            'c_args' : [f'-DSDBUS_HEADER=<@header_dir@/sd-bus.h>'],
+            'plugin_dir' : 'services_discovery',
+        }
+        break
+    endif
+endforeach
 
 # XCB Apps discovery
 if xcb_dep.found()

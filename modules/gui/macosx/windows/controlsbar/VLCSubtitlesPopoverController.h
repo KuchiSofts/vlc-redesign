@@ -1,7 +1,7 @@
 /*****************************************************************************
- * VLCLibraryWindowSidebarRootViewController.h: MacOS X interface module
+ * VLCSubtitlesPopoverController.h: MacOS X interface module
  *****************************************************************************
- * Copyright (C) 2024 VLC authors and VideoLAN
+ * Copyright (C) 2026 VLC authors and VideoLAN
  *
  * Authors: Claudio Cambra <developer@claudiocambra.com>
  *
@@ -20,20 +20,11 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
  *****************************************************************************/
 
-#import <Cocoa/Cocoa.h>
+#import "VLCPlaybackSettingsPopoverController.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
-@protocol VLCLibraryWindowSidebarChildViewController <NSObject>
-
-@property (readonly) NSString *title;
-@property (readonly) BOOL supportsItemCount;
-
-@optional
-
-@property (readwrite, nonatomic, nullable) NSTextField *counterLabel;
-
+@interface VLCSubtitlesPopoverController : VLCPlaybackSettingsPopoverController
 @end
 
 NS_ASSUME_NONNULL_END
-

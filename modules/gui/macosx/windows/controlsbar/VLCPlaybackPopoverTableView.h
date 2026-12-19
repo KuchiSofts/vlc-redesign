@@ -1,7 +1,7 @@
 /*****************************************************************************
- * VLCLibraryWindowChaptersSidebarViewController.h: MacOS X interface module
+ * VLCPlaybackPopoverTableView.h: MacOS X interface module
  *****************************************************************************
- * Copyright (C) 2024 VLC authors and VideoLAN
+ * Copyright (C) 2026 VLC authors and VideoLAN
  *
  * Authors: Claudio Cambra <developer@claudiocambra.com>
  *
@@ -22,22 +22,14 @@
 
 #import <Cocoa/Cocoa.h>
 
-#import "library/VLCLibraryWindowAbstractSidebarViewController.h"
-
 NS_ASSUME_NONNULL_BEGIN
 
-@class VLCLibraryWindow;
+@interface VLCPlaybackPopoverTableView : NSTableView
 
-@interface VLCLibraryWindowChaptersSidebarViewController :
-    VLCLibraryWindowAbstractSidebarViewController<NSTableViewDelegate>
-
-@property (readwrite, weak) IBOutlet NSTableView *tableView;
-@property (readonly) NSArrayController *chaptersArrayController;
-@property (readwrite, nonatomic) NSTextField *counterLabel;
-
-- (instancetype)initWithLibraryWindow:(VLCLibraryWindow *)libraryWindow;
-
-- (IBAction)tableViewAction:(id)sender;
+- (instancetype)initWithNameColumn:(NSUserInterfaceItemIdentifier)nameIdentifier
+                        timeColumn:(NSUserInterfaceItemIdentifier)timeIdentifier;
+- (NSScrollView *)wrapInScrollView;
+- (CGFloat)visibleContentHeight;
 
 @end
 

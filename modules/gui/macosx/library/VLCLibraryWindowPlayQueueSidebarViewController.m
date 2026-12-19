@@ -24,13 +24,11 @@
 
 #import <QuartzCore/QuartzCore.h>
 
-#import "extensions/NSAppearance+VLCAdditions.h"
 #import "extensions/NSColor+VLCAdditions.h"
 #import "extensions/NSFont+VLCAdditions.h"
 #import "extensions/NSImage+VLCAdditions.h"
 #import "extensions/NSString+Helpers.h"
 #import "extensions/NSView+VLCAdditions.h"
-#import "extensions/NSWindow+VLCAdditions.h"
 
 #import "library/VLCLibraryWindow.h"
 
@@ -41,67 +39,62 @@
 #import "playqueue/VLCPlayQueueSortingMenuController.h"
 
 #import "views/VLCDragDropView.h"
-#import "views/VLCRoundedCornerTextField.h"
 #import "views/VLCUIUnits.h"
+#import "views/VLCVisualEffectView.h"
 
 #import "windows/VLCOpenWindowController.h"
 
+@interface VLCLibraryWindowPlayQueueSidebarViewController ()
+
+@property (readonly) VLCPlayQueueController *playQueueController;
+@property (strong) IBOutlet VLCPlayQueueDataSource *dataSource;
+@property (weak) IBOutlet NSTextField *titleLabel;
+@property (weak) IBOutlet NSLayoutConstraint *headerTopConstraint;
+@property (weak) IBOutlet NSScrollView *scrollView;
+@property (weak) IBOutlet VLCDragDropView *dragDropView;
+@property (weak) IBOutlet NSButton *openMediaButton;
+@property (weak) IBOutlet VLCVisualEffectView *footerView;
+@property (weak) IBOutlet NSBox *footerSeparator;
+@property (weak) IBOutlet NSLayoutConstraint *footerLeadingConstraint;
+@property (weak) IBOutlet NSLayoutConstraint *footerBottomConstraint;
+@property (strong) IBOutlet NSStackView *buttonStack;
+@property (weak) IBOutlet NSButton *repeatButton;
+@property (weak) IBOutlet NSButton *shuffleButton;
+@property (weak) IBOutlet NSButton *sortButton;
+@property (weak) IBOutlet NSButton *clearButton;
+
+@end
+
 @implementation VLCLibraryWindowPlayQueueSidebarViewController
 {
+    __weak VLCLibraryWindow *_libraryWindow;
+    VLCPlayQueueSortingMenuController *_sortingMenuController;
     CAGradientLayer *_scrollViewGradientMask;
 }
 
-@synthesize counterLabel = _counterLabel;
-
 - (instancetype)initWithLibraryWindow:(VLCLibraryWindow *)libraryWindow
 {
-    return [super initWithLibraryWindow:libraryWindow
-                                nibName:@"VLCLibraryWindowPlayQueueView"];
+    self = [super initWithNibName:@"VLCLibraryWindowPlayQueueView" bundle:nil];
+    if (self) {
+        _libraryWindow = libraryWindow;
+    }
+    return self;
 }
 
 - (void)viewDidLoad
 {
     [super viewDidLoad];
 
-    self.dragDropView.dropTarget = self.libraryWindow;
-
     _playQueueController = VLCMain.sharedInstance.playQueueController;
-    _dataSource = [[VLCPlayQueueDataSource alloc] init];
-    self.dataSource.playQueueController = self.playQueueController;
-    self.dataSource.tableView = self.tableView;
-    self.dataSource.dragDropView = self.dragDropView;
-    self.dataSource.counterTextField = self.counterLabel;
-    [self.dataSource prepareForUse];
-    self.playQueueController.playQueueDataSource = self.dataSource;
-    [self.dataSource playQueueUpdated];
+    [self.dataSource connectToPlayQueueController:_playQueueController];
+    self.dragDropView.dropTarget = _libraryWindow;
 
-    self.tableView.dataSource = self.dataSource;
-    self.tableView.delegate = self.dataSource;
-    self.tableView.rowHeight = VLCUIUnits.mediumTableViewRowHeight;
-    [self.tableView reloadData];
-
+    self.titleLabel.stringValue = _NS("Play Queue");
+    self.titleLabel.font = NSFont.VLCLibrarySubsectionHeaderFont;
     self.openMediaButton.title = _NS("Open media...");
-
-    // Allow the drop zone image to shrink when the sidebar is contracted
-    for (NSView * const subview in self.dragDropView.subviews) {
-        if ([subview isKindOfClass:[VLCDropDisabledImageView class]]) {
-            for (NSLayoutConstraint * const constraint in subview.constraints) {
-                if (constraint.firstAttribute == NSLayoutAttributeWidth ||
-                    constraint.firstAttribute == NSLayoutAttributeHeight) {
-                    constraint.priority = NSLayoutPriorityDefaultLow;
-                }
-            }
-            [subview.widthAnchor constraintEqualToAnchor:subview.heightAnchor].active = YES;
-            [subview setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow
-                                             forOrientation:NSLayoutConstraintOrientationHorizontal];
-            [subview setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow
-                                             forOrientation:NSLayoutConstraintOrientationVertical];
-            break;
-        }
-    }
-    [self.dragDropView.bottomAnchor
-        constraintGreaterThanOrEqualToAnchor:self.openMediaButton.bottomAnchor
-                                    constant:VLCUIUnits.smallSpacing].active = YES;
+    [self updateHeaderInset];
+    [self setupFooter];
+    [self setupScrollViewGradientMask];
 
     self.shuffleButton.toolTip = _NS("Shuffle");
     self.repeatButton.toolTip = _NS("Repeat");
@@ -120,178 +113,76 @@
                            selector:@selector(repeatStateUpdated:)
                                name:VLCPlaybackRepeatChanged
                              object:nil];
+}
 
-    [self setupBlurredHeaderFooter];
+- (void)setMainVideoModeEnabled:(BOOL)mainVideoModeEnabled
+{
+    _mainVideoModeEnabled = mainVideoModeEnabled;
+    [self updateHeaderInset];
+}
+
+- (void)updateHeaderInset
+{
+    const CGFloat inset = self.mainVideoModeEnabled ? 0 : VLCUIUnits.libraryWindowContentSafeTopInset;
+    self.headerTopConstraint.constant = inset + VLCUIUnits.smallSpacing;
+}
+
+- (void)setupFooter
+{
+    const BOOL glass = self.footerView.usesGlassEffect;
+    const CGFloat margin = glass ? VLCUIUnits.largeSpacing : 0;
+    self.footerLeadingConstraint.constant = margin;
+    self.footerBottomConstraint.constant = margin;
+    self.footerSeparator.hidden = glass;
+    if (glass) {
+        self.footerView.cornerRadius = CGFLOAT_MAX;
+    } else if (@available(macOS 10.14, *)) {
+        self.footerView.material = NSVisualEffectMaterialHeaderView;
+    }
+
+    [self.footerView.contentView addSubview:self.buttonStack];
+    [self.buttonStack applyConstraintsToFillSuperview];
+    const CGFloat vertical = VLCUIUnits.mediumSpacing;
+    const CGFloat horizontal = VLCUIUnits.largeSpacing;
+    self.buttonStack.edgeInsets = NSEdgeInsetsMake(vertical, horizontal, vertical, horizontal);
+
+    const CGFloat inset = NSHeight(self.footerView.frame) + margin + (glass ? VLCUIUnits.smallSpacing : 0);
+    self.scrollView.automaticallyAdjustsContentInsets = NO;
+    self.scrollView.contentInsets = NSEdgeInsetsMake(0, 0, inset, 0);
 }
 
 - (void)setupScrollViewGradientMask
 {
-    const CGFloat gradientHeight = VLCUIUnits.mediumSpacing;
-
     _scrollViewGradientMask = [CAGradientLayer layer];
     _scrollViewGradientMask.colors = @[
-        (__bridge id)[NSColor colorWithWhite:1.0 alpha:0.0].CGColor,
-        (__bridge id)[NSColor colorWithWhite:1.0 alpha:1.0].CGColor
+        (__bridge id)NSColor.clearColor.CGColor,
+        (__bridge id)NSColor.whiteColor.CGColor
     ];
-    _scrollViewGradientMask.startPoint = CGPointMake(0.5, 0.0);
-    _scrollViewGradientMask.endPoint = CGPointMake(0.5, 1.0);
-    _scrollViewGradientMask.locations = @[@0.0, @(gradientHeight / self.scrollView.bounds.size.height)];
-
     self.scrollView.wantsLayer = YES;
     self.scrollView.layer.mask = _scrollViewGradientMask;
-    _scrollViewGradientMask.frame = self.scrollView.bounds;
-
-    [NSNotificationCenter.defaultCenter addObserver:self
-                                           selector:@selector(scrollViewFrameDidChange:)
-                                               name:NSViewFrameDidChangeNotification
-                                             object:self.scrollView];
 }
 
-- (void)scrollViewFrameDidChange:(NSNotification *)notification
+- (void)viewDidLayout
 {
-    if (!_scrollViewGradientMask) {
-        return;
-    }
-    _scrollViewGradientMask.frame = self.scrollView.bounds;
-}
-
-- (void)setupBlurredHeaderFooter
-{
-    const CGFloat footerHeight = self.footerContainerView.frame.size.height;
-    [self setupScrollViewGradientMask];
-
-#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 260000
-    if (@available(macOS 26.0, *)) {
-        [self.bottomButtonsSeparator removeFromSuperview];
-
-        NSGlassEffectView * const glassFooterView = [[NSGlassEffectView alloc] init];
-        glassFooterView.translatesAutoresizingMaskIntoConstraints = NO;
-        glassFooterView.contentView = self.buttonStack;
-        glassFooterView.cornerRadius = CGFLOAT_MAX;
-
-        self.footerContainerView.subviews = @[glassFooterView];
-        self.footerContainerView.clipsToBounds = NO;
-        [glassFooterView applyConstraintsToFillSuperview];
-
-        self.buttonStack.edgeInsets = NSEdgeInsetsMake(
-            VLCUIUnits.mediumSpacing,
-            VLCUIUnits.largeSpacing,
-            VLCUIUnits.mediumSpacing,
-            VLCUIUnits.largeSpacing
-        );
-
-        self.scrollViewDefaultBottomConstraint.active = NO;
-        self.footerContainerViewDefaultBottomConstraint.active = NO;
-        self.footerContainerViewLeadingConstraint.constant = VLCUIUnits.largeSpacing;
-        self.footerContainerViewTrailingConstraint.constant = VLCUIUnits.largeSpacing;
-
-        NSLayoutConstraint * const footerBottomConstraint =
-            [self.buttonStack.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor
-                                                          constant:-VLCUIUnits.largeSpacing];
-
-        const CGFloat footerTopLine = footerHeight + -footerBottomConstraint.constant + VLCUIUnits.smallSpacing;
-
-        [NSLayoutConstraint activateConstraints:@[
-            [self.scrollView.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor],
-            [self.dragDropView.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor
-                                                           constant:-footerTopLine],
-            footerBottomConstraint
-        ]];
-
-        self.scrollView.automaticallyAdjustsContentInsets = NO;
-        self.scrollView.contentInsets = NSEdgeInsetsMake(0, 0, footerTopLine, 0);
-    } else 
-#endif
-    if (@available(macOS 10.14, *)) {
-        NSVisualEffectView * const footerBlurView = [[NSVisualEffectView alloc] initWithFrame:self.footerContainerView.bounds];
-        footerBlurView.translatesAutoresizingMaskIntoConstraints = NO;
-        footerBlurView.material = NSVisualEffectMaterialHeaderView;
-        footerBlurView.blendingMode = NSVisualEffectBlendingModeWithinWindow;
-
-        NSMutableArray<NSLayoutConstraint *> * const constraintsToDeactivate = [NSMutableArray array];
-        for (NSLayoutConstraint * const constraint in self.footerContainerView.constraints) {
-            if (constraint.firstItem == self.buttonStack || constraint.secondItem == self.buttonStack) {
-                [constraintsToDeactivate addObject:constraint];
-            }
-        }
-        [NSLayoutConstraint deactivateConstraints:constraintsToDeactivate];
-
-        [self.footerContainerView addSubview:footerBlurView];
-        [footerBlurView applyConstraintsToFillSuperview];
-        [footerBlurView addSubview:self.buttonStack];
-        [self.buttonStack applyConstraintsToFillSuperview];
-
-        self.buttonStack.edgeInsets = NSEdgeInsetsMake(
-            VLCUIUnits.mediumSpacing,
-            VLCUIUnits.largeSpacing,
-            VLCUIUnits.mediumSpacing,
-            VLCUIUnits.largeSpacing
-        );
-
-        self.scrollViewDefaultBottomConstraint.active = NO;
-
-        [NSLayoutConstraint activateConstraints:@[
-            [self.scrollView.bottomAnchor constraintEqualToAnchor:self.footerContainerView.bottomAnchor]
-        ]];
-
-        self.scrollView.automaticallyAdjustsContentInsets = NO;
-        self.scrollView.contentInsets = NSEdgeInsetsMake(0, 0, footerHeight, 0);
+    [super viewDidLayout];
+    const NSRect bounds = self.scrollView.bounds;
+    if (NSHeight(bounds) > 0) {
+        _scrollViewGradientMask.frame = bounds;
+        _scrollViewGradientMask.locations = @[@0, @(VLCUIUnits.mediumSpacing / NSHeight(bounds))];
     }
 }
 
-- (NSString *)title
+- (IBAction)tableDoubleClickAction:(NSTableView *)sender
 {
-    return _NS("Play Queue");
-}
-
-- (BOOL)supportsItemCount
-{
-    return YES;
-}
-
-- (void)setCounterLabel:(NSTextField *)counterLabel
-{
-    _counterLabel = counterLabel;
-    self.dataSource.counterTextField = counterLabel;
-}
-
-#pragma mark - appearance setters
-
-- (void)updateColorsBasedOnAppearance:(NSAppearance *)appearance
-{
-    [super updateColorsBasedOnAppearance:appearance];
-
-    const BOOL isDark = appearance.shouldShowDarkAppearance;
-
-    // If we try to pull the view's effectiveAppearance we are going to get the previous 
-    // appearance's name despite responding to the effectiveAppearance change (???) so it is a
-    // better idea to pull from the general system theme preference, which is always up-to-date
-    if (isDark) {
-        self.bottomButtonsSeparator.borderColor = NSColor.VLClibrarySeparatorDarkColor;
-    } else {
-        self.bottomButtonsSeparator.borderColor = NSColor.VLClibrarySeparatorLightColor;
+    if (sender.selectedRow >= 0) {
+        [_playQueueController playItemAtIndex:sender.selectedRow];
     }
 }
-
-#pragma mark - table view interaction
-
-- (IBAction)tableDoubleClickAction:(id)sender
-{
-    const NSInteger selectedRow = self.tableView.selectedRow;
-    if (selectedRow == -1) {
-        return;
-    }
-    [VLCMain.sharedInstance.playQueueController playItemAtIndex:selectedRow];
-}
-
-#pragma mark - open media handling
 
 - (IBAction)openMedia:(id)sender
 {
     [VLCMain.sharedInstance.open openFileGeneric];
 }
-
-#pragma mark - playmode state display and interaction
 
 - (IBAction)shuffleAction:(id)sender
 {
@@ -375,17 +266,17 @@
 
 - (IBAction)sortPlayQueue:(id)sender
 {
-    if (!self.sortingMenuController) {
+    if (!_sortingMenuController) {
         _sortingMenuController = [[VLCPlayQueueSortingMenuController alloc] init];
     }
-    [NSMenu popUpContextMenu:self.sortingMenuController.playQueueSortingMenu
+    [NSMenu popUpContextMenu:_sortingMenuController.playQueueSortingMenu
                    withEvent:NSApp.currentEvent
                      forView:sender];
 }
 
 - (IBAction)clearPlayQueue:(id)sender
 {
-    [self.playQueueController clearPlayQueue];
+    [_playQueueController clearPlayQueue];
 }
 
 @end

@@ -55,10 +55,8 @@
 #import "library/VLCLibraryRepresentedItem.h"
 #import "library/VLCLibrarySegment.h"
 #import "library/VLCLibrarySortingMenuController.h"
-#import "library/VLCLibraryWindowChaptersSidebarViewController.h"
 #import "library/VLCLibraryWindowNavigationSidebarViewController.h"
 #import "library/VLCLibraryWindowPersistentPreferences.h"
-#import "library/VLCLibraryWindowSidebarRootViewController.h"
 #import "library/VLCLibraryWindowSplitViewController.h"
 #import "library/VLCLibraryWindowToolbarDelegate.h"
 
@@ -118,7 +116,6 @@ const NSUInteger VLCLibrarySearchMaxMatchingTitles = 5;
 const CGFloat VLCLibraryWindowMinimalWidth = 604.;
 const CGFloat VLCLibraryWindowMinimalHeight = 307.;
 const NSUserInterfaceItemIdentifier VLCLibraryWindowIdentifier = @"VLCLibraryWindow";
-NSString * const VLCLibraryWindowEmbeddedVideoPlaybackActiveKey = @"embeddedVideoPlaybackActive";
 
 @interface VLCLibraryWindow () <NSControlTextEditingDelegate>
 {
@@ -664,7 +661,7 @@ static int ShowController(vlc_object_t * __unused p_this,
              @"Player current media item changed notification should have valid player controller");
 
     // Live video playback in controls bar artwork button handling
-    if (self.splitViewController.mainVideoModeEnabled) {
+    if (self.embeddedVideoPlaybackActive) {
         return;
     }
 
@@ -800,6 +797,11 @@ static int ShowController(vlc_object_t * __unused p_this,
     [videoView applyConstraintsToFillSuperview];
 }
 
+- (BOOL)embeddedVideoPlaybackActive
+{
+    return self.splitViewController.mainVideoModeEnabled;
+}
+
 - (void)enableVideoPlaybackAppearance
 {
     VLCPlayerController * const playerController = self.playerController;
@@ -842,10 +844,6 @@ static int ShowController(vlc_object_t * __unused p_this,
 
     self.splitViewController.mainVideoModeEnabled = YES;
 
-    [self willChangeValueForKey:VLCLibraryWindowEmbeddedVideoPlaybackActiveKey];
-    _embeddedVideoPlaybackActive = YES;
-    [self didChangeValueForKey:VLCLibraryWindowEmbeddedVideoPlaybackActiveKey];
-
     if ([self.librarySegmentViewController isKindOfClass:VLCLibraryAbstractMediaLibrarySegmentViewController.class]) {
         [(VLCLibraryAbstractMediaLibrarySegmentViewController *)self.librarySegmentViewController disconnect];
     }
@@ -855,7 +853,7 @@ static int ShowController(vlc_object_t * __unused p_this,
 {
     self.appearance = nil;
 
-    [self makeFirstResponder:self.splitViewController.multifunctionSidebarViewController.view];
+    [self makeFirstResponder:nil];
     [VLCMain.sharedInstance.voutProvider updateWindowLevelForHelperWindows:NSNormalWindowLevel];
 
     // restore alpha value to 1 for the case that macosx-opaqueness is set to < 1
@@ -874,10 +872,6 @@ static int ShowController(vlc_object_t * __unused p_this,
     }
 
     self.splitViewController.mainVideoModeEnabled = NO;
-
-    [self willChangeValueForKey:VLCLibraryWindowEmbeddedVideoPlaybackActiveKey];
-    _embeddedVideoPlaybackActive = NO;
-    [self didChangeValueForKey:VLCLibraryWindowEmbeddedVideoPlaybackActiveKey];
     [self updateLibraryToolbarSectionTitle];
 
     if (self.presentLoadingOverlayOnVideoPlaybackHide) {
@@ -1010,19 +1004,16 @@ static int ShowController(vlc_object_t * __unused p_this,
 {
     [super windowWillEnterFullScreen:notification];
 
-    if (self.splitViewController.mainVideoModeEnabled) {
+    if (self.embeddedVideoPlaybackActive) {
         [self hideControlsBar];
-    }
-
-    if (self.splitViewController.mainVideoModeEnabled) {
-        self.splitViewController.multifunctionSidebarItem.animator.collapsed = YES;
+        self.splitViewController.playQueueVisible = NO;
     }
 }
 
 - (void)windowDidEnterFullScreen:(NSNotification *)notification
 {
     [super windowDidEnterFullScreen:notification];
-    if (!self.splitViewController.mainVideoModeEnabled) {
+    if (!self.embeddedVideoPlaybackActive) {
         [self showControlsBar];
     }
 }

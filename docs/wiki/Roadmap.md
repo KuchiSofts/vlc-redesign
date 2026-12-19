@@ -10,7 +10,7 @@ Status: ✅ done · 🟡 waiting for the reporter · 🔨 in progress · 📋 to
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-19, 0.9.12 published, an update release of the desktop apps: no crash when a video starts in full screen without a graphics driver, the keys in the debug log for #345, and VideoLAN's master merged up to `8c0ebc1e4c` (the interface's colours as an attached `Theme`); Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-19, 0.9.13 started; 0.9.12 published, an update release of the desktop apps: no crash when a video starts in full screen without a graphics driver, the keys in the debug log for #345, and VideoLAN's master merged up to `8c0ebc1e4c` (the interface's colours as an attached `Theme`); Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|

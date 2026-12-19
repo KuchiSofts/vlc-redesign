@@ -17,18 +17,20 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Fixed
 
-- **Windows: a key typed by a jog/shuttle driver or a macro program works at its first press** (#345,
-  @fredinGit). A letter, digit or punctuation key sent with the extended-key flag did nothing, and stopped the
-  same key of the keyboard too, until it had been pressed once on the keyboard. The fault is in Qt's key handling on Windows.
+- **Windows: a key typed with the extended-key flag works at its first press**, as some jog/shuttle drivers and
+  macro programs may type it (found for #345, @fredinGit). Such a letter, digit or punctuation key did nothing, and
+  stopped the same key of the keyboard too, until it had been pressed once on the keyboard. The fault is in Qt's
+  key handling on Windows.
 
 ### Technical
 
 - Version 0.9.13 started (VLC_REDESIGN_VERSION).
 - The cause of #345, in Qt's Windows key mapper: the table of a key is made from the first message of that key;
   with the extended flag ToUnicode is asked with scan code 0xE0xx (bit 15, "key up"), gives no character, and
-  "no key" is kept for the session; the shortcut map takes that empty key as the start of every shortcut and
-  swallows the press and the next one. The flag is dropped from these keys' messages before Qt reads them
-  (`util/win_key_flags.hpp`, tested in `win-key-flags.cpp`); at log level 2 each such key is written.
+  an empty key is kept until the input language changes; the shortcut map takes that empty key as a partial match
+  of every shortcut and swallows the press and the next one, each time. The flag is dropped from these keys'
+  messages before Qt reads them (`util/win_key_flags.hpp`, tested in `win-key-flags.cpp`); at log level 2 a line
+  says so, without the key.
 - VideoLAN's master merged up to `35e1105ee4c` (2026-12-19, 4 commits): the values in the statistics of the media
   information window are centred in their rows; on Windows the contribs link libgcc statically and the meson build
   its runtimes; the contrib checks for the Vulkan and glslang headers no longer take the ones an earlier build left.

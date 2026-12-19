@@ -34,7 +34,10 @@ int main()
         assert(hasStrayExtendedFlag(keyDown, vk, 0x01000001));
     for (std::uintptr_t vk = 0x41; vk <= 0x5A; ++vk)
         assert(hasStrayExtendedFlag(keyDown, vk, 0x01000001));
-    for (std::uintptr_t vk : { 0xBA, 0xBB, 0xBC, 0xBD, 0xBE, 0xBF, 0xC0, 0xDB, 0xDC, 0xDD, 0xDE, 0xDF, 0xE2 })
+    for (std::uintptr_t vk : { 0xBA, 0xBB, 0xBC, 0xBD, 0xBE, 0xBF, 0xC0, 0xC1, 0xC2, 0xDB, 0xDC, 0xDD, 0xDE, 0xDF, 0xE2 })
+        assert(hasStrayExtendedFlag(keyDown, vk, 0x01000001));
+    // the keypad's decimal point and separator: Qt's table has no name for them either
+    for (std::uintptr_t vk : { 0x6C, 0x6E })
         assert(hasStrayExtendedFlag(keyDown, vk, 0x01000001));
 
     // the keys whose extended flag is real keep it: the right Ctrl and Alt,
@@ -46,9 +49,12 @@ int main()
         assert(!hasStrayExtendedFlag(keyDown, vk, 0x01000001));
         assert(withoutStrayExtendedFlag(keyDown, vk, 0x014D0001) == 0x014D0001);
     }
-    // Space, Tab, Escape, Backspace and the keypad's digits have names of
-    // their own in Qt's table: left as they come
-    for (std::uintptr_t vk : { 0x20, 0x09, 0x1B, 0x08, 0x60, 0x69, 0x6A, 0x6B, 0x6D, 0x6E })
+    // Space, Tab, Escape, Backspace, the keypad's digits and its * + - have
+    // names of their own in Qt's table: left as they come
+    for (std::uintptr_t vk : { 0x20, 0x09, 0x1B, 0x08, 0x60, 0x69, 0x6A, 0x6B, 0x6D })
+        assert(!hasStrayExtendedFlag(keyDown, vk, 0x01000001));
+    // the keys next to the ranges are not taken with them
+    for (std::uintptr_t vk : { 0x2F, 0x3A, 0x40, 0x5B, 0x6F, 0xB9, 0xC3, 0xDA, 0xE0, 0xE1, 0xE3 })
         assert(!hasStrayExtendedFlag(keyDown, vk, 0x01000001));
 
     // only key messages: the character of the key and any other message keep

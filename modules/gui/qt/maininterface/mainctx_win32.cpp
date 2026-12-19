@@ -1112,9 +1112,9 @@ bool InterfaceWindowHandlerWin32::nativeEventFilter(const QByteArray &, void *me
     // the message is translated and dispatched (util/win_key_flags.hpp)
     if (vlc::winkeys::hasStrayExtendedFlag(msg->message, msg->wParam, msg->lParam))
     {
+        // (which key is not written: a text field or a dialog may have it)
         if (msg->message == WM_KEYDOWN || msg->message == WM_SYSKEYDOWN)
-            msg_Dbg(p_intf, "key 0x%x came with the extended-key flag (lParam 0x%llx): the flag is dropped",
-                    static_cast<unsigned>(msg->wParam), static_cast<unsigned long long>(msg->lParam));
+            msg_Dbg(p_intf, "a key came with the extended-key flag: the flag is dropped");
         msg->lParam = static_cast<LPARAM>(
             vlc::winkeys::withoutStrayExtendedFlag(msg->message, msg->wParam, msg->lParam));
     }

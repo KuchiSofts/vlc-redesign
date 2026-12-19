@@ -22,13 +22,14 @@
 // extended-key flag, as some jog/shuttle drivers and macro programs type it.
 //
 // Qt's Windows key mapper builds its table of a key from the first message it
-// sees of that key (qwindowskeymapper.cpp, updatePossibleKeyCodes). For a
-// message with the extended flag it asks ToUnicode with the scan code 0xE0xx,
-// whose bit 15 means "key up" to ToUnicode: no character comes back, and for
-// these keys Qt has no other name, so "no key" is kept for the session. The
-// shortcut map then takes that empty key as the start of every shortcut and
-// swallows the press and the one after it, without a key event: the key did
-// nothing until it had been pressed once on the keyboard first (#345).
+// sees of that key (qwindowskeymapper.cpp, updatePossibleKeyCodes) and keeps
+// it until the input language changes. For a message with the extended flag
+// it asks ToUnicode with the scan code 0xE0xx, whose bit 15 means "key up" to
+// ToUnicode: no character comes back, and Qt's own table has no name for
+// these keys, so their base key stays empty. The shortcut map takes an empty
+// key as a partial match of every shortcut and swallows that press and the
+// one after it, without a key event, each time the key is pressed: the key
+// did nothing until it had been pressed once on the keyboard first (#345).
 //
 // No keyboard sends these keys extended (the flag tells the right Ctrl and
 // Alt, the arrows and their block, and the keypad's Enter and / from their
@@ -48,14 +49,18 @@ constexpr bool isKeyMessage(unsigned message) noexcept
     return message == 0x0100 || message == 0x0101 || message == 0x0104 || message == 0x0105;
 }
 
-// The keys that give a character and have no extended twin: the digits and
-// the letters (their virtual keys are their ASCII codes) and the punctuation
-// of the main block (VK_OEM_1 to VK_OEM_3, VK_OEM_4 to VK_OEM_8, VK_OEM_102)
+// The keys that give a character, that Qt's table (KeyTbl) leaves without a
+// name, and that have no extended twin: the digits and the letters (their
+// virtual keys are their ASCII codes), the punctuation of the main block
+// (VK_OEM_1 to VK_OEM_3, the two more of the Brazilian layout, VK_OEM_4 to
+// VK_OEM_8, VK_OEM_102), and the keypad's decimal point and separator (the
+// extended key at the decimal point's place is Delete, another virtual key)
 constexpr bool isCharacterKey(std::uintptr_t virtualKey) noexcept
 {
     return (virtualKey >= 0x30 && virtualKey <= 0x39)
         || (virtualKey >= 0x41 && virtualKey <= 0x5A)
-        || (virtualKey >= 0xBA && virtualKey <= 0xC0)
+        || virtualKey == 0x6C || virtualKey == 0x6E
+        || (virtualKey >= 0xBA && virtualKey <= 0xC2)
         || (virtualKey >= 0xDB && virtualKey <= 0xDF)
         || virtualKey == 0xE2;
 }

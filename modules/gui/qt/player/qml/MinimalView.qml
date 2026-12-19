@@ -96,6 +96,17 @@ FocusScope {
         }
     }
 
+    // The mouse's Back and Forward buttons with an action of the user's
+    // choice, as in the player (PlayerView.qml, #361). Without one they do
+    // nothing here, as before
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.BackButton | Qt.ForwardButton
+        cursorShape: undefined
+        onClicked: (mouse) => MainCtx.takeMouseKey(mouse.button === Qt.BackButton ? Qt.Key_Back : Qt.Key_Forward,
+                                                   mouse.modifiers)
+    }
+
     // the player's own border (VideoBorder), on every side: no bars here.
     // After the video: VideoSurface clears its own rectangle, and the corners
     // are drawn over the video's.

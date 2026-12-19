@@ -290,8 +290,9 @@ resets the size.
 - The keys are part of the settings a player profile keeps: switching profile can bring other keys. See
   [Customize the player](Customize-the-Player#profiles).
 - The right-click menu and the ⋯ menu show the keys in use, including the ones you set.
-- The mouse's Back and Forward side buttons take an action of your choice in the player: press the button in the
-  key field of the Keyboard Shortcuts window (see [Settings: Controls](Settings-Controls#keyboard-shortcuts)).
+- The mouse's Back and Forward side buttons take an action of your choice in the player: in the Keyboard Shortcuts
+  window click the action's key field, then press the side button (see
+  [Settings: Controls](Settings-Controls#keyboard-shortcuts)).
 - The mouse wheel and clicks on the video are set in [Settings: Controls](Settings-Controls); see
   [The player](The-Player#mouse-on-the-video).
 

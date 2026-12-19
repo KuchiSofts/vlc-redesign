@@ -60,22 +60,25 @@ Popup {
             event.accepted = true
             capturePopup.cancel()
         }
-        // Ctrl (Alt, Shift) and a turn of the wheel: a key of the wheel (a
-        // whole step, once: a touchpad sends many small ones).
         // The mouse's Back and Forward buttons: the Browser Back and Browser
-        // Forward keys, which they are to the player (PlayerView.qml, #361)
+        // Forward keys, which they are to the player (MainCtx.takeMouseKey,
+        // #361). They come from the window (interface_window_handler.cpp),
+        // wherever the pointer is. Not for a global hotkey: the system's
+        // keys, no mouse button
+        Connections {
+            target: MainCtx
+            enabled: capturePopup.opened
+            function onMouseKeyCaptured(key, modifiers) {
+                if (!capturePopup.captureGlobal && capturePopup.conflictAction.length === 0)
+                    capturePopup.keyCaptured(key, modifiers)
+            }
+        }
+        // Ctrl (Alt, Shift) and a turn of the wheel: a key of the wheel (a
+        // whole step, once: a touchpad sends many small ones)
         MouseArea {
             anchors.fill: parent
-            acceptedButtons: Qt.BackButton | Qt.ForwardButton
+            acceptedButtons: Qt.NoButton
             property int turned: 0
-            onClicked: (mouse) => {
-                // (not for a global hotkey: the system's keys, no mouse button)
-                if (capturePopup.captureGlobal || capturePopup.conflictAction.length > 0)
-                    return
-                capturePopup.keyCaptured(mouse.button === Qt.BackButton ? Qt.Key_Back : Qt.Key_Forward,
-                                         mouse.modifiers & (Qt.ControlModifier | Qt.AltModifier
-                                                            | Qt.ShiftModifier | Qt.MetaModifier))
-            }
             onWheel: (wheel) => {
                 wheel.accepted = true
                 const modifiers = wheel.modifiers & (Qt.ControlModifier | Qt.AltModifier

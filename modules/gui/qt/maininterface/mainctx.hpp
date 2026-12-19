@@ -589,6 +589,13 @@ public:
     // A key of the subtitles' size while a video plays (Ctrl+0): done here,
     // the size shown a moment; a key of the interface's zoom anywhere
     bool takeSizeKey(int vlcKey, bool playerKeys);
+    // A key that came from the mouse (its Back or Forward button, #361) in
+    // the player: what the key does when an action has it (the subtitles'
+    // size and the interface's zoom as takeSizeKey, any other as a hotkey);
+    // false: no action has it
+    Q_INVOKABLE bool takeMouseKey(Qt::Key key, Qt::KeyboardModifiers modifiers);
+    // the shortcuts editor waits for a key (it sets wheelCapture)
+    bool shortcutCaptureOpen() const { return m_wheelCapture; }
     // The item of keysBeforeHotkeys did what the key does
     bool keyTakenBeforeHotkeys(int key, Qt::KeyboardModifiers modifiers) const;
     // The item of keysBeforeHotkeys wants the key to go to the items
@@ -1126,6 +1133,9 @@ signals:
     void subtitleWheelAreaChanged();
     void subtitleWheelExclusionChanged();
     void wheelCaptureChanged();
+    // a Back or Forward button of the mouse while the shortcuts editor waits
+    // for a key: the key it stands for (Qt::Key_Back, Qt::Key_Forward)
+    void mouseKeyCaptured(int key, int modifiers);
 
     void useGlobalShortcutsChanged( bool );
 

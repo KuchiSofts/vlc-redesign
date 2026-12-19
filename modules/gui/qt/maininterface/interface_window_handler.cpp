@@ -27,6 +27,7 @@
 #include "util/screen_fit.hpp"
 #include "dialogs/dialogs/dialogmodel.hpp"
 #include <QScreen>
+#include <QMouseEvent>
 #include <QQmlProperty>
 #include <QPlatformSurfaceEvent>
 #include <algorithm>
@@ -696,6 +697,28 @@ bool InterfaceWindowHandler::eventFilter(QObject*, QEvent* event)
             return true;
         }
         return applyKeyEvent(keyEvent);
+    }
+    case QEvent::MouseButtonPress:
+    case QEvent::MouseButtonRelease:
+    case QEvent::MouseButtonDblClick:
+    {
+        // (#361) The shortcuts editor waits for a key: the mouse's Back and
+        // Forward buttons are the Browser Back and Browser Forward keys to
+        // it, wherever the pointer is (its box is small, and the dimmed
+        // window around the box takes no click)
+        QMouseEvent* mouseEvent = static_cast<QMouseEvent*>(event);
+        const Qt::MouseButton button = mouseEvent->button();
+        if (m_mainCtx->shortcutCaptureOpen() && (button == Qt::BackButton || button == Qt::ForwardButton))
+        {
+            if (event->type() == QEvent::MouseButtonRelease)
+                emit m_mainCtx->mouseKeyCaptured(
+                    button == Qt::BackButton ? Qt::Key_Back : Qt::Key_Forward,
+                    (mouseEvent->modifiers() & (Qt::ControlModifier | Qt::AltModifier
+                                                | Qt::ShiftModifier | Qt::MetaModifier)).toInt());
+            event->accept();
+            return true;
+        }
+        break;
     }
     case QEvent::Wheel:
     {

@@ -41,6 +41,9 @@ echo "== audio output selection (same names, reordered and removed devices, defa
 g++ -std=c++17 -O1 -Wall -Wextra $san -I. extras/juxtopposed/audio-output-device.cpp \
     -o "$out/audio-output-device"
 "$out/audio-output-device"
+echo "== Windows key messages (the extended-key flag dropped from letters, digits and punctuation, kept on the others)"
+g++ -std=c++17 -O1 -Wall -Wextra $san -I. extras/juxtopposed/win-key-flags.cpp -o "$out/win-key-flags"
+"$out/win-key-flags"
 echo "== player time display (seconds, milliseconds and invalid time)"
 g++ -std=c++17 -O1 -Wall -Wextra $san -Drestrict=__restrict__ -I. -Iinclude extras/juxtopposed/time-display.cpp -o "$out/time-display"
 "$out/time-display"

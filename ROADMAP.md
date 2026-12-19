@@ -18,7 +18,7 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-19, 0.9.13 started with VideoLAN's master merged up to `35e1105ee4c`; 0.9.12 published, an update release of the desktop apps: no crash when a video starts in full screen without a graphics driver, the keys in the debug log for #345, and VideoLAN's master merged up to `8c0ebc1e4c` (the interface's colours as an attached `Theme`); Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-19, the first press of a key typed by a shuttle driver fixed (#345); 0.9.13 started with VideoLAN's master merged up to `35e1105ee4c`; 0.9.12 published, an update release of the desktop apps: no crash when a video starts in full screen without a graphics driver, the keys in the debug log for #345, and VideoLAN's master merged up to `8c0ebc1e4c` (the interface's colours as an attached `Theme`); Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -42,12 +42,9 @@ each reviewed before it is taken.
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
 - ✅ VideoLAN's master merged up to `35e1105ee4c` (2026-12-19)
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
-- 🟡 Next frame on the first video with a shuttle (#345): the case of a video opened paused fixed in 0.9.10;
-  not seen here with real keys in any way of opening, nor with six ways a program can send E; since 0.9.12 the debug
-  log shows what each key came as; the reporter is asked for that log of the shuttle
-
-And as the issues bring them:
-
+- 🟡 Next frame on the first video with a shuttle (#345): the cause found and fixed for 0.9.13 (a key typed with
+  the extended-key flag did nothing until it had been pressed once on the keyboard, a fault of Qt's key table
+  on Windows; reproduced in Windows Sandbox); the reporter's confirmation with his shuttle is awaited
 - 📋 Hardening still to do, from the reviews of 11-27: subtitle service passwords in the system's keystore on
   macOS and Linux; a long pause of a cast to a Samsung TV (over an hour) keeps the cast
 - 📋 Windows: the media controls (#210) on Windows 10 1809, and the contrast themes (#261, #212) with a real

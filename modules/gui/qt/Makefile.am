@@ -132,6 +132,7 @@ if HAVE_WIN32
 libqt_plugin_la_SOURCES += \
 	maininterface/mainctx_win32.cpp \
 	maininterface/mainctx_win32.hpp \
+	util/win_key_flags.hpp \
 	maininterface/win_media_controls.cpp \
 	maininterface/win_media_controls.hpp \
 	maininterface/compositor_win7.cpp \

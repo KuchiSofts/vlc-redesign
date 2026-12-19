@@ -10,7 +10,7 @@ Status: ✅ done · 🟡 waiting for the reporter · 🔨 in progress · 📋 to
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-19, 0.9.13 published, an update release of the desktop apps: on Windows a key typed with the extended-key flag works at its first press (a cause of #345), and VideoLAN's master merged up to `c4d6e22b5c` (its audio channel series held back); Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-19, 0.9.14 started; 0.9.13 published, an update release of the desktop apps: on Windows a key typed with the extended-key flag works at its first press (a cause of #345), and VideoLAN's master merged up to `c4d6e22b5c` (its audio channel series held back); Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -39,7 +39,8 @@ each reviewed before it is taken.
   (#361); today they move between the pages of the library, and Back leaves the player
 - 🟡 Next frame on the first video with a shuttle (#345): a cause found and fixed in 0.9.13 (a key typed with
   the extended-key flag did nothing until it had been pressed once on the keyboard, a fault of Qt's key table
-  on Windows; reproduced in Windows Sandbox); whether the reporter's shuttle types it so is awaited from him
+  on Windows; reproduced in Windows Sandbox); the reporter's key history shows his shuttle types E that way (scan code 112); his word that 0.9.13 works
+  with it is awaited
 
 And as the issues bring them:
 

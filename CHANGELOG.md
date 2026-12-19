@@ -15,6 +15,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Technical
+
+- Version 0.9.14 started (VLC_REDESIGN_VERSION).
+
 ## [0.9.13] · 2026-12-19
 
 An update release of the desktop apps (Android and the Samsung TV app stay at 0.9.8). On Windows a key that a

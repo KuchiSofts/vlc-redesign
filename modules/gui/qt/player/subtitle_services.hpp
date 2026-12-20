@@ -241,5 +241,32 @@ QByteArray gunzip(const QByteArray &data, qsizetype limit);
 // the first 1000 files, each up to 8 MiB and 16 MiB in all; a file has data
 // only when it is whole: the size and the CRC-32 the archive gives it
 QList<QPair<QString, QByteArray>> unzip(const QByteArray &zip);
+// One file of a zip archive as its central directory lists it: where its
+// name and its packed bytes are (the local header in the archive: localOk;
+// all its packed bytes too: dataOk)
+struct ZipDirectoryEntry
+{
+    qsizetype nameOffset = 0;
+    qsizetype dataOffset = 0;
+    quint32 crc = 0;
+    quint32 packed = 0;
+    quint32 unpacked = 0;
+    quint16 nameLength = 0;
+    quint16 method = 0;
+    bool localOk = false;
+    bool dataOk = false;
+    bool operator==(const ZipDirectoryEntry &other) const
+    {
+        return nameOffset == other.nameOffset && dataOffset == other.dataOffset && crc == other.crc
+               && packed == other.packed && unpacked == other.unpacked && nameLength == other.nameLength
+               && method == other.method && localOk == other.localOk && dataOk == other.dataOk;
+    }
+};
+// The first 1000 files of the directory, read by the Rust library
+// (redesign_bytes.h) where VLC is built with it (HAVE_REDESIGN_BYTES)
+QList<ZipDirectoryEntry> zipDirectory(const QByteArray &zip);
+// The same in C++: what is used without the Rust library, and what the
+// tests compare it with
+QList<ZipDirectoryEntry> zipDirectoryReference(const QByteArray &zip);
 
 } // namespace SubtitleProviders

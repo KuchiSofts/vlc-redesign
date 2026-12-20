@@ -77,6 +77,22 @@ libqt_plugin_la_LIBADD = $(vlc_qt_libs)
 if HAVE_ZLIB
 libqt_plugin_la_LIBADD += $(LIBZ)
 endif
+if HAVE_REDESIGN_BYTES
+# VLC Redesign: the Rust readers of bytes that come from other people (the
+# directory of a zip of subtitles...): a static library with no dependency,
+# built offline by cargo (--enable-redesign-bytes). Without it the C++
+# readers are used.
+redesign_bytes_srcdir = $(top_srcdir)/extras/juxtopposed/rust/redesign-bytes
+redesign_bytes_lib = redesign-bytes/@RUST_TARGET@/release/libredesign_bytes.a
+$(redesign_bytes_lib): $(redesign_bytes_srcdir)/src/lib.rs \
+		$(redesign_bytes_srcdir)/Cargo.toml $(redesign_bytes_srcdir)/Cargo.lock
+	$(AM_V_GEN)CARGO_TARGET_DIR="$(abs_builddir)/redesign-bytes" $(CARGO) build \
+		--release --offline --locked --target=@RUST_TARGET@ \
+		--manifest-path "$(redesign_bytes_srcdir)/Cargo.toml"
+libqt_plugin_la_CPPFLAGS += -DHAVE_REDESIGN_BYTES -I$(redesign_bytes_srcdir)
+libqt_plugin_la_LIBADD += $(redesign_bytes_lib)
+CLEANFILES += $(redesign_bytes_lib)
+endif
 if HAVE_LIBATOMIC
 libqt_plugin_la_CXXFLAGS += -DQT_HAS_LIBATOMIC
 libqt_plugin_la_LIBADD += -latomic

@@ -22,6 +22,25 @@ san="-fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-fram
 export ASAN_OPTIONS=detect_leaks=1:abort_on_error=1
 export UBSAN_OPTIONS=print_stacktrace=1
 
+# The Rust library of the byte readers (extras/juxtopposed/rust/redesign-bytes):
+# its own tests, then the static library the C++ tests below link, so that
+# they compare its readers with the C++ ones. Without cargo (a local run on
+# a machine with no Rust) the C++ tests run alone; on the CI it must be there.
+rustdef=""
+rustlib=""
+if command -v cargo >/dev/null 2>&1; then
+    echo "== redesign-bytes (Rust): its tests, and the library for the tests below"
+    rusttarget="$(cd "$out" && pwd)/rust"
+    (cd extras/juxtopposed/rust/redesign-bytes \
+     && CARGO_TARGET_DIR="$rusttarget" cargo test --offline --locked \
+     && CARGO_TARGET_DIR="$rusttarget" cargo build --release --offline --locked)
+    rustdef="-DHAVE_REDESIGN_BYTES -Iextras/juxtopposed/rust/redesign-bytes"
+    rustlib="$rusttarget/release/libredesign_bytes.a"
+elif [ -n "${CI:-}" ]; then
+    echo "cargo is missing: the Rust library would go untested" >&2
+    exit 1
+fi
+
 echo "== subtitle cues"
 g++ -std=c++17 -O1 -Wall -Wextra $san -I. extras/juxtopposed/subtitle-cues-parser.cpp \
     modules/gui/qt/player/subtitle_cues_parser.cpp -o "$out/subtitle-cues-parser"
@@ -156,9 +175,9 @@ g++ -std=c++17 -O1 -Wall -Wextra $san $fcast -fPIC -DHAVE_ZLIB -I. $(pkg-config 
 "$out/iptv-service"
 
 echo "== subtitle services (keys and accounts, YIFY's page, the archives)"
-g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC -DHAVE_ZLIB -I. -Imodules/gui/qt $(pkg-config --cflags Qt6Core) \
+g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC -DHAVE_ZLIB $rustdef -I. -Imodules/gui/qt $(pkg-config --cflags Qt6Core) \
     extras/juxtopposed/subtitle-services.cpp modules/gui/qt/player/subtitle_services.cpp \
-    $(pkg-config --libs Qt6Core) -lz -o "$out/subtitle-services"
+    $rustlib $(pkg-config --libs Qt6Core) -lz -o "$out/subtitle-services"
 "$out/subtitle-services" extras/juxtopposed/fixtures/subtitle-services
 
 echo "== the interface's HTTP client (redirects, deadlines, cancels) and its work off the thread"
@@ -192,7 +211,7 @@ g++ -std=c++17 -O1 -Wall -Wextra -fPIC $(pkg-config --cflags Qt6Core) extras/jux
 LD_PRELOAD="$(cd "$out" && pwd)/sync-probe.so" "$out/savefile-sync-test"
 
 echo "== the parsers against malformed and huge input (fuzz)"
-g++ -std=c++17 -O1 -g $san $fcast -fPIC -DHAVE_ZLIB -I. -Imodules/gui/qt $(pkg-config --cflags Qt6Core)     extras/juxtopposed/parsers-fuzz.cpp modules/misc/iptv/playlist.cpp modules/misc/iptv/guide.cpp     modules/misc/iptv/xtream.cpp modules/misc/iptv/servers.cpp modules/misc/iptv/autoguide.cpp     modules/gui/qt/player/subtitle_services.cpp modules/gui/qt/player/subtitle_cues_parser.cpp     $(pkg-config --libs Qt6Core) -lz -o "$out/parsers-fuzz"
+g++ -std=c++17 -O1 -g $san $fcast -fPIC -DHAVE_ZLIB $rustdef -I. -Imodules/gui/qt $(pkg-config --cflags Qt6Core)     extras/juxtopposed/parsers-fuzz.cpp modules/misc/iptv/playlist.cpp modules/misc/iptv/guide.cpp     modules/misc/iptv/xtream.cpp modules/misc/iptv/servers.cpp modules/misc/iptv/autoguide.cpp     modules/gui/qt/player/subtitle_services.cpp modules/gui/qt/player/subtitle_cues_parser.cpp     $rustlib $(pkg-config --libs Qt6Core) -lz -o "$out/parsers-fuzz"
 "$out/parsers-fuzz" extras/juxtopposed/fixtures
 
 echo "== subtitle encodings"

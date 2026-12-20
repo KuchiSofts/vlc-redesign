@@ -46,6 +46,8 @@ each reviewed before it is taken.
 - 🟡 VideoLAN's new audio channels (11 commits of 2026-12-19) are held back until three faults found in them
   are fixed upstream: the sound stays as in 0.9.12
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
+- 📋 A time scale on the seek bar: ticks with their times, as close together as the video's length allows, as a
+  setting that is off by default (#371)
 - 🟡 Next frame on the first video with a shuttle (#345): a cause found and fixed in 0.9.13 (a key typed with
   the extended-key flag did nothing until it had been pressed once on the keyboard, a fault of Qt's key table
   on Windows; reproduced in Windows Sandbox); the reporter's key history shows his shuttle types E that way (scan code 112); his word that 0.9.13 works

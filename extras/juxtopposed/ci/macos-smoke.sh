@@ -14,8 +14,12 @@
 #      Now Playing, the media keys and the Dock menu, two global hotkeys
 #      registered with macOS, then asked to quit over the rc interface; no
 #      QML warning in its log; the options macOS has as Windows (-H);
-#   3. the Qt interface playing the clip (reported, not counted: a CI Mac
-#      may have no GPU for the video);
+#   3. the Qt interface playing the clip (reported, not counted);
+#   3b. the picture of a clip on the screen, inside the main window (#364):
+#      a clip of one green found nowhere else, a screenshot while it plays,
+#      the green counted. Counted when the screenshot could be taken: a CI
+#      Mac does show the video (it was the video's view that sat outside
+#      its container, and this test excused it as a Mac without a GPU);
 #   4. screenshots, not counted (kept with the logs): the main window in
 #      the light and the dark appearance of macOS (the System theme follows
 #      it), and About opened from the application menu (System Events: the
@@ -373,9 +377,71 @@ if [ $code = 0 ] && has playback 'Received first picture'; then
     has playback 'macOS: Now Playing: playing' && note "ok: Now Playing showed the clip playing" \
         || fail "Now Playing was not told the clip plays"
 else
-    note "note: the Qt interface did not play the clip (exit code $code; a CI Mac may have no GPU)"
+    note "note: the Qt interface did not play the clip (exit code $code)"
 fi
 qml_warnings playback | head -n 20 | sed 's/^/note: /' | tee -a "$result"
+
+# 3b. The picture on the screen, inside the main window (#364)
+green=$work/green.y4m
+python3 - "$green" <<'PYEOF'
+import sys
+# 40 s of 320 x 240 at 5 fps, one colour: Y 150, U 44, V 21 is the green (0, 255, 1)
+w, h, frames = 320, 240, 200
+with open(sys.argv[1], 'wb') as f:
+    f.write(b'YUV4MPEG2 W%d H%d F5:1 Ip A1:1 C420jpeg\n' % (w, h))
+    frame = b'FRAME\n' + bytes([150]) * (w * h) + bytes([44]) * (w * h // 4) + bytes([21]) * (w * h // 4)
+    for _ in range(frames):
+        f.write(frame)
+PYEOF
+# how much of a screenshot is that green, in thousandths (green well above
+# red and blue, whatever the colour profile of the screen did to it; the
+# green icons of the Dock are under 10, the picture in the default window is
+# over 100 on a screen up to 1920 x 1080)
+green_share() {
+    sips -s format bmp "$1" --out "$1.bmp" > /dev/null 2>&1 || return 1
+    python3 - "$1.bmp" <<'PYEOF'
+import struct, sys
+data = open(sys.argv[1], 'rb').read()
+offset, = struct.unpack_from('<I', data, 10)
+width, height, _, bits = struct.unpack_from('<iiHH', data, 18)
+step = bits // 8
+row = (width * step + 3) & ~3
+green = total = 0
+for y in range(0, abs(height), 2):
+    line = offset + y * row
+    for x in range(0, width, 2):
+        b, g, r = data[line + x * step:line + x * step + 3]
+        total += 1
+        green += g - max(r, b) > 80
+print(green * 1000 // max(total, 1))
+PYEOF
+}
+start picture --extraintf=rc --rc-host=127.0.0.1:$port --aout=dummy "$green"
+shown=
+for try in 1 2 3; do
+    sleep 8
+    kill -0 $pid 2>/dev/null || break
+    osascript -e "tell application \"System Events\" to set frontmost of (first process whose unix id is $pid) to true" \
+        > /dev/null 2>&1 || true
+    sleep 1
+    if ! screencapture -x "$work/picture.png" 2>/dev/null; then
+        shown=none
+        break
+    fi
+    shown=$(green_share "$work/picture.png" || echo none)
+    [ "$shown" = none ] && break
+    [ "$shown" -ge 60 ] && break
+done
+printf 'quit\n' | nc -w 2 127.0.0.1 $port > /dev/null 2>&1 || true
+wait_exit $pid 20 || kill -9 $pid 2>/dev/null || true
+case $shown in
+    ''|none) note "note: the picture on the screen was not looked at (no screenshot)" ;;
+    *)  if [ "$shown" -ge 60 ]; then
+            note "ok: the picture of the clip shows inside the main window (${shown}/1000 of the screen is its green)"
+        else
+            fail "the video area shows no picture (${shown}/1000 of the screen is the clip's green; see picture.png)"
+        fi ;;
+esac
 
 # 4. Screenshots (not counted): the main window in the light and the dark
 # appearance (the System theme follows macOS), then About from the

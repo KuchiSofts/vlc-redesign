@@ -26,6 +26,7 @@
 # include "config.h"
 #endif
 
+#include <math.h>
 #include <stdatomic.h>
 
 #include <vlc_common.h>
@@ -1287,8 +1288,21 @@ API_AVAILABLE(tvos(17.0), visionos(1.0))
     VLCView *window = self.window;
     CGRect frame = CGRectMake(place->x, place->y, place->width, place->height);
 #if TARGET_OS_OSX
-    frame = [window convertRectFromBacking:frame];
-    frame.origin.y = window.bounds.size.height - frame.origin.y - frame.size.height;
+    /* VLC Redesign (issue #364): the place counts from the top of the
+     * container, in pixels. It is scaled by the size of one pixel, taken
+     * without its sign, so that a place starting before the container (a
+     * zoomed picture) keeps its own. A rectangle converted in a flipped view
+     * (Qt's, where the Qt interface embeds the video) comes back above the
+     * view, with y = -(y + height), and the turn to a bottom-left origin
+     * below then put the picture one container height too low, all of it out
+     * of sight: a white video area. That turn is for a container whose y
+     * axis runs up (VLC's own video view); a flipped one needs none. */
+    const NSSize pixel = [window convertSizeFromBacking:NSMakeSize(1, 1)];
+    const CGFloat pixelWidth = fabs(pixel.width), pixelHeight = fabs(pixel.height);
+    frame = CGRectMake(place->x * pixelWidth, place->y * pixelHeight,
+                       place->width * pixelWidth, place->height * pixelHeight);
+    if (!window.isFlipped)
+        frame.origin.y = window.bounds.size.height - frame.origin.y - frame.size.height;
 #else
     CGFloat scale = window.contentScaleFactor;
     frame.origin.x /= scale;

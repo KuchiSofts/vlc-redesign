@@ -40166,3 +40166,7 @@ msgstr "Терезесі жабылғанда ойнату кезегін таз
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "Қалталарда шерту бөлектейді, екі рет шерту ашады"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Бейнені ортаңғы батырмамен шерту"

@@ -3113,9 +3113,9 @@ msgstr "خودکار|دائیں جانب|بائیں جانب|اوپری دایا
 msgid "Double click on the video"
 msgstr "ویڈیو پر ڈبل کلک"
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:279
-msgid "What a double click on the video does."
-msgstr "ویڈیو پر ڈبل کلک کیا کرتا ہے۔"
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "ویڈیو پر مڈل کلک"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"

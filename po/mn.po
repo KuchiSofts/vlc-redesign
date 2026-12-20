@@ -40011,3 +40011,7 @@ msgstr "Цонхыг нь хаахад тоглуулах дарааллыг ц�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "Хавтсанд товшилт сонгож, давхар товшилт нээнэ"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Видео дээр дунд товчоор товших"

@@ -41157,3 +41157,7 @@ msgstr "ウィンドウを閉じたときに再生キューをクリア"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "フォルダーではクリックで選択し、ダブルクリックで開く"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "ビデオのミドルクリック"

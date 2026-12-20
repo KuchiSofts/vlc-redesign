@@ -3122,9 +3122,9 @@ msgstr "தானாக|வலது பக்கம்|இடது பக்�
 msgid "Double click on the video"
 msgstr "நிகழ்படத்தில் இருமுறை சொடுக்குதல்"
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:279
-msgid "What a double click on the video does."
-msgstr "நிகழ்படத்தில் இருமுறை சொடுக்கினால் என்ன நடக்கும்."
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "நிகழ்படத்தில் நடுச் சொடுக்கு"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"

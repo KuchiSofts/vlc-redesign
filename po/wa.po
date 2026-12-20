@@ -40570,3 +40570,7 @@ msgstr "Vûdî l' rote a djouwer cwand on clôt s' finiesse"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "Dins les ridants, on clitche po tchoezi et on doube-clitche po drovi"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Clitche do mitan sol videyo"

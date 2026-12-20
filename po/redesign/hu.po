@@ -3162,9 +3162,9 @@ msgstr "Automatikus|Jobb oldalon|Bal oldalon|Jobb felső sarokban|Bal felső sar
 msgid "Double click on the video"
 msgstr "Dupla kattintás a videón"
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:279
-msgid "What a double click on the video does."
-msgstr "Mi történjen dupla kattintásra a videón."
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Középső kattintás a videón"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"

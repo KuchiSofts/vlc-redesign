@@ -40812,3 +40812,7 @@ msgstr "Töm spelkön när dess fönster stängs"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "I mappar markerar ett klick och ett dubbelklick öppnar"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Mittenklick på videon"

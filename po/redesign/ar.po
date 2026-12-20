@@ -3108,9 +3108,9 @@ msgstr ""
 msgid "Double click on the video"
 msgstr "النقر المزدوج على الفيديو"
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:279
-msgid "What a double click on the video does."
-msgstr "ما يفعله النقر المزدوج على الفيديو."
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "النقر الأوسط على الفيديو"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"

@@ -3069,9 +3069,9 @@ msgstr "స్వయంచాలకం|కుడి వైపు|ఎడమ వ�
 msgid "Double click on the video"
 msgstr "వీడియోపై రెండుసార్లు నొక్కు"
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:279
-msgid "What a double click on the video does."
-msgstr "వీడియోపై రెండుసార్లు నొక్కితే ఏమి జరుగుతుందో."
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "వీడియోపై మధ్య బటన్ నొక్కు"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"

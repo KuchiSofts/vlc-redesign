@@ -40150,3 +40150,7 @@ msgstr "Մաքրել նվագարկման հերթը դրա պատուհանը �
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "Պանակներում սեղմումն ընտրում է, իսկ կրկնակի սեղմումը՝ բացում"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Միջին սեղմում վիդեոյի վրա"

@@ -3060,9 +3060,9 @@ msgstr "自動|右側|左側|右上角|左上角"
 msgid "Double click on the video"
 msgstr "在影片上按兩下"
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:279
-msgid "What a double click on the video does."
-msgstr "在影片上按兩下時執行的動作。"
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "在影片上按一下中鍵"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"

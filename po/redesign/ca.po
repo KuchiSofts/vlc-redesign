@@ -3185,9 +3185,9 @@ msgstr "Automàtic|A la dreta|A l'esquerra|Cantonada superior dreta|Cantonada su
 msgid "Double click on the video"
 msgstr "Doble clic al vídeo"
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:279
-msgid "What a double click on the video does."
-msgstr "Què fa un doble clic al vídeo."
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Clic del mig al vídeo"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"

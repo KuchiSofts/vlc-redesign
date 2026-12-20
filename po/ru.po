@@ -41370,3 +41370,7 @@ msgstr "Очищать очередь воспроизведения при за
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "В папках щелчок выделяет, а двойной щелчок открывает"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Щелчок средней кнопкой по видео"

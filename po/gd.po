@@ -40546,3 +40546,7 @@ msgstr "Falamhaich an ciutha-cluich nuair a thèid an uinneag aige a dhùnadh"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "Ann am pasganan, taghaidh briogadh agus fosglaidh briogadh dùbailte"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Briogadh meadhanach air a' video"

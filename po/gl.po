@@ -41609,3 +41609,7 @@ msgstr "Limpar a cola de reprodución ao pechar a súa xanela"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "Nos cartafoles, un clic selecciona e un dobre clic abre"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Clic central no vídeo"

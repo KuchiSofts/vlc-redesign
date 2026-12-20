@@ -3149,9 +3149,9 @@ msgstr "Automaattinen|Oikealla|Vasemmalla|Oikeassa yläkulmassa|Vasemmassa yläk
 msgid "Double click on the video"
 msgstr "Kaksoisnapsautus videossa"
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:279
-msgid "What a double click on the video does."
-msgstr "Mitä videon kaksoisnapsautus tekee."
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Keskipainikkeen napsautus videossa"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"

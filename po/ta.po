@@ -39999,3 +39999,7 @@ msgstr "அதன் சாளரம் மூடப்படும்போத�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "கோப்புறைகளில் சொடுக்கினால் தேர்வு, இருமுறை சொடுக்கினால் திறக்கும்"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "நிகழ்படத்தில் நடுச் சொடுக்கு"

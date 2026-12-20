@@ -41490,3 +41490,7 @@ msgstr "De wachtrij wissen als het wachtrijvenster wordt gesloten"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "In mappen selecteert een klik en opent een dubbelklik"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Middelklik op de video"

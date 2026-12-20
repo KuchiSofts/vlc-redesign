@@ -41604,3 +41604,7 @@ msgstr "Vyčistiť front prehrávania pri zatvorení jeho okna"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "V priečinkoch kliknutie vyberá a dvojklik otvára"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Kliknutie prostredným tlačidlom na video"

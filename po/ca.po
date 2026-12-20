@@ -41857,3 +41857,7 @@ msgstr "Buida la cua de reproducció en tancar-ne la finestra"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "A les carpetes, un clic selecciona i un doble clic obre"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Clic del mig al vídeo"

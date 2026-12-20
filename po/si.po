@@ -39927,3 +39927,7 @@ msgstr "එහි කවුළුව වසන විට ධාවන පෝල�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "ෆෝල්ඩරවල ක්ලික් කිරීම තෝරයි, ද්විත්ව ක්ලික් කිරීම විවෘත කරයි"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "වීඩියෝව මත මැද ක්ලික් කිරීම"

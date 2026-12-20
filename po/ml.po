@@ -41131,3 +41131,7 @@ msgstr "അതിന്റെ വിൻഡോ അടയ്ക്കുമ്പ�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "ഫോൾഡറുകളിൽ ക്ലിക്ക് തിരഞ്ഞെടുക്കുന്നു, ഡബിൾ ക്ലിക്ക് തുറക്കുന്നു"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "വീഡിയോയിൽ മിഡിൽ ക്ലിക്ക്"

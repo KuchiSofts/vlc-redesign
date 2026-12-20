@@ -40669,3 +40669,7 @@ msgstr "پاککردنەوەی ڕیزی لێدان کاتێک پەنجەرەکە
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "لە بوخچەکاندا کرتەیەک دیاری دەکات و دوو کرتە دەیکاتەوە"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "کرتەی ناوەڕاست لەسەر ڤیدیۆ"

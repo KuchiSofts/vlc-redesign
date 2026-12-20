@@ -39792,3 +39792,7 @@ msgstr "اس کی ونڈو بند ہونے پر پلے قطار صاف کریں"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "فولڈرز میں کلک منتخب کرتا ہے اور ڈبل کلک کھولتا ہے"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "ویڈیو پر مڈل کلک"

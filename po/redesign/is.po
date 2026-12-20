@@ -3123,9 +3123,9 @@ msgstr "Sjálfvirkt|Hægra megin|Vinstra megin|Efst í hægra horni|Efst í vins
 msgid "Double click on the video"
 msgstr "Tvísmella á myndina"
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:279
-msgid "What a double click on the video does."
-msgstr "Hvað tvísmellur á myndina gerir."
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Miðsmellur á myndina"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"

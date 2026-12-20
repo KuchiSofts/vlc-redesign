@@ -40294,3 +40294,7 @@ msgstr "Vyčistit frontu přehrávání při zavření jejího okna"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "Ve složkách klik vybírá a dvojklik otevírá"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Kliknutí prostředním tlačítkem na video"

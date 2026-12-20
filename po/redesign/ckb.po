@@ -3123,9 +3123,9 @@ msgstr "خۆکار|لای ڕاست|لای چەپ|گۆشەی سەرەوەی ڕا�
 msgid "Double click on the video"
 msgstr "دوو کرتە لەسەر ڤیدیۆ"
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:279
-msgid "What a double click on the video does."
-msgstr "دوو کرتە لەسەر ڤیدیۆ چی دەکات."
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "کرتەی ناوەڕاست لەسەر ڤیدیۆ"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"

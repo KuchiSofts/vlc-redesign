@@ -41502,3 +41502,7 @@ msgstr "Limpar a fila de reprodução ao fechar sua janela"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "Nas pastas, um clique seleciona e um clique duplo abre"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Clique do meio no vídeo"

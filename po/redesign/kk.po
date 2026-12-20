@@ -3139,9 +3139,9 @@ msgstr "Автоматты|Оң жақта|Сол жақта|Жоғарғы оң
 msgid "Double click on the video"
 msgstr "Бейнені екі рет шерту"
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:279
-msgid "What a double click on the video does."
-msgstr "Бейнені екі рет шерткенде не болатыны."
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Бейнені ортаңғы батырмамен шерту"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"

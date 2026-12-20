@@ -41683,3 +41683,7 @@ msgstr "Vider la file de lecture à la fermeture de sa fenêtre"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "Dans les dossiers, un clic sélectionne et un double-clic ouvre"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Clic du milieu sur la vidéo"

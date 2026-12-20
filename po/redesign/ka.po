@@ -3127,9 +3127,9 @@ msgstr "ავტომატური|მარჯვენა მხარე|
 msgid "Double click on the video"
 msgstr "ორმაგი დაწკაპუნება ვიდეოზე"
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:279
-msgid "What a double click on the video does."
-msgstr "რას აკეთებს ვიდეოზე ორმაგი დაწკაპუნება."
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "შუა ღილაკით დაწკაპუნება ვიდეოზე"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"

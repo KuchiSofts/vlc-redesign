@@ -3075,9 +3075,9 @@ msgstr "આપોઆપ|જમણી બાજુ|ડાબી બાજુ|ઉ�
 msgid "Double click on the video"
 msgstr "વિડિઓ પર ડબલ ક્લિક"
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:279
-msgid "What a double click on the video does."
-msgstr "વિડિઓ પર ડબલ ક્લિક શું કરે છે."
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "વિડિઓ પર મધ્ય ક્લિક"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"

@@ -40519,3 +40519,7 @@ msgstr "Испразни ред за пуштање када се затвори
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "У фасциклама клик бира, а двоструки клик отвара"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Средњи клик на видео"

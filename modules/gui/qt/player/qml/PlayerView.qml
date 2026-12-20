@@ -363,6 +363,9 @@ FocusScope {
                     cursorShape: playerSpecializationLoader.cursorShape
 
                     doubleClickEnabled: MainCtx.doubleClickAction !== 0
+                    // the actions the settings give to a click, a double
+                    // click and a middle click on the video (#366, #367)
+                    mouseActions: MainCtx
                     holdSpeedPlayer: MainCtx.useGlobalShortcuts ? Player : null
 
                     // "Move the window by dragging the video" of the settings
@@ -490,11 +493,12 @@ FocusScope {
         Component {
             id: castingComponent
             // The picture is on the TV: here a click plays or pauses it, a
-            // double click and the wheel do what they do over a video (the
+            // double click, a middle click and the wheel do what they do
+            // over a video, with the actions the settings give them (the
             // single click waits to be no double click). On the window's own
             // background (the card over it), not the grey of no picture
             MouseArea {
-                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                 Rectangle {
                     anchors.fill: parent
                     color: VLCStyle.redesign.color(VLCStyle.redesign.windowBackground)
@@ -502,13 +506,24 @@ FocusScope {
                 onClicked: (mouse) => {
                     if (mouse.button === Qt.RightButton)
                         rootPlayer.showAudioContextMenu(mapToGlobal(mouse.x, mouse.y))
-                    else if (MainCtx.clickPauses)
+                    else if (mouse.button === Qt.MiddleButton)
+                        MainCtx.runMouseAction(MainCtx.MouseMiddleClick)
+                    else if (MainCtx.clickPauses || MainCtx.mouseClickAction.length > 0)
                         castClick.restart()
                 }
                 onDoubleClicked: (mouse) => {
+                    if (mouse.button === Qt.MiddleButton) {
+                        // a second click of it, as over a video
+                        MainCtx.runMouseAction(MainCtx.MouseMiddleClick)
+                        return
+                    }
                     castClick.stop()
-                    if (mouse.button === Qt.LeftButton && MainCtx.doubleClickAction !== 0)
+                    if (mouse.button !== Qt.LeftButton)
+                        return
+                    if (MainCtx.doubleClickAction !== 0)
                         MainCtx.toggleInterfaceFullScreen()
+                    else
+                        MainCtx.runMouseAction(MainCtx.MouseDoubleClick)
                 }
                 onWheel: (wheel) => {
                     wheel.accepted = true
@@ -516,8 +531,12 @@ FocusScope {
                 }
                 Timer {
                     id: castClick
-                    interval: MainCtx.doubleClickAction !== 0 ? Qt.styleHints.mouseDoubleClickInterval : 0
-                    onTriggered: MainPlaylistController.togglePlayPause()
+                    interval: (MainCtx.doubleClickAction !== 0 || MainCtx.mouseDoubleClickAction.length > 0)
+                              ? Qt.styleHints.mouseDoubleClickInterval : 0
+                    onTriggered: {
+                        if (!MainCtx.runMouseAction(MainCtx.MouseClick) && MainCtx.clickPauses)
+                            MainPlaylistController.togglePlayPause()
+                    }
                 }
                 WheelToVLCConverter {
                     id: castWheel

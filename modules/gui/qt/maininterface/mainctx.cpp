@@ -55,6 +55,7 @@
 #include "util/screen_fit.hpp"
 
 #include "util/vlchotkeyconverter.hpp"
+#include "util/mouse_actions.hpp"
 #include "util/qt_dirs.hpp"                     // toNativeSeparators
 
 #include "util/color_scheme_model.hpp"
@@ -1059,15 +1060,18 @@ void MainCtx::loadPrefs(const bool callSignals)
             emit volumeMeterPositionChanged();
     }
 
-    /* "Double click on the video" of the settings */
-    const int doubleClick = getSettings()->value( "redesign/double-click-action", 1 ).toInt();
+    /* "Double click on the video" of the settings: "0" nothing, "1" toggle
+     * fullscreen, else the option of an action of VLC (#366). The property
+     * stays what it was: 1 for fullscreen, 0 for anything else */
+    const QByteArray doubleStored = getSettings()->value( "redesign/double-click-action", 1 ).toString().toLatin1();
+    const std::string_view doubleValue( doubleStored.constData(), size_t( doubleStored.size() ) );
+    const int doubleClick = vlc::mouseactions::doubleClickTogglesFullscreen( doubleValue ) ? 1 : 0;
     if( doubleClick != m_doubleClickAction )
     {
         m_doubleClickAction = doubleClick;
         if( callSignals )
             emit doubleClickActionChanged();
     }
-
     /* "Border around the video" (pixels) and "Hide the border with the
      * controls" of the settings (discussion #285) */
     const int videoFrame = qBound( 0, getSettings()->value( "redesign/video-frame-size", 1 ).toInt(), 40 );
@@ -1096,7 +1100,22 @@ void MainCtx::loadPrefs(const bool callSignals)
             emit volumePinchChanged();
     }
     {
-        char *policy = config_GetPsz( "mouse-pause-policy" );
+        /* The core reads the policy from a variable of libvlc, a copy of the
+         * option made when VLC starts (libvlc.c), or the value of the command
+         * line. A change of the option (the settings, a profile) is told to
+         * that variable, so that it applies to the video that is playing;
+         * the first read tells nothing, and a command-line value stays. The
+         * interface reads the variable too: the core's own pause never runs
+         * beside the action of a click */
+        libvlc_int_t *libvlc = vlc_object_instance( p_intf );
+        char *option = config_GetPsz( "mouse-pause-policy" );
+        const QByteArray optionPolicy( option ? option : "auto" );
+        free( option );
+        if( m_clickPolicyRead && optionPolicy != m_clickPolicyOption )
+            var_SetString( libvlc, "mouse-pause-policy", optionPolicy.constData() );
+        m_clickPolicyRead = true;
+        m_clickPolicyOption = optionPolicy;
+        char *policy = var_InheritString( libvlc, "mouse-pause-policy" );
         const bool clickPauses = !policy || strcmp( policy, "disabled" ) != 0;
         free( policy );
         if( clickPauses != m_clickPauses )
@@ -1104,6 +1123,31 @@ void MainCtx::loadPrefs(const bool callSignals)
             m_clickPauses = clickPauses;
             if( callSignals )
                 emit clickPausesChanged();
+        }
+    }
+    /* The actions of a click, a double click and a middle click on the
+     * video (#366, #367): an option that names an action VLC has, else none */
+    {
+        const auto action = []( const QString &option ) {
+            return vlc_actions_get_id( option.toLatin1().constData() ) != ACTIONID_NONE ? option : QString();
+        };
+        // (the single click's while VLC's own pause is off for it, as the
+        // settings write the two together; not the pause itself, which is
+        // the row's Play / Pause and never stored as an action)
+        const QString clickStored = getSettings()->value( "redesign/click-action" ).toString();
+        const QString click = ( m_clickPauses || clickStored == QLatin1String( "key-play-pause" ) )
+                            ? QString() : action( clickStored );
+        const std::string_view doubleName = vlc::mouseactions::doubleClickActionName( doubleValue );
+        const QString doubleAction = action( QString::fromLatin1( doubleName.data(), qsizetype( doubleName.size() ) ) );
+        const QString middle = action( getSettings()->value( "redesign/middle-click-action" ).toString() );
+        if( click != m_mouseClickAction || doubleAction != m_mouseDoubleClickAction
+            || middle != m_mouseMiddleClickAction )
+        {
+            m_mouseClickAction = click;
+            m_mouseDoubleClickAction = doubleAction;
+            m_mouseMiddleClickAction = middle;
+            if( callSignals )
+                emit mouseActionsChanged();
         }
     }
 
@@ -1359,8 +1403,12 @@ QString MainCtx::shortcutRateText(double rate) const
 
 void MainCtx::giveShortcutFeedback(int vlcKey)
 {
+    giveActionFeedback(vlcKeyAction(VLC_OBJECT(p_intf), vlcKey));
+}
+
+void MainCtx::giveActionFeedback(const QString &action)
+{
     using namespace shortcutfeedback;
-    const QString action = vlcKeyAction(VLC_OBJECT(p_intf), vlcKey);
     const int kind = shortcutKindOf(action);
     // the controls (as before), or the volume: the window's meter shows it
     // (VolumeMeter.qml; the core has no message for it with the meter)
@@ -2347,6 +2395,64 @@ bool MainCtx::takeMouseKey(Qt::Key key, Qt::KeyboardModifiers modifiers)
         return false;
     sendHotkey(key, modifiers);
     return true;
+}
+
+bool MainCtx::runAction(const QString &option)
+{
+    const vlc_action_id_t action = vlc_actions_get_id(option.toLatin1().constData());
+    if (action == ACTIONID_NONE)
+        return false;
+    // the subtitles' size: done and shown by the interface, as with its keys
+    // (takeSizeKey: VLC's hotkeys would change it unseen by the interface)
+    PlayerController *player = p_intf->p_mainPlayerController;
+    if (player && player->hasVideoOutput()
+        && (action == ACTIONID_SUBTITLE_TEXT_SCALE_UP || action == ACTIONID_SUBTITLE_TEXT_SCALE_DOWN
+            || action == ACTIONID_SUBTITLE_TEXT_SCALE_NORMAL))
+    {
+        ++m_hotkeySerial;
+        player->stepSubtitleTextScale(action == ACTIONID_SUBTITLE_TEXT_SCALE_UP ? 1
+                                      : action == ACTIONID_SUBTITLE_TEXT_SCALE_DOWN ? -1 : 0);
+        return true;
+    }
+    // the message of the action on the video, as its key gives it
+    if (m_shortcutFeedbackActive)
+        giveActionFeedback(option.mid(4));
+    libvlc_int_t *libvlc = vlc_object_instance(p_intf);
+    const std::shared_ptr<std::atomic<bool>> closed = m_hotkeysClosed;
+    QMetaObject::invokeMethod(m_hotkeyContext, [libvlc, action, closed]() {
+        if (closed->load())
+            return;
+        // as the core does for a key (actions.c), with no key: the OSD
+        // message of the action names no shortcut
+        var_SetInteger(libvlc, "key-action-keycode", KEY_UNSET);
+        var_SetInteger(libvlc, "key-action-date", vlc_tick_now());
+        var_SetInteger(libvlc, "key-action", action);
+    }, Qt::QueuedConnection);
+    return true;
+}
+
+bool MainCtx::runMouseAction(MouseGesture gesture)
+{
+    const QString &option = gesture == MouseClick ? m_mouseClickAction
+                          : gesture == MouseDoubleClick ? m_mouseDoubleClickAction
+                          : m_mouseMiddleClickAction;
+    if (option.isEmpty())
+        return false;
+    // a click on the menu of a disc chooses in the menu, as it never paused there
+    const PlayerController *player = p_intf->p_mainPlayerController;
+    if (gesture == MouseClick && player && (player->isMenu() || player->isInteractive()))
+        return false;
+    // (in the debug log, as the keys are: what the mouse ran, for a report)
+    msg_Dbg(p_intf, "the mouse on the video (%s): the action %s",
+            gesture == MouseClick ? "click" : gesture == MouseDoubleClick ? "double click" : "middle click",
+            qtu(option));
+    return runAction(option);
+}
+
+bool MainCtx::secondClickDropped() const
+{
+    return vlc::mouseactions::secondClickDropped(m_clickPauses, m_mouseClickAction.toStdString(),
+                                                 m_mouseDoubleClickAction.toStdString());
 }
 
 bool MainCtx::takeSizeKey(int vlcKey, bool playerKeys)

@@ -29,26 +29,13 @@ Widgets.RedesignDialog {
     property bool captureGlobal: false
     property int capturedKey: 0
     property int capturedModifiers: 0
-    // the wheel captured, not a key: 1 up, -1 down
+    // the wheel captured, not a key: VLC's code of its key (0: a key)
     property int capturedWheel: 0
     property string conflictAction: ""
     readonly property bool dark: VLCStyle.palette.isDark
     // the scroll bar and the fields look their colours up here
     Theme.colorSet: Theme.Window
     Theme.palette: VLCStyle.palette
-    readonly property var actionLabels: ({
-        "key-toggle-fullscreen": qsTr("Toggle fullscreen"),
-        "key-leave-fullscreen": qsTr("Exit fullscreen / close dialog"),
-        "key-position": qsTr("Show playback position and time"),
-        "key-intf-popup-menu": qsTr("Show the menu"),
-        "key-intf-show": qsTr("Show interface controls in fullscreen"),
-        "key-play-pause": qsTr("Play / pause"),
-        "key-stop": qsTr("Stop playback"),
-        "key-next": qsTr("Next track"),
-        "key-prev": qsTr("Previous track"),
-        "key-program-sid-next": qsTr("Next program / Service ID")
-    })
-
     title: qsTr("Keyboard Shortcuts")
     preferredWidth: VLCStyle.dp(1048, VLCStyle.scale)
     bodyHeight: VLCStyle.dp(632, VLCStyle.scale)
@@ -101,18 +88,20 @@ Widgets.RedesignDialog {
         }
     }
 
-    // Ctrl+wheel (the subtitles' size over the video, the zoom elsewhere)
-    function assignWheel(up, modifiers, replaceConflict) {
+    // A turn of the wheel (VLC's code of its key): Ctrl+wheel for the
+    // subtitles' size over the video and the zoom elsewhere, the plain wheel
+    // for an action of the player
+    function assignWheel(vlcKey, replaceConflict) {
         const result = shortcuts.stageWheel(captureOption, captureGlobal,
-                                            up, modifiers, replaceConflict)
+                                            vlcKey, replaceConflict)
         if (result.ok) {
             capturePopup.close()
             return
         }
         if (result.needsConfirmation) {
             capturedKey = 0
-            capturedWheel = up ? 1 : -1
-            capturedModifiers = modifiers
+            capturedWheel = vlcKey
+            capturedModifiers = 0
             conflictAction = result.conflictAction
         }
     }
@@ -672,7 +661,9 @@ Widgets.RedesignDialog {
                 required property bool hasGlobal
                 required property bool dirty
                 // Names of the design for the actions it shows
-                readonly property string label: root.actionLabels[key] ?? action
+                // (the design's names of the first actions are the model's:
+                // ShortcutsModel::actionLabel)
+                readonly property string label: action
                 // the first row of a group carries its title: the first
                 // group right under the names of the columns, the next ones
                 // after the room under the rows (5), a line, 20 around it
@@ -772,13 +763,13 @@ Widgets.RedesignDialog {
         conflictAction: root.conflictAction
         errorText: shortcuts.error
         onKeyCaptured: (key, modifiers) => root.assignCaptured(key, modifiers, false)
-        onWheelCaptured: (up, modifiers) => root.assignWheel(up, modifiers, false)
+        onWheelCaptured: (vlcKey) => root.assignWheel(vlcKey, false)
         onClearRequested: {
             shortcuts.clearKey(root.captureOption, root.captureGlobal)
             capturePopup.close()
         }
         onReplaceRequested: root.capturedWheel !== 0
-                            ? root.assignWheel(root.capturedWheel > 0, root.capturedModifiers, true)
+                            ? root.assignWheel(root.capturedWheel, true)
                             : root.assignCaptured(root.capturedKey, root.capturedModifiers, true)
         // back to waiting for another key
         onConflictCancelled: root.conflictAction = ""

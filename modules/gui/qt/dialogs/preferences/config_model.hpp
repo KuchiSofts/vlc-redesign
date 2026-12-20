@@ -149,6 +149,18 @@ private:
 
     // Dropdowns of the design standing for several VLC options
     static constexpr const char *repeatKey = "x-repeat";
+    // The mouse on the video (#366, #367). A row's value is what it was
+    // before there were actions, or the option of an action ("key-…").
+    // Single click: VLC's "mouse-pause-policy"; its action is kept by the
+    // interface (clickActionSetting) with VLC's own pause off. Double and
+    // middle click: the interface's settings, "0" nothing, "1" fullscreen
+    static constexpr const char *clickPolicyKey = "mouse-pause-policy";
+    static constexpr const char *clickActionSetting = "redesign/click-action";
+    static constexpr const char *doubleClickKey = "redesign/double-click-action";
+    static constexpr const char *middleClickKey = "redesign/middle-click-action";
+    static bool isMouseAction(const QVariant &value);
+    // the policy VLC is given for a value of the single click's row
+    static QString clickPolicy(const QVariant &value);
     static constexpr const char *playbackEndKey = "x-playback-end";
     static constexpr const char *seekPreciseKey = "x-seek-precise";
     static constexpr const char *customSkinKey = "x-custom-skin";

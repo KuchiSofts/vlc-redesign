@@ -27,6 +27,7 @@
 #include <QMutex>
 #include <QRunnable>
 #include <QPointer>
+#include <QElapsedTimer>
 #include <QTimer>
 #include <QQmlEngine>
 #include "qt.hpp"
@@ -132,6 +133,11 @@ class VideoSurface : public ViewBlockingRectangle
     // asks for the window to be moved (windowDragRequested) and the video
     // output sees none of it; a click still reaches it.
     Q_PROPERTY(bool dragMovesWindow MEMBER m_dragMovesWindow NOTIFY dragMovesWindowChanged FINAL)
+    // The actions the settings give to a click, a double click and a middle
+    // click on the video (#366, #367): MainCtx, which knows and runs them.
+    // Without it, and without an action, the mouse is the video output's
+    // as it always was.
+    Q_PROPERTY(MainCtx* mouseActions READ mouseActions WRITE setMouseActions NOTIFY mouseActionsChanged FINAL)
     Q_PROPERTY(bool hovered READ hovered NOTIFY hoveredChanged FINAL)
 
 public:
@@ -142,6 +148,8 @@ public:
     void setVideoSurfaceProvider(VideoSurfaceProvider *newVideoSurfaceProvider);
     PlayerController* holdSpeedPlayer() const;
     void setHoldSpeedPlayer(PlayerController *player);
+    MainCtx* mouseActions() const;
+    void setMouseActions(MainCtx *ctx);
 
     bool hovered() const { return m_hovered; }
 
@@ -183,6 +191,7 @@ signals:
     void doubleClickEnabledChanged();
     void holdSpeedPlayerChanged();
     void dragMovesWindowChanged();
+    void mouseActionsChanged();
     void windowDragRequested();
 
 protected slots:
@@ -198,6 +207,22 @@ private:
     QPointer<PlayerController> m_holdSpeedPlayer;
     QMetaObject::Connection m_holdWindowConnection;
     bool m_doubleClickEnabled = true;
+    QPointer<MainCtx> m_mouseActions;
+    // the middle button is held for its action: the video output saw no press
+    bool m_middleTaken = false;
+    // the second click of a double click was dropped: its release is too
+    bool m_secondClickDropped = false;
+    // a double click that has an action: it runs at the release
+    bool m_doubleClickPending = false;
+    // the pointer moved as in a drag since the left button went down
+    bool m_leftDragged = false;
+    // since the last press of the left button, and whether that press was
+    // the second of a double click
+    QElapsedTimer m_leftPressClock;
+    bool m_leftPressSecond = false;
+    bool middleClickHasAction() const;
+    // a left click reached the video output: the action of a single click
+    void leftClicked();
     bool m_hovered = false;
     QPointF m_oldHoverPos;
 

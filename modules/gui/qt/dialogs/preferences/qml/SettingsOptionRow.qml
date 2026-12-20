@@ -375,6 +375,10 @@ Item {
             sourceComponent: SettingsDropdown {
                 id: choiceControl
                 objectName: "settingChoice_" + root.settingKey
+                // the mouse rows list every action of VLC (#366, #367): a
+                // search field over the list, as the long lists of Live TV have
+                searchable: ["mouse-pause-policy", "redesign/double-click-action",
+                             "redesign/middle-click-action"].includes(root.settingKey)
                 anchors.fill: parent
                 model: root.editorKind === "boolchoice" ? root.choices : root.choices
                 function valueIndex() {

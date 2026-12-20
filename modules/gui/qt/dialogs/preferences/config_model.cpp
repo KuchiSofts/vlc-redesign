@@ -15,6 +15,7 @@
 
 #include "config_model.hpp"
 #include "catalog.hpp"
+#include "shortcuts_model.hpp"
 #include "maininterface/compositor.hpp"
 #include "maininterface/mainctx.hpp"
 #include "qt.hpp"
@@ -236,6 +237,19 @@ QVariantList languageChoices(const QString &current, bool withSystem = false)
 
 // Dropdowns of the design for options VLC lets type freely: aspect ratio,
 // crop, zoom, width of the snapshots; a value of the user not listed is kept
+// Every action of VLC, after what a click on the video did before there
+// were actions (#366, #367): the option of the action is the value. Not the
+// action the row's first choices already are (Play / Pause for a click,
+// Toggle fullscreen for a double click, the controls for a middle click)
+void addMouseActions(QVariantList *choices, const char *own)
+{
+    const auto actions = ShortcutsModel::actionChoices();
+    for (const auto &action : actions)
+        if (action.first != QLatin1String(own))
+            choices->append(QVariantMap{{QStringLiteral("value"), action.first},
+                                        {QStringLiteral("label"), action.second}});
+}
+
 QVariantList presetChoices(const QString &key, const QVariant &current)
 {
     QVariantList choices;
@@ -305,8 +319,11 @@ QVariantList presetChoices(const QString &key, const QVariant &current)
         // profile that has it
         add(QStringLiteral("auto"), qtr("Auto"));
         add(QStringLiteral("disabled"), qtr("Disabled"));
-        if (!listed)
+        // (an action is listed below; another value: as the profile has it)
+        if (!listed && !current.toString().startsWith(QLatin1String("key-")))
             add(current, current.toString());
+        // then every action of VLC (#366)
+        addMouseActions(&choices, "key-play-pause");
     } else if (key == QLatin1String("snapshot-width")) {
         add(QVariant::fromValue<int64_t>(-1), qtr("Same as video"));
         for (int64_t width : { 3840, 1920, 1280, 640 })
@@ -412,8 +429,13 @@ const QtSettingOption qtSettingOptions[] = {
       N_("Where the volume shows when it changes (the wheel, the keys, mute). Automatic: on the right side, "
          "on the left in a right-to-left language."),
       N_("Automatic|Right side|Left side|Top right corner|Top left corner") },
-    { "redesign/double-click-action", 'i', 1, 0, 1, N_("Double click on the video"),
-      N_("What a double click on the video does."), N_("Nothing|Toggle fullscreen") },
+    // (texts: "0" nothing and "1" fullscreen as the numbers they were, or
+    // the option of an action; their choices are made with the rows)
+    { "redesign/double-click-action", 's', 1, 0, 0, N_("Double click on the video"),
+      nullptr, N_("Nothing|Toggle fullscreen") },
+    // ("0": what the middle button always did, VLC's "Show controller in
+    // fullscreen", under that action's own name)
+    { "redesign/middle-click-action", 's', 0, 0, 0, N_("Middle click on the video"), nullptr },
     // (discussion #285: the design's border is 10 pixels)
     { "redesign/video-frame-size", 'i', 1, 0, 40, N_("Border around the video"),
       N_("The width of the border between the video and the edges of the window, in pixels (0 to 40). "
@@ -743,6 +765,16 @@ void ConfigModel::notifyEntry(int entryIndex)
     const int row = m_rows.indexOf(entryIndex);
     if (row >= 0)
         emit dataChanged(index(row), index(row), {ValueRole, DirtyRole, PendingRestartRole});
+}
+
+bool ConfigModel::isMouseAction(const QVariant &value)
+{
+    return value.toString().startsWith(QLatin1String("key-"));
+}
+
+QString ConfigModel::clickPolicy(const QVariant &value)
+{
+    return isMouseAction(value) ? QStringLiteral("disabled") : value.toString();
 }
 
 QVariant ConfigModel::readValue(const Entry &entry)
@@ -1630,7 +1662,46 @@ void ConfigModel::buildEntries()
                 entry.label = qtr(qtOption.label);
                 entry.help = qtOption.help ? qtr(qtOption.help) : QString();
                 entry.qtSetting = true;
-                if (qtOption.type == 's') {
+                if (entry.key == QLatin1String(doubleClickKey) || entry.key == QLatin1String(middleClickKey)) {
+                    // The mouse on the video (#366, #367): what the click
+                    // did before there were actions, then every action
+                    entry.type = QStringLiteral("string");
+                    entry.original = QString::number(qtOption.defaultValue);
+                    const QString stored = m_ctx->settingValue(entry.key, entry.original).toString();
+                    bool number = false;
+                    const qlonglong value = stored.toLongLong(&number);
+                    // the action the row's own choice is: the last of its
+                    // old choices does the same
+                    const bool middle = entry.key == QLatin1String(middleClickKey);
+                    const char *const own = middle ? "key-intf-show" : "key-toggle-fullscreen";
+                    QStringList labels;
+                    if (qtOption.choices) {
+                        labels = qtr(qtOption.choices).split('|');
+                    } else {
+                        // the middle button's own: the name of its action
+                        const auto actions = ShortcutsModel::actionChoices();
+                        for (const auto &action : actions)
+                            if (action.first == QLatin1String(own))
+                                labels.append(action.second);
+                        if (labels.isEmpty())
+                            labels.append(qtr("Nothing"));
+                    }
+                    for (int i = 0; i < labels.size(); ++i)
+                        entry.choices.append(QVariantMap{{QStringLiteral("value"), QString::number(i)},
+                                                         {QStringLiteral("label"), labels[i]}});
+                    addMouseActions(&entry.choices, own);
+                    const auto listed = [&entry](const QString &choice) {
+                        return std::any_of(entry.choices.cbegin(), entry.choices.cend(), [&](const QVariant &item) {
+                            return item.toMap().value(QStringLiteral("value")).toString() == choice;
+                        });
+                    };
+                    // a number as it was read before (0 the first choice,
+                    // any other the last of the old ones); the row's own
+                    // action: that choice; an action VLC no longer has: the first
+                    entry.current = number ? QString::number(std::clamp<qlonglong>(value, 0, labels.size() - 1))
+                                  : stored == QLatin1String(own) ? QString::number(labels.size() - 1)
+                                  : listed(stored) ? stored : QStringLiteral("0");
+                } else if (qtOption.type == 's') {
                     entry.type = QStringLiteral("string");
                     entry.original = QString();
                     entry.current = m_ctx->settingValue(entry.key, QString()).toString();
@@ -1648,7 +1719,7 @@ void ConfigModel::buildEntries()
                     entry.current = QVariant::fromValue<int64_t>(
                         std::clamp<qlonglong>(value, qtOption.minimum, qtOption.maximum));
                 }
-                if (qtOption.choices) {
+                if (qtOption.choices && qtOption.type != 's') {
                     entry.bounded = false;
                     const QStringList labels = qtr(qtOption.choices).split('|');
                     for (int64_t value = 0; value < labels.size(); ++value)
@@ -1728,6 +1799,18 @@ void ConfigModel::buildEntries()
             entry.original = QString::fromUtf8(config->orig.psz ? config->orig.psz : "");
         }
         entry.current = readValue(entry);
+        // "Single click on the video" runs an action (#366): the action is
+        // the row's value while VLC's own pause is off for it
+        if (entry.key == QLatin1String(clickPolicyKey)
+            && entry.current.toString() == QLatin1String("disabled")) {
+            const QString action = m_ctx->settingValue(QLatin1String(clickActionSetting), QString()).toString();
+            const auto actions = ShortcutsModel::actionChoices();
+            // (not the pause itself as an action: the row has it as Play / Pause)
+            if (action != QLatin1String("key-play-pause")
+                && std::any_of(actions.cbegin(), actions.cend(),
+                               [&action](const auto &choice) { return choice.first == action; }))
+                entry.current = action;
+        }
         entry.staged = entry.current;
         // the choices of VLC; those its plugin gives: the ones kept, else none
         // for now, asked on a worker (fetchPluginChoices, after the entries)

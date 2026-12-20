@@ -324,6 +324,8 @@ readonly property var items: ({
                                { "auto": qsTr("Play / Pause"), "disabled": qsTr("Nothing"),
                                  "pause-on-released": qsTr("Play / Pause on release") }, { info: false }],
         "redesign/double-click-action": [qsTr("Mouse"), qsTr("Double click on the video"), "", null, { info: false }],
+        // not in the design (issue #367)
+        "redesign/middle-click-action": [qsTr("Mouse"), qsTr("Middle click on the video"), "", null, { info: false }],
         "hotkeys-y-wheel-mode": [qsTr("Mouse"), qsTr("Scroll wheel"), "", null, { info: false }],
         "hotkeys-x-wheel-mode": [qsTr("Mouse"), qsTr("Horizontal scroll"), "", null, { info: false }],
         "qt-wheel-reverse": [qsTr("Mouse"), qsTr("Reverse scroll direction"), "", null, { info: false }],

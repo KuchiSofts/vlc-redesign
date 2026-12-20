@@ -14,6 +14,7 @@
 
 #include <QAbstractListModel>
 #include <QElapsedTimer>
+#include <QPair>
 #include <QPointer>
 #include <QVariantMap>
 #include <QVector>
@@ -66,13 +67,20 @@ public:
     // Adds the key pressed to the keys of the action (an action has several)
     Q_INVOKABLE QVariantMap stageKey(const QString &option, bool global,
                                     int qtKey, int modifiers, bool replaceConflict = false);
-    // The same with a turn of the wheel (up or down) and the modifiers held
-    // ("Ctrl+Mouse Wheel Up"): not for a global hotkey
+    // The same with a turn of the wheel: VLC's code of its key, any of its
+    // four directions with the modifiers held or none ("Ctrl+Mouse Wheel
+    // Up", "Mouse Wheel Left"). Not for a global hotkey
     Q_INVOKABLE QVariantMap stageWheel(const QString &option, bool global,
-                                      bool up, int modifiers, bool replaceConflict = false);
+                                      int vlcKey, bool replaceConflict = false);
     // Every key of the action, or one of them ("Ctrl+e" as VLC writes it)
     Q_INVOKABLE bool clearKey(const QString &option, bool global);
     Q_INVOKABLE bool removeKey(const QString &option, bool global, const QString &key);
+
+    // Every action of VLC a key can have, in the order of the editor: the
+    // option of its keys ("key-play-pause") and its name in the language of
+    // the interface. For the mouse rows of the settings (#366, #367)
+    static QVector<QPair<QString, QString>> actionChoices();
+    static QString actionLabel(const QString &key, const QString &text);
 
 signals:
     void ctxChanged();
@@ -111,8 +119,14 @@ private:
     // Two actions their keys may not share (their keys work at once)
     static bool canConflict(const Entry &a, const Entry &b);
     QVariantMap stageVlcKey(int target, bool global, int vlcKey, bool replaceConflict);
+    // The action the plain wheel has from "Scroll wheel" or "Horizontal
+    // scroll" of the settings while no action has that key: its name, empty
+    // for none
+    QString wheelModeAction(int vlcKey) const;
     static QString readKey(const QString &key);
     static void putKey(const QString &key, const QString &value);
+    static QVector<Entry> coreEntries();
+    static void sortEntries(QVector<Entry> &entries);
     static QString groupFor(const QString &key);
     static int groupOrder(const QString &group);
 

@@ -20,10 +20,46 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **The mouse's Back and Forward buttons do an action of your choice in the player** (#361, @xmha97): in
   *Keyboard Shortcuts*, click an action's key field, then press the side button. Jumping backward and forward, for
   example. Without an action, Back leaves the player as before.
+- **A click, a double click and a middle click on the video do the action you choose** (#366, #367, @xmha97):
+  *Settings → Controls → Mouse* lists every action of VLC for each of them. A double click that plays or pauses,
+  a middle click for fullscreen, a click that mutes. *Middle click on the video* is a new row. The defaults stay
+  as they were.
+- **The mouse wheel takes any action, in any direction, with or without a key held**: in *Keyboard Shortcuts*,
+  click a key field and turn the wheel. *Next frame* and *Previous frame* on it step through a video frame by
+  frame.
+- **More keys of multimedia keyboards and remote controls can be given to an action**: Record, Rewind, Forward,
+  Repeat, Shuffle, Subtitle, Audio Track, Time, Select, View, Menu, Zoom In, Zoom Out and the two Brightness keys.
+
+### Changed
+
+- **Single click on the video applies at once.** A change of this setting used to wait for VLC to start again.
 
 ### Technical
 
 - Version 0.9.14 started (VLC_REDESIGN_VERSION).
+- #366, #367: the three mouse rows of the settings list every action of VLC after their old choices, in the order
+  of the shortcuts editor (`ShortcutsModel::actionChoices`). Stored values keep their meaning:
+  `redesign/double-click-action` is `0`, `1` or the option of an action; `redesign/middle-click-action` is new;
+  the single click's action is `redesign/click-action`, written with `mouse-pause-policy=disabled`. The video
+  surface runs the action (`MainCtx::runMouseAction`, the core's `key-action` with no key) where VLC would pause:
+  at the release of the left button. A double click stays two clicks plus its action; with the single click's
+  action on it the second click is dropped from its press on (`util/mouse_actions.hpp`, unit test
+  `mouse-actions`). No action after a drag. A middle button with an action is not passed to the video output.
+  No change without an action. Each dropdown leaves out the action its own first choices already are and has a
+  search field. The double click's action runs at the release of its second click (run at the double click, an
+  action that pauses cancelled that click while it was held back). The names the design gives to the first
+  actions moved from the editor's QML to `ShortcutsModel::actionLabel`: the editor, the search of the settings,
+  the question about a key in use and the mouse rows show the same names.
+- core: `mouse-pause-policy` is read at each click (`es_out.c`), not once per input, and the interface writes
+  it to libvlc's variable (a copy of the option made at start, `libvlc.c`) each time the settings are read.
+- The shortcuts editor takes the wheel through the player's own converter (`WheelToVLCConverter`): four
+  directions, with or without a modifier. A plain wheel direction mapped by `hotkeys-y-wheel-mode` or
+  `hotkeys-x-wheel-mode` asks before it is taken (the core keeps an action's own key over the wheel mode). Refused:
+  for the interface's zoom a plain wheel and a horizontal one, any wheel for Live TV's keys.
+- Qt keys with a VLC key code and no mapping until now are mapped (Record, Rewind, Forward, Repeat, Shuffle,
+  Subtitle, Audio Track, Time, Select, View, Menu, Zoom In/Out, Brightness Up/Down). No default hotkey uses them.
+- Texts: *Middle click on the video* added, the unused help of the double click's row removed (2,191 texts, as
+  before).
 - #361: the shortcuts editor takes the mouse's Back and Forward buttons as the Browser Back and Browser Forward
   keys (no new text), wherever the pointer is (an event filter on the window that gets the mouse: the items' own
   child window on macOS). In the player and with its controls hidden the button does what that key does

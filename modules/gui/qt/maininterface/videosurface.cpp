@@ -290,9 +290,9 @@ void VideoSurface::mousePressEvent(QMouseEvent* event)
         // (a finger lands less exactly than a mouse)
         const int distance = event->source() == Qt::MouseEventNotSynthesized
                            ? hints->mouseDoubleClickDistance() : hints->touchDoubleTapDistance();
-        const bool near = qAbs(moved.x()) < distance && qAbs(moved.y()) < distance;
+        const bool nearby = qAbs(moved.x()) < distance && qAbs(moved.y()) < distance;
         const bool second = (event->flags() & Qt::MouseEventCreatedDoubleClick)
-            || (!m_leftPressSecond && m_leftPressClock.isValid() && near
+            || (!m_leftPressSecond && m_leftPressClock.isValid() && nearby
                 && m_leftPressClock.elapsed() < hints->mouseDoubleClickInterval());
         m_leftPressSecond = second;
         m_leftPressClock.start();

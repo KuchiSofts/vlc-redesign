@@ -240,6 +240,7 @@ qml_modules += {
        '../../player/qml/CompactLibrary.qml',
        '../../player/qml/CompactLibraryModels.qml',
        '../../player/qml/SeekFramePreview.qml',
+       '../../player/qml/SeekTimeScale.qml',
        '../../player/qml/PlaybackSpeed.qml',
        '../../player/qml/LyricsFlickable.qml',
        '../../player/qml/MiniPlayer.qml',

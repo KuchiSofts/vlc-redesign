@@ -215,4 +215,6 @@ echo "== TV guide refresh keeps the corrected programme"
 node extras/juxtopposed/tv-guide-refresh.js
 echo "== Home sections that can fit in the first frame"
 node extras/juxtopposed/home-startup-test.mjs
+echo "== seek bar time scale (the steps for a length and a width, its labels)"
+node extras/juxtopposed/seek-time-scale-test.mjs
 echo "all passed"

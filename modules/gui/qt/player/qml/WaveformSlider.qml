@@ -13,6 +13,8 @@ SliderBar {
     objectName: "waveformSlider"
     redesign: true
     barHeight: VLCStyle.redesign.seekHeight
+    // (the waveform fills the bar and has its own picture of the time)
+    timeScaleAllowed: !graph.visible
 
     Waveform {
         id: analysis

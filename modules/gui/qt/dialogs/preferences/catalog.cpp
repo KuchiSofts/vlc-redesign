@@ -89,7 +89,7 @@ static const Option entries[] = {
     {"playback", "audio-track"}, {"playback", "sub-track"},
     {"playback", "repeat"}, {"playback", "loop"}, {"playback", "random"},
     {"playback", "play-and-stop"},
-    {"playback", "qt-seek-thumbnail"},
+    {"playback", "qt-seek-thumbnail"}, {"playback", "qt-seek-time-scale"},
     {"playback", "dvd"}, {"playback", "avi-index"}, {"playback", "mkv-preload-local-dir"},
     {"playback", "start-paused"}, {"playback", "play-and-pause"},
     {"playback", "restore-playback-states"},

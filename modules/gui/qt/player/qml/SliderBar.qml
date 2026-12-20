@@ -785,7 +785,9 @@ T.ProgressBar {
                         && Player.seekable && Player.length.valid()
 
                 sourceComponent: SeekTimeScale {
-                    lengthSeconds: Player.length.toSeconds()
+                    // (to the millisecond: whole seconds would put the ticks of a
+                    // short clip beside the place the fill reaches at their time)
+                    lengthSeconds: Player.length.toMilliseconds() / 1000
                     // the greys of the design, each with its own of the
                     // light theme: the ticks as the hints, the times as
                     // the secondary text

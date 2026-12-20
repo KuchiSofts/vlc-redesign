@@ -40154,3 +40154,7 @@ msgstr "Në dosje, klikimi zgjedh dhe klikimi i dyfishtë hap"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Klikimi i mesit mbi video"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Shfaq një shkallë kohore në shiritin e kërkimit"

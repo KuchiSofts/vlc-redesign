@@ -2529,13 +2529,9 @@ msgstr "Ekvalajzer s dva prolaza"
 msgid "Reset to defaults"
 msgstr "Vrati na zadano"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Sažmi postavke"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Proširi postavke"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Prikaži vremensku skalu na traci za premotavanje"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

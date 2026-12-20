@@ -41609,3 +41609,7 @@ msgstr "Dins los dorsièrs, un clic selecciona e un doble clic dobrís"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Clic del mitan sus la vidèo"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Afichar una escala de temps sus la barra de recèrca"

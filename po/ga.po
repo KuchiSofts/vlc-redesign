@@ -40375,3 +40375,7 @@ msgstr "I bhfillteáin, roghnaíonn cliceáil agus osclaíonn déchliceáil"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Cliceáil láir ar an bhfíseán"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Taispeáin scála ama ar an mbarra léime"

@@ -2549,13 +2549,9 @@ msgstr "Bi igaroaldiko ekualizadorea"
 msgid "Reset to defaults"
 msgstr "Berrezarri lehenetsiak"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Tolestu ezarpenak"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Zabaldu ezarpenak"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Erakutsi denbora-eskala bilaketa-barran"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

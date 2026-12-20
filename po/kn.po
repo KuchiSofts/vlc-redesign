@@ -41162,3 +41162,7 @@ msgstr "ಕೋಶಗಳಲ್ಲಿ ಕ್ಲಿಕ್ ಆಯ್ಕೆಮಾಡ�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "ವೀಡಿಯೊದ ಮೇಲೆ ಮಧ್ಯ ಕ್ಲಿಕ್"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "ಸರಿಸುವ ಪಟ್ಟಿಯಲ್ಲಿ ಸಮಯದ ಅಳತೆಪಟ್ಟಿಯನ್ನು ತೋರಿಸಿ"

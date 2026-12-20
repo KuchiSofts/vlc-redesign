@@ -41161,3 +41161,7 @@ msgstr "フォルダーではクリックで選択し、ダブルクリックで
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "ビデオのミドルクリック"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "シークバーに時間の目盛りを表示"

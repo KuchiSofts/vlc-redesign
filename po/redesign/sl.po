@@ -2529,13 +2529,9 @@ msgstr "Dvoprehodni uravnalnik zvoka"
 msgid "Reset to defaults"
 msgstr "Ponastavi na privzeto"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Strni nastavitve"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Razširi nastavitve"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Pokaži časovno lestvico na drsniku za iskanje"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

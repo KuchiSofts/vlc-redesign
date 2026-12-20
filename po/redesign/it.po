@@ -2589,13 +2589,9 @@ msgstr "Equalizzatore a doppio passaggio"
 msgid "Reset to defaults"
 msgstr "Ripristina predefiniti"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Comprimi impostazioni"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Espandi impostazioni"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Mostra una scala temporale sulla barra di avanzamento"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

@@ -2524,13 +2524,9 @@ msgstr "Penyama dua laluan"
 msgid "Reset to defaults"
 msgstr "Tetap semula ke lalai"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Kuncupkan tetapan"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Kembangkan tetapan"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Tunjuk skala masa pada bar jangkau"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

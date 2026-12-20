@@ -2473,13 +2473,9 @@ msgstr "రెండు దఫాల ఈక్వలైజర్"
 msgid "Reset to defaults"
 msgstr "అప్రమేయాలకు తిరిగి అమర్చు"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "అమరికలను ముడుచు"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "అమరికలను విస్తరించు"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "జరుపు పట్టీపై సమయ స్కేలును చూపించు"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

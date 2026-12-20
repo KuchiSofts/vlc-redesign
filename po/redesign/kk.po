@@ -2525,13 +2525,9 @@ msgstr "Екі өтпелі эквалайзер"
 msgid "Reset to defaults"
 msgstr "Әдепкі мәндерге ысыру"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Баптауларды жию"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Баптауларды жаю"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Уақыт шкаласын орын ауыстыру жолағында көрсету"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

@@ -39837,3 +39837,7 @@ msgstr "ในโฟลเดอร์ คลิกเพื่อเลือ�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "คลิกปุ่มกลางบนวีดิทัศน์"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "แสดงมาตราเวลาบนแถบเลื่อนตำแหน่ง"

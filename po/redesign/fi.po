@@ -2540,13 +2540,9 @@ msgstr "Kaksivaiheinen taajuuskorjain"
 msgid "Reset to defaults"
 msgstr "Palauta oletukset"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Kutista asetukset"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Laajenna asetukset"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Näytä aika-asteikko kelauspalkissa"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

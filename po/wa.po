@@ -40574,3 +40574,7 @@ msgstr "Dins les ridants, on clitche po tchoezi et on doube-clitche po drovi"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Clitche do mitan sol videyo"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Mostrer ene schåle do tins so l' bår di bodjaedje"

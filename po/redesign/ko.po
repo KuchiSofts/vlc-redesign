@@ -2491,13 +2491,9 @@ msgstr "2패스 이퀄라이저"
 msgid "Reset to defaults"
 msgstr "기본값으로 초기화"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "설정 접기"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "설정 펼치기"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "탐색 막대에 시간 눈금 표시"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

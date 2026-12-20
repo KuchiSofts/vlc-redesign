@@ -2519,13 +2519,9 @@ msgstr "ಎರಡು-ಹಂತದ ಸಮಾನಕಾರಿ"
 msgid "Reset to defaults"
 msgstr "ಪೂರ್ವನಿಯೋಜಿತಗಳಿಗೆ ಮರುಹೊಂದಿಸಿ"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "ಸಿದ್ಧತೆಗಳನ್ನು ಕುಗ್ಗಿಸಿ"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "ಸಿದ್ಧತೆಗಳನ್ನು ವಿಸ್ತರಿಸಿ"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "ಸರಿಸುವ ಪಟ್ಟಿಯಲ್ಲಿ ಸಮಯದ ಅಳತೆಪಟ್ಟಿಯನ್ನು ತೋರಿಸಿ"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

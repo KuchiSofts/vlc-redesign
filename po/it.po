@@ -41718,3 +41718,7 @@ msgstr "Nelle cartelle, un clic seleziona e un doppio clic apre"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Clic centrale sul video"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Mostra una scala temporale sulla barra di avanzamento"

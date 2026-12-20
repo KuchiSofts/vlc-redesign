@@ -41217,3 +41217,7 @@ msgstr "Trong thư mục, nhấp để chọn và nhấp đúp để mở"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Nhấp chuột giữa vào video"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Hiện thang thời gian trên thanh tua"

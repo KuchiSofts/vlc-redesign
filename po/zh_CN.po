@@ -40217,3 +40217,7 @@ msgstr "在文件夹中单击选择、双击打开"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "中键单击视频"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "在进度条上显示时间刻度"

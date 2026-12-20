@@ -2566,13 +2566,9 @@ msgstr "Cothromaiche dà-phas"
 msgid "Reset to defaults"
 msgstr "Ath-shuidhich gu na bun-roghainnean"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Co-theannaich na roghainnean"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Leudaich na roghainnean"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Seall sgèile ama air bàr an t-sireadh"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

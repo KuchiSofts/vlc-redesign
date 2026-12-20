@@ -41135,3 +41135,7 @@ msgstr "ഫോൾഡറുകളിൽ ക്ലിക്ക് തിരഞ്�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "വീഡിയോയിൽ മിഡിൽ ക്ലിക്ക്"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "സീക്ക് ബാറിൽ സമയ സ്കെയിൽ കാണിക്കുക"

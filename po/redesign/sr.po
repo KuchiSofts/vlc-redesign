@@ -2521,13 +2521,9 @@ msgstr "Двопролазни еквилајзер"
 msgid "Reset to defaults"
 msgstr "Врати на подразумевано"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Скупи подешавања"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Прошири подешавања"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Прикажи временску скалу на траци за премотавање"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

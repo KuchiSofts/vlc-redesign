@@ -41726,3 +41726,7 @@ msgstr "Karpetetan, klik batek hautatzen du eta klik bikoitzak irekitzen du"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Erdiko klika bideoan"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Erakutsi denbora-eskala bilaketa-barran"

@@ -41608,3 +41608,7 @@ msgstr "V priečinkoch kliknutie vyberá a dvojklik otvára"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Kliknutie prostredným tlačidlom na video"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Zobrazovať časovú stupnicu na posuvníku"

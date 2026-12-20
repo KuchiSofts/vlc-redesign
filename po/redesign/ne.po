@@ -2486,13 +2486,9 @@ msgstr "दुई-पास समकारी"
 msgid "Reset to defaults"
 msgstr "पूर्वनिर्धारितमा रिसेट गर्नुहोस्"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "सेटिङहरू खुम्च्याउनुहोस्"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "सेटिङहरू विस्तार गर्नुहोस्"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "सिक पट्टीमा समयको स्केल देखाउनुहोस्"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

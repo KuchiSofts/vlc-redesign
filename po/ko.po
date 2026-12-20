@@ -40840,3 +40840,7 @@ msgstr "폴더에서 클릭하면 선택하고 더블 클릭하면 열기"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "비디오 가운데 버튼 클릭"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "탐색 막대에 시간 눈금 표시"

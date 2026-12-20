@@ -41676,3 +41676,7 @@ msgstr "In Ordnern wählt ein Klick aus, ein Doppelklick öffnet"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Mittelklick auf das Video"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Zeitskala auf der Zeitleiste anzeigen"

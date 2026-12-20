@@ -88,6 +88,9 @@ T.ProgressBar {
     }
 
     property bool redesign: false
+    // The time scale (#371) may show in this bar; the player's bar turns it
+    // off while the waveform of a song covers the bar
+    property bool timeScaleAllowed: true
     readonly property real _hoveredScalingFactor: redesign ? 1.0 : 1.8
     property int barHeight: VLCStyle.dp(5, VLCStyle.scale)
     readonly property real _scaledBarHeight: control.barHeight * _hoveredScalingFactor
@@ -744,6 +747,62 @@ T.ProgressBar {
                 }
                 PauseAnimation {
                     duration: VLCStyle.duration_veryLong
+                }
+            }
+        }
+
+        // A ruler of the time over the bar, its fill and its chapters (#371,
+        // "Show a time scale on the seek bar", off by default), under the
+        // handle: only in a bar as tall as the player's (the thin bar of the
+        // mini player has no room for it) and for a media that can seek.
+        // While the setting is off none of its items exist. It never
+        // mirrors: the bar does not (above)
+        Item {
+            id: timeScaleClip
+
+            readonly property real inset: VLCStyle.redesign.seekInset
+            readonly property bool dark: control.Theme.palette?.isDark ?? VLCStyle.darkPalette.isDark
+            // in a high contrast theme the played part has the highlight
+            // colour, where the colour of the text may not read: the scale
+            // then shows ahead of the played part only, as the subtitle
+            // marks do
+            readonly property real start: VLCStyle.redesign.highContrast
+                                          ? Math.max(inset, progressRect.x + progressRect.width) : inset
+
+            x: start
+            y: inset
+            width: Math.max(0, parent.width - inset - x)
+            height: Math.max(0, control.barHeight - inset * 2)
+            clip: VLCStyle.redesign.highContrast
+
+            Loader {
+                // the bar's time runs over the same width as its fill
+                x: timeScaleClip.inset - timeScaleClip.x
+                width: Math.max(0, timeScaleClip.parent.width - timeScaleClip.inset * 2)
+                height: timeScaleClip.height
+                active: control.redesign && control.timeScaleAllowed && MainCtx.seekTimeScale
+                        && control.barHeight >= VLCStyle.redesign.seekHeight
+                        && Player.seekable && Player.length.valid()
+
+                sourceComponent: SeekTimeScale {
+                    // (with its fraction: whole seconds would put the ticks of a
+                    // short clip beside the place the fill reaches at their time)
+                    lengthSeconds: Player.length.toSecf()
+                    // the greys of the design, each with its own of the
+                    // light theme: the ticks as the hints, the times as
+                    // the secondary text
+                    tickColor: VLCStyle.redesign.highContrast ? VLCStyle.redesign.textPrimary
+                               : VLCStyle.redesign.color("#6B6B6B", undefined, timeScaleClip.dark)
+                    labelColor: VLCStyle.redesign.highContrast ? VLCStyle.redesign.textPrimary
+                                : VLCStyle.redesign.color("#969696", undefined, timeScaleClip.dark)
+                    fontFamily: VLCStyle.redesign.fontFamily
+                    fontPixelSize: VLCStyle.dp(9, VLCStyle.scale)
+                    tickWidth: Math.max(1, VLCStyle.dp(1, VLCStyle.scale))
+                    tickHeight: VLCStyle.dp(3, VLCStyle.scale)
+                    labelledTickHeight: VLCStyle.dp(6, VLCStyle.scale)
+                    edge: VLCStyle.redesign.controlRadius - VLCStyle.redesign.seekInset
+                    tickDistance: VLCStyle.dp(6, VLCStyle.scale)
+                    labelDistance: VLCStyle.dp(16, VLCStyle.scale)
                 }
             }
         }

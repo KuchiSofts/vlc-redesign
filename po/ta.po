@@ -40003,3 +40003,7 @@ msgstr "கோப்புறைகளில் சொடுக்கினா�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "நிகழ்படத்தில் நடுச் சொடுக்கு"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "தாவும் பட்டியில் நேர அளவுகோலைக் காட்டு"

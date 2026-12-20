@@ -2539,13 +2539,9 @@ msgstr "Еквилајзер со двојно филтрирање"
 msgid "Reset to defaults"
 msgstr "Врати на стандардно"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Собери ги поставките"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Прошири ги поставките"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Прикажувај временска скала на лентата за премотување"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

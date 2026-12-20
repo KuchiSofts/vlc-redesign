@@ -126,6 +126,10 @@ controls: they show in a bar that has them, but the palette does not offer them.
   the frame preview (or the time tooltip) shows the line at the pointer. Subtitles inside the video file have no
   marks. The setting is *Show subtitle lines on the seek bar* in [Settings: Subtitles](Settings-Subtitles) (option
   `qt-seek-subtitle-cues`, on by default).
+- **Time scale.** With *Show a time scale on the seek bar* turned on in [Settings: Playback](Settings-Playback)
+  (option `qt-seek-time-scale`, off by default), the bar carries a ruler: ticks along its top and the time under
+  the labelled ones. The steps follow the length of the media and the width of the bar, so a short clip is
+  marked every few seconds and a film every few minutes. A song with its waveform has no scale.
 - **Waveform.** A song shows its waveform in the bar, the part already played lit. It is made for local files up to
   1 GB and 8 minutes; other media get the plain bar.
 - **The times.** The time played is on the left, the length on the right, always with hours (`00:02:10`).

@@ -42040,3 +42040,7 @@ msgstr "Στους φακέλους, το κλικ επιλέγει και το 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Μεσαίο κλικ στο βίντεο"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Εμφάνιση χρονικής κλίμακας στη γραμμή προόδου"

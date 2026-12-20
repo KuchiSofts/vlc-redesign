@@ -40550,3 +40550,7 @@ msgstr "Ann am pasganan, taghaidh briogadh agus fosglaidh briogadh dùbailte"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Briogadh meadhanach air a' video"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Seall sgèile ama air bàr an t-sireadh"

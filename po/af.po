@@ -40157,3 +40157,7 @@ msgstr "Klik in vouers om te kies en dubbelklik om oop te maak"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Middelklik op die video"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Wys 'n tydskaal op die spoelbalk"

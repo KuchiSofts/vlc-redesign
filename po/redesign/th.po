@@ -2463,13 +2463,9 @@ msgstr "ตัวปรับสมดุลสองรอบ"
 msgid "Reset to defaults"
 msgstr "คืนค่าปริยาย"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "ยุบค่าตั้ง"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "ขยายค่าตั้ง"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "แสดงมาตราเวลาบนแถบเลื่อนตำแหน่ง"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

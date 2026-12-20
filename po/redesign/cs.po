@@ -2547,13 +2547,9 @@ msgstr "Dvouprůchodový ekvalizér"
 msgid "Reset to defaults"
 msgstr "Obnovit výchozí"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Sbalit nastavení"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Rozbalit nastavení"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Zobrazovat časovou stupnici na posuvníku"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

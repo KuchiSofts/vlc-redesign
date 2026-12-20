@@ -45,8 +45,9 @@ each reviewed before it is taken.
 - 🟡 VideoLAN's new audio channels (11 commits of 2026-12-19) are held back until three faults found in them
   are fixed upstream: the sound stays as in 0.9.12
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
-- 📋 A time scale on the seek bar: ticks with their times, as close together as the video's length allows, as a
-  setting that is off by default (#371)
+- 🟡 A time scale on the seek bar (#371): built as the setting *Show a time scale on the seek bar*, off by
+  default (ticks with their times, as close together as the video's length and the bar's width allow);
+  its steps are tested and it was looked at in a prototype, a run inside VLC is still to do
 
 And as the issues bring them:
 

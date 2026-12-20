@@ -40069,3 +40069,7 @@ msgstr "در پوشه‌ها، کلیک انتخاب می‌کند و دوبار
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "کلیک وسط روی ویدئو"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "نمایش مقیاس زمان روی نوار جابه‌جایی"

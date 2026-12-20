@@ -41372,3 +41372,7 @@ msgstr "V mapah klik izbere, dvoklik pa odpre"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Srednji klik na video"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Pokaži časovno lestvico na drsniku za iskanje"

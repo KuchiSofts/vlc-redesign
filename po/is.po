@@ -40129,3 +40129,7 @@ msgstr "Í möppum velur smellur og tvísmellur opnar"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Miðsmellur á myndina"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Sýna tímakvarða á spólunarstikunni"

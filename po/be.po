@@ -41374,3 +41374,7 @@ msgstr "У папках пстрычка выбірае, а падвойная �
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Пстрычка сярэдняй кнопкай па відэа"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Паказваць шкалу часу на паласе перамоткі"

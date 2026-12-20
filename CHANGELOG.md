@@ -68,6 +68,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - VideoLAN's master merged up to `7f7eceeab0` (2026-12-19, 1 commit, read before the merge): the mysofa contrib
   (the HRTF files of the headphones mode) updated to 1.3.4. It reaches the Windows and macOS packages through
   VideoLAN's prebuilt contrib archive.
+- A first reader in Rust, `extras/juxtopposed/rust/redesign-bytes` (no dependency, no standard library, a C
+  interface): the directory of a zip of subtitles and its CRC-32. Linked with `--enable-redesign-bytes`, which
+  only the Windows x86_64 build turns on for now; every other build keeps the C++ reader, and the unit and fuzz
+  tests compare the two. The plan is in `docs/MASTER-PLAN.md`, section 14b.
 
 ## [0.9.13] · 2026-12-19
 

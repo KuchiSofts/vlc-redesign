@@ -3602,6 +3602,50 @@ In an organization, a `.github` repository gives every repository these files by
 | Design       | Pixel check of the frames the release touches; frame table updated                | 🟢 all 103, the 2 hover frames in Windows Sandbox (§8.8) |
 | Languages    | English by default; installer offers Windows' language; switch at once, right to left | 🟢 |
 
+## 14b. Rust, for the readers of other people's bytes
+
+Asked by the owner on 2026-12-20: check everything that could and should move to Rust, and start. Qt and QML stay
+the interface, C++ the layer that joins things, VLC and FFmpeg the media engine. Nothing is rewritten for its own
+sake.
+
+**What the inventory found (2026-12-20, our own files only, read at `506ff49d5b2`).** Most of our code is Qt glue
+or hands its bytes to a library (JSON and XML to Qt, inflate to zlib). The code that walks bytes by hand, on data
+from other people, is small. The gain there is memory safety by construction; no speed gain was measured or is
+claimed (the one number we have: 216 MB of XMLTV read in 3.6 s, bound by the XML library).
+
+| Order | Reader | Where it is today | Input | Why |
+|---|---|---|---|---|
+| 1 | Zip directory and CRC-32 of subtitle archives | `modules/gui/qt/player/subtitle_services.cpp` | Archives from subtitle sites | Offsets walked by hand; unit and fuzz tests exist to compare with |
+| 2 | The update delta decoder (`bspatch`) | `modules/gui/qt/util/redesign_updater.cpp` | Our own signed deltas (Windows) | The one write past the end found so far (`9aad12ac940`) was here |
+| 3 | mDNS and HDHomeRun packets, the gzip header of a guide | `modules/misc/iptv/servers.cpp`, `guide.cpp` | The local network, guide servers | Packets walked by hand |
+| 4 | Subtitle cue times | `modules/gui/qt/player/subtitle_cues_parser.cpp` | Subtitle files | Plain C++, no Qt; a twin exists in the Android app |
+| 5 | Subtitle encoding detection | `modules/codec/subs_charset.c` | Subtitle files | 1,100 lines of C over raw bytes; built into three of VideoLAN's plugins, so it comes last |
+
+**Stays in C++:** the subtitle services and search, the theme parser, the HTTP layer, the signature check (the
+system's crypto), the rest of the updater, the Live TV service and its Qt structs, the settings and shortcut
+models, thumbnails, the DLNA output. They are Qt objects or library calls; a port would add a boundary and
+remove no risk.
+
+**How it is built.** One crate, `extras/juxtopposed/rust/redesign-bytes`: no dependency (nothing to download or
+to review from outside), no standard library (no threads, no thread-local data, no unwinding: nothing of the
+MinGW thread-exit trouble of 12-13), a C interface (`redesign_bytes.h`), every read checked. A panic aborts.
+`--enable-redesign-bytes` links it into the Qt plugin; without it the C++ reader is used, and it stays in the
+tree as the reference the tests compare with. VideoLAN's own `--enable-rust` is not used: one of its modules
+downloads a crate.
+
+**Steps.** Each one is its own pull request, the C++ kept beside it.
+1. ✅ (local, 12-20) The crate with the zip directory and CRC-32: 9 tests (`cargo test`), builds for Linux and
+   for `x86_64-pc-windows-gnu` in the Windows image. `unzip()` uses it behind the option; the subtitle test
+   passes with it (540 checks) and without it (536) under ASan and UBSan, comparing the two readers on every cut
+   of an archive and on 3,000 changed ones.
+2. 🟡 The CI: the unit and fuzz tests with the library (cargo on the runner), the Windows x86_64 build with the
+   option on (its image has cargo and the target).
+3. 📋 The other targets, one at a time: Windows ARM64 (the image has `aarch64-pc-windows-gnullvm`), macOS (cargo
+   on the runners, to check), Linux (the images have no Rust yet).
+4. 📋 Readers 2 to 5 of the table, in that order, each measured against its C++ before it is switched on.
+5. 📋 The Android app has its own Kotlin readers; sharing the crate there means a native library in that app,
+   and is decided after step 4.
+
 ## 15. Risks
 
 **Trademark.** VideoLAN objects to the VLC name or cone.

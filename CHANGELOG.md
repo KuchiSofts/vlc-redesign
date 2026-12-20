@@ -15,9 +15,20 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Added
+
+- **A time scale on the seek bar** (#371, @fredinGit): *Settings → Playback → Seeking → Show a time scale on
+  the seek bar*, off by default. Ticks run along the top of the player's seek bar with the time under the
+  labelled ones, as close together as the length of the video and the width of the bar allow.
+
 ### Technical
 
 - Version 0.9.15 started (VLC_REDESIGN_VERSION).
+- The time scale (#371): its steps and its labels are tested with node (`seek-time-scale-test.mjs`, in
+  `unit-tests.sh`). The component was looked at in a Qt Quick prototype that loads the real file; inside
+  VLC it is still to be run. No item of it exists while the setting is off.
+- The Expand/Collapse button of the effects panels is named for assistive tools by the text it shows. Its
+  two own texts leave and the new setting's name comes in: po/redesign has 2,190 texts (2,191 before).
 - VideoLAN's master merged up to `1a12bfb121` (2026-12-20, 1 commit, read before the merge): builds made
   with meson leave their assertions out in release mode. The packages are built with configure, which
   already did so, and are not changed by it.

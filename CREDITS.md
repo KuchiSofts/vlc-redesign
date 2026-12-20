@@ -136,6 +136,8 @@ Thank you to everyone who tested, reported and translated:
     ([#309](https://github.com/KuchiSofts/vlc-redesign/issues/309)).
   - [@aussaili-stack](https://github.com/aussaili-stack): the video area of the Mac app that stayed white
     ([#364](https://github.com/KuchiSofts/vlc-redesign/issues/364)).
+  - [@fredinGit](https://github.com/fredinGit): a time scale on the seek bar
+    ([#371](https://github.com/KuchiSofts/vlc-redesign/issues/371)).
 - **Translations:**
   - [@Kinglucas962](https://github.com/Kinglucas962): Brazilian Portuguese
     ([#6](https://github.com/KuchiSofts/vlc-redesign/pull/6)).

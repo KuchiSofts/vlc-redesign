@@ -51,6 +51,8 @@ each reviewed before it is taken.
   pauses (#366), a middle click for fullscreen (#367). Set in Settings → Controls → Mouse; the defaults as before
 - ✅ The mouse wheel with any action, in any direction, with or without a key held (frame by frame, for example):
   set in Keyboard Shortcuts
+- 🟡 The readers of other people's data in Rust, one at a time, each compared with the C++ it replaces: the zip
+  of subtitle archives first, in the Windows x86_64 build only for now. No change to what you see
 - 🟡 Next frame on the first video with a shuttle (#345): a cause found and fixed in 0.9.13 (a key typed with
   the extended-key flag did nothing until it had been pressed once on the keyboard, a fault of Qt's key table
   on Windows; reproduced in Windows Sandbox); the reporter's key history shows his shuttle types E that way (scan code 112); his word that 0.9.13 works

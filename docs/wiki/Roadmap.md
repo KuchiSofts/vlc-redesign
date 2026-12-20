@@ -10,7 +10,7 @@ Status: ✅ done · 🟡 waiting for the reporter · 🔨 in progress · 📋 to
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-20, 0.9.14 published, an update release of the desktop apps: a click, a double click and a middle click on the video take any action of VLC, and the wheel and the mouse's side buttons take one in Keyboard Shortcuts (#361, #366, #367); Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-20, 0.9.14 published, an update release of the desktop apps: a click, a double click and a middle click on the video take any action of VLC, and the wheel and the mouse's side buttons take one in Keyboard Shortcuts (#361, #366, #367), and on a Mac the video shows inside the main window (#364); Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -31,9 +31,8 @@ each reviewed before it is taken.
 
 - 🟡 macOS: the player stops answering the mouse (#282): three causes fixed in 0.9.4 and 0.9.5; the
   reporter's confirmation is awaited
-- 🟡 macOS 27 (Golden Gate): a white screen reported with 0.9.13 (#364). The interface draws on test Macs with
-  macOS 15, 26 and 27; their video cannot be judged (no graphics card). The reporter's screenshot (12-20) shows the
-  interface drawn and the video area white on a live network stream; a log and a try with an ordinary file are asked
+- 🟡 macOS: a white video area inside the main window (#364): the cause found and fixed in 0.9.14 (the picture was
+  placed below its area); the reporter's confirmation is awaited
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
 - 🟡 VideoLAN's new audio channels (11 commits of 2026-12-19) are held back until three faults found in them
   are fixed upstream: the sound stays as in 0.9.12

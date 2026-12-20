@@ -19,8 +19,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 An update release of the desktop apps (Android and the Samsung TV app stay at 0.9.8). The mouse on the video does
 what you choose: a click, a double click and a middle click each take any action of VLC, and the wheel and the
-mouse's side buttons take one in Keyboard Shortcuts (#361, #366, #367). With VideoLAN's work up to 2026-12-19; its
-new audio channels stay held back.
+mouse's side buttons take one in Keyboard Shortcuts (#361, #366, #367). On a Mac the video shows inside the main
+window (#364). With VideoLAN's work up to 2026-12-19; its new audio channels stay held back.
 
 ### Added
 
@@ -41,9 +41,20 @@ new audio channels stay held back.
 
 - **Single click on the video applies at once.** A change of this setting used to wait for VLC to start again.
 
+### Fixed
+
+- **macOS: the video shows inside the main window** (#364, @aussaili-stack): its area stayed white while a video
+  played, with the sound and the time running. Beside a picture narrower than its area there is black.
+
 ### Technical
 
 - Version 0.9.14 started (VLC_REDESIGN_VERSION).
+- #364: the display of macOS placed its picture as in a view whose y axis runs up. Qt's view, which holds the
+  video under the Qt interface, is flipped, so the display's view sat one container height too low, all of it
+  out of sight (seen with lldb in the published 0.9.13 on GitHub's Macs: macOS 15 on Apple Silicon and Intel, 26
+  and 27; moved into its container there, the picture appeared). `frameForPlace:` now places it in either kind of
+  container, the view that holds the video is black while a video output has it, and the launch test of the Mac
+  build plays a clip of green above blue and looks for both, the green above, in a screenshot.
 - #366, #367: the three mouse rows of the settings list every action of VLC after their old choices, in the order
   of the shortcuts editor (`ShortcutsModel::actionChoices`). Stored values keep their meaning:
   `redesign/double-click-action` is `0`, `1` or the option of an action; `redesign/middle-click-action` is new;

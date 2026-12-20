@@ -16,10 +16,11 @@
 #      QML warning in its log; the options macOS has as Windows (-H);
 #   3. the Qt interface playing the clip (reported, not counted);
 #   3b. the picture of a clip on the screen, inside the main window (#364):
-#      a clip of one green found nowhere else, a screenshot while it plays,
-#      the green counted. Counted when the screenshot could be taken: a CI
-#      Mac does show the video (it was the video's view that sat outside
-#      its container, and this test excused it as a Mac without a GPU);
+#      a clip of one green above one blue, a screenshot while it plays, the
+#      two colours counted and the green looked for above the blue. Counted
+#      on the CI Macs, which do show the video (it was the video's view that
+#      sat outside its container, and this test excused it as a Mac without
+#      a GPU); a note elsewhere, where the screen may not be ours to look at;
 #   4. screenshots, not counted (kept with the logs): the main window in
 #      the light and the dark appearance of macOS (the System theme follows
 #      it), and About opened from the application menu (System Events: the
@@ -382,64 +383,110 @@ fi
 qml_warnings playback | head -n 20 | sed 's/^/note: /' | tee -a "$result"
 
 # 3b. The picture on the screen, inside the main window (#364)
-green=$work/green.y4m
-python3 - "$green" <<'PYEOF'
+halves=$work/halves.y4m
+python3 - "$halves" <<'PYEOF'
 import sys
-# 40 s of 320 x 240 at 5 fps, one colour: Y 150, U 44, V 21 is the green (0, 255, 1)
-w, h, frames = 320, 240, 200
+# 10 s of 320 x 240 at 5 fps, read without a decoder: the top half one green
+# (Y 150, U 44, V 21: red 0, green 255, blue 1), the bottom half one blue
+# (Y 41, U 240, V 110: red 0, green 0, blue 255)
+w, h, frames = 320, 240, 50
+luma, chroma = w * h // 2, w * h // 8
+frame = (b'FRAME\n'
+         + bytes([150]) * luma + bytes([41]) * luma
+         + bytes([44]) * chroma + bytes([240]) * chroma
+         + bytes([21]) * chroma + bytes([110]) * chroma)
 with open(sys.argv[1], 'wb') as f:
     f.write(b'YUV4MPEG2 W%d H%d F5:1 Ip A1:1 C420jpeg\n' % (w, h))
-    frame = b'FRAME\n' + bytes([150]) * (w * h) + bytes([44]) * (w * h // 4) + bytes([21]) * (w * h // 4)
     for _ in range(frames):
         f.write(frame)
 PYEOF
-# how much of a screenshot is that green, in thousandths (green well above
-# red and blue, whatever the colour profile of the screen did to it; the
-# green icons of the Dock are under 10, the picture in the default window is
-# over 100 on a screen up to 1920 x 1080)
-green_share() {
+# What a screenshot holds of that clip: how much of the screen is its green or
+# its blue, in thousandths, and whether the green is above the blue. (A colour
+# is taken by how far it stands above the two others, whatever the profile of
+# the screen did to it. Without the clip the screens of the CI Macs hold under
+# 10, the Dock's icons; the picture in the default window is over 250.)
+picture_seen() {
     sips -s format bmp "$1" --out "$1.bmp" > /dev/null 2>&1 || return 1
     python3 - "$1.bmp" <<'PYEOF'
 import struct, sys
 data = open(sys.argv[1], 'rb').read()
 offset, = struct.unpack_from('<I', data, 10)
-width, height, _, bits = struct.unpack_from('<iiHH', data, 18)
+width, height, _, bits, compression = struct.unpack_from('<iiHHI', data, 18)
+if bits not in (24, 32) or compression not in (0, 3) or width <= 0 or not height:
+    sys.exit(1)
+# the bytes of red, green and blue in a pixel: blue first, or as the masks say
+red, green, blue = 2, 1, 0
+if compression == 3:
+    masks = struct.unpack_from('<III', data, 54)
+    if not all(masks):
+        sys.exit(1)
+    red, green, blue = [(mask.bit_length() - 1) // 8 for mask in masks]
 step = bits // 8
 row = (width * step + 3) & ~3
-green = total = 0
+greens = blues = total = green_rows = blue_rows = 0
 for y in range(0, abs(height), 2):
     line = offset + y * row
+    # (the rows are stored bottom first, unless the height is negative)
+    top = y if height < 0 else abs(height) - 1 - y
     for x in range(0, width, 2):
-        b, g, r = data[line + x * step:line + x * step + 3]
+        pixel = data[line + x * step:line + x * step + step]
+        r, g, b = pixel[red], pixel[green], pixel[blue]
         total += 1
-        green += g - max(r, b) > 80
-print(green * 1000 // max(total, 1))
+        if g - max(r, b) > 80:
+            greens += 1
+            green_rows += top
+        elif b - max(r, g) > 80:
+            blues += 1
+            blue_rows += top
+way = 'one-colour'
+if greens and blues:
+    way = 'upright' if green_rows / greens < blue_rows / blues else 'upside-down'
+print((greens + blues) * 1000 // max(total, 1), way)
 PYEOF
 }
-start picture --extraintf=rc --rc-host=127.0.0.1:$port --aout=dummy "$green"
-shown=
-for try in 1 2 3; do
-    sleep 8
+start picture --extraintf=rc --rc-host=127.0.0.1:$port --aout=dummy --loop "$halves"
+# the first picture, waited for (up to 40 s: the window of the Intel runner
+# comes late now and then)
+for _ in $(seq 1 80); do
+    has picture 'Received first picture' && break
     kill -0 $pid 2>/dev/null || break
-    osascript -e "tell application \"System Events\" to set frontmost of (first process whose unix id is $pid) to true" \
+    sleep 0.5
+done
+seen=
+for try in 1 2 3; do
+    sleep 4
+    if ! kill -0 $pid 2>/dev/null; then
+        seen=dead
+        break
+    fi
+    perl -e 'alarm 15; exec @ARGV' osascript \
+        -e "tell application \"System Events\" to set frontmost of (first process whose unix id is $pid) to true" \
         > /dev/null 2>&1 || true
     sleep 1
     if ! screencapture -x "$work/picture.png" 2>/dev/null; then
-        shown=none
+        seen=none
         break
     fi
-    shown=$(green_share "$work/picture.png" || echo none)
-    [ "$shown" = none ] && break
-    [ "$shown" -ge 60 ] && break
+    seen=$(picture_seen "$work/picture.png") || { seen=none; break; }
+    [ "${seen%% *}" -ge 60 ] && break
 done
 printf 'quit\n' | nc -w 2 127.0.0.1 $port > /dev/null 2>&1 || true
-wait_exit $pid 20 || kill -9 $pid 2>/dev/null || true
-case $shown in
-    ''|none) note "note: the picture on the screen was not looked at (no screenshot)" ;;
-    *)  if [ "$shown" -ge 60 ]; then
-            note "ok: the picture of the clip shows inside the main window (${shown}/1000 of the screen is its green)"
+wait_exit $pid 30
+code=$?
+# (counted where the screen is known to be ours: the CI Macs)
+missing() { if [ -n "${GITHUB_ACTIONS:-}" ]; then fail "$1"; else note "note: $1"; fi; }
+case $seen in
+    dead) fail "the app ended while the two-colour clip played (exit code $code)" ;;
+    none) missing "the picture on the screen was not looked at (no screenshot that can be read)" ;;
+    *)  share=${seen%% *}
+        way=${seen##* }
+        [ $code = 0 ] || fail "the app playing the two-colour clip: exit code $code"
+        if [ "$share" -lt 60 ]; then
+            missing "the video area shows no picture ($share/1000 of the screen is the clip's; see picture.png)"
+        elif [ "$way" = upright ]; then
+            note "ok: the picture of the clip shows inside the main window, the right way up ($share/1000 of the screen)"
         else
-            fail "the video area shows no picture (${shown}/1000 of the screen is the clip's green; see picture.png)"
+            fail "the picture of the clip inside the main window is $way ($share/1000 of the screen; see picture.png)"
         fi ;;
 esac
 

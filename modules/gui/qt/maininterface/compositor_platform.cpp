@@ -522,14 +522,12 @@ void CompositorPlatform::windowDisable()
 
 void CompositorPlatform::setVideoBackdrop(bool black)
 {
-#ifdef __APPLE__
+#ifdef Q_OS_MACOS
     // Black behind the picture for as long as a video output has the window
     // (#364): elsewhere the output paints its whole window, on macOS only
-    // the picture. The window callbacks come from a thread of the video
-    // output, the view belongs to the main thread.
-    QMetaObject::invokeMethod(this, [this, black]() {
-        mac_platform::setVideoBackdrop(m_videoWindow.data(), black);
-    }, Qt::QueuedConnection);
+    // the picture. (windowEnable and windowDisable run on the interface's
+    // thread: compositor.cpp calls them through a blocking queued call.)
+    mac_platform::setVideoBackdrop(m_videoWindow.data(), black);
 #else
     Q_UNUSED(black);
 #endif

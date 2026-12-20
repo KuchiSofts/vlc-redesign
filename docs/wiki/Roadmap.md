@@ -10,39 +10,34 @@ Status: ✅ done · 🟡 waiting for the reporter · 🔨 in progress · 📋 to
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-19, 0.9.14 started; 0.9.13 published, an update release of the desktop apps: on Windows a key typed with the extended-key flag works at its first press (a cause of #345), and VideoLAN's master merged up to `c4d6e22b5c` (its audio channel series held back); Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-20, 0.9.14 published, an update release of the desktop apps: a click, a double click and a middle click on the video take any action of VLC, and the wheel and the mouse's side buttons take one in Keyboard Shortcuts (#361, #366, #367); Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
-| **Windows x64** | ✅ released 0.9.13 | ██████████ 100 % | — fixes as the issues bring them |
-| **Windows on ARM64** | ✅ released 0.9.13 | ██████████ 100 % | a run by hand on a real ARM64 PC |
-| **Linux** (x86_64, ARM64) | ✅ released 0.9.13 | ██████████ 100 % | the Flatpak on Flathub |
-| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.13 | ██████████ 100 % | tests on a Mac by hand |
+| **Windows x64** | ✅ released 0.9.14 | ██████████ 100 % | — fixes as the issues bring them |
+| **Windows on ARM64** | ✅ released 0.9.14 | ██████████ 100 % | a run by hand on a real ARM64 PC |
+| **Linux** (x86_64, ARM64) | ✅ released 0.9.14 | ██████████ 100 % | the Flatpak on Flathub |
+| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.14 | ██████████ 100 % | tests on a Mac by hand |
 | **Android** (phones) | ✅ released 0.9.8 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
 | **Android** (tablets) | ✅ released 0.9.8 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
 | **Android TV** | ✅ released 0.9.8 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
 | **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.8 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
 | **iPhone, iPad** | 💡 later | ░░░░░░░░░░ 0 % | after Android |
 
-## Next: 0.9.14 and after
+## Next: 0.9.15 and after
 
-**0.9.14** is an update release of fixes, made as the issues bring them, and of the next contributions,
+**0.9.15** is an update release of fixes, made as the issues bring them, and of the next contributions,
 each reviewed before it is taken.
 
 - 🟡 macOS: the player stops answering the mouse (#282): three causes fixed in 0.9.4 and 0.9.5; the
   reporter's confirmation is awaited
 - 🟡 macOS 27 (Golden Gate): a white screen reported with 0.9.13 (#364). The interface draws on test Macs with
-  macOS 15, 26 and 27; their video cannot be judged (no graphics card). A screenshot is asked from the reporter
+  macOS 15, 26 and 27; their video cannot be judged (no graphics card). The reporter's screenshot (12-20) shows the
+  interface drawn and the video area white on a live network stream; a log and a try with an ordinary file are asked
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
 - 🟡 VideoLAN's new audio channels (11 commits of 2026-12-19) are held back until three faults found in them
   are fixed upstream: the sound stays as in 0.9.12
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
-- ✅ The mouse's Back and Forward buttons with an action of the user's choice in the player, such as seeking
-  (#361): set in Keyboard Shortcuts; without one they do as before
-- ✅ A click, a double click and a middle click on the video with any action of VLC: a double click that plays or
-  pauses (#366), a middle click for fullscreen (#367). Set in Settings → Controls → Mouse; the defaults as before
-- ✅ The mouse wheel with any action, in any direction, with or without a key held (frame by frame, for example):
-  set in Keyboard Shortcuts
 - 🟡 Next frame on the first video with a shuttle (#345): a cause found and fixed in 0.9.13 (a key typed with
   the extended-key flag did nothing until it had been pressed once on the keyboard, a fault of Qt's key table
   on Windows; reproduced in Windows Sandbox); the reporter's key history shows his shuttle types E that way (scan code 112); his word that 0.9.13 works

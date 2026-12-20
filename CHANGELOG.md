@@ -5,7 +5,7 @@ Changes of **VLC Redesign**, an unofficial VLC 4 build with the interface design
 For changes to VLC itself, see [NEWS](NEWS).
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each section groups changes by
-what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `bef1b82482` (2026-12-20; its audio channel series of 2026-12-19 is held back, see 0.9.13).
+what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `d7fd5d864e` (2026-12-20; its audio channel series of 2026-12-19 is held back, see 0.9.13).
 
 **Contents:** [Unreleased](#unreleased) · [0.9.14](#0914--2026-12-20) · [0.9.13](#0913--2026-12-19) · [0.9.12](#0912--2026-12-19) · [0.9.11](#0911--2026-12-18) · [0.9.10](#0910--2026-12-18) · [0.9.9](#099--2026-12-17) · [0.9.8](#098--2026-12-14) · [0.9.7](#097--2026-12-11) · [0.9.6](#096--2026-12-10) · [0.9.5](#095--2026-12-07) · [0.9.4](#094--2026-12-02) · [0.9.3](#093--2026-11-30) · [0.9.2](#092--2026-11-30) · [0.9.1](#091--2026-11-29) · [0.9.0](#090--2026-11-28) · [0.8.9](#089--2026-11-27) · [0.8.8](#088--2026-11-26) · [0.8.7](#087--2026-11-26) · [0.8.6](#086--2026-11-26) · [0.8.5](#085--2026-11-26) · [0.8.4](#084--2026-11-26) · [0.8.3](#083--2026-11-25) · [0.8.2](#082--2026-11-23) · [0.8.1](#081--2026-11-23) · [0.8.0](#080--2026-11-23) · [0.7.8](#078--2026-11-22) · [0.7.7](#077--2026-11-22) · [0.7.6](#076--2026-11-22) · [0.7.5](#075--2026-11-18) · [0.7.4](#074--2026-11-17) · [0.7.3](#073--2026-11-17) · [0.7.2](#072--2026-11-16) · [0.7.1](#071--2026-11-16) · [0.7.0](#070--2026-11-16) · [0.6.9](#069--2026-11-15) · [0.6.8](#068--2026-11-15) · [0.6.7](#067--2026-11-15) · [0.6.6](#066--2026-11-14) · [0.6.5](#065--2026-11-14) · [0.6.4](#064--2026-11-14) · [0.6.3](#063--2026-11-13) · [0.6.2](#062--2026-11-12) · [0.6.1](#061--2026-11-12) · [0.6.0](#060--2026-11-11) · [0.5.8](#058--2026-11-08) · [0.5.7](#057--2026-11-08) · [0.5.6](#056--2026-11-07) · [0.5.5](#055--2026-11-07) · [0.5.4](#054--2026-11-06) · [0.5.3](#053--2026-11-06) · [0.5.2](#052--2026-11-02) · [0.5.1](#051--2026-11-01) · [0.5.0](#050--2026-10-31) · [0.4.1](#041--2026-10-30) · [0.4.0](#040--2026-10-30) · [0.3.1](#031--2026-10-25) · [0.3.0](#030--2026-10-25) · [0.2.6](#026--2026-10-22) · [0.2.5](#025--2026-10-22) · [0.2.4](#024--2026-10-22) · [0.2.3](#023--2026-10-20) · [0.2.2](#022--2026-10-20) · [0.2.1](#021--2026-10-20) · [0.2.0](#020--2026-10-20) · [0.1.0](#010--2026-10-20) · [M3](#m3--dialogs-settings-and-playback-tools--2026-10-13) ·
 [M2](#m2--library-playlists-and-subtitles--2026-10-13) · [M1](#m1--first-native-shell-and-player--2026-10-12) ·
@@ -25,8 +25,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 - Version 0.9.15 started (VLC_REDESIGN_VERSION).
 - The time scale (#371): its steps and its labels are tested with node (`seek-time-scale-test.mjs`, in
-  `unit-tests.sh`). The component was looked at in a Qt Quick prototype that loads the real file; inside
-  VLC it is still to be run. No item of it exists while the setting is off.
+  `unit-tests.sh`). Run inside VLC with the Windows x64 build of its pull request: turned on and off while
+  playing and kept over a restart; clips of 2 minutes, 20 minutes and 2 hours, chapters, a song (the
+  waveform takes its place once drawn), the mini player (none there); light and dark, a right-to-left
+  layout, the interface at 125 % and 150 %; a click on a tick lands on its time. Not run on Linux or macOS,
+  nor in a high contrast theme. No item of it exists while the setting is off.
 - The Expand/Collapse button of the effects panels is named for assistive tools by the text it shows. Its
   two own texts leave and the new setting's name comes in: po/redesign has 2,190 texts (2,191 before).
 - VideoLAN's master merged up to `1a12bfb121` (2026-12-20, 1 commit, read before the merge): builds made
@@ -38,7 +41,17 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - VideoLAN's master merged up to `bef1b82482` (2026-12-20, 2 commits, read before the merge): the pictures
   the interface draws through a texture (the blurred background behind the mini player, the fading edges
   of the lists) are sized to whole device pixels at any display scale, where 125 %, 150 % and 175 % were
-  the only ones known before.
+  the only ones known before. Compared on Windows with the build before it, from the same profile and
+  with a control run: nothing changes at 100 % and 200 %; from 120 % to 175 % the library's pictures and
+  text move by part of a pixel and stay as sharp; the error `Can not find denominator` that 120 % and
+  160 % printed is gone.
+- A first reader in Rust, `extras/juxtopposed/rust/redesign-bytes` (no dependency, no standard library, a C
+  interface): the directory of a zip of subtitles and its CRC-32. Linked with `--enable-redesign-bytes`, which
+  only the Windows x86_64 build turns on for now; every other build keeps the C++ reader, and the unit and fuzz
+  tests compare the two. The plan is in `docs/MASTER-PLAN.md`, section 14b.
+- VideoLAN's master merged up to `d7fd5d864e` (2026-12-20, 1 commit, read before the merge): VideoLAN's
+  own macOS interface shares its shuffle and repeat actions between its menu and its play queue. The Mac
+  packages are built without that interface (`--disable-macosx`) and are not changed by it.
 
 ## [0.9.14] · 2026-12-20
 
@@ -111,10 +124,6 @@ window (#364). With VideoLAN's work up to 2026-12-19; its new audio channels sta
 - VideoLAN's master merged up to `7f7eceeab0` (2026-12-19, 1 commit, read before the merge): the mysofa contrib
   (the HRTF files of the headphones mode) updated to 1.3.4. It reaches the Windows and macOS packages through
   VideoLAN's prebuilt contrib archive.
-- A first reader in Rust, `extras/juxtopposed/rust/redesign-bytes` (no dependency, no standard library, a C
-  interface): the directory of a zip of subtitles and its CRC-32. Linked with `--enable-redesign-bytes`, which
-  only the Windows x86_64 build turns on for now; every other build keeps the C++ reader, and the unit and fuzz
-  tests compare the two. The plan is in `docs/MASTER-PLAN.md`, section 14b.
 
 ## [0.9.13] · 2026-12-19
 

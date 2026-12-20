@@ -10,7 +10,7 @@ Issues with a 👍 from many people move up this list.
 
 Status: ✅ done · 🟡 waiting for the reporter · 🔨 in progress · 📋 to do · 💡 idea
 
-**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-0915-and-after) ·
+**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-0916-and-after) ·
 [Each platform](#each-platform) · [Released versions](#released-versions) · [Staying close to VLC](#staying-close-to-vlc)
 
 The full plan, with every Figma frame, its status and the design tokens, is the
@@ -18,27 +18,25 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-20, 0.9.15 started; 0.9.14 published, an update release of the desktop apps: a click, a double click and a middle click on the video take any action of VLC, and the wheel and the mouse's side buttons take one in Keyboard Shortcuts (#361, #366, #367), and on a Mac the video shows inside the main window (#364); Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-21, 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
-| **Windows x64** | ✅ released 0.9.14 | ██████████ 100 % | — fixes as the issues bring them |
-| **Windows on ARM64** | ✅ released 0.9.14 | ██████████ 100 % | a run by hand on a real ARM64 PC |
-| **Linux** (x86_64, ARM64) | ✅ released 0.9.14 | ██████████ 100 % | the Flatpak on Flathub |
-| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.14 | ██████████ 100 % | tests on a Mac by hand |
+| **Windows x64** | ✅ released 0.9.15 | ██████████ 100 % | — fixes as the issues bring them |
+| **Windows on ARM64** | ✅ released 0.9.15 | ██████████ 100 % | a run by hand on a real ARM64 PC |
+| **Linux** (x86_64, ARM64) | ✅ released 0.9.15 | ██████████ 100 % | the Flatpak on Flathub |
+| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.15 | ██████████ 100 % | tests on a Mac by hand |
 | **Android** (phones) | ✅ released 0.9.8 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
 | **Android** (tablets) | ✅ released 0.9.8 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
 | **Android TV** | ✅ released 0.9.8 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
 | **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.8 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
 | **iPhone, iPad** | 💡 later | ░░░░░░░░░░ 0 % | after Android |
 
-## Next: 0.9.15 and after
+## Next: 0.9.16 and after
 
-**0.9.15** is an update release of fixes, made as the issues bring them, and of the next contributions,
+**0.9.16** is an update release of fixes, made as the issues bring them, and of the next contributions,
 each reviewed before it is taken.
 
-- ✅ macOS: a white video area inside the main window (#364): fixed in 0.9.14 (the picture was placed below
-  its area) and confirmed by its reporter on macOS 27
 - 📋 macOS: with *Play video inside main window* off, the video's own window opened behind the main one on
   the test Macs (a clip given at the start): to check with a file opened later, and to bring it to the front
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
@@ -46,11 +44,8 @@ each reviewed before it is taken.
   are fixed upstream: the sound stays as in 0.9.12
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
 - 🟡 The readers of other people's data in Rust, one at a time, each compared with the C++ it replaces: the zip
-  of subtitle archives first, in the Windows x86_64 build only for now. No change to what you see
-- ✅ A time scale on the seek bar (#371): the setting *Show a time scale on the seek bar*, off by default
-  (ticks with their times, as close together as the video's length and the bar's width allow). Run inside
-  VLC on Windows: clips of 2 minutes to 2 hours, chapters, both themes, a right-to-left layout, the interface
-  at 125 % and 150 %; a click on a tick lands on its time
+  of subtitle archives first, in the Windows x86_64 build since 0.9.15; the update's delta decoder is next.
+  No change to what you see
 - 📋 A video started part-way with `--start-time`: the times count from that point, and the gaps between
   chapters on the seek bar then sit at the wrong places (seen with and without the time scale): to compare
   with VLC 4's nightly
@@ -131,6 +126,15 @@ Android and Swift files made from them and a check on every pull request that th
 ## Released versions
 
 Newest first. Every change is in the [changelog](CHANGELOG.md).
+
+### 0.9.15 (2026-12-21)
+
+**An update release of the desktop apps** (Android and the Samsung TV app stay at 0.9.8):
+
+- ✅ A time scale on the player's seek bar: ticks with their times, as close together as the video's length and the bar's width allow (#371). Settings → Playback → Seeking; off by default
+- ✅ The blurred and fading parts of the interface sit on whole device pixels at every display size (VideoLAN's work)
+- ✅ Windows x86_64: the zip of a subtitle archive is read by a first reader in Rust, compared with the C++ one it replaces; nothing changes in what you see
+- ✅ VideoLAN's master merged up to `d7fd5d864e` (2026-12-20)
 
 ### 0.9.14 (2026-12-20)
 

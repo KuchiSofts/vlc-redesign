@@ -31,7 +31,7 @@ run the installer or `vlc.exe`. Click **More info → Run anyway**.
   projects, and the signing is being set up. See the
   [code signing policy](https://github.com/KuchiSofts/vlc-redesign/blob/main/CODE_SIGNING_POLICY.md).
 - Until then, every release lists the SHA-256 of its files in `SHA256SUMS.txt`. To check a download, in PowerShell:
-  `Get-FileHash .\vlc-redesign-0.9.14-win64-setup.exe` and compare the hash with the one in the file.
+  `Get-FileHash .\vlc-redesign-0.9.15-win64-setup.exe` and compare the hash with the one in the file.
 - You can also build it yourself from the source code.
 
 ## Is it the official VLC? Does it replace mine?

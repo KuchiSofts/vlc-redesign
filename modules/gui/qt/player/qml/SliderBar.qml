@@ -786,12 +786,13 @@ T.ProgressBar {
 
                 sourceComponent: SeekTimeScale {
                     lengthSeconds: Player.length.toSeconds()
-                    // the ticks in the colour of the subtitle marks, the
-                    // times one step brighter in the dark theme
+                    // the greys of the design, each with its own of the
+                    // light theme: the ticks as the hints, the times as
+                    // the secondary text
                     tickColor: VLCStyle.redesign.highContrast ? VLCStyle.redesign.textPrimary
-                               : VLCStyle.redesign.color("#6B6B6B", "#5A5A59", timeScaleClip.dark)
+                               : VLCStyle.redesign.color("#6B6B6B", undefined, timeScaleClip.dark)
                     labelColor: VLCStyle.redesign.highContrast ? VLCStyle.redesign.textPrimary
-                                : VLCStyle.redesign.color("#969696", "#5A5A59", timeScaleClip.dark)
+                                : VLCStyle.redesign.color("#969696", undefined, timeScaleClip.dark)
                     fontFamily: VLCStyle.redesign.fontFamily
                     fontPixelSize: VLCStyle.dp(9, VLCStyle.scale)
                     tickWidth: Math.max(1, VLCStyle.dp(1, VLCStyle.scale))

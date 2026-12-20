@@ -30,6 +30,10 @@ typedef struct rd_zip_entry
     uint8_t local_ok;        /* its local header is in the archive */
     uint8_t data_ok;         /* and so are all its packed bytes */
 } rd_zip_entry;
+#ifdef __cplusplus
+/* (the layout the Rust side has: lib.rs checks the same) */
+static_assert(sizeof(size_t) != 8 || sizeof(rd_zip_entry) == 40, "rd_zip_entry is 40 bytes");
+#endif
 
 /* The files of a zip archive in the order of its central directory: at most
  * capacity of them are written to entries. Returns how many. An archive

@@ -1284,6 +1284,12 @@ static void testArchives()
         CHECK(zipDirectory(commented) == zipDirectoryReference(commented) && zipDirectory(commented).size() == 2);
         const QByteArray endOnly = archive.right(22);
         CHECK(zipDirectory(endOnly) == zipDirectoryReference(endOnly));
+        // 65,535 bytes after the end record: the last place it is looked
+        // for; one byte more and neither reader finds it
+        const QByteArray longest = archive + QByteArray(65535, ' ');
+        CHECK(zipDirectory(longest) == zipDirectoryReference(longest) && zipDirectory(longest).size() == 2);
+        const QByteArray longer = archive + QByteArray(65536, ' ');
+        CHECK(zipDirectory(longer) == zipDirectoryReference(longer) && zipDirectory(longer).isEmpty());
     }
 #ifdef HAVE_REDESIGN_BYTES
     // the library's CRC-32 is zlib's

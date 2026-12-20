@@ -31,9 +31,11 @@ rustlib=""
 if command -v cargo >/dev/null 2>&1; then
     echo "== redesign-bytes (Rust): its tests, and the library for the tests below"
     rusttarget="$(cd "$out" && pwd)/rust"
+    # (the stable toolchain: rust-toolchain.toml at the root of the tree asks
+    # for nightly, for VideoLAN's Rust modules)
     (cd extras/juxtopposed/rust/redesign-bytes \
-     && CARGO_TARGET_DIR="$rusttarget" cargo test --offline --locked \
-     && CARGO_TARGET_DIR="$rusttarget" cargo build --release --offline --locked)
+     && CARGO_TARGET_DIR="$rusttarget" RUSTUP_TOOLCHAIN=stable cargo test --offline --locked \
+     && CARGO_TARGET_DIR="$rusttarget" RUSTUP_TOOLCHAIN=stable cargo build --release --offline --locked)
     rustdef="-DHAVE_REDESIGN_BYTES -Iextras/juxtopposed/rust/redesign-bytes"
     rustlib="$rusttarget/release/libredesign_bytes.a"
 elif [ -n "${CI:-}" ]; then

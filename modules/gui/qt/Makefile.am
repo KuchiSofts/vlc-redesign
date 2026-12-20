@@ -86,12 +86,20 @@ redesign_bytes_srcdir = $(top_srcdir)/extras/juxtopposed/rust/redesign-bytes
 redesign_bytes_lib = redesign-bytes/@RUST_TARGET@/release/libredesign_bytes.a
 $(redesign_bytes_lib): $(redesign_bytes_srcdir)/src/lib.rs \
 		$(redesign_bytes_srcdir)/Cargo.toml $(redesign_bytes_srcdir)/Cargo.lock
-	$(AM_V_GEN)CARGO_TARGET_DIR="$(abs_builddir)/redesign-bytes" $(CARGO) build \
-		--release --offline --locked --target=@RUST_TARGET@ \
-		--manifest-path "$(redesign_bytes_srcdir)/Cargo.toml"
+	$(AM_V_GEN)CARGO_TARGET_DIR="$(abs_builddir)/redesign-bytes" RUSTUP_TOOLCHAIN=stable \
+		$(CARGO) build --release --offline --locked --target=@RUST_TARGET@ \
+		--manifest-path "$(redesign_bytes_srcdir)/Cargo.toml" && touch $@
+# (the stable toolchain: rust-toolchain.toml at the root of the tree asks
+# for nightly, for VideoLAN's Rust modules. The touch: cargo leaves the
+# library alone when only the time of a source changed, and make would run
+# it again at each build.)
 libqt_plugin_la_CPPFLAGS += -DHAVE_REDESIGN_BYTES -I$(redesign_bytes_srcdir)
 libqt_plugin_la_LIBADD += $(redesign_bytes_lib)
 CLEANFILES += $(redesign_bytes_lib)
+clean-local: clean-redesign-bytes
+clean-redesign-bytes:
+	rm -rf redesign-bytes
+.PHONY: clean-redesign-bytes
 endif
 if HAVE_LIBATOMIC
 libqt_plugin_la_CXXFLAGS += -DQT_HAS_LIBATOMIC

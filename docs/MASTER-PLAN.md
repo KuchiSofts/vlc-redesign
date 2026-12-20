@@ -3634,10 +3634,16 @@ tree as the reference the tests compare with. VideoLAN's own `--enable-rust` is 
 downloads a crate.
 
 **Steps.** Each one is its own pull request, the C++ kept beside it.
-1. ✅ (local, 12-20) The crate with the zip directory and CRC-32: 9 tests (`cargo test`), builds for Linux and
-   for `x86_64-pc-windows-gnu` in the Windows image. `unzip()` uses it behind the option; the subtitle test
-   passes with it (540 checks) and without it (536) under ASan and UBSan, comparing the two readers on every cut
-   of an archive and on 3,000 changed ones.
+1. ✅ (local, 12-20) The crate with the zip directory and CRC-32: 10 tests (`cargo test`), builds for Linux and
+   for `x86_64-pc-windows-gnu` in the Windows image, run from inside the tree as the CI runs it. `unzip()` uses
+   it behind the option; the subtitle test passes with it (542 checks) and without it under ASan and UBSan,
+   comparing the two readers on every cut of an archive and on 3,000 changed ones, and the fuzz test passes
+   with it (269,771 inputs, the two readers compared on each archive). A small DLL links it with MinGW and
+   needs nothing but the C library. Found by the review: the root of the tree is the workspace of VideoLAN's
+   Rust modules and asks for the nightly toolchain, and `Cargo.lock` is ignored there: the crate is its own
+   workspace, its lock file is kept, and every cargo command names the stable toolchain. A few objects of
+   Rust's `compiler_builtins` in the Windows library name `rust_eh_personality`; none is pulled in today. If a
+   later reader pulls one in (128-bit arithmetic), the link says so, and the cure is known.
 2. 🟡 The CI: the unit and fuzz tests with the library (cargo on the runner), the Windows x86_64 build with the
    option on (its image has cargo and the target).
 3. 📋 The other targets, one at a time: Windows ARM64 (the image has `aarch64-pc-windows-gnullvm`), macOS (cargo

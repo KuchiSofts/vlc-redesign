@@ -12,8 +12,10 @@ edition = "2021"
 license = "GPL-2.0-or-later"
 publish = false
 
+# (a static library only: with another kind beside it cargo does not run the
+# link-time optimization below)
 [lib]
-crate-type = ["staticlib", "rlib"]
+crate-type = ["staticlib"]
 doctest = false
 
 [profile.release]
@@ -24,3 +26,9 @@ codegen-units = 1
 
 [profile.dev]
 panic = "abort"
+
+# The root of the tree is the workspace of VideoLAN's Rust modules: this
+# crate is not one of them (a member would lose the profiles above, and with
+# them panic = "abort", which is what keeps the standard library out). An
+# empty table makes it its own workspace.
+[workspace]

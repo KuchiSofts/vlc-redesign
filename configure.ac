@@ -2140,7 +2140,7 @@ AC_ARG_ENABLE([redesign-bytes],
 AC_ARG_ENABLE([rust],
   AS_HELP_STRING([--enable-rust],
     [enable building Rust modules (default disabled)]))
-AS_IF([test "${enable_rust}" = "yes" -o "${enable_redesign_bytes}" = "yes"],[
+AS_IF([test "${enable_rust}" = "yes" || test "${enable_redesign_bytes}" = "yes"],[
 
   rust_target_flags=
   AS_IF([test "$vlc_winstore_app" = "1"],[
@@ -2190,7 +2190,7 @@ AS_IF([test "${enable_rust}" = "yes" -o "${enable_redesign_bytes}" = "yes"],[
 
   AC_PATH_PROGS(CARGO, [cargo], [no], [${CARGO_HOME}/bin:${PATH}])
   AS_IF([test "$CARGO" = "no"],[
-    AC_MSG_ERROR([cargo not found. cargo is required to build Rust modules])
+    AC_MSG_ERROR([cargo not found. cargo is required to build Rust modules and the redesign's byte readers])
   ])
 ])
 AM_CONDITIONAL([HAVE_RUST], [test "${enable_rust}" = "yes"])

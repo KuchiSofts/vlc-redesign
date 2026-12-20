@@ -263,9 +263,21 @@ export JOBS="$jobs"
 # The Rust readers of bytes from other people (redesign-bytes) where the
 # image has cargo and the target: x86_64 for now, as the pilot. A tree
 # configured before this needs one build without -Quick to take the option.
-if [ "$arch" = x86_64 ] && command -v cargo >/dev/null 2>&1 \
-   && rustup target list --installed 2>/dev/null | grep -qx x86_64-pc-windows-gnu; then
-    export CONFIGFLAGS="${CONFIGFLAGS:-} --enable-redesign-bytes"
+# REDESIGN_BYTES=off builds without them (the C++ readers). Asked of the
+# stable toolchain: rust-toolchain.toml at the root of the tree asks for
+# nightly, for VideoLAN's Rust modules.
+if [ "$arch" = x86_64 ] && [ "${REDESIGN_BYTES:-on}" != off ]; then
+    if command -v cargo >/dev/null 2>&1 \
+       && RUSTUP_TOOLCHAIN=stable rustup target list --installed 2>/dev/null | grep -qx x86_64-pc-windows-gnu; then
+        export CONFIGFLAGS="${CONFIGFLAGS:-} --enable-redesign-bytes"
+        echo "redesign-bytes: on ($(RUSTUP_TOOLCHAIN=stable cargo --version))"
+    else
+        echo "redesign-bytes: this image has no stable Rust with the x86_64-pc-windows-gnu target" >&2
+        echo "(REDESIGN_BYTES=off builds with the C++ readers)" >&2
+        exit 1
+    fi
+else
+    echo "redesign-bytes: off (the C++ readers)"
 fi
 rm -rf /build/package
 # Fail instead of silently rebuilding every contrib from source.

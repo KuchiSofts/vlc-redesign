@@ -38,6 +38,10 @@ pub struct ZipEntry {
     pub data_ok: u8,
 }
 
+// (the layout redesign_bytes.h has: it checks the same)
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<ZipEntry>() == 40 && core::mem::align_of::<ZipEntry>() == 8);
+
 const END_OF_DIRECTORY: u32 = 0x0605_4b50;
 const DIRECTORY_ENTRY: u32 = 0x0201_4b50;
 const LOCAL_HEADER: u32 = 0x0403_4b50;
@@ -343,6 +347,19 @@ mod tests {
         zip[size - 2..].copy_from_slice(&300u16.to_le_bytes());
         zip.extend(std::iter::repeat(b' ').take(300));
         assert_eq!(entries(&zip).len(), 1);
+    }
+
+    #[test]
+    fn the_longest_comment_and_one_byte_more() {
+        let zip = archive(&[("a.srt", b"one")]);
+        // 65,535 bytes after the end record: the last place it is looked for
+        let mut longest = zip.clone();
+        longest.extend(std::iter::repeat(b' ').take(65_535));
+        assert_eq!(entries(&longest).len(), 1);
+        // one more: out of the last 64 KiB, as for the C++ reader
+        let mut longer = zip.clone();
+        longer.extend(std::iter::repeat(b' ').take(65_536));
+        assert!(entries(&longer).is_empty());
     }
 
     #[test]

@@ -2497,13 +2497,9 @@ msgstr "টু-পাস ইকুয়ালাইজার"
 msgid "Reset to defaults"
 msgstr "পূর্বনির্ধারিত মানে ফেরান"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "সেটিংস সংকুচিত করুন"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "সেটিংস প্রসারিত করুন"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "সিক বারে সময়ের স্কেল দেখান"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

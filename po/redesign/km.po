@@ -2468,13 +2468,9 @@ msgstr "អេគ្វាឡាយហ្ស៊ឺពីរជុំ"
 msgid "Reset to defaults"
 msgstr "កំណត់ទៅលំនាំដើមវិញ"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "បង្រួមការកំណត់"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "ពង្រីកការកំណត់"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "បង្ហាញមាត្រដ្ឋានពេលវេលានៅលើរបាររំកិល"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

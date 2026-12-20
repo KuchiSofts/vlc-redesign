@@ -2571,13 +2571,9 @@ msgstr "Ισοσταθμιστής δύο περασμάτων"
 msgid "Reset to defaults"
 msgstr "Επαναφορά προεπιλογών"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Σύμπτυξη ρυθμίσεων"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Ανάπτυξη ρυθμίσεων"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Εμφάνιση χρονικής κλίμακας στη γραμμή προόδου"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

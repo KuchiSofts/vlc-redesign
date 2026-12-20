@@ -40154,3 +40154,7 @@ msgstr "Պանակներում սեղմումն ընտրում է, իսկ կրկ
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Միջին սեղմում վիդեոյի վրա"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Ցույց տալ ժամանակի սանդղակը առաջընթացի գոտում"

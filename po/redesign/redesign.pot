@@ -2430,12 +2430,9 @@ msgstr ""
 msgid "Reset to defaults"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr ""
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
+#: modules/gui/qt/qt.cpp:367
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:163
+msgid "Show a time scale on the seek bar"
 msgstr ""
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65

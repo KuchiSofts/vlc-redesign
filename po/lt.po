@@ -40540,3 +40540,7 @@ msgstr "Aplankuose spustelėjimas pažymi, o dvigubas spustelėjimas atveria"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Vidurinio mygtuko spustelėjimas ant vaizdo"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Rodyti laiko skalę laiko juostoje"

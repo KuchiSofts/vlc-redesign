@@ -40080,3 +40080,7 @@ msgstr "Во папките кликот избира, а двојниот кл�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Среден клик на видеото"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Прикажувај временска скала на лентата за премотување"

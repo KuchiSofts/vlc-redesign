@@ -2555,13 +2555,9 @@ msgstr "Еквалайзер с двойно филтриране"
 msgid "Reset to defaults"
 msgstr "Възстановяване по подразбиране"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Свиване на настройките"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Разгъване на настройките"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Показване на времева скала в лентата за превъртане"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

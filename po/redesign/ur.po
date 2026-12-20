@@ -2509,13 +2509,9 @@ msgstr "دو پاس ایکولائزر"
 msgid "Reset to defaults"
 msgstr "طے شدہ پر ری سیٹ کریں"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "ترتیبات سمیٹیں"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "ترتیبات پھیلائیں"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "سیک بار پر وقت کا پیمانہ دکھائیں"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

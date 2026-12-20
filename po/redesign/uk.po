@@ -2531,13 +2531,9 @@ msgstr "Двопрохідний еквалайзер"
 msgid "Reset to defaults"
 msgstr "Скинути до типових"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Згорнути параметри"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Розгорнути параметри"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Показувати шкалу часу на смузі перемотування"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

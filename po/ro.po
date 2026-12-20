@@ -41074,3 +41074,7 @@ msgstr "În dosare, un clic selectează și un dublu clic deschide"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Clic cu butonul din mijloc pe video"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Afișează o scală de timp pe bara de derulare"

@@ -40015,3 +40015,7 @@ msgstr "Хавтсанд товшилт сонгож, давхар товшил�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Видео дээр дунд товчоор товших"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Цагийн хуваарийг гүйлгэх мөр дээр харуулах"

@@ -39861,3 +39861,7 @@ msgstr "సంచయాలలో ఒకసారి నొక్కితే ఎ
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "వీడియోపై మధ్య బటన్ నొక్కు"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "జరుపు పట్టీపై సమయ స్కేలును చూపించు"

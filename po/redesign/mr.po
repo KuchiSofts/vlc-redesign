@@ -2483,13 +2483,9 @@ msgstr "द्वि-पास संतुलक"
 msgid "Reset to defaults"
 msgstr "पूर्वनिर्धारित मूल्ये परत आणा"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "रचना संकुचित करा"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "रचना विस्तारित करा"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "स्थान पट्टीवर वेळेची मोजपट्टी दाखवा"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

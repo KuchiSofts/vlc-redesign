@@ -2523,13 +2523,9 @@ msgstr "Equalizer dua tahap"
 msgid "Reset to defaults"
 msgstr "Kembalikan ke default"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Ciutkan pengaturan"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Luaskan pengaturan"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Tampilkan skala waktu di bilah posisi"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

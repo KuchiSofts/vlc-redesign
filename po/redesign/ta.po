@@ -2521,13 +2521,9 @@ msgstr "இரு சுற்று சரிசமமாக்குதல்"
 msgid "Reset to defaults"
 msgstr "இயல்புநிலைக்கு மீட்டமை"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "அமைப்புகளைச் சுருக்கு"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "அமைப்புகளை விரி"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "தாவும் பட்டியில் நேர அளவுகோலைக் காட்டு"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

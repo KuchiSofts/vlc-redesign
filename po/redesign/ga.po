@@ -2555,13 +2555,9 @@ msgstr "Cothromóir dhá phas"
 msgid "Reset to defaults"
 msgstr "Athshocraigh go dtí na réamhshocruithe"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Laghdaigh na socruithe"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Leathnaigh na socruithe"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Taispeáin scála ama ar an mbarra léime"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

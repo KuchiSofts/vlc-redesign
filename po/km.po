@@ -40605,3 +40605,7 @@ msgstr "ក្នុងថត ចុចម្ដងដើម្បីជ្រ�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "ចុចប៊ូតុងកណ្តាលលើវីដេអូ"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "បង្ហាញមាត្រដ្ឋានពេលវេលានៅលើរបាររំកិល"

@@ -2503,13 +2503,9 @@ msgstr "اکولایزر دومرحله‌ای"
 msgid "Reset to defaults"
 msgstr "بازنشانی به پیش‌فرض‌ها"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "بستن تنظیمات"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "باز کردن تنظیمات"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "نمایش مقیاس زمان روی نوار جابه‌جایی"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

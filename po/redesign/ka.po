@@ -2514,13 +2514,9 @@ msgstr "ორგავლიანი ეკვალაიზერი"
 msgid "Reset to defaults"
 msgstr "ნაგულისხმევზე დაბრუნება"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "პარამეტრების აკეცვა"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "პარამეტრების გაშლა"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "დროის სკალის ჩვენება გადახვევის ზოლზე"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

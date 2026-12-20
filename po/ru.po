@@ -41374,3 +41374,7 @@ msgstr "В папках щелчок выделяет, а двойной щел�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Щелчок средней кнопкой по видео"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Показывать шкалу времени на полосе перемотки"

@@ -2515,13 +2515,9 @@ msgstr "هاوسەنگکەری دوو جارە"
 msgid "Reset to defaults"
 msgstr "گەڕاندنەوە بۆ بنەڕەت"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "پێچانەوەی ڕێکخستنەکان"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "فراوانکردنی ڕێکخستنەکان"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "پیشاندانی پێوەری کات لەسەر شریتی گواستنەوە"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

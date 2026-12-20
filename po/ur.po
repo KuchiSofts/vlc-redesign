@@ -39796,3 +39796,7 @@ msgstr "فولڈرز میں کلک منتخب کرتا ہے اور ڈبل کلک
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "ویڈیو پر مڈل کلک"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "سیک بار پر وقت کا پیمانہ دکھائیں"

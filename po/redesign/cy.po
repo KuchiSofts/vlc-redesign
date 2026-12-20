@@ -2528,13 +2528,9 @@ msgstr "Cyfartalydd dau gam"
 msgid "Reset to defaults"
 msgstr "Ailosod i'r rhagosodiadau"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Cau'r gosodiadau"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Ehangu'r gosodiadau"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Dangos graddfa amser ar y bar neidio"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

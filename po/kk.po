@@ -40170,3 +40170,7 @@ msgstr "Қалталарда шерту бөлектейді, екі рет ше
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Бейнені ортаңғы батырмамен шерту"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Уақыт шкаласын орын ауыстыру жолағында көрсету"

@@ -2539,13 +2539,9 @@ msgstr "Barazues me dy kalime"
 msgid "Reset to defaults"
 msgstr "Rivendos parazgjedhjet"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Palos cilësimet"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Zgjero cilësimet"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Shfaq një shkallë kohore në shiritin e kërkimit"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

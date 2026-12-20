@@ -2511,13 +2511,9 @@ msgstr "Bộ cân bằng hai lượt"
 msgid "Reset to defaults"
 msgstr "Khôi phục mặc định"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Thu gọn thiết lập"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Mở rộng thiết lập"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Hiện thang thời gian trên thanh tua"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

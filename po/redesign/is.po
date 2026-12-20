@@ -2515,13 +2515,9 @@ msgstr "Tvíumferða tónjafnari"
 msgid "Reset to defaults"
 msgstr "Endurstilla á sjálfgefið"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Fella saman stillingar"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Útvíkka stillingar"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Sýna tímakvarða á spólunarstikunni"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

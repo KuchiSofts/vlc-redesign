@@ -2586,13 +2586,9 @@ msgstr "Égaliseur à deux passes"
 msgid "Reset to defaults"
 msgstr "Rétablir les valeurs par défaut"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Réduire les réglages"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Développer les réglages"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Afficher une échelle de temps sur la barre de progression"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

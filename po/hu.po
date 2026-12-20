@@ -41481,3 +41481,7 @@ msgstr "Mappákban a kattintás kijelöl, a dupla kattintás megnyit"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Középső kattintás a videón"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Időskála megjelenítése a tekerősávon"

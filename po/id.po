@@ -40880,3 +40880,7 @@ msgstr "Di folder, klik memilih dan klik ganda membuka"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Klik tengah pada video"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Tampilkan skala waktu di bilah posisi"

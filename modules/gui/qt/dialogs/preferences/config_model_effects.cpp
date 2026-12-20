@@ -72,6 +72,11 @@ bool ConfigModel::combinedValues(const Entry &entry, QHash<QString, QVariant> *v
     } else if (entry.key == QLatin1String(seekPreciseKey)) {
         values->insert(QStringLiteral("input-fast-seek"), !entry.staged.toBool());
         keys = { QStringLiteral("input-fast-seek") };
+    } else if (entry.key == QLatin1String(clickPolicyKey)) {
+        // an action for the single click (#366): VLC's own pause off (the
+        // action itself is the interface's setting, written with the rest)
+        values->insert(QLatin1String(clickPolicyKey), clickPolicy(entry.staged));
+        keys = { QLatin1String(clickPolicyKey) };
     } else if (entry.key == QLatin1String(postprocKey)) {
         QStringList filters = ConfigValues::read(QStringLiteral("video-filter")).toString()
                                   .split(':', Qt::SkipEmptyParts);
@@ -147,7 +152,10 @@ bool ConfigModel::applyWithEffects(AudioEffects *audio, VideoEffects *video)
         // written by the option it stands for
         if (!entry.proxyFor.isEmpty())
             continue;
-        if (readValue(entry) != entry.current) {
+        // (the single click's row may show an action: VLC has "disabled" then)
+        const QVariant present = entry.key == QLatin1String(clickPolicyKey)
+                               ? QVariant(clickPolicy(entry.current)) : entry.current;
+        if (readValue(entry) != present) {
             setError(qtr("%1 changed outside the settings. Discard your changes to see its new value.")
                          .arg(displayName(entry.key)));
             cancelPreview();
@@ -194,6 +202,11 @@ bool ConfigModel::applyWithEffects(AudioEffects *audio, VideoEffects *video)
                                std::clamp(verbose->toInt(), 0, 2));
     for (int i : changedQt)
         m_ctx->setSettingValue(m_entries[i].key, m_entries[i].staged);
+    // the action of a single click, beside VLC's policy for it
+    for (int i : changed)
+        if (m_entries[i].key == QLatin1String(clickPolicyKey))
+            m_ctx->setSettingValue(QLatin1String(clickActionSetting),
+                                   isMouseAction(m_entries[i].staged) ? m_entries[i].staged.toString() : QString());
     changed += changedQt;
     // the values VLC runs with until it restarts (the first change of each
     // setting): the rows of the settings read at the start say they wait

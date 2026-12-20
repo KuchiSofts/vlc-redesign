@@ -39909,3 +39909,7 @@ msgstr "इसकी विंडो बंद होने पर प्ले 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "फ़ोल्डर में क्लिक से चुनें और डबल क्लिक से खोलें"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "वीडियो पर मध्य क्लिक"

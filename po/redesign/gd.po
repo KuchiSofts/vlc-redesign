@@ -3195,9 +3195,9 @@ msgstr "Fèin-obrachail|An taobh deas|An taobh clì|An oisean gu h-àrd air an t
 msgid "Double click on the video"
 msgstr "Briogadh dùbailte air a' video"
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:279
-msgid "What a double click on the video does."
-msgstr "Na nì briogadh dùbailte air a' video."
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Briogadh meadhanach air a' video"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"

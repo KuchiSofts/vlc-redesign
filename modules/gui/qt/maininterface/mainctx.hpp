@@ -220,6 +220,12 @@ class MainCtx : public QObject, public QMLSingleton<MainCtx>
     Q_PROPERTY(bool playlistTree READ playlistTree NOTIFY playlistTreeChanged FINAL)
     // "Double click on the video" of the settings: 0 nothing, 1 fullscreen
     Q_PROPERTY(int doubleClickAction READ doubleClickAction NOTIFY doubleClickActionChanged FINAL)
+    // The actions of VLC a click, a double click and a middle click on the
+    // video run, of the same settings (#366, #367): the option of the action
+    // ("key-play-pause"), empty for none
+    Q_PROPERTY(QString mouseClickAction READ mouseClickAction NOTIFY mouseActionsChanged FINAL)
+    Q_PROPERTY(QString mouseDoubleClickAction READ mouseDoubleClickAction NOTIFY mouseActionsChanged FINAL)
+    Q_PROPERTY(QString mouseMiddleClickAction READ mouseMiddleClickAction NOTIFY mouseActionsChanged FINAL)
     // the border around the video in the window (discussion #285): its width
     // in pixels of the design (0: none; 1 unless changed; the design's 10);
     // gone with the controls when they auto-hide if videoFrameAutoHide
@@ -520,6 +526,9 @@ public:
     void setShortcutFeedbackActive(bool active);
     bool playlistTree() const { return m_playlistTree; }
     int doubleClickAction() const { return m_doubleClickAction; }
+    QString mouseClickAction() const { return m_mouseClickAction; }
+    QString mouseDoubleClickAction() const { return m_mouseDoubleClickAction; }
+    QString mouseMiddleClickAction() const { return m_mouseMiddleClickAction; }
     int videoFrame() const { return m_videoFrame; }
     bool videoFrameAutoHide() const { return m_videoFrameAutoHide; }
     bool videoDragWindow() const { return m_videoDragWindow; }
@@ -596,6 +605,14 @@ public:
     Q_INVOKABLE bool takeMouseKey(Qt::Key key, Qt::KeyboardModifiers modifiers);
     // the shortcuts editor waits for a key (it sets wheelCapture)
     bool shortcutCaptureOpen() const { return m_wheelCapture; }
+    // The mouse on the video: runs the action the settings give to a click,
+    // a double click or a middle click (its property above); false: none
+    enum MouseGesture { MouseClick, MouseDoubleClick, MouseMiddleClick };
+    Q_ENUM(MouseGesture)
+    Q_INVOKABLE bool runMouseAction(MouseGesture gesture);
+    // The second click of a double click goes nowhere: it has the action of
+    // the single click, which the first click ran (util/mouse_actions.hpp)
+    bool secondClickDropped() const;
     // The item of keysBeforeHotkeys did what the key does
     bool keyTakenBeforeHotkeys(int key, Qt::KeyboardModifiers modifiers) const;
     // The item of keysBeforeHotkeys wants the key to go to the items
@@ -952,10 +969,16 @@ protected:
     // A key sent to the hotkeys with the feedback on: shortcutFeedback(), and
     // no message of the core on the video for a moment
     void giveShortcutFeedback(int vlcKey);
+    // the same for an action by its name without "key-" ("jump+short")
+    void giveActionFeedback(const QString &action);
     /// whether the key is bound to an action that switches between states
     bool isSwitchHotkey(int vlcKey) const;
     bool m_playlistTree = false;
     int m_doubleClickAction = 1;
+    QString m_mouseClickAction, m_mouseDoubleClickAction, m_mouseMiddleClickAction;
+    // "mouse-pause-policy" as the option had it at the last read (loadPrefs)
+    QByteArray m_clickPolicyOption;
+    bool m_clickPolicyRead = false;
     int m_videoFrame = 1;
     bool m_videoFrameAutoHide = false;
     bool m_videoDragWindow = false;
@@ -1017,6 +1040,8 @@ protected:
     // the thread may outlive the interface)
     std::shared_ptr<std::atomic<bool>> m_hotkeysClosed = std::make_shared<std::atomic<bool>>(false);
     void postHotkey(int vlcKey);
+    // An action of VLC by the name of its option, as its key would run it
+    bool runAction(const QString &option);
     // Whether the key is one of the action's keys (VLC's hotkey settings)
     bool isHotkeyOf(const char *action, int vlcKey) const;
 
@@ -1158,6 +1183,7 @@ signals:
     void shortcutMessage(const QString &text);
     void playlistTreeChanged();
     void doubleClickActionChanged();
+    void mouseActionsChanged();
     void videoFrameChanged();
     void videoDragWindowChanged();
     void volumePinchChanged();

@@ -40213,3 +40213,7 @@ msgstr "关闭其窗口时清空播放队列"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "在文件夹中单击选择、双击打开"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "中键单击视频"

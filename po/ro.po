@@ -41070,3 +41070,7 @@ msgstr "Golește coada de redare la închiderea ferestrei sale"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "În dosare, un clic selectează și un dublu clic deschide"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Clic cu butonul din mijloc pe video"

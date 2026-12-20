@@ -153,7 +153,8 @@ it); it is the first of the four subtitle sync keys, see [Subtitles](#subtitles)
 
 *Scale up / down subtitles text* works with the pointer over the video (since 0.4.0): 25 % to 500 %, with a short
 *Subtitle size* message. Elsewhere in the window the same turn of the wheel is *Zoom the interface in / out* (below).
-A shortcut can take a turn of the wheel with <kbd>Ctrl</kbd>, <kbd>Alt</kbd> or <kbd>Shift</kbd>.
+A shortcut can take a turn of the wheel, up, down, left or right, with <kbd>Ctrl</kbd>, <kbd>Alt</kbd> or
+<kbd>Shift</kbd> held or with no key (see [Settings: Controls](Settings-Controls#keyboard-shortcuts)).
 
 How the sync keys work: press <kbd>Shift</kbd>+<kbd>H</kbd> when you hear a line, <kbd>Shift</kbd>+<kbd>J</kbd> when
 its text shows, then <kbd>Shift</kbd>+<kbd>K</kbd> to move the subtitles by the gap between the two. The
@@ -294,7 +295,8 @@ resets the size.
   window click the action's key field, then press the side button (see
   [Settings: Controls](Settings-Controls#keyboard-shortcuts)).
 - The mouse wheel and clicks on the video are set in [Settings: Controls](Settings-Controls); see
-  [The player](The-Player#mouse-on-the-video).
+  [The player](The-Player#mouse-on-the-video). A click, a double click and a middle click each take any action
+  of this page (*Settings → Controls → Mouse*), and the wheel takes one in the Keyboard Shortcuts window.
 
 ---
 

@@ -514,11 +514,10 @@ Dialog {
                             width: shortcutsSection.width
                             sourceComponent: SettingsActionRow {
                                 width: shortcutsSection.width
-                                // the names of the design for the actions it shows
-                                // (the dialog is made as the search starts)
+                                // (the dialog is made as the search starts; the
+                                // names of the actions are the model's)
                                 readonly property var dialog: shortcutsLoader.item
-                                label: dialog ? (dialog.actionLabels[shortcutResult.key] ?? shortcutResult.action)
-                                              : shortcutResult.action
+                                label: shortcutResult.action
                                 buttonText: shortcutResult.hotkey.length
                                             ? (dialog ? dialog.displayKeys(shortcutResult.hotkey.split(", ")[0])
                                                       : shortcutResult.hotkey.split(", ")[0])

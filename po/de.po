@@ -41672,3 +41672,7 @@ msgstr "Warteschlange leeren, wenn ihr Fenster geschlossen wird"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "In Ordnern wählt ein Klick aus, ein Doppelklick öffnet"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Mittelklick auf das Video"

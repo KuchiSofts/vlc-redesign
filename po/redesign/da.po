@@ -3157,9 +3157,9 @@ msgstr "Automatisk|Højre side|Venstre side|Øverste højre hjørne|Øverste ven
 msgid "Double click on the video"
 msgstr "Dobbeltklik på videoen"
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:279
-msgid "What a double click on the video does."
-msgstr "Hvad et dobbeltklik på videoen gør."
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Midterklik på videoen"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"

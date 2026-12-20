@@ -333,9 +333,10 @@ See [Library](Library) and [Live TV](Live-TV).
 
 | Action | What it does | Where to change it |
 |---|---|---|
-| Click | Play / pause. | *Single click on the video*: Play / Pause or Nothing ([Settings: Controls](Settings-Controls)) |
-| Double-click | Fullscreen. | *Double click on the video*: Nothing or Toggle fullscreen |
-| Wheel | Volume. | *Scroll wheel*: Nothing, Volume or Seek; *Reverse scroll direction* turns it round |
+| Click | Play / pause. | *Single click on the video*: Play / Pause, Nothing or any action of VLC ([Settings: Controls](Settings-Controls#mouse)) |
+| Double-click | Fullscreen. | *Double click on the video*: Nothing, Toggle fullscreen or any action of VLC (Play/Pause, Mute...) |
+| Middle click | Shows the controls when they are hidden. | *Middle click on the video*: Show interface controls in fullscreen or any other action of VLC (Toggle fullscreen...) |
+| Wheel | Volume. | *Scroll wheel*: Nothing, Volume or Seek; *Reverse scroll direction* turns it round. Any other action (frame by frame, the speed...): give the wheel to it in [Keyboard Shortcuts](Settings-Controls#keyboard-shortcuts) |
 | Horizontal wheel (or a touchpad swipe) | Seek. | *Horizontal scroll*: Nothing, Volume or Seek; *Reverse scroll direction* turns it round |
 | <kbd>Ctrl</kbd>+wheel | Subtitles larger or smaller, 25 % to 500 %, with a short *Subtitle size* message; <kbd>Ctrl</kbd>+<kbd>0</kbd> back to 100 %. Elsewhere in the window, <kbd>Ctrl</kbd>+wheel zooms the interface. | [Keyboard shortcuts](Keyboard-Shortcuts#subtitles): *Scale up/down subtitles text* |
 | Right-click | The player's menu (below). | |

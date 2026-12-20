@@ -47,6 +47,10 @@ each reviewed before it is taken.
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
 - ✅ The mouse's Back and Forward buttons with an action of the user's choice in the player, such as seeking
   (#361): set in Keyboard Shortcuts; without one they do as before
+- ✅ A click, a double click and a middle click on the video with any action of VLC: a double click that plays or
+  pauses (#366), a middle click for fullscreen (#367). Set in Settings → Controls → Mouse; the defaults as before
+- ✅ The mouse wheel with any action, in any direction, with or without a key held (frame by frame, for example):
+  set in Keyboard Shortcuts
 - 🟡 Next frame on the first video with a shuttle (#345): a cause found and fixed in 0.9.13 (a key typed with
   the extended-key flag did nothing until it had been pressed once on the keyboard, a fault of Qt's key table
   on Windows; reproduced in Windows Sandbox); the reporter's key history shows his shuttle types E that way (scan code 112); his word that 0.9.13 works

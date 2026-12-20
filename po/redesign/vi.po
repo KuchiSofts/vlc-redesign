@@ -3116,9 +3116,9 @@ msgstr "Tự động|Bên phải|Bên trái|Góc trên bên phải|Góc trên b�
 msgid "Double click on the video"
 msgstr "Nhấp đúp vào video"
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:279
-msgid "What a double click on the video does."
-msgstr "Tác dụng của việc nhấp đúp vào video."
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Nhấp chuột giữa vào video"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"

@@ -40125,3 +40125,7 @@ msgstr "Hreinsa spilunarröðina þegar glugga hennar er lokað"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "Í möppum velur smellur og tvísmellur opnar"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Miðsmellur á myndina"

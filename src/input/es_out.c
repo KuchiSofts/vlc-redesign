@@ -396,12 +396,7 @@ static void MouseEventCb(const vlc_mouse_t *newmouse, void *userdata)
     if(!p_sys->p_input)
         return;
 
-    enum vlc_mouse_pause_policy policy = p_sys->mouse_pause_policy;
-
     //TODO: More behaviors to be implemented.
-
-    if (policy == VLC_MOUSE_PAUSE_DISABLED)
-        return;
 
     if(!newmouse)
     {
@@ -419,7 +414,12 @@ static void MouseEventCb(const vlc_mouse_t *newmouse, void *userdata)
     };
 
     if (vlc_mouse_HasReleased(&id->oldmouse, newmouse, MOUSE_BUTTON_LEFT)) {
-        if (!id->mouse_being_dragged) {
+        /* VLC Redesign: the policy as it is at the click, not as it was when
+         * the input started: "Single click on the video" of the settings
+         * applies to the video that is playing (with the policy off, the
+         * interface runs the action chosen for a click, issue #366) */
+        if (!id->mouse_being_dragged
+         && mouse_pause_policy_inherit(p_sys->p_input) != VLC_MOUSE_PAUSE_DISABLED) {
             input_SendEvent(p_sys->p_input, &(struct vlc_input_event) {
                 .type = INPUT_EVENT_MOUSE_LEFT
             });

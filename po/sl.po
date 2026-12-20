@@ -41368,3 +41368,7 @@ msgstr "Počisti čakalno vrsto ob zaprtju njenega okna"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "V mapah klik izbere, dvoklik pa odpre"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Srednji klik na video"

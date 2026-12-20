@@ -40635,3 +40635,7 @@ msgstr "এর উইন্ডো বন্ধ হলে প্লে কিউ 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "ফোল্ডারে ক্লিকে নির্বাচন, ডাবল ক্লিকে খোলা"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "ভিডিওতে মাঝের বোতামে ক্লিক"

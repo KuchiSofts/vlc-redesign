@@ -40648,3 +40648,7 @@ msgstr "Tühjenda esitusjärjekord, kui selle aken suletakse"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "Kaustades valib klõps ja topeltklõps avab"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Keskmise nupu klõps videol"

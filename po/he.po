@@ -39973,3 +39973,7 @@ msgstr "ניקוי תור הנגינה בסגירת החלון שלו"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "בתיקיות, לחיצה בוחרת ולחיצה כפולה פותחת"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "לחיצה אמצעית על הווידאו"

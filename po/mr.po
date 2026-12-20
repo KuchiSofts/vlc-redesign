@@ -40950,3 +40950,7 @@ msgstr "तिची विंडो बंद केल्यावर प्�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "फोल्डरमध्ये क्लिकने निवडा आणि डबल क्लिकने उघडा"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "ध्वनीचित्रफितीवर मध्य क्लिक"

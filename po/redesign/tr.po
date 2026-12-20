@@ -3152,9 +3152,9 @@ msgstr "Otomatik|Sağ taraf|Sol taraf|Sağ üst köşe|Sol üst köşe"
 msgid "Double click on the video"
 msgstr "Videoya çift tıklama"
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:279
-msgid "What a double click on the video does."
-msgstr "Videoya çift tıklandığında ne yapılacağı."
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Videoya orta tıklama"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"

@@ -3163,9 +3163,9 @@ msgstr "Otomatike|A droete|A hintche|Cwene del copete a droete|Cwene del copete 
 msgid "Double click on the video"
 msgstr "Doube-clitche sol videyo"
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:279
-msgid "What a double click on the video does."
-msgstr "Çou k' on doube-clitche sol videyo fwait."
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Clitche do mitan sol videyo"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"

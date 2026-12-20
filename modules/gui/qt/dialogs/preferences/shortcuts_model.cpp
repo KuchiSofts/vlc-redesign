@@ -57,13 +57,36 @@ void ShortcutsModel::setCtx(MainCtx *ctx)
 
 // Another language of the interface: the names of the actions and of their
 // groups in it, the keys staged kept
+// The name of an action: the design's own for the first ones of the list,
+// VLC's for the others. One place for the editor, the search of the
+// settings and the mouse rows of the settings (#366, #367)
+QString ShortcutsModel::actionLabel(const QString &key, const QString &text)
+{
+    static const struct { const char *key; const char *label; } labels[] = {
+        { "key-toggle-fullscreen", N_("Toggle fullscreen") },
+        { "key-leave-fullscreen", N_("Exit fullscreen / close dialog") },
+        { "key-position", N_("Show playback position and time") },
+        { "key-intf-popup-menu", N_("Show the menu") },
+        { "key-intf-show", N_("Show interface controls in fullscreen") },
+        { "key-play-pause", N_("Play / pause") },
+        { "key-stop", N_("Stop playback") },
+        { "key-next", N_("Next track") },
+        { "key-prev", N_("Previous track") },
+        { "key-program-sid-next", N_("Next program / Service ID") },
+    };
+    for (const auto &label : labels)
+        if (key == QLatin1String(label.key))
+            return qtr(label.label);
+    return text;
+}
+
 void ShortcutsModel::retranslate()
 {
     for (Entry &entry : m_entries) {
         const QByteArray name = entry.key.toUtf8();
         const module_config_t *item = config_FindConfig(name.constData());
         if (item && item->psz_text)
-            entry.action = qfut(item->psz_text);
+            entry.action = actionLabel(entry.key, qfut(item->psz_text));
         entry.group = groupFor(entry.key);
     }
     // a search may find other rows in the new names
@@ -251,6 +274,76 @@ int ShortcutsModel::groupOrder(const QString &group)
     return 5;
 }
 
+// The actions of VLC that can have a key: the options "key-…" of the core,
+// their keys not read
+QVector<ShortcutsModel::Entry> ShortcutsModel::coreEntries()
+{
+    QVector<Entry> entries;
+    module_t *main = module_get_main();
+    if (!main)
+        return entries;
+    unsigned count = 0;
+    module_config_t *configs = module_config_get(main, &count);
+    if (!configs)
+        return entries;
+    for (unsigned i = 0; i < count; ++i) {
+        const module_config_t &item = configs[i];
+        if (item.i_type != CONFIG_ITEM_KEY || !item.psz_name
+            || !item.psz_text || !*item.psz_text
+            || strncmp(item.psz_name, "global-", 7) == 0)
+            continue;
+        Entry entry;
+        entry.key = QString::fromLatin1(item.psz_name);
+        entry.globalKey = QStringLiteral("global-") + entry.key;
+        const module_config_t *globalItem = config_FindConfig(entry.globalKey.toUtf8().constData());
+        if (!globalItem)
+            entry.globalKey.clear();
+        entry.action = actionLabel(entry.key, qfut(item.psz_text));
+        entry.group = groupFor(entry.key);
+        entry.groupRank = groupOrder(entry.group);
+        entry.defaults = QString::fromUtf8(item.orig.psz ? item.orig.psz : "");
+        if (globalItem)
+            entry.globalDefaults = QString::fromUtf8(globalItem->orig.psz ? globalItem->orig.psz : "");
+        entries.append(entry);
+    }
+    module_config_free(configs);
+    return entries;
+}
+
+// The order of the editor: its groups, the first actions of the design first
+void ShortcutsModel::sortEntries(QVector<Entry> &entries)
+{
+    const QStringList firstActions = {
+        QStringLiteral("key-toggle-fullscreen"), QStringLiteral("key-leave-fullscreen"),
+        QStringLiteral("key-position"), QStringLiteral("key-intf-show"),
+        QStringLiteral("key-play-pause"), QStringLiteral("key-stop"),
+        QStringLiteral("key-next"), QStringLiteral("key-prev"),
+        QStringLiteral("key-program-sid-next")
+    };
+    for (Entry &entry : entries) {
+        const int first = firstActions.indexOf(entry.key);
+        entry.firstRank = first < 0 ? 100 : first;
+    }
+    // (groupOrder translates the names of the groups: once per row,
+    // not at each of the thousands of comparisons)
+    std::stable_sort(entries.begin(), entries.end(), [](const Entry &a, const Entry &b) {
+        if (a.groupRank != b.groupRank)
+            return a.groupRank < b.groupRank;
+        return a.firstRank < b.firstRank;
+    });
+}
+
+QVector<QPair<QString, QString>> ShortcutsModel::actionChoices()
+{
+    QVector<Entry> entries = coreEntries();
+    sortEntries(entries);
+    QVector<QPair<QString, QString>> choices;
+    choices.reserve(entries.size());
+    for (const Entry &entry : entries)
+        choices.append({ entry.key, entry.action });
+    return choices;
+}
+
 void ShortcutsModel::refresh()
 {
     if (!m_loaded.isValid() || m_loaded.elapsed() > 1000)
@@ -265,39 +358,13 @@ void ShortcutsModel::reload()
     QVector<Entry> previous;
     previous.swap(m_entries);
     if (m_ctx) {
-        module_t *main = module_get_main();
-        if (main) {
-            unsigned count = 0;
-            module_config_t *configs = module_config_get(main, &count);
-            if (configs) {
-                for (unsigned i = 0; i < count; ++i) {
-                    const module_config_t &item = configs[i];
-                    if (item.i_type != CONFIG_ITEM_KEY || !item.psz_name
-                        || !item.psz_text || !*item.psz_text
-                        || strncmp(item.psz_name, "global-", 7) == 0)
-                        continue;
-                    Entry entry;
-                    entry.key = QString::fromLatin1(item.psz_name);
-                    entry.globalKey = QStringLiteral("global-") + entry.key;
-                    if (!config_FindConfig(entry.globalKey.toUtf8().constData()))
-                        entry.globalKey.clear();
-                    entry.action = qfut(item.psz_text);
-                    entry.group = groupFor(entry.key);
-                    entry.groupRank = groupOrder(entry.group);
-                    entry.current = readKey(entry.key);
-                    entry.staged = entry.current;
-                    entry.defaults = QString::fromUtf8(item.orig.psz ? item.orig.psz : "");
-                    if (!entry.globalKey.isEmpty()) {
-                        entry.globalCurrent = readKey(entry.globalKey);
-                        entry.globalStaged = entry.globalCurrent;
-                        const QByteArray globalName = entry.globalKey.toUtf8();
-                        const module_config_t *globalItem = config_FindConfig(globalName.constData());
-                        entry.globalDefaults = QString::fromUtf8(
-                            globalItem && globalItem->orig.psz ? globalItem->orig.psz : "");
-                    }
-                    m_entries.append(entry);
-                }
-                module_config_free(configs);
+        m_entries = coreEntries();
+        for (Entry &entry : m_entries) {
+            entry.current = readKey(entry.key);
+            entry.staged = entry.current;
+            if (!entry.globalKey.isEmpty()) {
+                entry.globalCurrent = readKey(entry.globalKey);
+                entry.globalStaged = entry.globalCurrent;
             }
         }
         // the keys of live TV: the interface's options (qt.cpp)
@@ -333,24 +400,7 @@ void ShortcutsModel::reload()
             entry.zoom = true;
             m_entries.append(entry);
         }
-        const QStringList firstActions = {
-            QStringLiteral("key-toggle-fullscreen"), QStringLiteral("key-leave-fullscreen"),
-            QStringLiteral("key-position"), QStringLiteral("key-intf-show"),
-            QStringLiteral("key-play-pause"), QStringLiteral("key-stop"),
-            QStringLiteral("key-next"), QStringLiteral("key-prev"),
-            QStringLiteral("key-program-sid-next")
-        };
-        for (Entry &entry : m_entries) {
-            const int first = firstActions.indexOf(entry.key);
-            entry.firstRank = first < 0 ? 100 : first;
-        }
-        // (groupOrder translates the names of the groups: once per row,
-        // not at each of the thousands of comparisons)
-        std::stable_sort(m_entries.begin(), m_entries.end(), [](const Entry &a, const Entry &b) {
-            if (a.groupRank != b.groupRank)
-                return a.groupRank < b.groupRank;
-            return a.firstRank < b.firstRank;
-        });
+        sortEntries(m_entries);
     }
     QVector<Entry> fresh;
     fresh.swap(m_entries);
@@ -429,7 +479,7 @@ QVariantMap ShortcutsModel::stageKey(const QString &option, bool global,
 }
 
 QVariantMap ShortcutsModel::stageWheel(const QString &option, bool global,
-                                       bool up, int modifiers, bool replaceConflict)
+                                       int vlcKey, bool replaceConflict)
 {
     const int target = findEntry(option);
     // (a global hotkey is the system's: no wheel there)
@@ -438,11 +488,57 @@ QVariantMap ShortcutsModel::stageWheel(const QString &option, bool global,
                         : qtr("This shortcut is unavailable."));
         return {{QStringLiteral("ok"), false}};
     }
-    QWheelEvent event(QPointF(), QPointF(), QPoint(), QPoint(0, up ? 120 : -120),
-                      Qt::NoButton, Qt::KeyboardModifiers::fromInt(modifiers),
-                      Qt::NoScrollPhase, false);
-    const int vlcKey = qtKeyModifiersToVLC(event) | (up ? KEY_MOUSEWHEELUP : KEY_MOUSEWHEELDOWN);
+    const uint32_t wheel = uint32_t(vlcKey) & ~KEY_MODIFIER;
+    const bool plain = (uint32_t(vlcKey) & KEY_MODIFIER) == 0;
+    const bool vertical = wheel == KEY_MOUSEWHEELUP || wheel == KEY_MOUSEWHEELDOWN;
+    // Not a key of the wheel. The keys of live TV are the keyboard's (and
+    // the mouse's side buttons). The interface's zoom takes the wheel up or
+    // down with a key held, as the window reads it for the zoom
+    // (interface_window_handler.cpp): the plain wheel scrolls the lists
+    if ((!vertical && wheel != KEY_MOUSEWHEELLEFT && wheel != KEY_MOUSEWHEELRIGHT)
+        || m_entries[target].tv || (m_entries[target].zoom && (plain || !vertical))) {
+        setError(qtr("This key combination cannot be used by VLC."));
+        return {{QStringLiteral("ok"), false}};
+    }
+    // the plain wheel has an action from the settings (the volume, seeking):
+    // asked about as an action that has the key. Taking it gives this
+    // direction of the wheel to the new action; the other direction keeps
+    // what the settings say
+    if (!replaceConflict) {
+        const QString mode = wheelModeAction(vlcKey);
+        if (!mode.isEmpty() && mode != m_entries[target].action) {
+            setError({});
+            return {{QStringLiteral("ok"), false},
+                    {QStringLiteral("needsConfirmation"), true},
+                    {QStringLiteral("conflictAction"), mode},
+                    {QStringLiteral("key"), VLCKeyToString(vlcKey, false)}};
+        }
+    }
     return stageVlcKey(target, false, vlcKey, replaceConflict);
+}
+
+QString ShortcutsModel::wheelModeAction(int vlcKey) const
+{
+    // (as the core maps the wheel, actions.c: an action's own key first)
+    const bool vertical = vlcKey == KEY_MOUSEWHEELUP || vlcKey == KEY_MOUSEWHEELDOWN;
+    if (!vertical && vlcKey != KEY_MOUSEWHEELLEFT && vlcKey != KEY_MOUSEWHEELRIGHT)
+        return {};
+    for (const Entry &entry : m_entries) {
+        const QStringList keys = splitKeys(entry.staged);
+        if (std::any_of(keys.cbegin(), keys.cend(), [vlcKey](const QString &key) {
+                return vlc_str2keycode(qtu(key)) == static_cast<uint_fast32_t>(vlcKey); }))
+            return {};
+    }
+    const bool more = vlcKey == KEY_MOUSEWHEELUP || vlcKey == KEY_MOUSEWHEELRIGHT;
+    const char *option = nullptr;
+    switch (config_GetInt(vertical ? "hotkeys-y-wheel-mode" : "hotkeys-x-wheel-mode")) {
+    case 0: option = more ? "key-vol-up" : "key-vol-down"; break;
+    case 2: option = more ? "key-jump+extrashort" : "key-jump-extrashort"; break;
+    case 3: option = more ? "key-jump-extrashort" : "key-jump+extrashort"; break;
+    default: return {};
+    }
+    const int entry = findEntry(QLatin1String(option));
+    return entry < 0 ? QString() : m_entries[entry].action;
 }
 
 bool ShortcutsModel::canConflict(const Entry &a, const Entry &b)

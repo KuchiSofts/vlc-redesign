@@ -41375,3 +41375,7 @@ msgstr "Ryd afspilningskøen, når dens vindue lukkes"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "I mapper vælger et klik, og et dobbeltklik åbner"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Midterklik på videoen"

@@ -40153,3 +40153,7 @@ msgstr "Maak die speeltou skoon wanneer sy venster toegemaak word"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "Klik in vouers om te kies en dubbelklik om oop te maak"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Middelklik op die video"

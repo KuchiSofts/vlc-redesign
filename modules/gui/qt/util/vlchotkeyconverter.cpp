@@ -264,6 +264,29 @@ int qtEventToVLCKey( QKeyEvent *e )
                     sizeof(*keys), keycmp );
         if( map != NULL )
             i_vlck = map->vlc;
+        else switch( qtk )
+        {
+            /* VLC Redesign: the keys of multimedia keyboards and remote
+             * controls that VLC has a name for and Qt reports, so that the
+             * shortcuts editor takes them (beside the table above, which is
+             * searched by the order of Qt's values) */
+            case Qt::Key_MediaRecord:       i_vlck = KEY_MEDIA_RECORD; break;
+            case Qt::Key_AudioRewind:       i_vlck = KEY_MEDIA_REWIND; break;
+            case Qt::Key_AudioForward:      i_vlck = KEY_MEDIA_FORWARD; break;
+            case Qt::Key_AudioRepeat:       i_vlck = KEY_MEDIA_REPEAT; break;
+            case Qt::Key_AudioRandomPlay:   i_vlck = KEY_MEDIA_SHUFFLE; break;
+            case Qt::Key_Subtitle:          i_vlck = KEY_MEDIA_SUBTITLE; break;
+            case Qt::Key_AudioCycleTrack:   i_vlck = KEY_MEDIA_AUDIO; break;
+            case Qt::Key_Time:              i_vlck = KEY_MEDIA_TIME; break;
+            case Qt::Key_Select:            i_vlck = KEY_MEDIA_SELECT; break;
+            case Qt::Key_View:              i_vlck = KEY_MEDIA_VIEW; break;
+            case Qt::Key_TopMenu:           i_vlck = KEY_MEDIA_MENU; break;
+            case Qt::Key_ZoomIn:            i_vlck = KEY_ZOOM_IN; break;
+            case Qt::Key_ZoomOut:           i_vlck = KEY_ZOOM_OUT; break;
+            case Qt::Key_MonBrightnessUp:   i_vlck = KEY_BRIGHTNESS_UP; break;
+            case Qt::Key_MonBrightnessDown: i_vlck = KEY_BRIGHTNESS_DOWN; break;
+            default: break;
+        }
     }
 
     /* Handle modifiers */

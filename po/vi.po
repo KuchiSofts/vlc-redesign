@@ -41213,3 +41213,7 @@ msgstr "Xóa sạch hàng đợi phát khi đóng cửa sổ của nó"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "Trong thư mục, nhấp để chọn và nhấp đúp để mở"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Nhấp chuột giữa vào video"

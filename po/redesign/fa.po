@@ -3106,9 +3106,9 @@ msgstr "خودکار|سمت راست|سمت چپ|گوشه بالا راست|گو
 msgid "Double click on the video"
 msgstr "دوبار کلیک روی ویدئو"
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:279
-msgid "What a double click on the video does."
-msgstr "کاری که دوبار کلیک روی ویدئو انجام می‌دهد."
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "کلیک وسط روی ویدئو"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"

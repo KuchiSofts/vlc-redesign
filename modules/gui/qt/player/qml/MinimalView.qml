@@ -57,6 +57,8 @@ FocusScope {
 
         videoSurfaceProvider: MainCtx.videoSurfaceProvider
         doubleClickEnabled: MainCtx.doubleClickAction !== 0
+        // the actions of a click, a double click and a middle click (#366, #367)
+        mouseActions: MainCtx
         holdSpeedPlayer: MainCtx.useGlobalShortcuts ? Player : null
 
         // "Move the window by dragging the video" of the settings

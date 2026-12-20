@@ -3192,9 +3192,9 @@ msgstr "Αυτόματα|Δεξιά πλευρά|Αριστερή πλευρά|�
 msgid "Double click on the video"
 msgstr "Διπλό κλικ στο βίντεο"
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:279
-msgid "What a double click on the video does."
-msgstr "Τι κάνει ένα διπλό κλικ στο βίντεο."
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Μεσαίο κλικ στο βίντεο"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"

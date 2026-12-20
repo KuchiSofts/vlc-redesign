@@ -3010,8 +3010,9 @@ msgstr ""
 msgid "Double click on the video"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:416
-msgid "What a double click on the video does."
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:433
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:328
+msgid "Middle click on the video"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:416

@@ -41722,3 +41722,7 @@ msgstr "Garbitu erreprodukzio-ilara bere leihoa ixtean"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "Karpetetan, klik batek hautatzen du eta klik bikoitzak irekitzen du"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Erdiko klika bideoan"

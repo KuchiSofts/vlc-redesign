@@ -40241,3 +40241,7 @@ msgstr "Tøm avspelingskøen når vindauget hennar blir lukka"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "I mapper vel eit klikk, og eit dobbeltklikk opnar"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Midtklikk på videoen"

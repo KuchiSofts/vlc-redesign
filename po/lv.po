@@ -41383,3 +41383,7 @@ msgstr "Notīrīt atskaņošanas rindu, kad tās logs tiek aizvērts"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "Mapēs klikšķis atlasa, bet dubultklikšķis atver"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Vidējās pogas klikšķis uz video"

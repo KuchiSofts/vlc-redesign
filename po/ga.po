@@ -40371,3 +40371,7 @@ msgstr "Glan an scuaine sheinnte nuair a dhúntar a fuinneog"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "I bhfillteáin, roghnaíonn cliceáil agus osclaíonn déchliceáil"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Cliceáil láir ar an bhfíseán"

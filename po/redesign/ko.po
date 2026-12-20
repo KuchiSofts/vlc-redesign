@@ -3093,9 +3093,9 @@ msgstr "자동|오른쪽|왼쪽|오른쪽 위 모서리|왼쪽 위 모서리"
 msgid "Double click on the video"
 msgstr "비디오 더블 클릭"
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:279
-msgid "What a double click on the video does."
-msgstr "비디오를 더블 클릭할 때 수행할 동작입니다."
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "비디오 가운데 버튼 클릭"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"

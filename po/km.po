@@ -40601,3 +40601,7 @@ msgstr "សម្អាតជួរចាក់ នៅពេលបិទបង�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "ក្នុងថត ចុចម្ដងដើម្បីជ្រើស ចុចពីរដងដើម្បីបើក"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "ចុចប៊ូតុងកណ្តាលលើវីដេអូ"

@@ -424,6 +424,7 @@ qt_plugin_sources = files(
     '../../util/vlctick.hpp',
     '../../util/vlchotkeyconverter.cpp',
     '../../util/vlchotkeyconverter.hpp',
+    '../../util/mouse_actions.hpp',
     '../../util/shared_input_item.hpp',
     '../../util/fast_gaussian_blur_template.h',
     '../../util/effects_image_provider.cpp',

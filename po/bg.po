@@ -41162,3 +41162,7 @@ msgstr "Изчистване на опашката за възпроизвежд
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "В папките щракването избира, а двойното щракване отваря"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Щракване със средния бутон върху видеото"

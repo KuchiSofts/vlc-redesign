@@ -41605,3 +41605,7 @@ msgstr "Escafar la fila de lectura en tampar sa fenèstra"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "Dins los dorsièrs, un clic selecciona e un doble clic dobrís"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Clic del mitan sus la vidèo"

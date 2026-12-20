@@ -79,6 +79,9 @@ QStringList profileKeys()
     }
     keys.append(audioOptions);
     keys.append(videoOptions);
+    // the action of a single click on the video (#366), beside VLC's
+    // "mouse-pause-policy" of the catalog: the two are one row of the settings
+    keys.append(QStringLiteral("qt:redesign/click-action"));
     // The shortcut editor exposes both local and global hotkeys as settings.
     if (module_t *main = module_get_main()) {
         unsigned count = 0;

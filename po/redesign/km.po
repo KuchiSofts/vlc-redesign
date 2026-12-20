@@ -3061,9 +3061,9 @@ msgstr "ស្វ័យប្រវត្តិ|ខាងស្ដាំ|ខា�
 msgid "Double click on the video"
 msgstr "ចុចពីរដងលើវីដេអូ"
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:279
-msgid "What a double click on the video does."
-msgstr "អ្វីដែលការចុចពីរដងលើវីដេអូធ្វើ។"
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "ចុចប៊ូតុងកណ្តាលលើវីដេអូ"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"

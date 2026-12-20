@@ -40150,3 +40150,7 @@ msgstr "Pastro radhën e luajtjes kur mbyllet dritarja e saj"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "Në dosje, klikimi zgjedh dhe klikimi i dyfishtë hap"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Klikimi i mesit mbi video"

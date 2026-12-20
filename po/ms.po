@@ -41248,3 +41248,7 @@ msgstr "Kosongkan baris gilir main apabila tetingkapnya ditutup"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "Dalam folder, klik memilih dan dwiklik membuka"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Klik tengah pada video"

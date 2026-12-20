@@ -6,6 +6,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import VLC.MainInterface
 import VLC.Style
+import VLC.Util
 
 Popup {
     id: capturePopup
@@ -14,8 +15,9 @@ Popup {
     property string conflictAction: ""
     property string errorText: ""
     signal keyCaptured(int key, int modifiers)
-    // the wheel turned (up or down) with a modifier held: "Ctrl+Mouse Wheel Up"
-    signal wheelCaptured(bool up, int modifiers)
+    // the wheel turned: VLC's code of the key the player gets for it
+    // ("Ctrl+Mouse Wheel Up", "Mouse Wheel Left")
+    signal wheelCaptured(int vlcKey)
     signal clearRequested()
     signal replaceRequested()
     // Esc while asking whether to take the key from another action
@@ -76,28 +78,26 @@ Popup {
                     capturePopup.keyCaptured(key, modifiers)
             }
         }
-        // Ctrl (Alt, Shift) and a turn of the wheel: a key of the wheel (a
-        // whole step, once: a touchpad sends many small ones)
+        // A turn of the wheel, up, down, left or right, with Ctrl, Alt or
+        // Shift held or with no key: a key of the wheel. It is made as the
+        // player makes it over a video (the same converter: a whole step,
+        // the direction the settings may reverse), so the turn captured is
+        // the turn that runs the action
         MouseArea {
             anchors.fill: parent
             acceptedButtons: Qt.NoButton
-            property int turned: 0
             onWheel: (wheel) => {
                 wheel.accepted = true
-                const modifiers = wheel.modifiers & (Qt.ControlModifier | Qt.AltModifier
-                                                     | Qt.ShiftModifier | Qt.MetaModifier)
-                if (capturePopup.captureGlobal || capturePopup.conflictAction.length > 0
-                        || modifiers === 0)
-                    return
-                const dy = wheel.inverted ? -wheel.angleDelta.y : wheel.angleDelta.y
-                if (Math.abs(dy) < Math.abs(wheel.angleDelta.x))
-                    return
-                turned += dy
-                if (Math.abs(turned) < 120)
-                    return
-                const up = turned > 0
-                turned = 0
-                capturePopup.wheelCaptured(up, modifiers)
+                if (!capturePopup.captureGlobal && capturePopup.conflictAction.length === 0)
+                    captureWheel.qmlWheelEvent(wheel)
+            }
+            WheelToVLCConverter {
+                id: captureWheel
+                onVlcWheelKey: (key) => {
+                    if (capturePopup.opened && !capturePopup.captureGlobal
+                            && capturePopup.conflictAction.length === 0)
+                        capturePopup.wheelCaptured(key)
+                }
             }
         }
         TextInput {

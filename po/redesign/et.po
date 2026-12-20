@@ -3125,9 +3125,9 @@ msgstr "Automaatne|Paremal|Vasakul|Paremal ülanurgas|Vasakul ülanurgas"
 msgid "Double click on the video"
 msgstr "Topeltklõps videol"
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:279
-msgid "What a double click on the video does."
-msgstr "Mida teeb topeltklõps videol."
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Keskmise nupu klõps videol"
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:279
 msgid "Nothing|Toggle fullscreen"

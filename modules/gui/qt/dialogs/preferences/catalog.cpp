@@ -160,6 +160,8 @@ static const Option entries[] = {
     {"controls", "extrashort-jump-size"}, {"controls", "short-jump-size"},
     {"controls", "medium-jump-size"}, {"controls", "long-jump-size"},
     {"controls", "mouse-pause-policy"}, {"controls", "qt:redesign/double-click-action"},
+    // (issue #367)
+    {"controls", "qt:redesign/middle-click-action"},
     {"controls", "hotkeys-y-wheel-mode"},
     {"controls", "hotkeys-x-wheel-mode"},
     {"controls", "qt-wheel-reverse"},

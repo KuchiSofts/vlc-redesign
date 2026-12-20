@@ -41357,3 +41357,7 @@ msgstr "Очищати чергу відтворення, коли її вікн
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "У теках клацання вибирає, а подвійне клацання відкриває"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Клацання середньою кнопкою на відео"

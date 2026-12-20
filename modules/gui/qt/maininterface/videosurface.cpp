@@ -216,6 +216,34 @@ void VideoSurface::setHoldSpeedPlayer(PlayerController *player)
     emit holdSpeedPlayerChanged();
 }
 
+MainCtx* VideoSurface::mouseActions() const
+{
+    return m_mouseActions;
+}
+
+void VideoSurface::setMouseActions(MainCtx *ctx)
+{
+    if (m_mouseActions == ctx)
+        return;
+    m_mouseActions = ctx;
+    emit mouseActionsChanged();
+}
+
+bool VideoSurface::middleClickHasAction() const
+{
+    return m_mouseActions && !m_mouseActions->mouseMiddleClickAction().isEmpty();
+}
+
+void VideoSurface::leftClicked()
+{
+    // where VLC pauses on a click (es_out.c: the release of the left
+    // button), the action chosen for a single click runs. Not after a drag:
+    // that is no click (looking around in a 360 degrees video, a filter's
+    // own use of the mouse)
+    if (m_mouseActions && !m_leftDragged)
+        m_mouseActions->runMouseAction(MainCtx::MouseClick);
+}
+
 void VideoSurface::cancelMouseHold()
 {
     m_mouseHoldTimer.stop();
@@ -242,6 +270,48 @@ int VideoSurface::qtMouseButton2VLC( Qt::MouseButton qtButton )
 
 void VideoSurface::mousePressEvent(QMouseEvent* event)
 {
+    if (event->button() == Qt::MiddleButton && middleClickHasAction())
+    {
+        // "Middle click on the video" has an action (#367): the button is
+        // the action's, and the video output sees none of it (it would show
+        // the controls for it, hotkeys.c)
+        m_middleTaken = true;
+        event->accept();
+        return;
+    }
+    if (event->button() == Qt::LeftButton && event->type() == QEvent::MouseButtonPress)
+    {
+        // The second press of a double click: Qt marks it, but the mark is
+        // lost where the press is made again on its way here (the X11
+        // compositor's window, a touch): the time and the place since the
+        // press before, as Qt measures a double click, say it too
+        const QStyleHints *const hints = QGuiApplication::styleHints();
+        const QPointF moved = event->position() - m_leftPressPosition;
+        // (a finger lands less exactly than a mouse)
+        const int distance = event->source() == Qt::MouseEventNotSynthesized
+                           ? hints->mouseDoubleClickDistance() : hints->touchDoubleTapDistance();
+        const bool nearby = qAbs(moved.x()) < distance && qAbs(moved.y()) < distance;
+        const bool second = (event->flags() & Qt::MouseEventCreatedDoubleClick)
+            || (!m_leftPressSecond && m_leftPressClock.isValid() && nearby
+                && m_leftPressClock.elapsed() < hints->mouseDoubleClickInterval());
+        m_leftPressSecond = second;
+        m_leftPressClock.start();
+        m_leftDragged = false;
+        m_leftPressPosition = event->position();
+        // "Double click on the video" has the action of a single click
+        // (#366: both play or pause). The first click ran it: the second
+        // goes nowhere, from this press to its release, and the pair has
+        // run it once
+        if (second && m_mouseActions && m_mouseActions->secondClickDropped())
+        {
+            cancelMouseHold();
+            m_mouseHold = MouseHold::Idle;
+            m_secondClickDropped = true;
+            event->accept();
+            return;
+        }
+    }
+
     const bool plainLeft = event->button() == Qt::LeftButton && event->source() == Qt::MouseEventNotSynthesized
         && event->modifiers() == Qt::NoModifier && window();
     const bool canHold = plainLeft && window()->isActive()
@@ -273,6 +343,26 @@ void VideoSurface::mousePressEvent(QMouseEvent* event)
 
 void VideoSurface::mouseReleaseEvent(QMouseEvent* event)
 {
+    if (event->button() == Qt::MiddleButton && m_middleTaken)
+    {
+        // a click: released over the video
+        m_middleTaken = false;
+        if (m_mouseActions && contains(event->position()))
+            m_mouseActions->runMouseAction(MainCtx::MouseMiddleClick);
+        event->accept();
+        return;
+    }
+    if (event->button() == Qt::LeftButton && m_secondClickDropped)
+    {
+        m_secondClickDropped = false;
+        event->accept();
+        return;
+    }
+    // the action of a double click, after its second click (below)
+    const bool doubleClicked = event->button() == Qt::LeftButton && m_doubleClickPending;
+    if (event->button() == Qt::LeftButton)
+        m_doubleClickPending = false;
+
     if (event->button() == Qt::LeftButton && m_mouseHold != MouseHold::Idle)
     {
         const bool click = m_mouseHold == MouseHold::Pending;
@@ -282,7 +372,10 @@ void VideoSurface::mouseReleaseEvent(QMouseEvent* event)
         {
             emit mousePressed(0);
             emit mouseReleased(0);
+            leftClicked();
         }
+        if (doubleClicked && m_mouseActions)
+            m_mouseActions->runMouseAction(MainCtx::MouseDoubleClick);
         event->accept();
         return;
     }
@@ -291,6 +384,10 @@ void VideoSurface::mouseReleaseEvent(QMouseEvent* event)
     if( vlc_button >= 0 )
     {
         emit mouseReleased(vlc_button);
+        if (event->button() == Qt::LeftButton)
+            leftClicked();
+        if (doubleClicked && m_mouseActions)
+            m_mouseActions->runMouseAction(MainCtx::MouseDoubleClick);
         event->accept();
     }
     else
@@ -300,6 +397,9 @@ void VideoSurface::mouseReleaseEvent(QMouseEvent* event)
 void VideoSurface::mouseMoveEvent(QMouseEvent* event)
 {
     QPointF current_pos = event->position();
+    if ((event->buttons() & Qt::LeftButton) && !m_leftDragged
+        && (current_pos - m_leftPressPosition).manhattanLength() >= QGuiApplication::styleHints()->startDragDistance())
+        m_leftDragged = true;
     // (a press kept back from the video output, in any of its states: waiting, holding for 2x, or its hold
     // refused or ended)
     const bool held = m_mouseHold != MouseHold::Idle;
@@ -373,6 +473,28 @@ void VideoSurface::hoverLeaveEvent(QHoverEvent *event)
 
 void VideoSurface::mouseDoubleClickEvent(QMouseEvent* event)
 {
+    // a middle button that has an action: a second click of it
+    if (event->button() == Qt::MiddleButton && middleClickHasAction())
+        return mousePressEvent(event);
+    if (event->button() == Qt::LeftButton && m_mouseActions)
+    {
+        // the second click was dropped at its press (mousePressEvent)
+        if (m_secondClickDropped)
+        {
+            event->accept();
+            return;
+        }
+        // Its own action, when it has one. The second click stays a click
+        // (double clicks are then not enabled, below), as it is when a
+        // double click toggles fullscreen: the action of a single click
+        // runs for each of the two clicks. The double click's action runs
+        // after the second of them, at its release: run here, an action
+        // that pauses or plays would cancel that click while it is held
+        // back (cancelMouseHold), and the single click's action would have
+        // run once, not twice
+        m_doubleClickPending = !m_mouseActions->mouseDoubleClickAction().isEmpty();
+    }
+
     int vlc_button = qtMouseButton2VLC( event->button() );
     if( vlc_button >= 0 )
     {
@@ -390,6 +512,9 @@ void VideoSurface::mouseUngrabEvent()
 {
     cancelMouseHold();
     m_mouseHold = MouseHold::Idle;
+    m_middleTaken = false;
+    m_secondClickDropped = false;
+    m_doubleClickPending = false;
     ViewBlockingRectangle::mouseUngrabEvent();
 }
 
@@ -566,7 +691,15 @@ void VideoSurface::setVideoSurfaceProvider(VideoSurfaceProvider *newVideoSurface
             }
         });
 
-        connect(&m_wheelEventConverter, &WheelToVLCConverter::vlcWheelKey, m_provider, &VideoSurfaceProvider::onMouseWheeled);
+        connect(&m_wheelEventConverter, &WheelToVLCConverter::vlcWheelKey, m_provider, [this](int vlcKey) {
+            // The plain wheel given to the subtitles' size in the shortcuts
+            // editor: done and shown by the interface, as with its keys (a
+            // wheel with a key held is taken by the window before the video)
+            if (m_mouseActions && m_mouseActions->takeSizeKey(vlcKey, true))
+                return;
+            if (m_provider)
+                m_provider->onMouseWheeled(vlcKey);
+        });
 
         assert(!m_provider->videoSurface());
         m_provider->setVideoSurface(this);

@@ -41448,3 +41448,7 @@ msgstr "Vaciar la cola de reproducción al cerrar su ventana"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "In folders, a click selects and a double-click opens"
 msgstr "En las carpetas, un clic selecciona y un doble clic abre"
+
+#: modules/gui/qt/dialogs/preferences/config_model.cpp
+msgid "Middle click on the video"
+msgstr "Clic central en el video"

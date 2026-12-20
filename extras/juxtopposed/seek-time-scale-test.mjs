@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs"
 // QML has them, with plain numbers. What the bar draws with them (the ticks,
 // the fonts, the colours, the setting) still needs Qt Quick.
 const source = readFileSync(new URL("../../modules/gui/qt/player/qml/SeekTimeScale.qml", import.meta.url), "utf8")
+    .replace(/\r/g, "")
 
 function extract(name, parameters) {
     const found = source.match(new RegExp("^    function " + name + "\\([^)]*\\): \\w+ \\{\\n([\\s\\S]*?)^    \\}", "m"))
@@ -56,8 +57,8 @@ assert.deepEqual(scaleSteps(7200, 4000, 34, gap, tick, 40), [120, 120])
 
 // for every length and width: the label step holds its labels apart, the
 // tick step divides it, keeps its distance and stays under the guard
-for (const length of [3, 7, 30, 45, 61, 119, 120, 600, 1199, 1200, 2700, 3599, 3600, 5400, 7200, 9000, 36000,
-                      86399, 86400, 200000, 5000000]) {
+for (const length of [3, 7, 7.4, 30, 45, 59.94, 61, 119, 119.5, 120, 600, 1199, 1200, 2700, 3599, 3600, 5400, 7200, 9000, 36000,
+                      86399, 86400, 86400.5, 200000, 5000000]) {
     for (let width = 40; width <= 4000; width += 37) {
         const labelWidth = length >= 360000 ? 46 : length >= 36000 ? 40 : length >= 3600 ? 34 : length >= 600 ? 26 : 20
         const [labelStep, tickStep] = steps(length, width, labelWidth)

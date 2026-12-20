@@ -118,7 +118,8 @@ public:
     bool operator==(const VLCDuration &) const;
     bool operator>(const VLCDuration &) const;
 
-    double toSecf() const;
+    // (callable from QML: the seek bar's time scale takes the length from it)
+    Q_INVOKABLE double toSecf() const;
 
     Q_INVOKABLE VLCDuration scale(float) const;
 

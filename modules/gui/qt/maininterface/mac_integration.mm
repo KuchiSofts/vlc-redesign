@@ -556,6 +556,15 @@ bool mac_platform::keepViewAbove(QWindow *top, QWindow *below)
     return true;
 }
 
+void mac_platform::setVideoBackdrop(QWindow *video, bool black)
+{
+    if (!video || !video->handle())
+        return;
+    NSView *view = (__bridge NSView *)reinterpret_cast<void *>(video->winId());
+    view.wantsLayer = YES;
+    view.layer.backgroundColor = black ? CGColorGetConstantColor(kCGColorBlack) : nullptr;
+}
+
 QString mac_platform::describeViews(QWindow *top, QWindow *below)
 {
     if (!top || !below || !top->handle() || !below->handle())

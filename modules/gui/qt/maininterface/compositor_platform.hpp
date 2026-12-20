@@ -67,6 +67,9 @@ private:
     int windowEnable(const vlc_window_cfg_t *) override;
     void windowDisable() override;
 
+private:
+    void setVideoBackdrop(bool black);
+
 private slots:
     void onSurfacePositionChanged(const QPointF& position) override;
     void onSurfaceSizeChanged(const QSizeF& size) override;

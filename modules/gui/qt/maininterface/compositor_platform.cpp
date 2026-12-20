@@ -510,12 +510,29 @@ void CompositorPlatform::commitSurface()
 int CompositorPlatform::windowEnable(const vlc_window_cfg_t *)
 {
     commonWindowEnable();
+    setVideoBackdrop(true);
     return VLC_SUCCESS;
 }
 
 void CompositorPlatform::windowDisable()
 {
+    setVideoBackdrop(false);
     commonWindowDisable();
+}
+
+void CompositorPlatform::setVideoBackdrop(bool black)
+{
+#ifdef __APPLE__
+    // Black behind the picture for as long as a video output has the window
+    // (#364): elsewhere the output paints its whole window, on macOS only
+    // the picture. The window callbacks come from a thread of the video
+    // output, the view belongs to the main thread.
+    QMetaObject::invokeMethod(this, [this, black]() {
+        mac_platform::setVideoBackdrop(m_videoWindow.data(), black);
+    }, Qt::QueuedConnection);
+#else
+    Q_UNUSED(black);
+#endif
 }
 
 void CompositorPlatform::onSurfacePositionChanged(const QPointF &position)

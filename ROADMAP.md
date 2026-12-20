@@ -18,7 +18,7 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-20, 0.9.14 published, an update release of the desktop apps: a click, a double click and a middle click on the video take any action of VLC, and the wheel and the mouse's side buttons take one in Keyboard Shortcuts (#361, #366, #367), and on a Mac the video shows inside the main window (#364); Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-20, 0.9.15 started; 0.9.14 published, an update release of the desktop apps: a click, a double click and a middle click on the video take any action of VLC, and the wheel and the mouse's side buttons take one in Keyboard Shortcuts (#361, #366, #367), and on a Mac the video shows inside the main window (#364); Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -37,20 +37,16 @@ Updated as the work moves (last: 2026-12-20, 0.9.14 published, an update release
 **0.9.15** is an update release of fixes, made as the issues bring them, and of the next contributions,
 each reviewed before it is taken.
 
-- 🟡 macOS: the player stops answering the mouse (#282): three causes fixed in 0.9.4 and 0.9.5; the
-  reporter's confirmation is awaited
 - 🟡 macOS: a white video area inside the main window (#364): the cause found and fixed in 0.9.14 (the picture was
   placed below its area); the reporter's confirmation is awaited
+- 📋 macOS: with *Play video inside main window* off, the video's own window opened behind the main one on
+  the test Macs (a clip given at the start): to check with a file opened later, and to bring it to the front
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
 - 🟡 VideoLAN's new audio channels (11 commits of 2026-12-19) are held back until three faults found in them
   are fixed upstream: the sound stays as in 0.9.12
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
 - 📋 A time scale on the seek bar: ticks with their times, as close together as the video's length allows, as a
   setting that is off by default (#371)
-- 🟡 Next frame on the first video with a shuttle (#345): a cause found and fixed in 0.9.13 (a key typed with
-  the extended-key flag did nothing until it had been pressed once on the keyboard, a fault of Qt's key table
-  on Windows; reproduced in Windows Sandbox); the reporter's key history shows his shuttle types E that way (scan code 112); his word that 0.9.13 works
-  with it is awaited
 
 And as the issues bring them:
 

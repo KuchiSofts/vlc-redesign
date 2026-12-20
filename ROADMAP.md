@@ -10,7 +10,7 @@ Issues with a 👍 from many people move up this list.
 
 Status: ✅ done · 🟡 waiting for the reporter · 🔨 in progress · 📋 to do · 💡 idea
 
-**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-0914-and-after) ·
+**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-0915-and-after) ·
 [Each platform](#each-platform) · [Released versions](#released-versions) · [Staying close to VLC](#staying-close-to-vlc)
 
 The full plan, with every Figma frame, its status and the design tokens, is the
@@ -18,45 +18,42 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-19, 0.9.14 started; 0.9.13 published, an update release of the desktop apps: on Windows a key typed with the extended-key flag works at its first press (a cause of #345), and VideoLAN's master merged up to `c4d6e22b5c` (its audio channel series held back); Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-20, 0.9.15 started; 0.9.14 published, an update release of the desktop apps: a click, a double click and a middle click on the video take any action of VLC, and the wheel and the mouse's side buttons take one in Keyboard Shortcuts (#361, #366, #367), and on a Mac the video shows inside the main window (#364); Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
-| **Windows x64** | ✅ released 0.9.13 | ██████████ 100 % | — fixes as the issues bring them |
-| **Windows on ARM64** | ✅ released 0.9.13 | ██████████ 100 % | a run by hand on a real ARM64 PC |
-| **Linux** (x86_64, ARM64) | ✅ released 0.9.13 | ██████████ 100 % | the Flatpak on Flathub |
-| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.13 | ██████████ 100 % | tests on a Mac by hand |
+| **Windows x64** | ✅ released 0.9.14 | ██████████ 100 % | — fixes as the issues bring them |
+| **Windows on ARM64** | ✅ released 0.9.14 | ██████████ 100 % | a run by hand on a real ARM64 PC |
+| **Linux** (x86_64, ARM64) | ✅ released 0.9.14 | ██████████ 100 % | the Flatpak on Flathub |
+| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.14 | ██████████ 100 % | tests on a Mac by hand |
 | **Android** (phones) | ✅ released 0.9.8 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
 | **Android** (tablets) | ✅ released 0.9.8 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
 | **Android TV** | ✅ released 0.9.8 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
 | **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.8 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
 | **iPhone, iPad** | 💡 later | ░░░░░░░░░░ 0 % | after Android |
 
-## Next: 0.9.14 and after
+## Next: 0.9.15 and after
 
-**0.9.14** is an update release of fixes, made as the issues bring them, and of the next contributions,
+**0.9.15** is an update release of fixes, made as the issues bring them, and of the next contributions,
 each reviewed before it is taken.
 
-- 🟡 macOS: the player stops answering the mouse (#282): three causes fixed in 0.9.4 and 0.9.5; the
-  reporter's confirmation is awaited
-- 🟡 macOS 27 (Golden Gate): a white screen reported with 0.9.13 (#364). The interface draws on test Macs with
-  macOS 15, 26 and 27; their video cannot be judged (no graphics card). A screenshot is asked from the reporter
+- ✅ macOS: a white video area inside the main window (#364): fixed in 0.9.14 (the picture was placed below
+  its area) and confirmed by its reporter on macOS 27
+- 📋 macOS: with *Play video inside main window* off, the video's own window opened behind the main one on
+  the test Macs (a clip given at the start): to check with a file opened later, and to bring it to the front
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
 - 🟡 VideoLAN's new audio channels (11 commits of 2026-12-19) are held back until three faults found in them
   are fixed upstream: the sound stays as in 0.9.12
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
-- ✅ The mouse's Back and Forward buttons with an action of the user's choice in the player, such as seeking
-  (#361): set in Keyboard Shortcuts; without one they do as before
-- ✅ A click, a double click and a middle click on the video with any action of VLC: a double click that plays or
-  pauses (#366), a middle click for fullscreen (#367). Set in Settings → Controls → Mouse; the defaults as before
-- ✅ The mouse wheel with any action, in any direction, with or without a key held (frame by frame, for example):
-  set in Keyboard Shortcuts
 - 🟡 The readers of other people's data in Rust, one at a time, each compared with the C++ it replaces: the zip
   of subtitle archives first, in the Windows x86_64 build only for now. No change to what you see
-- 🟡 Next frame on the first video with a shuttle (#345): a cause found and fixed in 0.9.13 (a key typed with
-  the extended-key flag did nothing until it had been pressed once on the keyboard, a fault of Qt's key table
-  on Windows; reproduced in Windows Sandbox); the reporter's key history shows his shuttle types E that way (scan code 112); his word that 0.9.13 works
-  with it is awaited
+- ✅ A time scale on the seek bar (#371): the setting *Show a time scale on the seek bar*, off by default
+  (ticks with their times, as close together as the video's length and the bar's width allow). Run inside
+  VLC on Windows: clips of 2 minutes to 2 hours, chapters, both themes, a right-to-left layout, the interface
+  at 125 % and 150 %; a click on a tick lands on its time
+- 📋 A video started part-way with `--start-time`: the times count from that point, and the gaps between
+  chapters on the seek bar then sit at the wrong places (seen with and without the time scale): to compare
+  with VLC 4's nightly
 
 And as the issues bring them:
 
@@ -134,6 +131,16 @@ Android and Swift files made from them and a check on every pull request that th
 ## Released versions
 
 Newest first. Every change is in the [changelog](CHANGELOG.md).
+
+### 0.9.14 (2026-12-20)
+
+**An update release of the desktop apps** (Android and the Samsung TV app stay at 0.9.8):
+
+- ✅ A click, a double click and a middle click on the video with any action of VLC: a double click that plays or pauses (#366), a middle click for fullscreen (#367). Settings → Controls → Mouse; the defaults as before
+- ✅ The mouse wheel, in any direction and with or without a key held, and the mouse's Back and Forward buttons (#361), with any action: Keyboard Shortcuts
+- ✅ More keys of multimedia keyboards and remote controls can be given to an action
+- ✅ macOS: the video shows inside the main window, with black beside the picture (#364)
+- ✅ VideoLAN's master merged up to `7f7eceeab0` (2026-12-19)
 
 ### 0.9.13 (2026-12-19)
 

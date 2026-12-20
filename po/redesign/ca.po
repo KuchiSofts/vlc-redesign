@@ -2563,13 +2563,9 @@ msgstr "Equalitzador de dues passades"
 msgid "Reset to defaults"
 msgstr "Restableix els valors per defecte"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Replega els paràmetres"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Desplega els paràmetres"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Mostra una escala de temps a la barra de cerca"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

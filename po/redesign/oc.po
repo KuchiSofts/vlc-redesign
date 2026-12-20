@@ -2557,13 +2557,9 @@ msgstr "Egalizador en doas passadas"
 msgid "Reset to defaults"
 msgstr "Reïnicializar las valors per defaut"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Plegar los paramètres"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Desplegar los paramètres"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Afichar una escala de temps sus la barra de recèrca"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

@@ -13,6 +13,10 @@ SliderBar {
     objectName: "waveformSlider"
     redesign: true
     barHeight: VLCStyle.redesign.seekHeight
+    // (the waveform fills the bar and has its own picture of the time; by
+    // what the waveform shows for, not by `graph.visible`: that is false
+    // too while the bar is hidden, and the scale would be built then)
+    timeScaleAllowed: !(analysis.ready && graph.peaks.length > 0)
 
     Waveform {
         id: analysis

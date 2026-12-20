@@ -2544,13 +2544,9 @@ msgstr "Ewalijheu a deus passaedjes"
 msgid "Reset to defaults"
 msgstr "Rimete les prémetowès valixhances"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Ploy les apontiaedjes"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Disploy les apontiaedjes"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Mostrer ene schåle do tins so l' bår di bodjaedje"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

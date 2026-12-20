@@ -39841,3 +39841,7 @@ msgstr "在資料夾中按一下選取、按兩下開啟"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "在影片上按一下中鍵"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "在跳轉列上顯示時間刻度"

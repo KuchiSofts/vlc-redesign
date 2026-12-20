@@ -40523,3 +40523,7 @@ msgstr "У фасциклама клик бира, а двоструки кли�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Средњи клик на видео"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Прикажи временску скалу на траци за премотавање"

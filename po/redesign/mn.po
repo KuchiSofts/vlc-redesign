@@ -2511,13 +2511,9 @@ msgstr "Хоёр дамжлагатай эквалайзер"
 msgid "Reset to defaults"
 msgstr "Анхдагч руу сэргээх"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Тохиргоог хураах"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Тохиргоог дэлгэх"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Цагийн хуваарийг гүйлгэх мөр дээр харуулах"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

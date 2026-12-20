@@ -41166,3 +41166,7 @@ msgstr "В папките щракването избира, а двойното
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Щракване със средния бутон върху видеото"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Показване на времева скала в лентата за превъртане"

@@ -5,15 +5,47 @@ Changes of **VLC Redesign**, an unofficial VLC 4 build with the interface design
 For changes to VLC itself, see [NEWS](NEWS).
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each section groups changes by
-what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `7f7eceeab0` (2026-12-19; its audio channel series of that day is held back, see 0.9.13).
+what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `bef1b82482` (2026-12-20; its audio channel series of 2026-12-19 is held back, see 0.9.13).
 
-**Contents:** [Unreleased](#unreleased) · [0.9.13](#0913--2026-12-19) · [0.9.12](#0912--2026-12-19) · [0.9.11](#0911--2026-12-18) · [0.9.10](#0910--2026-12-18) · [0.9.9](#099--2026-12-17) · [0.9.8](#098--2026-12-14) · [0.9.7](#097--2026-12-11) · [0.9.6](#096--2026-12-10) · [0.9.5](#095--2026-12-07) · [0.9.4](#094--2026-12-02) · [0.9.3](#093--2026-11-30) · [0.9.2](#092--2026-11-30) · [0.9.1](#091--2026-11-29) · [0.9.0](#090--2026-11-28) · [0.8.9](#089--2026-11-27) · [0.8.8](#088--2026-11-26) · [0.8.7](#087--2026-11-26) · [0.8.6](#086--2026-11-26) · [0.8.5](#085--2026-11-26) · [0.8.4](#084--2026-11-26) · [0.8.3](#083--2026-11-25) · [0.8.2](#082--2026-11-23) · [0.8.1](#081--2026-11-23) · [0.8.0](#080--2026-11-23) · [0.7.8](#078--2026-11-22) · [0.7.7](#077--2026-11-22) · [0.7.6](#076--2026-11-22) · [0.7.5](#075--2026-11-18) · [0.7.4](#074--2026-11-17) · [0.7.3](#073--2026-11-17) · [0.7.2](#072--2026-11-16) · [0.7.1](#071--2026-11-16) · [0.7.0](#070--2026-11-16) · [0.6.9](#069--2026-11-15) · [0.6.8](#068--2026-11-15) · [0.6.7](#067--2026-11-15) · [0.6.6](#066--2026-11-14) · [0.6.5](#065--2026-11-14) · [0.6.4](#064--2026-11-14) · [0.6.3](#063--2026-11-13) · [0.6.2](#062--2026-11-12) · [0.6.1](#061--2026-11-12) · [0.6.0](#060--2026-11-11) · [0.5.8](#058--2026-11-08) · [0.5.7](#057--2026-11-08) · [0.5.6](#056--2026-11-07) · [0.5.5](#055--2026-11-07) · [0.5.4](#054--2026-11-06) · [0.5.3](#053--2026-11-06) · [0.5.2](#052--2026-11-02) · [0.5.1](#051--2026-11-01) · [0.5.0](#050--2026-10-31) · [0.4.1](#041--2026-10-30) · [0.4.0](#040--2026-10-30) · [0.3.1](#031--2026-10-25) · [0.3.0](#030--2026-10-25) · [0.2.6](#026--2026-10-22) · [0.2.5](#025--2026-10-22) · [0.2.4](#024--2026-10-22) · [0.2.3](#023--2026-10-20) · [0.2.2](#022--2026-10-20) · [0.2.1](#021--2026-10-20) · [0.2.0](#020--2026-10-20) · [0.1.0](#010--2026-10-20) · [M3](#m3--dialogs-settings-and-playback-tools--2026-10-13) ·
+**Contents:** [Unreleased](#unreleased) · [0.9.14](#0914--2026-12-20) · [0.9.13](#0913--2026-12-19) · [0.9.12](#0912--2026-12-19) · [0.9.11](#0911--2026-12-18) · [0.9.10](#0910--2026-12-18) · [0.9.9](#099--2026-12-17) · [0.9.8](#098--2026-12-14) · [0.9.7](#097--2026-12-11) · [0.9.6](#096--2026-12-10) · [0.9.5](#095--2026-12-07) · [0.9.4](#094--2026-12-02) · [0.9.3](#093--2026-11-30) · [0.9.2](#092--2026-11-30) · [0.9.1](#091--2026-11-29) · [0.9.0](#090--2026-11-28) · [0.8.9](#089--2026-11-27) · [0.8.8](#088--2026-11-26) · [0.8.7](#087--2026-11-26) · [0.8.6](#086--2026-11-26) · [0.8.5](#085--2026-11-26) · [0.8.4](#084--2026-11-26) · [0.8.3](#083--2026-11-25) · [0.8.2](#082--2026-11-23) · [0.8.1](#081--2026-11-23) · [0.8.0](#080--2026-11-23) · [0.7.8](#078--2026-11-22) · [0.7.7](#077--2026-11-22) · [0.7.6](#076--2026-11-22) · [0.7.5](#075--2026-11-18) · [0.7.4](#074--2026-11-17) · [0.7.3](#073--2026-11-17) · [0.7.2](#072--2026-11-16) · [0.7.1](#071--2026-11-16) · [0.7.0](#070--2026-11-16) · [0.6.9](#069--2026-11-15) · [0.6.8](#068--2026-11-15) · [0.6.7](#067--2026-11-15) · [0.6.6](#066--2026-11-14) · [0.6.5](#065--2026-11-14) · [0.6.4](#064--2026-11-14) · [0.6.3](#063--2026-11-13) · [0.6.2](#062--2026-11-12) · [0.6.1](#061--2026-11-12) · [0.6.0](#060--2026-11-11) · [0.5.8](#058--2026-11-08) · [0.5.7](#057--2026-11-08) · [0.5.6](#056--2026-11-07) · [0.5.5](#055--2026-11-07) · [0.5.4](#054--2026-11-06) · [0.5.3](#053--2026-11-06) · [0.5.2](#052--2026-11-02) · [0.5.1](#051--2026-11-01) · [0.5.0](#050--2026-10-31) · [0.4.1](#041--2026-10-30) · [0.4.0](#040--2026-10-30) · [0.3.1](#031--2026-10-25) · [0.3.0](#030--2026-10-25) · [0.2.6](#026--2026-10-22) · [0.2.5](#025--2026-10-22) · [0.2.4](#024--2026-10-22) · [0.2.3](#023--2026-10-20) · [0.2.2](#022--2026-10-20) · [0.2.1](#021--2026-10-20) · [0.2.0](#020--2026-10-20) · [0.1.0](#010--2026-10-20) · [M3](#m3--dialogs-settings-and-playback-tools--2026-10-13) ·
 [M2](#m2--library-playlists-and-subtitles--2026-10-13) · [M1](#m1--first-native-shell-and-player--2026-10-12) ·
 [M0](#m0--baseline-and-build--2026-10-12) · [Differences from upstream VLC](#differences-from-upstream-vlc)
 
 ---
 
 ## [Unreleased]
+
+### Added
+
+- **A time scale on the seek bar** (#371, @fredinGit): *Settings → Playback → Seeking → Show a time scale on
+  the seek bar*, off by default. Ticks run along the top of the player's seek bar with the time under the
+  labelled ones, as close together as the length of the video and the width of the bar allow.
+
+### Technical
+
+- Version 0.9.15 started (VLC_REDESIGN_VERSION).
+- The time scale (#371): its steps and its labels are tested with node (`seek-time-scale-test.mjs`, in
+  `unit-tests.sh`). The component was looked at in a Qt Quick prototype that loads the real file; inside
+  VLC it is still to be run. No item of it exists while the setting is off.
+- The Expand/Collapse button of the effects panels is named for assistive tools by the text it shows. Its
+  two own texts leave and the new setting's name comes in: po/redesign has 2,190 texts (2,191 before).
+- VideoLAN's master merged up to `1a12bfb121` (2026-12-20, 1 commit, read before the merge): builds made
+  with meson leave their assertions out in release mode. The packages are built with configure, which
+  already did so, and are not changed by it.
+- VideoLAN's master merged up to `8f3f0e6f54` (2026-12-20, 2 commits, read before the merge): the list of
+  radio stations (`radio://`) can give one page at a time, and the old Open dialog's network field clears
+  its address when it is emptied. The interface uses neither.
+- VideoLAN's master merged up to `bef1b82482` (2026-12-20, 2 commits, read before the merge): the pictures
+  the interface draws through a texture (the blurred background behind the mini player, the fading edges
+  of the lists) are sized to whole device pixels at any display scale, where 125 %, 150 % and 175 % were
+  the only ones known before.
+
+## [0.9.14] · 2026-12-20
+
+An update release of the desktop apps (Android and the Samsung TV app stay at 0.9.8). The mouse on the video does
+what you choose: a click, a double click and a middle click each take any action of VLC, and the wheel and the
+mouse's side buttons take one in Keyboard Shortcuts (#361, #366, #367). On a Mac the video shows inside the main
+window (#364). With VideoLAN's work up to 2026-12-19; its new audio channels stay held back.
 
 ### Added
 
@@ -34,9 +66,20 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 - **Single click on the video applies at once.** A change of this setting used to wait for VLC to start again.
 
+### Fixed
+
+- **macOS: the video shows inside the main window** (#364, @aussaili-stack): its area stayed white while a video
+  played, with the sound and the time running. Beside a picture narrower than its area there is black.
+
 ### Technical
 
 - Version 0.9.14 started (VLC_REDESIGN_VERSION).
+- #364: the display of macOS placed its picture as in a view whose y axis runs up. Qt's view, which holds the
+  video under the Qt interface, is flipped, so the display's view sat one container height too low, all of it
+  out of sight (seen with lldb in the published 0.9.13 on GitHub's Macs: macOS 15 on Apple Silicon and Intel, 26
+  and 27; moved into its container there, the picture appeared). `frameForPlace:` now places it in either kind of
+  container, the view that holds the video is black while a video output has it, and the launch test of the Mac
+  build plays a clip of green above blue and looks for both, the green above, in a screenshot.
 - #366, #367: the three mouse rows of the settings list every action of VLC after their old choices, in the order
   of the shortcuts editor (`ShortcutsModel::actionChoices`). Stored values keep their meaning:
   `redesign/double-click-action` is `0`, `1` or the option of an action; `redesign/middle-click-action` is new;

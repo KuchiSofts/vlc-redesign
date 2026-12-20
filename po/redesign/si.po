@@ -2478,13 +2478,9 @@ msgstr "ද්වි අවධි සමානකරණය"
 msgid "Reset to defaults"
 msgstr "පෙරනිමි වෙත යළි සකසන්න"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "සැකසුම් හකුළන්න"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "සැකසුම් විහිදුවන්න"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "පිහිටීම් තීරුවේ කාල පරිමාණයක් පෙන්වන්න"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

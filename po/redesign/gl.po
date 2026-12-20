@@ -2542,13 +2542,9 @@ msgstr "Ecualizador de dous pases"
 msgid "Reset to defaults"
 msgstr "Restabelecer os valores predeterminados"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Contraer a configuración"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Expandir a configuración"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Mostrar unha escala de tempo na barra de busca"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

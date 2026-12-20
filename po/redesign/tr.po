@@ -2544,13 +2544,9 @@ msgstr "İki geçişli dengeleyici"
 msgid "Reset to defaults"
 msgstr "Varsayılanlara sıfırla"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Ayarları daralt"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Ayarları genişlet"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Sarma çubuğunda zaman ölçeği görüntülensin"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

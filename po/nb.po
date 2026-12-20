@@ -41410,3 +41410,7 @@ msgstr "I mapper velger et klikk, og et dobbeltklikk åpner"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Midtklikk på videoen"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Vis en tidsskala på tidslinjen"

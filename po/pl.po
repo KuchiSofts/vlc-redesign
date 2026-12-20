@@ -41399,3 +41399,7 @@ msgstr "W folderach kliknięcie zaznacza, a dwukrotne kliknięcie otwiera"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Kliknięcie wideo środkowym przyciskiem"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Pokazuj skalę czasu na pasku przewijania"

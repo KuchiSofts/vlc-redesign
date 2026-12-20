@@ -2476,13 +2476,9 @@ msgstr "ਦੋ-ਪਾਸ ਇਕੂਲਾਈਜ਼ਰ"
 msgid "Reset to defaults"
 msgstr "ਡਿਫਾਲਟ ਉੱਤੇ ਮੁੜ-ਸੈੱਟ ਕਰੋ"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "ਸੈਟਿੰਗ ਸਮੇਟੋ"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "ਸੈਟਿੰਗ ਫੈਲਾਓ"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "ਸੀਕ ਪੱਟੀ ਉੱਤੇ ਸਮੇਂ ਦਾ ਪੈਮਾਨਾ ਵੇਖਾਓ"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

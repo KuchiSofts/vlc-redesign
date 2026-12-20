@@ -41613,3 +41613,7 @@ msgstr "Nos cartafoles, un clic selecciona e un dobre clic abre"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Clic central no vídeo"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Mostrar unha escala de tempo na barra de busca"

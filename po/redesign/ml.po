@@ -2498,13 +2498,9 @@ msgstr "ടു-പാസ് ഇക്വലൈസർ"
 msgid "Reset to defaults"
 msgstr "സ്ഥിരസ്ഥിതികളിലേക്ക് റീസെറ്റ് ചെയ്യുക"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "സജ്ജീകരണങ്ങൾ ചുരുക്കുക"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "സജ്ജീകരണങ്ങൾ വികസിപ്പിക്കുക"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "സീക്ക് ബാറിൽ സമയ സ്കെയിൽ കാണിക്കുക"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

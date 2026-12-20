@@ -2534,13 +2534,9 @@ msgstr "Korektor dwuprzebiegowy"
 msgid "Reset to defaults"
 msgstr "Przywróć domyślne"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Zwiń ustawienia"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Rozwiń ustawienia"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Pokazuj skalę czasu na pasku przewijania"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

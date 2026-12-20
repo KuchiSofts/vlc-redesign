@@ -510,12 +510,27 @@ void CompositorPlatform::commitSurface()
 int CompositorPlatform::windowEnable(const vlc_window_cfg_t *)
 {
     commonWindowEnable();
+    setVideoBackdrop(true);
     return VLC_SUCCESS;
 }
 
 void CompositorPlatform::windowDisable()
 {
+    setVideoBackdrop(false);
     commonWindowDisable();
+}
+
+void CompositorPlatform::setVideoBackdrop(bool black)
+{
+#ifdef Q_OS_MACOS
+    // Black behind the picture for as long as a video output has the window
+    // (#364): elsewhere the output paints its whole window, on macOS only
+    // the picture. (windowEnable and windowDisable run on the interface's
+    // thread: compositor.cpp calls them through a blocking queued call.)
+    mac_platform::setVideoBackdrop(m_videoWindow.data(), black);
+#else
+    Q_UNUSED(black);
+#endif
 }
 
 void CompositorPlatform::onSurfacePositionChanged(const QPointF &position)

@@ -2554,13 +2554,9 @@ msgstr "Equalizer i två pass"
 msgid "Reset to defaults"
 msgstr "Återställ till standard"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Fäll ihop inställningar"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Fäll ut inställningar"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Visa en tidsskala på tidslinjen"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

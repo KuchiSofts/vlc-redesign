@@ -40442,3 +40442,7 @@ msgstr "Mewn ffolderi, mae clicio'n dewis a chlicio ddwywaith yn agor"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Clicio canol ar y fideo"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Dangos graddfa amser ar y bar neidio"

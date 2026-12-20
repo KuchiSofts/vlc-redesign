@@ -2482,13 +2482,9 @@ msgstr "אקווילייזר בשני מעברים"
 msgid "Reset to defaults"
 msgstr "אפס לברירת המחדל"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "כווץ הגדרות"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "הרחב הגדרות"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "הצגת סרגל זמן על פס ההתקדמות"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

@@ -159,6 +159,8 @@ readonly property var items: ({
         "x-playback-end": [qsTr("Order"), qsTr("When playback finishes"), "", null, { info: true }],
         "x-seek-precise": [qsTr("Seeking"), qsTr("Seek precisely"), "", null, { info: true }],
         "qt-seek-thumbnail": [qsTr("Seeking"), qsTr("Show thumbnail while scrubbing"), "", null, { info: true }],
+        // (#371) ticks and their times inside the seek bar of the player
+        "qt-seek-time-scale": [qsTr("Seeking"), qsTr("Show a time scale on the seek bar"), "", null, { info: false }],
         "dvd": [qsTr("Files & Discs"), qsTr("Default optical drive"), "", null, { info: true }],
         "avi-index": [qsTr("Files & Discs"), qsTr("Repair damaged AVI files"), "",
                       { 0: qsTr("Ask"), 1: qsTr("Always"), 2: qsTr("Never"), 3: qsTr("When needed") }, { info: true }],

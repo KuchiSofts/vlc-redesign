@@ -43,7 +43,8 @@ Item {
         width: parent.width
         height: root.px(48)
         focusPolicy: Qt.StrongFocus
-        Accessible.name: root.expanded ? qsTr("Collapse settings") : qsTr("Expand settings")
+        // (the words the button shows)
+        Accessible.name: root.expanded ? qsTr("Collapse Settings") : qsTr("Expand Settings")
         onClicked: root.expanded = !root.expanded
 
         background: Rectangle {

@@ -40673,3 +40673,7 @@ msgstr "لە بوخچەکاندا کرتەیەک دیاری دەکات و دوو
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "کرتەی ناوەڕاست لەسەر ڤیدیۆ"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "پیشاندانی پێوەری کات لەسەر شریتی گواستنەوە"

@@ -74,6 +74,12 @@ QList<QPair<QPoint, bool>> screensHdr();
 // True when it had to be moved.
 bool keepViewAbove(QWindow *top, QWindow *below);
 
+// The view of the window that holds the video, black behind the picture, or
+// clear again. The display of macOS covers the picture only: the bars beside
+// a picture narrower than its area showed the colour of the window (#364).
+// On the main thread.
+void setVideoBackdrop(QWindow *video, bool black);
+
 // How the two views of a window stand, for the log: which is above, whether
 // the window is the key one and shown on the screen, who has the keyboard.
 QString describeViews(QWindow *top, QWindow *below);

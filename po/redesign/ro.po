@@ -2551,13 +2551,9 @@ msgstr "Egalizator în două treceri"
 msgid "Reset to defaults"
 msgstr "Resetează la valorile implicite"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Restrânge setările"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Extinde setările"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Afișează o scală de timp pe bara de derulare"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

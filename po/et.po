@@ -40652,3 +40652,7 @@ msgstr "Kaustades valib klõps ja topeltklõps avab"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Keskmise nupu klõps videol"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Kuva kerimisribal ajaskaala"

@@ -2518,13 +2518,9 @@ msgstr "Kahekäiguline ekvalaiser"
 msgid "Reset to defaults"
 msgstr "Lähtesta vaikeväärtustele"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Ahenda sätted"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Laienda sätted"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Kuva kerimisribal ajaskaala"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

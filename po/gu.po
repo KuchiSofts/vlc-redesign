@@ -40765,3 +40765,7 @@ msgstr "ફોલ્ડરોમાં ક્લિક પસંદ કરે �
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "વિડિઓ પર મધ્ય ક્લિક"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "સીક બાર પર સમયનો સ્કેલ બતાવો"

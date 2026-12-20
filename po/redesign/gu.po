@@ -2478,13 +2478,9 @@ msgstr "બે-પાસ ઇક્વાલાઈઝર"
 msgid "Reset to defaults"
 msgstr "મૂળભૂત પર ફરીથી સેટ કરો"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "સુયોજનો સંકુચિત કરો"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "સુયોજનો વિસ્તારો"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "સીક બાર પર સમયનો સ્કેલ બતાવો"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

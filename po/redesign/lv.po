@@ -2536,13 +2536,9 @@ msgstr "Divu caurgājienu ekvalaizers"
 msgid "Reset to defaults"
 msgstr "Atiestatīt noklusējumus"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Sakļaut iestatījumus"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Izvērst iestatījumus"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Rādīt laika skalu pārtīšanas joslā"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

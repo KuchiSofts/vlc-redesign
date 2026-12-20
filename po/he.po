@@ -39977,3 +39977,7 @@ msgstr "בתיקיות, לחיצה בוחרת ולחיצה כפולה פותחת
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "לחיצה אמצעית על הווידאו"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "הצגת סרגל זמן על פס ההתקדמות"

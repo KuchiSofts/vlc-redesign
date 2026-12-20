@@ -2501,13 +2501,9 @@ msgstr "معادِل بمرورين"
 msgid "Reset to defaults"
 msgstr "إعادة التعيين إلى الافتراضيات"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "طي الإعدادات"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "توسيع الإعدادات"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "إظهار مقياس زمني على شريط التنقل"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

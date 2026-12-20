@@ -2536,13 +2536,9 @@ msgstr "Tonekontroll i to omganger"
 msgid "Reset to defaults"
 msgstr "Tilbakestill til standard"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Skjul innstillinger"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Vis innstillinger"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Vis en tidsskala på tidslinjen"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

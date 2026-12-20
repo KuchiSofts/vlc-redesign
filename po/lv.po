@@ -41387,3 +41387,7 @@ msgstr "Mapēs klikšķis atlasa, bet dubultklikšķis atver"
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "Vidējās pogas klikšķis uz video"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Rādīt laika skalu pārtīšanas joslā"

@@ -2527,13 +2527,9 @@ msgstr "Dviejų praėjimų glodintuvas"
 msgid "Reset to defaults"
 msgstr "Atstatyti numatytąsias reikšmes"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Suskleisti nuostatas"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Išskleisti nuostatas"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Rodyti laiko skalę laiko juostoje"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

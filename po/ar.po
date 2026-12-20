@@ -40443,3 +40443,7 @@ msgstr "في المجلدات، النقر يختار والنقر المزدو�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "النقر الأوسط على الفيديو"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "إظهار مقياس زمني على شريط التنقل"

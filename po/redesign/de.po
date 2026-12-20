@@ -2568,13 +2568,9 @@ msgstr "Zweifach-Equalizer"
 msgid "Reset to defaults"
 msgstr "Auf Standard zurücksetzen"
 
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Collapse settings"
-msgstr "Einstellungen einklappen"
-
-#: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:46
-msgid "Expand settings"
-msgstr "Einstellungen ausklappen"
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "Zeitskala auf der Zeitleiste anzeigen"
 
 #: modules/gui/qt/dialogs/extended/qml/ExpandPanel.qml:65
 msgid "Collapse Settings"

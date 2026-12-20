@@ -41784,3 +41784,7 @@ msgstr "საქაღალდეებში დაწკაპუნებ�
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Middle click on the video"
 msgstr "შუა ღილაკით დაწკაპუნება ვიდეოზე"
+
+#: modules/gui/qt/qt.cpp
+msgid "Show a time scale on the seek bar"
+msgstr "დროის სკალის ჩვენება გადახვევის ზოლზე"

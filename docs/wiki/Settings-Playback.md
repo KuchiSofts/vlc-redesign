@@ -38,6 +38,7 @@ the next media. See [how the Settings window works](Settings#how-the-window-work
 |---|---|---|---|
 | **Seek precisely** | Toggle. Default: on. | Seeks to the exact time asked. Off: VLC jumps to the nearest key frame, which is faster but less exact. | `input-fast-seek`, inverted |
 | **Show thumbnail while scrubbing** | Toggle. Default: on. | Shows the frame at the pointer above the seek bar while you hover or drag it. | `qt-seek-thumbnail` |
+| **Show a time scale on the seek bar** | Toggle. Default: off. | Draws ticks along the top of the player's seek bar and the time under the labelled ones. The steps follow the length of the media and the width of the bar: a 2 minute video in a window of ordinary width has a time every 10 seconds. The mini player's thin bar and the waveform of a song have none. | `qt-seek-time-scale` |
 
 ## Files & Discs
 

@@ -408,6 +408,8 @@ bool CompositorVideo::commonGUICreateImpl(QWindow* window, CompositorVideo::Flag
 #else
     m_interfaceWindowHandler = std::make_unique<InterfaceWindowHandler>(m_intf, m_mainCtx, window);
 #endif
+    if (QQuickWindow *const itemsWindow = this->quickWindow(); itemsWindow && itemsWindow != window)
+        m_interfaceWindowHandler->watchCaptureButtons(itemsWindow);
 
 #ifdef _WIN32
     m_taskbarWidget = std::make_unique<WinTaskbarWidget>(m_intf, window);

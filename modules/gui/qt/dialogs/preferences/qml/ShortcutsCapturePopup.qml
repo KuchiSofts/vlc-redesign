@@ -43,6 +43,9 @@ Popup {
     onOpened: keyInput.forceActiveFocus(Qt.PopupFocusReason)
     // the window lets the wheel with Ctrl come here (not the zoom)
     onOpenedChanged: MainCtx.wheelCapture = opened
+    // (never left set: the window gives the capture the wheel with Ctrl and
+    // the mouse's side buttons while it is)
+    Component.onDestruction: if (opened) MainCtx.wheelCapture = false
     background: Rectangle {
         color: VLCStyle.redesign.color("#1b1b1b", "#ababaa")
         // the frame of the main window
@@ -59,6 +62,19 @@ Popup {
         Keys.onEscapePressed: (event) => {
             event.accepted = true
             capturePopup.cancel()
+        }
+        // The mouse's Back and Forward buttons: the Browser Back and Browser
+        // Forward keys, which they are to the player (MainCtx.takeMouseKey,
+        // #361). They come from the window (interface_window_handler.cpp),
+        // wherever the pointer is. Not for a global hotkey: the system's
+        // keys, no mouse button
+        Connections {
+            target: MainCtx
+            enabled: capturePopup.opened
+            function onMouseKeyCaptured(key, modifiers) {
+                if (!capturePopup.captureGlobal && capturePopup.conflictAction.length === 0)
+                    capturePopup.keyCaptured(key, modifiers)
+            }
         }
         // Ctrl (Alt, Shift) and a turn of the wheel: a key of the wheel (a
         // whole step, once: a touchpad sends many small ones)

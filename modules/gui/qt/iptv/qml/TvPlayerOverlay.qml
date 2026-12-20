@@ -215,6 +215,16 @@ FocusScope {
         return listPanel.visible && (modifiers === Qt.NoModifier || modifiers === Qt.KeypadModifier)
     }
 
+    // The mouse's Back or Forward button as its key (#361): only what the
+    // user gave that key in Keyboard Shortcuts (the channels up and down, the
+    // previous one, the list, the banner), none of the keys' own uses above
+    // (Back closes the list with the keyboard only)
+    function takeAssignedKey(key, modifiers) {
+        return _run(MainCtx.tvKeyAction(key, modifiers
+                                        & (Qt.ControlModifier | Qt.AltModifier
+                                           | Qt.ShiftModifier | Qt.MetaModifier)), key)
+    }
+
     // the player's Keys: true when taken
     function handleKey(event) {
         return _run(_keyAction(event.key, event.modifiers), event.key)

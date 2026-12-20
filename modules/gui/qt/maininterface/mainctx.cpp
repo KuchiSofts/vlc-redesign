@@ -2332,6 +2332,23 @@ bool MainCtx::wheelKeyAction(int vlcKey, const QPointF &scenePos, bool apply)
     return true;
 }
 
+bool MainCtx::takeMouseKey(Qt::Key key, Qt::KeyboardModifiers modifiers)
+{
+    // (not held back while a text field has the keys, as a key is: a mouse
+    // button on the video types nothing)
+    modifiers &= Qt::ControlModifier | Qt::AltModifier | Qt::ShiftModifier | Qt::MetaModifier;
+    QKeyEvent event(QEvent::KeyPress, key, modifiers);
+    const int vlcKey = qtEventToVLCKey(&event);
+    // the subtitles' size and the interface's zoom: done and shown by the
+    // interface, as with their keys (interface_window_handler.cpp)
+    if (takeSizeKey(vlcKey, true))
+        return true;
+    if (!isVLCKeyBound(VLC_OBJECT(p_intf), vlcKey))
+        return false;
+    sendHotkey(key, modifiers);
+    return true;
+}
+
 bool MainCtx::takeSizeKey(int vlcKey, bool playerKeys)
 {
     if (vlcKey == 0)

@@ -27,6 +27,7 @@
 #include "util/screen_fit.hpp"
 #include "dialogs/dialogs/dialogmodel.hpp"
 #include <QScreen>
+#include <QMouseEvent>
 #include <QQmlProperty>
 #include <QPlatformSurfaceEvent>
 #include <algorithm>
@@ -114,6 +115,55 @@ static int besideShift( int slot, int roomAfter, int roomBefore )
     if( slot - after <= before )
         return -besideStep * ( slot - after );
     return 0;
+}
+
+namespace {
+
+// (#361) The shortcuts editor waits for a key: the mouse's Back and Forward
+// buttons are the Browser Back and Browser Forward keys to it, wherever the
+// pointer is (its box is small, and the dimmed window around the box takes
+// no click). True: the event is one of these buttons', taken
+bool takeCaptureButton(MainCtx* mainCtx, QEvent* event)
+{
+    switch (event->type())
+    {
+    case QEvent::MouseButtonPress:
+    case QEvent::MouseButtonRelease:
+    case QEvent::MouseButtonDblClick:
+        break;
+    default:
+        return false;
+    }
+    QMouseEvent* mouseEvent = static_cast<QMouseEvent*>(event);
+    const Qt::MouseButton button = mouseEvent->button();
+    if (!mainCtx->shortcutCaptureOpen() || (button != Qt::BackButton && button != Qt::ForwardButton))
+        return false;
+    if (event->type() == QEvent::MouseButtonRelease)
+        emit mainCtx->mouseKeyCaptured(
+            button == Qt::BackButton ? Qt::Key_Back : Qt::Key_Forward,
+            (mouseEvent->modifiers() & (Qt::ControlModifier | Qt::AltModifier
+                                        | Qt::ShiftModifier | Qt::MetaModifier)).toInt());
+    event->accept();
+    return true;
+}
+
+// The same for the window of the interface's items where it is not the
+// interface's own window (watchCaptureButtons)
+class CaptureButtonFilter : public QObject
+{
+public:
+    CaptureButtonFilter(MainCtx* mainCtx, QObject* parent) : QObject(parent), m_mainCtx(mainCtx) {}
+    bool eventFilter(QObject*, QEvent* event) override { return takeCaptureButton(m_mainCtx, event); }
+private:
+    MainCtx* const m_mainCtx;
+};
+
+}
+
+void InterfaceWindowHandler::watchCaptureButtons(QObject* itemsWindow)
+{
+    // (a child of this handler: it goes with it, and with it the filter)
+    itemsWindow->installEventFilter(new CaptureButtonFilter(m_mainCtx, this));
 }
 
 InterfaceWindowHandler::InterfaceWindowHandler(qt_intf_t *_p_intf, MainCtx* mainCtx, QWindow* window, QObject *parent)
@@ -697,6 +747,13 @@ bool InterfaceWindowHandler::eventFilter(QObject*, QEvent* event)
         }
         return applyKeyEvent(keyEvent);
     }
+    case QEvent::MouseButtonPress:
+    case QEvent::MouseButtonRelease:
+    case QEvent::MouseButtonDblClick:
+        // (#361) the mouse's side buttons while the shortcuts editor waits for a key
+        if (takeCaptureButton(m_mainCtx, event))
+            return true;
+        break;
     case QEvent::Wheel:
     {
         QWheelEvent* wheelEvent = static_cast<QWheelEvent*>(event);

@@ -31,12 +31,14 @@ each reviewed before it is taken.
 
 - 🟡 macOS: the player stops answering the mouse (#282): three causes fixed in 0.9.4 and 0.9.5; the
   reporter's confirmation is awaited
+- 🟡 macOS 27 (Golden Gate): a white screen reported with 0.9.13 (#364). The interface draws on test Macs with
+  macOS 15, 26 and 27; their video cannot be judged (no graphics card). A screenshot is asked from the reporter
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
 - 🟡 VideoLAN's new audio channels (11 commits of 2026-12-19) are held back until three faults found in them
   are fixed upstream: the sound stays as in 0.9.12
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
-- 📋 The mouse's Back and Forward buttons with an action of the user's choice in the player, such as seeking
-  (#361); today they move between the pages of the library, and Back leaves the player
+- ✅ The mouse's Back and Forward buttons with an action of the user's choice in the player, such as seeking
+  (#361): set in Keyboard Shortcuts; without one they do as before
 - 🟡 Next frame on the first video with a shuttle (#345): a cause found and fixed in 0.9.13 (a key typed with
   the extended-key flag did nothing until it had been pressed once on the keyboard, a fault of Qt's key table
   on Windows; reproduced in Windows Sandbox); the reporter's key history shows his shuttle types E that way (scan code 112); his word that 0.9.13 works

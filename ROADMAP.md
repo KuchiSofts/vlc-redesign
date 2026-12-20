@@ -37,17 +37,23 @@ Updated as the work moves (last: 2026-12-20, 0.9.15 started; 0.9.14 published, a
 **0.9.15** is an update release of fixes, made as the issues bring them, and of the next contributions,
 each reviewed before it is taken.
 
-- 🟡 macOS: a white video area inside the main window (#364): the cause found and fixed in 0.9.14 (the picture was
-  placed below its area); the reporter's confirmation is awaited
+- ✅ macOS: a white video area inside the main window (#364): fixed in 0.9.14 (the picture was placed below
+  its area) and confirmed by its reporter on macOS 27
 - 📋 macOS: with *Play video inside main window* off, the video's own window opened behind the main one on
   the test Macs (a clip given at the start): to check with a file opened later, and to bring it to the front
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
 - 🟡 VideoLAN's new audio channels (11 commits of 2026-12-19) are held back until three faults found in them
   are fixed upstream: the sound stays as in 0.9.12
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
-- 🟡 A time scale on the seek bar (#371): built as the setting *Show a time scale on the seek bar*, off by
-  default (ticks with their times, as close together as the video's length and the bar's width allow);
-  its steps are tested and it was looked at in a prototype, a run inside VLC is still to do
+- 🟡 The readers of other people's data in Rust, one at a time, each compared with the C++ it replaces: the zip
+  of subtitle archives first, in the Windows x86_64 build only for now. No change to what you see
+- ✅ A time scale on the seek bar (#371): the setting *Show a time scale on the seek bar*, off by default
+  (ticks with their times, as close together as the video's length and the bar's width allow). Run inside
+  VLC on Windows: clips of 2 minutes to 2 hours, chapters, both themes, a right-to-left layout, the interface
+  at 125 % and 150 %; a click on a tick lands on its time
+- 📋 A video started part-way with `--start-time`: the times count from that point, and the gaps between
+  chapters on the seek bar then sit at the wrong places (seen with and without the time scale): to compare
+  with VLC 4's nightly
 
 And as the issues bring them:
 

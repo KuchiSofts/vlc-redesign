@@ -2127,10 +2127,20 @@ AS_CASE(["${with_rust_std}"],
         [AC_MSG_ERROR([Unknown option ${with_rust_std} for --with-rust-std=])])
 AC_SUBST([CARGO_BUILD_STD], [${cargo_build_std_args}])
 
+dnl VLC Redesign: the readers of bytes that come from other people (the
+dnl directory of a zip of subtitles...) in Rust, linked into the Qt
+dnl interface: extras/juxtopposed/rust/redesign-bytes, a crate with no
+dnl dependency, built offline. Off unless asked: the C++ readers are used
+dnl then. It needs what the Rust modules need, the target and cargo, and
+dnl builds none of them (--enable-rust: one of them downloads a crate).
+AC_ARG_ENABLE([redesign-bytes],
+  AS_HELP_STRING([--enable-redesign-bytes],
+    [build the redesign's byte readers in Rust (default disabled)]))
+
 AC_ARG_ENABLE([rust],
   AS_HELP_STRING([--enable-rust],
     [enable building Rust modules (default disabled)]))
-AS_IF([test "${enable_rust}" = "yes"],[
+AS_IF([test "${enable_rust}" = "yes" || test "${enable_redesign_bytes}" = "yes"],[
 
   rust_target_flags=
   AS_IF([test "$vlc_winstore_app" = "1"],[
@@ -2180,10 +2190,11 @@ AS_IF([test "${enable_rust}" = "yes"],[
 
   AC_PATH_PROGS(CARGO, [cargo], [no], [${CARGO_HOME}/bin:${PATH}])
   AS_IF([test "$CARGO" = "no"],[
-    AC_MSG_ERROR([cargo not found. cargo is required to build Rust modules])
+    AC_MSG_ERROR([cargo not found. cargo is required to build Rust modules and the redesign's byte readers])
   ])
 ])
 AM_CONDITIONAL([HAVE_RUST], [test "${enable_rust}" = "yes"])
+AM_CONDITIONAL([HAVE_REDESIGN_BYTES], [test "${enable_redesign_bytes}" = "yes"])
 
 dnl Lua modules
 AC_ARG_ENABLE([lua],

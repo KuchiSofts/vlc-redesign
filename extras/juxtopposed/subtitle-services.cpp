@@ -31,6 +31,10 @@
 #include <random>
 #include <zlib.h>
 
+#ifdef HAVE_REDESIGN_BYTES
+# include "redesign_bytes.h"
+#endif
+
 using namespace SubtitleProviders;
 
 static int checks = 0;
@@ -1246,12 +1250,19 @@ static void testArchives()
     files = unzip(makeZip(many));
     CHECK(files.size() == 70 && dataOf(files, "63.srt") == "1\n" && dataOf(files, "64.srt").isEmpty());
 
-    // cut anywhere, or any byte changed: whole files or none, never a crash
+    // cut anywhere, or any byte changed: whole files or none, never a crash.
+    // And the directory read by the Rust library (where the test is built
+    // with it) is the one the C++ reads, entry for entry
     const QByteArray archive = makeZip({ zipEntry("A.srt", text, true), zipEntry("B.srt", ass, false) });
     bool partial = false;
+    bool sameDirectory = zipDirectory(archive) == zipDirectoryReference(archive)
+                         && zipDirectory(archive).size() == 2 && zipDirectory({}).isEmpty();
     for (qsizetype n = 0; n <= archive.size(); n += 5)
+    {
         for (const auto &file : unzip(archive.left(n)))
             partial = partial || !(file.second.isEmpty() || file.second == text || file.second == ass);
+        sameDirectory = sameDirectory && zipDirectory(archive.left(n)) == zipDirectoryReference(archive.left(n));
+    }
     std::mt19937 random(9);
     for (int n = 0; n < 3000; ++n)
     {
@@ -1260,7 +1271,35 @@ static void testArchives()
             changed[qsizetype(random() % quint32(changed.size()))] = char(random());
         for (const auto &file : unzip(changed))
             partial = partial || !(file.second.isEmpty() || file.second == text || file.second == ass);
+        sameDirectory = sameDirectory && zipDirectory(changed) == zipDirectoryReference(changed);
     }
+    CHECK(sameDirectory);
+    // (the directory's end, far from the end of the archive: a long comment,
+    // and the end record alone)
+    {
+        QByteArray commented = archive;
+        commented[commented.size() - 2] = char(0xE8);
+        commented[commented.size() - 1] = char(0x03);
+        commented += QByteArray(1000, ' ');
+        CHECK(zipDirectory(commented) == zipDirectoryReference(commented) && zipDirectory(commented).size() == 2);
+        const QByteArray endOnly = archive.right(22);
+        CHECK(zipDirectory(endOnly) == zipDirectoryReference(endOnly));
+        // 65,535 bytes after the end record: the last place it is looked
+        // for; one byte more and neither reader finds it
+        const QByteArray longest = archive + QByteArray(65535, ' ');
+        CHECK(zipDirectory(longest) == zipDirectoryReference(longest) && zipDirectory(longest).size() == 2);
+        const QByteArray longer = archive + QByteArray(65536, ' ');
+        CHECK(zipDirectory(longer) == zipDirectoryReference(longer) && zipDirectory(longer).isEmpty());
+    }
+#ifdef HAVE_REDESIGN_BYTES
+    // the library's CRC-32 is zlib's
+    for (const QByteArray &data : { QByteArray(), QByteArray("123456789"), text, zeros.left(1 << 20) })
+        CHECK(rd_crc32(reinterpret_cast<const uint8_t *>(data.constData()), size_t(data.size()))
+              == quint32(crc32(0, reinterpret_cast<const Bytef *>(data.constData()), uInt(data.size()))));
+    std::puts("zip directory and CRC-32: the Rust library (redesign-bytes)");
+#else
+    std::puts("zip directory and CRC-32: C++ (built without the Rust library)");
+#endif
     CHECK(!partial);
     CHECK(unzip({}).isEmpty() && unzip("PK\x05\x06").isEmpty());
 

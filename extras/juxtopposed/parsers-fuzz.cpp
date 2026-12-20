@@ -2281,6 +2281,9 @@ std::vector<Target> makeTargets()
                 note("unzip gave more than 16 MiB in all");
             if (files.size() > 1000)
                 note("unzip listed more than 1000 files");
+            // the Rust library reads the directory the C++ reads
+            if (subs::zipDirectory(d) != subs::zipDirectoryReference(d))
+                note("the Rust and the C++ readers of the zip directory differ");
         });
         t.moreSeeds = [](const std::vector<QByteArray> &) {
             const QByteArray srt = readFile(S.fixtures + QStringLiteral("/timing.srt"));

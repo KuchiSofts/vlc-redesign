@@ -24,6 +24,8 @@
 ABOUT-NLS
 aclocal.m4
 Cargo.lock
+# (kept: the build and the tests take the crate with --locked)
+!extras/juxtopposed/rust/redesign-bytes/Cargo.lock
 ChangeLog
 compile
 config.status

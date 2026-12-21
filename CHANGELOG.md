@@ -18,6 +18,13 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 ### Technical
 
 - Version 0.9.16 started (VLC_REDESIGN_VERSION).
+- The decoder of a small update's patches (`bspatch`) and the reader of its blocks moved, as they are, out of
+  the updater into `util/redesign_delta.cpp`, and have their first test: `update-delta.cpp` in
+  `unit-tests.sh` (what a patch gives, what is refused, the two shapes of patch that wrote past the end of
+  the new file before 0.9.5) and a target of the fuzz test. A second decoder in Rust (`rd_bspatch` of
+  `redesign-bytes`) is compared with it there, and on every patch of the published 0.9.14 → 0.9.15 update
+  (493 files, 331 MB): the same bytes from both and from `apply-delta.py`, in the same time. The updater
+  does not use the Rust one yet.
 
 ## [0.9.15] · 2026-12-21
 

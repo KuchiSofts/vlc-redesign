@@ -3618,7 +3618,7 @@ claimed (the one number we have: 216 MB of XMLTV read in 3.6 s, bound by the XML
 | Order | Reader | Where it is today | Input | Why |
 |---|---|---|---|---|
 | 1 | Zip directory and CRC-32 of subtitle archives | `modules/gui/qt/player/subtitle_services.cpp` | Archives from subtitle sites | Offsets walked by hand; unit and fuzz tests exist to compare with |
-| 2 | The update delta decoder (`bspatch`) | `modules/gui/qt/util/redesign_updater.cpp` | Our own signed deltas (Windows) | The one write past the end found so far (`9aad12ac940`) was here |
+| 2 | The update delta decoder (`bspatch`) | `modules/gui/qt/util/redesign_delta.cpp` | Our own signed deltas (Windows) | The one write past the end found so far (`9aad12ac940`) was here |
 | 3 | mDNS and HDHomeRun packets, the gzip header of a guide | `modules/misc/iptv/servers.cpp`, `guide.cpp` | The local network, guide servers | Packets walked by hand |
 | 4 | Subtitle cue times | `modules/gui/qt/player/subtitle_cues_parser.cpp` | Subtitle files | Plain C++, no Qt; a twin exists in the Android app |
 | 5 | Subtitle encoding detection | `modules/codec/subs_charset.c` | Subtitle files | 1,100 lines of C over raw bytes; built into three of VideoLAN's plugins, so it comes last |
@@ -3651,7 +3651,26 @@ downloads a crate.
    build took the same subtitle, byte for byte, out of a real zip archive as a build without the library.
 3. 📋 The other targets, one at a time: Windows ARM64 (the image has `aarch64-pc-windows-gnullvm`), macOS (cargo
    on the runners, to check), Linux (the images have no Rust yet).
-4. 📋 Readers 2 to 5 of the table, in that order, each measured against its C++ before it is switched on.
+4. 🟡 Readers 2 to 5 of the table, in that order, each measured against its C++ before it is switched on.
+   - 🟡 Reader 2, the decoder of a small update's patches (12-21, written and compared, NOT switched
+     on). `bspatch` and `block` moved as they are from the updater into `util/redesign_delta.cpp`
+     (`RedesignDelta`), and have the first test they ever had, `extras/juxtopposed/update-delta.cpp`: what a
+     patch gives, what is refused, the blocks of a delta. The two shapes of patch that wrote past the end
+     before `9aad12ac940` are in it (a first triple takes some of the extra or of the difference, so that
+     the sums with what was taken wrap round too): with the old comparison put back, the test stops in
+     the address sanitizer. `rd_bspatch` in the crate (`src/bspatch.rs`, 14 tests, among them 4,000
+     patches against the rules written the long way with 128-bit numbers): no place is counted or added
+     up, each part is a slice that loses what a triple took, so nothing in it can stop the program
+     (a panic would abort VLC in the middle of an update; a `false` sends the updater to the installer).
+     Compared: the unit test on about 19,700 patches, whole and wrong, with and without the library under
+     ASan and UBSan; the fuzz test (its 70th target); every patch of the published 0.9.14 to 0.9.15 delta
+     (493 files, 331 MB of new files) by the C++, by the Rust and by `apply-delta.py`: the same bytes,
+     each file matching the checksum the delta holds. Time for all 493, built with -O2: C++ 0.38 to 0.59 s,
+     Rust 0.34 to 0.51 s (three runs): the same; no speed is claimed. The updater still calls the C++
+     one, and `bspatchRust` exists for the tests only. To switch it on, an update must first run through
+     the app on Windows with the Rust decoder. A released build takes its updates from GitHub alone, so
+     that needs a build made for a test server (`VLC_REDESIGN_UPDATE_TEST_SERVER`, debug) and a delta
+     made between two local builds: its own step.
 5. 📋 The Android app has its own Kotlin readers; sharing the crate there means a native library in that app,
    and is decided after step 4.
 

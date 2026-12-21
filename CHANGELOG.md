@@ -56,7 +56,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   the redesign's own change there (new lines added in one edit, 5b7cf8ea305): both kept.
 - VideoLAN's master merged up to `c71895ce1f` (2026-12-22, 1 commit, read before the merge): the lowest level
   of the messages window is named *errors and info*, as it shows both. A text of VLC's own catalogue: renamed
-  in `po/vlc.pot` and in the 110 languages by a script (no msgmerge), translated in the 21 complete ones;
+  in `po/vlc.pot` and in the 110 languages by a script (no msgmerge), translated in the 20 complete ones;
   the others keep their old word marked fuzzy, so they show the English text. po/redesign is unchanged.
 
 ## [0.9.15] · 2026-12-21

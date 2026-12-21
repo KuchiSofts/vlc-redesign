@@ -31471,7 +31471,7 @@ msgstr ""
 
 #: modules/gui/qt/widgets/native/customwidgets.cpp:57
 msgid "errors and info"
-msgstr "errors and info"
+msgstr ""
 
 #: modules/gui/qt/widgets/native/customwidgets.cpp:58
 msgid "warnings"

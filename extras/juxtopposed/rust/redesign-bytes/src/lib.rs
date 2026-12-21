@@ -13,6 +13,8 @@
 // linked into VLC. The tests, which unwind, use the standard library.)
 #![cfg_attr(all(not(test), panic = "abort"), no_std)]
 
+pub mod bspatch;
+
 /// One file of a zip archive, as its central directory lists it
 /// (`rd_zip_entry` of redesign_bytes.h: the same fields in the same order).
 #[repr(C)]

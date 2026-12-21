@@ -84,7 +84,7 @@ if HAVE_REDESIGN_BYTES
 # readers are used.
 redesign_bytes_srcdir = $(top_srcdir)/extras/juxtopposed/rust/redesign-bytes
 redesign_bytes_lib = redesign-bytes/@RUST_TARGET@/release/libredesign_bytes.a
-$(redesign_bytes_lib): $(redesign_bytes_srcdir)/src/lib.rs \
+$(redesign_bytes_lib): $(redesign_bytes_srcdir)/src/lib.rs $(redesign_bytes_srcdir)/src/bspatch.rs \
 		$(redesign_bytes_srcdir)/Cargo.toml $(redesign_bytes_srcdir)/Cargo.lock
 	$(AM_V_GEN)CARGO_TARGET_DIR="$(abs_builddir)/redesign-bytes" RUSTUP_TOOLCHAIN=stable \
 		$(CARGO) build --release --offline --locked --target=@RUST_TARGET@ \

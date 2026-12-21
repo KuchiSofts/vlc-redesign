@@ -346,7 +346,12 @@ void MessagesDialog::sinkMessage( const MsgEvent *msg )
 
     /* Filter the new message before Qt updates the layout and scroll range. */
     QTextBlock b = messages->document()->lastBlock();
-    b.setVisible( matchFilter( b.text() ) );
+    const bool visible = matchFilter( b.text() );
+    if( b.isVisible() != visible )
+    {
+        b.setVisible( visible );
+        messages->document()->markContentsDirty( b.position(), b.length() );
+    }
     cursor.endEditBlock();
 
     finishLogAppend( messages, oldEnd, scrollPosition, followEnd );

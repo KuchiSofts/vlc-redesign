@@ -48,9 +48,9 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   (the zip directory, the patch of an update); it was a note that left the run passed.
 - VideoLAN's master merged up to `6aecca3838` (2026-12-21, 1 commit, read before the merge): three lines of
   `.mailmap`, the file that joins an author's addresses in git's lists. Nothing of the build.
-- VideoLAN's master merged up to `d629d48f2b` (2026-12-21, 1 commit, read before the merge): the classic
-  dialog for a new playlist refuses a name made only of spaces. The redesign's own playlist screens have
-  their own dialog.
+- VideoLAN's master merged up to `d629d48f2b` (2026-12-21, 1 commit, read before the merge): *Add to
+  playlist* no longer takes a new name made only of spaces. Its file had the redesign's own changes (an
+  existing playlist chosen with the keyboard): kept, with VideoLAN's rule added to them.
 
 ## [0.9.15] · 2026-12-21
 

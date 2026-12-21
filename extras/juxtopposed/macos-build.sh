@@ -256,8 +256,10 @@ if [ "${REDESIGN_BYTES:-on}" != off ]; then
         *) rust_target=x86_64-apple-darwin ;;
     esac
     PATH="$PATH:${CARGO_HOME:-$HOME/.cargo}/bin"
-    if command -v cargo > /dev/null 2>&1 \
-       && RUSTUP_TOOLCHAIN=stable rustup target list --installed 2> /dev/null | grep -qx "$rust_target"; then
+    # (the list read whole first: with pipefail, a grep -q that stops early
+    # would fail rustup's write of the lines after it)
+    rust_targets=$(command -v cargo > /dev/null 2>&1 && RUSTUP_TOOLCHAIN=stable rustup target list --installed 2> /dev/null || true)
+    if printf '%s\n' "$rust_targets" | grep -x "$rust_target" > /dev/null; then
         redesign_bytes=--enable-redesign-bytes
         echo "redesign-bytes: on, $rust_target ($(RUSTUP_TOOLCHAIN=stable cargo --version))"
     else
@@ -266,7 +268,11 @@ if [ "${REDESIGN_BYTES:-on}" != off ]; then
 else
     echo "redesign-bytes: off (the C++ readers)"
 fi
-if [ ! -f Makefile ] || [ "$root/configure" -nt Makefile ]; then
+# (configure again when the option is not the one the tree was configured with)
+configured_bytes=
+[ -x config.status ] && ./config.status --config 2> /dev/null | grep -q -- --enable-redesign-bytes \
+    && configured_bytes=--enable-redesign-bytes
+if [ ! -f Makefile ] || [ "$root/configure" -nt Makefile ] || [ "$configured_bytes" != "$redesign_bytes" ]; then
     # upstream's options (configure.sh), then the redesign's, which win:
     # the Qt interface and not the macosx one (whose priority is higher),
     # no Sparkle (its feed is VideoLAN's: it would offer VLC), libcurl of

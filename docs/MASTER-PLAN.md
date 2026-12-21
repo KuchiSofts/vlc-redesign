@@ -3655,7 +3655,7 @@ downloads a crate.
      `aarch64-pc-windows-gnullvm` (llvm-mingw; stable Rust 1.96 in the image, which has that target). Every
      test of the library ran on x86_64, so the ARM64 build job also builds `update-delta-windows.c` against
      the library built for ARM64, and the ARM64 launch job runs it on GitHub's Windows 11 ARM runner with
-     `--self`: 3,000 patches the program makes (a new file of random bytes; the difference taken against
+     `--self`: 4,000 patches the program makes, 1,000 of them with at most three triples (a new file of random bytes; the difference taken against
      the old file's bytes, 0 before its start or past its end; so the file is known before the decoder
      runs), each refused with a byte less or more room and with each part cut, then the small cases. Tried
      here on x64: all pass; with a decoder that subtracts instead of adding, 2,998 of the 3,000 fail and

@@ -32,7 +32,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   the update that comes after it, so its first run there is the update from 0.9.16 to the next version.
 - Windows on ARM64 builds with the Rust readers too (`aarch64-pc-windows-gnullvm`, llvm-mingw's target):
   the zip of subtitle archives and the decoder of the small updates, as on x86_64. The CI builds
-  `update-delta-windows.c` with that library and runs it on its ARM64 Windows runner (`--self`: 3,000
+  `update-delta-windows.c` with that library and runs it on its ARM64 Windows runner (`--self`: 4,000
   patches made by the program, whose new file is known before the decoder runs, and the ones that must be
   refused). With a decoder that is wrong on purpose, 2,998 of the 3,000 fail.
 - In the fuzz test, two readers of the same bytes that answer differently now fail the run as a crash does

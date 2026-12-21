@@ -77,7 +77,7 @@ static uint64_t dice(uint64_t limit)
  * that make the first from the second (the difference taken against the
  * old file's bytes, 0 where it has none), so the decoder's file is known
  * before it runs. Some read before the old file's start or past its end. */
-static int made_patches(int rounds)
+static int made_patches(int rounds, int cap)
 {
     enum { MOST = 4096 };
     static unsigned char old[MOST], want[MOST], out[MOST + 1], diff[MOST], extra[MOST], control[24 * 64];
@@ -91,7 +91,7 @@ static int made_patches(int rounds)
         size_t n = 0, d = 0, e = 0, at = 0;
         int count = 0;
         int64_t old_pos = 0;
-        while (at < size && count < 63) {
+        while (at < size && count < cap) {
             const int64_t x = (int64_t)dice(size - at + 1);
             const int64_t y = (int64_t)dice(size - at - (size_t)x + 1);
             for (int64_t k = 0; k < x; ++k) {
@@ -131,12 +131,15 @@ static int made_patches(int rounds)
             ++wrong, printf("FAIL: made patch %d fills a room one byte too large\n", round);
         if (n > 0 && rd_bspatch(old, old_size, control, n - 1, diff, d, extra, e, out, size))
             ++wrong, printf("FAIL: made patch %d with its control block cut\n", round);
+        /* (its last triple left out: the file is not filled, as no triple is empty) */
+        if (n >= 24 && rd_bspatch(old, old_size, control, n - 24, diff, d, extra, e, out, size))
+            ++wrong, printf("FAIL: made patch %d without its last triple\n", round);
         if (d > 0 && rd_bspatch(old, old_size, control, n, diff, d - 1, extra, e, out, size))
             ++wrong, printf("FAIL: made patch %d with its difference cut\n", round);
         if (e > 0 && rd_bspatch(old, old_size, control, n, diff, d, extra, e - 1, out, size))
             ++wrong, printf("FAIL: made patch %d with its extra cut\n", round);
     }
-    printf("%d patches made here, %d wrong\n", rounds, wrong);
+    printf("%d patches made here (at most %d triples before the last), %d wrong\n", rounds, cap, wrong);
     return wrong;
 }
 
@@ -153,7 +156,8 @@ static int small_cases(int wrong, int patches);
 int main(int argc, char **argv)
 {
     if (argc == 2 && strcmp(argv[1], "--self") == 0) {
-        const int wrong = made_patches(3000);
+        /* (a few triples at most: the last one fills what is left) */
+        const int wrong = made_patches(3000, 63) + made_patches(1000, 2);
         return small_cases(wrong, 1);
     }
     if (argc != 4) {

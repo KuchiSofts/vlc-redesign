@@ -30,6 +30,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   it is built for Windows was run on Windows over the same 493 patches (`update-delta-windows.c`): every
   file as in the release. An update through the app with it is not tried yet: a version's decoder applies
   the update that comes after it, so its first run there is the update from 0.9.16 to the next version.
+- Windows on ARM64 builds with the Rust readers too (`aarch64-pc-windows-gnullvm`, llvm-mingw's target):
+  the zip of subtitle archives and the decoder of the small updates, as on x86_64. The CI builds
+  `update-delta-windows.c` with that library and runs it on its ARM64 Windows runner (`--self`: 3,000
+  patches made by the program, whose new file is known before the decoder runs, and the ones that must be
+  refused). With a decoder that is wrong on purpose, 2,998 of the 3,000 fail.
 - In the fuzz test, two readers of the same bytes that answer differently now fail the run as a crash does
   (the zip directory, the patch of an update); it was a note that left the run passed.
 - VideoLAN's master merged up to `6aecca3838` (2026-12-21, 1 commit, read before the merge): three lines of

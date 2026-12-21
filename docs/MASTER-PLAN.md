@@ -3649,8 +3649,17 @@ downloads a crate.
 2. ✅ (12-20, PR #369, released in 0.9.15) The CI: the unit and fuzz tests with the library (cargo on the
    runner), the Windows x86_64 build with the option on (its image has cargo and the target). In the app, that
    build took the same subtitle, byte for byte, out of a real zip archive as a build without the library.
-3. 📋 The other targets, one at a time: Windows ARM64 (the image has `aarch64-pc-windows-gnullvm`), macOS (cargo
-   on the runners, to check), Linux (the images have no Rust yet).
+3. 🟡 The other targets, one at a time: macOS (cargo on the runners, to check), Linux (the images have no Rust
+   yet).
+   - ✅ (12-21) Windows ARM64: `win64-docker.sh` turns the option on for it too, with configure's target
+     `aarch64-pc-windows-gnullvm` (llvm-mingw; stable Rust 1.96 in the image, which has that target). Every
+     test of the library ran on x86_64, so the ARM64 build job also builds `update-delta-windows.c` against
+     the library built for ARM64, and the ARM64 launch job runs it on GitHub's Windows 11 ARM runner with
+     `--self`: 3,000 patches the program makes (a new file of random bytes; the difference taken against
+     the old file's bytes, 0 before its start or past its end; so the file is known before the decoder
+     runs), each refused with a byte less or more room and with each part cut, then the small cases. Tried
+     here on x64: all pass; with a decoder that subtracts instead of adding, 2,998 of the 3,000 fail and
+     two small cases. The program links with `-static` and llvm-mingw's clang with no missing symbol.
 4. 🟡 Readers 2 to 5 of the table, in that order, each measured against its C++ before it is switched on.
    - 🟡 Reader 2, the decoder of a small update's patches (12-21: written and compared, then tried
      first in the Windows x86_64 build with the C++ one behind it; see the end of this item). `bspatch` and `block` moved as they are from the updater into `util/redesign_delta.cpp`

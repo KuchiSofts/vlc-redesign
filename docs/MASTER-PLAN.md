@@ -3652,8 +3652,8 @@ downloads a crate.
 3. 📋 The other targets, one at a time: Windows ARM64 (the image has `aarch64-pc-windows-gnullvm`), macOS (cargo
    on the runners, to check), Linux (the images have no Rust yet).
 4. 🟡 Readers 2 to 5 of the table, in that order, each measured against its C++ before it is switched on.
-   - 🟡 Reader 2, the decoder of a small update's patches (12-21, written and compared, NOT switched
-     on). `bspatch` and `block` moved as they are from the updater into `util/redesign_delta.cpp`
+   - 🟡 Reader 2, the decoder of a small update's patches (12-21: written and compared, then tried
+     first in the Windows x86_64 build with the C++ one behind it; see the end of this item). `bspatch` and `block` moved as they are from the updater into `util/redesign_delta.cpp`
      (`RedesignDelta`), and have the first test they ever had, `extras/juxtopposed/update-delta.cpp`: what a
      patch gives, what is refused, the blocks of a delta. The two shapes of patch that wrote past the end
      before `9aad12ac940` are in it (a first triple takes some of the extra or of the difference, so that
@@ -3668,11 +3668,29 @@ downloads a crate.
      left the run passed, for the zip reader too); every patch of the published 0.9.14 to 0.9.15 delta
      (493 files, 331 MB of new files) by the C++, by the Rust and by `apply-delta.py`: the same bytes,
      each file matching the checksum the delta holds. Time for all 493, built with -O2: C++ about 0.34 s,
-     Rust about 0.30 s (three runs each): the same; no speed is claimed. The updater still calls the C++
-     one, and `bspatchRust` exists for the tests only. To switch it on, an update must first run through
-     the app on Windows with the Rust decoder. A released build takes its updates from GitHub alone, so
-     that needs a build made for a test server (`VLC_REDESIGN_UPDATE_TEST_SERVER`, debug) and a delta
-     made between two local builds: its own step.
+     Rust about 0.30 s (three runs each): the same; no speed is claimed. Switched on the same day, in this
+     way: `RedesignDelta::patched()` is what the updater calls for a patched file. In a build with the
+     library the Rust decoder is asked first, and its file is kept only when its SHA-256 is the one the
+     delta names (the checksum the updater took anyway, now taken once, there). When it refuses the patch
+     or makes another file, the C++ `bspatch` is asked, the only decoder up to 0.9.15, and a warning in
+     the log names the file. Why behind and not instead: the decoder of version N applies the update to
+     N+1, and an update cannot mend the decoder it fails in (a portable copy has no installer to fall
+     back on). What is left uncovered is the Rust decoder stopping the program or never returning; it has
+     no loop but over the triples and the bytes, and nothing in it can panic. Tested with decoders that
+     are wrong on purpose in the first place (one that refuses, one that makes other bytes, one that
+     makes a file of another size): the C++ file each time, and the word that it was used.
+     Proved on Windows, where every comparison above had linked the library built for Linux: the library
+     built for `x86_64-pc-windows-gnu` in the Windows build image, linked into a C program with no Qt
+     (`extras/juxtopposed/update-delta-windows.c`, the parts unpacked by `release/delta-parts.py`), run
+     on Windows 11 over the 493 patches of the published 0.9.14 to 0.9.15 delta: each file byte for byte
+     the file of the 0.9.15 package, each refused with one byte less room, the small cases and the
+     refusals as on Linux; given the wrong old folder, it fails all 493.
+     NOT proved: an update through the app with it. The update check done after each release runs the
+     decoder of the version before: with this in 0.9.16, its first run in the app is the update from
+     0.9.16 to the version after it, once that one is published. A run before that needs a build that
+     takes its list of releases from a local server (`VLC_REDESIGN_UPDATE_TEST_SERVER`, debug builds), and
+     the signature of the checksum list has no test branch (`goodSignature`): such a run needs a list
+     signed with the release key, or a second key in the app. Neither is taken without the owner's word.
 5. 📋 The Android app has its own Kotlin readers; sharing the crate there means a native library in that app,
    and is decided after step 4.
 

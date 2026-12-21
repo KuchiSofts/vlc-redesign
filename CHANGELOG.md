@@ -23,8 +23,13 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   `unit-tests.sh` (what a patch gives, what is refused, the two shapes of patch that wrote past the end of
   the new file before 0.9.5) and a target of the fuzz test. A second decoder in Rust (`rd_bspatch` of
   `redesign-bytes`) is compared with it there, and on every patch of the published 0.9.14 → 0.9.15 update
-  (493 files, 331 MB): the same bytes from both and from `apply-delta.py`, in the same time. The updater
-  does not use the Rust one yet.
+  (493 files, 331 MB): the same bytes from both and from `apply-delta.py`, in the same time.
+- Windows x86_64: the updater asks the Rust decoder first for each patched file of a small update, and keeps
+  its file only when it is the one the update names by its checksum. When it refuses a patch or makes
+  another file, the C++ decoder is asked, the only one up to 0.9.15, and the log says so. The library as
+  it is built for Windows was run on Windows over the same 493 patches (`update-delta-windows.c`): every
+  file as in the release. An update through the app with it is not tried yet: a version's decoder applies
+  the update that comes after it, so its first run there is the update from 0.9.16 to the next version.
 - In the fuzz test, two readers of the same bytes that answer differently now fail the run as a crash does
   (the zip directory, the patch of an update); it was a note that left the run passed.
 - VideoLAN's master merged up to `6aecca3838` (2026-12-21, 1 commit, read before the merge): three lines of

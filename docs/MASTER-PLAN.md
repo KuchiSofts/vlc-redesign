@@ -3661,12 +3661,14 @@ downloads a crate.
      source, keeps the C++ ones. Each Linux runner (x86_64, ARM64) runs `update-delta-native.c --self`. Tried
      here in the image with the packages added: the crate builds, its 24 tests pass, `--self` passes as the
      image's normal user. The packages themselves: this pull request's CI.
-   - 🟡 (12-21) macOS: `macos-build.sh` adds `--enable-redesign-bytes` when rustup's stable toolchain has the
+   - ✅ (12-21, PR #382) macOS: `macos-build.sh` adds `--enable-redesign-bytes` when rustup's stable toolchain has the
      Mac's target (`aarch64-apple-darwin` on Apple silicon, `x86_64-apple-darwin` on Intel; each runner builds
      its own, so the host target is enough), and fails without it unless `REDESIGN_BYTES=off`. The proof
      program, renamed `update-delta-native.c` (`fseeko`/`ftello` beside Windows' `_fseeki64`/`_ftelli64`), is
      built on each Mac runner after the package and run with `--self`. Tried here: it builds with `-Werror` and
-     passes on Linux with cc and on Windows with MinGW. The Macs themselves: this pull request's CI.
+     passes on Linux with cc and on Windows with MinGW. On both Macs (CI): `redesign-bytes: on`, the plugin linked
+     against the library, the launch tests, and `--self` with 0 wrong. Trap: upstream's env.build.sh narrows
+     PATH, so cargo is located before it is sourced.
    - ✅ (12-21) Windows ARM64: `win64-docker.sh` turns the option on for it too, with configure's target
      `aarch64-pc-windows-gnullvm` (llvm-mingw; stable Rust 1.96 in the image, which has that target). Every
      test of the library ran on x86_64, so the ARM64 build job also builds `update-delta-native.c` against

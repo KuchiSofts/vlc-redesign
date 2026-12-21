@@ -71,9 +71,14 @@
 #include "maininterface/mainctx.hpp"
 #include "player/player_controller.hpp"
 #include "util/http_request.hpp"
+#include "util/redesign_delta.hpp"
 #include "util/redesign_version.hpp"
 
 namespace {
+// (the parts of a small update: util/redesign_delta.cpp)
+[[maybe_unused]] constexpr qint64 largestFile = RedesignDelta::largestFile;
+using RedesignDelta::block;
+using RedesignDelta::bspatch;
 
 // The newest releases (not only GitHub's "latest"): a release made for some
 // systems only (0.6.4 had no Android app) must not hide the last one of this
@@ -100,9 +105,6 @@ constexpr int downloadStepMs = 30 * 1000;
 // (a small update is a few megabytes, held in the memory until its checksum
 // is read: its size comes from the release's page, which nothing signs)
 [[maybe_unused]] constexpr qint64 largestDelta = qint64(256) * 1024 * 1024;
-// (no file of VLC is near this size: a number a damaged small update gives is
-// not asked of the memory)
-[[maybe_unused]] constexpr qint64 largestFile = qint64(1024) * 1024 * 1024;
 
 // The switches of the CI's test of the update through the app (#117,
 // extras/juxtopposed/ci/macos-app-update-test.sh). The test runs the released
@@ -557,63 +559,6 @@ void splitVersion(QString v, QList<int> &numbers, QString &pre)
 QString summarise(const QString &markdown)
 {
     return WhatsNewText::releaseSummary(markdown);
-}
-
-// The delta of a release (make-delta.py): its blocks are in the qCompress
-// format, a patch is bsdiff's (control triples, differences, extra bytes)
-QByteArray block(const char *blobs, qsizetype available, qint64 offset, qint64 length)
-{
-    // (compared by what is left, never by a sum: two large numbers added
-    // would wrap round and pass)
-    if (offset < 0 || length < 4 || offset > available || length > available - offset)
-        return {};
-    // (its first four bytes say how large it unfolds: no block says more
-    // than the largest file. Qt takes it as a first guess only, so what it
-    // unfolds is held to that size by the caller; a block comes from a
-    // delta whose checksum is signed.)
-    if (qFromBigEndian<quint32>(blobs + offset) > largestFile)
-        return {};
-    return qUncompress(reinterpret_cast<const uchar *>(blobs + offset), static_cast<qsizetype>(length));
-}
-
-bool bspatch(const QByteArray &old, const QByteArray &control, const QByteArray &diff,
-             const QByteArray &extra, qint64 size, QByteArray &out)
-{
-    if (control.size() % 24 || size < 0 || size > largestFile)
-        return false;
-    out = QByteArray(static_cast<qsizetype>(size), Qt::Uninitialized);
-    char *dst = out.data();
-    const char *src = old.constData();
-    const qint64 oldSize = old.size();
-    qint64 newPos = 0, oldPos = 0, diffPos = 0, extraPos = 0;
-    for (qsizetype i = 0; i < control.size(); i += 24) {
-        const qint64 x = qFromLittleEndian<qint64>(control.constData() + i);
-        const qint64 y = qFromLittleEndian<qint64>(control.constData() + i + 8);
-        const qint64 z = qFromLittleEndian<qint64>(control.constData() + i + 16);
-        // (each compared with what is left: a sum of two large numbers would
-        // wrap round, pass, and write past the end)
-        if (x < 0 || y < 0 || x > size - newPos || y > size - newPos - x
-            || x > diff.size() - diffPos || y > extra.size() - extraPos)
-            return false;
-        // (the place in the old file moves by any number, either way)
-        qint64 oldEnd = 0;
-        if (qAddOverflow(oldPos, x, &oldEnd))
-            return false;
-        // x bytes: the old ones plus the difference
-        for (qint64 k = 0; k < x; ++k) {
-            const qint64 o = oldPos + k;
-            const char base = (o >= 0 && o < oldSize) ? src[o] : 0;
-            dst[newPos + k] = static_cast<char>(base + diff.constData()[diffPos + k]);
-        }
-        newPos += x;
-        diffPos += x;
-        memcpy(dst + newPos, extra.constData() + extraPos, static_cast<size_t>(y));
-        newPos += y;
-        extraPos += y;
-        if (qAddOverflow(oldEnd, z, &oldPos))
-            return false;
-    }
-    return newPos == size;
 }
 
 QString sha256Hex(const QByteArray &data)

@@ -9,6 +9,8 @@
 name = "redesign-bytes"
 version = "0.1.0"
 edition = "2021"
+# (slices split with a checked count: split_at_checked, split_at_mut_checked)
+rust-version = "1.80"
 license = "GPL-2.0-or-later"
 publish = false
 

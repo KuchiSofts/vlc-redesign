@@ -10,6 +10,7 @@
  * the bytes and their count, reads nothing past them, keeps nothing and
  * allocates nothing. */
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -43,6 +44,19 @@ size_t rd_zip_entries(const uint8_t *zip, size_t size,
 
 /* CRC-32 (ISO 3309, as zip and gzip use it) */
 uint32_t rd_crc32(const uint8_t *data, size_t size);
+
+/* The patch of one file of a small update (bsdiff's three parts, unpacked)
+ * applied to the old file: fills the out_size bytes at out, the size of the
+ * new file. control is triples of three little-endian int64: x bytes of
+ * diff to add to as many of the old file (0 where it has none), y bytes of
+ * extra to copy, then the place in the old file moves by z more. False
+ * when the patch is not whole or does not fill out exactly; out then holds
+ * nothing to use. out shares no byte with the four others. */
+bool rd_bspatch(const uint8_t *old, size_t old_size,
+                const uint8_t *control, size_t control_size,
+                const uint8_t *diff, size_t diff_size,
+                const uint8_t *extra, size_t extra_size,
+                uint8_t *out, size_t out_size);
 
 #ifdef __cplusplus
 }

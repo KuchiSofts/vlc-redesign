@@ -50,6 +50,7 @@
 #include "modules/misc/iptv/xtream.hpp"
 #include "modules/gui/qt/player/subtitle_cues_parser.hpp"
 #include "modules/gui/qt/player/subtitle_services.hpp"
+#include "modules/gui/qt/util/redesign_delta.hpp"
 
 #include <QBuffer>
 #include <QDateTime>
@@ -59,6 +60,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QTimeZone>
+#include <QtEndian>
 
 #include <zlib.h>
 
@@ -76,6 +78,7 @@
 #include <cstdio>
 #include <cstring>
 #include <functional>
+#include <limits>
 #include <map>
 #include <new>
 #include <random>
@@ -2333,6 +2336,76 @@ std::vector<Target> makeTargets()
                           { bytes("\xFF\xFE.srt", 6), "z", 0 } }),
                   "zip: odd names");
             b.add(zipOf({ { "bzip2.srt", "data", 12 }, { "stored-lie.srt", "data", 0, true } }), "zip: an unknown method, a bad CRC");
+        };
+        list.push_back(t);
+    }
+    {
+        // The patch of one file of a small update, packed for this test as:
+        // the count of control triples (3 bits; the top bit adds a byte that
+        // makes them not whole), the old file's size, the new file's (two
+        // bytes), then the control block, the old file, and what is left in
+        // two halves: the difference and the extra
+        static const auto pack = [](const QByteArray &old, const QByteArray &control, const QByteArray &diff,
+                                    const QByteArray &extra, quint16 size) {
+            QByteArray d;
+            d += char(control.size() / 24);
+            d += char(old.size());
+            d += le16(size);
+            // (the two halves have one size: the shorter one is filled)
+            const qsizetype half = std::max(diff.size(), extra.size());
+            return d + control + old + diff.leftJustified(half, '\0') + extra.leftJustified(half, '\0');
+        };
+        static const auto triple = [](qint64 x, qint64 y, qint64 z) {
+            QByteArray t(24, '\0');
+            qToLittleEndian<qint64>(x, t.data());
+            qToLittleEndian<qint64>(y, t.data() + 8);
+            qToLittleEndian<qint64>(z, t.data() + 16);
+            return t;
+        };
+        Target t = target("RedesignDelta::bspatch", Binary, {}, [](const QByteArray &d) {
+            if (d.size() < 4)
+                return;
+            const qsizetype triples = (quint8(d[0]) & 7) * 24 + (quint8(d[0]) >> 7);
+            const qint64 size = qFromLittleEndian<quint16>(d.constData() + 2);
+            const QByteArray control = d.mid(4, triples);
+            const QByteArray old = d.mid(4 + control.size(), quint8(d[1]));
+            const QByteArray rest = d.mid(4 + control.size() + old.size());
+            const QByteArray diff = rest.left(rest.size() / 2), extra = rest.mid(rest.size() / 2);
+            QByteArray out;
+            const bool whole = RedesignDelta::bspatch(old, control, diff, extra, size, out);
+            if (whole && out.size() != size)
+                note("bspatch gave a file of another size than asked");
+#ifdef HAVE_REDESIGN_BYTES
+            // the Rust library applies the patch the C++ applies
+            QByteArray other;
+            if (RedesignDelta::bspatchRust(old, control, diff, extra, size, other) != whole || (whole && other != out))
+                note("the Rust and the C++ decoders of a patch differ");
+#endif
+        });
+        t.moreSeeds = [](const std::vector<QByteArray> &) {
+            return std::vector<QByteArray> {
+                pack("hello world", triple(5, 3, 1) + triple(5, 0, 0), QByteArray("\0\0\0\0\0\1\1\1\1\1", 10), "XYZ", 13),
+                pack("AB", triple(0, 0, -2) + triple(6, 0, 0), QByteArray("\1\2\3\4\5\6", 6), {}, 6),
+                pack("The quick brown fox jumps over the lazy dog",
+                     triple(10, 4, 3) + triple(0, 0, -6) + triple(12, 2, 100) + triple(5, 0, -200) + triple(3, 1, 0),
+                     QByteArray(30, '\x05'), "extras!", 37),
+                pack({}, {}, {}, {}, 0),
+            };
+        };
+        t.extra = [](Builder &b, const std::vector<QByteArray> &) {
+            const qint64 most = std::numeric_limits<qint64>::max();
+            const QByteArray zeros(16, '\0');
+            b.add(pack("abcdefgh", triple(0, 4, 0) + triple(0, most - 3, 0), zeros, zeros, 8),
+                  "bspatch: an extra count whose sum with what was taken wraps round (9aad12ac940)");
+            b.add(pack("abcdefgh", triple(4, 0, 0) + triple(most - 3, 0, 0), zeros, zeros, 8),
+                  "bspatch: a difference count whose sum with what was taken wraps round");
+            b.add(pack("abcdefgh", triple(most, most, 0), zeros, zeros, 8), "bspatch: two counts as large as a number goes");
+            b.add(pack("ab", triple(0, 0, most) + triple(1, 0, 0) + triple(1, 0, 0), zeros, {}, 2),
+                  "bspatch: a place in the old file past what a number holds");
+            b.add(pack("ab", triple(0, 0, std::numeric_limits<qint64>::min()) + triple(0, 0, -1) + triple(2, 0, 0), zeros, {}, 2),
+                  "bspatch: a place in the old file before what a number holds");
+            b.add(pack("a", triple(1, 0, 0), zeros, {}, 1).replace(0, 1, QByteArray(1, char(0x81))),
+                  "bspatch: a control block that is not whole triples");
         };
         list.push_back(t);
     }

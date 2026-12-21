@@ -205,6 +205,13 @@ g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC -I. $(pkg-config --cflags Qt6Core) \
     $(pkg-config --libs Qt6Core) -o "$out/linux-update-package-test"
 "$out/linux-update-package-test"
 
+echo "== the patch of a small update (bsdiff's three parts; the Rust decoder beside the C++ one)"
+g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC $rustdef -I. -Imodules/gui/qt/util $(pkg-config --cflags Qt6Core) \
+    extras/juxtopposed/update-delta.cpp modules/gui/qt/util/redesign_delta.cpp \
+    $rustlib $(pkg-config --libs Qt6Core) -o "$out/update-delta"
+# (without Qt's warnings: qUncompress says of each damaged block of the test that it is damaged)
+QT_LOGGING_RULES="default.warning=false" "$out/update-delta"
+
 echo "== the updater's files: on the disk before they take their name (QSaveFile)"
 # (no sanitizer: the probe of the system's calls is preloaded first)
 gcc -shared -fPIC -O1 -Wall extras/juxtopposed/sync-probe.c -o "$out/sync-probe.so" -ldl
@@ -213,7 +220,7 @@ g++ -std=c++17 -O1 -Wall -Wextra -fPIC $(pkg-config --cflags Qt6Core) extras/jux
 LD_PRELOAD="$(cd "$out" && pwd)/sync-probe.so" "$out/savefile-sync-test"
 
 echo "== the parsers against malformed and huge input (fuzz)"
-g++ -std=c++17 -O1 -g $san $fcast -fPIC -DHAVE_ZLIB $rustdef -I. -Imodules/gui/qt $(pkg-config --cflags Qt6Core)     extras/juxtopposed/parsers-fuzz.cpp modules/misc/iptv/playlist.cpp modules/misc/iptv/guide.cpp     modules/misc/iptv/xtream.cpp modules/misc/iptv/servers.cpp modules/misc/iptv/autoguide.cpp     modules/gui/qt/player/subtitle_services.cpp modules/gui/qt/player/subtitle_cues_parser.cpp     $rustlib $(pkg-config --libs Qt6Core) -lz -o "$out/parsers-fuzz"
+g++ -std=c++17 -O1 -g $san $fcast -fPIC -DHAVE_ZLIB $rustdef -I. -Imodules/gui/qt $(pkg-config --cflags Qt6Core)     extras/juxtopposed/parsers-fuzz.cpp modules/misc/iptv/playlist.cpp modules/misc/iptv/guide.cpp     modules/misc/iptv/xtream.cpp modules/misc/iptv/servers.cpp modules/misc/iptv/autoguide.cpp     modules/gui/qt/player/subtitle_services.cpp modules/gui/qt/player/subtitle_cues_parser.cpp     modules/gui/qt/util/redesign_delta.cpp     $rustlib $(pkg-config --libs Qt6Core) -lz -o "$out/parsers-fuzz"
 "$out/parsers-fuzz" extras/juxtopposed/fixtures
 
 echo "== subtitle encodings"

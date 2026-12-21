@@ -3673,12 +3673,16 @@ downloads a crate.
      library the Rust decoder is asked first, and its file is kept only when its SHA-256 is the one the
      delta names (the checksum the updater took anyway, now taken once, there). When it refuses the patch
      or makes another file, the C++ `bspatch` is asked, the only decoder up to 0.9.15, and a warning in
-     the log names the file. Why behind and not instead: the decoder of version N applies the update to
+     the log names the file and says whether the second decoder made it (a fault of the first) or
+     did not either (a fault of the update). Why behind and not instead: the decoder of version N applies the update to
      N+1, and an update cannot mend the decoder it fails in (a portable copy has no installer to fall
      back on). What is left uncovered is the Rust decoder stopping the program or never returning; it has
      no loop but over the triples and the bytes, and nothing in it can panic. Tested with decoders that
      are wrong on purpose in the first place (one that refuses, one that makes other bytes, one that
-     makes a file of another size): the C++ file each time, and the word that it was used.
+     makes a file of another size, also one whose checksum is the named one): the C++ file each time,
+     and the word that it was used. No test tells which decoder `patched()` puts first: the two never
+     differ; that is settled by reading and by the build log's `redesign-bytes: on`. The new lines of
+     `stageStep` itself are run by no test.
      Proved on Windows, where every comparison above had linked the library built for Linux: the library
      built for `x86_64-pc-windows-gnu` in the Windows build image, linked into a C program with no Qt
      (`extras/juxtopposed/update-delta-windows.c`, the parts unpacked by `release/delta-parts.py`), run

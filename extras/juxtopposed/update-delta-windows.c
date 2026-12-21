@@ -105,7 +105,7 @@ int main(int argc, char **argv)
         snprintf(path, sizeof path, "%s/%d.extra", argv[1], number);
         unsigned char *extra = read_file(path, &extra_size);
         /* (0xAA: a byte the decoder never wrote would show) */
-        unsigned char *out = malloc(size ? size : 1);
+        unsigned char *out = malloc(size + 1);
         ++patches;
         if (!old || !want || !control || !diff || !extra || !out) {
             printf("FAIL %s: a file of it can't be read\n", file);
@@ -124,6 +124,10 @@ int main(int argc, char **argv)
             /* the same patch, one byte short of room, and one too many: refused */
             if (size > 0 && rd_bspatch(old, old_size, control, control_size, diff, diff_size, extra, extra_size, out, size - 1)) {
                 printf("FAIL %s: filled a room one byte short\n", file);
+                ++wrong;
+            }
+            if (rd_bspatch(old, old_size, control, control_size, diff, diff_size, extra, extra_size, out, size + 1)) {
+                printf("FAIL %s: filled a room one byte too large\n", file);
                 ++wrong;
             }
         }

@@ -1699,8 +1699,10 @@ QString RedesignUpdater::stageStep(const QByteArray &delta, const QString &dir, 
             return qtr("The update is damaged.");
         const QString target = staged + QLatin1Char('/') + path;
         QByteArray data;
-        // (the checksum of data, when its decoder already took it)
+        // (the checksum of data, when its decoder already took it; whether the
+        // decoder behind the first one was asked)
         QString digest;
+        bool fellBack = false;
         if (file.value(QLatin1String("kind")).toString() == QLatin1String("patch")) {
             // (the file of the version this step starts from: the one a
             // step before it wrote, else the one in place)
@@ -1726,21 +1728,24 @@ QString RedesignUpdater::stageStep(const QByteArray &delta, const QString &dir, 
             // (the Rust decoder first in a build that has it, and the C++
             // one, the only one up to 0.9.15, behind it: a decoder cannot be
             // mended by an update it fails to apply)
-            bool fellBack = false;
-            const bool whole = RedesignDelta::patched(old, control, diff, extra, size,
-                                                      file.value(QLatin1String("sha256")).toString(), data, digest,
-                                                      fellBack);
-            if (fellBack)
-                qWarning("update: the first decoder did not make %s as the update names it, the second was asked",
-                         qUtf8Printable(path));
-            if (!whole)
+            if (!RedesignDelta::patched(old, control, diff, extra, size, file.value(QLatin1String("sha256")).toString(),
+                                        data, digest, fellBack)) {
+                if (fellBack)
+                    qWarning("update: %s: no decoder makes a whole file of its patch", qUtf8Printable(path));
                 return qtr("The update is damaged.");
+            }
         } else {
             data = block(blobs, available, offset, file.value(QLatin1String("length")).toInteger());
         }
         if (digest.isEmpty())
             digest = sha256Hex(data);
-        if (data.size() != size || digest != file.value(QLatin1String("sha256")).toString())
+        const bool named = data.size() == size && digest == file.value(QLatin1String("sha256")).toString();
+        // (said once the outcome is known: a fault of the first decoder when
+        // the second made the file, of the update when neither did)
+        if (fellBack)
+            qWarning("update: %s: the first decoder did not make the file the update names; the second %s",
+                     qUtf8Printable(path), named ? "did" : "did not either");
+        if (!named)
             return qtr("The update is damaged: a file doesn't match its checksum.");
         QDir().mkpath(QFileInfo(target).absolutePath());
         // (on the disk before ready.txt names the update complete)

@@ -15,6 +15,10 @@
  *       <target>/x86_64-pc-windows-gnu/release/libredesign_bytes.a -o update-delta-windows.exe
  *   (on Windows)
  *   update-delta-windows.exe parts <folder of the old version> <folder of the new version>
+ *
+ * With --self it needs no files: patches made here, whose new file is known
+ * before the decoder runs, then the small cases. The CI runs it so on an
+ * ARM64 Windows runner, where no other test of the library runs.
  */
 #include "redesign_bytes.h"
 
@@ -59,6 +63,86 @@ static size_t triples(unsigned char *control, int count, const int64_t numbers[]
 
 static int failures = 0;
 
+/* Numbers that repeat from run to run (xorshift) */
+static uint64_t dice_state = 0x9E3779B97F4A7C15ull;
+static uint64_t dice(uint64_t limit)
+{
+    dice_state ^= dice_state << 13;
+    dice_state ^= dice_state >> 7;
+    dice_state ^= dice_state << 17;
+    return limit ? dice_state % limit : dice_state;
+}
+
+/* Patches made here: a new file of random bytes, an old one, and triples
+ * that make the first from the second (the difference taken against the
+ * old file's bytes, 0 where it has none), so the decoder's file is known
+ * before it runs. Some read before the old file's start or past its end. */
+static int made_patches(int rounds, int cap)
+{
+    enum { MOST = 4096 };
+    static unsigned char old[MOST], want[MOST], out[MOST + 1], diff[MOST], extra[MOST], control[24 * 64];
+    int wrong = 0;
+    for (int round = 0; round < rounds; ++round) {
+        const size_t old_size = (size_t)dice(MOST), size = (size_t)dice(MOST);
+        for (size_t i = 0; i < old_size; ++i)
+            old[i] = (unsigned char)dice(256);
+        for (size_t i = 0; i < size; ++i)
+            want[i] = (unsigned char)dice(256);
+        size_t n = 0, d = 0, e = 0, at = 0;
+        int count = 0;
+        int64_t old_pos = 0;
+        while (at < size && count < cap) {
+            const int64_t x = (int64_t)dice(size - at + 1);
+            const int64_t y = (int64_t)dice(size - at - (size_t)x + 1);
+            for (int64_t k = 0; k < x; ++k) {
+                const int64_t o = old_pos + k;
+                const unsigned char base = o >= 0 && (uint64_t)o < old_size ? old[o] : 0;
+                diff[d++] = (unsigned char)(want[at + (size_t)k] - base);
+            }
+            at += (size_t)x;
+            for (int64_t k = 0; k < y; ++k)
+                extra[e++] = want[at + (size_t)k];
+            at += (size_t)y;
+            const int64_t z = (int64_t)dice(2 * (uint64_t)old_size + 64) - (int64_t)old_size - 32;
+            const int64_t numbers[3] = { x, y, z };
+            n += triples(control + n, 1, numbers);
+            old_pos += x + z;
+            ++count;
+        }
+        if (at < size) {
+            const int64_t x = (int64_t)(size - at);
+            for (int64_t k = 0; k < x; ++k) {
+                const int64_t o = old_pos + k;
+                const unsigned char base = o >= 0 && (uint64_t)o < old_size ? old[o] : 0;
+                diff[d++] = (unsigned char)(want[at + (size_t)k] - base);
+            }
+            const int64_t numbers[3] = { x, 0, 0 };
+            n += triples(control + n, 1, numbers);
+        }
+        memset(out, 0xAA, size);
+        if (!rd_bspatch(old, old_size, control, n, diff, d, extra, e, out, size) || memcmp(out, want, size) != 0) {
+            printf("FAIL: made patch %d gives another file\n", round);
+            ++wrong;
+        }
+        /* one byte less room, one more, and each part cut by a byte: refused */
+        if (size > 0 && rd_bspatch(old, old_size, control, n, diff, d, extra, e, out, size - 1))
+            ++wrong, printf("FAIL: made patch %d fills a room one byte short\n", round);
+        if (rd_bspatch(old, old_size, control, n, diff, d, extra, e, out, size + 1))
+            ++wrong, printf("FAIL: made patch %d fills a room one byte too large\n", round);
+        if (n > 0 && rd_bspatch(old, old_size, control, n - 1, diff, d, extra, e, out, size))
+            ++wrong, printf("FAIL: made patch %d with its control block cut\n", round);
+        /* (its last triple left out: the file is not filled, as no triple is empty) */
+        if (n >= 24 && rd_bspatch(old, old_size, control, n - 24, diff, d, extra, e, out, size))
+            ++wrong, printf("FAIL: made patch %d without its last triple\n", round);
+        if (d > 0 && rd_bspatch(old, old_size, control, n, diff, d - 1, extra, e, out, size))
+            ++wrong, printf("FAIL: made patch %d with its difference cut\n", round);
+        if (e > 0 && rd_bspatch(old, old_size, control, n, diff, d, extra, e - 1, out, size))
+            ++wrong, printf("FAIL: made patch %d with its extra cut\n", round);
+    }
+    printf("%d patches made here (at most %d triples before the last), %d wrong\n", rounds, cap, wrong);
+    return wrong;
+}
+
 static void expect(const char *what, bool got, bool want)
 {
     if (got != want) {
@@ -67,10 +151,18 @@ static void expect(const char *what, bool got, bool want)
     }
 }
 
+static int small_cases(int wrong, int patches);
+
 int main(int argc, char **argv)
 {
+    if (argc == 2 && strcmp(argv[1], "--self") == 0) {
+        /* (a few triples at most: the last one fills what is left) */
+        const int wrong = made_patches(3000, 63) + made_patches(1000, 2);
+        return small_cases(wrong, 1);
+    }
     if (argc != 4) {
-        fprintf(stderr, "usage: update-delta-windows <parts> <old folder> <new folder>\n");
+        fprintf(stderr, "usage: update-delta-windows <parts> <old folder> <new folder>\n"
+                        "       update-delta-windows --self\n");
         return 2;
     }
     char path[2048], line[2048];
@@ -137,6 +229,11 @@ int main(int argc, char **argv)
     printf("%d patches, %.1f MB of new files, %d wrong, %.0f ms in the decoder\n", patches, bytes / 1048576.0, wrong,
            seconds * 1000);
 
+    return small_cases(wrong, patches);
+}
+
+static int small_cases(int wrong, int patches)
+{
     /* ---- what must be refused, and the small cases, on this object code ---- */
     unsigned char control[72], out[16];
     const unsigned char zeros[16] = { 0 };

@@ -13,7 +13,6 @@
 #include "redesign_updater.hpp"
 
 #include <QCoreApplication>
-#include <QCryptographicHash>
 #include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
@@ -78,7 +77,7 @@ namespace {
 // (the parts of a small update: util/redesign_delta.cpp)
 [[maybe_unused]] constexpr qint64 largestFile = RedesignDelta::largestFile;
 using RedesignDelta::block;
-using RedesignDelta::bspatch;
+using RedesignDelta::sha256Hex;
 
 // The newest releases (not only GitHub's "latest"): a release made for some
 // systems only (0.6.4 had no Android app) must not hide the last one of this
@@ -559,11 +558,6 @@ void splitVersion(QString v, QList<int> &numbers, QString &pre)
 QString summarise(const QString &markdown)
 {
     return WhatsNewText::releaseSummary(markdown);
-}
-
-QString sha256Hex(const QByteArray &data)
-{
-    return QString::fromLatin1(QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex());
 }
 
 // A path of the delta, relative to VLC's folder: never out of it, never
@@ -1705,6 +1699,8 @@ QString RedesignUpdater::stageStep(const QByteArray &delta, const QString &dir, 
             return qtr("The update is damaged.");
         const QString target = staged + QLatin1Char('/') + path;
         QByteArray data;
+        // (the checksum of data, when its decoder already took it)
+        QString digest;
         if (file.value(QLatin1String("kind")).toString() == QLatin1String("patch")) {
             // (the file of the version this step starts from: the one a
             // step before it wrote, else the one in place)
@@ -1727,12 +1723,24 @@ QString RedesignUpdater::stageStep(const QByteArray &delta, const QString &dir, 
             const QByteArray control = block(blobs, available, offset, c);
             const QByteArray diff = block(blobs, available, second, d);
             const QByteArray extra = block(blobs, available, third, e);
-            if (!bspatch(old, control, diff, extra, size, data))
+            // (the Rust decoder first in a build that has it, and the C++
+            // one, the only one up to 0.9.15, behind it: a decoder cannot be
+            // mended by an update it fails to apply)
+            bool fellBack = false;
+            const bool whole = RedesignDelta::patched(old, control, diff, extra, size,
+                                                      file.value(QLatin1String("sha256")).toString(), data, digest,
+                                                      fellBack);
+            if (fellBack)
+                qWarning("update: the first decoder did not make %s as the update names it, the second was asked",
+                         qUtf8Printable(path));
+            if (!whole)
                 return qtr("The update is damaged.");
         } else {
             data = block(blobs, available, offset, file.value(QLatin1String("length")).toInteger());
         }
-        if (data.size() != size || sha256Hex(data) != file.value(QLatin1String("sha256")).toString())
+        if (digest.isEmpty())
+            digest = sha256Hex(data);
+        if (data.size() != size || digest != file.value(QLatin1String("sha256")).toString())
             return qtr("The update is damaged: a file doesn't match its checksum.");
         QDir().mkpath(QFileInfo(target).absolutePath());
         // (on the disk before ready.txt names the update complete)

@@ -12,6 +12,7 @@
 
 #include "redesign_delta.hpp"
 
+#include <QCryptographicHash>
 #include <QtEndian>
 #include <QtNumeric>
 
@@ -98,5 +99,40 @@ bool bspatchRust(const QByteArray &old, const QByteArray &control, const QByteAr
                       reinterpret_cast<uint8_t *>(out.data()), size_t(out.size()));
 }
 #endif
+
+QString sha256Hex(const QByteArray &data)
+{
+    return QString::fromLatin1(QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex());
+}
+
+bool patchedBy(Decoder first, const QByteArray &old, const QByteArray &control, const QByteArray &diff,
+               const QByteArray &extra, qint64 size, const QString &sha256, QByteArray &out, QString &digest,
+               bool &fellBack)
+{
+    digest.clear();
+    fellBack = false;
+    if (first) {
+        // (its file is taken only as the one the delta names: the checksum
+        // the caller would take, taken here once)
+        if (first(old, control, diff, extra, size, out) && out.size() == size) {
+            digest = sha256Hex(out);
+            if (digest == sha256)
+                return true;
+            digest.clear();
+        }
+        fellBack = true;
+    }
+    return bspatch(old, control, diff, extra, size, out);
+}
+
+bool patched(const QByteArray &old, const QByteArray &control, const QByteArray &diff, const QByteArray &extra,
+             qint64 size, const QString &sha256, QByteArray &out, QString &digest, bool &fellBack)
+{
+#ifdef HAVE_REDESIGN_BYTES
+    return patchedBy(bspatchRust, old, control, diff, extra, size, sha256, out, digest, fellBack);
+#else
+    return patchedBy(nullptr, old, control, diff, extra, size, sha256, out, digest, fellBack);
+#endif
+}
 
 } // namespace RedesignDelta

@@ -124,6 +124,9 @@ fi
 # The environment of upstream's macOS build (extras/package/macosx):
 # Xcode's compilers, the SDK, the symbols missing on old macOS versions
 export VLC_FORCE_KERNELVERSION=19       # the triplet of VideoLAN's prebuilt contribs
+# (where cargo and rustup are, read before upstream's environment narrows PATH:
+# GitHub's Macs have them, but not in a folder of that PATH)
+rust_bin=$(dirname "$(command -v cargo 2> /dev/null || echo "${CARGO_HOME:-$HOME/.cargo}/bin/cargo")")
 # shellcheck source=/dev/null
 source "$root/extras/package/macosx/env.build.sh" "none"
 HOST_ARCH=$host_arch
@@ -255,7 +258,7 @@ if [ "${REDESIGN_BYTES:-on}" != off ]; then
         aarch64) rust_target=aarch64-apple-darwin ;;
         *) rust_target=x86_64-apple-darwin ;;
     esac
-    PATH="$PATH:${CARGO_HOME:-$HOME/.cargo}/bin"
+    PATH="$PATH:$rust_bin"
     # (the list read whole first: with pipefail, a grep -q that stops early
     # would fail rustup's write of the lines after it)
     rust_targets=$(command -v cargo > /dev/null 2>&1 && RUSTUP_TOOLCHAIN=stable rustup target list --installed 2> /dev/null || true)
@@ -263,6 +266,8 @@ if [ "${REDESIGN_BYTES:-on}" != off ]; then
         redesign_bytes=--enable-redesign-bytes
         echo "redesign-bytes: on, $rust_target ($(RUSTUP_TOOLCHAIN=stable cargo --version))"
     else
+        echo "cargo: $(command -v cargo || echo none), rustup: $(command -v rustup || echo none), looked in $rust_bin" >&2
+        echo "the stable toolchain's targets: ${rust_targets:-none}" >&2
         die "no stable Rust with the $rust_target target (REDESIGN_BYTES=off builds with the C++ readers)"
     fi
 else

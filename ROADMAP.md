@@ -18,7 +18,7 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-21, 0.9.16 started: the Rust readers in every package this project builds; 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-21, 0.9.16 started: the Rust readers in every desktop package (Windows x64 and ARM64, macOS, Linux); 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -48,7 +48,7 @@ each reviewed before it is taken.
 - 🟡 The readers of other people's data in Rust, one at a time, each compared with the C++ it replaces: the zip
   of subtitle archives first, in the Windows x86_64 build since 0.9.15; then the decoder of the small
   updates, tried first with the C++ one behind it; both in every Windows, macOS and Linux package this
-  project builds. No change to what you see
+  project builds (not the Android and Samsung TV apps). No change to what you see
 - 📋 A video started part-way with `--start-time`: the times count from that point, and the gaps between
   chapters on the seek bar then sit at the wrong places (seen with and without the time scale): to compare
   with VLC 4's nightly

@@ -32417,7 +32417,8 @@ msgid "Spanish (Latin America)"
 msgstr "Spanyol (Amerika Latin)"
 
 #: modules/gui/qt/widgets/native/customwidgets.cpp:57
-msgid "errors"
+#, fuzzy
+msgid "errors and info"
 msgstr "kesalahan"
 
 #: modules/gui/qt/widgets/native/customwidgets.cpp:58

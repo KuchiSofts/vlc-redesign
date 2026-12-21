@@ -85,7 +85,6 @@ PlaylistsDialog::PlaylistsDialog(qt_intf_t * _p_intf, const QVariantList &media,
 
     labelNew->setText(qtr("New Playlist"));
 
-    // FIXME: Add and configure a QValidator.
     m_lineEdit = new QLineEdit(this);
 
     connect(m_lineEdit, &QLineEdit::textEdited, this, &PlaylistsDialog::onTextEdited);
@@ -179,7 +178,9 @@ void PlaylistsDialog::onTextEdited()
 
 void PlaylistsDialog::updateOkButton()
 {
-    m_button->setEnabled(m_playlists->selectionModel()->hasSelection() || !m_lineEdit->text().isEmpty());
+    // (an existing playlist chosen, or a name for a new one that is more than
+    // spaces: VideoLAN's d629d48f2b)
+    m_button->setEnabled(m_playlists->selectionModel()->hasSelection() || !m_lineEdit->text().trimmed().isEmpty());
 }
 
 void PlaylistsDialog::accept()
@@ -203,6 +204,9 @@ void PlaylistsDialog::accept()
     }
     else
     {
+        if (text.trimmed().isEmpty())
+            return;
+
         m_model->create(text, m_ids);
     }
 

@@ -276,10 +276,12 @@ mod tests {
         assert_eq!(patched(b"abcdefgh", &control, &[0; 16], &[0; 16], 8), None);
         // (the shape that did write past the end: a first triple had taken
         // some of the extra, or of the difference, so the sum with what was
-        // taken went round as well and every comparison passed)
+        // taken went round as well and every comparison passed. The second
+        // one puts the place in the old file back at its start, so that
+        // nothing but the count itself stands before the copy.)
         let control = triples(&[(0, 4, 0), (0, i64::MAX - 3, 0)]);
         assert_eq!(patched(b"abcdefgh", &control, &[0; 16], &[0; 16], 8), None);
-        let control = triples(&[(4, 0, 0), (i64::MAX - 3, 0, 0)]);
+        let control = triples(&[(4, 0, -4), (i64::MAX - 3, 0, 0)]);
         assert_eq!(patched(b"abcdefgh", &control, &[0; 16], &[0; 16], 8), None);
     }
 

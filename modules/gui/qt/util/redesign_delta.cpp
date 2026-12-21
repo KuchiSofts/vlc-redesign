@@ -89,7 +89,9 @@ bool bspatchRust(const QByteArray &old, const QByteArray &control, const QByteAr
     // the room it is given, and that room is made here)
     if (size < 0 || size > largestFile)
         return false;
-    out = QByteArray(static_cast<qsizetype>(size), Qt::Uninitialized);
+    // (zeros, not bytes that hold nothing yet: the library takes the room as
+    // bytes it may read)
+    out = QByteArray(static_cast<qsizetype>(size), '\0');
     const auto bytes = [](const QByteArray &part) { return reinterpret_cast<const uint8_t *>(part.constData()); };
     return rd_bspatch(bytes(old), size_t(old.size()), bytes(control), size_t(control.size()),
                       bytes(diff), size_t(diff.size()), bytes(extra), size_t(extra.size()),

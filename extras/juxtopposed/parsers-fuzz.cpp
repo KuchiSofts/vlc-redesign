@@ -241,6 +241,14 @@ void note(const std::string &text)
         addFinding(Note, 0, g_currentWhat, text);
 }
 
+// A second reader that answers otherwise than the first: a fault as a crash
+// is (a note leaves the run passed)
+[[noreturn]] void differ(const char *text)
+{
+    std::fprintf(stderr, "%s\n", text);
+    std::abort();
+}
+
 // ---------------------------------------------------------------------------
 // The inputs
 
@@ -2286,7 +2294,7 @@ std::vector<Target> makeTargets()
                 note("unzip listed more than 1000 files");
             // the Rust library reads the directory the C++ reads
             if (subs::zipDirectory(d) != subs::zipDirectoryReference(d))
-                note("the Rust and the C++ readers of the zip directory differ");
+                differ("the Rust and the C++ readers of the zip directory differ");
         });
         t.moreSeeds = [](const std::vector<QByteArray> &) {
             const QByteArray srt = readFile(S.fixtures + QStringLiteral("/timing.srt"));
@@ -2372,14 +2380,12 @@ std::vector<Target> makeTargets()
             const QByteArray rest = d.mid(4 + control.size() + old.size());
             const QByteArray diff = rest.left(rest.size() / 2), extra = rest.mid(rest.size() / 2);
             QByteArray out;
-            const bool whole = RedesignDelta::bspatch(old, control, diff, extra, size, out);
-            if (whole && out.size() != size)
-                note("bspatch gave a file of another size than asked");
+            [[maybe_unused]] const bool whole = RedesignDelta::bspatch(old, control, diff, extra, size, out);
 #ifdef HAVE_REDESIGN_BYTES
             // the Rust library applies the patch the C++ applies
             QByteArray other;
             if (RedesignDelta::bspatchRust(old, control, diff, extra, size, other) != whole || (whole && other != out))
-                note("the Rust and the C++ decoders of a patch differ");
+                differ("the Rust and the C++ decoders of a patch differ");
 #endif
         });
         t.moreSeeds = [](const std::vector<QByteArray> &) {
@@ -2397,7 +2403,7 @@ std::vector<Target> makeTargets()
             const QByteArray zeros(16, '\0');
             b.add(pack("abcdefgh", triple(0, 4, 0) + triple(0, most - 3, 0), zeros, zeros, 8),
                   "bspatch: an extra count whose sum with what was taken wraps round (9aad12ac940)");
-            b.add(pack("abcdefgh", triple(4, 0, 0) + triple(most - 3, 0, 0), zeros, zeros, 8),
+            b.add(pack("abcdefgh", triple(4, 0, -4) + triple(most - 3, 0, 0), zeros, zeros, 8),
                   "bspatch: a difference count whose sum with what was taken wraps round");
             b.add(pack("abcdefgh", triple(most, most, 0), zeros, zeros, 8), "bspatch: two counts as large as a number goes");
             b.add(pack("ab", triple(0, 0, most) + triple(1, 0, 0) + triple(1, 0, 0), zeros, {}, 2),

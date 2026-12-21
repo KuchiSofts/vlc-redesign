@@ -57,17 +57,67 @@ QByteArray triples(std::initializer_list<Triple> list)
     return control;
 }
 
+// The same rules written the long way, with numbers too wide to wrap round:
+// what a decoder must answer for any bytes
+std::optional<QByteArray> slow(const QByteArray &old, const QByteArray &control, const QByteArray &diff,
+                               const QByteArray &extra, qint64 size)
+{
+    typedef __int128 wide;
+    if (control.size() % 24 || size < 0 || size > largestFile)
+        return std::nullopt;
+    QByteArray out(qsizetype(size), '\0');
+    wide newPos = 0, oldPos = 0, diffPos = 0, extraPos = 0;
+    for (qsizetype i = 0; i < control.size(); i += 24) {
+        const wide x = qFromLittleEndian<qint64>(control.constData() + i);
+        const wide y = qFromLittleEndian<qint64>(control.constData() + i + 8);
+        const wide z = qFromLittleEndian<qint64>(control.constData() + i + 16);
+        if (x < 0 || y < 0 || newPos + x + y > size || diffPos + x > diff.size() || extraPos + y > extra.size())
+            return std::nullopt;
+        if (oldPos + x > most || oldPos + x < least)
+            return std::nullopt;
+        for (wide k = 0; k < x; ++k) {
+            const wide o = oldPos + k;
+            const quint8 base = o >= 0 && o < old.size() ? quint8(old[qsizetype(o)]) : 0;
+            out[qsizetype(newPos + k)] = char(quint8(base + quint8(diff[qsizetype(diffPos + k)])));
+        }
+        newPos += x;
+        diffPos += x;
+        for (wide k = 0; k < y; ++k)
+            out[qsizetype(newPos + k)] = extra[qsizetype(extraPos + k)];
+        newPos += y;
+        extraPos += y;
+        oldPos += x + z;
+        if (oldPos > most || oldPos < least)
+            return std::nullopt;
+    }
+    if (newPos != size)
+        return std::nullopt;
+    return out;
+}
+
+int patches = 0;
 #ifdef HAVE_REDESIGN_BYTES
 int compared = 0;
 #endif
 
-// The new file, or nothing when the patch is refused. Where the Rust
-// decoder is linked it is asked too, and must answer the same.
+// The new file, or nothing when the patch is refused: by the decoder, which
+// must answer as the rules written the long way do. Where the Rust decoder
+// is linked it is asked too, and must answer the same.
 std::optional<QByteArray> patched(const QByteArray &old, const QByteArray &control, const QByteArray &diff,
                                   const QByteArray &extra, qint64 size)
 {
     QByteArray out;
     const bool whole = bspatch(old, control, diff, extra, size, out);
+    const std::optional<QByteArray> want = slow(old, control, diff, extra, size);
+    ++patches;
+    ++checks;
+    if (want.has_value() != whole || (whole && *want != out)) {
+        std::fprintf(stderr, "FAIL: the decoder answers otherwise than the rules written the long way (old %lld, "
+                             "control %lld, diff %lld, extra %lld, new %lld; it says %d)\n", (long long)old.size(),
+                     (long long)control.size(), (long long)diff.size(), (long long)extra.size(), (long long)size,
+                     int(whole));
+        ++failures;
+    }
 #ifdef HAVE_REDESIGN_BYTES
     QByteArray other;
     const bool same = bspatchRust(old, control, diff, extra, size, other) == whole && (!whole || other == out);
@@ -252,9 +302,11 @@ int main(int argc, char **argv)
     CHECK(refused("abcdefgh", triples({ { 4, 0, 0 }, { 2, most - 1, 0 } }), zeros, zeros, 8));
     // (the shape that did write past the end: a first triple had taken some
     // of the extra, or of the difference, so the sum with what was taken
-    // went round as well and every comparison passed)
+    // went round as well and every comparison passed. The second one puts
+    // the place in the old file back at its start, so that nothing but the
+    // comparison of the count stands before the copy.)
     CHECK(refused("abcdefgh", triples({ { 0, 4, 0 }, { 0, most - 3, 0 } }), zeros, zeros, 8));
-    CHECK(refused("abcdefgh", triples({ { 4, 0, 0 }, { most - 3, 0, 0 } }), zeros, zeros, 8));
+    CHECK(refused("abcdefgh", triples({ { 4, 0, -4 }, { most - 3, 0, 0 } }), zeros, zeros, 8));
     // more than the difference or the extra holds
     CHECK(refused("abcd", triples({ { 4, 0, 0 } }), zeros.left(3), {}, 4));
     CHECK(refused("abcd", triples({ { 0, 4, 0 } }), {}, zeros.left(3), 4));
@@ -313,11 +365,8 @@ int main(int argc, char **argv)
             if (round % 8 == 3 && extraSize > 0)
                 --extraSize;
             const QByteArray diff = dice.bytes(qsizetype(diffSize)), extra = dice.bytes(qsizetype(extraSize));
-            const std::optional<QByteArray> out = patched(old, control, diff, extra, size);
-            if (out) {
+            if (patched(old, control, diff, extra, size))
                 ++whole;
-                CHECK(out->size() == size);
-            }
             // a cut of each part, and a changed byte of the control block
             if (round % 16 == 0) {
                 for (qsizetype cut = 0; cut < control.size(); cut += 5)
@@ -361,9 +410,11 @@ int main(int argc, char **argv)
         CHECK(block(large.constData(), large.size(), 0, large.size()).isEmpty());
     }
 
+    std::printf("update-delta: %d patches, each against the rules written the long way\n", patches);
+    CHECK(patches > 6000);
 #ifdef HAVE_REDESIGN_BYTES
-    std::printf("update-delta: the Rust decoder compared with the C++ one on %d patches\n", compared);
-    CHECK(compared > 6000);
+    std::printf("update-delta: the Rust decoder compared with the C++ one on %d of them\n", compared);
+    CHECK(compared == patches);
 #else
     std::printf("update-delta: built without the Rust library, the C++ decoder alone\n");
 #endif

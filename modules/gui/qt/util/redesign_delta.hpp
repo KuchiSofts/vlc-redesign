@@ -34,7 +34,8 @@ bool bspatch(const QByteArray &old, const QByteArray &control, const QByteArray 
 
 #ifdef HAVE_REDESIGN_BYTES
 // The same by the Rust library (rd_bspatch of redesign_bytes.h). The tests
-// compare the two; the updater does not call this one yet.
+// compare the two; the updater does not call this one yet. out is another
+// array than the four it reads.
 bool bspatchRust(const QByteArray &old, const QByteArray &control, const QByteArray &diff,
                  const QByteArray &extra, qint64 size, QByteArray &out);
 #endif

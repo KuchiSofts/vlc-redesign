@@ -40,6 +40,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - macOS (Apple silicon and Intel) builds with the Rust readers too, with the runner's stable Rust and the
   Mac's own target. The proof program, now `update-delta-native.c` (it builds on Windows and on macOS),
   runs with `--self` on both Mac runners after the build.
+- Linux (x86_64 and ARM64: the AppImage, the .deb, the .rpm, the folder and the Flatpak made from it) builds
+  with the Rust readers too, with Ubuntu's own Rust 1.91 (`rustc-1.91`, `cargo-1.91` in the build image):
+  nothing downloaded from outside the distribution. The proof program runs with `--self` on both Linux
+  runners. The Flathub manifest, which builds VLC from its source, keeps the C++ readers.
 - In the fuzz test, two readers of the same bytes that answer differently now fail the run as a crash does
   (the zip directory, the patch of an update); it was a note that left the run passed.
 - VideoLAN's master merged up to `6aecca3838` (2026-12-21, 1 commit, read before the merge): three lines of

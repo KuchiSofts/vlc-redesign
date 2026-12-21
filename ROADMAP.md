@@ -47,7 +47,7 @@ each reviewed before it is taken.
   internet stations to browse, or a list of one's own station links); a setting, off by default
 - 🟡 The readers of other people's data in Rust, one at a time, each compared with the C++ it replaces: the zip
   of subtitle archives first, in the Windows x86_64 build since 0.9.15; then the decoder of the small
-  updates, tried first with the C++ one behind it; both in the Windows ARM64 and macOS builds too. No
+  updates, tried first with the C++ one behind it; both in every Windows, macOS and Linux package. No
   change to what you see
 - 📋 A video started part-way with `--start-time`: the times count from that point, and the gaps between
   chapters on the seek bar then sit at the wrong places (seen with and without the time scale): to compare

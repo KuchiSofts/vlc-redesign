@@ -3652,7 +3652,15 @@ downloads a crate.
 2. ✅ (12-20, PR #369, released in 0.9.15) The CI: the unit and fuzz tests with the library (cargo on the
    runner), the Windows x86_64 build with the option on (its image has cargo and the target). In the app, that
    build took the same subtitle, byte for byte, out of a real zip archive as a build without the library.
-3. 🟡 The other targets, one at a time: Linux (the images have no Rust yet) is left.
+3. ✅ The other targets, one at a time.
+   - 🟡 (12-21) Linux: the build image (`linux-qt68.Dockerfile`) installs Ubuntu 24.04's own `rustc-1.91` and
+     `cargo-1.91` (signed by the distribution, no rustup, nothing run from a download), and `linux-qt68.sh` puts
+     `/usr/lib/rust-1.91/bin` first in PATH and adds `--enable-redesign-bytes` (configure's target: the
+     runner's `-unknown-linux-gnu`; `RUSTUP_TOOLCHAIN` is then unused). The Flatpak is packed from the same
+     tarball, so it has the readers too; the Flathub manifest (`linux-packages.sh`), which builds VLC from its
+     source, keeps the C++ ones. Each Linux runner (x86_64, ARM64) runs `update-delta-native.c --self`. Tried
+     here in the image with the packages added: the crate builds, its 24 tests pass, `--self` passes as the
+     image's normal user. The packages themselves: this pull request's CI.
    - 🟡 (12-21) macOS: `macos-build.sh` adds `--enable-redesign-bytes` when rustup's stable toolchain has the
      Mac's target (`aarch64-apple-darwin` on Apple silicon, `x86_64-apple-darwin` on Intel; each runner builds
      its own, so the host target is enough), and fails without it unless `REDESIGN_BYTES=off`. The proof

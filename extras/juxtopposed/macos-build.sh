@@ -124,6 +124,9 @@ fi
 # The environment of upstream's macOS build (extras/package/macosx):
 # Xcode's compilers, the SDK, the symbols missing on old macOS versions
 export VLC_FORCE_KERNELVERSION=19       # the triplet of VideoLAN's prebuilt contribs
+# (where cargo and rustup are, read before upstream's environment narrows PATH:
+# GitHub's Macs have them, but not in a folder of that PATH)
+rust_bin=$(dirname "$(command -v cargo 2> /dev/null || echo "${CARGO_HOME:-$HOME/.cargo}/bin/cargo")")
 # shellcheck source=/dev/null
 source "$root/extras/package/macosx/env.build.sh" "none"
 HOST_ARCH=$host_arch
@@ -244,7 +247,37 @@ cd "$root"
 [ -x configure ] || run bootstrap ./bootstrap
 mkdir -p "$build/vlc"
 cd "$build/vlc"
-if [ ! -f Makefile ] || [ "$root/configure" -nt Makefile ]; then
+# The Rust readers of bytes from other people (redesign-bytes), as on Windows
+# since 0.9.15 and 0.9.16: with the stable toolchain of rustup (the root of the
+# tree asks for nightly, for VideoLAN's Rust modules) and this Mac's own
+# target, which configure names too. REDESIGN_BYTES=off builds without them
+# (the C++ readers).
+redesign_bytes=
+if [ "${REDESIGN_BYTES:-on}" != off ]; then
+    case "$host_arch" in
+        aarch64) rust_target=aarch64-apple-darwin ;;
+        *) rust_target=x86_64-apple-darwin ;;
+    esac
+    PATH="$PATH:$rust_bin"
+    # (the list read whole first: with pipefail, a grep -q that stops early
+    # would fail rustup's write of the lines after it)
+    rust_targets=$(command -v cargo > /dev/null 2>&1 && RUSTUP_TOOLCHAIN=stable rustup target list --installed 2> /dev/null || true)
+    if printf '%s\n' "$rust_targets" | grep -x "$rust_target" > /dev/null; then
+        redesign_bytes=--enable-redesign-bytes
+        echo "redesign-bytes: on, $rust_target ($(RUSTUP_TOOLCHAIN=stable cargo --version))"
+    else
+        echo "cargo: $(command -v cargo || echo none), rustup: $(command -v rustup || echo none), looked in $rust_bin" >&2
+        echo "the stable toolchain's targets: ${rust_targets:-none}" >&2
+        die "no stable Rust with the $rust_target target (REDESIGN_BYTES=off builds with the C++ readers)"
+    fi
+else
+    echo "redesign-bytes: off (the C++ readers)"
+fi
+# (configure again when the option is not the one the tree was configured with)
+configured_bytes=
+[ -x config.status ] && ./config.status --config 2> /dev/null | grep -q -- --enable-redesign-bytes \
+    && configured_bytes=--enable-redesign-bytes
+if [ ! -f Makefile ] || [ "$root/configure" -nt Makefile ] || [ "$configured_bytes" != "$redesign_bytes" ]; then
     # upstream's options (configure.sh), then the redesign's, which win:
     # the Qt interface and not the macosx one (whose priority is higher),
     # no Sparkle (its feed is VideoLAN's: it would offer VLC), libcurl of
@@ -264,7 +297,7 @@ if [ ! -f Makefile ] || [ "$root/configure" -nt Makefile ]; then
         --with-macosx-sdk="$SDKROOT" --with-macosx-version-min="$MIN_MACOS" \
         --disable-debug --disable-branch-protection \
         --disable-macosx --disable-sparkle --disable-skins2 --disable-ncurses \
-        --enable-qt --enable-nls $( [ -n "$iptv" ] || echo --disable-iptv ) \
+        --enable-qt --enable-nls $( [ -n "$iptv" ] || echo --disable-iptv ) $redesign_bytes \
         QMAKE6="$qtdir/bin/qmake6" \
         QT_LIBCURL_CFLAGS="-I$SDKROOT/usr/include" QT_LIBCURL_LIBS="-lcurl"
 fi

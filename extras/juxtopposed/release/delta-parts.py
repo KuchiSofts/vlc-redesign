@@ -1,7 +1,7 @@
 # Copyright (C) 2026 VLC authors and VideoLAN
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Unpacks the three parts of every patch of a .vrdelta (see make-delta.py) into
-files, for extras/juxtopposed/update-delta-windows.c, which applies them with
+files, for extras/juxtopposed/update-delta-native.c, which applies them with
 the Rust decoder as it is built for Windows.
 
   python delta-parts.py <delta> <out folder>

@@ -1,6 +1,6 @@
 # Install and update
 
-VLC Redesign 0.9.14 is released for **Windows**, **Linux** and **macOS**, every file on the
+VLC Redesign 0.9.15 is released for **Windows**, **Linux** and **macOS**, every file on the
 [latest release](https://github.com/KuchiSofts/vlc-redesign/releases/latest). The apps for **Android** (phones,
 tablets and TV) and **Samsung TVs** stay at 0.9.8, on the
 [0.9.8 release](https://github.com/KuchiSofts/vlc-redesign/releases/tag/v0.9.8).
@@ -25,7 +25,7 @@ updates and uninstalling, then Linux, macOS, Android and Samsung TVs.
 
 ## The release files
 
-The files of version 0.9.14 ([release page](https://github.com/KuchiSofts/vlc-redesign/releases/tag/v0.9.14)), an
+The files of version 0.9.15 ([release page](https://github.com/KuchiSofts/vlc-redesign/releases/tag/v0.9.15)), an
 update release of the desktop apps, with every package. Their sizes are on the release page. The Android app and
 the Samsung TV app are unchanged: their files are the ones of 0.9.8.
 
@@ -33,13 +33,13 @@ the Samsung TV app are unchanged: their files are the ones of 0.9.8.
 
 | File | What it is |
 |---|---|
-| `vlc-redesign-0.9.14-win64-setup.exe` | **The installer.** Recommended: no administrator rights, a Start menu entry, file types, small updates. Every release has it, update releases too: a copy installed for every user updates with it. |
-| `vlc-redesign-0.9.14-win64.zip` | **The portable copy**: unzip anywhere and run `vlc.exe`. |
-| `vlc-redesign-0.9.14-winarm64-setup.exe` | **The installer for Windows 11 on ARM64** (see [Windows on ARM64](#windows-on-arm64)). |
-| `vlc-redesign-0.9.14-winarm64.zip` | **The portable copy for Windows 11 on ARM64.** |
-| `vlc-redesign-0.9.14-delta-from-0.9.12.vrdelta` | The small update, used by the app itself (see [Small updates](#small-updates)): one a release, from the release before it. |
-| `vlc-redesign-0.9.14-winarm64-delta-from-0.9.12.vrdelta` | The small update of Windows on ARM64. |
-| `vlc-redesign-0.9.14-source.tar.gz` | The source code of this release. |
+| `vlc-redesign-0.9.15-win64-setup.exe` | **The installer.** Recommended: no administrator rights, a Start menu entry, file types, small updates. Every release has it, update releases too: a copy installed for every user updates with it. |
+| `vlc-redesign-0.9.15-win64.zip` | **The portable copy**: unzip anywhere and run `vlc.exe`. |
+| `vlc-redesign-0.9.15-winarm64-setup.exe` | **The installer for Windows 11 on ARM64** (see [Windows on ARM64](#windows-on-arm64)). |
+| `vlc-redesign-0.9.15-winarm64.zip` | **The portable copy for Windows 11 on ARM64.** |
+| `vlc-redesign-0.9.15-delta-from-0.9.14.vrdelta` | The small update, used by the app itself (see [Small updates](#small-updates)): one a release, from the release before it. |
+| `vlc-redesign-0.9.15-winarm64-delta-from-0.9.14.vrdelta` | The small update of Windows on ARM64. |
+| `vlc-redesign-0.9.15-source.tar.gz` | The source code of this release. |
 | `SHA256SUMS.txt` | The SHA-256 of every file of the release, to check a download. |
 | `SHA256SUMS.txt.sig` | The signature of `SHA256SUMS.txt`: from 0.4.0 on, the app installs only an update whose list is signed. |
 
@@ -47,8 +47,8 @@ You never need to download a `.vrdelta` file yourself: the app picks the one for
 
 ### Windows on ARM64
 
-On a Windows 11 PC with an ARM64 processor (Snapdragon), take `vlc-redesign-0.9.14-winarm64-setup.exe` (or the
-portable `vlc-redesign-0.9.14-winarm64.zip`): a native ARM64 build, not the x64 one run in emulation. It installs and
+On a Windows 11 PC with an ARM64 processor (Snapdragon), take `vlc-redesign-0.9.15-winarm64-setup.exe` (or the
+portable `vlc-redesign-0.9.15-winarm64.zip`): a native ARM64 build, not the x64 one run in emulation. It installs and
 works like the x64 build. Its first release was 0.4.1; from 0.5.1 on, the app updates it with small updates as on x64. It was tested on GitHub's ARM64 Windows runner (the window
 opens, a clip plays to its end, the installer installs, starts, plays and uninstalls), not yet by hand on an ARM64
 PC.
@@ -57,23 +57,23 @@ PC.
 
 | File | What it is |
 |---|---|
-| [`vlc-redesign_0.9.14_amd64.deb`](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.14/vlc-redesign_0.9.14_amd64.deb) | **For Ubuntu 24.04 and later and Debian 13.** Installs in `/opt/vlc-redesign`, the command `vlc-redesign`. |
-| [`vlc-redesign-livetv_0.9.14_amd64.deb`](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.14/vlc-redesign-livetv_0.9.14_amd64.deb) | The Live TV add-on for the .deb (optional). |
-| [`vlc-redesign-0.9.14-1.x86_64.rpm`](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.14/vlc-redesign-0.9.14-1.x86_64.rpm) | **For Fedora 39 and later.** Installs in `/opt/vlc-redesign`, the command `vlc-redesign`. |
-| [`vlc-redesign-livetv-0.9.14-1.x86_64.rpm`](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.14/vlc-redesign-livetv-0.9.14-1.x86_64.rpm) | The Live TV add-on for the .rpm (optional). |
-| `vlc-redesign-0.9.14-x86_64.AppImage` | **One file for any distribution with glibc 2.38 or later** (Arch among them), with its `.zsync`. |
-| `vlc-redesign-0.9.14-linux-x86_64.tar.xz` | A folder to run from, nothing installed. |
-| [`vlc-redesign-0.9.14-x86_64.flatpak`](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.14/vlc-redesign-0.9.14-x86_64.flatpak) | **A Flatpak** (its runtime comes from Flathub): `flatpak install --user ./vlc-redesign-0.9.14-x86_64.flatpak`. |
+| [`vlc-redesign_0.9.15_amd64.deb`](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.15/vlc-redesign_0.9.15_amd64.deb) | **For Ubuntu 24.04 and later and Debian 13.** Installs in `/opt/vlc-redesign`, the command `vlc-redesign`. |
+| [`vlc-redesign-livetv_0.9.15_amd64.deb`](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.15/vlc-redesign-livetv_0.9.15_amd64.deb) | The Live TV add-on for the .deb (optional). |
+| [`vlc-redesign-0.9.15-1.x86_64.rpm`](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.15/vlc-redesign-0.9.15-1.x86_64.rpm) | **For Fedora 39 and later.** Installs in `/opt/vlc-redesign`, the command `vlc-redesign`. |
+| [`vlc-redesign-livetv-0.9.15-1.x86_64.rpm`](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.15/vlc-redesign-livetv-0.9.15-1.x86_64.rpm) | The Live TV add-on for the .rpm (optional). |
+| `vlc-redesign-0.9.15-x86_64.AppImage` | **One file for any distribution with glibc 2.38 or later** (Arch among them), with its `.zsync`. |
+| `vlc-redesign-0.9.15-linux-x86_64.tar.xz` | A folder to run from, nothing installed. |
+| [`vlc-redesign-0.9.15-x86_64.flatpak`](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.15/vlc-redesign-0.9.15-x86_64.flatpak) | **A Flatpak** (its runtime comes from Flathub): `flatpak install --user ./vlc-redesign-0.9.15-x86_64.flatpak`. |
 | `SHA256SUMS.txt` | The SHA-256 of every file of the release, signed by the project, to check a download. |
 
 **macOS** (12 Monterey or later):
 
 | File | What it is |
 |---|---|
-| `vlc-redesign-0.9.14-macos-arm64.dmg` | **For a Mac with Apple Silicon.** |
-| `vlc-redesign-0.9.14-macos-x86_64.dmg` | **For a Mac with an Intel processor.** |
-| `vlc-redesign-0.9.14-macos-arm64.app.zip` | The app itself (Apple Silicon), which the app downloads to update in place (from 0.8.1 on). Install from the `.dmg`. |
-| `vlc-redesign-0.9.14-macos-x86_64.app.zip` | The same for Intel. |
+| `vlc-redesign-0.9.15-macos-arm64.dmg` | **For a Mac with Apple Silicon.** |
+| `vlc-redesign-0.9.15-macos-x86_64.dmg` | **For a Mac with an Intel processor.** |
+| `vlc-redesign-0.9.15-macos-arm64.app.zip` | The app itself (Apple Silicon), which the app downloads to update in place (from 0.8.1 on). Install from the `.dmg`. |
+| `vlc-redesign-0.9.15-macos-x86_64.app.zip` | The same for Intel. |
 
 **Android** (5.0 or later):
 
@@ -97,7 +97,7 @@ is out, and **Download** opens its page).
 > Windows SmartScreen may warn about an unknown publisher the first time, because the releases are
 > not code-signed yet: see
 > [Troubleshooting and FAQ](Troubleshooting-and-FAQ#windows-protected-your-pc-smartscreen). To check a download, in
-> PowerShell: `Get-FileHash .\vlc-redesign-0.9.14-win64-setup.exe`, and compare with `SHA256SUMS.txt`.
+> PowerShell: `Get-FileHash .\vlc-redesign-0.9.15-win64-setup.exe`, and compare with `SHA256SUMS.txt`.
 
 ## The installer
 
@@ -127,7 +127,7 @@ minute.*
 - The notice: *An unofficial build, not made or endorsed by VideoLAN. VLC and the cone logo are trademarks of
   VideoLAN. It installs next to an official VLC without touching it.*
 - Links to **Notice and licenses** (shown in the installer) and **Source code**.
-- *Version 0.9.14 · free software under the GNU GPL v2 or later.*
+- *Version 0.9.15 · free software under the GNU GPL v2 or later.*
 
 ### Options
 
@@ -243,8 +243,8 @@ that already has settings keeps them. These switches change that:
 Examples:
 
 ```
-vlc-redesign-0.9.14-win64-setup.exe /VERYSILENT /UILANG=he /SUBLANG=en
-vlc-redesign-0.9.14-win64-setup.exe /VERYSILENT /ALLUSERS /NOUPDATECHECK /NOONLINESUBS
+vlc-redesign-0.9.15-win64-setup.exe /VERYSILENT /UILANG=he /SUBLANG=en
+vlc-redesign-0.9.15-win64-setup.exe /VERYSILENT /ALLUSERS /NOUPDATECHECK /NOONLINESUBS
 ```
 
 On a Setup that shows its pages, `/UILANG=` and `/SUBLANG=` preselect the lists, `/LEFTTORIGHT` starts the
@@ -278,10 +278,10 @@ updates** in **⋯ → About VLC**. When one is out, a card offers it:
 
 | Card | Buttons |
 |---|---|
-| *VLC Redesign 0.9.14 is available* · *You have 0.9.13.* | **What's new**, **Skip**, **Update now** with the size of the download (or **Download**) |
-| *Downloading VLC Redesign 0.9.14… 40%* · *Only what changed: keep watching, it's checked in the background.* | **×** (cancels) |
-| *Preparing VLC Redesign 0.9.14…* | |
-| *VLC Redesign 0.9.14 is ready* · *It takes a few seconds: restart now, or it's done when you close VLC Redesign.* | **Restart now**, **Later** |
+| *VLC Redesign 0.9.15 is available* · *You have 0.9.14.* | **What's new**, **Skip**, **Update now** with the size of the download (or **Download**) |
+| *Downloading VLC Redesign 0.9.15… 40%* · *Only what changed: keep watching, it's checked in the background.* | **×** (cancels) |
+| *Preparing VLC Redesign 0.9.15…* | |
+| *VLC Redesign 0.9.15 is ready* · *It takes a few seconds: restart now, or it's done when you close VLC Redesign.* | **Restart now**, **Later** |
 | *Couldn't update* and why | **Retry**, **Release page** |
 
 **Skip** hides that version from the daily check; a newer one, or **Check for updates** by hand, shows it again.
@@ -347,11 +347,11 @@ program goes in `/opt/vlc-redesign`, the command is `vlc-redesign`, and the menu
 
 | Your system | x86_64 (most PCs) | ARM64 |
 |---|---|---|
-| Ubuntu 24.04 or later, Debian 13 | `vlc-redesign_0.9.14_amd64.deb` (+ `vlc-redesign-livetv_0.9.14_amd64.deb`) | `vlc-redesign_0.9.14_arm64.deb` (+ `vlc-redesign-livetv_0.9.14_arm64.deb`) |
-| Fedora 39 or later | `vlc-redesign-0.9.14-1.x86_64.rpm` (+ `vlc-redesign-livetv-0.9.14-1.x86_64.rpm`) | `vlc-redesign-0.9.14-1.aarch64.rpm` (+ `vlc-redesign-livetv-0.9.14-1.aarch64.rpm`) |
-| Any other distribution with glibc 2.38 or later (Arch…) | `vlc-redesign-0.9.14-x86_64.AppImage` | `vlc-redesign-0.9.14-aarch64.AppImage` |
-| A folder to run from, nothing installed | `vlc-redesign-0.9.14-linux-x86_64.tar.xz` | `vlc-redesign-0.9.14-linux-aarch64.tar.xz` |
-| Any distribution with Flatpak | `vlc-redesign-0.9.14-x86_64.flatpak` | `vlc-redesign-0.9.14-aarch64.flatpak` |
+| Ubuntu 24.04 or later, Debian 13 | `vlc-redesign_0.9.15_amd64.deb` (+ `vlc-redesign-livetv_0.9.15_amd64.deb`) | `vlc-redesign_0.9.15_arm64.deb` (+ `vlc-redesign-livetv_0.9.15_arm64.deb`) |
+| Fedora 39 or later | `vlc-redesign-0.9.15-1.x86_64.rpm` (+ `vlc-redesign-livetv-0.9.15-1.x86_64.rpm`) | `vlc-redesign-0.9.15-1.aarch64.rpm` (+ `vlc-redesign-livetv-0.9.15-1.aarch64.rpm`) |
+| Any other distribution with glibc 2.38 or later (Arch…) | `vlc-redesign-0.9.15-x86_64.AppImage` | `vlc-redesign-0.9.15-aarch64.AppImage` |
+| A folder to run from, nothing installed | `vlc-redesign-0.9.15-linux-x86_64.tar.xz` | `vlc-redesign-0.9.15-linux-aarch64.tar.xz` |
+| Any distribution with Flatpak | `vlc-redesign-0.9.15-x86_64.flatpak` | `vlc-redesign-0.9.15-aarch64.flatpak` |
 | Checksums | `SHA256SUMS.txt` | `SHA256SUMS.txt` |
 
 The ARM64 files are about the same size as the x86_64 ones. To check a download, in the folder of the files:
@@ -362,15 +362,15 @@ The ARM64 files are about the same size as the x86_64 ones. To check a download,
 In a terminal, in the folder of the downloads (ARM64: the same with the ARM64 file names):
 
 - **Ubuntu, Debian:**
-  `sudo apt install ./vlc-redesign_0.9.14_amd64.deb ./vlc-redesign-livetv_0.9.14_amd64.deb`
+  `sudo apt install ./vlc-redesign_0.9.15_amd64.deb ./vlc-redesign-livetv_0.9.15_amd64.deb`
 - **Fedora:**
-  `sudo dnf install ./vlc-redesign-0.9.14-1.x86_64.rpm ./vlc-redesign-livetv-0.9.14-1.x86_64.rpm`
-- **The AppImage:** `chmod +x vlc-redesign-0.9.14-x86_64.AppImage`, then run it
-  (`./vlc-redesign-0.9.14-x86_64.AppImage`).
-- **The folder:** `tar -xf vlc-redesign-0.9.14-linux-x86_64.tar.xz`, then run `vlc-redesign/vlc`.
+  `sudo dnf install ./vlc-redesign-0.9.15-1.x86_64.rpm ./vlc-redesign-livetv-0.9.15-1.x86_64.rpm`
+- **The AppImage:** `chmod +x vlc-redesign-0.9.15-x86_64.AppImage`, then run it
+  (`./vlc-redesign-0.9.15-x86_64.AppImage`).
+- **The folder:** `tar -xf vlc-redesign-0.9.15-linux-x86_64.tar.xz`, then run `vlc-redesign/vlc`.
 - **The Flatpak:** its runtime comes from Flathub, so add Flathub first (the command does nothing if you have it):
   `flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo`,
-  then `flatpak install --user ./vlc-redesign-0.9.14-x86_64.flatpak`. Start **VLC Redesign** from the menu, or
+  then `flatpak install --user ./vlc-redesign-0.9.15-x86_64.flatpak`. Start **VLC Redesign** from the menu, or
   `flatpak run org.kuchisofts.VLCRedesign`.
 
 After a .deb or .rpm, start **VLC Redesign** from the menu, or `vlc-redesign` in a terminal.
@@ -394,7 +394,7 @@ setting. The AppImage and the folder carry it, and so does the Flatpak: turn it 
 The AppImage updates itself from the app: **Update now** downloads the new AppImage, checks it against the release's
 `SHA256SUMS.txt` and puts it in its place. The .deb, .rpm, Flatpak and folder update by installing the new
 version's files: apt and dnf replace the older version, and the new Flatpak is installed with `--reinstall`
-(`flatpak install --user --reinstall ./vlc-redesign-0.9.14-x86_64.flatpak`).
+(`flatpak install --user --reinstall ./vlc-redesign-0.9.15-x86_64.flatpak`).
 
 ### Uninstalling
 
@@ -413,8 +413,8 @@ This Mac* shows its chip or processor):
 
 | Your Mac | File |
 |---|---|
-| Apple Silicon | `vlc-redesign-0.9.14-macos-arm64.dmg` |
-| Intel | `vlc-redesign-0.9.14-macos-x86_64.dmg` |
+| Apple Silicon | `vlc-redesign-0.9.15-macos-arm64.dmg` |
+| Intel | `vlc-redesign-0.9.15-macos-x86_64.dmg` |
 
 ### Installing
 

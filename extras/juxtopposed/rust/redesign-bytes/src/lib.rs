@@ -236,6 +236,16 @@ pub unsafe extern "C" fn rd_crc32(data: *const u8, size: usize) -> u32 {
     crc32(unsafe { core::slice::from_raw_parts(data, size) })
 }
 
+// The unwinding tables of compiler_builtins (the 128-bit division a C++ object
+// of the plugin may take from this library before the C compiler's own, as
+// the ARM64 build's Qt plugin does) name the personality routine of Rust's
+// standard library, which a library without it does not have. With
+// panic = "abort" nothing unwinds, so it is never called: an empty one ends
+// the link's search for it.
+#[cfg(all(not(test), panic = "abort"))]
+#[no_mangle]
+pub extern "C" fn rust_eh_personality() {}
+
 #[cfg(all(not(test), panic = "abort"))]
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {

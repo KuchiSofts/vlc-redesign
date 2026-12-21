@@ -35,6 +35,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   `update-delta-windows.c` with that library and runs it on its ARM64 Windows runner (`--self`: 4,000
   patches made by the program, whose new file is known before the decoder runs, and the ones that must be
   refused). With a decoder that is wrong on purpose, 2,998 of the 3,000 fail.
+  Its link needed an empty `rust_eh_personality` in the library: the Qt plugin took its 128-bit division
+  from the library's `compiler_builtins`, whose unwinding tables name it.
 - In the fuzz test, two readers of the same bytes that answer differently now fail the run as a crash does
   (the zip directory, the patch of an update); it was a note that left the run passed.
 - VideoLAN's master merged up to `6aecca3838` (2026-12-21, 1 commit, read before the merge): three lines of

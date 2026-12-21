@@ -15,6 +15,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Technical
+
+- Version 0.9.16 started (VLC_REDESIGN_VERSION).
+
 ## [0.9.15] · 2026-12-21
 
 An update release of the desktop apps (Android and the Samsung TV app stay at 0.9.8). The player's seek bar can
@@ -34,8 +38,9 @@ up to 2026-12-20; its new audio channels stay held back.
   `unit-tests.sh`). Run inside VLC with the Windows x64 build of its pull request: turned on and off while
   playing and kept over a restart; clips of 2 minutes, 20 minutes and 2 hours, chapters, a song (the
   waveform takes its place once drawn), the mini player (none there); light and dark, a right-to-left
-  layout, the interface at 125 % and 150 %; a click on a tick lands on its time. Not run on Linux or macOS,
-  nor in a high contrast theme. No item of it exists while the setting is off.
+  layout, the interface at 125 % and 150 %; a click on a tick lands on its time. On Linux, the release's
+  x86_64 AppImage on Xvfb: the scale with chapters, and a real click on a tick. Not run on macOS, nor in a
+  high contrast theme. No item of it exists while the setting is off.
 - The Expand/Collapse button of the effects panels is named for assistive tools by the text it shows. Its
   two own texts leave and the new setting's name comes in: po/redesign has 2,190 texts (2,191 before).
 - VideoLAN's master merged up to `1a12bfb121` (2026-12-20, 1 commit, read before the merge): builds made

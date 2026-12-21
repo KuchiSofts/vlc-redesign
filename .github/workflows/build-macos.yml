@@ -119,6 +119,20 @@ jobs:
       - name: Build
         run: bash extras/juxtopposed/macos-build.sh -a ${{ matrix.arch }} -b "$BUILD_DIR" -o "$OUT_DIR"
 
+      # The Rust library of the package (redesign-bytes) as it is built for
+      # this Mac, in a program of its own: the unit and fuzz tests link the
+      # library built for Linux x86_64. Patches the program makes, whose new
+      # file is known before the decoder runs, and the ones to refuse.
+      - name: The Rust decoder on this Mac
+        run: |
+          export PATH="$PATH:${CARGO_HOME:-$HOME/.cargo}/bin"
+          crate=extras/juxtopposed/rust/redesign-bytes
+          (cd "$crate" && CARGO_TARGET_DIR="$RUNNER_TEMP/rust-check" RUSTUP_TOOLCHAIN=stable \
+            cargo build --release --offline --locked)
+          cc -O2 -Wall -Wextra -Werror -I"$crate" extras/juxtopposed/update-delta-native.c \
+            "$RUNNER_TEMP/rust-check/release/libredesign_bytes.a" -o "$RUNNER_TEMP/update-delta-native"
+          "$RUNNER_TEMP/update-delta-native" --self
+
       - name: Compiler cache used
         if: always()
         run: command -v ccache > /dev/null && ccache --show-stats || true

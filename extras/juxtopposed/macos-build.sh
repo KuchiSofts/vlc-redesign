@@ -244,6 +244,28 @@ cd "$root"
 [ -x configure ] || run bootstrap ./bootstrap
 mkdir -p "$build/vlc"
 cd "$build/vlc"
+# The Rust readers of bytes from other people (redesign-bytes), as on Windows
+# since 0.9.15 and 0.9.16: with the stable toolchain of rustup (the root of the
+# tree asks for nightly, for VideoLAN's Rust modules) and this Mac's own
+# target, which configure names too. REDESIGN_BYTES=off builds without them
+# (the C++ readers).
+redesign_bytes=
+if [ "${REDESIGN_BYTES:-on}" != off ]; then
+    case "$host_arch" in
+        aarch64) rust_target=aarch64-apple-darwin ;;
+        *) rust_target=x86_64-apple-darwin ;;
+    esac
+    PATH="$PATH:${CARGO_HOME:-$HOME/.cargo}/bin"
+    if command -v cargo > /dev/null 2>&1 \
+       && RUSTUP_TOOLCHAIN=stable rustup target list --installed 2> /dev/null | grep -qx "$rust_target"; then
+        redesign_bytes=--enable-redesign-bytes
+        echo "redesign-bytes: on, $rust_target ($(RUSTUP_TOOLCHAIN=stable cargo --version))"
+    else
+        die "no stable Rust with the $rust_target target (REDESIGN_BYTES=off builds with the C++ readers)"
+    fi
+else
+    echo "redesign-bytes: off (the C++ readers)"
+fi
 if [ ! -f Makefile ] || [ "$root/configure" -nt Makefile ]; then
     # upstream's options (configure.sh), then the redesign's, which win:
     # the Qt interface and not the macosx one (whose priority is higher),
@@ -264,7 +286,7 @@ if [ ! -f Makefile ] || [ "$root/configure" -nt Makefile ]; then
         --with-macosx-sdk="$SDKROOT" --with-macosx-version-min="$MIN_MACOS" \
         --disable-debug --disable-branch-protection \
         --disable-macosx --disable-sparkle --disable-skins2 --disable-ncurses \
-        --enable-qt --enable-nls $( [ -n "$iptv" ] || echo --disable-iptv ) \
+        --enable-qt --enable-nls $( [ -n "$iptv" ] || echo --disable-iptv ) $redesign_bytes \
         QMAKE6="$qtdir/bin/qmake6" \
         QT_LIBCURL_CFLAGS="-I$SDKROOT/usr/include" QT_LIBCURL_LIBS="-lcurl"
 fi

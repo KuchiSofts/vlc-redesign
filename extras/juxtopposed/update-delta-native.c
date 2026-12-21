@@ -1,8 +1,9 @@
 /* Copyright (C) 2026 VLC authors and VideoLAN. GPL version 2 or later.
  *
  * The Rust decoder of a small update's patches (rd_bspatch of redesign-bytes)
- * as it is built for Windows, run on Windows: the unit and fuzz tests link
- * the library built for Linux. Every patch of a published .vrdelta, whose
+ * as it is built for a package's own system, run there: the unit and fuzz
+ * tests link the library built for Linux x86_64. Windows (x64, ARM64) and
+ * macOS (Apple silicon, Intel). Every patch of a published .vrdelta, whose
  * parts release/delta-parts.py unpacked, is applied and compared with the
  * file of the release it makes; then the small cases and the patches that
  * must be refused. No Qt: nothing but the library and the C library.
@@ -11,19 +12,26 @@
  *   (in extras/juxtopposed/rust/redesign-bytes, in the Windows build image)
  *   RUSTUP_TOOLCHAIN=stable cargo build --release --offline --locked --target x86_64-pc-windows-gnu
  *   x86_64-w64-mingw32-gcc -O2 -Wall -Wextra -static -Iextras/juxtopposed/rust/redesign-bytes \
- *       extras/juxtopposed/update-delta-windows.c \
- *       <target>/x86_64-pc-windows-gnu/release/libredesign_bytes.a -o update-delta-windows.exe
+ *       extras/juxtopposed/update-delta-native.c \
+ *       <target>/x86_64-pc-windows-gnu/release/libredesign_bytes.a -o update-delta-native.exe
  *   (on Windows)
- *   update-delta-windows.exe parts <folder of the old version> <folder of the new version>
+ *   update-delta-native.exe parts <folder of the old version> <folder of the new version>
  *
  * With --self it needs no files: patches made here, whose new file is known
- * before the decoder runs, then the small cases. The CI runs it so on an
- * ARM64 Windows runner, where no other test of the library runs.
+ * before the decoder runs, then the small cases. The CI runs it so on the
+ * ARM64 Windows runner and on both Mac runners, where no other test of the
+ * library runs:
+ *   cc -O2 -Wall -Wextra -Werror -Iextras/juxtopposed/rust/redesign-bytes \
+ *       extras/juxtopposed/update-delta-native.c <target>/release/libredesign_bytes.a -o update-delta-native
+ *   ./update-delta-native --self
  */
 #include "redesign_bytes.h"
 
 #include <inttypes.h>
 #include <stdio.h>
+#ifndef _WIN32
+# include <sys/types.h>
+#endif
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
@@ -33,9 +41,15 @@ static unsigned char *read_file(const char *path, size_t *size)
     FILE *f = fopen(path, "rb");
     if (!f)
         return NULL;
-    fseek(f, 0, SEEK_END);
+#ifdef _WIN32
+    _fseeki64(f, 0, SEEK_END);
     const long long length = _ftelli64(f);
-    fseek(f, 0, SEEK_SET);
+    _fseeki64(f, 0, SEEK_SET);
+#else
+    fseeko(f, 0, SEEK_END);
+    const long long length = (long long)ftello(f);
+    fseeko(f, 0, SEEK_SET);
+#endif
     unsigned char *data = malloc(length > 0 ? (size_t)length : 1);
     if (!data || fread(data, 1, (size_t)length, f) != (size_t)length) {
         fclose(f);
@@ -161,8 +175,8 @@ int main(int argc, char **argv)
         return small_cases(wrong, 1);
     }
     if (argc != 4) {
-        fprintf(stderr, "usage: update-delta-windows <parts> <old folder> <new folder>\n"
-                        "       update-delta-windows --self\n");
+        fprintf(stderr, "usage: update-delta-native <parts> <old folder> <new folder>\n"
+                        "       update-delta-native --self\n");
         return 2;
     }
     char path[2048], line[2048];

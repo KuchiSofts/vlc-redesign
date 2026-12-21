@@ -248,9 +248,9 @@ jobs:
             CARGO_TARGET_DIR=/tmp/target RUSTUP_TOOLCHAIN=stable \
               cargo build --release --offline --locked --target aarch64-pc-windows-gnullvm
             aarch64-w64-mingw32-clang -O2 -Wall -Wextra -Werror -static -I/src/extras/juxtopposed/rust/redesign-bytes \
-              /src/extras/juxtopposed/update-delta-windows.c \
-              /tmp/target/aarch64-pc-windows-gnullvm/release/libredesign_bytes.a -o /out/update-delta-windows.exe'
-          test -s rust-check/update-delta-windows.exe
+              /src/extras/juxtopposed/update-delta-native.c \
+              /tmp/target/aarch64-pc-windows-gnullvm/release/libredesign_bytes.a -o /out/update-delta-native.exe'
+          test -s rust-check/update-delta-native.exe
 
       - name: Upload the Rust decoder check
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -316,7 +316,7 @@ jobs:
       - name: The Rust decoder on ARM64
         shell: pwsh
         run: |
-          ./rust-check/update-delta-windows.exe --self
+          ./rust-check/update-delta-native.exe --self
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Smoke test

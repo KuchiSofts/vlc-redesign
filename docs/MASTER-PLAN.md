@@ -3652,11 +3652,16 @@ downloads a crate.
 2. ✅ (12-20, PR #369, released in 0.9.15) The CI: the unit and fuzz tests with the library (cargo on the
    runner), the Windows x86_64 build with the option on (its image has cargo and the target). In the app, that
    build took the same subtitle, byte for byte, out of a real zip archive as a build without the library.
-3. 🟡 The other targets, one at a time: macOS (cargo on the runners, to check), Linux (the images have no Rust
-   yet).
+3. 🟡 The other targets, one at a time: Linux (the images have no Rust yet) is left.
+   - 🟡 (12-21) macOS: `macos-build.sh` adds `--enable-redesign-bytes` when rustup's stable toolchain has the
+     Mac's target (`aarch64-apple-darwin` on Apple silicon, `x86_64-apple-darwin` on Intel; each runner builds
+     its own, so the host target is enough), and fails without it unless `REDESIGN_BYTES=off`. The proof
+     program, renamed `update-delta-native.c` (`fseeko`/`ftello` beside Windows' `_fseeki64`/`_ftelli64`), is
+     built on each Mac runner after the package and run with `--self`. Tried here: it builds with `-Werror` and
+     passes on Linux with cc and on Windows with MinGW. The Macs themselves: this pull request's CI.
    - ✅ (12-21) Windows ARM64: `win64-docker.sh` turns the option on for it too, with configure's target
      `aarch64-pc-windows-gnullvm` (llvm-mingw; stable Rust 1.96 in the image, which has that target). Every
-     test of the library ran on x86_64, so the ARM64 build job also builds `update-delta-windows.c` against
+     test of the library ran on x86_64, so the ARM64 build job also builds `update-delta-native.c` against
      the library built for ARM64, and the ARM64 launch job runs it on GitHub's Windows 11 ARM runner with
      `--self`: 4,000 patches the program makes, 1,000 of them with at most three triples (a new file of random bytes; the difference taken against
      the old file's bytes, 0 before its start or past its end; so the file is known before the decoder
@@ -3697,7 +3702,7 @@ downloads a crate.
      `stageStep` itself are run by no test.
      Proved on Windows, where every comparison above had linked the library built for Linux: the library
      built for `x86_64-pc-windows-gnu` in the Windows build image, linked into a C program with no Qt
-     (`extras/juxtopposed/update-delta-windows.c`, the parts unpacked by `release/delta-parts.py`), run
+     (`extras/juxtopposed/update-delta-native.c`, the parts unpacked by `release/delta-parts.py`), run
      on Windows 11 over the 493 patches of the published 0.9.14 to 0.9.15 delta: each file byte for byte
      the file of the 0.9.15 package, each refused with one byte less room, the small cases and the
      refusals as on Linux; given the wrong old folder, it fails all 493.

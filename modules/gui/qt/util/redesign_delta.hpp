@@ -10,6 +10,7 @@
 #define VLC_REDESIGN_DELTA_HPP
 
 #include <QByteArray>
+#include <QString>
 
 // VLC Redesign: what a small update (a .vrdelta of make-delta.py) is made
 // of, read apart from the rest of the updater so that it is tested by
@@ -32,10 +33,32 @@ QByteArray block(const char *blobs, qsizetype available, qint64 offset, qint64 l
 bool bspatch(const QByteArray &old, const QByteArray &control, const QByteArray &diff,
              const QByteArray &extra, qint64 size, QByteArray &out);
 
+// SHA-256 of data in hex, as a delta names its files
+QString sha256Hex(const QByteArray &data);
+
+// A decoder of a patch: bspatch, or bspatchRust
+using Decoder = bool (*)(const QByteArray &old, const QByteArray &control, const QByteArray &diff,
+                         const QByteArray &extra, qint64 size, QByteArray &out);
+
+// A patched file as the updater asks for it. Where VLC is built with the
+// Rust library its decoder is the first: its file is kept when it is the
+// one the delta names (sha256, in hex), and digest then holds that
+// checksum, taken once. When the first decoder refuses the patch or makes
+// another file, the C++ decoder is asked, the only one up to 0.9.15, and
+// fellBack says so; digest is then empty and the caller checks the file.
+// False when no decoder makes a whole file.
+bool patched(const QByteArray &old, const QByteArray &control, const QByteArray &diff, const QByteArray &extra,
+             qint64 size, const QString &sha256, QByteArray &out, QString &digest, bool &fellBack);
+
+// The same with any first decoder (none: the C++ one alone), for the tests
+bool patchedBy(Decoder first, const QByteArray &old, const QByteArray &control, const QByteArray &diff,
+               const QByteArray &extra, qint64 size, const QString &sha256, QByteArray &out, QString &digest,
+               bool &fellBack);
+
 #ifdef HAVE_REDESIGN_BYTES
-// The same by the Rust library (rd_bspatch of redesign_bytes.h). The tests
-// compare the two; the updater does not call this one yet. out is another
-// array than the four it reads.
+// bspatch by the Rust library (rd_bspatch of redesign_bytes.h): the first
+// decoder of patched() in a build that has it. out is another array than the
+// four it reads.
 bool bspatchRust(const QByteArray &old, const QByteArray &control, const QByteArray &diff,
                  const QByteArray &extra, qint64 size, QByteArray &out);
 #endif

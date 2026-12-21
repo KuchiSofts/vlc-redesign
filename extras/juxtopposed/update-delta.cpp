@@ -103,7 +103,7 @@ int compared = 0;
 // The new file, or nothing when the patch is refused: by the decoder, which
 // must answer as the rules written the long way do. Where the Rust decoder
 // is linked it is asked too, and must answer the same.
-std::optional<QByteArray> patched(const QByteArray &old, const QByteArray &control, const QByteArray &diff,
+std::optional<QByteArray> decoded(const QByteArray &old, const QByteArray &control, const QByteArray &diff,
                                   const QByteArray &extra, qint64 size)
 {
     QByteArray out;
@@ -137,7 +137,7 @@ std::optional<QByteArray> patched(const QByteArray &old, const QByteArray &contr
 bool refused(const QByteArray &old, const QByteArray &control, const QByteArray &diff, const QByteArray &extra,
              qint64 size)
 {
-    return !patched(old, control, diff, extra, size).has_value();
+    return !decoded(old, control, diff, extra, size).has_value();
 }
 
 // Numbers that repeat from run to run (xorshift)
@@ -161,9 +161,25 @@ struct Dice
     }
 };
 
-QByteArray sha256Hex(const QByteArray &data)
+// Decoders that are wrong on purpose, to stand in the first place of patchedBy
+bool refuses(const QByteArray &, const QByteArray &, const QByteArray &, const QByteArray &, qint64, QByteArray &out)
 {
-    return QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex();
+    out = QByteArray("left over from a decoder that refused");
+    return false;
+}
+
+bool otherBytes(const QByteArray &, const QByteArray &, const QByteArray &, const QByteArray &, qint64 size,
+                QByteArray &out)
+{
+    out = QByteArray(qsizetype(size), 'x');
+    return true;
+}
+
+bool otherSize(const QByteArray &, const QByteArray &, const QByteArray &, const QByteArray &, qint64 size,
+               QByteArray &out)
+{
+    out = QByteArray(qsizetype(size) + 1, 'x');
+    return true;
 }
 
 // Every patch of a delta, applied to the files of the folder it starts from
@@ -208,7 +224,7 @@ int applyDelta(const char *deltaPath, const QString &folder)
             continue;
         }
         const QByteArray old = oldFile.readAll();
-        if (sha256Hex(old) != file.value(QLatin1String("old_sha256")).toString().toLatin1()) {
+        if (sha256Hex(old) != file.value(QLatin1String("old_sha256")).toString()) {
             std::fprintf(stderr, "FAIL %s: the folder holds another file than the delta starts from\n", qPrintable(path));
             ++wrong;
             continue;
@@ -217,7 +233,7 @@ int applyDelta(const char *deltaPath, const QString &folder)
         const QByteArray control = block(blobs, available, offset, c);
         const QByteArray diff = block(blobs, available, offset + c, d);
         const QByteArray extra = block(blobs, available, offset + c + d, e);
-        const QByteArray expected = file.value(QLatin1String("sha256")).toString().toLatin1();
+        const QString expected = file.value(QLatin1String("sha256")).toString();
         ++patches;
         bytes += size;
 
@@ -240,6 +256,24 @@ int applyDelta(const char *deltaPath, const QString &folder)
             ++wrong;
         }
 #endif
+        // as the updater asks for it: the file the delta names, with no need
+        // of the decoder behind the first
+        QByteArray asked;
+        QString digest;
+        bool fellBack = false;
+        const bool made = RedesignDelta::patched(old, control, diff, extra, size, expected, asked, digest, fellBack);
+        // (with the library, the checksum the first decoder's file was kept
+        // by; without it, none taken)
+#ifdef HAVE_REDESIGN_BYTES
+        const bool taken = digest == expected;
+#else
+        const bool taken = digest.isEmpty();
+#endif
+        if (!made || asked != out || fellBack || !taken) {
+            std::fprintf(stderr, "FAIL %s: not the file the updater asks for (the decoder behind used: %d)\n",
+                         qPrintable(path), int(fellBack));
+            ++wrong;
+        }
     }
     std::printf("%d patches, %.1f MB of new files, %d wrong\n", patches, bytes / 1048576.0, wrong);
     std::printf("C++ decoder: %.0f ms\n", cppTime / 1e6);
@@ -261,19 +295,19 @@ int main(int argc, char **argv)
     // ---- what a patch gives ---------------------------------------------
     // "hello" as it is, "XYZ" new, one byte of the old file passed over,
     // then "world" with one added to each letter
-    CHECK(patched("hello world", triples({ { 5, 3, 1 }, { 5, 0, 0 } }), QByteArray("\0\0\0\0\0\1\1\1\1\1", 10), "XYZ", 13)
+    CHECK(decoded("hello world", triples({ { 5, 3, 1 }, { 5, 0, 0 } }), QByteArray("\0\0\0\0\0\1\1\1\1\1", 10), "XYZ", 13)
           == QByteArray("helloXYZxpsme"));
     // a byte added past 255 wraps round
-    CHECK(patched(QByteArray("\xFF\x80", 2), triples({ { 2, 0, 0 } }), QByteArray("\x02\x80", 2), {}, 2)
+    CHECK(decoded(QByteArray("\xFF\x80", 2), triples({ { 2, 0, 0 } }), QByteArray("\x02\x80", 2), {}, 2)
           == QByteArray("\x01\x00", 2));
     // a place before the old file's start or past its end counts as 0
-    CHECK(patched("AB", triples({ { 0, 0, -2 }, { 6, 0, 0 } }), QByteArray("\1\2\3\4\5\6", 6), {}, 6)
+    CHECK(decoded("AB", triples({ { 0, 0, -2 }, { 6, 0, 0 } }), QByteArray("\1\2\3\4\5\6", 6), {}, 6)
           == QByteArray("\1\2" "DF" "\5\6", 6));
-    CHECK(patched({}, triples({ { 3, 0, 0 } }), "\7\x08\x09", {}, 3) == QByteArray("\7\x08\x09"));
+    CHECK(decoded({}, triples({ { 3, 0, 0 } }), "\7\x08\x09", {}, 3) == QByteArray("\7\x08\x09"));
     // an empty patch makes an empty file only
-    CHECK(patched("old", {}, {}, {}, 0) == QByteArray());
+    CHECK(decoded("old", {}, {}, {}, 0) == QByteArray());
     CHECK(refused("old", {}, {}, {}, 1));
-    CHECK(patched("old", triples({ { 0, 0, 0 } }), {}, {}, 0) == QByteArray());
+    CHECK(decoded("old", triples({ { 0, 0, 0 } }), {}, {}, 0) == QByteArray());
 
     // ---- what is refused --------------------------------------------------
     const QByteArray zeros(16, '\0');
@@ -321,7 +355,7 @@ int main(int argc, char **argv)
     CHECK(refused("ab", triples({ { 0, 0, least }, { 0, 0, -1 }, { 2, 0, 0 } }), zeros, {}, 2));
     CHECK(refused("ab", triples({ { 0, 0, most }, { 1, 0, 0 }, { 1, 0, 0 } }), zeros, {}, 2));
     // (as far as a number goes, and back, is no fault)
-    CHECK(patched("ab", triples({ { 0, 0, most }, { 0, 0, -most }, { 2, 0, 0 } }), zeros, {}, 2) == QByteArray("ab"));
+    CHECK(decoded("ab", triples({ { 0, 0, most }, { 0, 0, -most }, { 2, 0, 0 } }), zeros, {}, 2) == QByteArray("ab"));
 
     // ---- many patches: whole ones, and ones with something wrong -----------
     // (read under the sanitizers; where the Rust decoder is linked, each is
@@ -365,27 +399,91 @@ int main(int argc, char **argv)
             if (round % 8 == 3 && extraSize > 0)
                 --extraSize;
             const QByteArray diff = dice.bytes(qsizetype(diffSize)), extra = dice.bytes(qsizetype(extraSize));
-            if (patched(old, control, diff, extra, size))
+            if (decoded(old, control, diff, extra, size))
                 ++whole;
             // a cut of each part, and a changed byte of the control block
             if (round % 16 == 0) {
                 for (qsizetype cut = 0; cut < control.size(); cut += 5)
-                    (void)patched(old, control.left(cut), diff, extra, size);
+                    (void)decoded(old, control.left(cut), diff, extra, size);
                 for (qsizetype at = 0; at < control.size(); at += 3) {
                     QByteArray changed = control;
                     changed[at] = char(dice.next());
-                    (void)patched(old, changed, diff, extra, size);
+                    (void)decoded(old, changed, diff, extra, size);
                 }
                 if (!diff.isEmpty())
-                    (void)patched(old, control, diff.left(diff.size() - 1), extra, size);
+                    (void)decoded(old, control, diff.left(diff.size() - 1), extra, size);
                 if (!extra.isEmpty())
-                    (void)patched(old, control, diff, extra.left(extra.size() - 1), size);
-                (void)patched(old, control, diff, extra, size + 1);
-                (void)patched(old, control, diff, extra, size ? size - 1 : 1);
+                    (void)decoded(old, control, diff, extra.left(extra.size() - 1), size);
+                (void)decoded(old, control, diff, extra, size + 1);
+                (void)decoded(old, control, diff, extra, size ? size - 1 : 1);
             }
         }
         // (the rounds must not all be refusals, nor all whole files)
         CHECK(whole > 3000 && whole < 5900);
+    }
+
+    // ---- as the updater asks for a patched file -------------------------------
+    // (a first decoder, where there is one, and the C++ one behind it when
+    // the first refuses or makes another file than the delta names)
+    {
+        const QByteArray old("hello world"), control = triples({ { 5, 3, 1 }, { 5, 0, 0 } });
+        const QByteArray diff("\0\0\0\0\0\1\1\1\1\1", 10), extra("XYZ"), want("helloXYZxpsme");
+        const QString named = sha256Hex(want);
+        CHECK(sha256Hex("abc") == QLatin1String("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"));
+        QByteArray out;
+        QString digest;
+        bool fellBack = true;
+        // no first decoder: the C++ one alone, its file's checksum not taken
+        CHECK(patchedBy(nullptr, old, control, diff, extra, 13, named, out, digest, fellBack));
+        CHECK(out == want && digest.isEmpty() && !fellBack);
+        // a first decoder that makes the file the delta names: kept, with
+        // the checksum it was checked by
+        digest.clear();
+        fellBack = true;
+        out.clear();
+        CHECK(patchedBy(bspatch, old, control, diff, extra, 13, named, out, digest, fellBack));
+        CHECK(out == want && digest == named && !fellBack);
+        // a first decoder that refuses, that makes other bytes, or a file of
+        // another size: the C++ one's file, and the word that it was used
+        for (Decoder wrong : { Decoder(refuses), Decoder(otherBytes), Decoder(otherSize) }) {
+            digest = QStringLiteral("stale");
+            fellBack = false;
+            out.clear();
+            CHECK(patchedBy(wrong, old, control, diff, extra, 13, named, out, digest, fellBack));
+            CHECK(out == want);
+            CHECK(fellBack);
+            CHECK(digest.isEmpty());
+        }
+        // a first decoder whose file is the one the delta names but for its
+        // size: not kept (the name is of 14 bytes, the file asked for has 13)
+        fellBack = false;
+        digest = QStringLiteral("stale");
+        CHECK(patchedBy(otherSize, old, control, diff, extra, 13, sha256Hex(QByteArray(14, 'x')), out, digest, fellBack));
+        CHECK(out == want && fellBack && digest.isEmpty());
+        // a delta that names another file than its patch makes: the C++
+        // one's file all the same, for the caller's check to refuse
+        fellBack = false;
+        digest = QStringLiteral("stale");
+        CHECK(patchedBy(bspatch, old, control, diff, extra, 13, sha256Hex("another file"), out, digest, fellBack));
+        CHECK(out == want && fellBack && digest.isEmpty());
+        // a patch no decoder makes whole
+        for (Decoder first : { Decoder(nullptr), Decoder(bspatch), Decoder(refuses), Decoder(otherBytes) }) {
+            fellBack = false;
+            CHECK(!patchedBy(first, old, control, diff, extra, 12, named, out, digest, fellBack));
+            CHECK(fellBack == (first != nullptr));
+        }
+        // the updater's own: the Rust decoder first where it is linked
+        digest.clear();
+        fellBack = true;
+        out.clear();
+        CHECK(RedesignDelta::patched(old, control, diff, extra, 13, named, out, digest, fellBack));
+        CHECK(out == want && !fellBack);
+#ifdef HAVE_REDESIGN_BYTES
+        CHECK(digest == named);
+#else
+        CHECK(digest.isEmpty());
+#endif
+        CHECK(!RedesignDelta::patched(old, control, diff, extra, 12, named, out, digest, fellBack));
     }
 
     // ---- the blocks of a delta (qCompress: four bytes of size, then zlib) ---

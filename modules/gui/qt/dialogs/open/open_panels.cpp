@@ -783,7 +783,7 @@ void NetOpenPanel::save( QSettings *settings, QStringList mrls )
         // (one that does not parse, its port mistyped: its password cannot be
         // told from the rest, all that comes before the host goes)
         if( !url.isValid() )
-            mrl.replace( QRegularExpression( QStringLiteral( "://[^\\s]*@" ) ), QStringLiteral( "://" ) );
+            mrl.replace( QRegularExpression( QStringLiteral( "://.*@" ) ), QStringLiteral( "://" ) );
         if( url.password().isEmpty() )
             continue;
         url.setPassword( QString() );

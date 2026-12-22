@@ -849,6 +849,13 @@ void Service::readSecrets(const QStringList& ids, bool again)
             s->epg = kept.epg;
         if (s->server == withoutLogin(kept.server))
             s->server = kept.server;
+        // (what an older version left in the file, whole now: from here on
+        // its list is the one, also once its last guide is removed)
+        if (s->olderFile)
+        {
+            s->inFile = true;
+            s->olderFile = false;
+        }
     }
 }
 
@@ -911,7 +918,10 @@ void Service::storeSecrets(QStringList ids, IfRefused ifRefused, bool ask)
             if (unread)
             {
                 QByteArray old;
-                const Host::Secrets answer = m_host.loadSecret(id, &old, true);
+                // (a wallet whose dialog was dismissed is not opened again for it)
+                const Host::Secrets answer = m_host.loadSecret(id, &old, false);
+                if (m_quit)
+                    break;
                 if (answer == Host::Secrets::Locked)
                 {
                     ask = false;
@@ -926,7 +936,10 @@ void Service::storeSecrets(QStringList ids, IfRefused ifRefused, bool ask)
                             s->epg << guide;
                     if (s->server == withoutLogin(kept.server))
                         s->server = kept.server;
-                    s->guidesUnread = false;
+                    // (a keystore that failed to look says "none" too: the
+                    // mark then stays until the new ones are stored)
+                    if (answer == Host::Secrets::Read)
+                        s->guidesUnread = false;
                 }
             }
             QByteArray secret;
@@ -976,6 +989,8 @@ void Service::storeSecrets(QStringList ids, IfRefused ifRefused, bool ask)
             {
                 s->inKeystore = there;
                 s->inFile = s->olderFile = false;
+                if (there)
+                    s->guidesUnread = false;
             }
             else if (ifRefused == IfRefused::GuidesInFile)
                 s->inFile = true;

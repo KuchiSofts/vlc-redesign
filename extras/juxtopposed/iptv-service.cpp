@@ -147,7 +147,9 @@ public:
         m_gate.notify_all();
     }
 
-    bool canStoreSecrets() override { return hasKeystore; }
+    // (KWallet: one that did not open is no keystore)
+    bool isWallet = false;
+    bool canStoreSecrets() override { return hasKeystore && !(isWallet && locked); }
     Stored storeSecret(const QString& id, const QByteArray& secret) override
     {
         recordSecret(QStringLiteral("store"), id, secret);
@@ -1156,6 +1158,21 @@ void testOnePromptPerAction(const QString& dir)
         CHECK(s.value(QLatin1String("password")).toString() == QLatin1String("typed") && s.value(QLatin1String("server")).toString().contains(QLatin1String("a:b@")));
         CHECK(QJsonDocument(s).toJson().contains("token=t9") && !fileOf(path).contains("guidesUnread") && !fileOf(path).contains("token=t9"));
     }
+    // the same with a wallet (KWallet: closed, it is no keystore at all): one dialog
+    {
+        const QString own = dir + QStringLiteral("/wallet"), file = own + QStringLiteral("/data/sources.json");
+        CHECK(QDir().mkpath(own + QStringLiteral("/data")) && writeFile(file, R"({"version":1,"sources":[{"id":"m1","kind":"m3u","name":"One","keystore":true}]})"));
+        FakeHost host;
+        host.hasKeystore = host.locked = host.refusesStores = host.isWallet = true;
+        host.putSecret(QStringLiteral("m1"), R"({"url":"https://lists.example/1.m3u?token=t1","password":"","key":""})");
+        Tv tv(host, own);
+        CHECK(waitFor([&]() { return tv.status(QStringLiteral("m1")).value(QLatin1String("error")).toString() == closed; }));
+        const int asked = int(host.secretCalls(QStringLiteral("again")).size());
+        CHECK(!tv.ask(updateOf("m1", { { QStringLiteral("kind"), QStringLiteral("m3u") }, { QStringLiteral("name"), QStringLiteral("One") },
+                                       { QStringLiteral("url"), QStringLiteral("https://lists.example/1.m3u?token=t5") } })).contains(QLatin1String("error")));
+        CHECK(host.secretCalls(QStringLiteral("again")).size() == asked + 1);
+        CHECK(fileOf(file).contains("token=t5") && fileOf(file).contains("guidesUnread"));
+    }
     // the move of two sources an older version left in the file: asked once
     const QString moved = dir + QStringLiteral("/move"), file = moved + QStringLiteral("/data/sources.json");
     CHECK(QDir().mkpath(moved + QStringLiteral("/data")) && writeFile(file, R"({"version":1,"sources":[
@@ -1360,6 +1377,22 @@ void testBackAndForth(const QString& dir)
     }
     for (const FakeHost::SecretCall& c : host.secretCalls(QStringLiteral("store")))
         CHECK(c.data.contains("token=t1") && c.data.contains("u:pw@"));
+    // the same, the keystore taking nothing new: its last guide removed stays removed
+    const QString own = dir + QStringLiteral("/removed"), file = own + QStringLiteral("/data/sources.json");
+    CHECK(QDir().mkpath(own + QStringLiteral("/data")) && writeFile(file, R"({"version":1,"sources":[
+        {"id":"m1","kind":"m3u","name":"One","epg":[],"epgOff":["https://epg.example/off.xml?token=t2"],"keystore":true}]})"));
+    host.putSecret(QStringLiteral("m1"), R"({"url":"https://lists.example/1.m3u","password":"","key":"","epg":["https://epg.example/a.xml?token=t1"]})");
+    host.refusesStores = true;
+    const auto guides = [](Tv& tv) { return tv.ask(opOf("getSource", "m1")).value(QLatin1String("source")).toObject().value(QLatin1String("epg")).toArray(); };
+    {
+        Tv tv(host, own);
+        CHECK(waitFor([&]() { return guides(tv).size() == 1 && !host.secretCalls(QStringLiteral("store")).isEmpty(); }));
+        CHECK(!tv.ask(opOf("removeGuide", "m1", { { QStringLiteral("guide"), QString::fromLatin1(QCryptographicHash::hash("https://epg.example/a.xml?token=t1", QCryptographicHash::Sha1).toHex().left(16)) } })).contains(QLatin1String("error")));
+        CHECK(guides(tv).isEmpty());
+    }
+    Tv tv(host, own);
+    CHECK(waitFor([&]() { return host.secretCalls(QStringLiteral("load")).size() > 0 && !tv.status(QStringLiteral("m1")).value(QLatin1String("busy")).toBool(); }));
+    CHECK(guides(tv).isEmpty());
 }
 
 // 2: a job that throws (out of memory) is given up, the worker goes on and

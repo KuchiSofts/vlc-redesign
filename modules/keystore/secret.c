@@ -377,6 +377,17 @@ Open(vlc_object_t *p_this)
     if (!p_ss)
         return VLC_EGENERIC;
 
+    /* (asked for by its name, the check above is skipped) no owner: there is
+     * no such service, and none could be started. The next module is tried. */
+    gchar *psz_owner = g_dbus_proxy_get_name_owner(G_DBUS_PROXY(p_ss));
+    if (!psz_owner)
+    {
+        g_object_unref(p_ss);
+        secret_service_disconnect();
+        return VLC_EGENERIC;
+    }
+    g_free(psz_owner);
+
     vlc_keystore *p_keystore = (vlc_keystore *)p_this;
 
     p_keystore->p_sys = (vlc_keystore_sys *) p_ss;

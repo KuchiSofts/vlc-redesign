@@ -537,6 +537,7 @@ finish-args:
   - --talk-name=org.freedesktop.secrets
   - --talk-name=org.kde.kwalletd5
   - --talk-name=org.kde.kwalletd
+  - --own-name=org.videolan.kwallet.*
   # no screen saver while a video plays, the media keys (MPRIS)
   - --talk-name=org.freedesktop.ScreenSaver
   - --own-name=org.mpris.MediaPlayer2.vlc

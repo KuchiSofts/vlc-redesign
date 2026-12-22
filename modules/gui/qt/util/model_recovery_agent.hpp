@@ -216,20 +216,32 @@ private:
 
             assert(!m_recoveryFileName.isEmpty());
 
-            const QByteArray tmpFileName = (m_recoveryFileName + QStringLiteral(".part")).toLatin1();
-            const QByteArray recoveryFileName = m_recoveryFileName.toLatin1();
-
             if (model->isEmpty())
             {
-                remove(recoveryFileName.constData());
+                QFile::remove(m_recoveryFileName);
                 return;
             }
 
-            if (model->serialize(tmpFileName.constData()) != VLC_SUCCESS)
-                return;
+            QString tmpFileName;
+            {
+                // (read by this user alone: on Linux the folder is everyone's, and a link of the queue may have a login)
+                QTemporaryFile file(m_recoveryFileName + QStringLiteral(".XXXXXX"));
+                file.setAutoRemove(false);
+                if (!file.open())
+                    return;
+                tmpFileName = file.fileName();
+            }
 
-            remove(recoveryFileName.constData());
-            if (!rename(tmpFileName.constData(), recoveryFileName.constData()))
+            if (model->serialize(tmpFileName) != VLC_SUCCESS)
+            {
+                QFile::remove(tmpFileName);
+                return;
+            }
+
+            QFile::remove(m_recoveryFileName);
+            if (!QFile::rename(tmpFileName, m_recoveryFileName))
+                QFile::remove(tmpFileName);
+            else
             {
                 assert(m_settings);
                 m_settings->sync();

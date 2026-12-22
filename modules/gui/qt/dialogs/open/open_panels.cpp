@@ -769,21 +769,24 @@ NetOpenPanel::~NetOpenPanel()
     /* Create the list with the current items */
     QStringList mrlList;
     for( int i = 0; i < ui.urlComboBox->count(); i++ )
-    {
-        /* (kept without its password: asked for again) */
-        QUrl url( ui.urlComboBox->itemText( i ) );
-        const bool secret = !url.password().isEmpty();
-        url.setPassword( QString() );
-        mrlList << ( secret ? url.toString( QUrl::FullyEncoded ) : ui.urlComboBox->itemText( i ) );
-    }
+        mrlList << ui.urlComboBox->itemText( i );
 
     if( mrlList.count() > 0 )
+        save( getSettings(), mrlList );
+}
+
+void NetOpenPanel::save( QSettings *settings, QStringList mrls )
+{
+    for( QString &mrl : mrls )
     {
-        /* Clean the list... */
-        mrlList.removeDuplicates();
-        /* ...and save the 8 last entries */
-        getSettings()->setValue( "OpenDialog/netMRL", mrlList );
+        QUrl url( mrl );
+        if( url.password().isEmpty() )
+            continue;
+        url.setPassword( QString() );
+        mrl = url.toString( QUrl::FullyEncoded );
     }
+    mrls.removeDuplicates();
+    settings->setValue( "OpenDialog/netMRL", mrls );
 }
 
 void NetOpenPanel::clear()

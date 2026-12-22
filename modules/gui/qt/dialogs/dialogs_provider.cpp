@@ -150,6 +150,10 @@ DialogsProvider::DialogsProvider( qt_intf_t *_p_intf )
      * (and when a dialog or a menu is made) */
     QMetaObject::invokeMethod( this, &DialogsProvider::followInterfaceLanguage,
                                Qt::QueuedConnection );
+    // (kept by an earlier version with their password)
+    const QStringList links = getSettings()->value( "OpenDialog/netMRL" ).toStringList();
+    if( !links.isEmpty() )
+        NetOpenPanel::save( getSettings(), links );
 }
 
 DialogsProvider::~DialogsProvider()

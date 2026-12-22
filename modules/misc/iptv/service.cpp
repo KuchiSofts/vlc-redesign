@@ -898,6 +898,7 @@ void Service::storeSecrets(QStringList ids, IfRefused ifRefused, bool ask)
     std::lock_guard<std::mutex> secretGuard(m_secretLock);
     // (not asked: its prompt was just dismissed, the answer is the same)
     bool refused = !ask;
+    QString refusedId;
     while (!ids.isEmpty())
     {
         QHash<QString, QByteArray> stored;
@@ -964,6 +965,8 @@ void Service::storeSecrets(QStringList ids, IfRefused ifRefused, bool ask)
             {
                 ask = false;
                 refused = answer == Host::Stored::Refused;
+                if (refused)
+                    refusedId = id;
             }
         }
         QStringList changed;
@@ -980,6 +983,10 @@ void Service::storeSecrets(QStringList ids, IfRefused ifRefused, bool ask)
             // refused had sealed could never be read again)
             if (there && needsKey(*s))
                 s->seal = keys.value(id);
+            // (what the keystore has now is what was written: not read back over
+            // a guide removed while it was asked)
+            if (there)
+                s->guidesUnread = false;
             if (there && stored.value(id) != secretsOf(*s))
             {
                 changed << id;
@@ -989,14 +996,12 @@ void Service::storeSecrets(QStringList ids, IfRefused ifRefused, bool ask)
             {
                 s->inKeystore = there;
                 s->inFile = s->olderFile = false;
-                if (there)
-                    s->guidesUnread = false;
             }
             else if (ifRefused == IfRefused::GuidesInFile)
                 s->inFile = true;
             // (VLC ending is no answer: asked again at the next start)
             if (!m_quit)
-                s->refused = !s->inKeystore && refused && !s->guidesUnread;
+                s->refused = !s->inKeystore && refused && (!s->guidesUnread || id == refusedId);
             s->unsaved = false;
             if (!s->inKeystore)
                 s->seal.clear();

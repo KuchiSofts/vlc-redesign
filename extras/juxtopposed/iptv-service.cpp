@@ -1173,6 +1173,40 @@ void testOnePromptPerAction(const QString& dir)
         CHECK(host.secretCalls(QStringLiteral("again")).size() == asked + 1);
         CHECK(fileOf(file).contains("token=t5") && fileOf(file).contains("guidesUnread"));
     }
+    // marked as not read, and the keystore has nothing of it: refused once, it is not asked at every start
+    {
+        const QString own = dir + QStringLiteral("/marked"), file = own + QStringLiteral("/data/sources.json");
+        const QByteArray marked = R"({"version":1,"sources":[{"id":"m1","kind":"m3u","name":"One","guidesUnread":true,
+            "url":"https://lists.example/1.m3u?token=t1","password":"","key":"","epg":["https://epg.example/a.xml?token=t1","https://epg.example/b.xml?token=t2"]}]})";
+        CHECK(QDir().mkpath(own + QStringLiteral("/data")) && writeFile(file, marked));
+        FakeHost host;
+        host.hasKeystore = host.refusesStores = true;
+        for (int start = 0; start < 2; ++start)
+        {
+            Tv tv(host, own);
+            CHECK(waitFor([&]() { return host.secretCalls(QStringLiteral("store")).size() > 0 && fileOf(file).replace(": ", ":").contains("\"keystore\":false"); }, 4000));
+        std::this_thread::sleep_for(std::chrono::milliseconds(300));
+        }
+        CHECK(host.secretCalls(QStringLiteral("store")).size() == 1);
+        // a guide removed while the keystore is being asked stays removed
+        host.refusesStores = false;
+        CHECK(writeFile(file, marked));
+        Tv* running = nullptr;
+        std::atomic<bool> once { false }, go { false };
+        host.onStore = [&](const QString&) {
+            waitFor([&]() { return go.load(); }, 3000);
+            if (!once.exchange(true))
+                CHECK(!running->ask(opOf("removeGuide", "m1", { { QStringLiteral("guide"), QString::fromLatin1(QCryptographicHash::hash("https://epg.example/a.xml?token=t1", QCryptographicHash::Sha1).toHex().left(16)) } })).contains(QLatin1String("error")));
+        };
+        Tv tv(host, own);
+        running = &tv;
+        go = true;
+        CHECK(waitFor([&]() { return once.load() && host.secretOf(QStringLiteral("m1")).value(QLatin1String("epg")).toArray().size() == 1; }, 4000));
+        std::this_thread::sleep_for(std::chrono::milliseconds(300));
+        CHECK(host.secretOf(QStringLiteral("m1")).value(QLatin1String("epg")).toArray().size() == 1);
+        CHECK(tv.ask(opOf("getSource", "m1")).value(QLatin1String("source")).toObject().value(QLatin1String("epg")).toArray().size() == 1);
+        host.onStore = {};
+    }
     // the move of two sources an older version left in the file: asked once
     const QString moved = dir + QStringLiteral("/move"), file = moved + QStringLiteral("/data/sources.json");
     CHECK(QDir().mkpath(moved + QStringLiteral("/data")) && writeFile(file, R"({"version":1,"sources":[

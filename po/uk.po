@@ -32800,8 +32800,8 @@ msgid "Spanish (Latin America)"
 msgstr "Іспанська (Латинська Америка)"
 
 #: modules/gui/qt/widgets/native/customwidgets.cpp:57
-msgid "errors"
-msgstr "помилки"
+msgid "errors and info"
+msgstr "помилки та відомості"
 
 #: modules/gui/qt/widgets/native/customwidgets.cpp:58
 msgid "warnings"

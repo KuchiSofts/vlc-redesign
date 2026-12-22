@@ -59,6 +59,25 @@ QString withoutLogin(const QString& server)
     return at < host ? s : s.remove(host, at + 1 - host);
 }
 
+// Why nothing is done of what needs the secrets of a source
+const QString keystoreClosed = QStringLiteral("the keystore is not open yet");
+
+// What the keystore keeps of a source
+QByteArray secretsOf(const SourceConfig& s)
+{
+    return QJsonDocument(QJsonObject { { QStringLiteral("url"), s.url },
+                                       { QStringLiteral("password"), s.password },
+                                       { QStringLiteral("key"), s.key },
+                                       { QStringLiteral("epg"), QJsonArray::fromStringList(s.epg) },
+                                       { QStringLiteral("server"), s.server } })
+        .toJson(QJsonDocument::Compact);
+}
+
+bool hasSecrets(const SourceConfig& s)
+{
+    return !s.url.isEmpty() || !s.password.isEmpty() || !s.key.isEmpty() || !s.epg.isEmpty() || s.server != withoutLogin(s.server);
+}
+
 // The host of a link, all the interface shows of it: the rest of a
 // provider's link is often a personal token
 QString hostOf(const QString& url)
@@ -662,10 +681,13 @@ void Service::loadConfig()
         // (its secrets in VLC's keystore: read by the worker, see loadSecrets;
         // here, as the module loads, a locked keyring's prompt froze the
         // interface)
-        s.inKeystore = v.toObject().value(QLatin1String("keystore")).toBool();
+        const QJsonValue kept = v.toObject().value(QLatin1String("keystore"));
+        s.inKeystore = kept.toBool();
+        s.refused = kept.isBool() && !s.inKeystore;
+        m_secretsReady = m_secretsReady && !s.inKeystore && (s.refused || !hasSecrets(s));
         if (s.inKeystore)
         {
-            m_secretsReady = false;
+            s.secrets = Host::Secrets::Locked;   // (not read yet)
             s.inFile = !s.epg.isEmpty() || s.server != withoutLogin(s.server)
                        || QJsonArray::fromStringList(s.epgOff) != v.toObject().value(QLatin1String("epgOff")).toArray();
         }
@@ -686,90 +708,117 @@ void Service::loadSecrets()
             if (s.inKeystore)
                 ids << s.id;
     }
-    // (out of m_lock: the interface's requests are answered meanwhile)
-    QHash<QString, QJsonObject> secrets;
-    {
-        std::lock_guard<std::mutex> guard(m_secretLock);
-        for (const QString& id : std::as_const(ids))
-        {
-            if (m_quit)
-                break;
-            bool found = false;
-            const QByteArray secret = m_host.loadSecret(id, &found);
-            if (found)
-                secrets.insert(id, QJsonDocument::fromJson(secret).object());
-        }
-    }
+    readSecrets(ids, false);
     QStringList moved;
     {
         std::lock_guard<std::mutex> guard(m_lock);
-        for (SourceConfig& s : m_sources)
-        {
-            const auto it = secrets.constFind(s.id);
-            if (it == secrets.cend())
-                continue;
-            // (what a request set meanwhile wins: only what is still empty)
-            const SourceConfig kept = sourceFromJson(*it);
-            if (s.url.isEmpty())
-                s.url = kept.url;
-            if (s.password.isEmpty())
-                s.password = kept.password;
-            if (s.key.isEmpty())
-                s.key = kept.key;
-            if (s.epg.isEmpty())
-                s.epg = kept.epg;
-            if (s.server == withoutLogin(kept.server))
-                s.server = kept.server;
-            if (s.inFile)
+        for (const SourceConfig& s : std::as_const(m_sources))
+            if (s.inKeystore ? s.inFile && s.secrets == Host::Secrets::Read : !s.refused && hasSecrets(s))
                 moved << s.id;
-        }
         m_secretsReady = true;
-        m_secretsWait.notify_all();
     }
-    for (const QString& id : std::as_const(moved))
-        storeSecrets(id, false);
+    m_secretsWait.notify_all();
+    storeSecrets(moved, false);
 }
 
-bool Service::secretsReady(std::unique_lock<std::mutex>& guard)
+void Service::readSecrets(const QStringList& ids, bool again)
 {
-    return m_secretsWait.wait_for(guard, std::chrono::seconds(10), [this]() { return m_secretsReady || m_quit; })
-           && m_secretsReady;
+    for (const QString& id : ids)
+    {
+        if (m_quit)
+            return;
+        // (out of m_lock: the interface's requests are answered meanwhile)
+        QByteArray secret;
+        Host::Secrets answer;
+        {
+            std::lock_guard<std::mutex> guard(m_secretLock);
+            answer = m_host.loadSecret(id, &secret, again);
+        }
+        std::lock_guard<std::mutex> guard(m_lock);
+        SourceConfig* s = findSource(id);
+        if (!s || s->secrets == Host::Secrets::Read)
+            continue;
+        s->secrets = answer;
+        if (answer != Host::Secrets::Read)
+            continue;
+        // (what a request set meanwhile wins: only what is still empty)
+        const SourceConfig kept = sourceFromJson(QJsonDocument::fromJson(secret).object());
+        if (s->url.isEmpty())
+            s->url = kept.url;
+        if (s->password.isEmpty())
+            s->password = kept.password;
+        if (s->key.isEmpty())
+            s->key = kept.key;
+        if (s->epg.isEmpty())
+            s->epg = kept.epg;
+        if (s->server == withoutLogin(kept.server))
+            s->server = kept.server;
+    }
+}
+
+bool Service::secretsReady(std::unique_lock<std::mutex>& guard, const QString& id)
+{
+    if (!m_secretsWait.wait_for(guard, std::chrono::seconds(10), [this]() { return m_secretsReady || m_quit; })
+        || !m_secretsReady)
+        return false;
+    const auto locked = [&]() {
+        const SourceConfig* s = findSource(id);
+        return s && s->secrets == Host::Secrets::Locked;
+    };
+    if (!locked())
+        return true;
+    guard.unlock();
+    readSecrets({ id }, true);
+    guard.lock();
+    return !locked();
 }
 
 // orInFile: in the file when the keystore doesn't take them (what the user
 // just typed is not lost where there is none); else they stay where they are
-void Service::storeSecrets(const QString& id, bool orInFile)
+void Service::storeSecrets(QStringList ids, bool orInFile)
 {
     std::lock_guard<std::mutex> secretGuard(m_secretLock);
-    QByteArray secret;
+    while (!ids.isEmpty())
     {
-        std::lock_guard<std::mutex> guard(m_lock);
-        const SourceConfig* s = findSource(id);
-        if (!s)
-            return;
-        secret = QJsonDocument(QJsonObject { { QStringLiteral("url"), s->url },
-                                             { QStringLiteral("password"), s->password },
-                                             { QStringLiteral("key"), s->key },
-                                             { QStringLiteral("epg"), QJsonArray::fromStringList(s->epg) },
-                                             { QStringLiteral("server"), s->server } })
-                     .toJson(QJsonDocument::Compact);
-    }
-    const bool stored = m_host.storeSecret(id, secret);
-    bool removed = false;
-    {
-        std::lock_guard<std::mutex> guard(m_lock);
-        SourceConfig* s = findSource(id);
-        removed = !s;
-        if (s && (stored ? !s->inKeystore || s->inFile : orInFile))
+        QHash<QString, QByteArray> stored;
+        for (const QString& id : std::as_const(ids))
         {
-            s->inKeystore = stored;
-            s->inFile = false;
-            saveConfig();
+            QByteArray secret;
+            {
+                std::lock_guard<std::mutex> guard(m_lock);
+                if (const SourceConfig* s = findSource(id))
+                    secret = secretsOf(*s);
+            }
+            if (!secret.isEmpty() && m_host.storeSecret(id, secret))
+                stored.insert(id, secret);
         }
+        const bool refused = stored.size() < ids.size() && m_host.canStoreSecrets();
+        QStringList changed;
+        // (the file is without them once all are stored; a source removed
+        // meanwhile: removeSource waits for this, then removes its secrets)
+        std::lock_guard<std::mutex> guard(m_lock);
+        for (const QString& id : std::as_const(ids))
+        {
+            SourceConfig* s = findSource(id);
+            const bool there = stored.contains(id);
+            if (!s)
+                continue;
+            if (there && stored.value(id) != secretsOf(*s))
+            {
+                changed << id;
+                continue;
+            }
+            if (there || orInFile)
+            {
+                s->inKeystore = there;
+                s->inFile = false;
+                s->secrets = Host::Secrets::Read;
+            }
+            s->refused = !s->inKeystore && refused;
+        }
+        saveConfig();
+        ids = changed;
     }
-    // (removed while it was stored: not left in the keystore)
-    if (removed && stored)
-        m_host.removeSecret(id);
 }
 
 void Service::saveConfig()
@@ -791,6 +840,8 @@ void Service::saveConfig()
         }
         else
         {
+            if (s.refused)
+                o.insert(QLatin1String("keystore"), false);
             o.insert(QLatin1String("url"), s.url);
             o.insert(QLatin1String("password"), s.password);
             o.insert(QLatin1String("key"), s.key);
@@ -1110,7 +1161,10 @@ void Service::refreshSources(const QStringList& ids, bool guides, bool force)
         SourceConfig cfg;
         SourceState state;
         {
-            std::lock_guard<std::mutex> guard(m_lock);
+            std::unique_lock<std::mutex> guard(m_lock);
+            // (refreshed by the user: a keystore that was locked is asked again)
+            if (force)
+                secretsReady(guard, id);
             const SourceConfig* found = findSource(id);
             if (!found)
                 continue;
@@ -1119,11 +1173,13 @@ void Service::refreshSources(const QStringList& ids, bool guides, bool force)
         }
         progress(id, QStringLiteral("playlist"), 0, 0);
         SourceState fresh = state;
-        if (!loadPlaylist(cfg, true, fresh) && !state.channels.isEmpty())
+        if (!loadPlaylist(cfg, true, fresh))
         {
+            // (its link or password was not read: that is why)
+            const QString error = cfg.secrets == Host::Secrets::Read ? fresh.error : keystoreClosed;
             // offline, or the provider is down: the last channels stay
-            const QString error = fresh.error;
-            fresh = state;
+            if (!state.channels.isEmpty())
+                fresh = state;
             fresh.error = error;
         }
         // (failed: refreshed by itself again later and later, see refreshDue)
@@ -1603,7 +1659,8 @@ void Service::loadGuides(bool download, const QStringList& onlySources, bool for
         }
         for (const auto& g : std::as_const(m_guides))
             inUse.insert(QFileInfo(g->descPath).fileName());
-        sweepAll = onlySources.isEmpty() && !m_quit && m_secretsReady;
+        sweepAll = onlySources.isEmpty() && !m_quit && m_secretsReady
+                   && std::all_of(m_sources.cbegin(), m_sources.cend(), [](const SourceConfig& s) { return s.secrets == Host::Secrets::Read; });
         if (sweepAll)
         {
             for (const SourceConfig& s : std::as_const(m_sources))
@@ -2236,9 +2293,9 @@ QString Service::openServerStream(const QString& sourceId, const QString& channe
     SourceConfig cfg;
     {
         std::unique_lock<std::mutex> guard(m_lock);
-        if (!secretsReady(guard))
+        if (!secretsReady(guard, sourceId))
         {
-            *error = QStringLiteral("the keystore is not open yet");
+            *error = keystoreClosed;
             return {};
         }
         const SourceConfig* s = findSource(sourceId);
@@ -2432,11 +2489,12 @@ QJsonObject Service::testSource(const QJsonObject& r)
     {
         std::unique_lock<std::mutex> guard(m_lock);
         // (its own secrets: read from the keystore first)
-        if (!secretsReady(guard))
-            return QJsonObject { { QStringLiteral("result"), QStringLiteral("noAnswer") },
-                                 { QStringLiteral("error"), QStringLiteral("the keystore is not open yet") } };
+        secretsReady(guard, id);
         if (const SourceConfig* old = findSource(id))
         {
+            if (old->secrets != Host::Secrets::Read && s.url.isEmpty() && s.password.isEmpty() && s.key.isEmpty())
+                return QJsonObject { { QStringLiteral("result"), QStringLiteral("noAnswer") },
+                                     { QStringLiteral("error"), keystoreClosed } };
             if (s.password.isEmpty())
                 s.password = old->password;
             if (s.key.isEmpty())
@@ -2700,14 +2758,17 @@ QJsonObject Service::request(const QJsonObject& r)
         return QJsonObject { { QStringLiteral("keystore"), m_host.canStoreSecrets() } };
     if (op == QLatin1String("getSource"))
     {
+        const QString id = r.value(QLatin1String("id")).toString();
         std::unique_lock<std::mutex> guard(m_lock);
         // (with its secrets: read from the keystore first)
-        if (!secretsReady(guard))
-            return QJsonObject { { QStringLiteral("error"), QStringLiteral("the keystore is not open yet") } };
-        const SourceConfig* s = findSource(r.value(QLatin1String("id")).toString());
+        secretsReady(guard, id);
+        const SourceConfig* s = findSource(id);
         if (!s)
             return QJsonObject { { QStringLiteral("error"), QStringLiteral("no such source") } };
         out.insert(QLatin1String("source"), sourceToJson(*s, true));
+        // (not read: the rest of it, for the user to type them again)
+        if (s->secrets != Host::Secrets::Read)
+            out.insert(QLatin1String("error"), keystoreClosed);
         return out;
     }
     if (op == QLatin1String("addSource") || op == QLatin1String("updateSource"))
@@ -2737,17 +2798,28 @@ QJsonObject Service::request(const QJsonObject& r)
                                                 + hostOf(servers::baseUrl(s.server, defaultPort(s.kind)))
                                           : hostOf(s.url);
         QString id;
+        bool store = true;
         {
             std::unique_lock<std::mutex> guard(m_lock);
             if (op == QLatin1String("updateSource"))
             {
                 // (a password left empty is the one kept: read from the
-                // keystore first, never an empty one stored over it)
-                if (!secretsReady(guard))
-                    return QJsonObject { { QStringLiteral("error"), QStringLiteral("the keystore is not open yet") } };
+                // keystore first)
+                secretsReady(guard, r.value(QLatin1String("id")).toString());
                 SourceConfig* old = findSource(r.value(QLatin1String("id")).toString());
                 if (!old)
                     return QJsonObject { { QStringLiteral("error"), QStringLiteral("no such source") } };
+                // (not read: never blanks stored over them, only its own link
+                // or password typed again takes their place)
+                if (old->secrets != Host::Secrets::Read)
+                {
+                    store = hasSecrets(s);
+                    if (store && s.url.isEmpty() && s.password.isEmpty() && s.key.isEmpty())
+                        return QJsonObject { { QStringLiteral("error"), keystoreClosed } };
+                }
+                // (the page of the accounts has no guides)
+                if (!r.value(QLatin1String("source")).toObject().contains(QLatin1String("epg")))
+                    s.epg = old->epg;
                 s.id = old->id;
                 // a password or key left empty is the one kept
                 if (s.kind != QLatin1String("m3u") || !s.username.isEmpty())
@@ -2768,6 +2840,8 @@ QJsonObject Service::request(const QJsonObject& r)
                 s.autoTotal = old->autoTotal;
                 s.autoEdits = old->autoEdits;
                 s.inKeystore = old->inKeystore;
+                s.inFile = old->inFile;
+                s.secrets = old->secrets;
                 s.guideIds = old->guideIds;
                 *old = s;
             }
@@ -2780,7 +2854,8 @@ QJsonObject Service::request(const QJsonObject& r)
             saveConfig();
         }
         // its secrets alone to the keystore, out of the lock
-        storeSecrets(id, true);
+        if (store)
+            storeSecrets({ id }, true);
         post([this, id]() { refreshSources({ id }, true); });
         changed("sources");
         out.insert(QLatin1String("id"), id);
@@ -2851,22 +2926,45 @@ QJsonObject Service::request(const QJsonObject& r)
             std::unique_lock<std::mutex> guard(m_lock);
             // (forgotten after they were read: never filled again from the
             // keystore afterwards)
-            if (!secretsReady(guard))
-                return QJsonObject { { QStringLiteral("error"), QStringLiteral("the keystore is not open yet") } };
+            if (!secretsReady(guard, id))
+                return QJsonObject { { QStringLiteral("error"), keystoreClosed } };
+        }
+        {
+            // (a store of it at the same time waits, then has it without them)
+            std::lock_guard<std::mutex> secretGuard(m_secretLock);
+            std::unique_lock<std::mutex> guard(m_lock);
             SourceConfig* s = findSource(id);
             if (!s)
                 return QJsonObject { { QStringLiteral("error"), QStringLiteral("no such source") } };
+            if (s->inKeystore)
+            {
+                // the keystore first: one that refuses has the password still
+                SourceConfig forgotten = *s;
+                forgotten.password.clear();
+                forgotten.key.clear();
+                guard.unlock();
+                const bool stored = m_host.storeSecret(id, secretsOf(forgotten));
+                guard.lock();
+                if (!stored)
+                    return QJsonObject { { QStringLiteral("error"), keystoreClosed } };
+                s = findSource(id);
+                if (!s)
+                    return out;
+            }
             s->password.clear();
             s->key.clear();
             s->enabled = false;
             m_sessions.remove(id);
             saveConfig();
         }
-        storeSecrets(id, false);
         // (its lists too, after a refresh of it in progress: signing in reads
         // them again)
         post([this, id]() {
             QDir(sourceDir(id)).removeRecursively();
+            {
+                std::lock_guard<std::mutex> guard(m_lock);
+                m_state.remove(id);
+            }
             loadGuides(false, {});
             rebuild();
             changed("channels");
@@ -2915,7 +3013,7 @@ QJsonObject Service::request(const QJsonObject& r)
             std::unique_lock<std::mutex> guard(m_lock);
             // (the user's guides: read from the keystore first)
             if (!secretsReady(guard))
-                return QJsonObject { { QStringLiteral("error"), QStringLiteral("the keystore is not open yet") } };
+                return QJsonObject { { QStringLiteral("error"), keystoreClosed } };
             SourceConfig* s = findSource(id);
             if (!s)
                 return QJsonObject { { QStringLiteral("error"), QStringLiteral("no such source") } };
@@ -2947,7 +3045,7 @@ QJsonObject Service::request(const QJsonObject& r)
             saveConfig();
         }
         if (secret)
-            storeSecrets(id, false);
+            storeSecrets({ id }, false);
         post([this, id]() { loadGuides(true, { id }); rebuild(); changed("guide"); });
         changed("sources");
         return out;
@@ -3270,8 +3368,8 @@ QJsonObject Service::vod(const QJsonObject& r)
     {
         std::unique_lock<std::mutex> guard(m_lock);
         // (its password: read from the keystore first)
-        if (!secretsReady(guard))
-            return QJsonObject { { QStringLiteral("error"), QStringLiteral("the keystore is not open yet") } };
+        if (!secretsReady(guard, r.value(QLatin1String("id")).toString()))
+            return QJsonObject { { QStringLiteral("error"), keystoreClosed } };
         const SourceConfig* s = findSource(r.value(QLatin1String("id")).toString());
         if (!s || s->kind != QLatin1String("xtream"))
             return QJsonObject { { QStringLiteral("error"), QStringLiteral("no such account") } };
@@ -3331,8 +3429,8 @@ QJsonObject Service::seriesInfo(const QJsonObject& r)
     {
         std::unique_lock<std::mutex> guard(m_lock);
         // (its password: read from the keystore first)
-        if (!secretsReady(guard))
-            return QJsonObject { { QStringLiteral("error"), QStringLiteral("the keystore is not open yet") } };
+        if (!secretsReady(guard, r.value(QLatin1String("id")).toString()))
+            return QJsonObject { { QStringLiteral("error"), keystoreClosed } };
         const SourceConfig* s = findSource(r.value(QLatin1String("id")).toString());
         if (!s || s->kind != QLatin1String("xtream"))
             return QJsonObject { { QStringLiteral("error"), QStringLiteral("no such account") } };

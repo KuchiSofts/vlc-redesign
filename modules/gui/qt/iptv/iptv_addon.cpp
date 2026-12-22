@@ -857,10 +857,13 @@ void IptvAddon::findGuide(const QString& id)
          [](const QJsonObject&) {});
 }
 
-void IptvAddon::signOut(const QString& id)
+void IptvAddon::signOut(const QString& id, const QJSValue& done)
 {
     call(QJsonObject { { QStringLiteral("op"), QStringLiteral("signOut") }, { QStringLiteral("id"), id } },
-         [this](const QJsonObject&) { loadStatus(); });
+         [this, done](const QJsonObject& answer) {
+             callJs(done, answer.toVariantMap());
+             loadStatus();
+         });
 }
 
 void IptvAddon::removeAutoGuide(const QString& id)
@@ -923,7 +926,10 @@ void IptvAddon::getSource(const QString& id, const QJSValue& done)
 {
     call(QJsonObject { { QStringLiteral("op"), QStringLiteral("getSource") }, { QStringLiteral("id"), id } },
          [this, done](const QJsonObject& answer) {
-             callJs(done, answer.value(QLatin1String("source")).toObject().toVariantMap());
+             QVariantMap source = answer.value(QLatin1String("source")).toObject().toVariantMap();
+             if (answer.contains(QLatin1String("error")))
+                 source.insert(QStringLiteral("error"), answer.value(QLatin1String("error")).toString());
+             callJs(done, source);
          });
 }
 
@@ -995,6 +1001,8 @@ QString IptvAddon::errorText(const QString& reason, bool sentence) const
         { QStringLiteral("wrong user name or password"), N_("Wrong user name or password") },
         { QStringLiteral("no channels yet"), N_("it has no channels") },
         { QStringLiteral("no guide yet"), N_("No guide") },
+        { QStringLiteral("the keystore is not open yet"),
+          N_("its link and password cannot be read: unlock the keystore, or enter them again") },
     };
     QString text = reason;
     const QRegularExpressionMatch m = answered.match(reason);
@@ -1045,10 +1053,12 @@ namespace {
 // the address of the channel playing, read by SubtitleFinder on its thread
 std::mutex s_tvUrlLock;
 QString s_tvUrl;
-void setTvUrl(const QString& url)
+bool s_live = false;   // (not a programme of its archive)
+void setTvUrl(const QString& url, bool live = true)
 {
     std::lock_guard<std::mutex> guard(s_tvUrlLock);
     s_tvUrl = url;
+    s_live = live;
 }
 }
 
@@ -1056,6 +1066,13 @@ bool IptvAddon::isTvUrl(const QString& url)
 {
     std::lock_guard<std::mutex> guard(s_tvUrlLock);
     return !s_tvUrl.isEmpty() && QUrl(url) == QUrl(s_tvUrl);
+}
+
+bool IptvAddon::isLiveUrl(const QString& url)
+{
+    const bool tv = isTvUrl(url);
+    std::lock_guard<std::mutex> guard(s_tvUrlLock);
+    return tv && s_live;
 }
 
 void IptvAddon::startMedia(const QString& url, const QString& name, const QStringList& options)
@@ -1074,7 +1091,7 @@ void IptvAddon::startMedia(const QString& url, const QString& name, const QStrin
     m_currentUrl = url;
     // the item itself tells the channel playing from another media
     m_currentMedia.reset(media.raw());
-    setTvUrl(url);
+    setTvUrl(url, m_catchup.isEmpty());
     m_switchTime.start();
     if (!m_playing)
     {

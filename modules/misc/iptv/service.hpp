@@ -94,7 +94,11 @@ struct Host
     // false when there is no keystore
     virtual bool canStoreSecrets() = 0;
     virtual bool storeSecret(const QString& id, const QByteArray& secret) = 0;
-    virtual QByteArray loadSecret(const QString& id, bool* found) = 0;
+    // Missing: there is none (deleted, or of another computer); Locked: it
+    // is there but not given, or no keystore opens in this session. again: a
+    // keystore that did not open is tried once more
+    enum class Secrets { Read, Missing, Locked };
+    virtual Secrets loadSecret(const QString& id, QByteArray* secret, bool again) = 0;
     virtual void removeSecret(const QString& id) = 0;
     // A change for the interface (from any thread)
     virtual void notify(const QJsonObject& event) = 0;
@@ -141,6 +145,12 @@ struct SourceConfig
     // (in memory) its guides and its server's login are in the file still, as
     // written before 0.9.16: they leave it once the keystore has them
     bool inFile = false;
+    // (in memory) whether they were read from the keystore: what was not is
+    // never stored over with blanks
+    Host::Secrets secrets = Host::Secrets::Read;
+    // the keystore there is refused them (the file's "keystore": false): not
+    // asked again at each start
+    bool refused = false;
     bool enabled = true;
     bool useHeaderGuides = true;   // the guides the playlist names itself
     // the guides turned off (of epg, the playlist's, autoEpg), by the hash of
@@ -264,12 +274,14 @@ private:
     // as it starts (a locked keyring's prompt froze the interface when they
     // were read as the module loaded)
     void loadSecrets();
-    // The secrets of one source changed, to the keystore: out of m_lock (a
-    // keystore may ask the user), one source at a time (m_secretLock)
-    void storeSecrets(const QString& id, bool orInFile);
-    // (with m_lock held) waits for loadSecrets, 10 s at most: false when they
-    // are still not read (what reads or changes a secret then fails)
-    bool secretsReady(std::unique_lock<std::mutex>& guard);
+    void readSecrets(const QStringList& ids, bool again);
+    // The secrets of sources changed, to the keystore: out of m_lock (a
+    // keystore may ask the user), one store at a time (m_secretLock)
+    void storeSecrets(QStringList ids, bool orInFile);
+    // (with m_lock held, left meanwhile) waits for loadSecrets, 10 s at most,
+    // and asks again for those of this source when the keystore did not give
+    // them: false when it still does not (what reads or changes them fails)
+    bool secretsReady(std::unique_lock<std::mutex>& guard, const QString& id = QString());
     QJsonObject sourceToJson(const SourceConfig& s, bool withSecrets) const;
     SourceConfig sourceFromJson(const QJsonObject& o) const;
     SourceConfig* findSource(const QString& id);

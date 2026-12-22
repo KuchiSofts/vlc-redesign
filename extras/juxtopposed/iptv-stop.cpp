@@ -53,8 +53,9 @@ public:
             *error = QStringLiteral("none here");
         return QByteArray();
     }
+    bool canStoreSecrets() override { return false; }
     bool storeSecret(const QString&, const QByteArray&) override { return false; }
-    QByteArray loadSecret(const QString&, bool* found) override { *found = false; return {}; }
+    Secrets loadSecret(const QString&, QByteArray*, bool) override { return Secrets::Locked; }
     void removeSecret(const QString&) override {}
     void notify(const QJsonObject&) override {}
     void log(const QString&) override {}

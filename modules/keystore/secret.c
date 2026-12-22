@@ -220,6 +220,9 @@ Find(vlc_keystore *p_keystore, const char *const ppsz_values[KEY_MAX],
 
         /* fill secret */
         SecretValue *p_secret_value = secret_item_get_secret(p_item);
+        /* none: its keyring stayed locked (the prompt was dismissed) */
+        if (!p_secret_value)
+            continue;
         gsize i_len;
         const gchar *psz_value = secret_value_get(p_secret_value, &i_len);
         if (i_len > 0)

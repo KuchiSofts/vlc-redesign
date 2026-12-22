@@ -31,8 +31,12 @@ You can also add **guide links** of your own to any source, one per line. Severa
 ones win when two describe the same channel. The order of the sources (the ▲ button in *Your Sources*) is the
 order of their guides.
 
-Links and passwords are kept in VLC's keystore (the Windows credential encryption, the Secret Service or KWallet
-on Linux, the Keychain on macOS), never written to the log.
+Links and passwords are kept in VLC's keystore: on Windows encrypted for your Windows account, on Linux in the
+Secret Service (GNOME) or KWallet (KDE). On macOS, and on a Linux without either, they are in a file that only your
+user account can read. They are never written to the log.
+
+If the keystore was locked when VLC started, a source says "its link and password cannot be read". Unlock it and
+refresh the source, or open **Edit** and enter them again.
 
 ### Your servers and tuners (Accounts)
 

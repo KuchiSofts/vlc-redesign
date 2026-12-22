@@ -978,7 +978,8 @@ kwallet_write_password( vlc_keystore* p_keystore, char* psz_entry_name, const ch
         goto end;
     }
 
-    i_ret = VLC_SUCCESS;
+    /* (not 0: the wallet was closed meanwhile) */
+    i_ret = i_reply == 0 ? VLC_SUCCESS : VLC_EGENERIC;
 
 end:
 

@@ -412,17 +412,26 @@ public:
         VLC_KEYSTORE_VALUES_INIT(values);
         values[KEY_PROTOCOL] = "vlc-iptv";
         values[KEY_SERVER] = server.constData();
+        // (read back: a wallet closed meanwhile or a full disk says yes too,
+        // and the file then loses them)
+        QByteArray kept;
         return vlc_keystore_store(m_keystore, values,
                                   reinterpret_cast<const uint8_t*>(secret.constData()), secret.size(),
-                                  "VLC Live TV source") == VLC_SUCCESS;
+                                  "VLC Live TV source") == VLC_SUCCESS
+               && find(id, &kept) == Secrets::Read && kept == secret;
     }
 
-    QByteArray loadSecret(const QString& id, bool* found) override
+    Secrets loadSecret(const QString& id, QByteArray* secret, bool again) override
     {
-        *found = false;
         std::lock_guard<std::mutex> guard(m_keystoreLock);
-        if (!keystore())
-            return QByteArray();
+        if (again && !m_keystore)
+            m_keystoreTried = false;
+        return keystore() ? find(id, secret) : Secrets::Locked;
+    }
+
+    // (under m_keystoreLock, with a keystore)
+    Secrets find(const QString& id, QByteArray* secret)
+    {
         const QByteArray server = id.toUtf8();
         const char* values[KEY_MAX];
         VLC_KEYSTORE_VALUES_INIT(values);
@@ -430,15 +439,13 @@ public:
         values[KEY_SERVER] = server.constData();
         vlc_keystore_entry* entries = nullptr;
         const unsigned count = vlc_keystore_find(m_keystore, values, &entries);
-        QByteArray out;
-        if (count > 0 && entries[0].p_secret)
-        {
-            out = QByteArray(reinterpret_cast<const char*>(entries[0].p_secret), int(entries[0].i_secret_len));
-            *found = true;
-        }
+        // (an entry without its secret: its keyring stayed locked)
+        const bool given = count > 0 && entries[0].p_secret;
+        if (given)
+            *secret = QByteArray(reinterpret_cast<const char*>(entries[0].p_secret), int(entries[0].i_secret_len));
         if (entries)
             vlc_keystore_release_entries(entries, count);
-        return out;
+        return given ? Secrets::Read : count > 0 ? Secrets::Locked : Secrets::Missing;
     }
 
     void removeSecret(const QString& id) override
@@ -458,11 +465,15 @@ public:
     // worker or a request's thread, never the interface's
     vlc_keystore* keystore()
     {
+#ifndef __APPLE__
+        // (the Mac's Keychain takes the logins of network protocols alone,
+        // and asks again after each update of an app Apple did not sign)
         if (!m_keystoreTried && !m_detached)
         {
             m_keystoreTried = true;
             m_keystore = vlc_keystore_create(VLC_OBJECT(m_obj));
         }
+#endif
         return m_keystore;
     }
 

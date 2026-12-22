@@ -42,6 +42,7 @@
 #include <vlc_charset.h>
 #include <vlc_modules.h>
 #include "rcu.h"
+#include "log_secrets.h"
 #include "../libvlc.h"
 
 #ifndef CONFIGURE_LINE
@@ -87,9 +88,9 @@ static void vlc_LogSpam(vlc_object_t *obj)
     msg_Dbg(obj, "configured with %s", CONFIGURE_LINE);
 }
 
-static void vlc_vaLogCallback(vlc_logger_t *logger, int type,
-                              const vlc_log_t *item, const char *format,
-                              va_list ap)
+static void vlc_vaLogWrite(vlc_logger_t *logger, int type,
+                           const vlc_log_t *item, const char *format,
+                           va_list ap)
 {
     if (logger != NULL) {
 #if defined(_WIN32) && !defined(NDEBUG)
@@ -110,6 +111,53 @@ static void vlc_vaLogCallback(vlc_logger_t *logger, int type,
         logger->ops->log(logger, type, item, format, ap);
         vlc_restorecancel(canc);
     }
+}
+
+static void vlc_LogWrite(vlc_logger_t *logger, int type,
+                         const vlc_log_t *item, const char *format, ...)
+{
+    va_list ap;
+
+    va_start(ap, format);
+    vlc_vaLogWrite(logger, type, item, format, ap);
+    va_end(ap);
+}
+
+/* Whether a message has text that is not in the source: a "%s" of any kind */
+static bool vlc_LogHasText(const char *format)
+{
+    while ((format = strchr(format, '%')) != NULL)
+    {
+        format++;
+        format += strspn(format, "0123456789.*#-+ 'hljztL");
+        if (*format == 's')
+            return true;
+        if (*format != '\0')
+            format++;
+    }
+    return false;
+}
+
+/* The one way into every log (the console, a file, the messages window, the
+ * system's): no login or token passes it */
+static void vlc_vaLogCallback(vlc_logger_t *logger, int type,
+                              const vlc_log_t *item, const char *format,
+                              va_list ap)
+{
+    if (logger == NULL)
+        return;
+    if (!vlc_LogHasText(format))
+    {
+        vlc_vaLogWrite(logger, type, item, format, ap);
+        return;
+    }
+
+    char *msg;
+    if (vasprintf(&msg, format, ap) == -1)
+        return; /* never the message as it is */
+    vlc_LogHideSecrets(msg);
+    vlc_LogWrite(logger, type, item, "%s", msg);
+    free(msg);
 }
 
 static void vlc_LogCallback(vlc_logger_t *logger, int type,

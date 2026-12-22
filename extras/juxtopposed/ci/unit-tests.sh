@@ -48,6 +48,10 @@ g++ -std=c++17 -O1 -Wall -Wextra $san -I. extras/juxtopposed/subtitle-cues-parse
     modules/gui/qt/player/subtitle_cues_parser.cpp -o "$out/subtitle-cues-parser"
 "$out/subtitle-cues-parser"
 
+echo "== logins and tokens left out of the log"
+gcc -std=gnu11 -O1 -Wall -Wextra $san extras/juxtopposed/log-secrets.c src/misc/log_secrets.c -o "$out/log-secrets"
+"$out/log-secrets"
+
 echo "== shortcut feedback in full screen (the kinds, the jumps added up, the texts)"
 g++ -std=c++17 -O1 -Wall -Wextra $san -I. extras/juxtopposed/shortcut-feedback.cpp \
     modules/gui/qt/player/shortcut_feedback.cpp -o "$out/shortcut-feedback"

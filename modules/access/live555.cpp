@@ -676,7 +676,7 @@ createnew:
         i_http_port = var_InheritInteger( p_demux, "rtsp-http-port" );
 
     p_sys->rtsp = new (std::nothrow) RTSPClientVlc( *p_sys->env, p_sys->psz_pl_url,
-                                     var_InheritInteger( p_demux, "verbose" ) > 1 ? 1 : 0,
+                                     0, /* (it would print the requests, logins too, past VLC's log) */
                                      "LibVLC/" VERSION, i_http_port, p_sys );
     if( !p_sys->rtsp )
     {

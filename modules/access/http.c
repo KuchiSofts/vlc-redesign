@@ -200,17 +200,13 @@ static int Open( vlc_object_t *p_this )
     else
         msg_Dbg(p_access, "no proxy");
 
-    msg_Dbg( p_access, "http: server='%s' port=%d file='%s'",
+    msg_Dbg( p_access, "opening http://%s:%d%s",
              p_sys->url.psz_host, p_sys->url.i_port,
              p_sys->url.psz_path != NULL ? p_sys->url.psz_path : "" );
     if( p_sys->b_proxy )
     {
         msg_Dbg( p_access, "      proxy %s:%d", p_sys->proxy.psz_host,
                  p_sys->proxy.i_port );
-    }
-    if( p_sys->url.psz_username && *p_sys->url.psz_username )
-    {
-        msg_Dbg( p_access, "      user='%s'", p_sys->url.psz_username );
     }
 
     p_sys->b_reconnect = var_InheritBool( p_access, "http-reconnect" );

@@ -32803,8 +32803,8 @@ msgid "Spanish (Latin America)"
 msgstr "Испанский (Латинская Америка)"
 
 #: modules/gui/qt/widgets/native/customwidgets.cpp:57
-msgid "errors"
-msgstr "ошибки"
+msgid "errors and info"
+msgstr "ошибки и сведения"
 
 #: modules/gui/qt/widgets/native/customwidgets.cpp:58
 msgid "warnings"

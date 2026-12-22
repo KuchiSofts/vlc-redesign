@@ -32870,8 +32870,8 @@ msgid "Spanish (Latin America)"
 msgstr "Español (Latinoamérica)"
 
 #: modules/gui/qt/widgets/native/customwidgets.cpp:57
-msgid "errors"
-msgstr "errores"
+msgid "errors and info"
+msgstr "errores e información"
 
 #: modules/gui/qt/widgets/native/customwidgets.cpp:58
 msgid "warnings"

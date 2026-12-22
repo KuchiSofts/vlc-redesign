@@ -32183,7 +32183,8 @@ msgid "Spanish (Latin America)"
 msgstr "ئیسپانی (ئەمریکای لاتین)"
 
 #: modules/gui/qt/widgets/native/customwidgets.cpp:57
-msgid "errors"
+#, fuzzy
+msgid "errors and info"
 msgstr "هەڵەکان"
 
 #: modules/gui/qt/widgets/native/customwidgets.cpp:58

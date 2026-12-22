@@ -31923,7 +31923,8 @@ msgid "Spanish (Latin America)"
 msgstr "Испан тілі (Латын Америкасы)"
 
 #: modules/gui/qt/widgets/native/customwidgets.cpp:57
-msgid "errors"
+#, fuzzy
+msgid "errors and info"
 msgstr "қателер"
 
 #: modules/gui/qt/widgets/native/customwidgets.cpp:58

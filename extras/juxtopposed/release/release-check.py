@@ -315,6 +315,22 @@ else:
         if release and re.search(r'(#|discussions/)%d\b' % n, body_of_target):
             todo.append('Reply on discussion #%d (what was done, in %s, how to update)' % (n, release))
 
+# --- a user's logins and tokens stay out of the log and the window's title --
+# (what each part does is tested by the two tests named here)
+check('vlc_LogHideSecrets(msg)' in read('src/misc/messages.c')
+      and 'extras/juxtopposed/log-secrets.c' in read('extras/juxtopposed/ci/unit-tests.sh')
+      and "Start-Vlc 'login'" in read('extras/juxtopposed/ci/launch-test.ps1'),
+      "Users' secrets: hidden from the log, and looked for by the tests",
+      'the logger no longer hides them, or a test of it is gone (CONTRIBUTING.md, Pull requests)')
+# (private reports stand in no list of issues; only their number is said)
+for repo in ('KuchiSofts/vlc-redesign', 'KuchiSofts/vlc-redesign-android'):
+    waiting = gh('api', 'repos/%s/security-advisories?state=triage&per_page=100' % repo, '--jq', 'length')
+    if waiting is None:
+        check(False, 'Private security reports: %s' % repo, 'GitHub not reachable (gh) or --offline: unchecked')
+    elif waiting.strip() != '0':
+        todo.append('%s: %s private security report(s) in triage: read and answer them (Security, Advisories)'
+                    % (repo, waiting.strip()))
+
 # --- the designer's credit ------------------------------------------------------------
 # Juxtopposed designed every screen (CC BY 4.0): named in every version and
 # every place a user meets the program

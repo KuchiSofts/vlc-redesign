@@ -33,6 +33,7 @@ python extras/juxtopposed/release/release-check.py --release 0.4.0  # the releas
 | VideoLAN | VideoLAN's master is fetched and fully merged; the merged commit is named in the changelog or the plan | |
 | Issues | Every open issue appears in the changelog of the version, the roadmap or the plan | Every issue the version fixes gets a reply and is closed (listed after the check) |
 | Credits | Everyone whose issue was fixed or closed is in `CREDITS.md` | |
+| Users' secrets | The core's logger still hides logins and tokens (`src/misc/log_secrets.c`), and the tests that look for a made-up login are still run: `log-secrets.c` by `unit-tests.sh`, the address with a login by `launch-test.ps1` | |
 | Working tree | Everything is committed | |
 | Owner's roadmap | The detailed roadmap outside the repository (`source\VLC-Redesign-Roadmap.md`) names the version | |
 
@@ -51,7 +52,10 @@ python extras/juxtopposed/release/release-check.py --release 0.4.0  # the releas
 5. `platforms.yml` changed? `python extras/juxtopposed/platforms/render.py` (README bar, table, `site/`).
 6. Every open issue: in the changelog when fixed, otherwise in the roadmap or the plan with its state.
 7. `CREDITS.md`: everyone who reported, translated or contributed.
-8. `release-check.py`, then push.
+8. Users' secrets: for each change, where a login, token, key, cookie or private link can go (log, title, error
+   text, report, command line, file, another service). It goes nowhere the user did not send it, and a test looks for
+   it ([CONTRIBUTING.md](../CONTRIBUTING.md#pull-requests)). Private security reports in triage are read too.
+9. `release-check.py`, then push.
 
 ## At the upload: macOS and Windows ARM64
 

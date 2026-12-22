@@ -37,6 +37,7 @@ Updated as the work moves (last: 2026-12-22, 0.9.16 started: the Rust readers in
 **0.9.16** is an update release of fixes, made as the issues bring them, and of the next contributions,
 each reviewed before it is taken.
 
+- ✅ A rule for every change, with its own tests: no login or token of a user leaves the app by itself
 - 📋 macOS: with *Play video inside main window* off, the video's own window opened behind the main one on
   the test Macs (a clip given at the start): to check with a file opened later, and to bring it to the front
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)

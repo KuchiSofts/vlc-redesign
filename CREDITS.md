@@ -102,7 +102,8 @@ Thank you to everyone who tested, reported and translated:
   - [@dsrsouza](https://github.com/dsrsouza): the Linux packages in every release
     ([#298](https://github.com/KuchiSofts/vlc-redesign/pull/298)) and the update check that asks for a copy's
     own package by its full name ([#299](https://github.com/KuchiSofts/vlc-redesign/pull/299)).
-  - [@JBWortley](https://github.com/JBWortley): a build installed in `/usr/local` named "Built from source" in a
+  - [@JBWortley](https://github.com/JBWortley): two security reports, logins in the debug log and settings taken from
+    a folder next to a new copy, both fixed in 0.9.16; a build installed in `/usr/local` named "Built from source" in a
     problem report ([#324](https://github.com/KuchiSofts/vlc-redesign/pull/324)) and why a request or an update
     download failed written to the log ([#325](https://github.com/KuchiSofts/vlc-redesign/pull/325)), and the volume kept
     when the sound device changes on Windows ([#327](https://github.com/KuchiSofts/vlc-redesign/pull/327)), and a

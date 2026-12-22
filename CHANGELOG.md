@@ -5,7 +5,7 @@ Changes of **VLC Redesign**, an unofficial VLC 4 build with the interface design
 For changes to VLC itself, see [NEWS](NEWS).
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each section groups changes by
-what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `c71895ce1f` (2026-12-22; its audio channel series of 2026-12-19 is held back, see 0.9.13).
+what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `3c7c890418` (2026-12-22; its audio channel series of 2026-12-19 is held back, see 0.9.13).
 
 **Contents:** [Unreleased](#unreleased) · [0.9.15](#0915--2026-12-21) · [0.9.14](#0914--2026-12-20) · [0.9.13](#0913--2026-12-19) · [0.9.12](#0912--2026-12-19) · [0.9.11](#0911--2026-12-18) · [0.9.10](#0910--2026-12-18) · [0.9.9](#099--2026-12-17) · [0.9.8](#098--2026-12-14) · [0.9.7](#097--2026-12-11) · [0.9.6](#096--2026-12-10) · [0.9.5](#095--2026-12-07) · [0.9.4](#094--2026-12-02) · [0.9.3](#093--2026-11-30) · [0.9.2](#092--2026-11-30) · [0.9.1](#091--2026-11-29) · [0.9.0](#090--2026-11-28) · [0.8.9](#089--2026-11-27) · [0.8.8](#088--2026-11-26) · [0.8.7](#087--2026-11-26) · [0.8.6](#086--2026-11-26) · [0.8.5](#085--2026-11-26) · [0.8.4](#084--2026-11-26) · [0.8.3](#083--2026-11-25) · [0.8.2](#082--2026-11-23) · [0.8.1](#081--2026-11-23) · [0.8.0](#080--2026-11-23) · [0.7.8](#078--2026-11-22) · [0.7.7](#077--2026-11-22) · [0.7.6](#076--2026-11-22) · [0.7.5](#075--2026-11-18) · [0.7.4](#074--2026-11-17) · [0.7.3](#073--2026-11-17) · [0.7.2](#072--2026-11-16) · [0.7.1](#071--2026-11-16) · [0.7.0](#070--2026-11-16) · [0.6.9](#069--2026-11-15) · [0.6.8](#068--2026-11-15) · [0.6.7](#067--2026-11-15) · [0.6.6](#066--2026-11-14) · [0.6.5](#065--2026-11-14) · [0.6.4](#064--2026-11-14) · [0.6.3](#063--2026-11-13) · [0.6.2](#062--2026-11-12) · [0.6.1](#061--2026-11-12) · [0.6.0](#060--2026-11-11) · [0.5.8](#058--2026-11-08) · [0.5.7](#057--2026-11-08) · [0.5.6](#056--2026-11-07) · [0.5.5](#055--2026-11-07) · [0.5.4](#054--2026-11-06) · [0.5.3](#053--2026-11-06) · [0.5.2](#052--2026-11-02) · [0.5.1](#051--2026-11-01) · [0.5.0](#050--2026-10-31) · [0.4.1](#041--2026-10-30) · [0.4.0](#040--2026-10-30) · [0.3.1](#031--2026-10-25) · [0.3.0](#030--2026-10-25) · [0.2.6](#026--2026-10-22) · [0.2.5](#025--2026-10-22) · [0.2.4](#024--2026-10-22) · [0.2.3](#023--2026-10-20) · [0.2.2](#022--2026-10-20) · [0.2.1](#021--2026-10-20) · [0.2.0](#020--2026-10-20) · [0.1.0](#010--2026-10-20) · [M3](#m3--dialogs-settings-and-playback-tools--2026-10-13) ·
 [M2](#m2--library-playlists-and-subtitles--2026-10-13) · [M1](#m1--first-native-shell-and-player--2026-10-12) ·
@@ -15,9 +15,29 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Security
+
+- **The log leaves logins and tokens out** (reported by @JBWortley): the login and the query of an address,
+  credential and cookie headers, and the login in a Live TV address show as `*`. A log saved by 0.9.15 or
+  before can hold them: look before you share one.
+- **Windows: a new copy takes the settings only of a copy you started** (reported by @JBWortley), never those
+  of a folder that is merely next to it.
+- **A link's token is no longer part of its name:** it is not in the window's title, and no subtitle service
+  gets it.
+
 ### Technical
 
 - Version 0.9.16 started (VLC_REDESIGN_VERSION).
+- The log: every message passes `vlc_LogHideSecrets()` (`src/misc/log_secrets.c`) before the console, the file,
+  the messages window or the system's log gets it. It goes by the shape of the text: a short token in the path
+  of an address looks like any other word and stays. Tests: `log-secrets.c` (with the sanitizers), and
+  `launch-test.ps1` opens addresses with a made-up login and looks for it in the log and the title. RTSP's
+  library no longer prints its requests to the console with `-vv`: that went past VLC's log.
+- `bin/winvlc.c`: `LastProfile()` reads the notes under `HKCU\Software\VLC Redesign\Profiles` alone, by the time in
+  them; the search of the folders near a new copy, the copy installed for everyone and the dates of files are
+  gone. Test: `winvlc-profile.c`, on the CI's Windows runner.
+- A rule for every change: no secret of a user leaves the app by itself (CONTRIBUTING.md); `release-check.py`
+  checks that its tests are there, and says when a private security report waits.
 - The decoder of a small update's patches (`bspatch`) and the reader of its blocks moved, as they are, out of
   the updater into `util/redesign_delta.cpp`, and have their first test: `update-delta.cpp` in
   `unit-tests.sh` (what a patch gives, what is refused, the two shapes of patch that wrote past the end of
@@ -63,6 +83,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   of the messages window is named *errors and info*, as it shows both. A text of VLC's own catalogue: renamed
   in `po/vlc.pot` and in the 110 languages by a script (no msgmerge), translated in the 20 complete ones;
   the others keep their old word marked fuzzy, so they show the English text. po/redesign is unchanged.
+- VideoLAN's master merged up to `3c7c890418` (2026-12-22, 1 commit, read before the merge): two lines of its own
+  GitLab CI (where the Flatpak summaries go). Nothing of the build.
 
 ## [0.9.15] · 2026-12-21
 
@@ -4259,6 +4281,9 @@ the ones to watch when merging upstream, and the candidates to propose to VideoL
 | `modules/video_filter/{extract,gradfun,gradient,grain,invert,sepia,sharpen}.c` | Refuse differing input/output chromas |
 | `modules/text_renderer/freetype/freetype.c` | `freetype-fontsize` brought back; default text direction |
 | `bin/winvlc.c` | Portable language file read before the registry |
+| `src/misc/log_secrets.c`, `src/misc/messages.c` | Logins and tokens left out of every log message |
+| `src/input/item.c` | An address's name without its query, login and passwords |
+| `modules/access/http.c`, `modules/access/live555.cpp`, `src/config/chain.c` | Log lines in a form the log recognises a login in; no request printed past the log |
 | `bin/cachegen.c` | Windows: a watchdog ends vlc-cache-gen once no plugin has loaded for 90 s (10 minutes at most), so a hung plugin can't keep it running |
 | `src/win32/filesystem.c` | `vlc_pipe()` names pipes per process (`vlc-<pid>-<n>-<time>`), first instance only, no remote clients |
 | `src/preparser/preparser.c` | Falls back to the in-process preparser when the external one can't start |

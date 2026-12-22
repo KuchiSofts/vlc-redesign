@@ -282,6 +282,78 @@ static void testMdns()
     // a pointer to itself: no endless loop
     QByteArray loop = QByteArray::fromHex("000084000000000100000000") + QByteArray::fromHex("c00c000c000100001194000200");
     CHECK(parseMdnsAnswer(loop, QStringLiteral("_channels_dvr._tcp.local")).isEmpty());
+
+    // The records and names of a packet: where VLC is built with the Rust
+    // library (HAVE_REDESIGN_BYTES) dnsRecords and dnsName read them there,
+    // and must answer as the C++ readers (dnsRecordsReference and
+    // dnsNameReference) for any bytes: the fixtures, every cut and every
+    // changed byte of them, made-up packets.
+    {
+        int compared = 0;
+        const auto same = [&compared](const QByteArray &p) {
+            ++compared;
+            const QList<DnsRecord> records = dnsRecords(p);
+            if (records != dnsRecordsReference(p))
+                return false;
+            // every name a record holds or points to, and every offset
+            for (qsizetype at = 0; at <= p.size(); ++at)
+            {
+                QString a, b;
+                qsizetype na = -7, nb = -7;
+                const bool okA = dnsName(p, at, &a, &na), okB = dnsNameReference(p, at, &b, &nb);
+                if (okA != okB || (okA && (a != b || na != nb)))
+                    return false;
+            }
+            return true;
+        };
+        const QByteArray reply = fixture("mdns-channels-reply.bin"), other = fixture("mdns-other-reply.bin");
+        CHECK(!dnsRecords(reply).isEmpty());
+        CHECK(dnsRecords(reply) == dnsRecordsReference(reply));
+        for (const QByteArray &base : { reply, other, loop })
+        {
+            bool all = true;
+            for (qsizetype size = 0; size <= base.size(); ++size)
+                all = all && same(base.left(size));
+            for (qsizetype at = 0; at < base.size(); ++at)
+                for (const char value : { '\x00', '\x01', '\x3f', '\x40', '\x7f', '\xbf', '\xc0', '\xff' })
+                {
+                    QByteArray changed = base;
+                    changed[at] = value;
+                    all = all && same(changed);
+                }
+            CHECK(all);
+        }
+        // made-up packets: chains of pointers (31 read, 32 not), a name of
+        // 255 bytes and one of 256, a label whose first byte is 0x40 to 0xBF
+        QByteArray chain(12, '\0');
+        for (int i = 0; i < 32; ++i)
+            chain += char(0xc0) + QByteArray(1, char(12 + 2 * (i + 1)));
+        chain += '\0';
+        QString name;
+        CHECK(dnsName(chain, 12 + 2, &name, nullptr) && dnsNameReference(chain, 12 + 2, &name, nullptr));
+        CHECK(!dnsName(chain, 12, &name, nullptr) && !dnsNameReference(chain, 12, &name, nullptr));
+        CHECK(same(chain));
+        QByteArray longName(12, '\0');
+        for (int i = 0; i < 3; ++i)
+            longName += char(63) + QByteArray(63, 'x');
+        QByteArray fits = longName + char(62) + QByteArray(62, 'x') + '\0';
+        QByteArray over = longName + char(63) + QByteArray(63, 'x') + '\0';
+        CHECK(dnsName(fits, 12, &name, nullptr) && name.size() == 3 * 64 + 62);
+        CHECK(!dnsName(over, 12, &name, nullptr));
+        CHECK(same(fits) && same(over));
+        QByteArray odd = QByteArray(12, '\0') + char(0x41) + QByteArray(0x41, 'a') + '\0';
+        CHECK(dnsName(odd, 12, &name, nullptr) && name.size() == 0x41 && same(odd));
+        // (labels of other bytes than UTF-8 come out the same way)
+        QByteArray bytes = QByteArray(12, '\0') + char(3) + QByteArray("\xff\xfe.") + char(2) + QByteArray("\xc3\xa9") + '\0';
+        CHECK(same(bytes));
+        // a label that starts with a byte order mark after another label
+        QByteArray bom = QByteArray(12, '\0') + char(1) + QByteArray("a") + char(4) + QByteArray("\xef\xbb\xbf" "b") + '\0';
+        CHECK(same(bom));
+#ifdef HAVE_REDESIGN_BYTES
+        std::printf("iptv-servers: the Rust and the C++ readers of DNS packets compared on %d packets\n", compared);
+#endif
+        CHECK(compared > 1000);
+    }
 }
 
 static void testSchedulesDirect()

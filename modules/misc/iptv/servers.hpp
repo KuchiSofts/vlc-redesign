@@ -172,6 +172,28 @@ struct MdnsService
 };
 QVector<MdnsService> parseMdnsAnswer(const QByteArray &packet, const QString &service);
 
+// The records of a DNS packet and the names in it, the bytes parseMdnsAnswer
+// reads by hand. Where VLC is built with the Rust library (HAVE_REDESIGN_BYTES)
+// they are read there (rd_dns_records, rd_dns_name of redesign_bytes.h); the
+// C++ readers stay as the reference the tests compare them with.
+struct DnsRecord
+{
+    qsizetype nameOffset = 0;   // where its name starts
+    qsizetype dataOffset = 0;   // where its data starts
+    quint16 type = 0;           // 1 an IPv4 address, 12 a pointer, 33 a service
+    quint16 length = 0;         // the bytes of its data
+    bool operator==(const DnsRecord &o) const
+    {
+        return nameOffset == o.nameOffset && dataOffset == o.dataOffset && type == o.type && length == o.length;
+    }
+};
+QList<DnsRecord> dnsRecords(const QByteArray &packet);
+QList<DnsRecord> dnsRecordsReference(const QByteArray &packet);
+// The name at offset (pointers followed); next: where the record goes on.
+// False when it is broken.
+bool dnsName(const QByteArray &packet, qsizetype offset, QString *name, qsizetype *next);
+bool dnsNameReference(const QByteArray &packet, qsizetype offset, QString *name, qsizetype *next);
+
 // ---------------------------------------------------------------------------
 // Schedules Direct (json.schedulesdirect.org, its API 20141201): a paid
 // guide (the US, Canada and more) for the channels of every source. A token

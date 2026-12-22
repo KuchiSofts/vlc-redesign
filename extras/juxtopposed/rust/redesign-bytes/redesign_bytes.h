@@ -58,6 +58,32 @@ bool rd_bspatch(const uint8_t *old, size_t old_size,
                 const uint8_t *extra, size_t extra_size,
                 uint8_t *out, size_t out_size);
 
+/* One record of a DNS packet (an answer of mDNS, which Live TV reads) */
+typedef struct rd_dns_record
+{
+    size_t name_offset;      /* where its name starts (for rd_dns_name) */
+    size_t data_offset;      /* where its data starts */
+    uint16_t kind;           /* its type: 1 an IPv4 address, 12 a pointer, 33 a service */
+    uint16_t data_length;    /* the bytes of its data */
+} rd_dns_record;
+#ifdef __cplusplus
+/* (the layout the Rust side has: dns.rs builds the same) */
+static_assert(sizeof(size_t) != 8 || sizeof(rd_dns_record) == 24, "rd_dns_record is 24 bytes");
+#endif
+
+/* The records of a DNS packet after its header and questions, in their order:
+ * at most capacity of them are written to records. Returns how many. None
+ * when a question is not whole; up to the first record that is not whole. */
+size_t rd_dns_records(const uint8_t *packet, size_t size, rd_dns_record *records, size_t capacity);
+
+/* The name at offset in a DNS packet: its labels joined by '.', as bytes,
+ * pointers followed (at most 32, 255 bytes of labels). At most capacity bytes
+ * are written to out (null with 0: none). Returns the name's whole length, or
+ * SIZE_MAX when it is broken; *next (when next is not null): where the record
+ * goes on after the name. */
+size_t rd_dns_name(const uint8_t *packet, size_t size, size_t offset, uint8_t *out, size_t capacity,
+                   size_t *next);
+
 #ifdef __cplusplus
 }
 #endif

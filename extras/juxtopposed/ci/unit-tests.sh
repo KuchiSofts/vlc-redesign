@@ -144,11 +144,11 @@ g++ -std=c++17 -O1 -Wall -Wextra $san $fcast -fPIC -DHAVE_ZLIB -I. $(pkg-config 
     $(pkg-config --libs Qt6Core) -lz -o "$out/iptv-parsers"
 "$out/iptv-parsers" extras/juxtopposed/fixtures
 
-echo "== Live TV: the user's servers and tuners"
-g++ -std=c++17 -O1 -Wall -Wextra $san $fcast -fPIC -DHAVE_ZLIB -I. $(pkg-config --cflags Qt6Core) \
+echo "== Live TV: the user's servers and tuners (the Rust reader of mDNS beside the C++ one)"
+g++ -std=c++17 -O1 -Wall -Wextra $san $fcast -fPIC -DHAVE_ZLIB $rustdef -I. $(pkg-config --cflags Qt6Core) \
     extras/juxtopposed/iptv-servers.cpp modules/misc/iptv/servers.cpp \
     modules/misc/iptv/playlist.cpp modules/misc/iptv/guide.cpp \
-    $(pkg-config --libs Qt6Core) -lz -o "$out/iptv-servers"
+    $rustlib $(pkg-config --libs Qt6Core) -lz -o "$out/iptv-servers"
 "$out/iptv-servers" extras/juxtopposed/fixtures/iptv-servers
 
 echo "== Live TV: the automatic guide"

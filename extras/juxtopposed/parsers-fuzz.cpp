@@ -1831,7 +1831,21 @@ std::vector<Target> makeTargets()
     {
         Target t = target("servers::parseMdnsAnswer", Binary,
                           { srv + "mdns-channels-reply.bin", srv + "mdns-other-reply.bin" },
-                          [](const QByteArray &d) { servers::parseMdnsAnswer(d, channelsService); });
+                          [](const QByteArray &d) {
+                              servers::parseMdnsAnswer(d, channelsService);
+                              // the Rust library reads the records and names the C++ reads
+                              if (servers::dnsRecords(d) != servers::dnsRecordsReference(d))
+                                  differ("the Rust and the C++ readers of a DNS packet's records differ");
+                              for (const servers::DnsRecord &r : servers::dnsRecordsReference(d))
+                                  for (const qsizetype at : { r.nameOffset, r.dataOffset, r.dataOffset + 6 })
+                                  {
+                                      QString a, b;
+                                      qsizetype na = -1, nb = -1;
+                                      const bool okA = servers::dnsName(d, at, &a, &na);
+                                      if (okA != servers::dnsNameReference(d, at, &b, &nb) || (okA && (a != b || na != nb)))
+                                          differ("the Rust and the C++ readers of a DNS name differ");
+                                  }
+                          });
         t.extra = [](Builder &b, const std::vector<QByteArray> &) {
             const QByteArray question = dnsName("_channels_dvr._tcp.local") + be16(12) + be16(1);
             b.add(dnsHeader(0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF), "mDNS: every count 65535, nothing after");

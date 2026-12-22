@@ -2,8 +2,8 @@
 
 The Windows build of VLC Redesign is a cross-compile in Docker, with VideoLAN's official build image and its prebuilt
 libraries. It runs on Windows, in PowerShell, and on GitHub's Linux runners. Every release links to the exact source
-it was built from. This page covers the development build, the release script and its files, the GitHub workflows,
-and signing.
+it was built from. This page covers the development build, the release script and its files, the Linux build, the
+GitHub workflows, and signing.
 
 ## What you need
 
@@ -81,11 +81,51 @@ release mode) and makes in `-Dist`:
 .\extras\juxtopposed\make-release.ps1 -Quick -Dist D:\dist
 ```
 
+## Linux
+
+The Linux build runs in Docker too, in an image of Ubuntu 24.04 with Qt 6.8.3, for the architecture of the PC (x86_64
+or ARM64). It needs Docker and Git. These are the steps of the **Linux build** workflow:
+
+```sh
+git clone https://github.com/KuchiSofts/vlc-redesign.git
+cd vlc-redesign
+# The images: Ubuntu 24.04 with VLC's build dependencies, then Qt 6.8.3 on top
+docker build -t vlc-redesign-linux:dev -f extras/juxtopposed/linux.Dockerfile extras/juxtopposed
+docker build -t vlc-redesign-linux:qt68 -f extras/juxtopposed/linux-qt68.Dockerfile extras/juxtopposed
+# The revision of the source, which the build records
+git describe --tags --long --match "?.*.*" --always > src/revision.txt
+# The dependencies (medialibrary, wayland-scanner), into build-m0
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e DEPS_ONLY=1 -e M0_JOBS="$(nproc)" \
+  -v "$PWD:/work" vlc-redesign-linux:qt68 sh extras/juxtopposed/linux.sh
+# VLC Redesign, into build-qt68
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+  -v "$PWD:/work" vlc-redesign-linux:qt68 sh extras/juxtopposed/linux-qt68.sh
+# A folder that runs outside the image, as build-qt68/vlc-redesign-linux-<arch>.tar.xz
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+  -v "$PWD:/work" vlc-redesign-linux:qt68 sh extras/juxtopposed/linux-bundle.sh
+```
+
+Then unpack it and start it:
+
+```sh
+tar -C build-qt68 -xf "build-qt68/vlc-redesign-linux-$(uname -m).tar.xz"
+build-qt68/vlc-redesign/vlc
+```
+
+After a change, only the last two `docker run` commands are needed: the build tree stays in `build-qt68`, and only
+what changed is rebuilt. The output of each step is in `build-m0/logs` and `build-qt68/logs`. `linux-packages.sh`, run
+the same way after `linux-bundle.sh`, makes the AppImage, the .deb and the .rpm in `build-qt68/packages`.
+
+> [!NOTE]
+> The build refreshes the translation files (`po/*.po`) in the source tree. Before a commit, put them back with
+> `git restore po`, unless you changed a translation yourself, and leave `build-m0` and `build-qt68` out.
+
 ## On GitHub
 
 | Workflow | When | What it does |
 |---|---|---|
 | **Windows build** (`build-windows.yml`) | Every push to `main`, every pull request, and by hand | Builds the package in Docker on Ubuntu 24.04, then a *launch test* on Windows Server 2022 starts it and plays a file (keeping crash dumps and logs); the package and the logs are uploaded as artifacts. Run by hand with signing chosen, it has the files signed through SignPath and packages the release from them. |
+| **Linux build** (`build-linux.yml`) | Every push to `main` and every pull request, except those that only change the docs or the website, and by hand | Builds the bundle and the packages (AppImage, .deb, .rpm, Flatpak) in Docker on x86_64 and ARM64, then installs them on a clean runner of the same architecture and plays a file with each; the packages are uploaded as artifacts. |
 | **Upstream sync** (`upstream-sync.yml`) | Every Monday at 06:00 UTC, and by hand | Tries to merge VideoLAN's VLC into this fork: a pull request when it applies cleanly, an issue listing the conflicting files otherwise. |
 | **Wiki** (`wiki-sync.yml`) | A push that changes `docs/wiki` | Copies `docs/wiki` to this wiki. |
 | **Labels** (`labels.yml`) | A push that changes `.github/labels.yml`, and by hand | Keeps the issue labels in step with the repository's list. |
@@ -104,8 +144,9 @@ and the [code signing policy](https://github.com/KuchiSofts/vlc-redesign/blob/ma
 
 ## Other systems
 
-A Linux build script exists (`extras/juxtopposed/linux.sh` with `linux.Dockerfile`: Ubuntu 24.04 and its Qt 6.4),
-from the first milestones; it has not been run since the Windows work began, and is not a supported build. The interface lives in
+macOS is built on a Mac by `extras/juxtopposed/macos-build.sh`; its steps are explained in
+[`extras/juxtopposed/macos/README.md`](https://github.com/KuchiSofts/vlc-redesign/blob/main/extras/juxtopposed/macos/README.md).
+The interface lives in
 [`modules/gui/qt`](https://github.com/KuchiSofts/vlc-redesign/tree/main/modules/gui/qt). Which other systems may come,
 and in which order: [Platforms](Platforms).
 

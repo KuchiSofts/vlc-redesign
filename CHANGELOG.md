@@ -18,6 +18,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 ### Technical
 
 - Version 0.9.16 started (VLC_REDESIGN_VERSION).
+- The wiki's *Building from source* has the steps of the Linux build (Docker, Qt 6.8.3), which it still called
+  unsupported.
 - The decoder of a small update's patches (`bspatch`) and the reader of its blocks moved, as they are, out of
   the updater into `util/redesign_delta.cpp`, and have their first test: `update-delta.cpp` in
   `unit-tests.sh` (what a patch gives, what is refused, the two shapes of patch that wrote past the end of

@@ -13,10 +13,10 @@
 #include <QObject>
 #include <QString>
 #include <QTimer>
-#include <QUrl>
 
 #include <functional>
 #include <memory>
+#include <utility>
 
 class QJsonArray;
 
@@ -183,7 +183,7 @@ private:
     bool m_waitingForWindows = false;
     void findStagedUpdate();
     void resumeAfterUpdate();
-    QUrl mediaToReopen();
+    std::pair<QString, int> mediaToReopen();
     bool isInstalledCopy() const;
     bool appFolderWritable() const;
     QString appDir() const;

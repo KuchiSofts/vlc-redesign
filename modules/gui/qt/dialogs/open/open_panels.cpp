@@ -769,7 +769,13 @@ NetOpenPanel::~NetOpenPanel()
     /* Create the list with the current items */
     QStringList mrlList;
     for( int i = 0; i < ui.urlComboBox->count(); i++ )
-        mrlList << ui.urlComboBox->itemText( i );
+    {
+        /* (kept without its password: asked for again) */
+        QUrl url( ui.urlComboBox->itemText( i ) );
+        const bool secret = !url.password().isEmpty();
+        url.setPassword( QString() );
+        mrlList << ( secret ? url.toString( QUrl::FullyEncoded ) : ui.urlComboBox->itemText( i ) );
+    }
 
     if( mrlList.count() > 0 )
     {

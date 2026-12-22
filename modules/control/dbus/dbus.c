@@ -1426,19 +1426,11 @@ int GetInputMeta(vlc_playlist_item_t *item, DBusMessageIter *args)
     dbus_message_iter_open_container( args, DBUS_TYPE_ARRAY, "{sv}", &dict );
 
     ADD_META( 0, DBUS_TYPE_OBJECT_PATH, psz_trackid );
-    /* (any program of the session reads it, some send it on to a phone: a
-     * link without its login and its query) */
+    /* a file's address only: any program of the session reads it, and a link
+     * may have a login or a token in it */
     char *psz_url = input_item_GetURI( p_input );
-    char *psz_host = psz_url != NULL ? strstr( psz_url, "://" ) : NULL;
-    if( psz_host != NULL && strncasecmp( psz_url, "file:", 5 ) )
-    {
-        psz_host += 3;
-        psz_host[strcspn( psz_host, "?#" )] = '\0';
-        char *psz_at = memrchr( psz_host, '@', strcspn( psz_host, "/" ) );
-        if( psz_at != NULL )
-            memmove( psz_host, psz_at + 1, strlen( psz_at ) );
-    }
-    ADD_META( 1, DBUS_TYPE_STRING, psz_url );
+    if( psz_url != NULL && !strncasecmp( psz_url, "file:", 5 ) )
+        ADD_META( 1, DBUS_TYPE_STRING, psz_url );
     free( psz_url );
     ADD_VLC_META_STRING( 2,  Title );
     ADD_META_SINGLETON_STRING_LIST( 3,  Artist );

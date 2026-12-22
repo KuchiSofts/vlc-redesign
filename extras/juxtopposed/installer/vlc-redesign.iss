@@ -2995,7 +2995,7 @@ end;
 
 function ShouldRelaunch(): Boolean;
 begin
-  Result := WasRunning or (ExpandConstant('{param:RESUME|}') <> '');
+  Result := WasRunning or (ExpandConstant('{param:RESUME|}{param:TIME|}') <> '');
 end;
 
 function RelaunchArgs(Param: String): String;
@@ -3004,13 +3004,16 @@ var
 begin
   Media := ExpandConstant('{param:RESUME|}');
   Time := ExpandConstant('{param:TIME|}');
+  { Not :start-time, which makes the media a clip that starts there }
+  if StrToIntDef(Time, -1) > 0 then
+    Time := '--redesign-resume-time=' + Time
+  else
+    Time := '';
   if Media <> '' then
-  begin
-    { Not :start-time, which makes the media a clip that starts there }
-    Result := '"' + Media + '"';
-    if (Time <> '') and (StrToIntDef(Time, -1) > 0) then
-      Result := '--redesign-resume-time=' + Time + ' ' + Result;
-  end
+    Result := Trim(Time + ' "' + Media + '"')
+  else if Time <> '' then
+    { A link: it waits in VLC's settings, other programs read this }
+    Result := Time
   else
     Result := RunningArgs;
 end;

@@ -16,7 +16,7 @@
  * from <app>\.update) and quits:
  *
  *   vlc-redesign-update.exe --pid <VLC> --app <folder> --version <x.y.z>
- *                           [--relaunch [--resume <mrl> [--time <s>]]]
+ *                           [--relaunch [--resume <mrl>] [--time <s>]]
  *
  * It waits for VLC to end, moves every staged file over the old one (the
  * old ones go to <app>\.update\backup), deletes the files listed in
@@ -569,7 +569,7 @@ static HANDLE relaunch(const wchar_t *resume, const wchar_t *time)
     if (resume) {
         const size_t rlen = wcslen(resume);
         if (wcschr(resume, L'"') || resume[0] == L'-' || (rlen > 0 && resume[rlen - 1] == L'\\'))
-            resume = NULL;
+            resume = time = NULL;
     }
     if (time && wcsspn(time, L"0123456789") != wcslen(time))
         time = NULL;
@@ -587,7 +587,9 @@ static HANDLE relaunch(const wchar_t *resume, const wchar_t *time)
             logf_(L"the media to resume is too long for the command line: VLC Redesign opens without it");
             n = -1;
         }
-    }
+    } else if (time && *time)
+        /* a link: it waits in VLC's settings, other programs read this */
+        n = _snwprintf(cmd, 4 * MAX_PATH, L"\"%ls\" --redesign-resume-time=%ls", exe, time);
     if (n < 0)
         _snwprintf(cmd, 4 * MAX_PATH, L"\"%ls\"", exe);
     cmd[4 * MAX_PATH - 1] = 0;

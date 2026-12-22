@@ -41167,3 +41167,11 @@ msgstr "ವೀಡಿಯೊದ ಮೇಲೆ ಮಧ್ಯ ಕ್ಲಿಕ್"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "ಸರಿಸುವ ಪಟ್ಟಿಯಲ್ಲಿ ಸಮಯದ ಅಳತೆಪಟ್ಟಿಯನ್ನು ತೋರಿಸಿ"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"ಅದರ ಲಿಂಕ್ ಮತ್ತು ಗುಪ್ತಪದವನ್ನು ಓದಲಾಗುತ್ತಿಲ್ಲ: ಕೀಸ್ಟೋರ್ ಅನ್ನು ಅನ್‌ಲಾಕ್ ಮಾಡಿ, ಅಥವಾ ಅವುಗಳನ್ನು "
+"ಮತ್ತೆ ನಮೂದಿಸಿ"

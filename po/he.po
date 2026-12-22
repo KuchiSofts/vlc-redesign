@@ -39981,3 +39981,11 @@ msgstr "לחיצה אמצעית על הווידאו"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "הצגת סרגל זמן על פס ההתקדמות"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"לא ניתן לקרוא את הקישור והסיסמה שלו: יש לפתוח את מאגר המפתחות, או להזין אותם "
+"שוב"

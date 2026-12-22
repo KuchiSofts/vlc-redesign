@@ -6093,6 +6093,14 @@ msgstr "'s e sruth singilte a tha sa cheangal seo, chan e liosta sheanailean"
 msgid "No guide"
 msgstr "Gun treòir"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"cha ghabh an ceangal is am facal-faire a leughadh: thoir a' ghlas far stòras "
+"nan iuchraichean no cuir a-steach a-rithist iad"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "dhiùlt am frithealaiche inntrigeadh (%1)"

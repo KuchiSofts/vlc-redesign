@@ -40959,3 +40959,11 @@ msgstr "ध्वनीचित्रफितीवर मध्य क्ल�
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "स्थान पट्टीवर वेळेची मोजपट्टी दाखवा"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"त्याची लिंक आणि पासवर्ड वाचता येत नाहीत: कीस्टोअर अनलॉक करा, किंवा ते पुन्हा "
+"प्रविष्ट करा"

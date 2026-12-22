@@ -41416,3 +41416,11 @@ msgstr "Videoya orta tıklama"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Sarma çubuğunda zaman ölçeği görüntülensin"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"bağlantısı ve parolası okunamıyor: anahtar deposunun kilidini açın veya "
+"bunları yeniden girin"

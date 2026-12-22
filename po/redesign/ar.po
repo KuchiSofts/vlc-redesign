@@ -5935,6 +5935,13 @@ msgid "No guide"
 msgstr "لا يوجد دليل"
 
 #: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"تعذّرت قراءة رابطه وكلمة مروره: افتح قفل مخزن المفاتيح، أو أدخلهما من جديد"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
 msgid "the server refused access (%1)"
 msgstr "رفض الخادم الوصول (%1)"
 

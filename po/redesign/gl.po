@@ -6003,6 +6003,14 @@ msgstr "esta ligazón é un único fluxo, non unha lista de canles"
 msgid "No guide"
 msgstr "Sen guía"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"non se poden ler a súa ligazón nin o seu contrasinal: desbloquee o almacén de "
+"chaves ou escríbaos de novo"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "o servidor denegou o acceso (%1)"

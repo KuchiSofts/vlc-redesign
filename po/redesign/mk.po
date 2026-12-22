@@ -6013,6 +6013,14 @@ msgstr "оваа врска е еден пренос, а не листа на к
 msgid "No guide"
 msgstr "Нема водич"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"врската и лозинката не може да се прочитаат: отклучете го складиштето за "
+"клучеви или внесете ги повторно"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "серверот го одби пристапот (%1)"

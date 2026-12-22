@@ -41171,3 +41171,11 @@ msgstr "Щракване със средния бутон върху видео�
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Показване на времева скала в лентата за превъртане"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"връзката и паролата не могат да бъдат прочетени: отключете хранилището за "
+"ключове или ги въведете отново"

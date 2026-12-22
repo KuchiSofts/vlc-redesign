@@ -5997,6 +5997,14 @@ msgstr "այս հղումը մեկ հոսք է, ոչ թե ալիքների ցա�
 msgid "No guide"
 msgstr "Ուղեցույց չկա"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"հղումն ու գաղտնաբառը հնարավոր չէ կարդալ, ապակողպեք բանալիների պահոցը կամ "
+"կրկին մուտքագրեք դրանք"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "սերվերը մերժեց մուտքը (%1)"

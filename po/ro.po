@@ -41079,3 +41079,11 @@ msgstr "Clic cu butonul din mijloc pe video"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Afișează o scală de timp pe bara de derulare"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"linkul și parola nu pot fi citite: deblochează depozitul de chei sau "
+"introdu-le din nou"

@@ -6021,6 +6021,14 @@ msgstr "ci loyén ci, c' est on seu floû, nén ene djivêye di canås"
 msgid "No guide"
 msgstr "Nou guide"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"on n' sait lére li loyén eyet l' sicret: disclawez li wårdeu d' clés, oudobén "
+"tapez les co on côp"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "li sierveu a rfuzé l' accès (%1)"

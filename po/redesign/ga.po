@@ -6049,6 +6049,14 @@ msgstr "is sruth aonair an nasc seo, ní liosta bealaí"
 msgid "No guide"
 msgstr "Gan eolaire"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"ní féidir an nasc ná an focal faire a léamh: díghlasáil an stór eochracha, nó "
+"cuir isteach arís iad"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "dhiúltaigh an freastalaí rochtain (%1)"

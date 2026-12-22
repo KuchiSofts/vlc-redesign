@@ -5898,6 +5898,14 @@ msgstr "हा दुवा एकच प्रवाह आहे, चॅने
 msgid "No guide"
 msgstr "मार्गदर्शिका नाही"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"त्याची लिंक आणि पासवर्ड वाचता येत नाहीत: कीस्टोअर अनलॉक करा, किंवा ते पुन्हा "
+"प्रविष्ट करा"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "सर्व्हरने प्रवेश नाकारला (%1)"

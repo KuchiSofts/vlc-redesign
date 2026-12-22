@@ -5934,6 +5934,14 @@ msgstr "ഈ ലിങ്ക് ഒരൊറ്റ സ്ട്രീം ആണ�
 msgid "No guide"
 msgstr "ഗൈഡ് ഇല്ല"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"അതിന്റെ ലിങ്കും പാസ്‌വേഡും വായിക്കാൻ കഴിയുന്നില്ല: കീസ്റ്റോർ അൺലോക്ക് ചെയ്യുക, അല്ലെങ്കിൽ "
+"അവ വീണ്ടും നൽകുക"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "സെർവർ പ്രവേശനം നിരസിച്ചു (%1)"

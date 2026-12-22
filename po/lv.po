@@ -41392,3 +41392,11 @@ msgstr "Vidējās pogas klikšķis uz video"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Rādīt laika skalu pārtīšanas joslā"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"saiti un paroli nevar nolasīt: atslēdziet atslēgu glabātuvi vai ievadiet tās "
+"vēlreiz"

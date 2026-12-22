@@ -5952,6 +5952,14 @@ msgstr "یہ لنک ایک ہی اسٹریم ہے، چینلز کی فہرست �
 msgid "No guide"
 msgstr "کوئی گائیڈ نہیں"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"اس کا لنک اور پاس ورڈ پڑھے نہیں جا سکتے: کی اسٹور کو اَن لاک کریں، یا انہیں "
+"دوبارہ درج کریں"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "سرور نے رسائی سے انکار کر دیا (%1)"

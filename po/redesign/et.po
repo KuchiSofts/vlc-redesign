@@ -5961,6 +5961,13 @@ msgstr "see link on üks voog, mitte kanalite loend"
 msgid "No guide"
 msgstr "Telekava puudub"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"linki ja salasõna ei saa lugeda: ava võtmehoidla või sisesta need uuesti"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "server keelas juurdepääsu (%1)"

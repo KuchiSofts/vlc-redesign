@@ -5977,6 +5977,14 @@ msgstr "ova poveznica je jedan stream, a ne popis kanala"
 msgid "No guide"
 msgstr "Nema vodiča"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"poveznica i zaporka ne mogu se pročitati: otključajte spremište ključeva ili "
+"ih ponovno unesite"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "poslužitelj je odbio pristup (%1)"

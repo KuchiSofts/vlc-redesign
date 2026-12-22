@@ -40545,3 +40545,11 @@ msgstr "Vidurinio mygtuko spustelėjimas ant vaizdo"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Rodyti laiko skalę laiko juostoje"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"nepavyksta perskaityti nuorodos ir slaptažodžio: atrakinkite raktų saugyklą "
+"arba įveskite juos iš naujo"

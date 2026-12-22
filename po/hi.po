@@ -39918,3 +39918,11 @@ msgstr "वीडियो पर मध्य क्लिक"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "सीक बार पर समय का पैमाना दिखाएँ"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"इसका लिंक और पासवर्ड पढ़े नहीं जा सकते: कीस्टोर अनलॉक करें, या उन्हें फिर से दर्ज "
+"करें"

@@ -40074,3 +40074,11 @@ msgstr "کلیک وسط روی ویدئو"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "نمایش مقیاس زمان روی نوار جابه‌جایی"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"پیوند و گذرواژه‌اش خوانده نمی‌شوند: قفل جاکلیدی را باز کنید یا دوباره واردشان "
+"کنید"

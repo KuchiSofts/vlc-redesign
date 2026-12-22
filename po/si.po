@@ -39936,3 +39936,11 @@ msgstr "වීඩියෝව මත මැද ක්ලික් කිරී�
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "පිහිටීම් තීරුවේ කාල පරිමාණයක් පෙන්වන්න"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"එහි සබැඳිය සහ මුරපදය කියවිය නොහැක: යතුරු ගබඩාව අගුළු හරින්න, නැතහොත් ඒවා නැවත "
+"ඇතුළු කරන්න"

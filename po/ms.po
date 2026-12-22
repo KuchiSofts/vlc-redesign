@@ -41257,3 +41257,11 @@ msgstr "Klik tengah pada video"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Tunjuk skala masa pada bar jangkau"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"pautan dan kata laluannya tidak dapat dibaca: buka kunci stor kunci, atau "
+"masukkannya semula"

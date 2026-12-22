@@ -40159,3 +40159,11 @@ msgstr "Klikimi i mesit mbi video"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Shfaq një shkallë kohore në shiritin e kërkimit"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"lidhja dhe fjalëkalimi s'mund të lexohen: shkyçni ruajtësin e kyçeve, ose "
+"jepini sërish"

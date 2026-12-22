@@ -41731,3 +41731,11 @@ msgstr "Erdiko klika bideoan"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Erakutsi denbora-eskala bilaketa-barran"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"ezin dira esteka eta pasahitza irakurri: desblokeatu gako-biltegia, edo "
+"idatzi berriro"

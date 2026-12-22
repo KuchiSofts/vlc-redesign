@@ -41165,3 +41165,10 @@ msgstr "ビデオのミドルクリック"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "シークバーに時間の目盛りを表示"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"リンクとパスワードを読み取れません。キーストアのロックを解除するか、もう一度入力してください"

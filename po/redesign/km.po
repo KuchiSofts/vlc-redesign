@@ -5869,6 +5869,12 @@ msgstr "តំណ​នេះ​ជា​ស្ទ្រីម​តែ​មួ
 msgid "No guide"
 msgstr "គ្មានមគ្គុទ្ទេសក៍"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr "មិនអាចអានតំណ និងពាក្យសម្ងាត់របស់វាបានទេ៖ សូមដោះសោឃ្លាំងសោ ឬបញ្ចូលវាម្ដងទៀត"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "ម៉ាស៊ីនមេ​បាន​បដិសេធ​ការ​ចូល​ប្រើ (%1)"

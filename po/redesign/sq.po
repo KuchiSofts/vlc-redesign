@@ -5991,6 +5991,14 @@ msgstr "kjo lidhje është një rrjedhë e vetme, jo listë kanalesh"
 msgid "No guide"
 msgstr "Pa udhëzues"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"lidhja dhe fjalëkalimi s'mund të lexohen: shkyçni ruajtësin e kyçeve, ose "
+"jepini sërish"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "shërbyesi e refuzoi hyrjen (%1)"

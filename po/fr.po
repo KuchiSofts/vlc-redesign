@@ -41691,3 +41691,11 @@ msgstr "Clic du milieu sur la vidéo"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Afficher une échelle de temps sur la barre de progression"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"son lien et son mot de passe ne peuvent pas être lus : déverrouillez le "
+"trousseau ou saisissez-les à nouveau"

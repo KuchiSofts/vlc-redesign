@@ -5922,6 +5922,13 @@ msgstr "এই লিঙ্কটি একটি একক স্ট্রি�
 msgid "No guide"
 msgstr "গাইড নেই"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"এর লিংক ও পাসওয়ার্ড পড়া যাচ্ছে না: কীস্টোরটি আনলক করুন, অথবা সেগুলো আবার লিখুন"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "সার্ভার প্রবেশাধিকার প্রত্যাখ্যান করেছে (%1)"

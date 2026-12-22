@@ -40447,3 +40447,10 @@ msgstr "النقر الأوسط على الفيديو"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "إظهار مقياس زمني على شريط التنقل"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"تعذّرت قراءة رابطه وكلمة مروره: افتح قفل مخزن المفاتيح، أو أدخلهما من جديد"

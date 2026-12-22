@@ -6001,6 +6001,14 @@ msgid "No guide"
 msgstr "Нет телепрограммы"
 
 #: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"не удаётся прочитать ссылку и пароль: разблокируйте хранилище ключей или "
+"введите их заново"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
 msgid "the server refused access (%1)"
 msgstr "сервер отказал в доступе (%1)"
 

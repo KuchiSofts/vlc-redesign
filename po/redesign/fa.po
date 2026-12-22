@@ -5932,6 +5932,14 @@ msgstr "این پیوند یک جریان تکی است، نه فهرست کان
 msgid "No guide"
 msgstr "بدون راهنما"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"پیوند و گذرواژه‌اش خوانده نمی‌شوند: قفل جاکلیدی را باز کنید یا دوباره واردشان "
+"کنید"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "سرور دسترسی را رد کرد (%1)"

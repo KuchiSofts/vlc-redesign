@@ -6067,6 +6067,14 @@ msgstr "αυτός ο σύνδεσμος είναι μία ροή, όχι λίσ
 msgid "No guide"
 msgstr "Χωρίς οδηγό"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"δεν είναι δυνατή η ανάγνωση του συνδέσμου και του κωδικού πρόσβασης: "
+"ξεκλειδώστε τη θήκη κλειδιών ή πληκτρολογήστε τα ξανά"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "ο διακομιστής αρνήθηκε την πρόσβαση (%1)"

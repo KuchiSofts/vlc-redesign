@@ -39801,3 +39801,11 @@ msgstr "ویڈیو پر مڈل کلک"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "سیک بار پر وقت کا پیمانہ دکھائیں"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"اس کا لنک اور پاس ورڈ پڑھے نہیں جا سکتے: کی اسٹور کو اَن لاک کریں، یا انہیں "
+"دوبارہ درج کریں"

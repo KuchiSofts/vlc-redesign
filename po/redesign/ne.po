@@ -5896,6 +5896,14 @@ msgstr "यो लिङ्क एउटै स्ट्रिम हो, च्
 msgid "No guide"
 msgstr "तालिका छैन"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"यसको लिङ्क र पासवर्ड पढ्न सकिँदैन: किस्टोर अनलक गर्नुहोस्, वा तिनलाई फेरि प्रविष्ट "
+"गर्नुहोस्"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "सर्भरले पहुँच अस्वीकार गर्‍यो (%1)"

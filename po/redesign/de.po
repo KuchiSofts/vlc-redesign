@@ -6048,6 +6048,14 @@ msgid "No guide"
 msgstr "Kein Fernsehprogramm"
 
 #: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"Link und Passwort können nicht gelesen werden: Entsperren Sie den "
+"Schlüsselspeicher oder geben Sie beide erneut ein"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
 msgid "the server refused access (%1)"
 msgstr "der Server hat den Zugriff verweigert (%1)"
 

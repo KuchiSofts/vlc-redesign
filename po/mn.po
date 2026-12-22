@@ -40020,3 +40020,11 @@ msgstr "Видео дээр дунд товчоор товших"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Цагийн хуваарийг гүйлгэх мөр дээр харуулах"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"холбоос болон нууц үгийг нь уншиж чадахгүй байна: түлхүүрийн сангийн түгжээг "
+"тайлах эсвэл дахин оруулна уу"

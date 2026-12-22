@@ -5880,6 +5880,14 @@ msgstr "ఈ లింక్ ఒకే స్ట్రీమ్, ఛానళ్�
 msgid "No guide"
 msgstr "మార్గదర్శకం లేదు"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"దాని లింకును, సంకేతపదాన్ని చదవడం సాధ్యం కావడం లేదు: కీస్టోర్‌ను అన్‌లాక్ చేయండి, "
+"లేదా వాటిని మళ్లీ నమోదు చేయండి"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "సర్వర్ ప్రాప్యతను తిరస్కరించింది (%1)"

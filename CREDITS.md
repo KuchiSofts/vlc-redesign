@@ -139,6 +139,9 @@ Thank you to everyone who tested, reported and translated:
     ([#364](https://github.com/KuchiSofts/vlc-redesign/issues/364)).
   - [@fredinGit](https://github.com/fredinGit): a time scale on the seek bar
     ([#371](https://github.com/KuchiSofts/vlc-redesign/issues/371)).
+  - [@Y-Harsha-Vardhan](https://github.com/Y-Harsha-Vardhan): catch-up addresses of Live TV playlists
+    ([#391](https://github.com/KuchiSofts/vlc-redesign/pull/391)) and the wiki's steps of the Linux build
+    ([#390](https://github.com/KuchiSofts/vlc-redesign/pull/390)).
 - **Translations:**
   - [@Kinglucas962](https://github.com/Kinglucas962): Brazilian Portuguese
     ([#6](https://github.com/KuchiSofts/vlc-redesign/pull/6)).

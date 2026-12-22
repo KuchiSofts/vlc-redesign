@@ -164,21 +164,24 @@ QString fillTemplate(QString tpl, const QDateTime& start, int duration, const QD
         }
         tpl = out;
     }
+    // (the ones with a '$' first: "{duration}" is also the end of "${duration}",
+    // and replaced first it left the '$' in the address)
     const QList<QPair<QString, QString>> keys = {
-        { "{utc}", num(start.toSecsSinceEpoch()) },
         { "${start}", num(start.toSecsSinceEpoch()) },
+        { "${end}", num(end.toSecsSinceEpoch()) },
+        { "${now}", num(now.toSecsSinceEpoch()) },
+        { "${timestamp}", num(now.toSecsSinceEpoch()) },
+        { "${duration}", num(duration) },
+        { "${offset}", num(start.secsTo(now)) },
+        { "{utc}", num(start.toSecsSinceEpoch()) },
         { "{start}", num(start.toSecsSinceEpoch()) },
         { "{timestamp}", num(start.toSecsSinceEpoch()) },
         { "{utcend}", num(end.toSecsSinceEpoch()) },
-        { "${end}", num(end.toSecsSinceEpoch()) },
         { "{end}", num(end.toSecsSinceEpoch()) },
         { "{lutc}", num(now.toSecsSinceEpoch()) },
         { "{now}", num(now.toSecsSinceEpoch()) },
-        { "${timestamp}", num(now.toSecsSinceEpoch()) },
         { "{duration}", num(duration) },
-        { "${duration}", num(duration) },
         { "{offset}", num(start.secsTo(now)) },
-        { "${offset}", num(start.secsTo(now)) },
         { "{Y}", utc.toString("yyyy") }, { "{m}", utc.toString("MM") },
         { "{d}", utc.toString("dd") }, { "{H}", utc.toString("HH") },
         { "{M}", utc.toString("mm") }, { "{S}", utc.toString("ss") },

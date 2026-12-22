@@ -1716,6 +1716,75 @@ void testDiscover(const QString& dir)
 
 }
 
+// An account whose password was not read is not asked with a blank one, by
+// itself (its channels are older than a day here) or to play: they are shown,
+// it says why, and they play once the keystore opens. A tuner has none: it
+// goes on
+void testLockedAsksNobody(const QString& dir)
+{
+    const QString caches = dir + QStringLiteral("/cache/sources/");
+    const struct { const char* id; const char* file; QByteArray data; } olds[] = {
+        { "x1", "account.json", R"({"user_info":{"username":"me","auth":1,"status":"Active"},"server_info":{}})" },
+        { "x1", "live_streams.json", R"([{"stream_id":1,"name":"One","tv_archive":1,"tv_archive_duration":"3"}])" },
+        { "t1", "playlist.m3u", "#EXTM3U\n#EXTINF:-1,Two\nhttp://tvh.example:9981/stream/channelid/2\n" },
+        { "h1", "playlist.m3u", "#EXTM3U\n#EXTINF:-1,Three\nhttp://hdhr.example/auto/v3\n" },
+        { "m1", "playlist.m3u", "#EXTM3U\n#EXTINF:-1,Four\nhttps://tv.example/4\n" } };
+    for (const auto& old : olds)
+    {
+        const QString d = caches + QLatin1String(old.id), path = d + u'/' + QLatin1String(old.file);
+        CHECK(QDir().mkpath(d) && writeFile(path, old.data));
+        QFile file(path);
+        CHECK(file.open(QIODevice::ReadWrite)
+              && file.setFileTime(QDateTime::currentDateTime().addDays(-3), QFileDevice::FileModificationTime));
+    }
+    CHECK(QDir().mkpath(dir + QStringLiteral("/data")) && writeFile(dir + QStringLiteral("/data/sources.json"), R"({"version":1,"sources":[
+        {"id":"x1","kind":"xtream","name":"One","server":"http://panel.example","username":"me","keystore":true},
+        {"id":"t1","kind":"tvheadend","name":"Two","server":"http://tvh.example:9981","username":"me","keystore":true},
+        {"id":"h1","kind":"hdhomerun","name":"Three","server":"http://hdhr.example","keystore":true},
+        {"id":"m1","kind":"m3u","name":"Four","keystore":true}]})"));
+    FakeHost host;
+    host.hasKeystore = host.locked = true;
+    host.putSecret(QStringLiteral("x1"), R"({"url":"","password":"p1","key":"","epg":[],"server":"http://panel.example"})");
+    host.putSecret(QStringLiteral("t1"), R"({"url":"","password":"p2","key":"","epg":[],"server":"http://tvh.example:9981"})");
+    host.putSecret(QStringLiteral("h1"), R"({"url":"","password":"","key":"","epg":[],"server":"http://hdhr.example"})");
+    host.putSecret(QStringLiteral("m1"), R"({"url":"https://lists.example/1.m3u?token=t1","password":"","key":"","epg":[],"server":""})");
+    const QString closed = QStringLiteral("the keystore is not open yet");
+    const auto errorOf = [](const QJsonObject& answer) { return answer.value(QLatin1String("error")).toString(); };
+    const auto asked = [&](const char* server) {
+        int n = host.fetchesOf(QLatin1String(server)) + host.downloadsOf(QLatin1String(server));
+        for (const HttpCall& c : host.calls())
+            n += c.url.contains(QLatin1String(server)) ? 1 : 0;
+        return n;
+    };
+    Tv tv(host, dir);
+    const auto play = [&](const char* id, const char* op = "play") {
+        QJsonObject r { { QStringLiteral("op"), QLatin1String(op) }, { QStringLiteral("start"), double(QDateTime::currentSecsSinceEpoch() - 3600) },
+                        { QStringLiteral("stop"), double(QDateTime::currentSecsSinceEpoch() - 1800) } };
+        for (const QJsonValue& c : tv.channels())
+            if (c.toObject().value(QLatin1String("key")).toString().startsWith(QLatin1String(id) + u'/'))
+                r.insert(QStringLiteral("key"), c.toObject().value(QLatin1String("key")));
+        return tv.ask(r);
+    };
+    const auto urlOf = [](const QJsonObject& answer) { return answer.value(QLatin1String("url")).toString(); };
+    for (const char* id : { "x1", "t1", "m1" })
+        CHECK(waitFor([&]() { return errorOf(tv.status(QLatin1String(id))) == closed; }));
+    CHECK(waitFor([&]() { return asked("hdhr.example") > 0; }));
+    CHECK(tv.channels().size() == 4);
+    CHECK(errorOf(play("x1")) == closed && errorOf(play("x1", "catchup")) == closed && errorOf(play("t1")) == closed);
+    CHECK(urlOf(play("h1")) == QStringLiteral("http://hdhr.example/auto/v3") && urlOf(play("m1")) == QStringLiteral("https://tv.example/4"));
+    CHECK(asked("panel.example") == 0 && asked("tvh.example") == 0 && asked("epg") == 0);
+    CHECK(host.secretCalls(QStringLiteral("store")).isEmpty());
+    // unlocked: the next one played has it at once, and the rest follows
+    host.locked = false;
+    CHECK(urlOf(play("x1")).contains(QLatin1String("/me/p1/1")) && urlOf(play("x1", "catchup")).contains(QLatin1String("p1")));
+    CHECK(urlOf(play("t1")) == QStringLiteral("http://me:p2@tvh.example:9981/stream/channelid/2"));
+    CHECK(waitFor([&]() { return asked("panel.example") > 0 && asked("tvh.example") > 0; }));
+    for (const HttpCall& c : host.calls())
+        CHECK(!c.url.contains(QLatin1String("tvh.example")) || c.password == QStringLiteral("p2"));
+    for (const char* id : { "x1", "t1" })
+        CHECK(errorOf(tv.status(QLatin1String(id))) != closed);
+}
+
 int main(int argc, char** argv)
 {
     const QString fixtures = argc > 1 ? QString::fromLocal8Bit(argv[1]) : QStringLiteral("extras/juxtopposed/fixtures");
@@ -1743,6 +1812,7 @@ int main(int argc, char** argv)
     testNeverNowhere(root + QStringLiteral("/nowhere"));
     testSignedOutForgotten(root + QStringLiteral("/signedout"));
     testMovedOnce(root + QStringLiteral("/movedonce"));
+    testLockedAsksNobody(root + QStringLiteral("/lockedasks"));
     std::printf("TV service: %d checks, %d failed\n", int(checks), int(failures));
     return failures ? 1 : 0;
 }

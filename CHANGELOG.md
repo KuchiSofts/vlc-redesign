@@ -44,6 +44,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   with the Rust readers too, with Ubuntu's own Rust 1.91 (`rustc-1.91`, `cargo-1.91` in the build image):
   nothing downloaded from outside the distribution. The proof program runs with `--self` on both Linux
   runners. The Flathub manifest, which builds VLC from its source, keeps the C++ readers.
+- Live TV: the answers of mDNS (how Channels DVR is found on the local network; anyone on it can send one) are
+  read by the Rust library where VLC is built with it: the records of a packet and its names, with their
+  pointers (`dns.rs`, `rd_dns_records`, `rd_dns_name`). The Live TV plug-in links the library too. The C++
+  readers stay as the reference: the unit test compares the two on 1,835 packets (the fixtures, every cut and
+  every changed byte of them, made-up ones) and the fuzz test on each of its inputs.
 - In the fuzz test, two readers of the same bytes that answer differently now fail the run as a crash does
   (the zip directory, the patch of an update); it was a note that left the run passed.
 - VideoLAN's master merged up to `6aecca3838` (2026-12-21, 1 commit, read before the merge): three lines of

@@ -3679,6 +3679,18 @@ downloads a crate.
      here on x64: all pass; with a decoder that subtracts instead of adding, 2,998 of the 3,000 fail and
      two small cases. The program links with `-static` and llvm-mingw's clang with no missing symbol.
 4. 🟡 Readers 2 to 5 of the table, in that order, each measured against its C++ before it is switched on.
+   - 🟡 Reader 3, the answers of mDNS (12-22): `src/dns.rs` walks a packet's header, questions and records
+     (`rd_dns_records`) and reads a name with its pointers (`rd_dns_name`), by the rules of the C++ reader
+     (at most 32 jumps, after the 32nd it stops before reading where it lands; 255 bytes of labels; a first
+     byte of 0x40 to 0xBF read as a length). `servers.cpp`: `readName` became `dnsNameReference`, the walk
+     `dnsRecordsReference`; `dnsRecords`/`dnsName` call the library under `HAVE_REDESIGN_BYTES`, and
+     `parseMdnsAnswer` is built on them (the meaning of the records stays in C++). The Live TV plug-in links
+     its own copy of the library (modules/misc/Makefile.am, its own cargo folder: the Qt plug-in's make may
+     run at the same time). Tested: 13 Rust tests; the C++ test compares the two readers on 1,835 packets
+     (every cut and changed byte of the fixtures, chains of 31 and 32 pointers, names of 255 and 256 bytes)
+     with and without the library, under ASan and UBSan; with the Rust jump limit put at 33 in a copy, it
+     fails. The fuzz test compares them on its 2,447 mDNS inputs. The Rust readers (zip, update, mDNS) are
+     in every desktop package; no measure of speed is claimed for a packet of a few hundred bytes.
    - 🟡 Reader 2, the decoder of a small update's patches (12-21: written and compared, then tried
      first in the Windows x86_64 build with the C++ one behind it; see the end of this item). `bspatch` and `block` moved as they are from the updater into `util/redesign_delta.cpp`
      (`RedesignDelta`), and have the first test they ever had, `extras/juxtopposed/update-delta.cpp`: what a

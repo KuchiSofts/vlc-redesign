@@ -173,6 +173,22 @@ libiptv_plugin_la_CPPFLAGS = $(AM_CPPFLAGS) -I$(builddir)/misc/iptv
 libiptv_plugin_la_CXXFLAGS = $(AM_CXXFLAGS) $(IPTV_QT_CFLAGS) -fPIC
 # ($(LIBDL): dladdr, dlopen, keeping the plug-in loaded, on a glibc before 2.34)
 libiptv_plugin_la_LIBADD = $(IPTV_QT_LIBS) $(LIBZ) $(LIBDL)
+if HAVE_REDESIGN_BYTES
+# VLC Redesign: the Rust readers of bytes from other people (the answers of
+# mDNS) for this plug-in too, from the same crate as the Qt interface's
+# (gui/qt/Makefile.am), built here in a folder of its own: the two makes may
+# run at once, and cargo locks its folder
+iptv_bytes_srcdir = $(top_srcdir)/extras/juxtopposed/rust/redesign-bytes
+iptv_bytes_lib = misc/iptv/redesign-bytes/@RUST_TARGET@/release/libredesign_bytes.a
+$(iptv_bytes_lib): $(iptv_bytes_srcdir)/src/lib.rs $(iptv_bytes_srcdir)/src/bspatch.rs \
+		$(iptv_bytes_srcdir)/src/dns.rs $(iptv_bytes_srcdir)/Cargo.toml $(iptv_bytes_srcdir)/Cargo.lock
+	$(AM_V_GEN)CARGO_TARGET_DIR="$(abs_builddir)/misc/iptv/redesign-bytes" RUSTUP_TOOLCHAIN=stable \
+		$(CARGO) build --release --offline --locked --target=@RUST_TARGET@ \
+		--manifest-path "$(iptv_bytes_srcdir)/Cargo.toml" && touch $@
+libiptv_plugin_la_CPPFLAGS += -DHAVE_REDESIGN_BYTES -I$(iptv_bytes_srcdir)
+libiptv_plugin_la_LIBADD += $(iptv_bytes_lib)
+CLEANFILES += $(iptv_bytes_lib)
+endif
 libiptv_plugin_la_LDFLAGS = $(AM_LDFLAGS) $(misc_RPATH)
 # the servers' APIs (Jellyfin, Tvheadend...) through the HTTP client of the
 # interface: WinHTTP on Windows, libcurl elsewhere

@@ -19,6 +19,12 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <vector>
+
+#ifdef HAVE_REDESIGN_BYTES
+# include "redesign_bytes.h"
+#endif
 
 namespace iptv {
 namespace servers {
@@ -793,9 +799,11 @@ quint16 be16(const QByteArray &p, qsizetype at)
     return quint16((quint8(p[at]) << 8) | quint8(p[at + 1]));
 }
 
+}
+
 // A name at offset (pointers followed, at most 32), where the record goes
-// on in next; false when the packet is broken
-bool readName(const QByteArray &p, qsizetype offset, QString *name, qsizetype *next)
+// on in next; false when the packet is broken. The reference of dnsName.
+bool dnsNameReference(const QByteArray &p, qsizetype offset, QString *name, qsizetype *next)
 {
     QStringList labels;
     qsizetype at = offset;
@@ -839,7 +847,89 @@ bool readName(const QByteArray &p, qsizetype offset, QString *name, qsizetype *n
     return false;
 }
 
+// The records after the header and the questions: none when a question is
+// not whole, up to the first record that is not whole. The reference of
+// dnsRecords.
+QList<DnsRecord> dnsRecordsReference(const QByteArray &p)
+{
+    QList<DnsRecord> records;
+    if (p.size() < 12)
+        return records;
+    const int questions = be16(p, 4);
+    const int count = be16(p, 6) + be16(p, 8) + be16(p, 10);
+    qsizetype at = 12;
+    for (int i = 0; i < questions; ++i)
+    {
+        if (!dnsNameReference(p, at, nullptr, &at) || at + 4 > p.size())
+            return records;
+        at += 4;
+    }
+    for (int i = 0; i < count; ++i)
+    {
+        DnsRecord r;
+        r.nameOffset = at;
+        if (!dnsNameReference(p, at, nullptr, &at) || at + 10 > p.size())
+            break;
+        r.type = be16(p, at);
+        r.length = be16(p, at + 8);
+        r.dataOffset = at + 10;
+        if (r.dataOffset + r.length > p.size())
+            break;
+        records << r;
+        at = r.dataOffset + r.length;
+    }
+    return records;
 }
+
+#ifdef HAVE_REDESIGN_BYTES
+QList<DnsRecord> dnsRecords(const QByteArray &p)
+{
+    // (every record is 11 bytes at least: room for all a packet can hold)
+    std::vector<rd_dns_record> read(size_t(p.size()) / 11 + 1);
+    const size_t count = rd_dns_records(reinterpret_cast<const uint8_t *>(p.constData()), size_t(p.size()),
+                                        read.data(), read.size());
+    QList<DnsRecord> records;
+    records.reserve(qsizetype(count));
+    for (size_t i = 0; i < count; ++i)
+    {
+        DnsRecord r;
+        r.nameOffset = qsizetype(read[i].name_offset);
+        r.dataOffset = qsizetype(read[i].data_offset);
+        r.type = read[i].kind;
+        r.length = read[i].data_length;
+        records << r;
+    }
+    return records;
+}
+
+bool dnsName(const QByteArray &p, qsizetype offset, QString *name, qsizetype *next)
+{
+    if (offset < 0)
+        return false;
+    // (a name is 255 bytes of labels at most: room for all of it)
+    char room[256];
+    size_t after = 0;
+    const size_t length = rd_dns_name(reinterpret_cast<const uint8_t *>(p.constData()), size_t(p.size()),
+                                      size_t(offset), reinterpret_cast<uint8_t *>(room), sizeof room, &after);
+    if (length == SIZE_MAX || length > sizeof room)
+        return false;
+    if (name)
+        *name = QString::fromUtf8(room, qsizetype(length));
+    if (next)
+        *next = qsizetype(after);
+    return true;
+}
+#else
+QList<DnsRecord> dnsRecords(const QByteArray &p)
+{
+    return dnsRecordsReference(p);
+}
+
+bool dnsName(const QByteArray &p, qsizetype offset, QString *name, qsizetype *next)
+{
+    return dnsNameReference(p, offset, name, next);
+}
+#endif
 
 QByteArray mdnsQuery(const QString &service)
 {
@@ -854,46 +944,30 @@ QByteArray mdnsQuery(const QString &service)
 QVector<MdnsService> parseMdnsAnswer(const QByteArray &p, const QString &service)
 {
     QVector<MdnsService> found;
-    if (p.size() < 12)
-        return found;
-    const int questions = be16(p, 4);
-    const int records = be16(p, 6) + be16(p, 8) + be16(p, 10);
-    qsizetype at = 12;
-    for (int i = 0; i < questions; ++i)
-    {
-        if (!readName(p, at, nullptr, &at) || at + 4 > p.size())
-            return found;
-        at += 4;
-    }
     QStringList instances;
     QHash<QString, QPair<QString, int>> targets;   // instance -> host, port
     QHash<QString, QString> addresses;             // host -> IPv4
-    for (int i = 0; i < records; ++i)
+    for (const DnsRecord &r : dnsRecords(p))
     {
         QString name;
-        if (!readName(p, at, &name, &at) || at + 10 > p.size())
-            break;
-        const quint16 type = be16(p, at);
-        const quint16 length = be16(p, at + 8);
-        const qsizetype data = at + 10;
-        if (data + length > p.size())
-            break;
-        if (type == 12 && name.compare(service, Qt::CaseInsensitive) == 0)
+        if (!dnsName(p, r.nameOffset, &name, nullptr))
+            continue;
+        const qsizetype data = r.dataOffset;
+        if (r.type == 12 && name.compare(service, Qt::CaseInsensitive) == 0)
         {
             QString instance;
-            if (readName(p, data, &instance, nullptr) && !instances.contains(instance))
+            if (dnsName(p, data, &instance, nullptr) && !instances.contains(instance))
                 instances << instance;
         }
-        else if (type == 33 && length > 6)
+        else if (r.type == 33 && r.length > 6)
         {
             QString host;
-            if (readName(p, data + 6, &host, nullptr))
+            if (dnsName(p, data + 6, &host, nullptr))
                 targets.insert(name.toLower(), { host, be16(p, data + 4) });
         }
-        else if (type == 1 && length == 4)
+        else if (r.type == 1 && r.length == 4)
             addresses.insert(name.toLower(), QStringLiteral("%1.%2.%3.%4").arg(quint8(p[data])).arg(quint8(p[data + 1]))
                                                  .arg(quint8(p[data + 2])).arg(quint8(p[data + 3])));
-        at = data + length;
     }
     for (const QString &instance : std::as_const(instances))
     {

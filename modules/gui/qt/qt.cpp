@@ -1333,6 +1333,12 @@ static void *Thread( void *obj )
             QSettings::NativeFormat,
 #endif
             QSettings::UserScope, "vlc", "vlc-qt-interface" );
+#ifndef _WIN32
+    // (what is typed in it, a subtitle service's account too, is this user's
+    // alone, not the computer's other users')
+    QFile::setPermissions( p_intf->mainSettings->fileName(),
+                           QFileDevice::ReadOwner | QFileDevice::WriteOwner );
+#endif
 
     // It is guaranteed that the returned format is supported, if a format is returned.
     static const auto createCompatibleOpenGLFormat = []() -> std::optional<QSurfaceFormat> {

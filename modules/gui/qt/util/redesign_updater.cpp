@@ -101,7 +101,7 @@ const qint64 releasesMaxBytes = 8 * 1024 * 1024;
 const char latestReleasePage[] = VLC_REDESIGN_REPO_URL "/releases/latest";
 const char keyLastCheck[] = "redesign/update-last-check";
 const char keySkipped[] = "redesign/update-skip";
-const char keyReopen[] = "redesign/update-reopen";   // address, then "live" and kNoHistory when it is so
+const char keyReopen[] = "redesign/update-reopen";   // address, then "live" when it is so, then its options
 const char kNoHistory[] = ":no-save-recentplay";
 // each step of a download (a stalled read ends it), and the whole of it
 constexpr int downloadStepMs = 30 * 1000;
@@ -1950,12 +1950,15 @@ std::pair<QString, int> RedesignUpdater::mediaToReopen()
     QStringList link { address };
     if (IptvAddon::isLiveUrl(media.toString()))
         link << QStringLiteral("live");
-    // what stays out of the history and the library (a channel, a film of an account) still does
+    // its options with it: what stays out of the history and the library (a
+    // channel, a film of an account) still does, and a channel that plays only
+    // with the user agent or the referrer of its list plays again
     if (input_item_t *item = m_intf->p_mainPlaylistController->getCurrentItem().inputItem()) {
         vlc_mutex_locker lock(&item->lock);
-        for (int i = 0; i < item->i_options; ++i)
-            if (!strcmp(item->ppsz_options[i], kNoHistory))
-                link << QString::fromLatin1(kNoHistory);
+        for (int i = 0; i < item->i_options; ++i) {
+            const QString option = QString::fromUtf8(item->ppsz_options[i]);
+            link << (option.startsWith(QLatin1Char(':')) ? option : QLatin1Char(':') + option);
+        }
     }
     m_intf->mainSettings->setValue(keyReopen, link);
     m_intf->mainSettings->sync();
@@ -1978,6 +1981,11 @@ void RedesignUpdater::resumeAfterUpdate()
         const QString noHistory = QString::fromLatin1(kNoHistory);
         const vlc::playlist::Media media(link.first(), QString(),
                                          link.contains(noHistory) ? QStringList { noHistory } : QStringList());
+        // (the other options untrusted, as a list's own are: VLC takes its safe
+        // ones only, whoever wrote the settings)
+        for (const QString& option : link.mid(1))
+            if (media && option.startsWith(QLatin1Char(':')) && option != noHistory)
+                input_item_AddOption(media.raw(), qtu(option), 0);
         // (once the interface runs: before, the video opened in a window of its own)
         QTimer::singleShot(0, this, [this, media]() {
             m_intf->p_mainPlaylistController->append(QVector<vlc::playlist::Media> { media }, true);

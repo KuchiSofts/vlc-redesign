@@ -210,15 +210,22 @@ public:
             m_downloads->logger = &m_quiet.logger;
             var_Create(m_downloads, "redesign-web-redirects-only", VLC_VAR_BOOL);
             var_SetBool(m_downloads, "redesign-web-redirects-only", true);
+            // (VLC looks for a saved login in the keystore at each address it
+            // opens: never in KWallet for these. A wallet whose dialog was
+            // dismissed asks to be opened again, here at every download)
+            var_Create(m_downloads, "keystore", VLC_VAR_STRING);
+            var_SetString(m_downloads, "keystore", "secret,file_crypt,none");
         }
         // a keystore that keeps the secrets (not the one in memory), made at
         // its first use, on the worker (not here, on the interface's thread:
         // opening a wallet may ask for its password)
         var_Create(obj, "keystore", VLC_VAR_STRING);
-        var_SetString(obj, "keystore", "secret,kwallet,keychain,file_crypt,none");
-        // (the encrypted file of Windows and macOS needs its path: VLC sets none)
+        var_SetString(obj, "keystore", "secret,kwallet,file_crypt,none");
+        // (the encrypted file of Windows needs its path: VLC sets none)
         var_Create(obj, "keystore-file", VLC_VAR_STRING);
         var_SetString(obj, "keystore-file", keystoreFile.c_str());
+        // (set by KWallet's module: a wallet is here and did not open)
+        var_Create(obj, "keystore-closed", VLC_VAR_BOOL);
         m_interrupt = vlc_interrupt_create();
     }
 
@@ -413,11 +420,13 @@ public:
         return keystore() != nullptr;
     }
 
-    bool storeSecret(const QString& id, const QByteArray& secret) override
+    Stored storeSecret(const QString& id, const QByteArray& secret) override
     {
         std::lock_guard<std::mutex> guard(m_keystoreLock);
+        // (a wallet whose dialog was dismissed is a refusal, not asked again
+        // at each start; no keystore at all is asked again, it costs nothing)
         if (!keystore())
-            return false;
+            return var_GetBool(m_obj, "keystore-closed") ? Stored::Refused : Stored::NoKeystore;
         const QByteArray server = id.toUtf8();
         const char* values[KEY_MAX];
         VLC_KEYSTORE_VALUES_INIT(values);
@@ -429,7 +438,7 @@ public:
         return vlc_keystore_store(m_keystore, values,
                                   reinterpret_cast<const uint8_t*>(secret.constData()), secret.size(),
                                   "VLC Live TV source") == VLC_SUCCESS
-               && find(id, &kept) == Secrets::Read && kept == secret;
+               && find(id, &kept) == Secrets::Read && kept == secret ? Stored::Yes : Stored::Refused;
     }
 
     Secrets loadSecret(const QString& id, QByteArray* secret, bool again) override
@@ -482,6 +491,7 @@ public:
         if (!m_keystoreTried && !m_detached)
         {
             m_keystoreTried = true;
+            var_SetBool(m_obj, "keystore-closed", false);
             m_keystore = vlc_keystore_create(VLC_OBJECT(m_obj));
         }
 #endif

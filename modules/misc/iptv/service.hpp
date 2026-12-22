@@ -91,9 +91,12 @@ struct Host
     virtual QByteArray fetch(const QString& url, QString* error, qint64 limit = 256 << 20, int idleSecs = kIdleSecs,
                              const std::function<void(qint64, qint64)>& progress = {}) = 0;
     // The secrets of a source (its link, its password) in VLC's keystore;
-    // false when there is no keystore
+    // false when none is open
     virtual bool canStoreSecrets() = 0;
-    virtual bool storeSecret(const QString& id, const QByteArray& secret) = 0;
+    // Refused: a keystore is here and did not take it (its prompt dismissed,
+    // a wallet that did not open); NoKeystore: there is none
+    enum class Stored { Yes, Refused, NoKeystore };
+    virtual Stored storeSecret(const QString& id, const QByteArray& secret) = 0;
     // Missing: there is none (deleted, or of another computer); Locked: it
     // is there but not given, or no keystore opens in this session. again: a
     // keystore that did not open is tried once more
@@ -143,9 +146,12 @@ struct SourceConfig
     // (in memory) its secrets are in VLC's keystore, not in the file (the
     // file's "keystore"; a new source's go there unless there is none)
     bool inKeystore = true;
-    // (in memory) its guides and its server's login are in the file still, as
-    // written before 0.9.16: they leave it once the keystore has them
+    // (in memory) its guides and its server's login are in the file, the
+    // newer ones (written before 0.9.16, or by an edit the keystore did not
+    // take): they leave it once the keystore has them
     bool inFile = false;
+    // (in memory) a new one, not in the file before its secrets are somewhere
+    bool unsaved = false;
     // (in memory) whether they were read from the keystore: what was not is
     // never stored over with blanks
     Host::Secrets secrets = Host::Secrets::Read;
@@ -277,8 +283,14 @@ private:
     void loadSecrets();
     void readSecrets(const QStringList& ids, bool again);
     // The secrets of sources changed, to the keystore: out of m_lock (a
-    // keystore may ask the user), one store at a time (m_secretLock)
-    void storeSecrets(QStringList ids, bool orInFile);
+    // keystore may ask the user), one store at a time (m_secretLock). Where
+    // they are when it does not take them: where they were (Stay); all of
+    // them in the file, what the user just typed is not lost (InFile); the
+    // guides and the server's login of an edit in the file, the link and the
+    // password it holds stay in it (GuidesInFile). ask: false when its
+    // prompt was just dismissed (not shown once more)
+    enum class IfRefused { Stay, InFile, GuidesInFile };
+    void storeSecrets(QStringList ids, IfRefused ifRefused, bool ask = true);
     // (with m_lock held, left meanwhile) waits for loadSecrets, 10 s at most,
     // and asks again for those of this source when the keystore did not give
     // them: false when it still does not (what reads or changes them fails)

@@ -60,6 +60,8 @@ const char* const kLastChannel = "iptv/last-channel";
 const char* const kFavorites = "iptv/favorites";
 const char* const kRecent = "iptv/recent";
 const char* const kReminders = "iptv/reminders";
+// (a reason of modules/misc/iptv: the secrets of a source were not read)
+const QLatin1String kKeystoreClosed("the keystore is not open yet");
 
 // "Never|Every 6 hours|Every 12 hours|Every day|Every week" of Settings
 int refreshHoursOf(int choice)
@@ -929,6 +931,7 @@ void IptvAddon::getSource(const QString& id, const QJSValue& done)
              QVariantMap source = answer.value(QLatin1String("source")).toObject().toVariantMap();
              if (answer.contains(QLatin1String("error")))
                  source.insert(QStringLiteral("error"), answer.value(QLatin1String("error")).toString());
+             source.insert(QStringLiteral("inKeystore"), answer.value(QLatin1String("inKeystore")).toBool());
              callJs(done, source);
          });
 }
@@ -1115,7 +1118,8 @@ void IptvAddon::play(const QString& key)
              if (url.isEmpty())
              {
                  // (the next zap goes on past it)
-                 emit message(qtr("This channel cannot be played"));
+                 const QString error = answer.value(QLatin1String("error")).toString();
+                 emit message(error == kKeystoreClosed ? errorText(error, true) : qtr("This channel cannot be played"));
                  return;
              }
              m_pendingKey.clear();
@@ -1159,7 +1163,8 @@ void IptvAddon::playCatchup(const QString& key, qint64 start, qint64 stop, const
             const QString error = answer.value(QLatin1String("error")).toString();
             emit message(error == QLatin1String("too old") ? qtr("This programme is older than the channel's archive")
                          : error == QLatin1String("not yet") ? qtr("This programme has not started yet")
-                                                             : qtr("This channel has no archive: past programmes cannot be played"));
+                         : error == kKeystoreClosed ? errorText(error, true)
+                                                    : qtr("This channel has no archive: past programmes cannot be played"));
             return;
         }
         QStringList options;

@@ -92,6 +92,10 @@ Widgets.RedesignDialog {
     // whether VLC has a keystore (a Linux session may have none: a source's
     // password is then in a file only its user reads, and nothing is said)
     property bool _keystore: false
+    // the source edited: whether all it keeps is in the keystore, and whether
+    // its page was filled before they were read (its blanks are not the user's)
+    property bool _editedKept: false
+    property bool _unread: false
     property var _catalog: null
 
     // the guide id of a channel: the user's wins over the one of its list
@@ -117,6 +121,7 @@ Widgets.RedesignDialog {
 
     function _clear() {
         editing = ""
+        _unread = false
         _error = ""
         nameField.text = ""
         urlField.text = ""
@@ -149,6 +154,12 @@ Widgets.RedesignDialog {
         _clear()
         editing = id
         Iptv.getSource(id, (source) => {
+            // (an answer that comes late, for a source left meanwhile: its
+            // fields would be saved over another one)
+            if (root.editing !== id)
+                return
+            root._editedKept = source.inKeystore === true
+            root._unread = !!source.error
             nameField.text = source.name || ""
             // the password and key stay where they are: an empty field keeps them
             if (root._isServer(source.kind)) {
@@ -227,6 +238,8 @@ Widgets.RedesignDialog {
                            username: userField.text.trim(), password: passwordField.text, epg: guides }
                        : { kind: "m3u", name: nameField.text.trim(), url: urlField.text.trim(), epg: guides,
                            username: m3uUser.text.trim(), password: m3uPassword.text }
+        if (_unread)
+            source.unread = true
         _saving = true
         const done = (answer) => {
             root._saving = false
@@ -320,7 +333,7 @@ Widgets.RedesignDialog {
         property string kept
         textFormat: Text.PlainText
         Layout.fillWidth: true
-        text: root._error !== "" ? root._error : root._keystore ? kept : ""
+        text: root._error !== "" ? root._error : (root.editing !== "" ? root._editedKept : root._keystore) ? kept : ""
         visible: text !== ""
         wrapMode: Text.WordWrap
         color: root._error !== "" ? root.c("#e15033", "#b03a22") : root.c("#404040", "#7c7c7b")
@@ -801,6 +814,9 @@ Widgets.RedesignDialog {
                     root._test = ""
                     Iptv.testSource(root._accountSource(), root.editing, (answer) => {
                         root._testing = false
+                        // (its password not read: said, not "no answer")
+                        if (root._failed(answer))
+                            return
                         root._test = answer.result || "noAnswer"
                         root._testWho = answer.who || ""
                     })

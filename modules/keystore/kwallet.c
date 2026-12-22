@@ -1324,7 +1324,13 @@ Open( vlc_object_t* p_this )
     if ( i_ret )
     {
         msg_Dbg( p_keystore, "kwallet_open failed" );
-        goto error;
+        /* VLC Redesign: a wallet that is here and did not open (its dialog
+         * dismissed) is said to who asked for it, where it listens; and its
+         * connection is closed: its name stayed on the bus, one more at each
+         * try, a hundred at most */
+        var_SetBool( vlc_object_parent( p_keystore ), "keystore-closed", true );
+        Close( p_this );
+        return i_ret;
     }
 
     p_keystore->pf_store = Store;

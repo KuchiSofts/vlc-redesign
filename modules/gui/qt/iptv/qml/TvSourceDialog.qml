@@ -89,6 +89,9 @@ Widgets.RedesignDialog {
     property string editing: ""
     property string _error: ""
     property bool _saving: false
+    // whether VLC has a keystore (a Linux session may have none: a source's
+    // password is then in a file only its user reads, and nothing is said)
+    property bool _keystore: false
     property var _catalog: null
 
     // the guide id of a channel: the user's wins over the one of its list
@@ -225,6 +228,8 @@ Widgets.RedesignDialog {
     }
 
     onPageChanged: {
+        if (page === "link" || page === "accounts")
+            Iptv.keystore((there) => { root._keystore = there })
         if (page === "catalog" && !_catalog)
             Iptv.catalog((catalog) => root._catalog = catalog)
         // (the network looked at once, when the accounts first show)
@@ -617,7 +622,8 @@ Widgets.RedesignDialog {
             textFormat: Text.PlainText
             Layout.fillWidth: true
             text: root._error !== "" ? root._error
-                  : qsTr("Links and passwords are kept in the keystore of VLC, never written to its log.")
+                  : root._keystore ? qsTr("Links and passwords are kept in the keystore of VLC, never written to its log.") : ""
+            visible: text !== ""
             wrapMode: Text.WordWrap
             color: root._error !== "" ? root.c("#e15033", "#b03a22") : root.c("#404040", "#7c7c7b")
             font.family: VLCStyle.redesign.fontFamily
@@ -816,7 +822,8 @@ Widgets.RedesignDialog {
             textFormat: Text.PlainText
             Layout.fillWidth: true
             text: root._error !== "" ? root._error
-                  : qsTr("Passwords and keys are kept in the keystore of VLC, never written to its log.")
+                  : root._keystore ? qsTr("Passwords and keys are kept in the keystore of VLC, never written to its log.") : ""
+            visible: text !== ""
             wrapMode: Text.WordWrap
             color: root._error !== "" ? root.c("#e15033", "#b03a22") : root.c("#404040", "#7c7c7b")
             font.family: VLCStyle.redesign.fontFamily

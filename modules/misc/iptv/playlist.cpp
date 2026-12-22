@@ -83,7 +83,7 @@ ExtInf parseExtInf(QStringView line)
 
 QString resolve(const QString& address, const QString& base)
 {
-    if (base.isEmpty())
+    if (base.isEmpty() || address.isEmpty())
         return address;
     const QUrl url(address);
     if (!url.isRelative())

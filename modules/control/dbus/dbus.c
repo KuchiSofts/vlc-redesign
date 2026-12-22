@@ -1441,7 +1441,12 @@ int GetInputMeta(vlc_playlist_item_t *item, DBusMessageIter *args)
     ADD_META_SINGLETON_STRING_LIST( 8,  Genre );
     //ADD_META( 9, DBUS_TYPE_DOUBLE, rating );
     ADD_VLC_META_STRING( 10, Date ); // this is supposed to be in ISO 8601 extended format
-    ADD_VLC_META_STRING( 11, ArtURL );
+    /* the same for its picture on a server: only without a login or a query */
+    char *psz_art = input_item_GetArtURL( p_input );
+    if( psz_art != NULL
+     && ( !strncasecmp( psz_art, "file:", 5 ) || !strpbrk( psz_art, "?@" ) ) )
+        ADD_META( 11, DBUS_TYPE_STRING, psz_art );
+    free( psz_art );
     ADD_VLC_META_STRING( 12, TrackID );
 
     ADD_VLC_META_STRING( 17, Copyright );

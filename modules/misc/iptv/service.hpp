@@ -92,6 +92,7 @@ struct Host
                              int idleSecs = kIdleSecs) = 0;
     // The secrets of a source (its link, its password) in VLC's keystore;
     // false when there is no keystore
+    virtual bool canStoreSecrets() = 0;
     virtual bool storeSecret(const QString& id, const QByteArray& secret) = 0;
     virtual QByteArray loadSecret(const QString& id, bool* found) = 0;
     virtual void removeSecret(const QString& id) = 0;

@@ -927,6 +927,13 @@ void IptvAddon::getSource(const QString& id, const QJSValue& done)
          });
 }
 
+void IptvAddon::keystore(const QJSValue& done)
+{
+    call(QJsonObject { { QStringLiteral("op"), QStringLiteral("keystore") } }, [this, done](const QJsonObject& answer) {
+        callJs(done, answer.value(QLatin1String("keystore")).toBool());
+    });
+}
+
 void IptvAddon::removeSource(const QString& id)
 {
     call(QJsonObject { { QStringLiteral("op"), QStringLiteral("removeSource") }, { QStringLiteral("id"), id } },

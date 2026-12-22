@@ -1317,6 +1317,8 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
         return false;
     }
     Playlist list = parseM3u(data, base);
+    // (up to 0.9.15 the list was kept there too, as the logo of a channel without one)
+    QFile::remove(m_cacheDir + QStringLiteral("/logos/") + hashOf(QUrl(base).resolved(QUrl()).toString()));
     if (!list.error.isEmpty())
     {
         state.error = list.error;
@@ -2694,6 +2696,8 @@ QJsonObject Service::request(const QJsonObject& r)
     }
     if (op == QLatin1String("logo"))
         return logo(r);
+    if (op == QLatin1String("keystore"))
+        return QJsonObject { { QStringLiteral("keystore"), m_host.canStoreSecrets() } };
     if (op == QLatin1String("getSource"))
     {
         std::unique_lock<std::mutex> guard(m_lock);

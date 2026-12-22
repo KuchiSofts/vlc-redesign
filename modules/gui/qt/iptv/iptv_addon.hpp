@@ -234,6 +234,8 @@ public:
     Q_INVOKABLE void addSource(const QVariantMap& source, const QJSValue& done = QJSValue());
     Q_INVOKABLE void updateSource(const QString& id, const QVariantMap& source, const QJSValue& done = QJSValue());
     Q_INVOKABLE void getSource(const QString& id, const QJSValue& done);
+    // done(whether VLC has a keystore: a Linux session may have none)
+    Q_INVOKABLE void keystore(const QJSValue& done);
     Q_INVOKABLE void removeSource(const QString& id);
     Q_INVOKABLE void moveSource(const QString& id, int index);
     Q_INVOKABLE void setSourceEnabled(const QString& id, bool enabled);

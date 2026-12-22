@@ -396,6 +396,12 @@ public:
         return out;
     }
 
+    bool canStoreSecrets() override
+    {
+        std::lock_guard<std::mutex> guard(m_keystoreLock);
+        return keystore() != nullptr;
+    }
+
     bool storeSecret(const QString& id, const QByteArray& secret) override
     {
         std::lock_guard<std::mutex> guard(m_keystoreLock);

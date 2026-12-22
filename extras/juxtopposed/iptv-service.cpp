@@ -133,6 +133,7 @@ public:
         m_gate.notify_all();
     }
 
+    bool canStoreSecrets() override { return hasKeystore; }
     bool storeSecret(const QString& id, const QByteArray& secret) override
     {
         recordSecret(QStringLiteral("store"), id, secret);
@@ -535,6 +536,13 @@ void testKeystore(const QString& dir)
     CHECK(file.open(QIODevice::ReadOnly));
     const QByteArray saved = file.readAll();
     CHECK(saved.contains("token=secret2") && !saved.contains("\"keystore\": true"));
+    // (and the dialog doesn't say they are in it)
+    const auto kept = [](Tv& of) {
+        return of.ask({ { QStringLiteral("op"), QStringLiteral("keystore") } }).value(QLatin1String("keystore"));
+    };
+    CHECK(kept(tv) == QJsonValue(false));
+    bare.hasKeystore = true;
+    CHECK(kept(tv) == QJsonValue(true));
 }
 
 // The files kept that have one of these in them, as it is or as VLC may write
@@ -705,9 +713,17 @@ void testOldKeptCleaned(const QString& dir)
         sources += (sources.isEmpty() ? "" : ",") + QByteArray(R"({"id":")") + old.kind + R"(","kind":")" + old.kind
                    + R"(","name":"x","server":"http://tv.example","username":"me","enabled":false})";
     }
+    // (the list itself, kept as the logo of a channel without one)
+    const QByteArray link = "http://tv.example/get.php?username=me&password=s3cret";
+    const QString list = dir + QStringLiteral("/cache/sources/list"), logos = dir + QStringLiteral("/cache/logos/");
+    const QString logo = logos + QString::fromLatin1(QCryptographicHash::hash(link, QCryptographicHash::Sha1).toHex().left(16));
+    CHECK(QDir().mkpath(list) && writeFile(list + QStringLiteral("/playlist.m3u"), "#EXTM3U\n#EXTINF:-1,A\nhttp://a/b\n"));
+    CHECK(QDir().mkpath(logos) && writeFile(logo, "#EXTM3U\n#EXTINF:-1,A\nhttp://a/b\n"));
+    sources += R"(,{"id":"list","kind":"m3u","name":"x","enabled":false,"url":")" + link + "\"}";
     CHECK(writeFile(dir + QStringLiteral("/data/sources.json"), R"({"version":1,"sources":[)" + sources + "]}"));
     FakeHost host;
     Tv tv(host, dir);
+    CHECK(waitFor([&]() { return !QFileInfo::exists(logo); }));
     for (const auto& old : olds)
         CHECK(waitFor([&]() {
             QFile file(dir + QStringLiteral("/cache/sources/") + QLatin1String(old.kind) + u'/' + QLatin1String(old.file));

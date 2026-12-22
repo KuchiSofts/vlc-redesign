@@ -43,8 +43,12 @@ each reviewed before it is taken.
 - 🟡 VideoLAN's new audio channels (11 commits of 2026-12-19) are held back until three faults found in them
   are fixed upstream: the sound stays as in 0.9.12
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
-- 📋 Radio stations, in the Android apps first (discussion #381): what is wanted is asked (a directory of
-  internet stations to browse, or a list of one's own station links); a setting, off by default
+- 📋 Android: a list of internet radio stations to browse, as the desktop app has in Network, Services,
+  Radio Browser (discussion #381)
+- 📋 Full screen: the bottom bar only when the cursor goes to the bottom edge, the top bar only when it goes to
+  the top edge, as a setting, off by default; today any mouse movement shows both (discussion #388)
+- 📋 Reading text out of the picture (OCR), a button for the play bar (discussion #387): asked whether it
+  means the text of a paused picture or picture subtitles turned into text
 - 🟡 The readers of other people's data in Rust, one at a time, each compared with the C++ it replaces: the zip
   of subtitle archives first, in the Windows x86_64 build since 0.9.15; then the decoder of the small
   updates, tried first with the C++ one behind it, and the mDNS answers by which Live TV finds servers;

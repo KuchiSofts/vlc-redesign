@@ -25,6 +25,10 @@
 #include <vlc_stream.h>
 #include <vlc_fs.h>
 #include <vlc_network.h>
+#ifdef HAVE_GCRYPT
+# include <gcrypt.h>
+# include <vlc_gcrypt.h>
+#endif
 #ifndef _WIN32
 # include <arpa/inet.h>  // inet_pton, inet_ntop (LAN discovery)
 # include <poll.h>
@@ -334,7 +338,8 @@ public:
         return true;
     }
 
-    QByteArray fetch(const QString& url, QString* error, qint64 limit, int idleSecs) override
+    QByteArray fetch(const QString& url, QString* error, qint64 limit, int idleSecs,
+                     const std::function<void(qint64, qint64)>& progress) override
     {
         if (m_detached)
         {
@@ -359,6 +364,7 @@ public:
         if (vlc_stream_GetSize(s, &size) != VLC_SUCCESS)
             size = 0;
         QByteArray out;
+        qsizetype reported = 0;
         char buffer[64 * 1024];
         for (;;)
         {
@@ -374,6 +380,11 @@ public:
                 out.clear();
                 *error = QStringLiteral("too large");
                 break;
+            }
+            if (progress && out.size() - reported >= 512 * 1024)
+            {
+                reported = out.size();
+                progress(out.size(), qint64(size));
             }
         }
         vlc_stream_Delete(s);
@@ -956,6 +967,9 @@ void Stop(vlc_iptv_t* obj)
 int Open(vlc_object_t* p_this)
 {
     auto* obj = reinterpret_cast<vlc_iptv_t*>(p_this);
+#ifdef HAVE_GCRYPT
+    vlc_gcrypt_init();
+#endif
     char* data = config_GetUserDir(VLC_USERDATA_DIR);
     char* cache = config_GetUserDir(VLC_CACHE_DIR);
     const bool dirs = data && cache;

@@ -6,7 +6,12 @@
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *****************************************************************************/
+#ifdef HAVE_CONFIG_H
+# include "config.h"
+#endif
+
 #include "service.hpp"
+#include "seal.hpp"
 #include "servers.hpp"
 #include "xtream.hpp"
 
@@ -68,6 +73,7 @@ QByteArray secretsOf(const SourceConfig& s)
     return QJsonDocument(QJsonObject { { QStringLiteral("url"), s.url },
                                        { QStringLiteral("password"), s.password },
                                        { QStringLiteral("key"), s.key },
+                                       { QStringLiteral("seal"), s.seal },
                                        { QStringLiteral("epg"), QJsonArray::fromStringList(s.epg) },
                                        { QStringLiteral("server"), s.server } })
         .toJson(QJsonDocument::Compact);
@@ -76,6 +82,12 @@ QByteArray secretsOf(const SourceConfig& s)
 bool hasSecrets(const SourceConfig& s)
 {
     return !s.url.isEmpty() || !s.password.isEmpty() || !s.key.isEmpty() || !s.epg.isEmpty() || s.server != withoutLogin(s.server);
+}
+
+// Whether its list has no key yet (one of 0.9.15 or before, a new one)
+bool needsKey(const SourceConfig& s)
+{
+    return canSeal && s.kind == QLatin1String("m3u") && s.seal.isEmpty();
 }
 
 // Whether it would be asked with a blank password or link, for they were not
@@ -176,13 +188,44 @@ QByteArray withoutSecrets(const QString& kind, const QByteArray& data)
     return data;
 }
 
+// Another form of what a file has: its date stays, the next refresh goes by it
+void rewrite(const QString& path, const QByteArray& data)
+{
+    const QDateTime date = QFileInfo(path).lastModified();
+    QFile file(path);
+    if (writeAll(path, data) && file.open(QIODevice::ReadWrite))
+        file.setFileTime(date, QFileDevice::FileModificationTime);
+}
+
 // A file kept of a source; cleaned of what an older version left in it
 QByteArray readKept(const QString& kind, const QString& path)
 {
     const QByteArray data = readAll(path), clean = withoutSecrets(kind, data);
     if (clean != data)
-        writeAll(path, clean);
+        rewrite(path, clean);
     return clean;
+}
+
+// A provider's list as it is kept: sealed when its source has a key (in the
+// keystore; without one its link is in a file as well), after this mark
+const QByteArray sealMark = "VLC sealed list 1\n";
+
+QByteArray listToKeep(const QString& key, const QByteArray& list)
+{
+    const QByteArray data = key.isEmpty() ? QByteArray() : sealed(key, list);
+    return data.isEmpty() ? list : sealMark + data;
+}
+
+// The list kept, empty when its key was not read or is another one; sealed
+// now when an older version left it in clear
+QByteArray readList(const QString& key, const QString& path)
+{
+    const QByteArray data = readAll(path);
+    if (data.startsWith(sealMark))
+        return unsealed(key, data.mid(sealMark.size()));
+    if (!key.isEmpty() && !data.isEmpty())
+        rewrite(path, listToKeep(key, data));
+    return data;
 }
 
 // What a server answered is kept when it reads as JSON (not one cut short)
@@ -717,16 +760,26 @@ void Service::loadSecrets()
                 ids << s.id;
     }
     readSecrets(ids, false);
-    QStringList moved;
     {
         std::lock_guard<std::mutex> guard(m_lock);
-        for (const SourceConfig& s : std::as_const(m_sources))
-            if (s.inKeystore ? s.inFile && s.secrets == Host::Secrets::Read : !s.refused && hasSecrets(s))
-                moved << s.id;
         m_secretsReady = true;
     }
     m_secretsWait.notify_all();
-    storeSecrets(moved, false);
+    moveSecrets();
+}
+
+// What an older version left in the file goes to the keystore, and a list
+// gets its key there
+void Service::moveSecrets()
+{
+    QStringList ids;
+    {
+        std::lock_guard<std::mutex> guard(m_lock);
+        for (const SourceConfig& s : std::as_const(m_sources))
+            if (s.inKeystore ? s.secrets == Host::Secrets::Read && (s.inFile || needsKey(s)) : !s.refused && hasSecrets(s))
+                ids << s.id;
+    }
+    storeSecrets(ids, false);
 }
 
 void Service::readSecrets(const QStringList& ids, bool again)
@@ -757,6 +810,8 @@ void Service::readSecrets(const QStringList& ids, bool again)
             s->password = kept.password;
         if (s->key.isEmpty())
             s->key = kept.key;
+        if (s->seal.isEmpty())
+            s->seal = kept.seal;
         if (s->epg.isEmpty())
             s->epg = kept.epg;
         if (s->server == withoutLogin(kept.server))
@@ -789,7 +844,7 @@ bool Service::secretsReady(std::unique_lock<std::mutex>& guard, const QString& i
             guard.unlock();
             rebuild();
             changed("channels");
-            post([this, id]() { loadGuides(false, { id }); rebuild(); changed("guide"); schedule(); });
+            post([this, id]() { moveSecrets(); loadGuides(false, { id }); rebuild(); changed("guide"); schedule(); });
             guard.lock();
             s = findSource(id);
         }
@@ -811,9 +866,13 @@ void Service::storeSecrets(QStringList ids, bool orInFile)
             {
                 std::lock_guard<std::mutex> guard(m_lock);
                 // (never blanks over what was not read)
-                const SourceConfig* s = findSource(id);
+                SourceConfig* s = findSource(id);
                 if (s && s->secrets == Host::Secrets::Read)
+                {
+                    if (needsKey(*s))
+                        s->seal = newKey();
                     secret = secretsOf(*s);
+                }
             }
             if (!secret.isEmpty() && m_host.storeSecret(id, secret))
                 stored.insert(id, secret);
@@ -840,6 +899,8 @@ void Service::storeSecrets(QStringList ids, bool orInFile)
                 s->inFile = false;
             }
             s->refused = !s->inKeystore && refused;
+            if (!s->inKeystore)
+                s->seal.clear();
         }
         saveConfig();
         ids = changed;
@@ -932,6 +993,7 @@ SourceConfig Service::sourceFromJson(const QJsonObject& o) const
     s.username = o.value(QLatin1String("username")).toString().trimmed();
     s.password = o.value(QLatin1String("password")).toString();
     s.key = o.value(QLatin1String("key")).toString().trimmed();
+    s.seal = o.value(QLatin1String("seal")).toString();
     s.catalogId = o.value(QLatin1String("catalogId")).toString();
     s.enabled = o.value(QLatin1String("enabled")).toBool(true);
     s.useHeaderGuides = o.value(QLatin1String("useHeaderGuides")).toBool(true);
@@ -1374,7 +1436,7 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
         const HttpReply reply = m_host.call(call);
         state.refused = reply.status == 401 || reply.status == 403;
         // (an answer cut short, its time out or too large, is not kept)
-        if (reply.status == 200 && reply.error.isEmpty() && !reply.body.isEmpty() && writeAll(path, reply.body))
+        if (reply.status == 200 && reply.error.isEmpty() && !reply.body.isEmpty() && writeAll(path, listToKeep(cfg.seal, reply.body)))
             state.error.clear();
         else
             state.error = state.refused ? QStringLiteral("sign-in refused")
@@ -1383,15 +1445,17 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
     }
     else if (download)
     {
-        if (m_host.download(asUrl(cfg.url), path, &error, kPlaylistMaxBytes, kIdleSecs,
-                            [this, &cfg](qint64 received, qint64 total) {
-                                progress(cfg.id, QStringLiteral("playlist"), received, total);
-                            }))
-            state.error.clear();
+        // (in memory: a file of it in clear could be read back once deleted)
+        const QByteArray list = m_host.fetch(asUrl(cfg.url), &error, kPlaylistMaxBytes, kIdleSecs,
+                                             [this, &cfg](qint64 received, qint64 total) {
+                                                 progress(cfg.id, QStringLiteral("playlist"), received, total);
+                                             });
+        if (list.isEmpty())
+            state.error = error.isEmpty() ? QStringLiteral("empty answer") : error;
         else
-            state.error = error;
+            state.error = writeAll(path, listToKeep(cfg.seal, list)) ? QString() : QStringLiteral("cannot be saved");
     }
-    QByteArray data = readKept(cfg.kind, path);
+    QByteArray data = isServerKind(cfg.kind) ? readKept(cfg.kind, path) : readList(cfg.seal, path);
     // (put into its channels' addresses here: the file is without the password)
     if (cfg.kind == QLatin1String("tvheadend"))
         data = servers::tvheadendWithUser(data, cfg.username, cfg.password, base);
@@ -2875,6 +2939,7 @@ QJsonObject Service::request(const QJsonObject& r)
                 }
                 m_sessions.remove(s.id);
                 // (what the dialog does not show)
+                s.seal = old->seal;
                 s.epgOff = old->epgOff;
                 s.autoEpg = old->autoEpg;
                 s.autoIds = old->autoIds;

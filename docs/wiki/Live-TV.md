@@ -32,8 +32,9 @@ ones win when two describe the same channel. The order of the sources (the ▲ b
 order of their guides.
 
 Links and passwords are kept in VLC's keystore: on Windows encrypted for your Windows account, on Linux in the
-Secret Service (GNOME) or KWallet (KDE). On macOS, and on a Linux without either, they are in a file that only your
-user account can read. They are never written to the log.
+Secret Service (GNOME) or KWallet (KDE). The channel list of a playlist often has your login in every address: its copy
+on the disk is encrypted, with a key from the keystore. On macOS, and on a Linux without either keystore, both are in
+files that only your user account can read. They are never written to the log.
 
 If the keystore was locked when VLC started, a source says "its link and password cannot be read". Unlock it and
 refresh the source, or open **Edit** and enter them again.

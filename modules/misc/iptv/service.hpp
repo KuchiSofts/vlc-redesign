@@ -86,10 +86,10 @@ struct Host
     // the bytes received and the size when known (0).
     virtual bool download(const QString& url, const QString& path, QString* error, qint64 limit, int idleSecs,
                           const std::function<void(qint64, qint64)>& progress = {}) = 0;
-    // A small answer (an Xtream Codes API call) read into memory; empty and
-    // why on an error, or when nothing came for idleSecs ("no answer")
-    virtual QByteArray fetch(const QString& url, QString* error, qint64 limit = 256 << 20,
-                             int idleSecs = kIdleSecs) = 0;
+    // An answer (an Xtream Codes API call, a playlist) read into memory; empty
+    // and why on an error, or when nothing came for idleSecs ("no answer")
+    virtual QByteArray fetch(const QString& url, QString* error, qint64 limit = 256 << 20, int idleSecs = kIdleSecs,
+                             const std::function<void(qint64, qint64)>& progress = {}) = 0;
     // The secrets of a source (its link, its password) in VLC's keystore;
     // false when there is no keystore
     virtual bool canStoreSecrets() = 0;
@@ -135,6 +135,7 @@ struct SourceConfig
     QString username;        // (also for an M3U behind a login)
     QString password;        // (secret; NextPVR: its PIN)
     QString key;             // an API key (Jellyfin, Emby) (secret)
+    QString seal;            // the key its list is kept sealed with (secret: seal.hpp)
     QString catalogId;       // added from the catalog
     // (in memory) the user's changes of the automatic guide: one it was
     // looking for meanwhile does not undo them
@@ -282,6 +283,7 @@ private:
     // and asks again for those of this source when the keystore did not give
     // them: false when it still does not (what reads or changes them fails)
     bool secretsReady(std::unique_lock<std::mutex>& guard, const QString& id = QString());
+    void moveSecrets();
     QJsonObject sourceToJson(const SourceConfig& s, bool withSecrets) const;
     SourceConfig sourceFromJson(const QJsonObject& o) const;
     SourceConfig* findSource(const QString& id);

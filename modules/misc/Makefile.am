@@ -166,13 +166,18 @@ libiptv_plugin_la_SOURCES = \
 	misc/iptv/xtream.cpp misc/iptv/xtream.hpp \
 	misc/iptv/servers.cpp misc/iptv/servers.hpp \
 	misc/iptv/autoguide.cpp misc/iptv/autoguide.hpp \
-	misc/iptv/idle_watch.hpp \
+	misc/iptv/idle_watch.hpp misc/iptv/seal.hpp \
 	gui/qt/util/http_request.cpp gui/qt/util/http_request.hpp
 nodist_libiptv_plugin_la_SOURCES = misc/iptv/catalog.h
 libiptv_plugin_la_CPPFLAGS = $(AM_CPPFLAGS) -I$(builddir)/misc/iptv
 libiptv_plugin_la_CXXFLAGS = $(AM_CXXFLAGS) $(IPTV_QT_CFLAGS) -fPIC
 # ($(LIBDL): dladdr, dlopen, keeping the plug-in loaded, on a glibc before 2.34)
 libiptv_plugin_la_LIBADD = $(IPTV_QT_LIBS) $(LIBZ) $(LIBDL)
+# (a provider's list, kept sealed: misc/iptv/seal.hpp)
+if HAVE_GCRYPT
+libiptv_plugin_la_CXXFLAGS += $(GCRYPT_CFLAGS)
+libiptv_plugin_la_LIBADD += $(GCRYPT_LIBS)
+endif
 if HAVE_REDESIGN_BYTES
 # VLC Redesign: the Rust readers of bytes from other people (the answers of
 # mDNS) for this plug-in too, from the same crate as the Qt interface's

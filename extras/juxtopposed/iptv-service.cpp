@@ -7,11 +7,12 @@
  * at once, the automatic guide not undoing a removal made while it looked,
  * the sources removed, the programmes of a list whose ends are not in order,
  * and the tuners asked once each. On Linux, from the root of the tree:
- *   g++ -std=c++17 -O1 -Wall -Wextra -fPIC -DHAVE_ZLIB -I. $(pkg-config --cflags Qt6Core) \
+ *   g++ -std=c++17 -O1 -Wall -Wextra -fPIC -DHAVE_ZLIB -DHAVE_GCRYPT -I. $(pkg-config --cflags Qt6Core libgcrypt) \
  *       extras/juxtopposed/iptv-service.cpp modules/misc/iptv/service.cpp modules/misc/iptv/servers.cpp \
  *       modules/misc/iptv/autoguide.cpp modules/misc/iptv/playlist.cpp modules/misc/iptv/guide.cpp \
- *       modules/misc/iptv/xtream.cpp $(pkg-config --libs Qt6Core) -lz -o iptv-service && ./iptv-service
+ *       modules/misc/iptv/xtream.cpp $(pkg-config --libs Qt6Core libgcrypt) -lz -o iptv-service && ./iptv-service
  */
+#include "modules/misc/iptv/seal.hpp"
 #include "modules/misc/iptv/servers.hpp"
 #include "modules/misc/iptv/service.hpp"
 
@@ -93,7 +94,8 @@ public:
             *error = QStringLiteral("none here");
         return false;
     }
-    QByteArray fetch(const QString& url, QString* error, qint64, int idleSecs) override
+    QByteArray fetch(const QString& url, QString* error, qint64 limit, int idleSecs,
+                     const std::function<void(qint64, qint64)>& progress) override
     {
         {
             std::lock_guard<std::mutex> guard(m_lock);
@@ -101,6 +103,14 @@ public:
             m_fetchIdle << idleSecs;
         }
         const QByteArray answer = onFetch ? onFetch(url) : QByteArray();
+        // (a list is read into memory: what a test's onDownload saves)
+        if (answer.isEmpty() && (onDownload || downloadError))
+        {
+            const QTemporaryDir tmp;
+            QFile file(tmp.filePath(QStringLiteral("list")));
+            return download(url, file.fileName(), error, limit, idleSecs, progress) && file.open(QIODevice::ReadOnly) ? file.readAll()
+                                                                                                                       : QByteArray();
+        }
         if (answer.isEmpty() && error)
             *error = QStringLiteral("none here");
         return answer;
@@ -326,6 +336,8 @@ bool waitFor(const std::function<bool()>& done, int ms = 10000)
     return done();
 }
 
+// (the key of a list a source has already: none is made, nor stored)
+const QByteArray kSeal = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
 const QByteArray kCatalog = R"({"version":1,"updated":"2026-01-01","sources":[
     {"id":"epg-gb","kind":"epg","url":"https://iptv-epg.org/files/epg-gb.xml.gz","countries":["GB"]}]})";
 
@@ -458,9 +470,9 @@ void testKeystore(const QString& dir)
         {"id":"s3","kind":"m3u","name":"Three","keystore":true}],"options":{"catalogChecked":0}})"));
     FakeHost host;
     host.hasKeystore = true;
-    host.putSecret(QStringLiteral("s1"), R"({"url":"https://lists.example/1.m3u?token=t1","password":"","key":""})");
+    host.putSecret(QStringLiteral("s1"), R"({"url":"https://lists.example/1.m3u?token=t1","password":"","key":"","seal":")" + kSeal + R"("})");
     host.putSecret(QStringLiteral("s2"), R"({"url":"","password":"p2","key":""})");
-    host.putSecret(QStringLiteral("s3"), R"({"url":"https://lists.example/3.m3u?token=t3","password":"","key":""})");
+    host.putSecret(QStringLiteral("s3"), R"({"url":"https://lists.example/3.m3u?token=t3","password":"","key":"","seal":")" + kSeal + R"("})");
     host.onDownload = [](const QString& url, const QString& path) {
         return url.contains(QLatin1String("lists.example")) && writeFile(path, "#EXTM3U\n#EXTINF:-1,A\nhttp://s/a\n");
     };
@@ -764,9 +776,9 @@ void testGuidesToKeystore(const QString& dir)
         FakeHost host;
         host.hasKeystore = keystore != Locked;
         host.refusesStores = keystore == Refuses;
-        host.putSecret(QStringLiteral("s1"), R"({"url":"https://lists.example/1.m3u?token=t1","password":"","key":""})");
+        host.putSecret(QStringLiteral("s1"), R"({"url":"https://lists.example/1.m3u?token=t1","password":"","key":"","seal":")" + kSeal + R"("})");
         host.putSecret(QStringLiteral("s2"), R"({"url":"","password":"p2","key":""})");
-        host.putSecret(QStringLiteral("s3"), R"({"url":"https://lists.example/3.m3u?token=t3","password":"","key":""})");
+        host.putSecret(QStringLiteral("s3"), R"({"url":"https://lists.example/3.m3u?token=t3","password":"","key":"","seal":")" + kSeal + R"("})");
         const auto guidesOf = [](Tv& tv) {
             QStringList out;
             for (const QJsonValue& g : tv.status(QStringLiteral("s1")).value(QLatin1String("guides")).toArray())
@@ -1785,6 +1797,103 @@ void testLockedAsksNobody(const QString& dir)
         CHECK(errorOf(tv.status(QLatin1String(id))) != closed);
 }
 
+#ifdef HAVE_GCRYPT
+// A provider's list has the user's login in each of its addresses: kept sealed
+// with a key of its source, which the keystore keeps. It is whole again at the
+// next start with no network; sealed when 0.9.15 left it in clear; as it is
+// while the keystore stays locked; downloaded again when it doesn't open
+void testListSealed(const QString& dir)
+{
+    // AES-256-GCM itself: the test case 15 its authors published
+    const auto hex = [](const char* text) { return QByteArray::fromHex(text); };
+    const QString key = QString::fromLatin1(hex("feffe9928665731c6d6a8f9467308308feffe9928665731c6d6a8f9467308308").toBase64());
+    const QByteArray plain = hex("d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b391aafd255");
+    const QByteArray nonce = hex("cafebabefacedbaddecaf888");
+    const QByteArray known = nonce + hex("522dc1f099567d07f47f37a32a84427d643a8cdcbfe5c0c97598a2bd2555d1aa8cb08e48590dbb3da7b08b1056828838c5f61e6393ba7a0abcc9f662898015ad"
+                                         "b094dac5d93471bdec1a502270e3cc6c");
+    CHECK(iptv::sealed(key, plain, nonce) == known && iptv::unsealed(key, known) == plain);
+    const QString other = iptv::newKey();
+    CHECK(other != iptv::newKey() && iptv::sealed(other, plain) != iptv::sealed(other, plain));
+    for (const int size : { 1, 15, 16, 17, 100000 })
+        CHECK(iptv::unsealed(other, iptv::sealed(other, QByteArray(size, 'x'))) == QByteArray(size, 'x'));
+    for (const qsizetype at : { qsizetype(0), qsizetype(12), known.size() - 17, known.size() - 1 })
+    {
+        QByteArray changed = known;
+        changed[at] = char(changed[at] ^ 1);
+        CHECK(iptv::unsealed(key, changed).isEmpty());
+    }
+    CHECK(iptv::unsealed(other, known).isEmpty() && iptv::unsealed(key, known.first(60)).isEmpty() && iptv::unsealed(key, "x").isEmpty()
+          && iptv::unsealed(QString(), known).isEmpty() && iptv::sealed(QStringLiteral("abcd"), plain).isEmpty());
+
+    const QByteArray list = "#EXTM3U\r\n#EXTINF:-1,One\r\nhttp://tv.example/live/me/s3cret+pw/1.ts\r\n#EXTINF:-1,Two\r\n"
+                            "http://tv.example/get?u=me&p=s3cret%2Bpw\r\n";
+    const QByteArrayList secrets { "s3cret+pw", "t0ken-1234" };
+    FakeHost host;
+    host.hasKeystore = true;
+    std::atomic<bool> online { true };
+    host.onDownload = [&](const QString& url, const QString& path) {
+        return online && url.contains(QLatin1String("lists.example")) && writeFile(path, list);
+    };
+    QString id;
+    const auto shown = [&](Tv& tv) {
+        const QJsonArray channels = tv.channels();
+        return channels.size() == 2
+               && tv.ask({ { QStringLiteral("op"), QStringLiteral("play") }, { QStringLiteral("key"), channels.at(0).toObject().value(QLatin1String("key")) } })
+                          .value(QLatin1String("url")).toString() == QStringLiteral("http://tv.example/live/me/s3cret+pw/1.ts");
+    };
+    for (const bool first : { true, false })
+    {
+        Tv tv(host, dir);
+        if (first)
+            id = tv.add(m3uSource(QStringLiteral("https://lists.example/list.m3u?token=t0ken-1234")));
+        CHECK(waitFor([&]() { return shown(tv) && !tv.status(id).value(QLatin1String("busy")).toBool(); }));
+        CHECK(filesWith(dir, secrets).isEmpty());
+        online = false;
+    }
+    // as 0.9.15 left it, an hour ago
+    const QString path = dir + QStringLiteral("/cache/sources/") + id + QStringLiteral("/playlist.m3u");
+    QJsonObject entry = host.secretOf(id);
+    CHECK(!entry.value(QLatin1String("seal")).toString().isEmpty());
+    entry.remove(QLatin1String("seal"));
+    host.putSecret(id, QJsonDocument(entry).toJson());
+    const QDateTime then = QDateTime::fromSecsSinceEpoch(QDateTime::currentSecsSinceEpoch() - 3600);
+    CHECK(writeFile(path, list));
+    {
+        QFile file(path);
+        CHECK(file.open(QIODevice::ReadWrite) && file.setFileTime(then, QFileDevice::FileModificationTime));
+    }
+    {
+        Tv tv(host, dir);
+        CHECK(waitFor([&]() { return shown(tv); }));
+        CHECK(filesWith(dir, secrets).isEmpty() && QFileInfo(path).lastModified() == then);
+        CHECK(host.secretOf(id).value(QLatin1String("url")) == entry.value(QLatin1String("url")));
+    }
+    const QByteArray kept = fileOf(path);
+    host.locked = true;
+    {
+        Tv tv(host, dir);
+        CHECK(waitFor([&]() { return tv.status(id).value(QLatin1String("error")).toString() == QStringLiteral("the keystore is not open yet"); }));
+        CHECK(tv.channels().isEmpty());
+        host.locked = false;
+        tv.ask({ { QStringLiteral("op"), QStringLiteral("getSource") }, { QStringLiteral("id"), id } });
+        CHECK(shown(tv) && fileOf(path) == kept);
+    }
+    entry = host.secretOf(id);
+    entry.insert(QLatin1String("seal"), other);
+    host.putSecret(id, QJsonDocument(entry).toJson());
+    online = true;
+    Tv tv(host, dir);
+    CHECK(waitFor([&]() { return shown(tv); }));
+    CHECK(fileOf(path) != kept && filesWith(dir, secrets).isEmpty());
+    // no keystore takes them: in the file of the sources, and the list as it came
+    host.refusesStores = true;
+    tv.ask({ { QStringLiteral("op"), QStringLiteral("updateSource") }, { QStringLiteral("id"), id },
+             { QStringLiteral("source"), m3uSource(QStringLiteral("https://lists.example/2.m3u")) } });
+    CHECK(waitFor([&]() { return fileOf(path) == list; }));
+    CHECK(shown(tv) && !fileOf(dir + QStringLiteral("/data/sources.json")).contains(other.toLatin1()));
+}
+#endif
+
 int main(int argc, char** argv)
 {
     const QString fixtures = argc > 1 ? QString::fromLocal8Bit(argv[1]) : QStringLiteral("extras/juxtopposed/fixtures");
@@ -1813,6 +1922,11 @@ int main(int argc, char** argv)
     testSignedOutForgotten(root + QStringLiteral("/signedout"));
     testMovedOnce(root + QStringLiteral("/movedonce"));
     testLockedAsksNobody(root + QStringLiteral("/lockedasks"));
+#ifdef HAVE_GCRYPT
+    testListSealed(root + QStringLiteral("/sealed"));
+#else
+    std::printf("no libgcrypt: the lists kept sealed are not tested\n");
+#endif
     std::printf("TV service: %d checks, %d failed\n", int(checks), int(failures));
     return failures ? 1 : 0;
 }

@@ -43,8 +43,10 @@ public:
             *error = QStringLiteral("stopped");
         return false;
     }
-    QByteArray fetch(const QString& url, QString* error, qint64, int) override
+    QByteArray fetch(const QString& url, QString* error, qint64, int, const std::function<void(qint64, qint64)>&) override
     {
+        if (url.endsWith(QLatin1String(".m3u")))
+            wait();
         {
             std::lock_guard<std::mutex> guard(m_lock);
             m_fetched << url;

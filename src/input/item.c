@@ -36,6 +36,7 @@
 #include "item.h"
 #include "info.h"
 #include "input_internal.h"
+#include "../misc/log_secrets.h"
 
 #include <vlc_charset.h>
 
@@ -298,12 +299,30 @@ void input_item_SetURI( input_item_t *p_i, const char *psz_uri )
     else
     if( p_i->i_type == ITEM_TYPE_FILE || p_i->i_type == ITEM_TYPE_DIRECTORY )
     {
-        const char *psz_filename = strrchr( p_i->psz_uri, '/' );
+        /* (the name is shown, and sent to subtitle services: without the
+         * query, where an address keeps its keys and tokens, and, for an
+         * address that is a host alone, without its login) */
+        const char *psz_end = p_i->psz_uri + strcspn( p_i->psz_uri, "?#" );
+        const char *psz_filename = psz_end;
 
-        if( psz_filename && *psz_filename == '/' )
-            psz_filename++;
-        if( psz_filename && *psz_filename )
-            p_i->psz_name = strdup( psz_filename );
+        while( psz_filename > p_i->psz_uri && psz_filename[-1] != '/' )
+            psz_filename--;
+        if( psz_filename - p_i->psz_uri >= 3 && !strncmp( psz_filename - 3, "://", 3 ) )
+        {
+            const char *psz_at = strrchr( psz_filename, '@' );
+            /* one behind a "?a=" is part of the query: the last before it */
+            if( psz_at != NULL && psz_at > psz_end
+             && memchr( psz_end, '=', psz_at - psz_end ) != NULL )
+                for( psz_at = psz_end; psz_at != NULL && *psz_at != '@'; )
+                    psz_at = psz_at > psz_filename ? psz_at - 1 : NULL;
+            if( psz_at != NULL )
+            {
+                psz_filename = psz_at + 1;
+                psz_end = psz_filename + strcspn( psz_filename, "/?#" );
+            }
+        }
+        if( psz_filename > p_i->psz_uri && psz_filename < psz_end )
+            p_i->psz_name = strndup( psz_filename, psz_end - psz_filename );
 
         /* Make the name more readable */
         if( p_i->psz_name )
@@ -341,6 +360,8 @@ void input_item_SetURI( input_item_t *p_i, const char *psz_uri )
         vlc_UrlClean( &url );
         if( -1==r )
             p_i->psz_name=NULL; /* recover from undefined value */
+        else
+            vlc_HideNamedSecrets( p_i->psz_name ); /* rtsp://camera/user=a&password=b */
     }
 
     vlc_mutex_unlock( &p_i->lock );

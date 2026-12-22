@@ -282,6 +282,8 @@ void PlayerControllerPrivate::UpdateName(input_item_t* media)
     if( name.simplified().isEmpty() )
     {
         char *uri = input_item_GetURI( media );
+        if( uri != NULL )
+            uri[strcspn( uri, "?#" )] = '\0'; // (where an address keeps its tokens)
         char *file = uri ? strrchr( uri, '/' ) : NULL;
         if( file != NULL )
         {

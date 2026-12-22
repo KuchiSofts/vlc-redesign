@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: vlc 4.0.0-dev\n"
 "Report-Msgid-Bugs-To: vlc-devel@videolan.org\n"
-"POT-Creation-Date: 2026-12-22 11:34+0000\n"
+"POT-Creation-Date: 2026-12-22 23:27+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -627,7 +627,7 @@ msgstr ""
 #: modules/access/dtv/access.c:131 modules/access/dtv/access.c:140
 #: modules/access/dtv/access.c:148 modules/access/dtv/access.c:170
 #: modules/access/v4l2/v4l2.c:137
-#: modules/gui/qt/dialogs/open/open_panels.cpp:1088
+#: modules/gui/qt/dialogs/open/open_panels.cpp:1092
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:105
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:263
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:284
@@ -889,7 +889,7 @@ msgstr ""
 
 #: src/input/es_out.c:4744 src/input/meta.c:69 modules/access/imem.c:70
 #: modules/gui/macosx/preferences/VLCInterfacePreferencesController.m:125
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1164
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1180
 #: modules/stream_out/setid.c:50
 msgid "Language"
 msgstr ""
@@ -1557,7 +1557,7 @@ msgstr ""
 
 #: src/libvlc-module.c:157
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:420
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:796
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:809
 msgid "Test"
 msgstr ""
 
@@ -1666,7 +1666,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:188
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:232
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:254
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:995
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1011
 #: modules/gui/qt/menus/menus.cpp:924 modules/gui/qt/player/hdr_output.cpp:33
 #: modules/gui/qt/player/qml/SubtitleTracksPanel.qml:457
 #: modules/gui/qt/player/qml/controlbarcontrols/LibraryButton.qml:27
@@ -4776,7 +4776,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/preferences/shortcuts_model.cpp:255
 #: modules/gui/qt/dialogs/preferences/shortcuts_model.cpp:271
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSidebar.qml:27
-#: modules/gui/qt/player/subtitle_search.cpp:1394
+#: modules/gui/qt/player/subtitle_search.cpp:1401
 #: modules/gui/qt/player/qml/TracksMenu.qml:39
 #: modules/gui/qt/player/qml/SubtitleTracksPanel.qml:277
 #: share/lua/http/dialogs/create_stream.html:153
@@ -5468,7 +5468,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/dialogs_provider.cpp:566
 #: modules/gui/qt/dialogs/extended/qml/EffectsDialog.qml:331
 #: modules/gui/qt/dialogs/firstrun/qml/OnboardingDialog.qml:306
-#: modules/gui/qt/dialogs/open/open_panels.cpp:1478
+#: modules/gui/qt/dialogs/open/open_panels.cpp:1482
 #: modules/gui/qt/dialogs/preferences/preferences_widgets.cpp:1792
 #: modules/gui/qt/dialogs/preferences/preferences_widgets.cpp:1900
 #: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2217
@@ -7899,7 +7899,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:845
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:343
 #: modules/gui/qt/iptv/qml/TvProgrammeDialog.qml:47
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:181
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:192
 #: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:121
 #: modules/gui/qt/widgets/qml/CSDWindowButtonSet.qml:89
 #: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:191
@@ -8626,7 +8626,7 @@ msgid "DSS"
 msgstr ""
 
 #: modules/access/dshow/dshow.cpp:103
-#: modules/gui/qt/dialogs/open/open_panels.cpp:935
+#: modules/gui/qt/dialogs/open/open_panels.cpp:939
 msgid "Video device name"
 msgstr ""
 
@@ -8637,8 +8637,8 @@ msgid ""
 msgstr ""
 
 #: modules/access/dshow/dshow.cpp:108
-#: modules/gui/qt/dialogs/open/open_panels.cpp:943
-#: modules/gui/qt/dialogs/open/open_panels.cpp:1164
+#: modules/gui/qt/dialogs/open/open_panels.cpp:947
+#: modules/gui/qt/dialogs/open/open_panels.cpp:1168
 msgid "Audio device name"
 msgstr ""
 
@@ -8649,7 +8649,7 @@ msgid ""
 msgstr ""
 
 #: modules/access/dshow/dshow.cpp:113
-#: modules/gui/qt/dialogs/open/open_panels.cpp:910
+#: modules/gui/qt/dialogs/open/open_panels.cpp:914
 msgid "Video size"
 msgstr ""
 
@@ -8916,7 +8916,7 @@ msgid ""
 msgstr ""
 
 #: modules/access/dtv/access.c:69
-#: modules/gui/qt/dialogs/open/open_panels.cpp:1084
+#: modules/gui/qt/dialogs/open/open_panels.cpp:1088
 msgid "Modulation / Constellation"
 msgstr ""
 
@@ -9478,10 +9478,10 @@ msgstr ""
 #: modules/gui/qt/dialogs/dialogs/qml/Dialogs.qml:443
 #: modules/gui/qt/dialogs/dialogs/qml/Dialogs.qml:451
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:395
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:601
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:611
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:753
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:769
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:614
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:624
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:766
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:782
 #: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:904
 #: modules/lua/vlc.c:57 modules/lua/vlc.c:86 modules/misc/audioscrobbler.c:119
 #: modules/stream_out/rtp.c:168
@@ -9645,7 +9645,7 @@ msgid "Set the group of the elementary stream"
 msgstr ""
 
 #: modules/access/imem.c:56 modules/gui/qt/iptv/qml/TvProgrammeDialog.qml:107
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1180
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1196
 msgid "Category"
 msgstr ""
 
@@ -9765,7 +9765,7 @@ msgstr ""
 msgid "Read the audio stream at VLC pace rather than Jack pace."
 msgstr ""
 
-#: modules/access/jack.c:63 modules/gui/qt/dialogs/open/open_panels.cpp:1015
+#: modules/access/jack.c:63 modules/gui/qt/dialogs/open/open_panels.cpp:1019
 msgid "Auto connection"
 msgstr ""
 
@@ -10382,7 +10382,7 @@ msgid "SAT>IP Receiver Plugin"
 msgstr ""
 
 #: modules/access/screen/screen.c:46
-#: modules/gui/qt/dialogs/open/open_panels.cpp:1221
+#: modules/gui/qt/dialogs/open/open_panels.cpp:1225
 msgid "Desired frame rate for the capture."
 msgstr ""
 
@@ -10772,7 +10772,7 @@ msgid "Radio tuner device node."
 msgstr ""
 
 #: modules/access/v4l2/v4l2.c:75
-#: modules/gui/qt/dialogs/open/open_panels.cpp:1191
+#: modules/gui/qt/dialogs/open/open_panels.cpp:1195
 msgid "Frequency"
 msgstr ""
 
@@ -11121,8 +11121,8 @@ msgstr ""
 #: modules/gui/qt/dialogs/sout/convert.cpp:164
 #: modules/gui/qt/iptv/qml/TvGroupChips.qml:29
 #: modules/gui/qt/iptv/qml/TvLibraryView.qml:116
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1136
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1198
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1152
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1214
 #: modules/gui/qt/maininterface/navigationmodel.cpp:275
 #: modules/gui/qt/medialibrary/qml/VideoDisplay.qml:49
 msgid "All"
@@ -17592,7 +17592,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/dialogs_provider.cpp:559
 #: modules/gui/qt/dialogs/dialogs_provider.cpp:596
 #: modules/gui/qt/dialogs/native_dialogs.cpp:35
-#: modules/gui/qt/dialogs/open/open_panels.cpp:1477
+#: modules/gui/qt/dialogs/open/open_panels.cpp:1481
 #: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1106
 #: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml:385
 #: modules/gui/qt/medialibrary/mlartistmodel.cpp:153
@@ -18054,7 +18054,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/firstrun/qml/WelcomeStep.qml:168
 #: modules/gui/qt/dialogs/preferences/qml/SettingsOptionRow.qml:539
 #: modules/gui/qt/dialogs/sout/convert.cpp:82
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:545
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:558
 #: modules/gui/qt/maininterface/navigationmodel.cpp:288
 #: modules/gui/qt/widgets/qml/EmptyLabelButton.qml:81
 msgid "Browse"
@@ -18194,12 +18194,12 @@ msgid ""
 msgstr ""
 
 #: modules/gui/macosx/library/history-library/VLCLibraryHistorySection.m:81
-#: modules/gui/qt/iptv/iptv_addon.cpp:1457
+#: modules/gui/qt/iptv/iptv_addon.cpp:1462
 msgid "Today"
 msgstr ""
 
 #: modules/gui/macosx/library/history-library/VLCLibraryHistorySection.m:85
-#: modules/gui/qt/iptv/iptv_addon.cpp:1461
+#: modules/gui/qt/iptv/iptv_addon.cpp:1466
 msgid "Yesterday"
 msgstr ""
 
@@ -18211,20 +18211,20 @@ msgstr ""
 msgid "Open %@ in the library"
 msgstr ""
 
-#: modules/gui/macosx/library/media-source/VLCMediaSource.m:642
+#: modules/gui/macosx/library/media-source/VLCMediaSource.m:663
 #: modules/gui/qt/network/qml/BrowseHomeDisplay.qml:262
 msgid "Devices"
 msgstr ""
 
-#: modules/gui/macosx/library/media-source/VLCMediaSource.m:644
+#: modules/gui/macosx/library/media-source/VLCMediaSource.m:665
 msgid "LAN"
 msgstr ""
 
-#: modules/gui/macosx/library/media-source/VLCMediaSource.m:646
+#: modules/gui/macosx/library/media-source/VLCMediaSource.m:667
 msgid "Internet"
 msgstr ""
 
-#: modules/gui/macosx/library/media-source/VLCMediaSource.m:648
+#: modules/gui/macosx/library/media-source/VLCMediaSource.m:669
 msgid "My Computer"
 msgstr ""
 
@@ -18758,8 +18758,8 @@ msgid "Save Play Queue to Library..."
 msgstr ""
 
 #: modules/gui/macosx/menus/VLCMainMenu.m:379
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:472
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:958
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:485
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:974
 msgid "Edit"
 msgstr ""
 
@@ -19123,7 +19123,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/preferences/qml/ShortcutsDialog.qml:44
 #: modules/gui/qt/dialogs/sout/profile_selector.cpp:464
 #: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:487
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:184
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:195
 #: modules/gui/qt/medialibrary/qml/PlaylistCreateDialog.qml:35
 #: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:97
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:1183
@@ -19402,8 +19402,8 @@ msgstr ""
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:324
 #: modules/gui/qt/dialogs/preferences/qml/SettingsExtensions.qml:225
 #: modules/gui/qt/dialogs/preferences/qml/SettingsLibraryFolders.qml:109
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:476
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1022
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:489
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1038
 #: modules/gui/qt/medialibrary/qml/PlaylistMediaDisplay.qml:108
 #: modules/gui/qt/medialibrary/qml/PlaylistMediaDisplay.qml:174
 #: modules/gui/qt/network/qml/ServicesManage.qml:142
@@ -19449,10 +19449,10 @@ msgstr ""
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignPluginsDialog.qml:72
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignPluginsDialog.qml:114
 #: modules/gui/qt/dialogs/plugins/plugins.cpp:130
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:518
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:525
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:727
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:743
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:531
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:538
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:740
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:756
 #: modules/gui/qt/medialibrary/mlbookmarkmodel.cpp:213
 #: modules/gui/qt/medialibrary/mlplaylistlistmodel.cpp:440
 #: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml:222
@@ -21129,7 +21129,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/firstrun/qml/OnboardingDialog.qml:327
 #: modules/gui/qt/dialogs/sout/sout.cpp:95
 #: modules/gui/qt/iptv/qml/TvLibraryView.qml:215
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:197
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:208
 #: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:399
 #: modules/gui/qt/player/qml/controlbarcontrols/BackButton.qml:30
 msgid "Back"
@@ -21200,7 +21200,7 @@ msgid "Window Size"
 msgstr ""
 
 #: modules/gui/macosx/windows/controlsbar/VLCVideoPopoverController.m:57
-#: modules/gui/qt/dialogs/open/open_panels.cpp:1444
+#: modules/gui/qt/dialogs/open/open_panels.cpp:1448
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:733
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:747
 msgid "Advanced Options"
@@ -21775,11 +21775,11 @@ msgid "e.g., https://www.example.com/stream.avi"
 msgstr ""
 
 #: modules/gui/qt/dialogs/dialogs/qml/NetworkStreamDialog.qml:130
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:519
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:637
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:728
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:755
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:777
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:532
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:650
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:741
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:768
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:790
 msgid "(optional)"
 msgstr ""
 
@@ -21907,13 +21907,13 @@ msgid "Also on: %1"
 msgstr ""
 
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:432
-#: modules/gui/qt/menus/qml/MainMenu.qml:181 modules/gui/qt/qt.cpp:1949
+#: modules/gui/qt/menus/qml/MainMenu.qml:181 modules/gui/qt/qt.cpp:1955
 msgid "Suggest an idea"
 msgstr ""
 
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:434
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignReportDialog.qml:28
-#: modules/gui/qt/menus/qml/MainMenu.qml:186 modules/gui/qt/qt.cpp:1953
+#: modules/gui/qt/menus/qml/MainMenu.qml:186 modules/gui/qt/qt.cpp:1959
 msgid "Report a problem"
 msgstr ""
 
@@ -22304,8 +22304,8 @@ msgstr ""
 #: modules/gui/qt/dialogs/epg/epg.cpp:86
 #: modules/gui/qt/dialogs/preferences/qml/SettingsTv.qml:54
 #: modules/gui/qt/iptv/qml/TvGuideView.qml:796
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:467
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:953
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:480
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:969
 msgid "Update"
 msgstr ""
 
@@ -23566,75 +23566,75 @@ msgstr ""
 msgid "Entry"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open_panels.cpp:932
+#: modules/gui/qt/dialogs/open/open_panels.cpp:936
 msgid "Video camera"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open_panels.cpp:963
-#: modules/gui/qt/dialogs/open/open_panels.cpp:1184
+#: modules/gui/qt/dialogs/open/open_panels.cpp:967
+#: modules/gui/qt/dialogs/open/open_panels.cpp:1188
 msgid "Video standard"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open_panels.cpp:985
+#: modules/gui/qt/dialogs/open/open_panels.cpp:989
 msgid "JACK Audio Connection Kit"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open_panels.cpp:990
+#: modules/gui/qt/dialogs/open/open_panels.cpp:994
 msgid "Channels:"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open_panels.cpp:1001
+#: modules/gui/qt/dialogs/open/open_panels.cpp:1005
 msgid "Selected ports:"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open_panels.cpp:1011
+#: modules/gui/qt/dialogs/open/open_panels.cpp:1015
 msgid "Use VLC pace"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open_panels.cpp:1031
+#: modules/gui/qt/dialogs/open/open_panels.cpp:1035
 msgid "TV - digital"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open_panels.cpp:1034
+#: modules/gui/qt/dialogs/open/open_panels.cpp:1038
 msgid "Tuner card"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open_panels.cpp:1035
+#: modules/gui/qt/dialogs/open/open_panels.cpp:1039
 msgid "Delivery system"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open_panels.cpp:1065
+#: modules/gui/qt/dialogs/open/open_panels.cpp:1069
 msgid "Transponder/multiplex frequency"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open_panels.cpp:1075
+#: modules/gui/qt/dialogs/open/open_panels.cpp:1079
 msgid "Transponder symbol rate"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open_panels.cpp:1108
+#: modules/gui/qt/dialogs/open/open_panels.cpp:1112
 msgid "Bandwidth"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open_panels.cpp:1152
+#: modules/gui/qt/dialogs/open/open_panels.cpp:1156
 msgid "TV - analog"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open_panels.cpp:1155
+#: modules/gui/qt/dialogs/open/open_panels.cpp:1159
 msgid "Device name"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open_panels.cpp:1214
+#: modules/gui/qt/dialogs/open/open_panels.cpp:1218
 #: modules/gui/qt/network/standardpathmodel.cpp:149
 #: modules/services_discovery/xcb_apps.c:369
 msgid "Desktop"
 msgstr ""
 
-#: modules/gui/qt/dialogs/open/open_panels.cpp:1215
+#: modules/gui/qt/dialogs/open/open_panels.cpp:1219
 msgid "Your display will be opened and played in order to stream or save it."
 msgstr ""
 
 #. xgettext: frames per second
-#: modules/gui/qt/dialogs/open/open_panels.cpp:1229
+#: modules/gui/qt/dialogs/open/open_panels.cpp:1233
 msgid " f/s"
 msgstr ""
 
@@ -24783,7 +24783,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/preferences/shortcuts_model.cpp:244
 #: modules/gui/qt/dialogs/preferences/shortcuts_model.cpp:273
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:63
-#: modules/misc/iptv/iptv.cpp:1084
+#: modules/misc/iptv/iptv.cpp:1112
 msgid "Live TV"
 msgstr ""
 
@@ -25057,7 +25057,7 @@ msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1418
 #: modules/gui/qt/dialogs/preferences/qml/SettingsExtensions.qml:207
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1321
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1337
 #: modules/gui/qt/player/qml/TracksListPage.qml:99
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1360
 msgid "Add"
@@ -25135,7 +25135,7 @@ msgid "Languages to search"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleLanguages.qml:300
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:459
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:472
 #: modules/gui/qt/maininterface/qml/SidebarEditDialog.qml:243
 #: modules/gui/qt/medialibrary/qml/PlaylistMediaDisplay.qml:94
 msgid "Move up"
@@ -25170,19 +25170,19 @@ msgid "Key works"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:151
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:814
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:830
 msgid "Signed in as %1"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:152
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:817
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:833
 msgid "Key refused"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:153
-#: modules/gui/qt/iptv/iptv_addon.cpp:1000
-#: modules/gui/qt/iptv/iptv_addon.cpp:1001
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:817
+#: modules/gui/qt/iptv/iptv_addon.cpp:1003
+#: modules/gui/qt/iptv/iptv_addon.cpp:1004
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:833
 msgid "Wrong user name or password"
 msgstr ""
 
@@ -25192,7 +25192,7 @@ msgid "Busy: try again later"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:155
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:818
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:834
 msgid "No answer, try again"
 msgstr ""
 
@@ -25210,7 +25210,7 @@ msgid "Key refused: check it"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:363
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:436
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:449
 #: modules/gui/qt/player/subtitle_providers.cpp:139
 msgid "Sign-in refused: check it"
 msgstr ""
@@ -25224,23 +25224,23 @@ msgid "Your free key"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:394
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:562
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:570
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:749
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:575
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:583
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:762
 msgid "User name (optional)"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:394
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:599
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:606
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:749
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:761
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:612
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:619
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:762
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:774
 msgid "User name"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:395
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:564
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:576
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:577
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:589
 msgid "Password (optional)"
 msgstr ""
 
@@ -25249,7 +25249,7 @@ msgid "Email"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:420
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:796
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:809
 msgid "Sign in"
 msgstr ""
 
@@ -26012,7 +26012,7 @@ msgid "Fullscreen controls sensitivity"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:121
-#: modules/misc/iptv/iptv.cpp:1079
+#: modules/misc/iptv/iptv.cpp:1107
 msgid "Live TV (IPTV) add-on"
 msgstr ""
 
@@ -26022,8 +26022,8 @@ msgstr ""
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:127
 #: modules/gui/qt/iptv/qml/TvDisplay.qml:82
 #: modules/gui/qt/iptv/qml/TvPlayerOverlay.qml:1000
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1199
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1287
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1215
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1303
 #: modules/gui/qt/player/qml/CompactLibrary.qml:886
 msgid "Guide"
 msgstr ""
@@ -26965,8 +26965,8 @@ msgid "Updating…"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsTv.qml:49
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:411
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1285
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:424
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1301
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1011
 msgid "%1 channel"
 msgid_plural "%1 channels"
@@ -27287,7 +27287,7 @@ msgid "&Open Media"
 msgstr ""
 
 #: modules/gui/qt/dialogs/systray/systray.cpp:233
-#: modules/gui/qt/menus/menus.cpp:240 modules/gui/qt/qt.cpp:1928
+#: modules/gui/qt/menus/menus.cpp:240 modules/gui/qt/qt.cpp:1934
 msgid "&Quit"
 msgstr ""
 
@@ -27531,124 +27531,124 @@ msgstr ""
 msgid "Schedule: "
 msgstr ""
 
-#: modules/gui/qt/iptv/iptv_addon.cpp:982
+#: modules/gui/qt/iptv/iptv_addon.cpp:985
 msgid "the server did not answer"
 msgstr ""
 
-#: modules/gui/qt/iptv/iptv_addon.cpp:983
+#: modules/gui/qt/iptv/iptv_addon.cpp:986
 msgid "the server could not be reached"
 msgstr ""
 
-#: modules/gui/qt/iptv/iptv_addon.cpp:984
+#: modules/gui/qt/iptv/iptv_addon.cpp:987
 msgid "cancelled"
 msgstr ""
 
-#: modules/gui/qt/iptv/iptv_addon.cpp:985
+#: modules/gui/qt/iptv/iptv_addon.cpp:988
 msgid "it is too large"
 msgstr ""
 
-#: modules/gui/qt/iptv/iptv_addon.cpp:986
+#: modules/gui/qt/iptv/iptv_addon.cpp:989
 msgid "the server sent nothing"
 msgstr ""
 
-#: modules/gui/qt/iptv/iptv_addon.cpp:987
-msgid "it came cut short"
-msgstr ""
-
-#: modules/gui/qt/iptv/iptv_addon.cpp:988
-#: modules/gui/qt/iptv/iptv_addon.cpp:989
-msgid "it cannot be saved on this device"
-msgstr ""
-
 #: modules/gui/qt/iptv/iptv_addon.cpp:990
-msgid "it is not an M3U playlist"
+msgid "it came cut short"
 msgstr ""
 
 #: modules/gui/qt/iptv/iptv_addon.cpp:991
 #: modules/gui/qt/iptv/iptv_addon.cpp:992
+msgid "it cannot be saved on this device"
+msgstr ""
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:993
-#: modules/gui/qt/iptv/iptv_addon.cpp:1002
-msgid "it has no channels"
+msgid "it is not an M3U playlist"
 msgstr ""
 
 #: modules/gui/qt/iptv/iptv_addon.cpp:994
 #: modules/gui/qt/iptv/iptv_addon.cpp:995
+#: modules/gui/qt/iptv/iptv_addon.cpp:996
+#: modules/gui/qt/iptv/iptv_addon.cpp:1005
+msgid "it has no channels"
+msgstr ""
+
+#: modules/gui/qt/iptv/iptv_addon.cpp:997
+#: modules/gui/qt/iptv/iptv_addon.cpp:998
 msgid "the guide could not be read"
 msgstr ""
 
-#: modules/gui/qt/iptv/iptv_addon.cpp:996
+#: modules/gui/qt/iptv/iptv_addon.cpp:999
 msgid "the list of channels could not be read"
 msgstr ""
 
-#: modules/gui/qt/iptv/iptv_addon.cpp:998
+#: modules/gui/qt/iptv/iptv_addon.cpp:1001
 msgid "this link is a single stream, not a list of channels"
 msgstr ""
 
-#: modules/gui/qt/iptv/iptv_addon.cpp:1003
+#: modules/gui/qt/iptv/iptv_addon.cpp:1006
 #: modules/gui/qt/iptv/qml/TvChannelRow.qml:136
 #: modules/gui/qt/iptv/qml/TvGuideView.qml:787
 msgid "No guide"
 msgstr ""
 
-#: modules/gui/qt/iptv/iptv_addon.cpp:1005
+#: modules/gui/qt/iptv/iptv_addon.cpp:1008
 msgid ""
 "its link and password cannot be read: unlock the keystore, or enter them "
 "again"
 msgstr ""
 
-#: modules/gui/qt/iptv/iptv_addon.cpp:1012
+#: modules/gui/qt/iptv/iptv_addon.cpp:1015
 msgid "the server refused access (%1)"
 msgstr ""
 
-#: modules/gui/qt/iptv/iptv_addon.cpp:1013
+#: modules/gui/qt/iptv/iptv_addon.cpp:1016
 msgid "nothing was found at this address (%1)"
 msgstr ""
 
-#: modules/gui/qt/iptv/iptv_addon.cpp:1014
+#: modules/gui/qt/iptv/iptv_addon.cpp:1017
 msgid "the server answered with an error (%1)"
 msgstr ""
 
-#: modules/gui/qt/iptv/iptv_addon.cpp:1118
+#: modules/gui/qt/iptv/iptv_addon.cpp:1122
 msgid "This channel cannot be played"
 msgstr ""
 
-#: modules/gui/qt/iptv/iptv_addon.cpp:1160
+#: modules/gui/qt/iptv/iptv_addon.cpp:1164
 msgid "This programme is older than the channel's archive"
 msgstr ""
 
-#: modules/gui/qt/iptv/iptv_addon.cpp:1161
+#: modules/gui/qt/iptv/iptv_addon.cpp:1165
 msgid "This programme has not started yet"
 msgstr ""
 
-#: modules/gui/qt/iptv/iptv_addon.cpp:1162
+#: modules/gui/qt/iptv/iptv_addon.cpp:1167
 msgid "This channel has no archive: past programmes cannot be played"
 msgstr ""
 
-#: modules/gui/qt/iptv/iptv_addon.cpp:1186
+#: modules/gui/qt/iptv/iptv_addon.cpp:1191
 msgid "The guide does not say what is on"
 msgstr ""
 
-#: modules/gui/qt/iptv/iptv_addon.cpp:1238
+#: modules/gui/qt/iptv/iptv_addon.cpp:1243
 msgid "No channel %1"
 msgstr ""
 
-#: modules/gui/qt/iptv/iptv_addon.cpp:1446
+#: modules/gui/qt/iptv/iptv_addon.cpp:1451
 msgid "%1 min"
 msgid_plural "%1 min"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/gui/qt/iptv/iptv_addon.cpp:1449
+#: modules/gui/qt/iptv/iptv_addon.cpp:1454
 msgid "%1 h"
 msgid_plural "%1 h"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/gui/qt/iptv/iptv_addon.cpp:1449 modules/gui/qt/util/vlctick.cpp:88
+#: modules/gui/qt/iptv/iptv_addon.cpp:1454 modules/gui/qt/util/vlctick.cpp:88
 msgid "%1 h %2 min"
 msgstr ""
 
-#: modules/gui/qt/iptv/iptv_addon.cpp:1459
+#: modules/gui/qt/iptv/iptv_addon.cpp:1464
 msgid "Tomorrow"
 msgstr ""
 
@@ -27693,7 +27693,7 @@ msgstr ""
 #: modules/gui/qt/iptv/qml/TvChannelRow.qml:225
 #: modules/gui/qt/iptv/qml/TvDisplay.qml:388
 #: modules/gui/qt/iptv/qml/TvPlayerOverlay.qml:753
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1291
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1307
 msgid "%1 d"
 msgid_plural "%1 d"
 msgstr[0] ""
@@ -27715,15 +27715,15 @@ msgid "Channels"
 msgstr ""
 
 #: modules/gui/qt/iptv/qml/TvDisplay.qml:83
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:425
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1200
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1294
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:438
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1216
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1310
 msgid "Films"
 msgstr ""
 
 #: modules/gui/qt/iptv/qml/TvDisplay.qml:84
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:426
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1295
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:439
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1311
 msgid "Series"
 msgstr ""
 
@@ -27740,8 +27740,8 @@ msgid ""
 msgstr ""
 
 #: modules/gui/qt/iptv/qml/TvDisplay.qml:207
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:266
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:486
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:279
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:499
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1694
 msgid "Add a Link"
 msgstr ""
@@ -27920,7 +27920,7 @@ msgid "Channel"
 msgstr ""
 
 #: modules/gui/qt/iptv/qml/TvProgrammeDialog.qml:111
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1200
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1216
 msgid "Catch-up"
 msgstr ""
 
@@ -27957,387 +27957,387 @@ msgid ""
 "lineups of your account"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:143
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:148
 msgid "This source cannot be added: fill in the fields marked as needed."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:177
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:188
 msgid "TV Sources"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:185
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1042
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1321
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:196
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1058
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1337
 msgid "Add Guide"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:185
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:196
 msgid "Add Source"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:265
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:278
 msgid "Your Sources (%1)"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:267
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:280
 msgid "Accounts"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:268
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1201
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:281
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1217
 msgid "Guides"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:269
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1048
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:282
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1064
 msgid "Catalog"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:343
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:356
 msgid "Your TV sources"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:345
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:358
 msgid ""
 "The guides of the first sources come first when several name the same "
 "channel."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:346
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:359
 msgid "No source yet: add the link of your provider, or one of the catalog."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:409
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:997
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:422
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1013
 msgid "%1 programme"
 msgid_plural "%1 programmes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:416
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:429
 msgid "Guide %1"
 msgid_plural "Guide %1"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:417
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:430
 msgid "%1 channel has a programme guide"
 msgid_plural "%1 channels have a programme guide"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:423
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:436
 msgid "Catch-up %1 d"
 msgid_plural "Catch-up %1 d"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:433
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:969
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:446
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:985
 msgid "Updating the guide… %1 MB"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:435
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:448
 msgid "Updating the channels…"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:438
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:451
 msgid "Updated %1 at %2"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:463
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1016
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:476
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1032
 msgid "Turn Off"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:463
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1016
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:476
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1032
 msgid "Turn On"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:491
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:504
 msgid "Update All"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:509
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:522
 msgid "Playlist (M3U)"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:510
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:523
 msgid "Xtream Codes"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:511
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:524
 msgid "Guide (XMLTV)"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:524
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:537
 msgid "e.g., My TV"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:531
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:541
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:544
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:554
 msgid "Playlist link or file"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:532
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:545
 msgid ""
 "The M3U link your provider gave you; its guide is found in it when it names "
 "one."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:540
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:553
 msgid "e.g., https://example.com/playlist.m3u"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:547
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:560
 msgid "Choose a playlist"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:548
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:561
 msgid "Playlists (*.m3u *.m3u8)"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:565
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:602
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:754
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:578
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:615
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:767
 msgid "(empty: unchanged)"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:589
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:596
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:602
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:609
 msgid "Server"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:590
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:603
 msgid "The address of the provider's panel, with its port (http://host:8080)."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:595
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:608
 msgid "e.g., http://example.com:8080"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:621
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:634
 msgid "For the source"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:622
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:635
 msgid "Its channels are matched by their guide id, then by their name."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:623
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:636
 msgid "Add a source first."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:636
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:646
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:649
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:659
 msgid "Guide links"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:638
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:651
 msgid ""
 "XMLTV guides (.xml or .xml.gz), one per line; several are merged, the first "
 "first."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:645
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:658
 msgid "e.g., https://example.com/guide.xml.gz"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:649
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:662
 msgid ""
 "Links and passwords are kept in the keystore of VLC, never written to its "
 "log."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:664
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:677
 msgid "Found on your network"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:665
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:678
 msgid "Looking on your network…"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:667
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:680
 msgid "Nothing found on your network: type the server's address."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:679
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1321
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:692
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1337
 msgid "Added"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:691
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:704
 msgid "Look again"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:724
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:735
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:737
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:748
 msgid "Server address"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:734
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:872
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:747
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:888
 msgid "e.g., %1"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:753
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:769
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:766
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:782
 msgid "PIN"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:776
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:785
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:789
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:798
 msgid "API key"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:778
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:791
 msgid "Instead of a user: a key made in the server's dashboard."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:815
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:831
 msgid "Server found"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:830
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:846
 msgid "Sign Out"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:840
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:856
 msgid ""
 "Passwords and keys are kept in the keystore of VLC, never written to its log."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:853
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:869
 msgid "The guide of %1"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:854
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:870
 msgid ""
 "The id the guides give this channel. Yours comes first; leave it empty to "
 "use the one of its list or the one found for it."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:859
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:875
 msgid "Its list: %1"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:859
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:861
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:875
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:877
 msgid "none"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:860
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:876
 msgid "Found for it: %1"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:873
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:889
 msgid "Guide id"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:889
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:905
 msgid "The guides of your sources"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:890
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:906
 msgid ""
 "Each source's own guides and those you added; the channels are matched by "
 "their guide id, then by their name."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:930
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:946
 msgid "A guide for the channels of every source"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:931
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:947
 #: modules/gui/qt/iptv/qml/TvToast.qml:56
 msgid "Guide for %1 of %2 channels"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:948
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:964
 msgid "Find a Guide"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:970
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:986
 msgid "Found for you: %1 channel matched by its name or id"
 msgid_plural "Found for you: %1 channels matched by their name or id"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:999
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1015
 msgid "Added by you"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1000
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1016
 msgid "Found for you"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1001
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1017
 msgid "From the playlist"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1031
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1047
 msgid "No guide yet: add one, or one of the catalog's."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1160
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1161
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1176
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1177
 msgid "Search the catalog"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1172
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1188
 #: modules/meta_engine/ID3Genres.h:35
 msgid "Country"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1189
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1205
 msgid "A-Z"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1189
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1205
 msgid "Most channels"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1190
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1206
 msgid "For you"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1198
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1214
 msgid "Recommended"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1201
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1302
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1217
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1318
 msgid "Free"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1299
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1315
 msgid "Not answering"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1302
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1318
 msgid "Paid"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1350
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1366
 msgid "Loading the catalog…"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1351
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1367
 msgid "The catalog is empty in this version."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1352
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1368
 msgid "Nothing in the catalog matches"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1367
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1383
 msgid ""
 "Only free, legal sources are listed. Suggestions are reviewed before they "
 "reach the catalog."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1375
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1391
 msgid "Suggest a Service"
 msgstr ""
 
@@ -28677,12 +28677,12 @@ msgid "OpenSubtitles did not return a valid subtitle download link."
 msgstr ""
 
 #: modules/gui/qt/medialibrary/mlsubtitlebatch.cpp:191
-#: modules/gui/qt/player/subtitle_search.cpp:888
+#: modules/gui/qt/player/subtitle_search.cpp:895
 msgid "This build can't search the internet."
 msgstr ""
 
 #: modules/gui/qt/medialibrary/mlsubtitlebatch.cpp:210
-#: modules/gui/qt/player/subtitle_search.cpp:913
+#: modules/gui/qt/player/subtitle_search.cpp:920
 msgid "The subtitle services took too long to answer."
 msgstr ""
 
@@ -28855,9 +28855,9 @@ msgid "HTTP status %1"
 msgstr ""
 
 #: modules/gui/qt/medialibrary/mlsubtitleassociations_link.cpp:99
-#: modules/gui/qt/player/subtitle_search.cpp:1483
-#: modules/gui/qt/player/subtitle_search.cpp:1543
-#: modules/gui/qt/player/subtitle_search.cpp:1565
+#: modules/gui/qt/player/subtitle_search.cpp:1490
+#: modules/gui/qt/player/subtitle_search.cpp:1550
+#: modules/gui/qt/player/subtitle_search.cpp:1572
 msgid "The subtitle couldn't be downloaded (%1)."
 msgstr ""
 
@@ -29891,7 +29891,7 @@ msgstr ""
 
 #: modules/gui/qt/menus/menus.cpp:565
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:335
-#: modules/gui/qt/menus/qml_menu_wrapper.cpp:410 modules/gui/qt/qt.cpp:1943
+#: modules/gui/qt/menus/qml_menu_wrapper.cpp:410 modules/gui/qt/qt.cpp:1949
 msgid "&Help"
 msgstr ""
 
@@ -29965,18 +29965,18 @@ msgstr ""
 
 #: modules/gui/qt/menus/menus.cpp:1026
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:319
-#: modules/gui/qt/menus/qml_menu_wrapper.cpp:402 modules/gui/qt/qt.cpp:1931
+#: modules/gui/qt/menus/qml_menu_wrapper.cpp:402 modules/gui/qt/qt.cpp:1937
 msgid "&Audio"
 msgstr ""
 
 #: modules/gui/qt/menus/menus.cpp:1034
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:322
-#: modules/gui/qt/menus/qml_menu_wrapper.cpp:400 modules/gui/qt/qt.cpp:1932
+#: modules/gui/qt/menus/qml_menu_wrapper.cpp:400 modules/gui/qt/qt.cpp:1938
 msgid "&Video"
 msgstr ""
 
 #: modules/gui/qt/menus/menus.cpp:1042
-#: modules/gui/qt/menus/qml_menu_wrapper.cpp:325 modules/gui/qt/qt.cpp:1933
+#: modules/gui/qt/menus/qml_menu_wrapper.cpp:325 modules/gui/qt/qt.cpp:1939
 msgid "Subti&tle"
 msgstr ""
 
@@ -29991,13 +29991,13 @@ msgid "Open skin..."
 msgstr ""
 
 #: modules/gui/qt/menus/menus.cpp:1091
-#: modules/gui/qt/menus/qml_menu_wrapper.cpp:328 modules/gui/qt/qt.cpp:1934
+#: modules/gui/qt/menus/qml_menu_wrapper.cpp:328 modules/gui/qt/qt.cpp:1940
 msgid "Tool&s"
 msgstr ""
 
 #: modules/gui/qt/menus/menus.cpp:1095
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:332
-#: modules/gui/qt/menus/qml_menu_wrapper.cpp:408 modules/gui/qt/qt.cpp:1935
+#: modules/gui/qt/menus/qml_menu_wrapper.cpp:408 modules/gui/qt/qt.cpp:1941
 msgid "V&iew"
 msgstr ""
 
@@ -30057,11 +30057,11 @@ msgid "Album sections"
 msgstr ""
 
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:312
-#: modules/gui/qt/menus/qml_menu_wrapper.cpp:396 modules/gui/qt/qt.cpp:1926
+#: modules/gui/qt/menus/qml_menu_wrapper.cpp:396 modules/gui/qt/qt.cpp:1932
 msgid "&Media"
 msgstr ""
 
-#: modules/gui/qt/menus/qml_menu_wrapper.cpp:316 modules/gui/qt/qt.cpp:1930
+#: modules/gui/qt/menus/qml_menu_wrapper.cpp:316 modules/gui/qt/qt.cpp:1936
 msgid "P&layback"
 msgstr ""
 
@@ -30317,8 +30317,8 @@ msgid "Choose a duration between one second and 24 hours."
 msgstr ""
 
 #: modules/gui/qt/player/subtitle_finder.cpp:1161
-#: modules/gui/qt/player/subtitle_search.cpp:1489
-#: modules/gui/qt/player/subtitle_search.cpp:1596
+#: modules/gui/qt/player/subtitle_search.cpp:1496
+#: modules/gui/qt/player/subtitle_search.cpp:1603
 msgid "The subtitle couldn't be saved."
 msgstr ""
 
@@ -30327,7 +30327,7 @@ msgid "%1 asks to wait a moment (too many searches)."
 msgstr ""
 
 #: modules/gui/qt/player/subtitle_providers.cpp:143
-#: modules/gui/qt/player/subtitle_search.cpp:929
+#: modules/gui/qt/player/subtitle_search.cpp:936
 msgid "%1 didn't answer."
 msgstr ""
 
@@ -30398,7 +30398,7 @@ msgstr ""
 
 #: modules/gui/qt/player/subtitle_providers.cpp:2177
 #: modules/gui/qt/player/subtitle_providers.cpp:2215
-#: modules/gui/qt/player/subtitle_search.cpp:1604
+#: modules/gui/qt/player/subtitle_search.cpp:1611
 msgid "The subtitle couldn't be unpacked."
 msgstr ""
 
@@ -30415,20 +30415,20 @@ msgstr ""
 msgid "The subtitle is empty."
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_search.cpp:1435
-#: modules/gui/qt/player/subtitle_search.cpp:1564
+#: modules/gui/qt/player/subtitle_search.cpp:1442
+#: modules/gui/qt/player/subtitle_search.cpp:1571
 msgid "No connection to the internet."
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_search.cpp:1438
+#: modules/gui/qt/player/subtitle_search.cpp:1445
 msgid "The video couldn't be identified from its name."
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_search.cpp:1439
+#: modules/gui/qt/player/subtitle_search.cpp:1446
 msgid "\"%1\" wasn't found. Search for its title."
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_search.cpp:1441
+#: modules/gui/qt/player/subtitle_search.cpp:1448
 msgid "No subtitles were found for %1."
 msgstr ""
 
@@ -30836,7 +30836,7 @@ msgid "Subtitle Speed"
 msgstr ""
 
 #: modules/gui/qt/player/qml/TracksListPage.qml:50
-#: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:73
+#: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:89
 #, no-c-format
 msgid "%1x"
 msgstr ""
@@ -31402,7 +31402,7 @@ msgstr ""
 msgid "change playback speed"
 msgstr ""
 
-#: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:74
+#: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:90
 msgid "1x"
 msgstr ""
 
@@ -32053,7 +32053,7 @@ msgid "GitHub sent an unexpected answer (%1)."
 msgstr ""
 
 #: modules/gui/qt/util/redesign_updater.cpp:1463
-#: modules/gui/qt/util/redesign_updater.cpp:2080
+#: modules/gui/qt/util/redesign_updater.cpp:2088
 msgid "Close the other VLC windows first, then update."
 msgstr ""
 
@@ -32085,7 +32085,7 @@ msgstr ""
 #: modules/gui/qt/util/redesign_updater.cpp:1801
 #: modules/gui/qt/util/redesign_updater.cpp:1803
 #: modules/gui/qt/util/redesign_updater.cpp:1808
-#: modules/gui/qt/util/redesign_updater.cpp:2315
+#: modules/gui/qt/util/redesign_updater.cpp:2323
 msgid "The update can't be written in %1."
 msgstr ""
 
@@ -32098,12 +32098,12 @@ msgstr ""
 #: modules/gui/qt/util/redesign_updater.cpp:1722
 #: modules/gui/qt/util/redesign_updater.cpp:1728
 #: modules/gui/qt/util/redesign_updater.cpp:1739
-#: modules/gui/qt/util/redesign_updater.cpp:2320
+#: modules/gui/qt/util/redesign_updater.cpp:2328
 msgid "The update is damaged."
 msgstr ""
 
 #: modules/gui/qt/util/redesign_updater.cpp:1687
-#: modules/gui/qt/util/redesign_updater.cpp:2323
+#: modules/gui/qt/util/redesign_updater.cpp:2331
 msgid "The update isn't for this version."
 msgstr ""
 
@@ -32117,33 +32117,33 @@ msgstr ""
 msgid "The update is damaged: a file doesn't match its checksum."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:2089
-#: modules/gui/qt/util/redesign_updater.cpp:2402
+#: modules/gui/qt/util/redesign_updater.cpp:2097
+#: modules/gui/qt/util/redesign_updater.cpp:2410
 msgid "The update couldn't be started. It will be tried again next time."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:2156
+#: modules/gui/qt/util/redesign_updater.cpp:2164
 msgid "The download failed. Try again, or download it from the release page."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:2173
-#: modules/gui/qt/util/redesign_updater.cpp:2222
+#: modules/gui/qt/util/redesign_updater.cpp:2181
+#: modules/gui/qt/util/redesign_updater.cpp:2230
 msgid "The downloaded installer doesn't match its checksum, so it wasn't run."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:2185
-#: modules/gui/qt/util/redesign_updater.cpp:2201
+#: modules/gui/qt/util/redesign_updater.cpp:2193
+#: modules/gui/qt/util/redesign_updater.cpp:2209
 msgid "The installer couldn't be saved to %1."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:2245
-#: modules/gui/qt/util/redesign_updater.cpp:2268
-#: modules/gui/qt/util/redesign_updater.cpp:2384
-#: modules/gui/qt/util/redesign_updater.cpp:2418
+#: modules/gui/qt/util/redesign_updater.cpp:2253
+#: modules/gui/qt/util/redesign_updater.cpp:2276
+#: modules/gui/qt/util/redesign_updater.cpp:2392
+#: modules/gui/qt/util/redesign_updater.cpp:2426
 msgid "The installer couldn't be started."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:2330
+#: modules/gui/qt/util/redesign_updater.cpp:2338
 msgid ""
 "The update couldn't be prepared on this Mac. Download it from the release "
 "page."
@@ -32700,19 +32700,19 @@ msgstr ""
 msgid "ARM NEON video chroma YUV->RGBA"
 msgstr ""
 
-#: modules/keystore/file.c:54
+#: modules/keystore/file.c:59
 msgid "File keystore (plaintext)"
 msgstr ""
 
-#: modules/keystore/file.c:55
+#: modules/keystore/file.c:60
 msgid "Secrets are stored on a file without any encryption"
 msgstr ""
 
-#: modules/keystore/file.c:64
+#: modules/keystore/file.c:69
 msgid "Crypt keystore"
 msgstr ""
 
-#: modules/keystore/file.c:65
+#: modules/keystore/file.c:70
 msgid "Secrets are stored encrypted on a file"
 msgstr ""
 
@@ -33831,13 +33831,13 @@ msgstr ""
 msgid "XDG screen saver inhibition"
 msgstr ""
 
-#: modules/misc/iptv/iptv.cpp:1080
+#: modules/misc/iptv/iptv.cpp:1108
 msgid ""
 "Shows TV in the library: the channels of your IPTV playlists and accounts, "
 "with their programme guide. Off, nothing of it is loaded."
 msgstr ""
 
-#: modules/misc/iptv/iptv.cpp:1085
+#: modules/misc/iptv/iptv.cpp:1113
 msgid "Live TV (IPTV) channels and programme guide"
 msgstr ""
 

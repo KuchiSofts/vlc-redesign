@@ -24,10 +24,57 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   of a folder that is merely next to it.
 - **A link's token is no longer part of its name:** it is not in the window's title, and no subtitle service
   gets it.
+- **Live TV keeps every login in VLC's keystore:** a source's guide links and the login in a server's address
+  too, not only its link and password.
+- **Live TV: no login in clear in the channel lists kept on the disk:** a playlist's list, which often has yours in
+  every address, is encrypted; an account's is kept without its password. Signing out removes them.
+- **Linux: KWallet is used where it is the only keyring**, and the Flatpak reaches the desktop's keyrings. Up to
+  0.9.15 both kept the links and passwords in a file (one only your user can read).
+- **Linux: other programs no longer get a link with its login** from the media controls.
+- **An update opens a link again without naming it to other programs:** its address was on a command line.
+- **The play queue's recovery file is for your user alone**, and *Open Network Stream* remembers an address without
+  its password.
+- **Android: a saved or shared log hides logins and tokens**, those of older logs too, and so do the exported settings
+  and the feedback mail.
+- **Android: Remote Access talks only to a browser that signed in** with its code.
+- **Android: a stream's login stays in the app:** the lock screen, a car, the TV's home screen and other apps get its
+  name without it, and a server that sends VLC on to another one does not take the token along.
+- **Android: the cloud backup is made only when your screen lock encrypts it** (Android 9 and later; none on older
+  ones), and never has the sessions of Remote Access, Live TV's lists or the keys of the subtitle services.
+- **Samsung TV: VLC TV Server's code has twelve digits**, and nobody on the network can guess the stream's address.
+  Type the new code once on the TV.
+- **Samsung TV: a copy of the settings holds no login, token or access code.** A link that has one keeps its
+  server's name and is typed again after a restore.
+
+### Fixed
+
+- **Live TV: a keystore that stays locked no longer costs a source its link and password.** An edit stored blanks over
+  them. The source now says why it does not load and takes them again, and an account is not asked with an empty
+  password meanwhile.
+- **Live TV: a channel without a logo no longer downloads the whole list again**, kept as its picture.
+- **The play queue comes back after a crash for a user name in any alphabet:** one with letters outside English kept
+  it from being saved.
+
+Going back to 0.9.15 after this version: a source then lacks its guide links and a server's login until you type them
+again, and a playlist's channels are downloaded again.
 
 ### Technical
 
 - Version 0.9.16 started (VLC_REDESIGN_VERSION).
+- Live TV: `sources.json` names the keystore (`"keystore": true`) and has nothing of a secret; each source has one
+  entry there, a JSON with its link, password, key, guide links, server and the key of its kept list. What is stored is
+  read back before the file goes without it. The keystore answers in three ways: read, not there, not given; what
+  was not given is asked for once more when it is needed and never stored over. On macOS the Keychain does not take these
+  entries: they stay in the user's file, as before.
+- Live TV: a playlist's kept list is sealed with AES-256-GCM (libgcrypt), a random key for each source and a random
+  nonce for each writing (`seal.hpp`); the download goes to memory, no file has it in clear meanwhile. A list an
+  earlier version kept is sealed at the first start, with its date.
+- Keystore modules: `secret` leaves its place to the next one where no Secret Service runs or can be started (asked for by
+  its name it opened without one, and KWallet was never tried), an entry without its secret is no crash, and a write
+  KWallet refused is an error.
+- Tests: `iptv-service.cpp` looks for the made-up logins of every kind of source in all that is kept (raw, in
+  percent form, base64, UTF-16), and has a keystore that refuses, is locked, or opens later. By hand, on Linux: the
+  module against a stand-in of the Secret Service and one of KWallet over D-Bus.
 - The log: every message passes `vlc_LogHideSecrets()` (`src/misc/log_secrets.c`) before the console, the file,
   the messages window or the system's log gets it. It goes by the shape of the text: a short token in the path
   of an address looks like any other word and stays. Tests: `log-secrets.c` (with the sanitizers), and
@@ -4284,6 +4331,8 @@ the ones to watch when merging upstream, and the candidates to propose to VideoL
 | `src/misc/log_secrets.c`, `src/misc/messages.c` | Logins and tokens left out of every log message |
 | `src/input/item.c` | An address's name without its query, login and passwords |
 | `modules/access/http.c`, `modules/access/live555.cpp`, `src/config/chain.c` | Log lines in a form the log recognises a login in; no request printed past the log |
+| `modules/keystore/{secret,kwallet}.c`, `src/misc/keystore.c` | No Secret Service: the next keystore; an entry without its secret; a refused write is an error |
+| `modules/control/dbus/dbus.c` | A link's address, and a picture's with a query or a login, stay off the session bus |
 | `bin/cachegen.c` | Windows: a watchdog ends vlc-cache-gen once no plugin has loaded for 90 s (10 minutes at most), so a hung plugin can't keep it running |
 | `src/win32/filesystem.c` | `vlc_pipe()` names pipes per process (`vlc-<pid>-<n>-<time>`), first instance only, no remote clients |
 | `src/preparser/preparser.c` | Falls back to the in-process preparser when the external one can't start |

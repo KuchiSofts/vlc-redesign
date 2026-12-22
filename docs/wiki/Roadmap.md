@@ -10,7 +10,7 @@ Status: ✅ done · 🟡 waiting for the reporter · 🔨 in progress · 📋 to
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-22, 0.9.16 started: the Rust readers in every desktop package (Windows x64 and ARM64, macOS, Linux); VideoLAN's work up to 2026-12-22; 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-22, 0.9.16 grew into a full release, with Android and the Samsung TV app: logins and tokens stay in the app; the Rust readers in every desktop package (Windows x64 and ARM64, macOS, Linux); VideoLAN's work up to 2026-12-22; 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -26,10 +26,14 @@ Updated as the work moves (last: 2026-12-22, 0.9.16 started: the Rust readers in
 
 ## Next: 0.9.16 and after
 
-**0.9.16** is an update release of fixes, made as the issues bring them, and of the next contributions,
-each reviewed before it is taken.
+**0.9.16** is a full release, with Android and the Samsung TV app: your logins, tokens and private links stay
+in the app, on every platform.
 
 - ✅ A rule for every change, with its own tests: no login or token of a user leaves the app by itself
+- ✅ Live TV: every login of a source in the system's keystore, and the channel lists kept encrypted or without the
+  password
+- ✅ Android and Samsung TV: the same in the logs, the copies of the settings, the backups, Remote Access and VLC TV
+  Server
 - 📋 macOS: with *Play video inside main window* off, the video's own window opened behind the main one on
   the test Macs (a clip given at the start): to check with a file opened later, and to bring it to the front
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)

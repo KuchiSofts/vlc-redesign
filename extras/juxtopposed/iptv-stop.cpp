@@ -56,7 +56,7 @@ public:
         return QByteArray();
     }
     bool canStoreSecrets() override { return false; }
-    bool storeSecret(const QString&, const QByteArray&) override { return false; }
+    Stored storeSecret(const QString&, const QByteArray&) override { return Stored::NoKeystore; }
     Secrets loadSecret(const QString&, QByteArray*, bool) override { return Secrets::Locked; }
     void removeSecret(const QString&) override {}
     void notify(const QJsonObject&) override {}

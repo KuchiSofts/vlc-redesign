@@ -146,10 +146,18 @@ struct SourceConfig
     // (in memory) its secrets are in VLC's keystore, not in the file (the
     // file's "keystore"; a new source's go there unless there is none)
     bool inKeystore = true;
-    // (in memory) its guides and its server's login are in the file, the
-    // newer ones (written before 0.9.16, or by an edit the keystore did not
-    // take): they leave it once the keystore has them
+    // its guides and its server's login are in the file, the newer ones (an
+    // edit the keystore did not take, the file's "inFile"): its list is the
+    // one even when empty. They leave it once the keystore has them
     bool inFile = false;
+    // (in memory) they are in the file as 0.9.15 writes them, which knows none
+    // of those the keystore may have (VLC taken back to it): what the file
+    // lacks is the keystore's
+    bool olderFile = false;
+    // its link was typed again while the keystore stayed locked: its guides
+    // and its server's login are still there, and not known here (the file's
+    // "guidesUnread")
+    bool guidesUnread = false;
     // (in memory) a new one, not in the file before its secrets are somewhere
     bool unsaved = false;
     // (in memory) whether they were read from the keystore: what was not is

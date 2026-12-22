@@ -739,13 +739,12 @@ void Service::loadConfig()
         if (s.inKeystore)
         {
             s.secrets = Host::Secrets::Locked;   // (not read yet)
-            // (as 0.9.15 wrote them; or an edit the keystore did not take,
-            // marked: its list is the one even when empty. 0.9.15 writes an
-            // empty one without knowing those of the keystore)
-            s.inFile = !s.epg.isEmpty() || s.server != withoutLogin(s.server)
-                       || QJsonArray::fromStringList(s.epgOff) != v.toObject().value(QLatin1String("epgOff")).toArray()
-                       || v.toObject().value(QLatin1String("inFile")).toBool();
+            s.inFile = v.toObject().value(QLatin1String("inFile")).toBool();
+            s.olderFile = !s.inFile && (!s.epg.isEmpty() || s.server != withoutLogin(s.server)
+                          || QJsonArray::fromStringList(s.epgOff) != v.toObject().value(QLatin1String("epgOff")).toArray());
         }
+        else
+            s.guidesUnread = v.toObject().value(QLatin1String("guidesUnread")).toBool();
         m_sources.append(s);
     }
     const QJsonObject options = root.value(QLatin1String("options")).toObject();
@@ -784,7 +783,7 @@ void Service::moveSecrets()
             return s.inKeystore && s.secrets == Host::Secrets::Locked;
         });
         for (const SourceConfig& s : std::as_const(m_sources))
-            if (s.inKeystore ? s.secrets == Host::Secrets::Read && (s.inFile || needsKey(s)) : !locked && !s.refused && hasSecrets(s))
+            if (s.inKeystore ? s.secrets == Host::Secrets::Read && (s.inFile || s.olderFile || needsKey(s)) : !locked && !s.refused && hasSecrets(s))
             {
                 ids << s.id;
                 if (needsKey(s))
@@ -902,6 +901,34 @@ void Service::storeSecrets(QStringList ids, IfRefused ifRefused, bool ask)
             // prompt dismissed: not shown once more for each of the others)
             if (m_quit || !ask)
                 break;
+            // (never without the guides it still has of this source)
+            bool unread;
+            {
+                std::lock_guard<std::mutex> guard(m_lock);
+                const SourceConfig* s = findSource(id);
+                unread = s && s->guidesUnread;
+            }
+            if (unread)
+            {
+                QByteArray old;
+                const Host::Secrets answer = m_host.loadSecret(id, &old, true);
+                if (answer == Host::Secrets::Locked)
+                {
+                    ask = false;
+                    continue;
+                }
+                std::lock_guard<std::mutex> guard(m_lock);
+                if (SourceConfig* s = findSource(id))
+                {
+                    const SourceConfig kept = sourceFromJson(QJsonDocument::fromJson(old).object());
+                    for (const QString& guide : kept.epg)
+                        if (!s->epg.contains(guide))
+                            s->epg << guide;
+                    if (s->server == withoutLogin(kept.server))
+                        s->server = kept.server;
+                    s->guidesUnread = false;
+                }
+            }
             QByteArray secret;
             {
                 std::lock_guard<std::mutex> guard(m_lock);
@@ -948,13 +975,13 @@ void Service::storeSecrets(QStringList ids, IfRefused ifRefused, bool ask)
             if (there || ifRefused == IfRefused::InFile)
             {
                 s->inKeystore = there;
-                s->inFile = false;
+                s->inFile = s->olderFile = false;
             }
             else if (ifRefused == IfRefused::GuidesInFile)
                 s->inFile = true;
             // (VLC ending is no answer: asked again at the next start)
             if (!m_quit)
-                s->refused = !s->inKeystore && refused;
+                s->refused = !s->inKeystore && refused && !s->guidesUnread;
             s->unsaved = false;
             if (!s->inKeystore)
                 s->seal.clear();
@@ -980,7 +1007,7 @@ void Service::saveConfig()
             o.insert(QLatin1String("keystore"), true);
             if (s.inFile)
                 o.insert(QLatin1String("inFile"), true);
-            else
+            else if (!s.olderFile)
             {
                 o.remove(QLatin1String("epg"));
                 o.insert(QLatin1String("server"), withoutLogin(s.server));
@@ -990,6 +1017,8 @@ void Service::saveConfig()
         {
             if (s.refused)
                 o.insert(QLatin1String("keystore"), false);
+            if (s.guidesUnread)
+                o.insert(QLatin1String("guidesUnread"), true);
             o.insert(QLatin1String("url"), s.url);
             o.insert(QLatin1String("password"), s.password);
             o.insert(QLatin1String("key"), s.key);
@@ -2950,7 +2979,7 @@ QJsonObject Service::request(const QJsonObject& r)
             return QJsonObject { { QStringLiteral("error"), QStringLiteral("no such source") } };
         out.insert(QLatin1String("source"), sourceToJson(*s, true));
         // (all of them: what its page says of where they are kept)
-        out.insert(QLatin1String("inKeystore"), s->inKeystore && !s->inFile);
+        out.insert(QLatin1String("inKeystore"), s->inKeystore && !s->inFile && !s->olderFile);
         // (not read: the rest of it, for the user to type them again)
         if (s->secrets != Host::Secrets::Read)
             out.insert(QLatin1String("error"), keystoreClosed);
@@ -3005,11 +3034,13 @@ QJsonObject Service::request(const QJsonObject& r)
                 // (not read: never blanks stored over them, only its own link
                 // or password typed again takes their place)
                 s.secrets = old->secrets;
+                s.guidesUnread = old->guidesUnread;
                 if (s.secrets != Host::Secrets::Read && hasSecrets(s))
                 {
                     if (s.url.isEmpty() && s.password.isEmpty() && s.key.isEmpty())
                         return QJsonObject { { QStringLiteral("error"), keystoreClosed } };
                     s.secrets = Host::Secrets::Read;
+                    s.guidesUnread = !old->inFile;
                 }
                 // (the page of the accounts has no guides; what an unread one
                 // has is added to them)
@@ -3045,11 +3076,12 @@ QJsonObject Service::request(const QJsonObject& r)
                 s.autoEdits = old->autoEdits;
                 s.inKeystore = old->inKeystore;
                 s.inFile = old->inFile;
+                s.olderFile = old->olderFile;
                 s.unsaved = old->unsaved;
                 s.guideIds = old->guideIds;
                 typed = !old->inKeystore || old->secrets != Host::Secrets::Read || s.url != old->url
                         || s.password != old->password || s.key != old->key;
-                store = typed || old->inFile || secretsOf(s) != secretsOf(*old);
+                store = typed || old->inFile || old->olderFile || secretsOf(s) != secretsOf(*old);
                 *old = s;
             }
             else
@@ -3241,7 +3273,7 @@ QJsonObject Service::request(const QJsonObject& r)
                     s->autoGuideOff = true;
                     ++s->autoEdits;
                 }
-                secret = s->epg.removeAll(url) > 0 && s->inKeystore && !s->inFile;
+                secret = s->epg.removeAll(url) > 0 && s->inKeystore && !s->inFile && !s->olderFile;
                 s->autoEpg.removeAll(url);
                 s->epgOff.removeAll(guide);
             }

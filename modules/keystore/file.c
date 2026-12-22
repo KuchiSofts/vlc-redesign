@@ -207,14 +207,11 @@ file_save(vlc_keystore *p_keystore, FILE **pp_file, int i_fd, struct ks_list *p_
     {
         fclose(*pp_file);
         *pp_file = NULL;
-        /* (ReplaceFile() does it also while another program reads the file;
-         * MoveFileEx() where a file system does not know the first. A virus
-         * scanner that looks at the file makes both fail for a moment) */
+        /* (not ReplaceFile(): one of its failures leaves no file of the old
+         * name. A program that reads the file, a virus scanner, makes this
+         * fail for a moment) */
         for (int i_try = 0;
-             !(b_saved = ReplaceFileW(pwsz_file, pwsz_new, NULL,
-                                      REPLACEFILE_IGNORE_MERGE_ERRORS,
-                                      NULL, NULL)
-                      || MoveFileExW(pwsz_new, pwsz_file,
+             !(b_saved = MoveFileExW(pwsz_new, pwsz_file,
                                      MOVEFILE_REPLACE_EXISTING
                                    | MOVEFILE_WRITE_THROUGH))
              && i_try < 5; ++i_try)
@@ -257,18 +254,18 @@ file_read(vlc_keystore *p_keystore, FILE *p_file, int i_fd, struct ks_list *p_li
     vlc_keystore_sys *p_sys = p_keystore->p_sys;
     char *psz_line = NULL;
     size_t i_line_len = 0;
-    ssize_t i_read;
     bool b_valid = false;
 
-    while ((i_read = getline(&psz_line, &i_line_len, p_file)) != -1)
+    while (getline(&psz_line, &i_line_len, p_file) != -1)
     {
+        vlc_keystore_entry *p_entry = NULL;
         char *p = psz_line;
         /* VLC Redesign: (a getchar() was here: with a line that is none, the
          * thread waited for the keyboard of who started VLC) */
         if (*(p++) != '{')
-            goto end;
+            goto bad;
 
-        vlc_keystore_entry *p_entry = ks_list_new_entry(p_list);
+        p_entry = ks_list_new_entry(p_list);
         if (!p_entry)
             goto end;
 
@@ -282,19 +279,19 @@ file_read(vlc_keystore *p_keystore, FILE *p_file, int i_fd, struct ks_list *p_li
             /* read key */
             i_len = strcspn(p, ":");
             if (!i_len || p[i_len] == '\0')
-                goto end;
+                goto bad;
 
             p[i_len] = '\0';
             p_key = p;
             i_key = str2key(p_key);
             if (i_key == -1 || i_key >= KEY_MAX)
-                goto end;
+                goto bad;
             p += i_len + 1;
 
             /* read value */
             i_len = strcspn(p, ",}");
             if (!i_len || p[i_len] == '\0')
-                goto end;
+                goto bad;
 
             if (p[i_len] == '}')
                 b_end = true;
@@ -302,21 +299,35 @@ file_read(vlc_keystore *p_keystore, FILE *p_file, int i_fd, struct ks_list *p_li
             p[i_len] = '\0';
             p_value = vlc_b64_decode(p); /* BASE 64 */
             if (!p_value)
-                goto end;
+                goto bad;
             p += i_len + 1;
 
             p_entry->ppsz_values[i_key] = p_value;
         }
         /* read passwd */
         if (*p == '\0' || *p != ':')
-            goto end;
+            goto bad;
 
         p_entry->i_secret_len = vlc_b64_decode_binary(&p_entry->p_secret, p + 1);
         if (!p_entry->p_secret)
-            goto end;
+            goto bad;
+        continue;
+
+bad:
+#ifndef _WIN32
+        goto end;
+#else
+        /* VLC Redesign: (passed over: the logins after it are kept) */
+        if (p_entry)
+            vlc_keystore_release_entry(p_entry);
+#endif
     }
 
+#ifndef _WIN32
     b_valid = true;
+#else
+    b_valid = !ferror(p_file);
+#endif
 
 end:
     free(psz_line);
@@ -327,10 +338,12 @@ end:
             vlc_unlink(p_sys->psz_file);
     }
 #else
-    /* VLC Redesign: on Windows the file stays as it is: what was read is
-     * used, and the next save writes it alone. Emptied or removed here, one
-     * line that does not read took every login of the file with it */
-    (void) p_sys; (void) i_fd; (void) b_valid;
+    /* VLC Redesign: on Windows the file stays as it is. Emptied or removed
+     * here, one line that does not read took every login of the file with it.
+     * One that is not read to its end is not saved over (Store, Remove) */
+    (void) p_sys; (void) i_fd;
+    if (!b_valid)
+        return VLC_EGENERIC;
 #endif
     return VLC_SUCCESS;
 }

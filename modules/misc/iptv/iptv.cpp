@@ -219,13 +219,19 @@ public:
         // a keystore that keeps the secrets (not the one in memory), made at
         // its first use, on the worker (not here, on the interface's thread:
         // opening a wallet may ask for its password)
-        var_Create(obj, "keystore", VLC_VAR_STRING);
-        var_SetString(obj, "keystore", "secret,kwallet,file_crypt,none");
-        // (the encrypted file of Windows needs its path: VLC sets none)
-        var_Create(obj, "keystore-file", VLC_VAR_STRING);
-        var_SetString(obj, "keystore-file", keystoreFile.c_str());
-        // (set by KWallet's module: a wallet is here and did not open)
-        var_Create(obj, "keystore-closed", VLC_VAR_BOOL);
+        // (on an object of its own, which stays while a wallet's dialog is
+        // open: the VLC object goes when Live TV is turned off meanwhile)
+        m_keys = static_cast<vlc_object_t*>(vlc_object_create(VLC_OBJECT(obj), sizeof(vlc_object_t)));
+        if (m_keys)
+        {
+            var_Create(m_keys, "keystore", VLC_VAR_STRING);
+            var_SetString(m_keys, "keystore", "secret,kwallet,file_crypt,none");
+            // (the encrypted file of Windows needs its path: VLC sets none)
+            var_Create(m_keys, "keystore-file", VLC_VAR_STRING);
+            var_SetString(m_keys, "keystore-file", keystoreFile.c_str());
+            // (set by KWallet's module: a wallet is here and did not open)
+            var_Create(m_keys, "keystore-closed", VLC_VAR_BOOL);
+        }
         m_interrupt = vlc_interrupt_create();
     }
 
@@ -233,6 +239,8 @@ public:
     {
         if (m_keystore)
             vlc_keystore_release(m_keystore);
+        if (m_keys)
+            vlc_object_delete(m_keys);
         if (m_interrupt)
             vlc_interrupt_destroy(m_interrupt);
         if (m_downloads)
@@ -426,7 +434,7 @@ public:
         // (a wallet whose dialog was dismissed is a refusal, not asked again
         // at each start; no keystore at all is asked again, it costs nothing)
         if (!keystore())
-            return var_GetBool(m_obj, "keystore-closed") ? Stored::Refused : Stored::NoKeystore;
+            return m_keys && var_GetBool(m_keys, "keystore-closed") ? Stored::Refused : Stored::NoKeystore;
         const QByteArray server = id.toUtf8();
         const char* values[KEY_MAX];
         VLC_KEYSTORE_VALUES_INIT(values);
@@ -435,10 +443,19 @@ public:
         // (read back: a wallet closed meanwhile or a full disk says yes too,
         // and the file then loses them)
         QByteArray kept;
-        return vlc_keystore_store(m_keystore, values,
-                                  reinterpret_cast<const uint8_t*>(secret.constData()), secret.size(),
-                                  "VLC Live TV source") == VLC_SUCCESS
-               && find(id, &kept) == Secrets::Read && kept == secret ? Stored::Yes : Stored::Refused;
+        if (vlc_keystore_store(m_keystore, values,
+                               reinterpret_cast<const uint8_t*>(secret.constData()), secret.size(),
+                               "VLC Live TV source") == VLC_SUCCESS
+            && find(id, &kept) == Secrets::Read && kept == secret)
+            return Stored::Yes;
+        log(QStringLiteral("a source's login could not be saved in the keystore: it stays in the file of the sources"));
+#ifdef _WIN32
+        // (its file, busy or on a full disk; no prompt was dismissed: asked
+        // for again at the next start)
+        return Stored::NoKeystore;
+#else
+        return Stored::Refused;
+#endif
     }
 
     Secrets loadSecret(const QString& id, QByteArray* secret, bool again) override
@@ -488,11 +505,11 @@ public:
 #ifndef __APPLE__
         // (the Mac's Keychain takes the logins of network protocols alone,
         // and asks again after each update of an app Apple did not sign)
-        if (!m_keystoreTried && !m_detached)
+        if (!m_keystoreTried && !m_detached && m_keys)
         {
             m_keystoreTried = true;
-            var_SetBool(m_obj, "keystore-closed", false);
-            m_keystore = vlc_keystore_create(VLC_OBJECT(m_obj));
+            var_SetBool(m_keys, "keystore-closed", false);
+            m_keystore = vlc_keystore_create(m_keys);
         }
 #endif
         return m_keystore;
@@ -724,6 +741,7 @@ private:
     vlc_iptv_t* m_obj;
     QuietLogger m_quiet {};
     vlc_object_t* m_downloads = nullptr;
+    vlc_object_t* m_keys = nullptr;
     std::atomic<bool> m_detached { false };
     // the calls of the servers in progress (killWorker() cancels them)
     std::mutex m_callsLock;

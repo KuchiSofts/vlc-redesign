@@ -1143,7 +1143,18 @@ void testOnePromptPerAction(const QString& dir)
                                   { QStringLiteral("password"), QStringLiteral("typed") } };
         CHECK(!tv.ask(updateOf("x1", typed)).contains(QLatin1String("error")));
         CHECK(again() == 2 && host.secretCalls(QStringLiteral("store")).isEmpty());
-        CHECK(fileOf(path).contains("typed") && fileOf(path).replace(": ", ":").contains("\"keystore\":false"));
+        CHECK(fileOf(path).contains("typed") && fileOf(path).contains("guidesUnread"));
+    }
+    // the keystore opens at a later start: its guides and its server's login are still that source's
+    {
+        FakeHost host;
+        host.hasKeystore = true;
+        host.putSecret(QStringLiteral("x1"), R"({"url":"","password":"p1","key":"","epg":["https://epg.example/g.xml?token=t9"],"server":"http://a:b@panel.example"})");
+        Tv tv(host, dir);
+        CHECK(waitFor([&]() { return !fileOf(path).contains("typed"); }));
+        const QJsonObject s = tv.ask(opOf("getSource", "x1")).value(QLatin1String("source")).toObject();
+        CHECK(s.value(QLatin1String("password")).toString() == QLatin1String("typed") && s.value(QLatin1String("server")).toString().contains(QLatin1String("a:b@")));
+        CHECK(QJsonDocument(s).toJson().contains("token=t9") && !fileOf(path).contains("guidesUnread") && !fileOf(path).contains("token=t9"));
     }
     // the move of two sources an older version left in the file: asked once
     const QString moved = dir + QStringLiteral("/move"), file = moved + QStringLiteral("/data/sources.json");
@@ -1327,6 +1338,28 @@ void testMovedOnce(const QString& dir)
     CHECK(!fileOf(path).contains("token=t1") && fileOf(path).count("\"keystore\": true") == 1);
     start();
     CHECK(stores() == asked + 1);
+}
+
+// VLC taken back to 0.9.15, which writes an empty list of guides and a guide
+// turned off by its address, and forward again: the keystore's guides and its
+// server's login are not stored over
+void testBackAndForth(const QString& dir)
+{
+    const QString path = dir + QStringLiteral("/data/sources.json");
+    CHECK(QDir().mkpath(dir + QStringLiteral("/data")) && writeFile(path, R"({"version":1,"sources":[
+        {"id":"x1","kind":"xtream","name":"One","server":"http://panel.example","username":"me","epg":[],"epgOff":["https://epg.example/off.xml?token=t2"],"keystore":true}]})"));
+    FakeHost host;
+    host.hasKeystore = true;
+    host.putSecret(QStringLiteral("x1"), R"({"url":"","password":"p1","key":"","epg":["https://epg.example/a.xml?token=t1"],"server":"http://u:pw@panel.example"})");
+    for (int start = 0; start < 2; ++start)
+    {
+        Tv tv(host, dir);
+        CHECK(waitFor([&]() { return !fileOf(path).contains("token=t2"); }));
+        const QByteArray s = QJsonDocument(tv.ask(opOf("getSource", "x1"))).toJson();
+        CHECK(s.contains("token=t1") && s.contains("u:pw@panel.example"));
+    }
+    for (const FakeHost::SecretCall& c : host.secretCalls(QStringLiteral("store")))
+        CHECK(c.data.contains("token=t1") && c.data.contains("u:pw@"));
 }
 
 // 2: a job that throws (out of memory) is given up, the worker goes on and
@@ -2195,6 +2228,7 @@ int main(int argc, char** argv)
     testNeverNowhere(root + QStringLiteral("/nowhere"));
     testSignedOutForgotten(root + QStringLiteral("/signedout"));
     testMovedOnce(root + QStringLiteral("/movedonce"));
+    testBackAndForth(root + QStringLiteral("/backforth"));
     testLockedAsksNobody(root + QStringLiteral("/lockedasks"));
 #ifdef HAVE_GCRYPT
     testListSealed(root + QStringLiteral("/sealed"));

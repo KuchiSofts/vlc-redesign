@@ -583,7 +583,7 @@ QStringList filesWith(const QString& dir, const QByteArrayList& secrets)
             QByteArray wide;
             for (const char c : secret)
                 wide.append('\0').append(c);
-            for (const QByteArray& form : { secret, secret.toPercentEncoding(), ("me:" + secret).toBase64(), wide })
+            for (const QByteArray& form : { secret, secret.toPercentEncoding(), secret.toPercentEncoding("+"), ("me:" + secret).toBase64(), wide })
                 if (data.contains(form))
                 {
                     found << QDir(dir).relativeFilePath(file.fileName()) + QStringLiteral(": ") + QString::fromUtf8(form);

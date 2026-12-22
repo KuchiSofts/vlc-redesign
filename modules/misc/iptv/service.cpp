@@ -1774,8 +1774,7 @@ void Service::loadGuides(bool download, const QStringList& onlySources, bool for
     QSet<QString> bases;
     for (auto it = result.cbegin(); it != result.cend(); ++it)
         bases.insert(hashOf(it.key()));
-    // (no name filter: Qt matches those with a regular expression, whose
-    // stack of this thread would outlive the module and crash at the end)
+    // (no name filter: Qt makes a regular expression of each, for each file)
     const QDir dir(m_cacheDir + QStringLiteral("/guides"));
     for (const QString& name : dir.entryList(QDir::Files))
         if (name.endsWith(QLatin1String(".desc")) && bases.contains(name.section(u'-', 0, 0))

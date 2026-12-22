@@ -54,6 +54,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Live TV: catch-up works with playlists that write `${timestamp}`, `${now}`, `${duration}` or `${offset}`** in
   `catchup-source` (#391, @Y-Harsha-Vardhan), on Android and the Samsung TV too: a `$` stayed in the address asked
   for, and `${timestamp}` was the programme's start, not the time now.
+- **Android: Remote Access opens in the browser:** the app came without its web page, so there was only an error.
 - **Live TV: a channel without a logo no longer downloads the whole list again**, kept as its picture.
 - **The play queue comes back after a crash for a user name in any alphabet:** one with letters outside English kept
   it from being saved.

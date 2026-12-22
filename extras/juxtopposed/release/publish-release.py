@@ -23,7 +23,7 @@ Each step says what it did; a step already done (a file there, a tag there) is n
 stopped is run again. --full: a full release (make-release.ps1 without -Update); from 0.9.7 it changes no file,
 every release has the Linux packages: a full release is one that also takes --tv-zip and moves "full:" in
 platforms.yml. The Android repository's own tag and pull request stay by hand: another repository."""
-import argparse, hashlib, json, os, re, shutil, subprocess, sys
+import argparse, hashlib, json, os, re, shutil, subprocess, sys, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
@@ -207,6 +207,9 @@ for arch in ('arm64', 'x86_64'):
         name = 'vlc-redesign-%s-macos-%s.%s' % (version, arch, ext)
         shutil.copy2(os.path.join(work, 'macos-' + arch, name), os.path.join(dist, name))
 if args.apk:
+    # (not in the Android repository: buildsystem/compile-remoteaccess.sh --download, before the build)
+    if 'assets/dist/index.html' not in zipfile.ZipFile(args.apk).namelist():
+        sys.exit('The APK has no Remote Access page (assets/dist)')
     shutil.copy2(args.apk, os.path.join(dist, 'vlc-redesign-%s-android.apk' % version))
 tv = 'Juxto-Media-Player-TV-%s-source.zip' % version
 if args.tv_zip:

@@ -125,8 +125,8 @@ struct SourceConfig
     // guide alone, for the channels of every source: "schedulesdirect"
     QString kind;
     QString url;             // the playlist (secret: often holds a token)
-    QStringList epg;         // the guides the user added
-    QString server;          // Xtream Codes, the servers: its address
+    QStringList epg;         // the guides the user added (secret: as url)
+    QString server;          // Xtream Codes, the servers: its address (a login in it: secret)
     QString username;        // (also for an M3U behind a login)
     QString password;        // (secret; NextPVR: its PIN)
     QString key;             // an API key (Jellyfin, Emby) (secret)
@@ -137,9 +137,14 @@ struct SourceConfig
     // (in memory) its secrets are in VLC's keystore, not in the file (the
     // file's "keystore"; a new source's go there unless there is none)
     bool inKeystore = true;
+    // (in memory) its guides and its server's login are in the file still, as
+    // written before 0.9.16: they leave it once the keystore has them
+    bool inFile = false;
     bool enabled = true;
     bool useHeaderGuides = true;   // the guides the playlist names itself
-    QStringList epgOff;      // the guides turned off (of epg, the playlist's, autoEpg)
+    // the guides turned off (of epg, the playlist's, autoEpg), by the hash of
+    // their address: it often has the login in it
+    QStringList epgOff;
     // the automatic guide: the guides it attached, the iptv-org id of each
     // channel it matched (by identityOf), when it last looked; turned off
     // when the user removed it (not again by itself)
@@ -260,7 +265,7 @@ private:
     void loadSecrets();
     // The secrets of one source changed, to the keystore: out of m_lock (a
     // keystore may ask the user), one source at a time (m_secretLock)
-    void storeSecrets(const QString& id);
+    void storeSecrets(const QString& id, bool orInFile);
     // (with m_lock held) waits for loadSecrets, 10 s at most: false when they
     // are still not read (what reads or changes a secret then fails)
     bool secretsReady(std::unique_lock<std::mutex>& guard);

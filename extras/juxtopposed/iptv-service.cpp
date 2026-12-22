@@ -12,11 +12,13 @@
  *       modules/misc/iptv/autoguide.cpp modules/misc/iptv/playlist.cpp modules/misc/iptv/guide.cpp \
  *       modules/misc/iptv/xtream.cpp $(pkg-config --libs Qt6Core) -lz -o iptv-service && ./iptv-service
  */
+#include "modules/misc/iptv/servers.hpp"
 #include "modules/misc/iptv/service.hpp"
 
 #include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
+#include <QDirIterator>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
@@ -107,6 +109,7 @@ public:
     // The keystore: its secrets by id, none when absent; each call kept
     // with its thread and whether the service's lock was free then
     bool hasKeystore = false;
+    std::atomic<bool> refusesStores { false };
     struct SecretCall
     {
         QString op;
@@ -134,10 +137,15 @@ public:
     {
         recordSecret(QStringLiteral("store"), id, secret);
         std::lock_guard<std::mutex> guard(m_lock);
-        if (!hasKeystore)
+        if (!hasKeystore || refusesStores)
             return false;
         m_keystore.insert(id, secret);
         return true;
+    }
+    QJsonObject secretOf(const QString& id)
+    {
+        std::lock_guard<std::mutex> guard(m_lock);
+        return QJsonDocument::fromJson(m_keystore.value(id)).object();
     }
     QByteArray loadSecret(const QString& id, bool* found) override
     {
@@ -529,49 +537,267 @@ void testKeystore(const QString& dir)
     CHECK(saved.contains("token=secret2") && !saved.contains("\"keystore\": true"));
 }
 
-// what is kept on the disk has no password, and nothing is kept of an account
-// signed out of
-void testNoPasswordKept(const QString& dir)
+// The files kept that have one of these in them, as it is or as VLC may write
+// it: for an address, in base64 (Basic), as a QDataStream writes a QString
+QStringList filesWith(const QString& dir, const QByteArrayList& secrets)
 {
+    QStringList found;
+    int files = 0;
+    QDirIterator it(dir, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+    while (it.hasNext())
+    {
+        QFile file(it.next());
+        CHECK(file.open(QIODevice::ReadOnly));
+        const QByteArray data = file.readAll();
+        ++files;
+        for (const QByteArray& secret : secrets)
+        {
+            QByteArray wide;
+            for (const char c : secret)
+                wide.append('\0').append(c);
+            for (const QByteArray& form : { secret, secret.toPercentEncoding(), ("me:" + secret).toBase64(), wide })
+                if (data.contains(form))
+                {
+                    found << QDir(dir).relativeFilePath(file.fileName()) + QStringLiteral(": ") + QString::fromUtf8(form);
+                    break;
+                }
+        }
+    }
+    CHECK(files > 0);
+    for (const QString& f : std::as_const(found))
+        std::printf("kept in clear: %s\n", qPrintable(f));
+    return found;
+}
+
+QByteArray answerOf(const QString& fixtures, const QString& name)
+{
+    QFile file(fixtures + QStringLiteral("/iptv-servers/") + name + QStringLiteral(".json"));
+    CHECK(file.open(QIODevice::ReadOnly));
+    return file.readAll();
+}
+
+// No password, token, key or session of any kind of source is kept on the
+// disk in clear, a guide turned off included; it plays with them all the
+// same, after a restart too; nothing is kept of an account signed out of.
+// (A provider's own playlist is kept as it is: this one has no token in it)
+void testNoSecretKept(const QString& dir, const QString& fixtures)
+{
+    const QString password = QStringLiteral("s3cret+pw/1");
+    const QByteArrayList secrets = { password.toUtf8(), "t0ken-1234", "made-up-access-token", "made-up-sid", "made-up-token-0001",
+                                     "made-up-device-auth", iptv::servers::sdPasswordHash(password).toUtf8() };
     FakeHost host;
+    host.hasKeystore = true;
     host.onFetch = [](const QString& url) -> QByteArray {
         if (url.contains(QLatin1String("action=get_live_streams")))
             return R"([{"stream_id":1,"name":"One","category_id":"3"}])";
         if (url.contains(QLatin1String("action=")))
             return "[]";
-        return R"({"user_info":{"username":"me","password":"s3cret","auth":1,"status":"Active","exp_date":"1893456000"},"server_info":{}})";
+        return url.contains(QLatin1String("/player_api.php"))
+                   ? R"({"user_info":{"username":"me","password":"s3cret+pw/1","auth":1,"status":"Active","exp_date":"1893456000"},"server_info":{}})"
+                   : "";
     };
-    host.onCall = [](const HttpCall& c) {
+    const QByteArray list = "#EXTM3U\n#EXTINF:-1,Two\nhttp://tv.example:9981/stream/channelid/2\n";
+    host.onDownload = [](const QString& url, const QString& path) {
+        return url.contains(QLatin1String("epg.example")) && writeFile(path, "<tv></tv>");
+    };
+    host.onCall = [&](const HttpCall& c) {
+        const QList<QPair<QString, QByteArray>> answers = {
+            { QStringLiteral("lists.example"), list }, { QStringLiteral("/playlist/"), list }, { QStringLiteral("/channels.m3u"), list },
+            { QStringLiteral("/xmltv"), "<tv></tv>" },
+            { QStringLiteral("/AuthenticateByName"), answerOf(fixtures, QStringLiteral("jellyfin-login")) },
+            { QStringLiteral("/PlaybackInfo"), answerOf(fixtures, QStringLiteral("jellyfin-playbackinfo-transcode")) },
+            { QStringLiteral("/LiveTv/Channels"), answerOf(fixtures, QStringLiteral("jellyfin-channels")) },
+            { QStringLiteral("/LiveTv/Programs"), answerOf(fixtures, QStringLiteral("jellyfin-programs")) },
+            { QStringLiteral("session.initiate"), answerOf(fixtures, QStringLiteral("nextpvr-initiate")) },
+            { QStringLiteral("session.login"), answerOf(fixtures, QStringLiteral("nextpvr-login-ok")) },
+            { QStringLiteral("channel.list&"), answerOf(fixtures, QStringLiteral("nextpvr-channels")) },
+            { QStringLiteral("channel.listings"), answerOf(fixtures, QStringLiteral("nextpvr-listings")) },
+            { QStringLiteral("/discover.json"), answerOf(fixtures, QStringLiteral("hdhr-discover")) },
+            { QStringLiteral("/lineup.json"), answerOf(fixtures, QStringLiteral("hdhr-lineup")) },
+            { QStringLiteral("hdhomerun.com"), answerOf(fixtures, QStringLiteral("hdhr-guide")) },
+            { QStringLiteral("/20141201/token"), answerOf(fixtures, QStringLiteral("sd-token-ok")) },
+            { QStringLiteral("/20141201/lineups/"), answerOf(fixtures, QStringLiteral("sd-lineup")) },
+            { QStringLiteral("/20141201/lineups"), answerOf(fixtures, QStringLiteral("sd-lineups")) },
+            { QStringLiteral("/20141201/schedules"), answerOf(fixtures, QStringLiteral("sd-schedules")) },
+            { QStringLiteral("/20141201/programs"), answerOf(fixtures, QStringLiteral("sd-programs")) } };
         HttpReply reply;
-        reply.status = 200;
-        if (c.url.contains(QLatin1String("/playlist/")))
-            reply.body = "#EXTM3U\n#EXTINF:-1,Two\nhttp://tvh.example:9981/stream/channelid/2\n";
-        else if (c.url.contains(QLatin1String("/xmltv/")))
-            reply.body = "<tv></tv>";
-        else
-            reply.body = "{}";
+        for (const auto& [part, body] : answers)
+            if (reply.status == 0 && c.url.contains(part))
+            {
+                reply.status = 200;
+                reply.body = body;
+            }
         return reply;
     };
-    Tv tv(host, dir);
-    for (const QString& kind : { QStringLiteral("xtream"), QStringLiteral("tvheadend") })
+    const auto op = [](const char* name, const QString& id) {
+        return QJsonObject { { QStringLiteral("op"), QLatin1String(name) }, { QStringLiteral("id"), id } };
+    };
+    // what the channel plays with has its secret (none: no login of its own)
+    struct Kind { const char* name; const char* plays; };
+    for (const Kind& kind : { Kind { "m3u", "" }, Kind { "xtream", "s3cret%2Bpw%2F1" }, Kind { "tvheadend", "s3cret+pw%2F1" },
+                              Kind { "jellyfin", "made-up-access-token" }, Kind { "emby", "made-up-access-token" },
+                              Kind { "nextpvr", "made-up-sid" }, Kind { "channels", "" }, Kind { "hdhomerun", "" },
+                              Kind { "schedulesdirect", nullptr } })
     {
-        const QString id = tv.add({ { QStringLiteral("kind"), kind }, { QStringLiteral("server"), QStringLiteral("http://tvh.example:9981") },
-                                    { QStringLiteral("username"), QStringLiteral("me") }, { QStringLiteral("password"), QStringLiteral("s3cret") } });
-        CHECK(waitFor([&]() { return tv.channels().size() == 1; }));
-        CHECK(waitFor([&]() { return !tv.status(id).value(QLatin1String("busy")).toBool(); }));
-        // (played with it all the same)
-        const QString key = tv.channels().at(0).toObject().value(QLatin1String("key")).toString();
-        CHECK(QString::fromUtf8(QJsonDocument(tv.ask({ { QStringLiteral("op"), QStringLiteral("play") }, { QStringLiteral("key"), key } }))
-                                    .toJson()).contains(QLatin1String("s3cret")));
-        const QDir kept(tv.sourceDir(id));
-        CHECK(!kept.entryList(QDir::Files).isEmpty());
-        for (const QString& name : kept.entryList(QDir::Files))
+        const QString name = QLatin1String(kind.name), d = dir + u'/' + name;
+        QString id, off;
+        for (const bool restarted : { false, true })
         {
-            QFile file(kept.filePath(name));
-            CHECK(file.open(QIODevice::ReadOnly) && !file.readAll().contains("s3cret"));
+            Tv tv(host, d);
+            if (!restarted)
+                id = tv.add({ { QStringLiteral("kind"), name }, { QStringLiteral("url"), QStringLiteral("https://lists.example/list.m3u?token=t0ken-1234") },
+                              { QStringLiteral("server"), QStringLiteral("http://gate:t0ken-1234@tv.example:9981/get.php?key=t0ken-1234") },
+                              { QStringLiteral("username"), QStringLiteral("me") }, { QStringLiteral("password"), password },
+                              { QStringLiteral("key"), QStringLiteral("t0ken-1234") },
+                              { QStringLiteral("epg"), QJsonArray { QStringLiteral("https://epg.example/a.xml?token=t0ken-1234"),
+                                                                    QStringLiteral("https://epg.example/b.xml?p=s3cret%2Bpw%2F1") } } });
+            const auto guides = [&]() { return tv.status(id).value(QLatin1String("guides")).toArray(); };
+            // (the user's two and, but for an M3U that names none, its own)
+            const int own = name == QLatin1String("m3u") ? 0 : 1;
+            CHECK(waitFor([&]() { return (!kind.plays || !tv.channels().isEmpty()) && guides().size() == 2 + own; }));
+            CHECK(waitFor([&]() { return !tv.status(id).value(QLatin1String("busy")).toBool(); }));
+            // every guide of it turned off: they stay so
+            for (const QJsonValue& g : guides())
+                if (!restarted)
+                    tv.ask({ { QStringLiteral("op"), QStringLiteral("setGuideEnabled") }, { QStringLiteral("id"), id },
+                             { QStringLiteral("guide"), g.toObject().value(QLatin1String("id")) }, { QStringLiteral("enabled"), false } });
+            for (const QJsonValue& g : guides())
+                CHECK(!g.toObject().value(QLatin1String("enabled")).toBool());
+            if (kind.plays)
+            {
+                const QJsonObject played = tv.ask({ { QStringLiteral("op"), QStringLiteral("play") },
+                                                    { QStringLiteral("key"), tv.channels().at(0).toObject().value(QLatin1String("key")) } });
+                const QString url = played.value(QLatin1String("url")).toString();
+                CHECK(!url.isEmpty() && url.contains(QLatin1String(kind.plays)));
+                if (name == QLatin1String("nextpvr"))
+                    CHECK(!tv.ask({ { QStringLiteral("op"), QStringLiteral("channelOfUrl") }, { QStringLiteral("url"), url } }).isEmpty());
+            }
+            // the dialog of the source has it all, as it was given
+            const QJsonObject source = tv.ask(op("getSource", id)).value(QLatin1String("source")).toObject();
+            CHECK(source.value(QLatin1String("epg")).toArray().size() == 2);
+            CHECK(source.value(QLatin1String("server")).toString().endsWith(QLatin1String("?key=t0ken-1234")));
+            CHECK(filesWith(d, secrets).isEmpty());
+            if (!restarted)
+                continue;
+            tv.ask(op("signOut", id));
+            const QDir kept(tv.sourceDir(id));
+            CHECK(waitFor([&]() { return !kept.exists() && tv.channels().isEmpty(); }));
         }
-        tv.ask({ { QStringLiteral("op"), QStringLiteral("signOut") }, { QStringLiteral("id"), id } });
-        CHECK(waitFor([&]() { return !kept.exists() && tv.channels().isEmpty(); }));
+    }
+}
+
+// What 0.9.15 kept of a source with its secrets is cleaned at the next start,
+// of one that is off (signed out) too
+void testOldKeptCleaned(const QString& dir)
+{
+    const struct { const char* kind; const char* file; QByteArray kept, clean; } olds[] = {
+        { "xtream", "account.json", R"({"user_info":{"username":"me","password":"s3cret","auth":1}})", "\"auth\": 1" },
+        { "tvheadend", "playlist.m3u", "#EXTM3U\n#EXTINF:-1,A@B\nhttp://me:s3cret@tvh.example/stream/channelid/2\n",
+          "#EXTM3U\n#EXTINF:-1,A@B\nhttp://tvh.example/stream/channelid/2\n" },
+        { "nextpvr", "playlist.m3u", "#EXTM3U\n#EXTINF:-1,A\nhttp://pvr.example/live?channeloid=7&client=x&sid=s3cret\n",
+          "#EXTM3U\n#EXTINF:-1,A\nhttp://pvr.example/live?channeloid=7&client=x\n" } };
+    CHECK(QDir().mkpath(dir + QStringLiteral("/data")));
+    QByteArray sources;
+    for (const auto& old : olds)
+    {
+        const QString d = dir + QStringLiteral("/cache/sources/") + QLatin1String(old.kind);
+        CHECK(QDir().mkpath(d) && writeFile(d + u'/' + QLatin1String(old.file), old.kept));
+        sources += (sources.isEmpty() ? "" : ",") + QByteArray(R"({"id":")") + old.kind + R"(","kind":")" + old.kind
+                   + R"(","name":"x","server":"http://tv.example","username":"me","enabled":false})";
+    }
+    CHECK(writeFile(dir + QStringLiteral("/data/sources.json"), R"({"version":1,"sources":[)" + sources + "]}"));
+    FakeHost host;
+    Tv tv(host, dir);
+    for (const auto& old : olds)
+        CHECK(waitFor([&]() {
+            QFile file(dir + QStringLiteral("/cache/sources/") + QLatin1String(old.kind) + u'/' + QLatin1String(old.file));
+            const QByteArray data = file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+            return data.contains(old.clean) && !data.contains("s3cret");
+        }));
+}
+
+// The guides' links and a server's login written in the file before 0.9.16 go
+// to the keystore, once, and leave the file only when they are there; nothing
+// is lost, nor stored over, when it doesn't open or doesn't store them
+void testGuidesToKeystore(const QString& dir)
+{
+    const QByteArray old = R"({"version":1,"sources":[
+        {"id":"s1","kind":"m3u","name":"One","keystore":true,
+         "epg":["https://epg.example/a.xml?token=t0ken-1234","https://epg.example/b.xml?token=t0ken-1234"],
+         "epgOff":["https://epg.example/b.xml?token=t0ken-1234"]},
+        {"id":"s2","kind":"xtream","name":"Two","server":"http://gate:t0ken-1234@panel.example","username":"me","keystore":true},
+        {"id":"s3","kind":"m3u","name":"Three","keystore":true}],"options":{"catalogChecked":0}})";
+    enum Keystore { Opens, Locked, Refuses };
+    for (const Keystore keystore : { Opens, Locked, Refuses })
+    {
+        const QString d = dir + u'/' + QString::number(keystore), path = d + QStringLiteral("/data/sources.json");
+        CHECK(QDir().mkpath(d + QStringLiteral("/data")) && writeFile(path, old));
+        const auto file = [&]() {
+            QFile f(path);
+            CHECK(f.open(QIODevice::ReadOnly));
+            return f.readAll();
+        };
+        FakeHost host;
+        host.hasKeystore = keystore != Locked;
+        host.refusesStores = keystore == Refuses;
+        host.putSecret(QStringLiteral("s1"), R"({"url":"https://lists.example/1.m3u?token=t1","password":"","key":""})");
+        host.putSecret(QStringLiteral("s2"), R"({"url":"","password":"p2","key":""})");
+        host.putSecret(QStringLiteral("s3"), R"({"url":"https://lists.example/3.m3u?token=t3","password":"","key":""})");
+        const auto guidesOf = [](Tv& tv) {
+            QStringList out;
+            for (const QJsonValue& g : tv.status(QStringLiteral("s1")).value(QLatin1String("guides")).toArray())
+                out << g.toObject().value(QLatin1String("id")).toString()
+                           + (g.toObject().value(QLatin1String("enabled")).toBool() ? QStringLiteral(" on") : QStringLiteral(" off"));
+            return out;
+        };
+        const auto idOf = [](const char* url) {
+            return QString::fromLatin1(QCryptographicHash::hash(url, QCryptographicHash::Sha1).toHex().left(16));
+        };
+        const QString a = idOf("https://epg.example/a.xml?token=t0ken-1234"), b = idOf("https://epg.example/b.xml?token=t0ken-1234");
+        const QJsonObject removeB { { QStringLiteral("op"), QStringLiteral("removeGuide") }, { QStringLiteral("id"), QStringLiteral("s1") },
+                                    { QStringLiteral("guide"), b } };
+        {
+            Tv tv(host, d);
+            CHECK(waitFor([&]() { return guidesOf(tv) == QStringList({ a + QStringLiteral(" on"), b + QStringLiteral(" off") }); }));
+            // (getSource: once the keystore was read)
+            tv.ask({ { QStringLiteral("op"), QStringLiteral("getSource") }, { QStringLiteral("id"), QStringLiteral("s1") } });
+            if (keystore == Opens)
+            {
+                CHECK(waitFor([&]() { return !file().contains("t0ken-1234"); }));
+                CHECK(host.secretCalls(QStringLiteral("store")).size() == 2);
+                CHECK(host.secretOf(QStringLiteral("s1")).value(QLatin1String("epg")).toArray().size() == 2);
+                CHECK(host.secretOf(QStringLiteral("s1")).value(QLatin1String("url")).toString().endsWith(QLatin1String("t1")));
+                CHECK(host.secretOf(QStringLiteral("s2")).value(QLatin1String("password")).toString() == QStringLiteral("p2"));
+            }
+            else
+            {
+                CHECK(waitFor([&]() { return keystore == Locked || host.secretCalls(QStringLiteral("store")).size() == 2; }));
+                // (another change saved: they are in the file still, the rest
+                // is not written into it)
+                tv.ask({ { QStringLiteral("op"), QStringLiteral("moveSource") }, { QStringLiteral("id"), QStringLiteral("s3") },
+                         { QStringLiteral("index"), 0 } });
+                CHECK(file().count("t0ken-1234") == 3 && file().contains("panel.example"));
+            }
+            CHECK(guidesOf(tv) == QStringList({ a + QStringLiteral(" on"), b + QStringLiteral(" off") }));
+            CHECK(!tv.ask(removeB).contains(QLatin1String("error")));
+            CHECK(guidesOf(tv) == QStringList { a + QStringLiteral(" on") });
+        }
+        if (keystore == Locked)
+            CHECK(host.secretCalls(QStringLiteral("store")).isEmpty());
+        CHECK(!file().contains("token=t1") && !file().contains("\"p2\"") && file().count("\"keystore\": true") == 3);
+        CHECK(host.secretOf(QStringLiteral("s1")).value(QLatin1String("url")).toString().endsWith(QLatin1String("t1")));
+        // the next start: as it was left, and the keystore not written again
+        const int stores = int(host.secretCalls(QStringLiteral("store")).size());
+        host.hasKeystore = true;
+        host.refusesStores = false;
+        Tv tv(host, d);
+        CHECK(waitFor([&]() { return guidesOf(tv) == QStringList { a + QStringLiteral(" on") }; }));
+        CHECK(waitFor([&]() { return !file().contains("t0ken-1234"); }));
+        CHECK(tv.ask({ { QStringLiteral("op"), QStringLiteral("getSource") }, { QStringLiteral("id"), QStringLiteral("s2") } })
+                  .value(QLatin1String("source")).toObject().value(QLatin1String("server")).toString()
+              == QStringLiteral("http://gate:t0ken-1234@panel.example"));
+        if (keystore == Opens)
+            CHECK(host.secretCalls(QStringLiteral("store")).size() == stores);
     }
 }
 
@@ -911,6 +1137,9 @@ void testGuideOffCarried(const QString& dir)
             out << v.toString();
         return out;
     };
+    const auto hashed = [](const QString& url) {
+        return QString::fromLatin1(QCryptographicHash::hash(url.toUtf8(), QCryptographicHash::Sha1).toHex().left(16));
+    };
     for (const bool own : { false, true })
     {
         const QString d = dir + (own ? QStringLiteral("/own") : QStringLiteral("/header"));
@@ -932,7 +1161,7 @@ void testGuideOffCarried(const QString& dir)
         CHECK(waitFor([&]() { return tv.channels().size() == 1; }));
         if (!own)
         {
-            CHECK(waitFor([&]() { return epgOffOf(file) == QStringList{ address }; }));
+            CHECK(waitFor([&]() { return epgOffOf(file) == QStringList{ hashed(address) }; }));
             std::this_thread::sleep_for(std::chrono::milliseconds(500));
             CHECK(guideReads == 0);
         }
@@ -941,7 +1170,8 @@ void testGuideOffCarried(const QString& dir)
             // (the user's own guide stays off; the playlist's, the same
             // guide under its address, is on and read)
             CHECK(waitFor([&]() { return guideReads >= 1; }));
-            CHECK(epgOffOf(file) == QStringList{ raw });
+            tv.ask({ { QStringLiteral("op"), QStringLiteral("enableSource") }, { QStringLiteral("id"), QStringLiteral("s1") } });
+            CHECK(epgOffOf(file) == QStringList{ hashed(raw) });
         }
     }
 }
@@ -1247,7 +1477,9 @@ int main(int argc, char** argv)
     testDiscover(root + QStringLiteral("/discover"));
     testNoAnswer(root + QStringLiteral("/noanswer"));
     testKeystore(root + QStringLiteral("/keystore"));
-    testNoPasswordKept(root + QStringLiteral("/nopassword"));
+    testNoSecretKept(root + QStringLiteral("/nosecret"), fixtures);
+    testOldKeptCleaned(root + QStringLiteral("/oldkept"));
+    testGuidesToKeystore(root + QStringLiteral("/guidestokeystore"));
     std::printf("TV service: %d checks, %d failed\n", int(checks), int(failures));
     return failures ? 1 : 0;
 }

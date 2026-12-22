@@ -153,7 +153,7 @@ QString nextPvrLoginKey(const QString &pin, const QString &salt);
 QUrl nextPvrLoginUrl(const QString &base, const QString &sid, const QString &key);
 bool parseNextPvrLogin(const QByteArray &json);
 QUrl nextPvrChannelsUrl(const QString &base, const QString &sid);
-QVector<Channel> parseNextPvrChannels(const QByteArray &json, const QString &base, const QString &sid);
+QVector<Channel> parseNextPvrChannels(const QByteArray &json, const QString &base);
 QUrl nextPvrListingsUrl(const QString &base, const QString &sid, const QString &channelId, qint64 from, qint64 to);
 QVector<Programme> parseNextPvrListings(const QByteArray &json, const QString &channelId);
 

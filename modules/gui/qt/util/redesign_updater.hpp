@@ -13,6 +13,7 @@
 #include <QObject>
 #include <QString>
 #include <QTimer>
+#include <QUrl>
 
 #include <functional>
 #include <memory>
@@ -182,6 +183,7 @@ private:
     bool m_waitingForWindows = false;
     void findStagedUpdate();
     void resumeAfterUpdate();
+    QUrl mediaToReopen();
     bool isInstalledCopy() const;
     bool appFolderWritable() const;
     QString appDir() const;

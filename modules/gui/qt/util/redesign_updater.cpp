@@ -69,6 +69,7 @@
 #include "dialogs/firstrun/whats_new_text.hpp"
 #include "maininterface/mainctx.hpp"
 #include "player/player_controller.hpp"
+#include "playlist/playlist_controller.hpp"
 #include "util/http_request.hpp"
 #include "util/redesign_delta.hpp"
 #include "util/redesign_version.hpp"
@@ -99,6 +100,7 @@ const qint64 releasesMaxBytes = 8 * 1024 * 1024;
 const char latestReleasePage[] = VLC_REDESIGN_REPO_URL "/releases/latest";
 const char keyLastCheck[] = "redesign/update-last-check";
 const char keySkipped[] = "redesign/update-skip";
+const char keyReopen[] = "redesign/update-reopen";   // address, seconds, when
 // each step of a download (a stalled read ends it), and the whole of it
 constexpr int downloadStepMs = 30 * 1000;
 // (a small update is a few megabytes, held in the memory until its checksum
@@ -1928,12 +1930,38 @@ void RedesignUpdater::findStagedUpdate()
     }
 }
 
+// What plays, for the version that starts next. Only a file goes on a command
+// line, which other programs can read: a link may have a login or a token in
+// it, so it waits in the settings (resumeAfterUpdate)
+QUrl RedesignUpdater::mediaToReopen()
+{
+    PlayerController *player = m_intf->p_mainPlayerController;
+    const QUrl media = player ? player->getUrl() : QUrl();
+    if (!media.isValid() || media.isEmpty() || media.isLocalFile())
+        return media;
+    m_intf->mainSettings->setValue(keyReopen, QStringList {
+        media.toString(QUrl::FullyEncoded), QString::number(player->getTime().toMilliseconds() / 1000),
+        QDateTime::currentDateTimeUtc().toString(Qt::ISODate) });
+    m_intf->mainSettings->sync();
+    return {};
+}
+
 // VLC opened again after an update, on what was playing: it goes on where
 // it was (not with :start-time, which makes the media a clip starting there)
 void RedesignUpdater::resumeAfterUpdate()
 {
-    const int64_t seconds = var_InheritInteger(m_intf, "redesign-resume-time");
+    int64_t seconds = var_InheritInteger(m_intf, "redesign-resume-time");
     PlayerController *player = m_intf->p_mainPlayerController;
+    const QStringList link = m_intf->mainSettings->value(keyReopen).toStringList();
+    if (!link.isEmpty()) {
+        m_intf->mainSettings->remove(keyReopen);
+        // (only right after the update: one that failed plays nothing later)
+        const QDateTime when = QDateTime::fromString(link.value(2), Qt::ISODate);
+        if (when.isValid() && when.secsTo(QDateTime::currentDateTimeUtc()) < 600) {
+            THEMPL->append(link.first(), true);
+            seconds = link.value(1).toLongLong();
+        }
+    }
     if (seconds <= 0 || !player)
         return;
     auto done = std::make_shared<bool>(false);
@@ -1993,7 +2021,7 @@ bool RedesignUpdater::launchHelper(bool relaunch)
         args << QStringLiteral("--relaunch");
         // Reopen on what was playing, where it was
         PlayerController *player = m_intf->p_mainPlayerController;
-        const QUrl media = player ? player->getUrl() : QUrl();
+        const QUrl media = mediaToReopen();
         if (media.isValid() && !media.isEmpty()) {
             args << QStringLiteral("--resume") << media.toString(QUrl::FullyEncoded);
             const int seconds = player->getTime().toMilliseconds() / 1000;
@@ -2326,7 +2354,7 @@ void RedesignUpdater::launchInstaller(const QString &path)
                              .arg(QCoreApplication::applicationPid()),
                          path };
     PlayerController *player = m_intf->p_mainPlayerController;
-    const QUrl media = player ? player->getUrl() : QUrl();
+    const QUrl media = mediaToReopen();
     if (media.isValid() && !media.isEmpty() && !media.scheme().isEmpty()) {
         const int seconds = player->getTime().toMilliseconds() / 1000;
         if (seconds > 0)
@@ -2346,7 +2374,7 @@ void RedesignUpdater::launchInstaller(const QString &path)
     QStringList args = { updateScript(), QStringLiteral("apply"),
                          QString::number(QCoreApplication::applicationPid()), path, ownBundle() };
     PlayerController *player = m_intf->p_mainPlayerController;
-    const QUrl media = player ? player->getUrl() : QUrl();
+    const QUrl media = mediaToReopen();
     if (media.isValid() && !media.isEmpty() && !media.scheme().isEmpty()) {
         const int seconds = player->getTime().toMilliseconds() / 1000;
         if (seconds > 0)
@@ -2365,7 +2393,7 @@ void RedesignUpdater::launchInstaller(const QString &path)
                          QStringLiteral("/NORESTART"), QStringLiteral("/UPDATE") };
     // Reopen on what was playing, where it was
     PlayerController *player = m_intf->p_mainPlayerController;
-    const QUrl media = player ? player->getUrl() : QUrl();
+    const QUrl media = mediaToReopen();
     if (media.isValid() && !media.isEmpty()) {
         args << QStringLiteral("/RESUME=") + media.toString(QUrl::FullyEncoded);
         const int seconds = player->getTime().toMilliseconds() / 1000;

@@ -43,12 +43,13 @@ it: its own folder, its own settings, library and history, its own volume in Win
 
 ## Where are my settings?
 
-Everything is in the **`portable` folder next to `vlc.exe`**:
+Everything is in the **`portable` folder next to `vlc.exe`**, or in your own profile when VLC Redesign is installed for
+everyone:
 
 | Copy | Folder |
 |---|---|
 | Installed for you (default) | `%LOCALAPPDATA%\Programs\VLC Redesign\portable` |
-| Installed for everyone | `C:\Program Files\VLC Redesign\portable` |
+| Installed for everyone | `%APPDATA%\VLC Redesign` |
 | Portable zip | the `portable` folder of the unzipped copy |
 
 In it: `vlcrc` (VLC's settings), `vlc-qt-interface.ini` (the interface's own settings: theme, accent, profiles,

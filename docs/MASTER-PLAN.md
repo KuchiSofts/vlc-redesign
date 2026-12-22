@@ -3686,10 +3686,13 @@ downloads a crate.
      `dnsRecordsReference`; `dnsRecords`/`dnsName` call the library under `HAVE_REDESIGN_BYTES`, and
      `parseMdnsAnswer` is built on them (the meaning of the records stays in C++). The Live TV plug-in links
      its own copy of the library (modules/misc/Makefile.am, its own cargo folder: the Qt plug-in's make may
-     run at the same time). Tested: 13 Rust tests; the C++ test compares the two readers on 1,835 packets
+     run at the same time). Tested: 13 Rust tests; the C++ test compares the two readers on 1,836 packets
      (every cut and changed byte of the fixtures, chains of 31 and 32 pointers, names of 255 and 256 bytes)
      with and without the library, under ASan and UBSan; with the Rust jump limit put at 33 in a copy, it
-     fails. The fuzz test compares them on its 2,447 mDNS inputs. The Rust readers (zip, update, mDNS) are
+     fails. Found by the review and confirmed by a test: Qt drops a byte order mark that starts a label read on
+     its own, so a name decoded label by label and one decoded whole differed; the reference now reads the
+     joined bytes once, as the Rust path does (the name of a packet keeps such a mark). The fuzz test compares
+     them on its 2,447 mDNS inputs. The Rust readers (zip, update, mDNS) are
      in every desktop package; no measure of speed is claimed for a packet of a few hundred bytes.
    - 🟡 Reader 2, the decoder of a small update's patches (12-21: written and compared, then tried
      first in the Windows x86_64 build with the C++ one behind it; see the end of this item). `bspatch` and `block` moved as they are from the updater into `util/redesign_delta.cpp`

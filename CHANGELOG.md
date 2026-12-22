@@ -47,7 +47,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - Live TV: the answers of mDNS (how Channels DVR is found on the local network; anyone on it can send one) are
   read by the Rust library where VLC is built with it: the records of a packet and its names, with their
   pointers (`dns.rs`, `rd_dns_records`, `rd_dns_name`). The Live TV plug-in links the library too. The C++
-  readers stay as the reference: the unit test compares the two on 1,835 packets (the fixtures, every cut and
+  readers stay as the reference: the unit test compares the two on 1,836 packets (the fixtures, every cut and
   every changed byte of them, made-up ones) and the fuzz test on each of its inputs.
 - In the fuzz test, two readers of the same bytes that answer differently now fail the run as a crash does
   (the zip directory, the patch of an update); it was a note that left the run passed.

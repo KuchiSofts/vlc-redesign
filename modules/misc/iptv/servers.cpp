@@ -805,7 +805,10 @@ quint16 be16(const QByteArray &p, qsizetype at)
 // on in next; false when the packet is broken. The reference of dnsName.
 bool dnsNameReference(const QByteArray &p, qsizetype offset, QString *name, qsizetype *next)
 {
-    QStringList labels;
+    // (the labels as bytes, joined by '.', read as UTF-8 once: as the Rust
+    // reader gives them; one by one, a byte order mark that starts a label
+    // was dropped)
+    QByteArray joined;
     qsizetype at = offset;
     qsizetype after = -1;
     // (255 bytes at most, RFC 1035: a long name read again by every record
@@ -821,7 +824,7 @@ bool dnsNameReference(const QByteArray &p, qsizetype offset, QString *name, qsiz
             if (after < 0)
                 after = at + 1;
             if (name)
-                *name = labels.join(u'.');
+                *name = QString::fromUtf8(joined);
             if (next)
                 *next = after;
             return true;
@@ -841,7 +844,9 @@ bool dnsNameReference(const QByteArray &p, qsizetype offset, QString *name, qsiz
         nameLength += 1 + length;
         if (nameLength > 255)
             return false;
-        labels << QString::fromUtf8(p.mid(at + 1, length));
+        if (!joined.isEmpty() || nameLength > 1 + length)
+            joined += '.';
+        joined += p.mid(at + 1, length);
         at += 1 + length;
     }
     return false;

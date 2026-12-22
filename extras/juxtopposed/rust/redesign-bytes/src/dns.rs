@@ -6,7 +6,7 @@
 //! and the names in it. Anyone on the network can send such a packet.
 //!
 //! The rules are those of the C++ reader beside it
-//! (`modules/misc/iptv/servers.cpp`, `readName` and `parseMdnsAnswer`):
+//! (`modules/misc/iptv/servers.cpp`, `dnsNameReference` and `dnsRecordsReference`):
 //!
 //! - a name is labels of 1 to 63 bytes (a first byte of 0x40 to 0xBF is read as
 //!   a length all the same), ended by a 0, or a pointer (two bytes, 0xC0 and

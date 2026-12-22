@@ -188,6 +188,9 @@ $(iptv_bytes_lib): $(iptv_bytes_srcdir)/src/lib.rs $(iptv_bytes_srcdir)/src/bspa
 libiptv_plugin_la_CPPFLAGS += -DHAVE_REDESIGN_BYTES -I$(iptv_bytes_srcdir)
 libiptv_plugin_la_LIBADD += $(iptv_bytes_lib)
 CLEANFILES += $(iptv_bytes_lib)
+clean-local: clean-iptv-bytes
+clean-iptv-bytes:
+	rm -rf misc/iptv/redesign-bytes
 endif
 libiptv_plugin_la_LDFLAGS = $(AM_LDFLAGS) $(misc_RPATH)
 # the servers' APIs (Jellyfin, Tvheadend...) through the HTTP client of the

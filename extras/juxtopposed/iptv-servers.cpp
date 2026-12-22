@@ -346,6 +346,9 @@ static void testMdns()
         // (labels of other bytes than UTF-8 come out the same way)
         QByteArray bytes = QByteArray(12, '\0') + char(3) + QByteArray("\xff\xfe.") + char(2) + QByteArray("\xc3\xa9") + '\0';
         CHECK(same(bytes));
+        // a label that starts with a byte order mark after another label
+        QByteArray bom = QByteArray(12, '\0') + char(1) + QByteArray("a") + char(4) + QByteArray("\xef\xbb\xbf" "b") + '\0';
+        CHECK(same(bom));
 #ifdef HAVE_REDESIGN_BYTES
         std::printf("iptv-servers: the Rust and the C++ readers of DNS packets compared on %d packets\n", compared);
 #endif

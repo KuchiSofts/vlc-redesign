@@ -1116,7 +1116,12 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
             }
             else
             {
-                writeAll(accountPath, info);
+                // (the answer repeats the account's password: not kept)
+                QJsonObject root = QJsonDocument::fromJson(info).object();
+                QJsonObject user = root.value(QLatin1String("user_info")).toObject();
+                user.remove(QLatin1String("password"));
+                root.insert(QLatin1String("user_info"), user);
+                writeAll(accountPath, QJsonDocument(root).toJson());
                 const QByteArray categories = m_host.fetch(
                     xtream::apiUrl(account, QStringLiteral("get_live_categories")).toString(QUrl::FullyEncoded), &error);
                 const QByteArray streams = m_host.fetch(
@@ -1226,7 +1231,10 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
         else
             state.error = error;
     }
-    const QByteArray data = readAll(path);
+    QByteArray data = readAll(path);
+    // (put into its channels' addresses here: the file is without the password)
+    if (cfg.kind == QLatin1String("tvheadend"))
+        data = servers::tvheadendWithUser(data, cfg.username, cfg.password, base);
     if (data.isEmpty())
     {
         if (state.error.isEmpty())
@@ -2027,9 +2035,8 @@ bool Service::downloadServer(const SourceConfig& cfg, SourceState& state)
         const HttpReply guide = m_host.call(call);
         if (guide.status == 200 && guide.error.isEmpty() && !guide.body.isEmpty())
             writeAll(guidePath, guide.body);
-        const QByteArray m3u = tvh ? servers::tvheadendWithUser(playlist.body, cfg.username, cfg.password, base) : playlist.body;
         m_host.debug(QStringLiteral("%1: its playlist and guide in %2 ms").arg(cfg.kind).arg(took.elapsed()));
-        return writeAll(playlistPath, m3uNamingGuide(m3u, guideUrl));
+        return writeAll(playlistPath, m3uNamingGuide(playlist.body, guideUrl));
     }
 
     QVector<servers::Channel> channels;
@@ -2768,7 +2775,15 @@ QJsonObject Service::request(const QJsonObject& r)
             saveConfig();
         }
         storeSecrets(id);
-        post([this]() { loadGuides(false, {}); rebuild(); changed("channels"); changed("guide"); });
+        // (its lists too, after a refresh of it in progress: signing in reads
+        // them again)
+        post([this, id]() {
+            QDir(sourceDir(id)).removeRecursively();
+            loadGuides(false, {});
+            rebuild();
+            changed("channels");
+            changed("guide");
+        });
         changed("sources");
         return out;
     }

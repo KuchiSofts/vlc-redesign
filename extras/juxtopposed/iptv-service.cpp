@@ -529,6 +529,52 @@ void testKeystore(const QString& dir)
     CHECK(saved.contains("token=secret2") && !saved.contains("\"keystore\": true"));
 }
 
+// what is kept on the disk has no password, and nothing is kept of an account
+// signed out of
+void testNoPasswordKept(const QString& dir)
+{
+    FakeHost host;
+    host.onFetch = [](const QString& url) -> QByteArray {
+        if (url.contains(QLatin1String("action=get_live_streams")))
+            return R"([{"stream_id":1,"name":"One","category_id":"3"}])";
+        if (url.contains(QLatin1String("action=")))
+            return "[]";
+        return R"({"user_info":{"username":"me","password":"s3cret","auth":1,"status":"Active","exp_date":"1893456000"},"server_info":{}})";
+    };
+    host.onCall = [](const HttpCall& c) {
+        HttpReply reply;
+        reply.status = 200;
+        if (c.url.contains(QLatin1String("/playlist/")))
+            reply.body = "#EXTM3U\n#EXTINF:-1,Two\nhttp://tvh.example:9981/stream/channelid/2\n";
+        else if (c.url.contains(QLatin1String("/xmltv/")))
+            reply.body = "<tv></tv>";
+        else
+            reply.body = "{}";
+        return reply;
+    };
+    Tv tv(host, dir);
+    for (const QString& kind : { QStringLiteral("xtream"), QStringLiteral("tvheadend") })
+    {
+        const QString id = tv.add({ { QStringLiteral("kind"), kind }, { QStringLiteral("server"), QStringLiteral("http://tvh.example:9981") },
+                                    { QStringLiteral("username"), QStringLiteral("me") }, { QStringLiteral("password"), QStringLiteral("s3cret") } });
+        CHECK(waitFor([&]() { return tv.channels().size() == 1; }));
+        CHECK(waitFor([&]() { return !tv.status(id).value(QLatin1String("busy")).toBool(); }));
+        // (played with it all the same)
+        const QString key = tv.channels().at(0).toObject().value(QLatin1String("key")).toString();
+        CHECK(QString::fromUtf8(QJsonDocument(tv.ask({ { QStringLiteral("op"), QStringLiteral("play") }, { QStringLiteral("key"), key } }))
+                                    .toJson()).contains(QLatin1String("s3cret")));
+        const QDir kept(tv.sourceDir(id));
+        CHECK(!kept.entryList(QDir::Files).isEmpty());
+        for (const QString& name : kept.entryList(QDir::Files))
+        {
+            QFile file(kept.filePath(name));
+            CHECK(file.open(QIODevice::ReadOnly) && !file.readAll().contains("s3cret"));
+        }
+        tv.ask({ { QStringLiteral("op"), QStringLiteral("signOut") }, { QStringLiteral("id"), id } });
+        CHECK(waitFor([&]() { return !kept.exists() && tv.channels().isEmpty(); }));
+    }
+}
+
 // 2: a job that throws (out of memory) is given up, the worker goes on and
 // stops as always; no source stays busy
 void testThrowingJob(const QString& dir)
@@ -651,7 +697,7 @@ void testBackOff()
     CHECK(signIns <= 8);
 }
 
-const QByteArray kAccount = R"({"user_info":{"auth":1,"status":"Active","exp_date":"1893456000"},"server_info":{}})";
+const QByteArray kAccount = R"({"user_info":{"username":"me","password":"secret","auth":1,"status":"Active","exp_date":"1893456000"},"server_info":{}})";
 const QByteArray kStreams = R"([{"stream_id":1,"name":"One","category_id":"3"},{"stream_id":2,"name":"Two","category_id":"3"}])";
 const QByteArray kCategories = R"([{"category_id":"3","category_name":"News"}])";
 const QByteArray kFilms = R"([{"stream_id":7,"name":"Film","category_id":"5"}])";
@@ -1201,6 +1247,7 @@ int main(int argc, char** argv)
     testDiscover(root + QStringLiteral("/discover"));
     testNoAnswer(root + QStringLiteral("/noanswer"));
     testKeystore(root + QStringLiteral("/keystore"));
+    testNoPasswordKept(root + QStringLiteral("/nopassword"));
     std::printf("TV service: %d checks, %d failed\n", int(checks), int(failures));
     return failures ? 1 : 0;
 }

@@ -85,6 +85,8 @@ again, and a playlist's channels are downloaded again.
   gone. Test: `winvlc-profile.c`, on the CI's Windows runner.
 - A rule for every change: no secret of a user leaves the app by itself (CONTRIBUTING.md); `release-check.py`
   checks that its tests are there, and says when a private security report waits.
+- The wiki's *Building from source* has the steps of the Linux build (Docker, Qt 6.8.3), which it still called
+  unsupported.
 - The decoder of a small update's patches (`bspatch`) and the reader of its blocks moved, as they are, out of
   the updater into `util/redesign_delta.cpp`, and have their first test: `update-delta.cpp` in
   `unit-tests.sh` (what a patch gives, what is refused, the two shapes of patch that wrote past the end of

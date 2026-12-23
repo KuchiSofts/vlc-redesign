@@ -139,7 +139,7 @@ The icons of the Figma "Icon" component set (42:356), exported as PNG, one folde
 | `wrench` | <img src="png/wrench/default.png" height="24" alt="wrench default"> `default` | 24 x 24 |
 | `zoom` | <img src="png/zoom/default.png" height="24" alt="zoom default"> `default` | 24 x 24 |
 
-## glyphs-svg (`svg/glyphs/`, 121 icons, 230 files)
+## glyphs-svg (`svg/glyphs/`, 122 icons, 233 files)
 
 SVG sources of the glyphs, from the same Figma symbols (42:356), one per PNG state (design/tools/icon_svgs.py; its report icon_svgs_report.md compares them with the PNGs). 24 x 24 unless noted, Figma's colours of each state. The app draws these, at the size shown; it ships no PNG of them.
 
@@ -228,6 +228,7 @@ SVG sources of the glyphs, from the same Figma symbols (42:356), one per PNG sta
 | `profile` | <img src="svg/glyphs/profile/default.svg" height="24" alt="profile default"> `default` | 24 x 24 |
 | `queue` | <img src="svg/glyphs/queue/default.svg" height="24" alt="queue default"> `default` | 24 x 24 |
 | `quit` | <img src="svg/glyphs/quit/default.svg" height="24" alt="quit default"> `default` | 24 x 24 |
+| `radio` | <img src="svg/glyphs/radio/active.svg" height="24" alt="radio active"> `active` <img src="svg/glyphs/radio/default.svg" height="24" alt="radio default"> `default` <img src="svg/glyphs/radio/selected.svg" height="24" alt="radio selected"> `selected` | 24 x 24 |
 | `recent` | <img src="svg/glyphs/recent/active-accent.svg" height="24" alt="recent active-accent"> `active-accent` <img src="svg/glyphs/recent/active-grey.svg" height="24" alt="recent active-grey"> `active-grey` <img src="svg/glyphs/recent/active.svg" height="24" alt="recent active"> `active` <img src="svg/glyphs/recent/default.svg" height="24" alt="recent default"> `default` | 24 x 24 |
 | `record` | <img src="svg/glyphs/record/active.svg" height="24" alt="record active"> `active` <img src="svg/glyphs/record/default.svg" height="24" alt="record default"> `default` | 24 x 24 |
 | `redo` | <img src="svg/glyphs/redo/default.svg" height="24" alt="redo default"> `default` | 24 x 24 |
@@ -267,7 +268,7 @@ SVG sources of the glyphs, from the same Figma symbols (42:356), one per PNG sta
 | `wrench` | <img src="svg/glyphs/wrench/default.svg" height="24" alt="wrench default"> `default` | 24 x 24 |
 | `zoom` | <img src="svg/glyphs/zoom/default.svg" height="24" alt="zoom default"> `default` | 24 x 24 |
 
-## svg (`svg/`, 57 icons, 57 files)
+## svg (`svg/`, 58 icons, 58 files)
 
 SVG icons of the top bar, the sidebar and the player, and the SVG of each raster piece of images/ (same name; design/tools/raster_svgs.json says which Figma node each comes from).
 
@@ -298,6 +299,7 @@ SVG icons of the top bar, the sidebar and the player, and the SVG of each raster
 | `playlists` | <img src="svg/playlists.svg" height="24" alt="playlists default"> `default` | 24 x 24 |
 | `previous` | <img src="svg/previous.svg" height="24" alt="previous default"> `default` | 24 x 24 |
 | `queue` | <img src="svg/queue.svg" height="24" alt="queue default"> `default` | 24 x 24 |
+| `radio` | <img src="svg/radio.svg" height="24" alt="radio default"> `default` | 24 x 24 |
 | `recent` | <img src="svg/recent.svg" height="24" alt="recent default"> `default` | 24 x 24 |
 | `search` | <img src="svg/search.svg" height="24" alt="search default"> `default` | 24 x 24 |
 | `settings` | <img src="svg/settings.svg" height="24" alt="settings default"> `default` | 24 x 24 |

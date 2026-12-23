@@ -6191,6 +6191,48 @@
     },
     {
       "set": "glyphs-svg",
+      "name": "radio",
+      "states": [
+        {
+          "state": "active",
+          "scale": 1,
+          "format": "svg",
+          "file": "svg/glyphs/radio/active.svg",
+          "size": [
+            24,
+            24
+          ],
+          "source": "modules/gui/qt/pixmaps/redesign/icons/radio/active.svg",
+          "sha256": "dec9159e8a0714b16e12c6025c388c3d876ed2fead5e7b791d23c485c5b2d318"
+        },
+        {
+          "state": "default",
+          "scale": 1,
+          "format": "svg",
+          "file": "svg/glyphs/radio/default.svg",
+          "size": [
+            24,
+            24
+          ],
+          "source": "modules/gui/qt/pixmaps/redesign/icons/radio/default.svg",
+          "sha256": "3dd68a7571b35525c2e37cd30081448fafcb83b330bf2b9cfc312dbe380f4c4c"
+        },
+        {
+          "state": "selected",
+          "scale": 1,
+          "format": "svg",
+          "file": "svg/glyphs/radio/selected.svg",
+          "size": [
+            24,
+            24
+          ],
+          "source": "modules/gui/qt/pixmaps/redesign/icons/radio/selected.svg",
+          "sha256": "4fea8fe4b710383b4edd31e5050699297390f5f4bc3dcf46af8d1c40cb04d396"
+        }
+      ]
+    },
+    {
+      "set": "glyphs-svg",
       "name": "recent",
       "states": [
         {
@@ -7812,6 +7854,24 @@
           ],
           "source": "modules/gui/qt/pixmaps/redesign/queue.svg",
           "sha256": "456d37af09e1d6b968e87f7e9cd53ff45bf1a8de6765e9eccfc0a7c3aee20e20"
+        }
+      ]
+    },
+    {
+      "set": "svg",
+      "name": "radio",
+      "states": [
+        {
+          "state": "default",
+          "scale": 1,
+          "format": "svg",
+          "file": "svg/radio.svg",
+          "size": [
+            24,
+            24
+          ],
+          "source": "modules/gui/qt/pixmaps/redesign/radio.svg",
+          "sha256": "3dd68a7571b35525c2e37cd30081448fafcb83b330bf2b9cfc312dbe380f4c4c"
         }
       ]
     },

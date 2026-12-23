@@ -34,27 +34,27 @@ built screen by screen from Juxtopposed's design. Unofficial, free and open sour
 </tr>
 <tr>
 <td align="center" valign="top">
-<a href="https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign-0.9.16-win64-setup.exe"><img src="https://img.shields.io/badge/Installer-x64-0078D4?style=for-the-badge" alt="Windows installer, x64"></a><br>
-<a href="https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign-0.9.16-winarm64-setup.exe"><img src="https://img.shields.io/badge/Installer-ARM64-0078D4?style=for-the-badge" alt="Windows installer, ARM64"></a><br>
-<sub><a href="https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign-0.9.16-win64.zip">portable zip</a></sub>
+<a href="https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign-0.9.17-win64-setup.exe"><img src="https://img.shields.io/badge/Installer-x64-0078D4?style=for-the-badge" alt="Windows installer, x64"></a><br>
+<a href="https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign-0.9.17-winarm64-setup.exe"><img src="https://img.shields.io/badge/Installer-ARM64-0078D4?style=for-the-badge" alt="Windows installer, ARM64"></a><br>
+<sub><a href="https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign-0.9.17-win64.zip">portable zip</a></sub>
 </td>
 <td align="center" valign="top">
-<a href="https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign-0.9.16-x86_64.AppImage"><img src="https://img.shields.io/badge/AppImage-x86__64-E95420?style=for-the-badge&logo=linux&logoColor=white" alt="Linux AppImage, x86_64"></a><br>
-<a href="https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign_0.9.16_amd64.deb"><img src="https://img.shields.io/badge/.deb-Ubuntu%20%C2%B7%20Debian-E95420?style=for-the-badge" alt="Linux .deb"></a><br>
-<sub><a href="https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign-0.9.16-1.x86_64.rpm">.rpm</a> · <a href="https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign-0.9.16-x86_64.flatpak">Flatpak</a> · <a href="https://github.com/KuchiSofts/vlc-redesign/releases/latest">ARM64</a></sub>
+<a href="https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign-0.9.17-x86_64.AppImage"><img src="https://img.shields.io/badge/AppImage-x86__64-E95420?style=for-the-badge&logo=linux&logoColor=white" alt="Linux AppImage, x86_64"></a><br>
+<a href="https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign_0.9.17_amd64.deb"><img src="https://img.shields.io/badge/.deb-Ubuntu%20%C2%B7%20Debian-E95420?style=for-the-badge" alt="Linux .deb"></a><br>
+<sub><a href="https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign-0.9.17-1.x86_64.rpm">.rpm</a> · <a href="https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign-0.9.17-x86_64.flatpak">Flatpak</a> · <a href="https://github.com/KuchiSofts/vlc-redesign/releases/latest">ARM64</a></sub>
 </td>
 <td align="center" valign="top">
-<a href="https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign-0.9.16-macos-arm64.dmg"><img src="https://img.shields.io/badge/Apple%20Silicon-333333?style=for-the-badge&logo=apple&logoColor=white" alt="macOS, Apple Silicon"></a><br>
-<a href="https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign-0.9.16-macos-x86_64.dmg"><img src="https://img.shields.io/badge/Intel-333333?style=for-the-badge&logo=apple&logoColor=white" alt="macOS, Intel"></a>
+<a href="https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign-0.9.17-macos-arm64.dmg"><img src="https://img.shields.io/badge/Apple%20Silicon-333333?style=for-the-badge&logo=apple&logoColor=white" alt="macOS, Apple Silicon"></a><br>
+<a href="https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign-0.9.17-macos-x86_64.dmg"><img src="https://img.shields.io/badge/Intel-333333?style=for-the-badge&logo=apple&logoColor=white" alt="macOS, Intel"></a>
 </td>
 <td align="center" valign="top">
-<a href="https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign-0.9.16-android.apk"><img src="https://img.shields.io/badge/APK-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android APK"></a><br>
+<a href="https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign-0.9.17-android.apk"><img src="https://img.shields.io/badge/APK-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android APK"></a><br>
 <sub>phones, tablets and Android TV<br>not on Google Play</sub>
 </td>
 </tr>
 </table>
 
-<sub><b>0.9.16</b> · 2026-12-23 &nbsp;·&nbsp; next: 0.9.17 &nbsp;·&nbsp; <a href="https://github.com/KuchiSofts/vlc-redesign/releases">all downloads</a> · <a href="CHANGELOG.md">what's new</a> · <a href="https://github.com/KuchiSofts/vlc-redesign/wiki">wiki</a> · <a href="https://kuchisofts.github.io/vlc-redesign/">website</a></sub>
+<sub><b>0.9.17</b> · 2026-12-23 &nbsp;·&nbsp; next: 0.9.18 &nbsp;·&nbsp; <a href="https://github.com/KuchiSofts/vlc-redesign/releases">all downloads</a> · <a href="CHANGELOG.md">what's new</a> · <a href="https://github.com/KuchiSofts/vlc-redesign/wiki">wiki</a> · <a href="https://kuchisofts.github.io/vlc-redesign/">website</a></sub>
 
 <br><br>
 
@@ -238,8 +238,8 @@ SHA-256 checksums in `SHA256SUMS.txt`; the Android APK and the Samsung TV app ar
 | **Windows 11 on ARM64** (Snapdragon PCs) | The same two packages, built natively for ARM64. Available since 0.4.1, with in-app updates since 0.5.0. [Details](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update#windows-on-arm64) |
 | **Linux** x86_64 / ARM64 (glibc 2.38: Ubuntu 24.04+, Debian 13, Fedora 39+) | A .deb, .rpm, AppImage, Flatpak or tarball. It installs to `/opt/vlc-redesign` as `vlc-redesign`, next to your distribution's `vlc`. Live TV is an optional add-on package (.deb and .rpm). A Flatpak bundle is also attached to the release. [Which file to pick](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update#linux) |
 | **macOS 12+** (Apple Silicon / Intel) | Drag VLC Redesign to Applications. The app is signed ad hoc, not by Apple, so open it once via *System Settings › Privacy & Security › Open Anyway*. [Details](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update#macos) |
-| **Android 5.0+** (phones, tablets and Android TV) | The **APK** (`vlc-redesign-0.9.16-android.apk`). Open it on the device and allow installs from that app once. It installs alongside VLC as *VLC Media Player Redesign*. Not available on Google Play. [Details](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update#android) |
-| **Samsung TVs** (Tizen 3.0, 2017 models and later) | **Juxto Media Player**, a player of its own inspired by VLC (not VLC), in the design (`Juxto-Media-Player-TV-0.9.16-source.zip`), installed from a computer with the TV in developer mode. Not in Samsung's store. [Step by step](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update#samsung-tv) |
+| **Android 5.0+** (phones, tablets and Android TV) | The **APK** (`vlc-redesign-0.9.17-android.apk`). Open it on the device and allow installs from that app once. It installs alongside VLC as *VLC Media Player Redesign*. Not available on Google Play. [Details](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update#android) |
+| **Samsung TVs** (Tizen 3.0, 2017 models and later) | **Juxto Media Player**, a player of its own inspired by VLC (not VLC), in the design (`Juxto-Media-Player-TV-0.9.17-source.zip`), installed from a computer with the TV in developer mode. Not in Samsung's store. [Step by step](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update#samsung-tv) |
 
 > [!NOTE]
 > The Windows files are not code-signed yet (SignPath Foundation accepted the project, and the signing is being set
@@ -314,7 +314,7 @@ file, checked against the signed `SHA256SUMS.txt`; the other Linux packages upda
 <!-- Written by extras/juxtopposed/platforms/render.py from platforms.yml: edit that file. -->
 <p align="center"><sub>
 
-**[Windows 0.9.16](https://github.com/KuchiSofts/vlc-redesign/releases/latest)** · **[Linux 0.9.16](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update)** · **[macOS 0.9.16](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update)** · **[Windows ARM64 0.9.16](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update)** · **[Android 0.9.16](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update)** · **[Samsung TV 0.9.16](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update#samsung-tv)** · iPhone/iPad later
+**[Windows 0.9.17](https://github.com/KuchiSofts/vlc-redesign/releases/latest)** · **[Linux 0.9.17](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update)** · **[macOS 0.9.17](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update)** · **[Windows ARM64 0.9.17](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update)** · **[Android 0.9.17](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update)** · **[Samsung TV 0.9.17](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update#samsung-tv)** · iPhone/iPad later
 
 </sub></p>
 
@@ -323,12 +323,12 @@ file, checked against the signed `SHA256SUMS.txt`; the other Linux packages upda
 
 | Platform | Status | Latest | Get it |
 |---|---|---|---|
-| Windows | 🟢 released | 0.9.16 · 2026-12-23 | [installer](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign-0.9.16-win64-setup.exe) · [portable](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign-0.9.16-win64.zip) |
-| Linux | 🟢 released | 0.9.16 · 2026-12-23 | [appimage](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign-0.9.16-x86_64.AppImage) · [deb](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign_0.9.16_amd64.deb) · [rpm](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign-0.9.16-1.x86_64.rpm) · [flatpak](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign-0.9.16-x86_64.flatpak) · [tar.xz](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign-0.9.16-linux-x86_64.tar.xz) · [appimage arm64](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign-0.9.16-aarch64.AppImage) · [deb arm64](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign_0.9.16_arm64.deb) · [rpm arm64](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign-0.9.16-1.aarch64.rpm) · [flatpak arm64](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign-0.9.16-aarch64.flatpak) |
-| macOS | 🟢 released | 0.9.16 · 2026-12-23 | [apple silicon](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign-0.9.16-macos-arm64.dmg) · [intel](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign-0.9.16-macos-x86_64.dmg) |
-| Windows ARM64 | 🟢 released | 0.9.16 · 2026-12-23 | [installer](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign-0.9.16-winarm64-setup.exe) · [portable](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign-0.9.16-winarm64.zip) |
-| Android | 🟢 released | 0.9.16 · 2026-12-23 | [apk](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/vlc-redesign-0.9.16-android.apk) |
-| Samsung TV | 🟢 released | 0.9.16 · 2026-12-23 | [source and guide](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.16/Juxto-Media-Player-TV-0.9.16-source.zip) |
+| Windows | 🟢 released | 0.9.17 · 2026-12-23 | [installer](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign-0.9.17-win64-setup.exe) · [portable](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign-0.9.17-win64.zip) |
+| Linux | 🟢 released | 0.9.17 · 2026-12-23 | [appimage](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign-0.9.17-x86_64.AppImage) · [deb](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign_0.9.17_amd64.deb) · [rpm](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign-0.9.17-1.x86_64.rpm) · [flatpak](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign-0.9.17-x86_64.flatpak) · [tar.xz](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign-0.9.17-linux-x86_64.tar.xz) · [appimage arm64](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign-0.9.17-aarch64.AppImage) · [deb arm64](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign_0.9.17_arm64.deb) · [rpm arm64](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign-0.9.17-1.aarch64.rpm) · [flatpak arm64](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign-0.9.17-aarch64.flatpak) |
+| macOS | 🟢 released | 0.9.17 · 2026-12-23 | [apple silicon](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign-0.9.17-macos-arm64.dmg) · [intel](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign-0.9.17-macos-x86_64.dmg) |
+| Windows ARM64 | 🟢 released | 0.9.17 · 2026-12-23 | [installer](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign-0.9.17-winarm64-setup.exe) · [portable](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign-0.9.17-winarm64.zip) |
+| Android | 🟢 released | 0.9.17 · 2026-12-23 | [apk](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/vlc-redesign-0.9.17-android.apk) |
+| Samsung TV | 🟢 released | 0.9.17 · 2026-12-23 | [source and guide](https://github.com/KuchiSofts/vlc-redesign/releases/download/v0.9.17/Juxto-Media-Player-TV-0.9.17-source.zip) |
 | iPhone/iPad | ⚪ later | — | coming soon |
 
 <sub>From [`platforms.yml`](platforms.yml) · [every platform on the website](https://kuchisofts.github.io/vlc-redesign/).</sub>
@@ -388,10 +388,11 @@ The interface code lives in [`modules/gui/qt`](modules/gui/qt).
 
 ## Roadmap
 
-- **Now: [0.9.16](https://github.com/KuchiSofts/vlc-redesign/releases/tag/v0.9.16)** (2026-12-23), a full release with
-  Android and the Samsung TV app: your logins, tokens and private links stay in the app, on every platform. Before it,
-  [0.9.15](https://github.com/KuchiSofts/vlc-redesign/releases/tag/v0.9.15) (2026-12-21): a time scale on the seek bar.
-- **Next: 0.9.17**, fixes as the issues bring them.
+- **Now: [0.9.17](https://github.com/KuchiSofts/vlc-redesign/releases/tag/v0.9.17)** (2026-12-23), a full release with
+  Android and the Samsung TV app: Radio, a page of its own under TV in every app. Before it,
+  [0.9.16](https://github.com/KuchiSofts/vlc-redesign/releases/tag/v0.9.16) (2026-12-23): your logins, tokens and
+  private links stay in the app.
+- **Next: 0.9.18**, fixes as the issues bring them.
 
 What is planned for each platform: [ROADMAP.md](ROADMAP.md) (mirrored on the
 [wiki](https://github.com/KuchiSofts/vlc-redesign/wiki/Roadmap)). Past releases: [CHANGELOG.md](CHANGELOG.md).

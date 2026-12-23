@@ -8,6 +8,7 @@
  *****************************************************************************/
 #include "playlist.hpp"
 
+#include <QRegularExpression>
 #include <QSet>
 #include <QUrl>
 #include <QUrlQuery>
@@ -126,6 +127,14 @@ bool looksFlussonic(const QString& url)
     const QString name = last.chopped(5);
     return name == QLatin1String("mono") || name == QLatin1String("index") || name == QLatin1String("video")
            || (name.startsWith(QLatin1String("tracks-")) && name.size() > 7);
+}
+
+// "https://...", "rtsp://...": an address of its own, not the end of one
+bool wholeAddress(const QString& source)
+{
+    static const QRegularExpression scheme(QStringLiteral("^[a-z][a-z0-9+.-]*://"),
+                                           QRegularExpression::CaseInsensitiveOption);
+    return scheme.match(source).hasMatch();
 }
 
 // The longest catchup-source kept: an address with its placeholders (one of
@@ -294,8 +303,7 @@ Playlist parseM3u(const QByteArray& data, const QString& base)
             if (!pending.catchupSource.isEmpty() && pending.catchup != CatchupMode::Xtream)
                 // (a whole address is none to append)
                 pending.catchup = a.value("catchup").compare("append", Qt::CaseInsensitive) == 0
-                                          && !pending.catchupSource.startsWith("http://", Qt::CaseInsensitive)
-                                          && !pending.catchupSource.startsWith("https://", Qt::CaseInsensitive)
+                                          && !wholeAddress(pending.catchupSource)
                                       ? CatchupMode::Append : CatchupMode::Template;
             pending.catchupDays = a.value("catchup-days", a.value("tvg-rec", a.value("timeshift"))).toInt();
             if (pending.catchupDays > 0 && pending.catchup == CatchupMode::None)

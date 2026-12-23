@@ -21,7 +21,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Live TV: catch-up works with playlists that write `catchup-type="append"`** for `catchup="append"`, as some
   providers do (#392, @Y-Harsha-Vardhan): the address asked for was the `catchup-source` alone, without the
   channel's.
-- **The subtitle lines on the seek bar are at the right time for a MicroDVD file that gives its frame rate**
+- **macOS, Linux: the subtitle lines on the seek bar are at the right time for a MicroDVD file with its frame rate**
   (`{1}{1}23.976`) where the system's language writes a decimal comma (#393, @Y-Harsha-Vardhan): 25 frames a
   second were counted, two and a half minutes early an hour into a film at 23.976.
 

@@ -136,7 +136,10 @@ Thank you to everyone who tested, reported and translated:
   - [@azeriboy23](https://github.com/azeriboy23): the services that had no way in from the library's Network page
     ([#309](https://github.com/KuchiSofts/vlc-redesign/issues/309)).
   - [@aussaili-stack](https://github.com/aussaili-stack): the video area of the Mac app that stayed white
-    ([#364](https://github.com/KuchiSofts/vlc-redesign/issues/364)).
+    ([#364](https://github.com/KuchiSofts/vlc-redesign/issues/364)), internet radio on Android
+    ([#381](https://github.com/KuchiSofts/vlc-redesign/discussions/381)).
+  - [@thisisxhardik](https://github.com/thisisxhardik): each full-screen bar only at its own edge
+    ([#388](https://github.com/KuchiSofts/vlc-redesign/discussions/388)).
   - [@fredinGit](https://github.com/fredinGit): a time scale on the seek bar
     ([#371](https://github.com/KuchiSofts/vlc-redesign/issues/371)).
   - [@Y-Harsha-Vardhan](https://github.com/Y-Harsha-Vardhan): catch-up addresses of Live TV playlists

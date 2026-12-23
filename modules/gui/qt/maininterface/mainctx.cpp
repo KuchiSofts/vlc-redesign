@@ -49,6 +49,7 @@
 
 #include "compositor.hpp"
 #include "live_settings.hpp"
+#include "util/imagehelper.hpp"
 #include "util/renderer_manager.hpp"
 #include "util/csdbuttonmodel.hpp"
 #include "util/subtitle_preferences.hpp"
@@ -2924,12 +2925,15 @@ void MainCtx::restorePalette()
 static void updateSystemLogoIcons(const QColor &color, bool asked)
 {
     const QString dir = QDir::toNativeSeparators(QCoreApplication::applicationDirPath());
-    wchar_t kept[16] = L"";
-    DWORD size = sizeof(kept);
-    RegGetValueW(HKEY_CURRENT_USER, L"Software\\VLC Redesign\\Logo", qUtf16Printable(dir), RRF_RT_REG_SZ,
-                 nullptr, kept, &size);
+    const auto kept = [&dir](HKEY root) {
+        wchar_t text[16] = L"";
+        DWORD size = sizeof(text);
+        return RegGetValueW(root, L"Software\\VLC Redesign\\Logo", qUtf16Printable(dir), RRF_RT_REG_SZ,
+                            nullptr, text, &size) == ERROR_SUCCESS ? QString::fromWCharArray(text) : QString();
+    };
     const QString wanted = color.isValid() ? color.name(QColor::HexRgb).mid(1) : QString();
-    if (wanted == QString::fromWCharArray(kept))
+    // (chosen now: the shared shortcuts too, which may have been declined)
+    if (wanted == kept(HKEY_CURRENT_USER) && (!asked || wanted == kept(HKEY_LOCAL_MACHINE)))
         return;
     QStringList arguments{ QStringLiteral("--icons"), wanted.isEmpty() ? QStringLiteral("default") : wanted };
     // (the shortcuts of all users: Windows asks for an administrator, only

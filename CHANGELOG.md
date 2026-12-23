@@ -15,6 +15,13 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Added
+
+- **The logo in the color of your theme:** *Logo* in the theme editor, `--logo` in a theme (#397,
+  @theanimatorengineer-boop). It stays orange until you change it, and an update keeps your color.
+- **The classic menu bar has a switch in Settings:** Interface > Window > *Show the menu bar*. It was behind F10 only
+  (#399, @cipricus).
+
 ### Fixed
 
 - **Radio and the network folders: the header has the color of its page**, without a gray band and a step in its

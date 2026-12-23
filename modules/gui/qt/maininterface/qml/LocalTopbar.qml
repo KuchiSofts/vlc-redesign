@@ -116,7 +116,7 @@ T.ToolBar {
 
                     Widgets.BannerCone {
                         id: logo
-                        source: "qrc:///redesign/logo.svg"
+                        source: logoSource
 
                         x: VLCStyle.dp(7, VLCStyle.scale)
                         anchors.verticalCenter: parent.verticalCenter
@@ -124,7 +124,6 @@ T.ToolBar {
                         height: VLCStyle.redesign.iconSize
                         sourceSize: Qt.size(width, height)
                         smooth: !VLCStyle.redesign.svgExact(width, height, Screen.devicePixelRatio)
-                        color: VLCStyle.redesign.logoColor
                     }
                 }
 

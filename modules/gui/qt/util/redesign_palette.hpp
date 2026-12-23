@@ -61,6 +61,8 @@ struct Role
     QRgb light;
 };
 const QList<Role> &roles();
+// the orange of the logo (--logo in a theme)
+constexpr QRgb logoDesignColor = 0xFFD37918;
 
 // One theme of a scheme (dark or light): the roles given, by the grey of the
 // design each stands for; single colors of the design; the accent

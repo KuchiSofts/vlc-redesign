@@ -829,6 +829,15 @@ Theme parse(const QString &text, QList<Issue> *issues)
                     theme.light.accent = color;
                 continue;
             }
+            // (the orange of the logo, by a name)
+            if (name == QLatin1String("logo"))
+            {
+                if (dark)
+                    theme.dark.colors.insert(logoDesignColor, color);
+                if (light)
+                    theme.light.colors.insert(logoDesignColor, color);
+                continue;
+            }
             if (name.startsWith(QLatin1String("design-")))
             {
                 const QColor design = name.size() == 13 ? parseColor(QLatin1Char('#') + name.mid(7)) : QColor();

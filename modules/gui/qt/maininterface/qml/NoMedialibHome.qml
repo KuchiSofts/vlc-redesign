@@ -113,7 +113,7 @@ FocusScope {
         state: orientation === Qt.Vertical ? "vertical" : "horizontal"
 
 
-        Image {
+        Widgets.BannerCone {
             id: cone
 
             property real _eDPR: MainCtx.effectiveDevicePixelRatio(Window.window) || 1.0
@@ -128,7 +128,7 @@ FocusScope {
                                                                : buttons.implicitHeight * 1.618 * _eDPR) // 1.618 = golden ratio approximation
 
             source: MainCtx.useXmasCone() ? "qrc:///logo/vlc128-xmas.png" // TODO: new xmas cone designs
-                                          : "qrc:///redesign/logo.svg"
+                                          : logoSource
 
             Connections {
                 target: MainCtx

@@ -143,7 +143,7 @@ FocusScope {
         visible: !MainCtx.hasEmbededVideo
         focus: visible
 
-        Image {
+        Widgets.BannerCone {
             id: logo
 
             // a size of its own, at most half the view: the size was read
@@ -155,7 +155,7 @@ FocusScope {
 
             source: MainCtx.useXmasCone()
                     ? "qrc:///logo/vlc48-xmas.png"
-                    : "qrc:///redesign/logo.svg"
+                    : logoSource
 
             anchors.centerIn: parent
             width: side

@@ -95,7 +95,7 @@ drawn in:
 | In the editor | What it does |
 |---|---|
 | Themes | 17 themes come with VLC (Midnight, Indigo, Neon, Paper…). Click one to start from it. |
-| Colors | Background, Panels, Hover, Fields, Lines, the texts and the accent, each with a colour picker and its hex value. The shades between them follow by themselves, and a badge tells when a text is hard to read on its background. |
+| Colors | Background, Panels, Hover, Fields, Lines, the texts, the accent and the logo, each with a colour picker and its hex value. The shades between them follow by themselves, and a badge tells when a text is hard to read on its background. |
 | Pick | Click the pick button, then any element of VLC. Its properties open in the editor: colour, size, corners, opacity, font, its icon. *This element* changes that one element, *All alike* every element of its kind. |
 | Code | The theme is CSS, shown under the visual side and changed with it. Type in it and VLC follows. It completes element names, their properties and values, and the elements of the rule under the pointer light up in VLC, as in a browser's inspector. A line it cannot read is listed under the code, and the rest of the theme still applies. |
 
@@ -123,6 +123,7 @@ SideNavigationDelegate:hover Label { color: #ffffff; }       /* a row's label, t
 | In a theme | Meaning |
 |---|---|
 | `--background`, `--surface`, `--surface-hover`, `--field`, `--border`, `--text`, `--text-secondary`, `--text-muted`, `--text-disabled`, `--accent` | The colours of the interface, by what they are for. |
+| `--logo: #6366f1;` | The colour of the logo in the window (new in 0.9.18). A theme without it keeps the orange one. The icons of the program and of your files stay orange. |
 | `--design-191919: #20232a;` | One single colour of the design, by its hex. |
 | `--glass: on;` | The side bar translucent. |
 | `Type { property: value; }` | A rule for the elements of that type. `A B`: a B inside an A. `A > B`: directly inside. `#name`: by its name. `:nth(2)`: the second of its type there (a list's rows are not counted). `:index(0)`: a row of a list. |

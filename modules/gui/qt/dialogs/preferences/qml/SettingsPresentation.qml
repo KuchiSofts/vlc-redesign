@@ -59,6 +59,7 @@ readonly property var items: ({
         "redesign/interface-size": [qsTr("Window"), qsTr("Interface size"), "", null, { info: true }],
         "video-on-top": [qsTr("Window"), qsTr("Keep window above other windows"), "", null, { info: true }],
         "qt-titlebar": [qsTr("Window"), qsTr("Show window decorations"), "", null, { info: true }],
+        "qt-menubar": [qsTr("Window"), qsTr("Show the menu bar"), "", null, { info: true }],
         "qt-name-in-title": [qsTr("Window"), qsTr("Show the file name in the title bar"), "", null, { info: true }],
         "qt-fullscreen-screennumber": [qsTr("Window"), qsTr("Open fullscreen on"), "", null, { info: true }],
         // not in the design (discussion #285)

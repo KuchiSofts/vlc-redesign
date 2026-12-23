@@ -403,7 +403,7 @@ Window {
                          : { text: name, hint: "", insert: name + " {\n    \n}", back: 2 })
             } else if (context.kind === "property") {
                 const properties = isRoot
-                    ? ["accent"].concat(controller.roleNames()).map(role => ({ name: "--" + role, value: String(roleColor(role)) }))
+                    ? ["accent", "logo"].concat(controller.roleNames()).map(role => ({ name: "--" + role, value: String(roleColor(role)) }))
                         .concat([{ name: "--glass", value: "on" }, { name: "--design-", value: "" }])
                     : (styler ? styler.propertiesOf(context.selector) : [])
                 list = properties.filter(entry => entry.name.toLowerCase().includes(word))
@@ -417,7 +417,7 @@ Window {
                     } else if (context.property.startsWith("--")) {
                         // (the color the role has now)
                         const name = context.property.slice(2)
-                        if (name === "accent" || controller.roleNames().includes(name))
+                        if (name === "accent" || name === "logo" || controller.roleNames().includes(name))
                             values = [String(roleColor(name))]
                     }
                 } else if (styler) {
@@ -455,9 +455,12 @@ Window {
         codeArea.cursorPosition = start + chosen.insert.length - (chosen.back ?? 0)
     }
 
-    // a role's color in the scheme edited (the accent: in both)
+    // a role's color in the scheme edited (the accent, the logo: in both)
+    function schemeOf(role) {
+        return role === "accent" || role === "logo" ? "" : scheme
+    }
     function setRole(role, color) {
-        setText(controller.withProperty(text, role, hexOf(color), role === "accent" ? "" : scheme))
+        setText(controller.withProperty(text, role, hexOf(color), schemeOf(role)))
     }
 
     function roleColor(role) {
@@ -466,6 +469,8 @@ Window {
             return given
         if (role === "accent")
             return hexOf(VLCStyle.redesign.accent)
+        if (role === "logo")
+            return "#d37918"
         return hexOf(MainCtx.paletteSample("custom", text, controller.roleGrey(role, editingDark), editingDark))
     }
 
@@ -565,14 +570,15 @@ Window {
         "text-secondary": qsTr("Secondary text"),
         "text-muted": qsTr("Muted text"),
         "text-disabled": qsTr("Disabled text"),
-        "accent": qsTr("Accent color")
+        "accent": qsTr("Accent color"),
+        "logo": qsTr("Logo")
     })
     // the contrast a text needs on the background (AA: 4.5 for text, 3 for
     // what is less read)
     readonly property var textRoles: ({ "text": 4.5, "text-secondary": 3, "text-muted": 3 })
     // the roles of the scheme edited (in light, the muted text is the text)
     readonly property var editedRoles: controller.roleNames().filter(role => editingDark || role !== "text-muted")
-                                       .concat(["accent"])
+                                       .concat(["accent", "logo"])
     // to start from: hues of a moderate color (a tint of a third of its
     // chroma: Slate's strength, about)
     readonly property var startColors: ["#5f8fc9", "#4fa3a0", "#6a9f6a", "#9a7bc4", "#c47b9a", "#c98a5f", "#b5a06a"]
@@ -1694,7 +1700,7 @@ Window {
                                     if (digits.test(t))
                                         root.setText(controller.withProperty(root.text, roleRow.modelData,
                                                                              t.startsWith("#") ? t : "#" + t,
-                                                                             roleRow.modelData === "accent" ? "" : root.scheme))
+                                                                             root.schemeOf(roleRow.modelData)))
                                 }
                                 // (#rgb only when done: typing #123456 passes by #123)
                                 onTextEdited: commit(false)

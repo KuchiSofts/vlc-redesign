@@ -15,6 +15,12 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Live TV: catch-up works with playlists that write `${timestamp}`, `${now}`, `${duration}` or `${offset}`** in
+  `catchup-source`: a `$` stayed in the address asked for, and `${timestamp}` was the programme's start, not the
+  time now.
+
 ### Technical
 
 - Version 0.9.16 started (VLC_REDESIGN_VERSION).

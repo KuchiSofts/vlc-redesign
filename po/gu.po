@@ -40395,9 +40395,9 @@ msgstr "સ્કોર: %1/5  ડાઉનલોડ: %2"
 msgid "Classic Volume"
 msgstr "ક્લાસિક અવાજ"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "ક્લાસિક અવાજ સ્લાઇડરના રંગો નક્કી કરો"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "રેડિયો"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."
@@ -40407,17 +40407,9 @@ msgstr "આ નેટવર્કથી GitHubને ઘણી વાર પૂ�
 msgid "GitHub was asked too often from this network. Try again later."
 msgstr "આ નેટવર્કથી GitHubને ઘણી વાર પૂછવામાં આવ્યું. પછીથી ફરી પ્રયાસ કરો."
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"ક્લાસિક અવાજ સ્લાઇડરના રંગો નક્કી કરો\n"
-"';' વડે અલગ કરેલી 12 સંખ્યાઓ આપીને\n"
-"મૂળભૂત: '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"વિકલ્પ: '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "દરેક બાર ફક્ત સ્ક્રીનની તેની પોતાની ધાર પાસે જ બતાવો"
 
 #: modules/gui/qt/util/redesign_updater.cpp:1635
 msgid ""

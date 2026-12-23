@@ -29,15 +29,19 @@ import VLC.Network
 Widgets.PageLoader {
     id: root
 
+    // the service this page is for ("radio"), its root the page's; "" for the list of the services
+    property string service: ""
+
     pageModel: [{
         name: "all",
-        default: true,
+        default: service === "",
         component: serviceSourceComponent
     }, {
         name: "services_manage",
         component: serviceManageComponent
     }, {
         name: "source_root",
+        default: service !== "",
         component: sourceRootComponent
     }, {
         name: "source_browse",
@@ -52,7 +56,12 @@ Widgets.PageLoader {
     property bool enableEndFade: true
 
     function _showServiceHome(reason) {
-        History.push([...root.pagePrefix, "all"], reason)
+        if (service !== "" && pageName === "source_root")
+            currentItem?.positionContentAtBeginning?.() // (there already: no second one in the history)
+        else if (service !== "")
+            _showServiceRoot(service, reason)
+        else
+            History.push([...root.pagePrefix, "all"], reason)
     }
 
     function _showServiceManage(reason) {
@@ -133,6 +142,7 @@ Widgets.PageLoader {
 
                 ctx: MainCtx
                 sd_source: NetworkDeviceModel.CAT_INTERNET
+                source_name: root.service
 
                 searchPattern: sourceRootPage.search.pattern
                 sortOrder: sourceRootPage.sort.order

@@ -117,6 +117,7 @@
 		534D28B42DB2B3C0006869CD /* NSTableCellView+VLCAdditions.m in Sources */ = {isa = PBXBuildFile; fileRef = 534D28B32DB2B3C0006869CD /* NSTableCellView+VLCAdditions.m */; };
 		534E73E229D2EDB1009982DE /* VLCBookmarksTableViewDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 534E73E129D2EDB1009982DE /* VLCBookmarksTableViewDelegate.m */; };
 		534E73E529D2FF07009982DE /* VLCBookmark.m in Sources */ = {isa = PBXBuildFile; fileRef = 534E73E429D2FF07009982DE /* VLCBookmark.m */; };
+		EB26C2CA5CE143D7BE5ACF48 /* PIPVoutViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 707460CE07C640D9ADF15D8F /* PIPVoutViewController.m */; };
 		534E8E3A29A06325009503F8 /* VLCMainVideoViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 534E8E3929A06325009503F8 /* VLCMainVideoViewController.m */; };
 		7A6EFFEC2026101100000003 /* VLCVisualEffectView.m in Sources */ = {isa = PBXBuildFile; fileRef = 7A6EFFEC2026101100000002 /* VLCVisualEffectView.m */; };
 		535053EE2B610C3400D7EAF2 /* VLCLoadingOverlayView.m in Sources */ = {isa = PBXBuildFile; fileRef = 535053ED2B610C3400D7EAF2 /* VLCLoadingOverlayView.m */; };
@@ -446,6 +447,8 @@
 		534E73E329D2FF07009982DE /* VLCBookmark.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLCBookmark.h; sourceTree = "<group>"; };
 		534E73E429D2FF07009982DE /* VLCBookmark.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VLCBookmark.m; sourceTree = "<group>"; };
 		534E8E3729A04F95009503F8 /* VLCMainVideoView.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = VLCMainVideoView.xib; sourceTree = "<group>"; };
+		3F7D03EFB9524E8E9F157D0E /* PIPVoutViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PIPVoutViewController.h; sourceTree = "<group>"; };
+		707460CE07C640D9ADF15D8F /* PIPVoutViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PIPVoutViewController.m; sourceTree = "<group>"; };
 		534E8E3829A06325009503F8 /* VLCMainVideoViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLCMainVideoViewController.h; sourceTree = "<group>"; };
 		534E8E3929A06325009503F8 /* VLCMainVideoViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VLCMainVideoViewController.m; sourceTree = "<group>"; };
 		7A6EFFEC2026101100000001 /* VLCVisualEffectView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLCVisualEffectView.h; sourceTree = "<group>"; };
@@ -865,7 +868,10 @@
 		6BF093F81EE0182B0049D8B0 /* VLCTimeField.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = VLCTimeField.m; sourceTree = "<group>"; };
 		6BF557CF1E4E0E2500C03C9D /* VLCPauseTemplate.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; name = VLCPauseTemplate.pdf; path = "Button-Icons/VLCPauseTemplate.pdf"; sourceTree = "<group>"; };
 		6BF56C3D1FCF00AF004A411A /* audiotoolbox_midi.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = audiotoolbox_midi.c; path = ../../../modules/codec/audiotoolbox_midi.c; sourceTree = "<group>"; };
-		6CEA55642C6BA1BE00CCC2E7 /* PIPSPI.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PIPSPI.h; sourceTree = "<group>"; };
+		C3195541DE24499295AAFBBD /* PIPPlaybackState.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PIPPlaybackState.h; sourceTree = "<group>"; };
+		A7D27CEF49C34452BADE0C75 /* PIPMutablePlaybackState.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PIPMutablePlaybackState.h; sourceTree = "<group>"; };
+		6CEA55642C6BA1BE00CCC2E7 /* PIPViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PIPViewController.h; sourceTree = "<group>"; };
+		B15B86EA69934871BC5FE38C /* PIPViewControllerDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PIPViewControllerDelegate.h; sourceTree = "<group>"; };
 		6D5808A088720BC2986BC910 /* VLCLibrarySearchProvider.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLCLibrarySearchProvider.h; sourceTree = "<group>"; };
 		70A680A6C14EB22B21A841EB /* NSMenuItem+VLCAdditions.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "NSMenuItem+VLCAdditions.h"; sourceTree = "<group>"; };
 		73D8654B37CD0BB7DF30F6E8 /* VLCLibraryHeaderCell.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VLCLibraryHeaderCell.m; sourceTree = "<group>"; };
@@ -1324,6 +1330,8 @@
 		1C1ED5052204AA5800811EC0 /* video */ = {
 			isa = PBXGroup;
 			children = (
+				3F7D03EFB9524E8E9F157D0E /* PIPVoutViewController.h */,
+				707460CE07C640D9ADF15D8F /* PIPVoutViewController.m */,
 				534E8E3829A06325009503F8 /* VLCMainVideoViewController.h */,
 				534E8E3929A06325009503F8 /* VLCMainVideoViewController.m */,
 				A42F100229F9785C00F13460 /* VLCLyricEntry.h */,
@@ -2231,7 +2239,10 @@
 		6CEA55632C6BA14300CCC2E7 /* private */ = {
 			isa = PBXGroup;
 			children = (
-				6CEA55642C6BA1BE00CCC2E7 /* PIPSPI.h */,
+				C3195541DE24499295AAFBBD /* PIPPlaybackState.h */,
+				A7D27CEF49C34452BADE0C75 /* PIPMutablePlaybackState.h */,
+				6CEA55642C6BA1BE00CCC2E7 /* PIPViewController.h */,
+				B15B86EA69934871BC5FE38C /* PIPViewControllerDelegate.h */,
 			);
 			path = private;
 			sourceTree = "<group>";
@@ -2668,6 +2679,7 @@
 				3D46D70D2E1C023F00741E96 /* VLCLibraryRatingIndicator.m in Sources */,
 				537040DF2DD848440030ABF5 /* VLCPlaybackEndViewController.m in Sources */,
 				7DE7232E22A51F8D00D72616 /* VLCPositionFormatter.m in Sources */,
+				EB26C2CA5CE143D7BE5ACF48 /* PIPVoutViewController.m in Sources */,
 				534E8E3A29A06325009503F8 /* VLCMainVideoViewController.m in Sources */,
 				531062112CE1CB520087F863 /* VLCLibraryHomeViewActionsView.m in Sources */,
 				536EFBF5295BCB8300F4CB13 /* VLCLibraryUIUnits.m in Sources */,

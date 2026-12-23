@@ -9479,21 +9479,13 @@ msgstr ""
 "qml ডিবাগারের অপশন নির্ধারণ করুন (দেখুন http://doc.qt.io/qt-5/qtquick-"
 "debugging.html#starting-applications)"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "ক্লাসিক ভলিউম স্লাইডারের রং নির্ধারণ করুন"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "রেডিও"
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"ক্লাসিক ভলিউম স্লাইডারের রং নির্ধারণ করুন\n"
-"';' দিয়ে আলাদা করা ১২টি সংখ্যা দিয়ে\n"
-"ডিফল্ট: '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"বিকল্প হতে পারে: '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "প্রতিটি বার শুধু স্ক্রিনে তার নিজের প্রান্তের কাছে দেখান"
 
 #: modules/gui/qt/qt.cpp:252
 msgid ""

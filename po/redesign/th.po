@@ -9369,21 +9369,13 @@ msgstr ""
 "ตั้งตัวเลือกสำหรับตัวดีบั๊ก qml (ดู http://doc.qt.io/qt-5/qtquick-"
 "debugging.html#starting-applications)"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "กำหนดสีของแถบเลื่อนระดับเสียงแบบคลาสสิก"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "วิทยุ"
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"กำหนดสีของแถบเลื่อนระดับเสียงแบบคลาสสิก\n"
-"โดยระบุตัวเลข 12 ตัวคั่นด้วย ';'\n"
-"ค่าเริ่มต้นคือ '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"ทางเลือกอื่นอาจเป็น '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "แสดงแต่ละแถบเฉพาะเมื่ออยู่ใกล้ขอบจอของแถบนั้น"
 
 #: modules/gui/qt/qt.cpp:252
 msgid ""

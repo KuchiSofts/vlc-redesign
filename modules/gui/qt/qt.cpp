@@ -278,10 +278,6 @@ static void ShowDialog   ( intf_thread_t *, int, int, intf_dialog_args_t * );
         "the recent items played in the player." )
 
 #define SLIDERCOL_TEXT N_( "Define the colors of the legacy volume slider" )
-#define SLIDERCOL_LONGTEXT N_( "Define the colors of the legacy volume slider\n" \
-                       "By specifying the 12 numbers separated by a ';'\n" \
-            "Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n" \
-            "An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'")
 
 #define QT_MODE_TEXT N_( "Selection of the starting mode and look" )
 #define QT_MODE_LONGTEXT N_( "Start VLC with:\n" \
@@ -294,6 +290,9 @@ static void ShowDialog   ( intf_thread_t *, int, int, intf_dialog_args_t * );
 #define QT_FULLSCREEN_LONGTEXT N_( "Show the playback controls in fullscreen when the " \
     "mouse moves. Off, only the keyboard shows them (the I key). The skins read it " \
     "for their fullscreen controller too." )
+/* The top bar at the top edge, the controls at the bottom one, nothing in
+ * between (discussion #388, MainCtx::fullscreenEdgeBars) */
+#define QT_FS_EDGE_BARS_TEXT N_( "Show each bar only near its edge of the screen" )
 /* What a key bound to an action shows in fullscreen (issue #72): the
  * controls, as before, or the player's own short feedback instead
  * (MainCtx::fsShortcutFeedback, ShortcutFeedback.qml) */
@@ -507,6 +506,7 @@ vlc_module_begin ()
               TITLE_LONGTEXT )
     add_bool( "qt-fs-controller", true, QT_FULLSCREEN_TEXT,
               QT_FULLSCREEN_LONGTEXT )
+    add_bool( "qt-fs-edge-bars", false, QT_FS_EDGE_BARS_TEXT, nullptr )
     /* 0 the controls (as before), 1 the progress line and the message, 2
      * the message only */
     add_integer( "qt-fs-shortcut-feedback", 0, QT_FS_SHORTCUT_TEXT,
@@ -577,7 +577,7 @@ vlc_module_begin ()
               ERROR_LONGTEXT )
 
     add_string( "qt-slider-colours", "153;210;153;20;210;20;255;199;15;245;39;29",
-                SLIDERCOL_TEXT, SLIDERCOL_LONGTEXT )
+                SLIDERCOL_TEXT, nullptr )
 
     add_bool( "qt-privacy-ask", true, PRIVACY_TEXT, nullptr )
         change_private ()

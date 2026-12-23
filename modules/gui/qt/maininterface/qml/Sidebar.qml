@@ -62,6 +62,9 @@ SideNavigationPane {
             name: "tv",
             url: "qrc:///qt/qml/VLC/Network/TvDisplay.qml"
         }, {
+            name: "radio",
+            url: "qrc:///qt/qml/VLC/Network/RadioDisplay.qml"
+        }, {
             name: "mlsettings",
             url: "qrc:///qt/qml/VLC/MediaLibrary/MLFoldersSettings.qml"
         }, {

@@ -39645,9 +39645,9 @@ msgstr "Үнэлгээ: %1/5  Татсан: %2"
 msgid "Classic Volume"
 msgstr "Сонгодог дууны хэмжээ"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "Дууны хэмжээний сонгодог гулсуурын өнгийг тодорхойлох"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "Радио"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."
@@ -39657,17 +39657,9 @@ msgstr "Энэ сүлжээнээс GitHub-аас хэт олон удаа ас�
 msgid "GitHub was asked too often from this network. Try again later."
 msgstr "Энэ сүлжээнээс GitHub-аас хэт олон удаа асуусан байна. Дараа дахин оролдоно уу."
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"Дууны хэмжээний сонгодог гулсуурын өнгийг тодорхойлох\n"
-"';'-ээр тусгаарласан 12 тоог зааж\n"
-"Анхдагч: '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"Өөр хувилбар: '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "Самбар бүрийг зөвхөн дэлгэцийн өөрийн ирмэгийн ойролцоо харуулах"
 
 #: modules/gui/qt/util/redesign_updater.cpp:1635
 msgid ""

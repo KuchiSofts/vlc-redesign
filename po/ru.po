@@ -41007,25 +41007,17 @@ msgstr "Не удаётся переместить этот файл в корз
 msgid "Classic Volume"
 msgstr "Классическая громкость"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "Задать цвета классического регулятора громкости"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "Радио"
 
 #: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:587
 msgid "The library has no folders yet"
 msgstr "В медиатеке пока нет папок"
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"Задать цвета классического регулятора громкости\n"
-"Укажите 12 чисел, разделённых символом ';'\n"
-"По умолчанию: '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"Возможный вариант: '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "Показывать каждую панель только у её края экрана"
 
 #: modules/gui/qt/util/redesign_updater.cpp:1635
 msgid ""

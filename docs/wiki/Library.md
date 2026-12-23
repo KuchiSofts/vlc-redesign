@@ -21,6 +21,7 @@ how far, and how often.
 | **Playlists** | Every playlist, of videos and of songs. |
 | **Recent** | The media played last, videos and songs together. |
 | **TV** | The channels of your IPTV sources and their guide, while the Live TV add-on is on (new in 0.4.0): see [Live TV](Live-TV). |
+| **Radio** | The internet radio stations of Radio Browser, by country (new in 0.9.17): see [Radio](#radio). |
 | **Add item** (**+**) | Opens files to play (as <kbd>Ctrl</kbd>+<kbd>O</kbd>). |
 
 - While the library reads its folders, a progress bar shows under the entries (*Scanning …*, *Indexing Medias
@@ -81,13 +82,19 @@ The pages of Music have a compact header: the page's name, then the list or grid
 
 The Network page lists **Folders**, **Computer** (the drives of this PC), **Devices** and **Network** (the shares
 found on the local network; *No network shares found* when there are none), and at the end **Services ›**: VLC's
-internet services, Radio Browser among them. A place opens as a folder, with a path
+internet services. A place opens as a folder, with a path
 of breadcrumbs. The header of a folder has **Add to medialibrary**, or **Remove from medialibrary** when it is in
 the library already.
 
 To play a stream: **⋯ → Open Network Stream** (<kbd>Ctrl</kbd>+<kbd>N</kbd>). Put one link per line to open several
 at once, optionally saved as a playlist. Only links and paths are taken; the dialog says which word is not one.
 Network access is set in [Settings: Network](Settings-Network).
+
+## Radio
+
+**Radio** in the sidebar, under TV (new in 0.9.17), has the internet radio stations of
+[Radio Browser](https://www.radio-browser.info/) by country: open a country, then a station. In the Android and
+Samsung TV apps you choose your countries once, and the page lists their stations with their logos and genres.
 
 ## Playlists
 

@@ -41670,9 +41670,9 @@ msgstr "Βαθμολογία: %1/5  Λήψεις: %2"
 msgid "Classic Volume"
 msgstr "Κλασική ένταση ήχου"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "Ορισμός των χρωμάτων του κλασικού ρυθμιστικού έντασης"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "Ραδιόφωνο"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."
@@ -41682,17 +41682,9 @@ msgstr "Έγιναν πάρα πολλά αιτήματα στο GitHub από �
 msgid "GitHub was asked too often from this network. Try again later."
 msgstr "Έγιναν πάρα πολλά αιτήματα στο GitHub από αυτό το δίκτυο. Δοκιμάστε ξανά αργότερα."
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"Ορισμός των χρωμάτων του κλασικού ρυθμιστικού έντασης\n"
-"Δίνοντας τους 12 αριθμούς χωρισμένους με ';'\n"
-"Προεπιλογή: '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"Μια εναλλακτική μπορεί να είναι '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "Εμφάνιση κάθε γραμμής μόνο κοντά στη δική της άκρη της οθόνης"
 
 #: modules/gui/qt/util/redesign_updater.cpp:1635
 msgid ""

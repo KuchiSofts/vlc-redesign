@@ -40794,25 +40794,17 @@ msgstr "このファイルはごみ箱に移動できません。完全に削除
 msgid "Classic Volume"
 msgstr "クラシック音量"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "クラシック音量スライダーの色を指定"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "ラジオ"
 
 #: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:587
 msgid "The library has no folders yet"
 msgstr "ライブラリにはまだフォルダーがありません"
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"クラシック音量スライダーの色を指定\n"
-"';' で区切った 12 個の数値で指定します\n"
-"既定値は '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"別の例: '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "各バーを画面のそれぞれの端の近くでのみ表示する"
 
 #: modules/gui/qt/util/redesign_updater.cpp:1635
 msgid ""

@@ -1,5 +1,5 @@
 /*****************************************************************************
- * PIPSPI.h: Picture in Picture private API
+ * PIPViewControllerDelegate.h: Picture in Picture private API
  *****************************************************************************
  * Copyright (C) 2024 VLC authors and VideoLAN
  *
@@ -20,22 +20,11 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
  *****************************************************************************/
 
+#import <Foundation/Foundation.h>
+
 NS_ASSUME_NONNULL_BEGIN
 
-@protocol PIPViewControllerDelegate;
-
-@interface PIPViewController : NSViewController
-
-@property (nonatomic, weak, nullable) id<PIPViewControllerDelegate> delegate;
-@property (nonatomic, weak, nullable) NSWindow *replacementWindow;
-@property (nonatomic) NSRect replacementRect;
-@property (nonatomic) bool playing;
-@property (nonatomic) bool userCanResize;
-@property (nonatomic) NSSize aspectRatio;
-
-- (void)presentViewControllerAsPictureInPicture:(NSViewController *)viewController;
-
-@end
+@class PIPViewController;
 
 @protocol PIPViewControllerDelegate <NSObject>
 @optional
@@ -45,6 +34,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)pipActionPlay:(PIPViewController *)pip;
 - (void)pipActionPause:(PIPViewController *)pip;
 - (void)pipActionStop:(PIPViewController *)pip;
+- (void)pipAction:(PIPViewController *)pip skipInterval:(NSTimeInterval)interval;
 @end
 
 NS_ASSUME_NONNULL_END

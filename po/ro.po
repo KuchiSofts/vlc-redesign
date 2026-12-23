@@ -40704,9 +40704,9 @@ msgstr "Scor: %1/5  Descărcări: %2"
 msgid "Classic Volume"
 msgstr "Volum clasic"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "Definește culorile glisorului de volum clasic"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "Radio"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."
@@ -40716,17 +40716,9 @@ msgstr "GitHub a fost interogat prea des din această rețea. Încercați din no
 msgid "GitHub was asked too often from this network. Try again later."
 msgstr "GitHub a fost interogat prea des din această rețea. Încercați din nou mai târziu."
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"Definește culorile glisorului de volum clasic\n"
-"Indicând cele 12 numere separate prin ';'\n"
-"Implicit este '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"O alternativă poate fi '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "Afișează fiecare bară doar lângă marginea ei de ecran"
 
 #: modules/gui/qt/util/redesign_updater.cpp:1635
 msgid ""

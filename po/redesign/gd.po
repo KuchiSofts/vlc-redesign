@@ -9801,21 +9801,13 @@ msgstr ""
 "suidhich na roghainnean airson dì-bhugaire qml (faic http://doc.qt.io/qt-5/"
 "qtquick-debugging.html#starting-applications)"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "Suidhich dathan an t-sleamhnachain chlasaigich airson àirde na fuaime"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "Rèidio"
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"Suidhich dathan an t-sleamhnachain chlasaigich airson àirde na fuaime\n"
-"Leis na 12 àireamhan air an sgaradh le ';'\n"
-"'S e seo a' bhun-roghainn: '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"Roghainn eile: '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "Seall gach bàr dìreach faisg air an oir aige fhèin dhen sgrìn"
 
 #: modules/gui/qt/qt.cpp:252
 msgid ""

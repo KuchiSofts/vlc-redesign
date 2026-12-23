@@ -40072,9 +40072,9 @@ msgstr "Sgôr: %1/5  Llwythi i lawr: %2"
 msgid "Classic Volume"
 msgstr "Uchder Sain Clasurol"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "Diffinio lliwiau'r llithrydd uchder sain clasurol"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "Radio"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."
@@ -40084,17 +40084,9 @@ msgstr "Gofynnwyd i GitHub yn rhy aml o'r rhwydwaith hwn. Rhowch gynnig arall ar
 msgid "GitHub was asked too often from this network. Try again later."
 msgstr "Gofynnwyd i GitHub yn rhy aml o'r rhwydwaith hwn. Rhowch gynnig arall yn nes ymlaen."
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"Diffinio lliwiau'r llithrydd uchder sain clasurol\n"
-"Drwy roi'r 12 rhif wedi'u gwahanu gan ';'\n"
-"Y rhagosodiad yw '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"Gallai dewis arall fod '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "Dangos pob bar dim ond ger ei ymyl ef o'r sgrin"
 
 #: modules/gui/qt/util/redesign_updater.cpp:1635
 msgid ""

@@ -39759,9 +39759,9 @@ msgstr "Einkunn: %1/5  Niðurhöl: %2"
 msgid "Classic Volume"
 msgstr "Klassískur hljóðstyrkur"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "Skilgreina liti klassíska hljóðstyrkssleðans"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "Útvarp"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."
@@ -39771,17 +39771,9 @@ msgstr "Of oft var leitað til GitHub frá þessu neti. Reyndu aftur eftir %1."
 msgid "GitHub was asked too often from this network. Try again later."
 msgstr "Of oft var leitað til GitHub frá þessu neti. Reyndu aftur síðar."
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"Skilgreina liti klassíska hljóðstyrkssleðans\n"
-"Með því að gefa upp 12 tölur aðskildar með ';'\n"
-"Sjálfgefið er '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"Annar kostur gæti verið '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "Sýna hvora stiku aðeins nálægt sinni brún skjásins"
 
 #: modules/gui/qt/util/redesign_updater.cpp:1635
 msgid ""

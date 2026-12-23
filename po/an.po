@@ -47205,6 +47205,10 @@ msgstr ""
 msgid "Show a time scale on the seek bar"
 msgstr ""
 
+#: modules/gui/qt/qt.cpp
+msgid "Show each bar only near its edge of the screen"
+msgstr ""
+
 #: modules/gui/qt/iptv/iptv_addon.cpp
 msgid ""
 "its link and password cannot be read: unlock the keystore, or enter them "

@@ -9537,21 +9537,13 @@ msgstr ""
 "tetapkan pilihan untuk penyahpepijat qml (lihat http://doc.qt.io/qt-5/"
 "qtquick-debugging.html#starting-applications)"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "Tentukan warna penggelongsor volum klasik"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "Radio"
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"Tentukan warna penggelongsor volum klasik\n"
-"Dengan menyatakan 12 nombor yang dipisahkan oleh ';'\n"
-"Lalainya ialah '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"Alternatifnya boleh jadi '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "Tunjukkan setiap bar hanya berhampiran tepi skrinnya"
 
 #: modules/gui/qt/qt.cpp:252
 msgid ""

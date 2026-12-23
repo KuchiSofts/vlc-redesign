@@ -220,6 +220,16 @@ option('libva',
     value: 'auto',
     description: 'VAAPI GPU decoding support (libVA)')
 
+option('vdpau',
+    type: 'feature',
+    value: 'auto',
+    description: 'VDPAU hardware acceleration with X11')
+
+option('gst-decode',
+    type: 'feature',
+    value: 'auto',
+    description: 'GStreamer video decoding and conversion')
+
 option('omxil',
     type: 'boolean',
     value: false,
@@ -239,6 +249,11 @@ option('alsa',
     type : 'feature',
     value : 'auto',
     description : 'Enable/disable ALSA support')
+
+option('jack',
+    type: 'feature',
+    value: 'auto',
+    description: 'JACK audio input and output')
 
 option('pipewire',
     type : 'feature',
@@ -330,6 +345,11 @@ option('vorbis',
     value : 'auto',
     description : 'Enable/disable vorbis support')
 
+option('tremor',
+    type: 'feature',
+    value: 'disabled',
+    description: 'Fixed-point Vorbis decoding with Tremor')
+
 option('vsxu',
     type : 'feature',
     value : 'auto',
@@ -343,7 +363,7 @@ option('x265',
 option('x264',
     type : 'feature',
     value : 'auto',
-    description : 'Enable/disable libx264 support')
+    description : 'H.264 encoding with libx264 (8-bit and 10-bit)')
 
 option('x262',
     type : 'feature',
@@ -553,7 +573,7 @@ option('aribsub',
 option('telx',
     type : 'feature',
     value : 'auto',
-    description : 'Teletext decoding support (conflicting with zvbi, default enabled if zvbi is absent)')
+    description : 'Built-in Teletext subtitle decoder')
 
 option('zvbi',
     type : 'feature',
@@ -577,7 +597,7 @@ option('libplacebo',
 
 option('gles2',
     type : 'feature',
-    value : 'disabled',
+    value : 'auto',
     description : 'GLES2 support')
 
 option('lua',
@@ -867,13 +887,8 @@ option('wix',
        description: 'Generate WIX files to create Windows MSI installer')
 
 # TODO: Missing rpi-omxil
-# TODO: Missing gst-decode
 # TODO: Missing libva
-# TODO: Missing tremor
-# TODO: Missing x26410b
-# TODO: Missing vdpau
 # TODO: Missing mmal
-# TODO: Missing jack
 # TODO: Missing opensles
 # TODO: Missing qt-qml-cache
 # TODO: Missing qt-qml-debug

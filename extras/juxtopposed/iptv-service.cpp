@@ -1146,17 +1146,65 @@ void testOnePromptPerAction(const QString& dir)
         CHECK(!tv.ask(updateOf("x1", typed)).contains(QLatin1String("error")));
         CHECK(again() == 2 && host.secretCalls(QStringLiteral("store")).isEmpty());
         CHECK(fileOf(path).contains("typed") && fileOf(path).contains("guidesUnread"));
+        // two guides of it typed again too, then removed, one on its page: the keystore has both still
+        QJsonObject guided = typed;
+        guided.insert(QStringLiteral("epg"), QJsonArray { QStringLiteral("https://epg.example/x.xml?token=t7"), QStringLiteral("https://epg.example/y.xml?token=t8") });
+        CHECK(!tv.ask(updateOf("x1", guided)).contains(QLatin1String("error")));
+        CHECK(!tv.ask(opOf("removeGuide", "x1", { { QStringLiteral("guide"), QString::fromLatin1(QCryptographicHash::hash("https://epg.example/x.xml?token=t7", QCryptographicHash::Sha1).toHex().left(16)) } })).contains(QLatin1String("error")));
+        guided.insert(QStringLiteral("epg"), QJsonArray());
+        CHECK(!tv.ask(updateOf("x1", guided)).contains(QLatin1String("error")));
+        CHECK(!fileOf(path).contains("token=t7") && !fileOf(path).contains("token=t8") && fileOf(path).contains("epgGone"));
+        // one more removed, and typed again: kept
+        for (const bool there : { true, false, true })
+        {
+            guided.insert(QStringLiteral("epg"), there ? QJsonArray { QStringLiteral("https://epg.example/z.xml?token=t6") } : QJsonArray());
+            CHECK(!tv.ask(updateOf("x1", guided)).contains(QLatin1String("error")));
+        }
     }
     // the keystore opens at a later start: its guides and its server's login are still that source's
     {
         FakeHost host;
         host.hasKeystore = true;
-        host.putSecret(QStringLiteral("x1"), R"({"url":"","password":"p1","key":"","epg":["https://epg.example/g.xml?token=t9"],"server":"http://a:b@panel.example"})");
+        host.putSecret(QStringLiteral("x1"), R"({"url":"","password":"p1","key":"","epg":["https://epg.example/x.xml?token=t7","https://epg.example/g.xml?token=t9","https://epg.example/y.xml?token=t8","https://epg.example/z.xml?token=t6"],"server":"http://a:b@panel.example"})");
         Tv tv(host, dir);
         CHECK(waitFor([&]() { return !fileOf(path).contains("typed"); }));
         const QJsonObject s = tv.ask(opOf("getSource", "x1")).value(QLatin1String("source")).toObject();
         CHECK(s.value(QLatin1String("password")).toString() == QLatin1String("typed") && s.value(QLatin1String("server")).toString().contains(QLatin1String("a:b@")));
         CHECK(QJsonDocument(s).toJson().contains("token=t9") && !fileOf(path).contains("guidesUnread") && !fileOf(path).contains("token=t9"));
+        // (those removed meanwhile stay removed, in the keystore too)
+        CHECK(s.value(QLatin1String("epg")).toArray().size() == 2 && !fileOf(path).contains("epgGone"));
+        CHECK(QJsonDocument(s).toJson().contains("token=t6"));
+        CHECK(host.secretOf(QStringLiteral("x1")).value(QLatin1String("epg")).toArray().size() == 2);
+    }
+    // the last guide of a file an older version wrote, removed while the
+    // keystore is locked: not back after two more starts, one of them locked too
+    {
+        const QString own = dir + QStringLiteral("/older"), file = own + QStringLiteral("/data/sources.json");
+        const QByteArray guide = "https://epg.example/x.xml?token=t7";
+        const auto remove = [&](Tv& tv) {
+            return !tv.ask(opOf("removeGuide", "m1", { { QStringLiteral("guide"), QString::fromLatin1(QCryptographicHash::hash(guide, QCryptographicHash::Sha1).toHex().left(16)) } })).contains(QLatin1String("error"));
+        };
+        CHECK(QDir().mkpath(own + QStringLiteral("/data")) && writeFile(file, R"({"version":1,"sources":[{"id":"m1","kind":"m3u","name":"One","keystore":true,"epg":[")" + guide + R"("]}]})"));
+        const QByteArray kept = R"({"url":"https://lists.example/1.m3u?token=t1","password":"","key":"","epg":[")" + guide + R"("]})";
+        for (int start = 0; start < 2; ++start)
+        {
+            FakeHost host;
+            host.hasKeystore = host.locked = host.refusesStores = true;
+            host.putSecret(QStringLiteral("m1"), kept);
+            Tv tv(host, own);
+            CHECK(waitFor([&]() { return tv.status(QStringLiteral("m1")).value(QLatin1String("error")).toString() == closed; }));
+            if (start == 0)
+                CHECK(remove(tv));
+            CHECK(!tv.ask(opOf("enableSource", "m1", { { QStringLiteral("enabled"), start == 0 } })).contains(QLatin1String("error")));
+            CHECK(!fileOf(file).contains("token=t7") && fileOf(file).contains("epgGone"));
+        }
+        FakeHost host;
+        host.hasKeystore = true;
+        host.putSecret(QStringLiteral("m1"), kept);
+        Tv tv(host, own);
+        CHECK(waitFor([&]() { return host.secretOf(QStringLiteral("m1")).value(QLatin1String("epg")).toArray().isEmpty() && !fileOf(file).contains("epgGone"); }, 4000));
+        const QJsonObject s = tv.ask(opOf("getSource", "m1")).value(QLatin1String("source")).toObject();
+        CHECK(s.value(QLatin1String("url")).toString().endsWith(QLatin1String("token=t1")) && s.value(QLatin1String("epg")).toArray().isEmpty());
     }
     // the same with a wallet (KWallet: closed, it is no keystore at all): one dialog
     {
@@ -1205,7 +1253,6 @@ void testOnePromptPerAction(const QString& dir)
         std::this_thread::sleep_for(std::chrono::milliseconds(300));
         CHECK(host.secretOf(QStringLiteral("m1")).value(QLatin1String("epg")).toArray().size() == 1);
         CHECK(tv.ask(opOf("getSource", "m1")).value(QLatin1String("source")).toObject().value(QLatin1String("epg")).toArray().size() == 1);
-        host.onStore = {};
     }
     // the move of two sources an older version left in the file: asked once
     const QString moved = dir + QStringLiteral("/move"), file = moved + QStringLiteral("/data/sources.json");
@@ -1227,21 +1274,23 @@ void testOnePromptPerAction(const QString& dir)
 void testNewSourceSaved(const QString& dir)
 {
     const QString path = dir + QStringLiteral("/data/sources.json");
-    FakeHost host;
-    host.hasKeystore = true;
-    Tv tv(host, dir);
+    // (what the store's callback uses outlives the service: its worker may
+    // still be in it)
     std::atomic<int> asked { 0 };
     std::atomic<bool> renamed { false };
     std::thread other;
     QString first;
+    FakeHost host;
+    host.hasKeystore = true;
+    Tv tv(host, dir);
     host.onStore = [&](const QString&) {
         // (as the keystore is asked: nothing of the new one in the file yet)
         const QByteArray file = QFile::exists(path) ? fileOf(path) : QByteArray();
-        if (asked++ == 0)
-        {
+        const int before = asked++;
+        if (before == 0)
             CHECK(!file.contains("lists.example"));
+        if (before != 1)
             return;
-        }
         // (from another thread: one that needed the keystore would wait for this store)
         other = std::thread([&]() {
             const QJsonObject page { { QStringLiteral("kind"), QStringLiteral("m3u") }, { QStringLiteral("name"), QStringLiteral("Renamed") },
@@ -1257,8 +1306,7 @@ void testNewSourceSaved(const QString& dir)
           && !fileOf(path).contains("token=t1"));
     const QString second = tv.add(m3uSource(QStringLiteral("https://other.example/2.m3u?token=t2")));
     other.join();
-    CHECK(asked == 2 && fileOf(path).contains("other.example") && !fileOf(path).contains("token=t2"));
-    host.onStore = {};
+    CHECK(asked >= 2 && fileOf(path).contains("other.example") && !fileOf(path).contains("token=t2"));
 }
 
 // The secrets are in the file or in the keystore at every moment (VLC may end

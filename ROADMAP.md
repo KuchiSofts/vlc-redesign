@@ -10,7 +10,7 @@ Issues with a 👍 from many people move up this list.
 
 Status: ✅ done · 🟡 waiting for the reporter · 🔨 in progress · 📋 to do · 💡 idea
 
-**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-0917-and-after) ·
+**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-0918-and-after) ·
 [Each platform](#each-platform) · [Released versions](#released-versions) · [Staying close to VLC](#staying-close-to-vlc)
 
 The full plan, with every Figma frame, its status and the design tokens, is the
@@ -18,21 +18,21 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-23, 0.9.17 started; 0.9.16 published, a full release with Android and the Samsung TV app: logins and tokens stay in the app; the Rust readers in every desktop package (Windows x64 and ARM64, macOS, Linux); VideoLAN's work up to 2026-12-22; 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-23, 0.9.17 published, a full release: Radio, a page of its own in every app; 0.9.16 published, a full release with Android and the Samsung TV app: logins and tokens stay in the app; the Rust readers in every desktop package (Windows x64 and ARM64, macOS, Linux); VideoLAN's work up to 2026-12-22; 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
-| **Windows x64** | ✅ released 0.9.16 | ██████████ 100 % | — fixes as the issues bring them |
-| **Windows on ARM64** | ✅ released 0.9.16 | ██████████ 100 % | a run by hand on a real ARM64 PC |
-| **Linux** (x86_64, ARM64) | ✅ released 0.9.16 | ██████████ 100 % | the Flatpak on Flathub |
-| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.16 | ██████████ 100 % | tests on a Mac by hand |
-| **Android** (phones) | ✅ released 0.9.16 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
-| **Android** (tablets) | ✅ released 0.9.16 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
-| **Android TV** | ✅ released 0.9.16 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
-| **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.16 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
+| **Windows x64** | ✅ released 0.9.17 | ██████████ 100 % | — fixes as the issues bring them |
+| **Windows on ARM64** | ✅ released 0.9.17 | ██████████ 100 % | a run by hand on a real ARM64 PC |
+| **Linux** (x86_64, ARM64) | ✅ released 0.9.17 | ██████████ 100 % | the Flatpak on Flathub |
+| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.17 | ██████████ 100 % | tests on a Mac by hand |
+| **Android** (phones) | ✅ released 0.9.17 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
+| **Android** (tablets) | ✅ released 0.9.17 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
+| **Android TV** | ✅ released 0.9.17 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
+| **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.17 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
 | **iPhone, iPad** | 💡 later | ░░░░░░░░░░ 0 % | after Android |
 
-## Next: 0.9.17 and after
+## Next: 0.9.18 and after
 
 - 📋 macOS: with *Play video inside main window* off, the video's own window opened behind the main one on
   the test Macs (a clip given at the start): to check with a file opened later, and to bring it to the front
@@ -40,10 +40,7 @@ Updated as the work moves (last: 2026-12-23, 0.9.17 started; 0.9.16 published, a
 - 🟡 VideoLAN's new audio channels (11 commits of 2026-12-19) are held back until three faults found in them
   are fixed upstream: the sound stays as in 0.9.12
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
-- 📋 Android: a list of internet radio stations to browse, as the desktop app has in Network, Services,
-  Radio Browser (discussion #381)
-- 📋 Full screen: the bottom bar only when the cursor goes to the bottom edge, the top bar only when it goes to
-  the top edge, as a setting, off by default; today any mouse movement shows both (discussion #388)
+- 📋 The color of the logo, in the window and on the icons of media files, as a choice that updates keep (#397)
 - 📋 Reading text out of the picture (OCR), a button for the play bar (discussion #387): asked whether it
   means the text of a paused picture or picture subtitles turned into text
 - 🟡 The readers of other people's data in Rust, one at a time, each compared with the C++ it replaces: the zip
@@ -112,7 +109,7 @@ Android and Swift files made from them and a check on every pull request that th
 
 - ✅ Its own app (`org.kuchisofts.vlcredesign`, beside VLC): the design's Home, library, player and Customize
   Player, casting, effects, recording, subtitles in every script and right to left, Live TV, the tablet layout
-- ✅ An APK on the [release page](https://github.com/KuchiSofts/vlc-redesign/releases/tag/v0.9.16) (not on Google Play);
+- ✅ An APK on the [release page](https://github.com/KuchiSofts/vlc-redesign/releases/tag/v0.9.17) (not on Google Play);
   the app says when a new version is out
 - ✅ Android TV: every page in the design with the remote (0.5.3): the welcome, Settings, the video and music
   players, details, search, the folder and playlist pages, About
@@ -131,6 +128,19 @@ Android and Swift files made from them and a check on every pull request that th
 ## Released versions
 
 Newest first. Every change is in the [changelog](CHANGELOG.md).
+
+### 0.9.17 (2026-12-23)
+
+**A full release**: every package of every system, with Android 0.9.17 and the Samsung TV app 0.9.17:
+
+- ✅ Radio, a page of its own under TV in every app: internet radio by country, the stations of Radio Browser
+  (discussion #381)
+- ✅ Full screen: each bar only when the mouse is near its edge of the screen, a setting, off by default (discussion #388)
+- ✅ Live TV: catch-up works with playlists that write `catchup-type="append"` (#392)
+- ✅ macOS, Linux: the subtitle lines on the seek bar at the right time for a MicroDVD file (#393)
+- ✅ Live TV: a guide removed while the system's keyring is locked stays removed
+- ✅ Android: Live TV opens at once also when a source does not answer
+- ✅ VideoLAN's master merged up to `8804eb7c98` (2026-12-23)
 
 ### 0.9.16 (2026-12-23)
 

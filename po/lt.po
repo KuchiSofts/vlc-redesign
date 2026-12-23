@@ -40170,9 +40170,9 @@ msgstr "Įvertinimas: %1/5  Atsisiuntimai: %2"
 msgid "Classic Volume"
 msgstr "Klasikinis garsumas"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "Nustatyti klasikinio garsumo slankiklio spalvas"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "Radijas"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."
@@ -40182,17 +40182,9 @@ msgstr "Iš šio tinklo per dažnai kreiptasi į GitHub. Bandykite dar kartą po
 msgid "GitHub was asked too often from this network. Try again later."
 msgstr "Iš šio tinklo per dažnai kreiptasi į GitHub. Bandykite vėliau."
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"Nustatyti klasikinio garsumo slankiklio spalvas\n"
-"Nurodant 12 skaičių, atskirtų ';'\n"
-"Numatytasis: '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"Kitas variantas: '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "Rodyti kiekvieną juostą tik prie jos ekrano krašto"
 
 #: modules/gui/qt/util/redesign_updater.cpp:1635
 msgid ""

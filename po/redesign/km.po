@@ -9389,21 +9389,13 @@ msgstr ""
 "កំណត់ជម្រើសសម្រាប់កម្មវិធីបំបាត់កំហុស qml (មើល http://doc.qt.io/qt-5/qtquick-"
 "debugging.html#starting-applications)"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "កំណត់​ពណ៌​របស់​គ្រាប់​រំកិល​កម្រិត​សំឡេង​បុរាណ"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "វិទ្យុ"
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"កំណត់​ពណ៌​របស់​គ្រាប់​រំកិល​កម្រិត​សំឡេង​បុរាណ\n"
-"ដោយ​បញ្ជាក់​លេខ 12 ដែល​ខណ្ឌ​ដោយ ';'\n"
-"លំនាំដើម៖ '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"ជម្រើស​ផ្សេង៖ '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "បង្ហាញរបារនីមួយៗតែនៅជិតគែមអេក្រង់របស់វាប៉ុណ្ណោះ"
 
 #: modules/gui/qt/qt.cpp:252
 msgid ""

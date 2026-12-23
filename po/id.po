@@ -40510,9 +40510,9 @@ msgstr "Skor: %1/5  Unduhan: %2"
 msgid "Classic Volume"
 msgstr "Volume Klasik"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "Tentukan warna penggeser volume klasik"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "Radio"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."
@@ -40522,17 +40522,9 @@ msgstr "GitHub terlalu sering dihubungi dari jaringan ini. Coba lagi setelah %1.
 msgid "GitHub was asked too often from this network. Try again later."
 msgstr "GitHub terlalu sering dihubungi dari jaringan ini. Coba lagi nanti."
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"Tentukan warna penggeser volume klasik\n"
-"Dengan menyebutkan 12 angka yang dipisahkan oleh ';'\n"
-"Bawaannya adalah '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"Alternatifnya bisa '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "Tampilkan setiap bilah hanya di dekat tepi layarnya"
 
 #: modules/gui/qt/util/redesign_updater.cpp:1635
 msgid ""

@@ -156,8 +156,8 @@ FocusScope {
     // open now (the library off, the Live TV add-on off)
     function _startPage() {
         const pages = [["home"], ["video", "all"], ["music"], ["folders"], ["network"], ["tv"],
-                       ["video", "playlists"], ["home", "recent"]]
-        const library = [false, true, true, true, false, false, true, true]
+                       ["video", "playlists"], ["home", "recent"], ["radio"]]
+        const library = [false, true, true, true, false, false, true, true, false]
         const index = Number(MainCtx.settingValue("redesign/start-page", 0))
         if (!(index > 0 && index < pages.length))
             return ["home"]

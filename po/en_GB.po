@@ -44309,9 +44309,9 @@ msgstr "This file can't be moved to the Trash. Delete it permanently?"
 msgid "Classic Volume"
 msgstr "Classic Volume"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "Define the colours of the legacy volume slider"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp
 msgid "Clear the play queue when its window is closed"
@@ -44327,6 +44327,10 @@ msgstr ""
 
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
+msgstr ""
+
+#: modules/gui/qt/qt.cpp
+msgid "Show each bar only near its edge of the screen"
 msgstr ""
 
 #: modules/gui/qt/iptv/iptv_addon.cpp

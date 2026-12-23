@@ -30,6 +30,7 @@ libqt_plugin_la_RES = \
 	pixmaps/redesign/icons/grid/default.svg \
 	pixmaps/redesign/icons/new-folder/default.svg \
 	pixmaps/redesign/icons/tv/selected.svg \
+	pixmaps/redesign/icons/radio/selected.svg \
 	pixmaps/redesign/icons/queue/default.svg \
 	pixmaps/redesign/icons/link/default.svg \
 	pixmaps/redesign/icons/search/default.svg \
@@ -82,6 +83,7 @@ libqt_plugin_la_RES = \
 	pixmaps/redesign/icons/audio/active.svg \
 	pixmaps/redesign/icons/HDR/default.svg \
 	pixmaps/redesign/icons/tv/default.svg \
+	pixmaps/redesign/icons/radio/default.svg \
 	pixmaps/redesign/icons/wrench/default.svg \
 	pixmaps/redesign/icons/subtitles/default.svg \
 	pixmaps/redesign/icons/privacy/default.svg \
@@ -175,6 +177,7 @@ libqt_plugin_la_RES = \
 	pixmaps/redesign/icons/paint/active.svg \
 	pixmaps/redesign/icons/genre/default.svg \
 	pixmaps/redesign/icons/tv/active.svg \
+	pixmaps/redesign/icons/radio/active.svg \
 	pixmaps/redesign/icons/playback/active.svg \
 	pixmaps/redesign/icons/move/default.svg \
 	pixmaps/redesign/icons/bookmark/default.svg \
@@ -211,6 +214,7 @@ libqt_plugin_la_RES = \
 	pixmaps/redesign/music.svg \
 	pixmaps/redesign/network.svg \
 	pixmaps/redesign/tv.svg \
+	pixmaps/redesign/radio.svg \
 	pixmaps/redesign/settings.svg \
 	pixmaps/redesign/duo/add.svg \
 	pixmaps/redesign/duo/album.svg \

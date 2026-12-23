@@ -29,7 +29,8 @@ readonly property var items: ({
         // (#258) the sidebar's names of its pages
         "redesign/start-page": [qsTr("Startup"), qsTr("Start page"), "",
                                 { 0: qsTr("Home"), 1: qsTr("Videos"), 2: qsTr("Music"), 3: qsTr("Folders"),
-                                  4: qsTr("Network"), 5: qsTr("TV"), 6: qsTr("Playlists"), 7: qsTr("Recent") },
+                                  4: qsTr("Network"), 5: qsTr("TV"), 6: qsTr("Playlists"), 7: qsTr("Recent"),
+                                  8: qsTr("Radio") },
                                 { info: true }],
         "redesign/show-whats-new": [qsTr("Startup"), qsTr("Show what's new after an update"), "", null, { info: true }],
         "file-logging": [qsTr("Diagnostics"), qsTr("Save a log"), "", null, { info: true }],
@@ -73,6 +74,8 @@ readonly property var items: ({
         "redesign/video-frame-autohide": [qsTr("Playback Controls"), qsTr("Hide the border with the controls"), "", null,
                                           { info: true }],
         "qt-fs-controller": [qsTr("Playback Controls"), qsTr("Show controls in fullscreen"), "", null, { info: true }],
+        // not in the design (discussion #388)
+        "qt-fs-edge-bars": [qsTr("Playback Controls"), qsTr("Show each bar only near its edge of the screen"), "", null, { info: false }],
         // what a key of VLC shows in fullscreen (issue #72; ShortcutFeedback.qml);
         // the line under it: SettingsOptionList
         "qt-fs-shortcut-feedback": [qsTr("Playback Controls"), qsTr("When you use a shortcut in full screen"), "",

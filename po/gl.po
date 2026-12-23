@@ -41243,9 +41243,9 @@ msgstr "Puntuación: %1/5  Descargas: %2"
 msgid "Classic Volume"
 msgstr "Volume clásico"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "Definir as cores do control de volume clásico"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "Radio"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."
@@ -41255,17 +41255,9 @@ msgstr "Consultouse GitHub demasiadas veces desde esta rede. Ténteo de novo des
 msgid "GitHub was asked too often from this network. Try again later."
 msgstr "Consultouse GitHub demasiadas veces desde esta rede. Ténteo de novo máis tarde."
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"Definir as cores do control de volume clásico\n"
-"Indicando os 12 números separados por ';'\n"
-"O valor predeterminado é '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"Unha alternativa pode ser '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "Amosar cada barra só preto do seu bordo da pantalla"
 
 #: modules/gui/qt/util/redesign_updater.cpp:1635
 msgid ""

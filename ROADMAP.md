@@ -41,8 +41,8 @@ Updated as the work moves (last: 2026-12-23, 0.9.17 started; 0.9.16 published, a
 - 🟡 VideoLAN's new audio channels (11 commits of 2026-12-19) are held back until three faults found in them
   are fixed upstream: the sound stays as in 0.9.12
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
-- 🔨 Android: internet radio by country in the Live TV catalog, the stations of Radio Browser as on the
-  desktop (discussion #381): built, for the Android app's next version
+- 🔨 Radio, a page of its own under TV in every app: internet radio by country, the stations of Radio Browser
+  (discussion #381): built for 0.9.17
 - 🔨 Full screen: each bar only when the mouse is near its edge of the screen, a setting, off by default
   (discussion #388): built for 0.9.17
 - 📋 Reading text out of the picture (OCR), a button for the play bar (discussion #387): asked whether it

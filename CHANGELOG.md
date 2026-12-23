@@ -17,6 +17,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Added
 
+- **Radio in the sidebar, under TV:** internet radio by country, the stations of
+  [Radio Browser](https://www.radio-browser.info/). It was in Network > Services only. It can be the start page
+  too, and it is in the player's library panel (discussion #381, @aussaili-stack).
+- **Android and Samsung TV: internet radio by country**, a page of its own under TV; you choose the countries
+  (discussion #381, @aussaili-stack).
 - **Full screen: each bar only at its own edge**, an option, off by default (Settings > Interface > Playback
   Controls > *Show each bar only near its edge of the screen*). The seek bar and the buttons show when the mouse
   reaches the bottom, the top bar when it reaches the top, and nothing covers the video in between (discussion

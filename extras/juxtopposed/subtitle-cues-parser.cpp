@@ -6,6 +6,7 @@
  */
 #include "modules/gui/qt/player/subtitle_cues_parser.hpp"
 #include <chrono>
+#include <clocale>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -83,6 +84,15 @@ int main()
         CHECK(plain.size() == 3);
         CHECK(plain[0].startMs == 1000 && plain[0].endMs == 2000);
         CHECK(plain[1].startMs == 4000 && plain[1].endMs == 4400); // up to the next one
+    }
+    // the same rate where a decimal comma is written (VLC sets the user's
+    // locale: strtod stopped at the point, the rate was a line of text)
+    if (std::setlocale(LC_NUMERIC, "de_DE.UTF-8") || std::setlocale(LC_NUMERIC, "fr_FR.UTF-8"))
+    {
+        const auto cues = parse("{1}{1}23.976\n{24}{48}Hello\n");
+        CHECK(cues.size() == 1);
+        CHECK(!cues.empty() && cues[0].startMs == 1001 && cues[0].endMs == 2002);
+        std::setlocale(LC_NUMERIC, "C");
     }
     // SubViewer 2 and SBV
     {

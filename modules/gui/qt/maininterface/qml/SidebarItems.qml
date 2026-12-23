@@ -38,6 +38,8 @@ QtObject {
         { key: "folders", title: qsTr("Folders"), uri: ["folders"], icon: VLCIcons.ic_fluent_folder_open_24_regular, asset: "folder", library: true },
         { key: "network", title: qsTr("Network"), uri: ["network"], icon: VLCIcons.topbar_network, asset: "network" },
         { key: "tv", title: qsTr("TV"), uri: ["tv"], icon: "", asset: "tv", addon: true },
+        // the stations of Radio Browser (no part of the Live TV add-on)
+        { key: "radio", title: qsTr("Radio"), uri: ["radio"], icon: "", asset: "radio" },
         // every playlist (the page lists songs ones too, see VideoPlaylistsDisplay)
         { key: "playlists", title: qsTr("Playlists"), uri: ["video", "playlists"], icon: VLCIcons.playlist, asset: "playlists", library: true },
         // the media played last, videos and songs

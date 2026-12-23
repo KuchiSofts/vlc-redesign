@@ -40282,9 +40282,9 @@ msgstr "Hinnang: %1/5  Allalaadimisi: %2"
 msgid "Classic Volume"
 msgstr "Klassikaline helinivoo"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "Klassikalise helinivoo liuguri värvide määramine"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "Raadio"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."

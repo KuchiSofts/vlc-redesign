@@ -41004,9 +41004,9 @@ msgstr "Ацэнка: %1/5  Спампоўванні: %2"
 msgid "Classic Volume"
 msgstr "Класічная гучнасць"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "Задаць колеры класічнага рэгулятара гучнасці"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "Радыё"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."

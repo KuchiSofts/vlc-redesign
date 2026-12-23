@@ -39467,9 +39467,9 @@ msgstr "คะแนน: %1/5  ดาวน์โหลด: %2"
 msgid "Classic Volume"
 msgstr "ระดับเสียงแบบคลาสสิก"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "กำหนดสีของแถบเลื่อนระดับเสียงแบบคลาสสิก"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "วิทยุ"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."

@@ -40994,9 +40994,9 @@ msgstr "Не вдається перемістити цей файл до кош
 msgid "Classic Volume"
 msgstr "Класична гучність"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "Задати кольори класичного регулятора гучності"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "Радіо"
 
 #: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:587
 msgid "The library has no folders yet"

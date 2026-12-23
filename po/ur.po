@@ -39426,9 +39426,9 @@ msgstr "اسکور: %1/5  ڈاؤن لوڈز: %2"
 msgid "Classic Volume"
 msgstr "کلاسک والیوم"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "کلاسک والیوم سلائیڈر کے رنگ متعین کریں"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "ریڈیو"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."

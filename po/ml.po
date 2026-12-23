@@ -40765,9 +40765,9 @@ msgstr "സ്കോർ: %1/5  ഡൗൺലോഡുകൾ: %2"
 msgid "Classic Volume"
 msgstr "ക്ലാസിക് വോളിയം"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "ക്ലാസിക് വോളിയം സ്ലൈഡറിന്റെ നിറങ്ങൾ നിർവചിക്കുക"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "റേഡിയോ"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."

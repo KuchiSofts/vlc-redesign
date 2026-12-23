@@ -40473,9 +40473,9 @@ msgstr "이 파일을 휴지통으로 이동할 수 없습니다. 영구적으�
 msgid "Classic Volume"
 msgstr "클래식 볼륨"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "클래식 볼륨 슬라이더의 색상 지정"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "라디오"
 
 #: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:587
 msgid "The library has no folders yet"

@@ -9419,9 +9419,9 @@ msgstr ""
 "qml డీబగ్గర్ కోసం ఐచ్ఛికాలను అమర్చు (http://doc.qt.io/qt-5/qtquick-"
 "debugging.html#starting-applications చూడండి)"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "సాంప్రదాయ శబ్ద స్లైడర్ రంగులను నిర్వచించు"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "రేడియో"
 
 #: modules/gui/qt/qt.cpp:295
 msgid "Show each bar only near its edge of the screen"

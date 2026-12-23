@@ -209,6 +209,7 @@ qml_modules += {
         '../../network/qml/NetworkAddressbar.qml',
         '../../network/qml/NetworkGridItem.qml',
         '../../network/qml/NetworkThumbnailItem.qml',
+        '../../network/qml/RadioDisplay.qml',
         '../../network/qml/ServicesHomeDisplay.qml',
         '../../network/qml/ServicesManage.qml',
         '../../network/qml/ServicesSources.qml',

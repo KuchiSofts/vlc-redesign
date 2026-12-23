@@ -39800,9 +39800,9 @@ msgstr "Бағасы: %1/5  Жүктеулер: %2"
 msgid "Classic Volume"
 msgstr "Классикалық дыбыс деңгейі"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "Классикалық дыбыс деңгейі жүгірткісінің түстерін анықтау"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "Радио"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."

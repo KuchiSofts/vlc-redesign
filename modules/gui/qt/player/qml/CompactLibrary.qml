@@ -130,6 +130,10 @@ FocusScope {
                                 place: { section: "playlist", playlistId: _ownId(entry.pin.id), title: entry.title } })
                 continue
             }
+            // (its place: the service of the same name)
+            if (entry.key === "radio")
+                rows.push({ section: "service", icon: "radio", title: entry.title,
+                            place: { section: "service", source: "radio", title: entry.title } })
             const section = _allSections.find(s => s.section === _sidebarSection[entry.key])
             if (section)
                 rows.push(section)
@@ -148,6 +152,9 @@ FocusScope {
             ? location.section === "folder" && _folderKey(location.folder) === _folderKey(row.place.folder)
             : location.section === "playlist" && String(location.playlistId) === String(row.place.playlistId)
     }
+    // the radio's countries, or what is in one of them
+    readonly property bool _radioShown: location.source === "radio"
+        || (location.trail ?? []).some(crumb => crumb.place?.source === "radio")
     // (then its row is lit, not its section's)
     readonly property bool _pinShown: _sections.some(row => row.pin && _isPinOpen(row))
 
@@ -298,7 +305,7 @@ FocusScope {
             return "music"
         case "service":
         case "netfolder":
-            return "network"
+            return _radioShown ? "service" : "network"
         case "playlist":
             return "playlists"
         case "folder":
@@ -716,6 +723,7 @@ FocusScope {
                         readonly property bool current: modelData.pin
                             ? root._isPinOpen(modelData)
                             : root.location.section === modelData.section
+                                  && (modelData.section !== "service" || root._radioShown)
                               || (modelData.section === "playlists" && root.location.section === "playlist"
                                   && !root._pinShown)
                         iconName: modelData.icon

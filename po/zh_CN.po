@@ -39850,9 +39850,9 @@ msgstr "无法将此文件移到废纸篓。要永久删除吗？"
 msgid "Classic Volume"
 msgstr "经典音量"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "定义经典音量滑块的颜色"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "广播"
 
 #: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:587
 msgid "The library has no folders yet"

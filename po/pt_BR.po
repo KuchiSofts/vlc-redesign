@@ -41139,9 +41139,9 @@ msgstr "Não é possível mover este arquivo para a Lixeira. Excluí-lo permanen
 msgid "Classic Volume"
 msgstr "Volume clássico"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "Definir as cores do controle de volume clássico"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "Rádio"
 
 #: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:587
 msgid "The library has no folders yet"

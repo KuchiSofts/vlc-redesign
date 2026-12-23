@@ -40235,9 +40235,9 @@ msgstr "ពិន្ទុ៖ %1/5  ការ​ទាញយក៖ %2"
 msgid "Classic Volume"
 msgstr "កម្រិត​សំឡេង​បុរាណ"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "កំណត់​ពណ៌​របស់​គ្រាប់​រំកិល​កម្រិត​សំឡេង​បុរាណ"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "វិទ្យុ"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."

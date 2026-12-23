@@ -39633,9 +39633,9 @@ msgstr "மதிப்பெண்: %1/5  பதிவிறக்கங்க�
 msgid "Classic Volume"
 msgstr "பழைய பாணி ஒலியளவு"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "பழைய பாணி ஒலியளவு நழுவியின் நிறங்களை வரையறு"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "வானொலி"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."

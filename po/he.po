@@ -39610,9 +39610,9 @@ msgstr "לא ניתן להעביר את הקובץ לפח האשפה. למחוק
 msgid "Classic Volume"
 msgstr "עוצמת שמע קלאסית"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "הגדרת הצבעים של מחוון עוצמת השמע הקלאסי"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "רדיו"
 
 #: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:587
 msgid "The library has no folders yet"

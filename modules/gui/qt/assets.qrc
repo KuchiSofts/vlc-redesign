@@ -238,6 +238,7 @@
         <file alias="icons/grid/default.svg">pixmaps/redesign/icons/grid/default.svg</file>
         <file alias="icons/new-folder/default.svg">pixmaps/redesign/icons/new-folder/default.svg</file>
         <file alias="icons/tv/selected.svg">pixmaps/redesign/icons/tv/selected.svg</file>
+        <file alias="icons/radio/selected.svg">pixmaps/redesign/icons/radio/selected.svg</file>
         <file alias="icons/queue/default.svg">pixmaps/redesign/icons/queue/default.svg</file>
         <file alias="icons/link/default.svg">pixmaps/redesign/icons/link/default.svg</file>
         <file alias="icons/search/default.svg">pixmaps/redesign/icons/search/default.svg</file>
@@ -290,6 +291,7 @@
         <file alias="icons/audio/active.svg">pixmaps/redesign/icons/audio/active.svg</file>
         <file alias="icons/HDR/default.svg">pixmaps/redesign/icons/HDR/default.svg</file>
         <file alias="icons/tv/default.svg">pixmaps/redesign/icons/tv/default.svg</file>
+        <file alias="icons/radio/default.svg">pixmaps/redesign/icons/radio/default.svg</file>
         <file alias="icons/wrench/default.svg">pixmaps/redesign/icons/wrench/default.svg</file>
         <file alias="icons/subtitles/default.svg">pixmaps/redesign/icons/subtitles/default.svg</file>
         <file alias="icons/privacy/default.svg">pixmaps/redesign/icons/privacy/default.svg</file>
@@ -383,6 +385,7 @@
         <file alias="icons/paint/active.svg">pixmaps/redesign/icons/paint/active.svg</file>
         <file alias="icons/genre/default.svg">pixmaps/redesign/icons/genre/default.svg</file>
         <file alias="icons/tv/active.svg">pixmaps/redesign/icons/tv/active.svg</file>
+        <file alias="icons/radio/active.svg">pixmaps/redesign/icons/radio/active.svg</file>
         <file alias="icons/playback/active.svg">pixmaps/redesign/icons/playback/active.svg</file>
         <file alias="icons/move/default.svg">pixmaps/redesign/icons/move/default.svg</file>
         <file alias="icons/bookmark/default.svg">pixmaps/redesign/icons/bookmark/default.svg</file>
@@ -424,6 +427,7 @@
         <file alias="music.svg">pixmaps/redesign/music.svg</file>
         <file alias="network.svg">pixmaps/redesign/network.svg</file>
         <file alias="tv.svg">pixmaps/redesign/tv.svg</file>
+        <file alias="radio.svg">pixmaps/redesign/radio.svg</file>
         <file alias="settings.svg">pixmaps/redesign/settings.svg</file>
         <file alias="duo/add.svg">pixmaps/redesign/duo/add.svg</file>
         <file alias="duo/album.svg">pixmaps/redesign/duo/album.svg</file>

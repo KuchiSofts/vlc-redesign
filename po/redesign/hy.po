@@ -9579,9 +9579,9 @@ msgstr ""
 "սահմանել qml վրիպազերծիչի ընտրանքները (տե՛ս http://doc.qt.io/qt-5/qtquick-"
 "debugging.html#starting-applications)"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "Սահմանել ձայնի բարձրության դասական սահիչի գույները"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "Ռադիո"
 
 #: modules/gui/qt/qt.cpp:295
 msgid "Show each bar only near its edge of the screen"

@@ -9368,8 +9368,8 @@ msgid ""
 "debugging.html#starting-applications)"
 msgstr ""
 
-#: modules/gui/qt/qt.cpp:280
-msgid "Define the colors of the legacy volume slider"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
 msgstr ""
 
 #: modules/gui/qt/qt.cpp:295

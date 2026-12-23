@@ -39759,9 +39759,9 @@ msgstr "Einkunn: %1/5  Niðurhöl: %2"
 msgid "Classic Volume"
 msgstr "Klassískur hljóðstyrkur"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "Skilgreina liti klassíska hljóðstyrkssleðans"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "Útvarp"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."

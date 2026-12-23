@@ -40005,9 +40005,9 @@ msgstr "Scór: %1/5  Íoslódálacha: %2"
 msgid "Classic Volume"
 msgstr "Airde Chlasaiceach"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "Sainigh dathanna an tsleamhnáin airde chlasaicigh"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "Raidió"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."

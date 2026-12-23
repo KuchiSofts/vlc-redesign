@@ -41670,9 +41670,9 @@ msgstr "Βαθμολογία: %1/5  Λήψεις: %2"
 msgid "Classic Volume"
 msgstr "Κλασική ένταση ήχου"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "Ορισμός των χρωμάτων του κλασικού ρυθμιστικού έντασης"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "Ραδιόφωνο"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."

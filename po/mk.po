@@ -39710,9 +39710,9 @@ msgstr "Оценка: %1/5  Преземања: %2"
 msgid "Classic Volume"
 msgstr "Класична јачина на звукот"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "Определи ги боите на класичниот лизгач за јачина на звукот"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "Радио"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."

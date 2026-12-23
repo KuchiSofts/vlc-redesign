@@ -40449,9 +40449,9 @@ msgstr "Den här filen kan inte flyttas till Papperskorgen. Radera den permanent
 msgid "Classic Volume"
 msgstr "Klassisk volym"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "Ange färgerna för det klassiska volymreglaget"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "Radio"
 
 #: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:587
 msgid "The library has no folders yet"

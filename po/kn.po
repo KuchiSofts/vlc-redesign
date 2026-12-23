@@ -40792,9 +40792,9 @@ msgstr "ಅಂಕ: %1/5  ಡೌನ್‌ಲೋಡ್‌ಗಳು: %2"
 msgid "Classic Volume"
 msgstr "ಕ್ಲಾಸಿಕ್ ವಾಲ್ಯೂಮ್"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "ಕ್ಲಾಸಿಕ್ ವಾಲ್ಯೂಮ್ ಸ್ಲೈಡರ್‌ನ ಬಣ್ಣಗಳನ್ನು ನಿರ್ಧರಿಸಿ"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "ರೇಡಿಯೋ"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."

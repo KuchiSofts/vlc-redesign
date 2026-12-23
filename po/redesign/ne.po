@@ -9438,9 +9438,9 @@ msgstr ""
 "qml डिबगरका विकल्पहरू सेट गर्नुहोस् (हेर्नुहोस् http://doc.qt.io/qt-5/qtquick-"
 "debugging.html#starting-applications)"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "क्लासिक भोल्युम स्लाइडरका रङहरू तोक्नुहोस्"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "रेडियो"
 
 #: modules/gui/qt/qt.cpp:295
 msgid "Show each bar only near its edge of the screen"

@@ -39699,9 +39699,9 @@ msgstr "امتیاز: %1/5  بارگیری‌ها: %2"
 msgid "Classic Volume"
 msgstr "بلندی صدای کلاسیک"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "تعیین رنگ‌های لغزنده کلاسیک بلندی صدا"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "رادیو"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."

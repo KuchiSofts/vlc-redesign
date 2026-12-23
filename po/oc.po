@@ -41239,9 +41239,9 @@ msgstr "Nòta : %1/5  Telecargaments : %2"
 msgid "Classic Volume"
 msgstr "Volum classic"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "Definir las colors del cursor de volum classic"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "Ràdio"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."

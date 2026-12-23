@@ -39491,9 +39491,9 @@ msgstr "స్కోరు: %1/5  దింపుకోళ్లు: %2"
 msgid "Classic Volume"
 msgstr "సాంప్రదాయ శబ్దం"
 
-#: modules/gui/qt/qt.cpp:243
-msgid "Define the colors of the legacy volume slider"
-msgstr "సాంప్రదాయ శబ్ద స్లైడర్ రంగులను నిర్వచించు"
+#: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
+msgid "Radio"
+msgstr "రేడియో"
 
 #: modules/gui/qt/util/redesign_updater.cpp:817
 msgid "GitHub was asked too often from this network. Try again after %1."

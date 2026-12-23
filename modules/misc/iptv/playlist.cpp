@@ -91,6 +91,14 @@ QString resolve(const QString& address, const QString& base)
     return QUrl(base).resolved(url).toString();
 }
 
+// Some providers write "catchup-type" for "catchup": kept under the one name
+void nameCatchup(QHash<QString, QString>& attrs)
+{
+    const QString type = attrs.take("catchup-type");
+    if (!type.isEmpty() && attrs.value("catchup").isEmpty())
+        attrs.insert("catchup", type);
+}
+
 CatchupMode modeOf(const QString& type)
 {
     const QString t = type.toLower();
@@ -234,7 +242,8 @@ Playlist parseM3u(const QByteArray& data, const QString& base)
             continue;
         if (line.startsWith(u"#EXTM3U", Qt::CaseInsensitive))
         {
-            const ExtInf header = parseExtInf(QString(QStringLiteral("#EXTM3U:0 ") + line.mid(7).toString()));
+            ExtInf header = parseExtInf(QString(QStringLiteral("#EXTM3U:0 ") + line.mid(7).toString()));
+            nameCatchup(header.attrs);
             for (const char* key : { "url-tvg", "x-tvg-url", "tvg-url" })
                 for (const QString& u : header.attrs.value(key).split(u',', Qt::SkipEmptyParts))
                 {
@@ -247,8 +256,7 @@ Playlist parseM3u(const QByteArray& data, const QString& base)
                         out.guideUrls << guide;
                     }
                 }
-            for (const char* key : { "catchup", "catchup-type", "catchup-source", "catchup-days",
-                                     "tvg-shift" })
+            for (const char* key : { "catchup", "catchup-source", "catchup-days", "tvg-shift" })
                 if (header.attrs.contains(key))
                     defaults.insert(key, header.attrs.value(key));
             continue;
@@ -256,6 +264,8 @@ Playlist parseM3u(const QByteArray& data, const QString& base)
         if (line.startsWith(u"#EXTINF", Qt::CaseInsensitive))
         {
             ExtInf inf = parseExtInf(line);
+            // (before the header's: the channel's own goes first)
+            nameCatchup(inf.attrs);
             for (auto it = defaults.cbegin(); it != defaults.cend(); ++it)
                 if (!inf.attrs.contains(it.key()))
                     inf.attrs.insert(it.key(), it.value());
@@ -276,7 +286,7 @@ Playlist parseM3u(const QByteArray& data, const QString& base)
             if (!pendingHasTitle)
                 pending.group = pendingGroup;
             pending.radio = a.value("radio").compare("true", Qt::CaseInsensitive) == 0;
-            pending.catchup = modeOf(a.value("catchup", a.value("catchup-type")));
+            pending.catchup = modeOf(a.value("catchup"));
             // (an address with its placeholders: one of more than 4 KB is none)
             pending.catchupSource = a.value("catchup-source");
             if (pending.catchupSource.size() > kMaxTemplate)

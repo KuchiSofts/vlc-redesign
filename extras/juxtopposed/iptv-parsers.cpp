@@ -442,6 +442,27 @@ int main(int argc, char** argv)
                   == "https://a.example/?s=" + s + "&e=" + QString::number(start.toSecsSinceEpoch() + 3600)
                      + "&t=" + n + "&n=" + n + "&d=3600&o=7200&b=" + s);
     }
+    // "catchup-type", as some providers write "catchup": the same mode, the
+    // channel's own before the header's
+    {
+        const QByteArray entry = " catchup-days=\"1\" catchup-source=\"?utc={utc}\",A\nhttps://a.example/1.m3u8\n";
+        const QString appended = "https://a.example/1.m3u8?utc=" + QString::number(start.toSecsSinceEpoch());
+        for (const QByteArray& list : { "#EXTM3U\n#EXTINF:-1 catchup-type=\"append\"" + entry,
+                                        "#EXTM3U catchup-type=\"append\"\n#EXTINF:-1" + entry,
+                                        "#EXTM3U catchup=\"default\"\n#EXTINF:-1 catchup-type=\"append\"" + entry })
+        {
+            const Playlist typed = parseM3u(list);
+            CHECK(typed.channels.size() == 1);
+            if (typed.channels.size() == 1)
+                CHECK(catchupUrl(typed.channels[0], start, 3600, now) == appended);
+        }
+        // (a source that is the whole address stays one)
+        const Playlist whole = parseM3u("#EXTM3U catchup-type=\"append\"\n#EXTINF:-1 catchup-type=\"default\" catchup-days=\"1\""
+                                        " catchup-source=\"https://b.example/{duration}\",A\nhttps://a.example/1.m3u8\n");
+        CHECK(whole.channels.size() == 1);
+        if (whole.channels.size() == 1)
+            CHECK(catchupUrl(whole.channels[0], start, 3600, now) == "https://b.example/3600");
+    }
     // a header naming thousands of guides (each looked for in the list):
     // once each, 32 at most
     {

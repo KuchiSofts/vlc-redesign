@@ -18,6 +18,9 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 ### Fixed
 
 - **What's new and the update's card show the security fixes too:** 0.9.16's card named only its other fixes.
+- **Live TV: catch-up works with playlists that write `catchup-type="append"`** for `catchup="append"`, as some
+  providers do (#392, @Y-Harsha-Vardhan), on Android and the Samsung TV too: the address asked for was the
+  `catchup-source` alone, without the channel's.
 
 ### Technical
 

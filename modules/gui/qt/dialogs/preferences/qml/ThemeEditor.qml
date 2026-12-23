@@ -596,7 +596,7 @@ Window {
         selectorColor: VLCStyle.redesign.accent
         propertyColor: root.editingDark ? "#8fb8e8" : "#1f5fa8"
         valueColor: root.c("#eaeaea")
-        errorColor: "#e15033"
+        errorColor: root.c("#e15033", "#7a1414")
     }
     Widgets.FilePicker { id: filePicker; ctx: MainCtx }
     // the scheme shown while it is edited, and back on closing
@@ -952,7 +952,7 @@ Window {
                 onClicked: VLCStyle.themePicking = !VLCStyle.themePicking
                 background: Rectangle {
                     radius: root.px(4)
-                    color: VLCStyle.themePicking ? VLCStyle.redesign.accentBackground
+                    color: VLCStyle.themePicking ? root.c(VLCStyle.redesign.accentBackground)
                            : pickButton.hovered ? root.c("#292929", "#9c9c9b") : root.c("#202020", "#ababaa")
                     border.width: 1
                     border.color: pickButton.visualFocus || VLCStyle.themePicking ? VLCStyle.redesign.accent
@@ -1202,7 +1202,7 @@ Window {
                                     onClicked: root.pickedLevel = index
                                     background: Rectangle {
                                         radius: height / 2
-                                        color: levelChip.chosen ? VLCStyle.redesign.accentBackground
+                                        color: levelChip.chosen ? root.c(VLCStyle.redesign.accentBackground)
                                                : levelChip.hovered ? root.c("#292929", "#9c9c9b") : root.c("#202020", "#ababaa")
                                         border.width: levelChip.visualFocus ? 1 : 0
                                         border.color: VLCStyle.redesign.accent
@@ -1211,7 +1211,7 @@ Window {
                                         id: levelText
                                         textFormat: Text.PlainText
                                         text: levelChip.modelData.type
-                                        color: levelChip.chosen ? VLCStyle.redesign.accent : root.c("#969696")
+                                        color: levelChip.chosen ? VLCStyle.redesign.onAccent : root.c("#969696")
                                         font.family: MainCtx.redesignMonoFontFamily
                                         font.pixelSize: root.px(11)
                                         horizontalAlignment: Text.AlignHCenter
@@ -1256,12 +1256,12 @@ Window {
                                 width: pickedCountText.implicitWidth + root.px(12)
                                 height: root.px(18)
                                 radius: height / 2
-                                color: root.pickedCount > 0 ? VLCStyle.redesign.accentBackground : root.c("#202020", "#ababaa")
+                                color: root.pickedCount > 0 ? root.c(VLCStyle.redesign.accentBackground) : root.c("#202020", "#ababaa")
                                 Text {
                                     id: pickedCountText
                                     anchors.centerIn: parent
                                     text: root.pickedCount
-                                    color: root.pickedCount > 0 ? VLCStyle.redesign.accent : root.c("#6b6b6b")
+                                    color: root.pickedCount > 0 ? VLCStyle.redesign.onAccent : root.c("#6b6b6b", "#4d4d4d")
                                     font.family: MainCtx.redesignMonoFontFamily
                                     font.pixelSize: root.px(11)
                                 }
@@ -1674,7 +1674,7 @@ Window {
                                     id: badgeText
                                     anchors.centerIn: parent
                                     text: roleRow.ratio.toFixed(1) + ":1"
-                                    color: contrastBadge.low ? "#e15033" : root.c("#969696")
+                                    color: contrastBadge.low ? root.c("#e15033", "#7a1414") : root.c("#969696")
                                     font.family: MainCtx.redesignMonoFontFamily
                                     font.pixelSize: root.px(11)
                                 }
@@ -1836,7 +1836,7 @@ Window {
                         font.family: MainCtx.redesignMonoFontFamily
                         font.pixelSize: root.px(13)
                         color: root.c("#eaeaea")
-                        selectionColor: VLCStyle.redesign.accentBackground
+                        selectionColor: root.c(VLCStyle.redesign.accentBackground)
                         selectedTextColor: root.c("#eaeaea")
                         background: null
                         Accessible.name: qsTr("Code")
@@ -2016,7 +2016,7 @@ Window {
                                     height: gutter.line
                                     text: number
                                     horizontalAlignment: Text.AlignRight
-                                    color: wrong ? "#e15033" : root.c("#404040")
+                                    color: wrong ? root.c("#e15033", "#7a1414") : root.c("#404040")
                                     font: codeArea.font
                                 }
                             }
@@ -2041,12 +2041,12 @@ Window {
                     width: countText.implicitWidth + root.px(12)
                     height: root.px(20)
                     radius: height / 2
-                    color: VLCStyle.themeHighlightCount > 0 ? VLCStyle.redesign.accentBackground : root.c("#202020", "#ababaa")
+                    color: VLCStyle.themeHighlightCount > 0 ? root.c(VLCStyle.redesign.accentBackground) : root.c("#202020", "#ababaa")
                     Text {
                         id: countText
                         anchors.centerIn: parent
                         text: "● " + (VLCStyle.themeHighlightCount > 60 ? "60+" : Math.max(0, VLCStyle.themeHighlightCount))
-                        color: VLCStyle.themeHighlightCount > 0 ? VLCStyle.redesign.accent : root.c("#6b6b6b")
+                        color: VLCStyle.themeHighlightCount > 0 ? VLCStyle.redesign.onAccent : root.c("#6b6b6b", "#4d4d4d")
                         font.family: MainCtx.redesignMonoFontFamily
                         font.pixelSize: root.px(11)
                     }
@@ -2082,7 +2082,7 @@ Window {
                                      : issueRow.modelData.kind === "unsafe" ? qsTr("Not allowed in a theme")
                                      : issueRow.modelData.kind === "large" ? qsTr("Too large")
                                      : qsTr("Cannot be read")) + "  ·  " + issueRow.modelData.text
-                            color: "#e15033"
+                            color: root.c("#e15033", "#7a1414")
                             font.family: VLCStyle.redesign.fontFamily
                             font.pixelSize: root.px(12)
                             horizontalAlignment: Text.AlignLeft
@@ -2131,7 +2131,7 @@ Window {
                         width: completionColumn.width
                         height: root.px(24)
                         radius: root.px(3)
-                        color: index === root.completionIndex ? VLCStyle.redesign.accentBackground : "transparent"
+                        color: index === root.completionIndex ? root.c(VLCStyle.redesign.accentBackground) : "transparent"
                         Text {
                             anchors.left: parent.left
                             anchors.leftMargin: root.px(8)
@@ -2140,7 +2140,7 @@ Window {
                             anchors.verticalCenter: parent.verticalCenter
                             textFormat: Text.PlainText
                             text: completionRow.modelData.text
-                            color: completionRow.index === root.completionIndex ? VLCStyle.redesign.accent : root.c("#eaeaea")
+                            color: completionRow.index === root.completionIndex ? VLCStyle.redesign.onAccent : root.c("#eaeaea")
                             font.family: MainCtx.redesignMonoFontFamily
                             font.pixelSize: root.px(12)
                             elide: Text.ElideRight
@@ -2152,7 +2152,7 @@ Window {
                             anchors.verticalCenter: parent.verticalCenter
                             textFormat: Text.PlainText
                             text: completionRow.modelData.hint
-                            color: root.c("#6b6b6b")
+                            color: root.c("#6b6b6b", "#4d4d4d")
                             font.family: MainCtx.redesignMonoFontFamily
                             font.pixelSize: root.px(11)
                         }
@@ -2187,7 +2187,7 @@ Window {
                 anchors.leftMargin: root.px(12)
                 anchors.rightMargin: root.px(12)
                 text: root.message
-                color: root.messageIsError ? "#e15033" : root.c("#969696")
+                color: root.messageIsError ? root.c("#e15033", "#7a1414") : root.c("#969696")
                 font.family: VLCStyle.redesign.fontFamily
                 font.pixelSize: root.px(12)
                 wrapMode: Text.WordWrap

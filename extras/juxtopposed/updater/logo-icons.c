@@ -1,0 +1,562 @@
+/*****************************************************************************
+ * logo-icons.c: the logo's color in Windows' own icons of VLC Redesign
+ *****************************************************************************
+ * Copyright (C) 2026 VLC authors and VideoLAN
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *****************************************************************************/
+
+/*
+ * A theme can give the logo a color (--logo, issue #397). The files VLC
+ * Redesign opens, its shortcuts and its taskbar pin show it too:
+ *
+ *   vlc-redesign-update.exe --icons [<rrggbb>|default [--ask]]
+ *       for this user. Without a color: the last one again (Setup, which
+ *       writes the shortcuts and the file types anew). Exit code 10: done,
+ *       but shortcuts of all users are left, which need an administrator
+ *       (--ask: Windows asks for one)
+ *   vlc-redesign-update.exe --icons-shared [<rrggbb>|default]
+ *       those shortcuts, as an administrator. It takes a color and nothing
+ *       else: no file or path of the user is read with those rights
+ *
+ * The icon is <app>\vlc.ico in the color, each size as the designer's (only
+ * its color changes), in a file named after the color: Windows keeps the
+ * icons it has shown by their path. vlc.exe itself is signed and stays as
+ * it is. Only what points at this copy's vlc.exe is changed, and an icon the
+ * user chose is left alone.
+ */
+
+#ifndef UNICODE
+# define UNICODE
+#endif
+#ifndef _UNICODE
+# define _UNICODE
+#endif
+#define COBJMACROS
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <initguid.h>
+#include <ole2.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <knownfolders.h>
+#include <shobjidl.h>
+#include <wincodec.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+#include <wchar.h>
+
+#include "logo-icons.h"
+
+#define LONG_PATH 1024
+#define STATE_KEY L"Software\\VLC Redesign\\Logo"
+#define CAPABILITIES_KEY L"Software\\VLC Redesign\\Capabilities"
+#define UNINSTALL_KEY \
+    L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{8F3C2A61-5B7E-4D9A-9C1E-6A2F0B4D7E15}_is1"
+#define PROGID L"VLCRedesign"
+#define MAX_ICO (8 * 1024 * 1024)
+
+static wchar_t app[LONG_PATH], exe[LONG_PATH], icons[LONG_PATH];
+/* the icon file of the color; empty: vlc.exe's own */
+static wchar_t ico[LONG_PATH];
+
+static BOOL put(wchar_t *out, const wchar_t *a, const wchar_t *b, const wchar_t *c)
+{
+    if (wcslen(a) + wcslen(b) + wcslen(c) >= LONG_PATH)
+        return FALSE;
+    wcscpy(out, a);
+    wcscat(out, b);
+    wcscat(out, c);
+    return TRUE;
+}
+
+/* ---- The icon file ------------------------------------------------------ */
+
+static uint32_t rd32(const uint8_t *p)
+{
+    return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24;
+}
+
+static void wr32(uint8_t *p, uint32_t v)
+{
+    p[0] = v; p[1] = v >> 8; p[2] = v >> 16; p[3] = v >> 24;
+}
+
+static void tint(uint8_t *bgra, size_t pixels, COLORREF color)
+{
+    for (; pixels--; bgra += 4)
+        if (bgra[3]) {
+            bgra[0] = GetBValue(color);
+            bgra[1] = GetGValue(color);
+            bgra[2] = GetRValue(color);
+        }
+}
+
+/* A PNG of the icon (its 256 px) as the bitmap an icon holds; NULL: failed */
+static uint8_t *png_to_dib(const uint8_t *png, uint32_t size, uint32_t *out_size)
+{
+    IWICImagingFactory *factory = NULL;
+    IWICStream *stream = NULL;
+    IWICBitmapDecoder *decoder = NULL;
+    IWICBitmapFrameDecode *frame = NULL;
+    IWICBitmapSource *source = NULL;
+    uint8_t *dib = NULL;
+    UINT w = 0, h = 0;
+    if (SUCCEEDED(CoCreateInstance(&CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER,
+                                   &IID_IWICImagingFactory, (void **)&factory))
+        && SUCCEEDED(IWICImagingFactory_CreateStream(factory, &stream))
+        && SUCCEEDED(IWICStream_InitializeFromMemory(stream, (BYTE *)png, size))
+        && SUCCEEDED(IWICImagingFactory_CreateDecoderFromStream(factory, (IStream *)stream, NULL,
+                                                                WICDecodeMetadataCacheOnDemand, &decoder))
+        && SUCCEEDED(IWICBitmapDecoder_GetFrame(decoder, 0, &frame))
+        && SUCCEEDED(WICConvertBitmapSource(&GUID_WICPixelFormat32bppBGRA, (IWICBitmapSource *)frame, &source))
+        && SUCCEEDED(IWICBitmapSource_GetSize(source, &w, &h)) && w && w <= 256 && h == w) {
+        const uint32_t pixels = w * h * 4, mask = (w + 31) / 32 * 4 * h;
+        uint8_t *top = malloc(pixels);
+        dib = calloc(1, 40 + pixels + mask);
+        if (top && dib && SUCCEEDED(IWICBitmapSource_CopyPixels(source, NULL, w * 4, pixels, top))) {
+            wr32(dib, 40);
+            wr32(dib + 4, w);
+            wr32(dib + 8, h * 2);
+            dib[12] = 1;
+            dib[14] = 32;
+            for (UINT y = 0; y < h; ++y) /* (bottom up) */
+                memcpy(dib + 40 + (h - 1 - y) * w * 4, top + y * w * 4, w * 4);
+            *out_size = 40 + pixels + mask;
+        } else {
+            free(dib);
+            dib = NULL;
+        }
+        free(top);
+    }
+    if (source) IWICBitmapSource_Release(source);
+    if (frame) IWICBitmapFrameDecode_Release(frame);
+    if (decoder) IWICBitmapDecoder_Release(decoder);
+    if (stream) IWICStream_Release(stream);
+    if (factory) IWICImagingFactory_Release(factory);
+    return dib;
+}
+
+static uint8_t *read_all(const wchar_t *path, uint32_t *size)
+{
+    uint8_t *data = NULL;
+    HANDLE f = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
+    if (f == INVALID_HANDLE_VALUE)
+        return NULL;
+    LARGE_INTEGER n;
+    DWORD got = 0;
+    if (GetFileSizeEx(f, &n) && n.QuadPart > 6 && n.QuadPart <= MAX_ICO
+        && (data = malloc((size_t)n.QuadPart)) != NULL
+        && !(ReadFile(f, data, (DWORD)n.QuadPart, &got, NULL) && got == (DWORD)n.QuadPart)) {
+        free(data);
+        data = NULL;
+    }
+    CloseHandle(f);
+    *size = got;
+    return data;
+}
+
+/* whole or not at all: beside it first, then in its place */
+static BOOL write_all(const wchar_t *path, const uint8_t *data, uint32_t size)
+{
+    wchar_t part[LONG_PATH];
+    if (!put(part, path, L".new", L""))
+        return FALSE;
+    HANDLE f = CreateFileW(part, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL);
+    if (f == INVALID_HANDLE_VALUE)
+        return FALSE;
+    DWORD done = 0;
+    const BOOL ok = WriteFile(f, data, size, &done, NULL) && done == size;
+    if (CloseHandle(f) && ok && MoveFileExW(part, path, MOVEFILE_REPLACE_EXISTING))
+        return TRUE;
+    DeleteFileW(part);
+    return FALSE;
+}
+
+/* <app>\vlc.ico in the color */
+static BOOL make_ico(const wchar_t *from, const wchar_t *to, COLORREF color)
+{
+    uint32_t size = 0, end = 0;
+    uint8_t *in = read_all(from, &size), *out = NULL;
+    BOOL ok = FALSE;
+    if (!in)
+        return FALSE;
+    const unsigned count = in[4] | in[5] << 8;
+    if (rd32(in) != 0x00010000 || !count || count > 32 || size < 6 + 16 * count)
+        goto end;
+    /* (a PNG grows to 256 KB of bitmap: the only size stored so) */
+    out = calloc(1, 6 + 16 * count + size + count * (40 + 256 * 256 * 4 + 32 * 256));
+    if (!out)
+        goto end;
+    memcpy(out, in, 6 + 16 * count);
+    end = 6 + 16 * count;
+    for (unsigned i = 0; i < count; ++i) {
+        uint8_t *entry = out + 6 + 16 * i;
+        uint32_t bytes = rd32(entry + 8);
+        const uint32_t at = rd32(entry + 12);
+        if (at > size || bytes > size - at || bytes < 40)
+            goto end;
+        if (!memcmp(in + at, "\x89PNG", 4)) {
+            uint8_t *dib = png_to_dib(in + at, bytes, &bytes);
+            if (!dib)
+                goto end;
+            memcpy(out + end, dib, bytes);
+            free(dib);
+        } else
+            memcpy(out + end, in + at, bytes);
+        uint8_t *dib = out + end;
+        const uint32_t w = rd32(dib + 4), h = rd32(dib + 8) / 2;
+        if (rd32(dib) != 40 || (dib[14] | dib[15] << 8) != 32 || !w || w > 256 || h != w
+            || bytes < 40 + w * h * 4)
+            goto end;
+        tint(dib + 40, (size_t)w * h, color);
+        wr32(entry + 8, bytes);
+        wr32(entry + 12, end);
+        end += bytes;
+    }
+    ok = write_all(to, out, end);
+end:
+    free(out);
+    free(in);
+    return ok;
+}
+
+/* ---- The registry ------------------------------------------------------- */
+
+static BOOL get_text(HKEY root, const wchar_t *key, const wchar_t *name, wchar_t *out)
+{
+    DWORD size = LONG_PATH * sizeof(wchar_t);
+    return RegGetValueW(root, key, name, RRF_RT_REG_SZ, NULL, out, &size) == ERROR_SUCCESS;
+}
+
+static BOOL set_text(HKEY root, const wchar_t *key, const wchar_t *name, const wchar_t *text)
+{
+    return RegSetKeyValueW(root, key, name, REG_SZ, text, (DWORD)((wcslen(text) + 1) * sizeof(wchar_t)))
+           == ERROR_SUCCESS;
+}
+
+/* what an icon of ours can say: vlc.exe's own, or a colored one */
+static BOOL is_exe_icon(const wchar_t *text)
+{
+    const size_t n = wcslen(exe);
+    const BOOL quoted = *text == L'"';
+    text += quoted;
+    if (_wcsnicmp(text, exe, n))
+        return FALSE;
+    text += n;
+    if (quoted && *text++ != L'"')
+        return FALSE;
+    return !*text || !wcscmp(text, L",0");
+}
+
+static BOOL is_logo_in(const wchar_t *text, const wchar_t *folder)
+{
+    const size_t n = wcslen(folder);
+    text += *text == L'"';
+    return n && !_wcsnicmp(text, folder, n) && !_wcsnicmp(text + n, L"\\logo-", 6);
+}
+
+static BOOL is_our_icon(const wchar_t *text)
+{
+    return is_exe_icon(text) || is_logo_in(text, icons) || is_logo_in(text, app);
+}
+
+static void icon_text(wchar_t *out)
+{
+    put(out, L"\"", *ico ? ico : exe, L"\",0");
+}
+
+/* the empty keys an override leaves, up to (not with) Software\Classes */
+static void prune(wchar_t *key)
+{
+    for (wchar_t *cut; (cut = wcsrchr(key, L'\\')) != NULL; *cut = 0) {
+        HKEY k;
+        DWORD keys = 1, values = 1;
+        if (_wcsicmp(key, L"Software\\Classes") == 0
+            || RegOpenKeyExW(HKEY_CURRENT_USER, key, 0, KEY_READ, &k) != ERROR_SUCCESS)
+            return;
+        RegQueryInfoKeyW(k, NULL, NULL, NULL, &keys, NULL, NULL, &values, NULL, NULL, NULL, NULL);
+        RegCloseKey(k);
+        if (keys || values || RegDeleteKeyW(HKEY_CURRENT_USER, key) != ERROR_SUCCESS)
+            return;
+    }
+}
+
+/* an icon under Software\Classes, for this user: Windows takes it before the
+ * one of all users, which stays as Setup wrote it */
+static void class_icon(const wchar_t *path, const wchar_t *name)
+{
+    wchar_t now[LONG_PATH], text[LONG_PATH + 8], key[LONG_PATH];
+    if (!get_text(HKEY_CLASSES_ROOT, path, name, now) || !is_our_icon(now)
+        || !put(key, L"Software\\Classes\\", path, L""))
+        return;
+    icon_text(text);
+    if (*ico || !get_text(HKEY_LOCAL_MACHINE, key, name, now)) {
+        set_text(HKEY_CURRENT_USER, key, name, text);
+        return;
+    }
+    RegDeleteKeyValueW(HKEY_CURRENT_USER, key, name);
+    prune(key);
+}
+
+static void verb_icons(const wchar_t *shell)
+{
+    static const wchar_t *const verbs[] = { L"\\" PROGID L".Play", L"\\" PROGID L".Enqueue" };
+    for (int i = 0; i < 2; ++i) {
+        wchar_t path[LONG_PATH];
+        if (put(path, shell, verbs[i], L""))
+            class_icon(path, L"Icon");
+    }
+}
+
+/* every type of VLC Redesign that opens in this copy */
+static void file_types(void)
+{
+    /* (the names first: the keys change while they are read otherwise) */
+    static wchar_t names[512][48];
+    int count = 0;
+    wchar_t name[256];
+    for (DWORD i = 0, n = 256; count < 512; ++i, n = 256) {
+        const LSTATUS s = RegEnumKeyExW(HKEY_CLASSES_ROOT, i, name, &n, NULL, NULL, NULL, NULL);
+        if (s == ERROR_MORE_DATA)
+            continue;
+        if (s != ERROR_SUCCESS)
+            break;
+        if (!_wcsnicmp(name, PROGID L".", wcslen(PROGID) + 1) && n < 48)
+            wcscpy(names[count++], name);
+    }
+    for (int i = 0; i < count; ++i) {
+        wchar_t path[LONG_PATH], command[LONG_PATH];
+        const size_t n = wcslen(exe);
+        put(path, names[i], L"\\shell\\open\\command", L"");
+        if (!get_text(HKEY_CLASSES_ROOT, path, NULL, command) || command[0] != L'"'
+            || _wcsnicmp(command + 1, exe, n) || command[1 + n] != L'"')
+            continue;
+        put(path, names[i], L"\\DefaultIcon", L"");
+        class_icon(path, NULL);
+        put(path, names[i], L"\\Application", L"");
+        class_icon(path, L"ApplicationIcon");
+        put(path, L"SystemFileAssociations\\", names[i] + wcslen(PROGID), L"\\shell");
+        verb_icons(path);
+    }
+    verb_icons(L"Directory\\shell");
+}
+
+/* Default apps and the list of installed apps: where the install wrote them */
+static void app_entries(HKEY root)
+{
+    wchar_t now[LONG_PATH], text[LONG_PATH + 8];
+    icon_text(text);
+    if (get_text(root, CAPABILITIES_KEY, L"ApplicationIcon", now) && is_our_icon(now))
+        set_text(root, CAPABILITIES_KEY, L"ApplicationIcon", text);
+    if (get_text(root, UNINSTALL_KEY, L"DisplayIcon", now) && is_our_icon(now))
+        set_text(root, UNINSTALL_KEY, L"DisplayIcon", *ico ? ico : exe);
+}
+
+/* ---- The shortcuts ------------------------------------------------------ */
+
+/* The shortcuts to this copy in a folder and those in it. change: give them
+ * the icon; otherwise only count the ones that lack it */
+static int shortcuts(const wchar_t *folder, int depth, BOOL change)
+{
+    wchar_t path[LONG_PATH];
+    WIN32_FIND_DATAW found;
+    int left = 0;
+    if (!put(path, folder, L"\\*", L""))
+        return 0;
+    HANDLE find = FindFirstFileW(path, &found);
+    if (find == INVALID_HANDLE_VALUE)
+        return 0;
+    do {
+        const size_t n = wcslen(found.cFileName);
+        if (found.cFileName[0] == L'.' || !put(path, folder, L"\\", found.cFileName))
+            continue;
+        if (found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+            if (depth && !(found.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT))
+                left += shortcuts(path, depth - 1, change);
+            continue;
+        }
+        if (n < 4 || _wcsicmp(found.cFileName + n - 4, L".lnk"))
+            continue;
+        IShellLinkW *link = NULL;
+        IPersistFile *file = NULL;
+        wchar_t target[MAX_PATH] = L"", icon[MAX_PATH] = L"";
+        int index = 0;
+        if (SUCCEEDED(CoCreateInstance(&CLSID_ShellLink, NULL, CLSCTX_INPROC_SERVER, &IID_IShellLinkW,
+                                       (void **)&link))
+            && SUCCEEDED(IShellLinkW_QueryInterface(link, &IID_IPersistFile, (void **)&file))
+            && SUCCEEDED(IPersistFile_Load(file, path, STGM_READ))
+            && IShellLinkW_GetPath(link, target, MAX_PATH, NULL, 0) == S_OK && !_wcsicmp(target, exe)
+            && SUCCEEDED(IShellLinkW_GetIconLocation(link, icon, MAX_PATH, &index)) && !index
+            && (!*icon || is_our_icon(icon))
+            && (*ico ? _wcsicmp(icon, ico) != 0 : *icon && !is_exe_icon(icon))) {
+            if (!change)
+                ++left;
+            else if (SUCCEEDED(IShellLinkW_SetIconLocation(link, *ico ? ico : L"", 0))
+                     && SUCCEEDED(IPersistFile_Save(file, NULL, TRUE)))
+                SHChangeNotify(SHCNE_UPDATEITEM, SHCNF_PATHW, path, NULL);
+            else
+                ++left;
+        }
+        if (file) IPersistFile_Release(file);
+        if (link) IShellLinkW_Release(link);
+    } while (FindNextFileW(find, &found));
+    FindClose(find);
+    return left;
+}
+
+static int known_shortcuts(REFKNOWNFOLDERID id, int depth, BOOL change)
+{
+    wchar_t *folder = NULL;
+    int left = 0;
+    if (SUCCEEDED(SHGetKnownFolderPath(id, KF_FLAG_DONT_VERIFY, NULL, &folder)))
+        left = shortcuts(folder, depth, change);
+    CoTaskMemFree(folder);
+    return left;
+}
+
+/* ---- The run ------------------------------------------------------------ */
+
+/* the files of colors no copy uses any more */
+static void remove_unused(HKEY root, const wchar_t *folder)
+{
+    wchar_t path[LONG_PATH];
+    WIN32_FIND_DATAW found;
+    if (!put(path, folder, L"\\logo-*.ico", L""))
+        return;
+    HANDLE find = FindFirstFileW(path, &found);
+    if (find == INVALID_HANDLE_VALUE)
+        return;
+    do {
+        BOOL used = FALSE;
+        HKEY key;
+        if (RegOpenKeyExW(root, STATE_KEY, 0, KEY_READ, &key) == ERROR_SUCCESS) {
+            wchar_t name[LONG_PATH], color[16];
+            for (DWORD i = 0; !used; ++i) {
+                DWORD n = LONG_PATH, size = sizeof(color), type;
+                const LSTATUS s = RegEnumValueW(key, i, name, &n, NULL, &type, (BYTE *)color, &size);
+                if (s == ERROR_NO_MORE_ITEMS)
+                    break;
+                if (s == ERROR_SUCCESS && type == REG_SZ && size == 7 * sizeof(wchar_t))
+                    used = !_wcsnicmp(found.cFileName + 5, color, 6);
+            }
+            RegCloseKey(key);
+        }
+        if (!used && put(path, folder, L"\\", found.cFileName))
+            DeleteFileW(path);
+    } while (FindNextFileW(find, &found));
+    FindClose(find);
+}
+
+/* The shortcuts of all users, once Windows asked for an administrator. Only
+ * from an install for everyone: its folder is the administrators' */
+static int ask_shared(const wchar_t *color)
+{
+    wchar_t folder[LONG_PATH], self[LONG_PATH], arguments[64] = L"--icons-shared ";
+    const size_t n = wcslen(app);
+    if (!get_text(HKEY_LOCAL_MACHINE, UNINSTALL_KEY, L"InstallLocation", folder)
+        || _wcsnicmp(folder, app, n) || (folder[n] && wcscmp(folder + n, L"\\"))
+        || !GetModuleFileNameW(NULL, self, LONG_PATH))
+        return LOGO_ICONS_NEED_ADMIN;
+    wcscat(arguments, color);
+    SHELLEXECUTEINFOW info = { .cbSize = sizeof(info), .fMask = SEE_MASK_NOCLOSEPROCESS, .lpVerb = L"runas",
+                               .lpFile = self, .lpParameters = arguments, .nShow = SW_HIDE };
+    if (!ShellExecuteExW(&info) || !info.hProcess)
+        return LOGO_ICONS_NEED_ADMIN; /* declined */
+    DWORD code = 1;
+    WaitForSingleObject(info.hProcess, 60000);
+    GetExitCodeProcess(info.hProcess, &code);
+    CloseHandle(info.hProcess);
+    return code ? LOGO_ICONS_NEED_ADMIN : 0;
+}
+
+int logo_icons(BOOL shared, const wchar_t *color, BOOL ask)
+{
+    const HKEY root = shared ? HKEY_LOCAL_MACHINE : HKEY_CURRENT_USER;
+    wchar_t kept[LONG_PATH], source[LONG_PATH];
+    const DWORD n = GetModuleFileNameW(NULL, app, LONG_PATH);
+    if (!n || n >= LONG_PATH)
+        return 1;
+    *wcsrchr(app, L'\\') = 0;
+    if (!put(exe, app, L"\\vlc.exe", L"") || !put(source, app, L"\\vlc.ico", L""))
+        return 1;
+    if (!color) {
+        if (!get_text(root, STATE_KEY, app, kept))
+            return 0; /* never colored */
+        color = kept;
+    }
+    const BOOL plain = !wcscmp(color, L"default");
+    if (!plain && (wcslen(color) != 6 || wcsspn(color, L"0123456789abcdef") != 6))
+        return 2;
+
+    if (FAILED(CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE)))
+        return 1;
+    /* one at a time: a color chosen while the last one is applied */
+    HANDLE turn = CreateMutexW(NULL, FALSE, L"Local\\vlc-redesign-logo-icons");
+    if (turn)
+        WaitForSingleObject(turn, 30000);
+
+    int result = 0;
+    wchar_t *local = NULL;
+    if (SUCCEEDED(SHGetKnownFolderPath(&FOLDERID_LocalAppData, 0, NULL, &local))) {
+        wchar_t parent[LONG_PATH];
+        if (put(parent, local, L"\\VLC Redesign", L"") && put(icons, parent, L"\\Icons", L"")
+            && !shared && !plain) {
+            CreateDirectoryW(parent, NULL);
+            CreateDirectoryW(icons, NULL);
+        }
+    }
+    CoTaskMemFree(local);
+    if (!plain) {
+        wchar_t name[32] = L"\\logo-";
+        wcscat(wcscat(name, color), L".ico");
+        const unsigned long rgb = wcstoul(color, NULL, 16);
+        if ((!shared && !*icons) || !put(ico, shared ? app : icons, name, L"")
+            || !make_ico(source, ico, RGB(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255)))
+            result = 1;
+    }
+    if (!result) {
+        if (shared) {
+            app_entries(root);
+            if (known_shortcuts(&FOLDERID_PublicDesktop, 0, TRUE)
+                + known_shortcuts(&FOLDERID_CommonPrograms, 3, TRUE))
+                result = 1;
+        } else {
+            file_types();
+            app_entries(root);
+            known_shortcuts(&FOLDERID_Desktop, 0, TRUE);
+            known_shortcuts(&FOLDERID_Programs, 3, TRUE);
+            /* (the pins of the taskbar are under it) */
+            known_shortcuts(&FOLDERID_QuickLaunch, 4, TRUE);
+            /* the shortcuts of all users get the icon beside vlc.exe */
+            if (plain || put(ico, app, wcsrchr(ico, L'\\'), L""))
+                if (known_shortcuts(&FOLDERID_PublicDesktop, 0, FALSE)
+                    + known_shortcuts(&FOLDERID_CommonPrograms, 3, FALSE))
+                    result = LOGO_ICONS_NEED_ADMIN;
+        }
+        if (plain) {
+            HKEY key;
+            if (RegOpenKeyExW(root, STATE_KEY, 0, KEY_SET_VALUE, &key) == ERROR_SUCCESS) {
+                RegDeleteValueW(key, app);
+                RegCloseKey(key);
+            }
+        } else
+            set_text(root, STATE_KEY, app, color);
+        remove_unused(root, shared ? app : icons);
+        if (!shared)
+            RemoveDirectoryW(icons); /* (when empty) */
+        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, NULL, NULL);
+    }
+    if (turn) {
+        ReleaseMutex(turn);
+        CloseHandle(turn);
+    }
+    if (result == LOGO_ICONS_NEED_ADMIN && ask)
+        result = ask_shared(color);
+    CoUninitialize();
+    return result;
+}

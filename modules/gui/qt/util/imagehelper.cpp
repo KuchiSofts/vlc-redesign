@@ -28,6 +28,7 @@
 #include <QApplication>
 #include <QPainter>
 #include <QScreen>
+#include <QBuffer>
 #include <QImageIOHandler>
 #include <QPluginLoader>
 #include <QFile>
@@ -86,6 +87,29 @@ QImage ImageHelper::loadSvgToImage(const QString &path, const QSize &size)
     if (svgHandler->canRead())
         svgHandler->read(&image);
     return image;
+}
+
+QIcon ImageHelper::loadLogoIcon(const QColor &color)
+{
+    QIcon icon;
+    QFile file(QStringLiteral(":/logo/vlc.svg"));
+    if (!file.open(QFile::ReadOnly))
+        return icon;
+    const QByteArray svg = file.readAll().replace("#D37918", color.name(QColor::HexRgb).toLatin1());
+    for (const int side : {16, 20, 24, 32, 40, 48, 64, 128, 256})
+    {
+        const auto svgHandler = QScopedPointer<QImageIOHandler>(createSvgImageIOHandler());
+        QBuffer buffer;
+        buffer.setData(svg);
+        if (!svgHandler || !buffer.open(QBuffer::ReadOnly))
+            break;
+        svgHandler->setDevice(&buffer);
+        svgHandler->setOption(QImageIOHandler::ScaledSize, QSize(side, side));
+        QImage image;
+        if (svgHandler->canRead() && svgHandler->read(&image))
+            icon.addPixmap(QPixmap::fromImage(image));
+    }
+    return icon;
 }
 
 QImageIOHandler *ImageHelper::createSvgImageIOHandler()

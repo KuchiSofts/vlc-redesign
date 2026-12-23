@@ -2878,6 +2878,7 @@ void MainCtx::savePalette(const QString &choice, const QString &theme)
     if (kind == RedesignPalette::customChoice())
         setSettingValue(QStringLiteral("redesign/theme"), theme);
     showPalette(kind, theme);
+    updateLogoIcon(kind, theme, true);
     // (the user's own choice, made now: its rules apply; after it is shown,
     // so the theme left behind is not the one they come back on. The count
     // of bad ends was another theme's: none for this one.)
@@ -2913,6 +2914,54 @@ void MainCtx::restorePalette()
             armPaletteGuard(badEnds);
     }
     showPalette(choice, theme);
+    updateLogoIcon(choice, theme, false);
+}
+
+#if defined(_WIN32) && !defined(VLC_WINSTORE_APP)
+// Windows' own icons of VLC Redesign (the files it opens, its shortcuts, its
+// taskbar pin): the helper beside vlc.exe changes them, and keeps the color
+// for Setup (extras/juxtopposed/updater/logo-icons.c)
+static void updateSystemLogoIcons(const QColor &color, bool asked)
+{
+    const QString dir = QDir::toNativeSeparators(QCoreApplication::applicationDirPath());
+    wchar_t kept[16] = L"";
+    DWORD size = sizeof(kept);
+    RegGetValueW(HKEY_CURRENT_USER, L"Software\\VLC Redesign\\Logo", qUtf16Printable(dir), RRF_RT_REG_SZ,
+                 nullptr, kept, &size);
+    const QString wanted = color.isValid() ? color.name(QColor::HexRgb).mid(1) : QString();
+    if (wanted == QString::fromWCharArray(kept))
+        return;
+    QStringList arguments{ QStringLiteral("--icons"), wanted.isEmpty() ? QStringLiteral("default") : wanted };
+    // (the shortcuts of all users: Windows asks for an administrator, only
+    // when the user has just chosen the color)
+    if (asked)
+        arguments << QStringLiteral("--ask");
+    QProcess::startDetached(dir + QStringLiteral("\\vlc-redesign-update.exe"), arguments);
+}
+#endif
+
+void MainCtx::updateLogoIcon(const QString &choice, const QString &theme, bool asked)
+{
+    QColor color;
+    if (choice == RedesignPalette::customChoice())
+    {
+        // (one icon for both schemes: the dark one's, the design's own)
+        const RedesignPalette::Theme parsed = RedesignPalette::parse(theme);
+        color = parsed.dark.logo.isValid() ? parsed.dark.logo : parsed.light.logo;
+        if (color.rgb() == 0xFFD37918)
+            color = QColor();
+    }
+#if defined(_WIN32) && !defined(VLC_WINSTORE_APP)
+    updateSystemLogoIcons(color, asked);
+#else
+    Q_UNUSED(asked);
+#endif
+    if (color == m_logoIconColor)
+        return;
+    m_logoIconColor = color;
+    QApplication::setWindowIcon(color.isValid() ? ImageHelper::loadLogoIcon(color)
+        : QIcon::fromTheme(QStringLiteral("vlc"), QIcon(QStringLiteral(":/logo/vlc.svg"))));
+    emit logoIconChanged();
 }
 
 QString MainCtx::paletteThemeText(const QString &choice, const QColor &accent) const

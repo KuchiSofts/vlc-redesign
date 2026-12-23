@@ -123,7 +123,7 @@ SideNavigationDelegate:hover Label { color: #ffffff; }       /* a row's label, t
 | In a theme | Meaning |
 |---|---|
 | `--background`, `--surface`, `--surface-hover`, `--field`, `--border`, `--text`, `--text-secondary`, `--text-muted`, `--text-disabled`, `--accent` | The colours of the interface, by what they are for. |
-| `--logo: #6366f1;` | The colour of the logo in the window (new in 0.9.18). A theme without it keeps the orange one. The icons of the program and of your files stay orange. |
+| `--logo: #6366f1;` | The colour of the logo (new in 0.9.18): in the window, on the taskbar and in the tray. On Windows also on the shortcuts and on the files VLC Redesign opens; an update keeps it. A theme without it keeps the orange one. If VLC Redesign is installed for everyone, Windows asks for an administrator to change the shared shortcuts. `vlc.exe` itself, in its folder, stays orange. |
 | `--design-191919: #20232a;` | One single colour of the design, by its hex. |
 | `--glass: on;` | The side bar translucent. |
 | `Type { property: value; }` | A rule for the elements of that type. `A B`: a B inside an A. `A > B`: directly inside. `#name`: by its name. `:nth(2)`: the second of its type there (a list's rows are not counted). `:index(0)`: a row of a list. |

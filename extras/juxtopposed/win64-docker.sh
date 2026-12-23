@@ -108,8 +108,9 @@ build_updater() {
     $triplet-windres -i $builddir/bin/vlc-redesign-update.rc -o $builddir/bin/vlc-redesign-update-rc.o
     $triplet-gcc -O2 -municode -mwindows -static -Wl,--no-insert-timestamp \
         -o /build/package/vlc-redesign-update.exe \
-        /src/extras/juxtopposed/updater/vlc-redesign-update.c $builddir/bin/vlc-redesign-update-rc.o \
-        -ladvapi32 -lshell32
+        /src/extras/juxtopposed/updater/vlc-redesign-update.c \
+        /src/extras/juxtopposed/updater/logo-icons.c $builddir/bin/vlc-redesign-update-rc.o \
+        -ladvapi32 -lshell32 -lole32 -luuid -lwindowscodecs
 }
 
 # The prebuilt libupnp never returns from its HTTP requests (pupnp renames

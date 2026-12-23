@@ -41503,17 +41503,9 @@ msgstr "S'ha consultat GitHub massa sovint des d'aquesta xarxa. Torneu-ho a prov
 msgid "GitHub was asked too often from this network. Try again later."
 msgstr "S'ha consultat GitHub massa sovint des d'aquesta xarxa. Torneu-ho a provar més tard."
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"Defineix els colors del control de volum clàssic\n"
-"Indicant els 12 nombres separats per un ';'\n"
-"El valor per defecte és '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"Una alternativa pot ser '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "Mostra cada barra només a prop de la seva vora de la pantalla"
 
 #: modules/gui/qt/util/redesign_updater.cpp:1635
 msgid ""

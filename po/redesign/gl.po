@@ -9609,17 +9609,9 @@ msgstr ""
 msgid "Define the colors of the legacy volume slider"
 msgstr "Definir as cores do control de volume clásico"
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"Definir as cores do control de volume clásico\n"
-"Indicando os 12 números separados por ';'\n"
-"O valor predeterminado é '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"Unha alternativa pode ser '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "Amosar cada barra só preto do seu bordo da pantalla"
 
 #: modules/gui/qt/qt.cpp:252
 msgid ""

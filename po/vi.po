@@ -40859,17 +40859,9 @@ msgstr "GitHub đã bị hỏi quá thường xuyên từ mạng này. Hãy th�
 msgid "GitHub was asked too often from this network. Try again later."
 msgstr "GitHub đã bị hỏi quá thường xuyên từ mạng này. Hãy thử lại sau."
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"Xác định màu của thanh trượt âm lượng cổ điển\n"
-"Bằng cách chỉ định 12 số được phân tách bằng ';'\n"
-"Mặc định là '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"Một lựa chọn khác có thể là '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "Chỉ hiện mỗi thanh khi ở gần cạnh màn hình của thanh đó"
 
 #: modules/gui/qt/util/redesign_updater.cpp:1635
 msgid ""

@@ -9579,17 +9579,9 @@ msgstr ""
 msgid "Define the colors of the legacy volume slider"
 msgstr "Määritä perinteisen äänenvoimakkuuden liukusäätimen värit"
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"Määritä perinteisen äänenvoimakkuuden liukusäätimen värit\n"
-"Antamalla 12 lukua ';'-merkillä erotettuina\n"
-"Oletus on '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"Vaihtoehto voi olla '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "Näytä kukin palkki vain sen oman näytön reunan lähellä"
 
 #: modules/gui/qt/qt.cpp:252
 msgid ""

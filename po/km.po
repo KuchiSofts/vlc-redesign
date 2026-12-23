@@ -40247,17 +40247,9 @@ msgstr "GitHub ត្រូវ​បាន​សួរ​ញឹកញាប់�
 msgid "GitHub was asked too often from this network. Try again later."
 msgstr "GitHub ត្រូវ​បាន​សួរ​ញឹកញាប់​ពេក​ពី​បណ្ដាញ​នេះ។ សូម​ព្យាយាម​ម្ដង​ទៀត​នៅ​ពេល​ក្រោយ។"
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"កំណត់​ពណ៌​របស់​គ្រាប់​រំកិល​កម្រិត​សំឡេង​បុរាណ\n"
-"ដោយ​បញ្ជាក់​លេខ 12 ដែល​ខណ្ឌ​ដោយ ';'\n"
-"លំនាំដើម៖ '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"ជម្រើស​ផ្សេង៖ '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "បង្ហាញរបារនីមួយៗតែនៅជិតគែមអេក្រង់របស់វាប៉ុណ្ណោះ"
 
 #: modules/gui/qt/util/redesign_updater.cpp:1635
 msgid ""

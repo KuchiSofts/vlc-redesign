@@ -39645,17 +39645,9 @@ msgstr "இந்தப் பிணையத்திலிருந்து G
 msgid "GitHub was asked too often from this network. Try again later."
 msgstr "இந்தப் பிணையத்திலிருந்து GitHub அடிக்கடி கேட்கப்பட்டது. பிறகு மீண்டும் முயலவும்."
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"பழைய பாணி ஒலியளவு நழுவியின் நிறங்களை வரையறு\n"
-"';' ஆல் பிரிக்கப்பட்ட 12 எண்களைக் குறிப்பிட்டு\n"
-"இயல்பிருப்பு: '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"மாற்று: '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "ஒவ்வொரு பட்டியையும் திரையின் அதன் விளிம்பருகே மட்டும் காட்டு"
 
 #: modules/gui/qt/util/redesign_updater.cpp:1635
 msgid ""

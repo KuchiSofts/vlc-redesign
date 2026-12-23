@@ -39796,17 +39796,9 @@ msgstr "GitHub-i u pyet shumë shpesh nga ky rrjet. Riprovoni pas %1."
 msgid "GitHub was asked too often from this network. Try again later."
 msgstr "GitHub-i u pyet shumë shpesh nga ky rrjet. Riprovoni më vonë."
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"Përcaktoni ngjyrat e rrëshqitësit klasik të volumit\n"
-"Duke dhënë 12 numrat të ndarë me ';'\n"
-"Parazgjedhja është '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"Një alternativë mund të jetë '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "Shfaq çdo shirit vetëm pranë skajit të tij të ekranit"
 
 #: modules/gui/qt/util/redesign_updater.cpp:1635
 msgid ""

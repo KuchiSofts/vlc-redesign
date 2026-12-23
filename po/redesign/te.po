@@ -9423,17 +9423,9 @@ msgstr ""
 msgid "Define the colors of the legacy volume slider"
 msgstr "సాంప్రదాయ శబ్ద స్లైడర్ రంగులను నిర్వచించు"
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"సాంప్రదాయ శబ్ద స్లైడర్ రంగులను నిర్వచించు\n"
-"';' తో వేరుచేసిన 12 సంఖ్యలను ఇవ్వడం ద్వారా\n"
-"అప్రమేయం: '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"ప్రత్యామ్నాయం: '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "ప్రతి పట్టీని స్క్రీన్‌లో దాని అంచు దగ్గర మాత్రమే చూపించు"
 
 #: modules/gui/qt/qt.cpp:252
 msgid ""

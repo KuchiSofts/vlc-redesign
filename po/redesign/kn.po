@@ -9509,17 +9509,9 @@ msgstr ""
 msgid "Define the colors of the legacy volume slider"
 msgstr "ಕ್ಲಾಸಿಕ್ ವಾಲ್ಯೂಮ್ ಸ್ಲೈಡರ್‌ನ ಬಣ್ಣಗಳನ್ನು ನಿರ್ಧರಿಸಿ"
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"ಕ್ಲಾಸಿಕ್ ವಾಲ್ಯೂಮ್ ಸ್ಲೈಡರ್‌ನ ಬಣ್ಣಗಳನ್ನು ನಿರ್ಧರಿಸಿ\n"
-"';' ಇಂದ ಬೇರ್ಪಡಿಸಿದ 12 ಸಂಖ್ಯೆಗಳನ್ನು ನೀಡುವ ಮೂಲಕ\n"
-"ಪೂರ್ವನಿಯೋಜಿತ: '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"ಪರ್ಯಾಯ: '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "ಪ್ರತಿ ಪಟ್ಟಿಯನ್ನು ಪರದೆಯ ಅದರದೇ ಅಂಚಿನ ಬಳಿ ಮಾತ್ರ ತೋರಿಸಿ"
 
 #: modules/gui/qt/qt.cpp:252
 msgid ""

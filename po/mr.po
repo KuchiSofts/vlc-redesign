@@ -40596,17 +40596,9 @@ msgstr "या नेटवर्कवरून GitHub ला खूप वे�
 msgid "GitHub was asked too often from this network. Try again later."
 msgstr "या नेटवर्कवरून GitHub ला खूप वेळा विचारले गेले. नंतर पुन्हा प्रयत्न करा."
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"क्लासिक तीव्रता स्लायडरचे रंग ठरवा\n"
-"';' ने वेगळे केलेले 12 अंक देऊन\n"
-"मूलभूत: '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"पर्याय: '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "प्रत्येक पट्टी फक्त स्क्रीनच्या तिच्या कडेजवळ दाखवा"
 
 #: modules/gui/qt/util/redesign_updater.cpp:1635
 msgid ""

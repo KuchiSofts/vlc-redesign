@@ -39858,17 +39858,9 @@ msgstr "定义经典音量滑块的颜色"
 msgid "The library has no folders yet"
 msgstr "媒体库中还没有文件夹"
 
-#: modules/gui/qt/qt.cpp:244
-msgid ""
-"Define the colors of the legacy volume slider\n"
-"By specifying the 12 numbers separated by a ';'\n"
-"Default is '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"An alternative can be '30;30;50;40;40;100;50;50;160;150;150;255'"
-msgstr ""
-"定义经典音量滑块的颜色\n"
-"指定以 ';' 分隔的 12 个数字\n"
-"默认值为 '255;255;255;20;226;20;255;176;15;235;30;20'\n"
-"也可以使用 '30;30;50;40;40;100;50;50;160;150;150;255'"
+#: modules/gui/qt/qt.cpp:295
+msgid "Show each bar only near its edge of the screen"
+msgstr "仅在靠近屏幕对应边缘时显示各控制栏"
 
 #: modules/gui/qt/util/redesign_updater.cpp:1635
 msgid ""

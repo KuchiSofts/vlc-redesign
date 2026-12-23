@@ -39,7 +39,8 @@
 #import "playqueue/VLCPlayerController.h"
 #import "playqueue/VLCPlayQueueController.h"
 
-#import "private/PIPSPI.h"
+#import "private/PIPViewController.h"
+#import "private/PIPViewControllerDelegate.h"
 
 #import "views/VLCBottomBarView.h"
 #import "views/VLCPlaybackEndViewController.h"
@@ -48,6 +49,7 @@
 
 #import "windows/controlsbar/VLCMainVideoViewControlsBar.h"
 
+#import "windows/video/PIPVoutViewController.h"
 #import "windows/video/VLCMainVideoViewAudioMediaDecorativeView.h"
 #import "windows/video/VLCMainVideoViewOverlayView.h"
 #import "windows/video/VLCVideoOutputProvider.h"
@@ -75,52 +77,6 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
 #endif
 }
 #endif
-
-@interface PIPVoutViewController : NSViewController
-@property (nonatomic) NSRect previousBounds;
-@property (nonatomic, copy) void (^boundsChangeHandler)(void);
-@end
-
-@implementation PIPVoutViewController
-
-- (void)setView:(NSView *)view {
-    [super setView:view];
-    self.previousBounds = NSZeroRect;
-}
-
-- (void)viewDidLoad {
-    [super viewDidLoad];
-}
-
-- (void)viewWillAppear {
-    [super viewWillAppear];
-
-    if (self.view.superview) {
-        [self.view applyConstraintsToFillSuperview];
-    }
-}
-
-- (void)viewDidAppear {
-    [super viewDidAppear];
-}
-
-- (void)viewDidLayout 
-{
-    [super viewDidLayout];
-
-    NSRect currentBounds = self.view.bounds;
-    if (!NSIsEmptyRect(currentBounds) && !NSEqualRects(currentBounds, _previousBounds)) {
-            _previousBounds = currentBounds;
-
-            dispatch_async(dispatch_get_main_queue(), ^{
-                if (self.boundsChangeHandler) {
-                    self.boundsChangeHandler();
-                    self.boundsChangeHandler = nil;
-                }
-            });
-    }
-}
-@end
 
 @interface VLCMainVideoViewController() <PIPViewControllerDelegate, NSStackViewDelegate>
 {
@@ -956,11 +912,11 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
     [window orderOut:window];
     self.retainedWindow = window;
 
-    _voutViewController = [PIPVoutViewController new];
+    VLCPlayerController * const controller = notification.object;
+    _voutViewController = [[PIPVoutViewController alloc] initWithPIPViewController:_pipViewController
+                                                                  playerController:controller];
     _voutViewController.view = [self acquireVideoView];
     NSAssert(_voutViewController.view != nil, @"Vout view should not be nil");
-    VLCPlayerController * const controller = notification.object;
-    _pipViewController.playing = controller.playerState == VLC_PLAYER_STATE_PLAYING;
     
     VLCInputItem * const item = controller.currentMedia;
     input_item_t * const p_input = item.vlcInputItem;
@@ -1145,6 +1101,14 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
         [controller resume];
     } else {
         [controller start];
+    }
+}
+
+- (void)pipAction:(PIPViewController *)pip skipInterval:(NSTimeInterval)interval
+{
+    VLCPlayerController * const controller = VLCMain.sharedInstance.playQueueController.playerController;
+    if (controller.seekable) {
+        [controller jumpByTime:vlc_tick_from_sec(interval)];
     }
 }
 

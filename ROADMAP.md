@@ -145,7 +145,7 @@ tokens and private links stay in the app:
 - ✅ Samsung TV: the settings copy holds no secret, and VLC TV Server has a longer code
 - ✅ Live TV: catch-up works with more playlists (#391)
 - ✅ The Rust readers in every desktop package
-- ✅ VideoLAN's master merged up to `1677ff4551` (2026-12-22)
+- ✅ VideoLAN's master merged up to `43c4ae5610` (2026-12-23)
 
 ### 0.9.15 (2026-12-21)
 

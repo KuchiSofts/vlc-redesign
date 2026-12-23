@@ -1174,7 +1174,7 @@ void PlaylistContextMenu::popup(int selectedIndex, QPoint pos )
         connect(action, &QAction::triggered, this, &PlaylistContextMenu::jumpToCurrentPlaying);
     }
 
-    if (m_selectionModel->hasSelection()) {
+    if (!selectedUrlList.isEmpty()) {
         action = m_menu->addAction( qtr("Stream") );
         connect(action, &QAction::triggered, [selectedUrlList]( ) {
             DialogsProvider::getInstance()->streamingDialog(selectedUrlList, false);
@@ -1251,11 +1251,11 @@ void PlaylistContextMenu::popup(int selectedIndex, QPoint pos )
             DialogsProvider::getInstance()->addQueueItemsToPlaylist(items);
         });
 
-        if (!m_selectionModel->hasSelection())
+        if (selectedUrlList.isEmpty())
             m_menu->addSeparator();
     }
 
-    if (m_selectionModel->hasSelection())
+    if (!selectedUrlList.isEmpty())
     {
         action = m_menu->addAction( qtr("Save Play Queue to File...") );
         connect(action, &QAction::triggered, []( ) {

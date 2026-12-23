@@ -530,6 +530,10 @@ libmacosx_plugin_la_SOURCES = \
 	gui/macosx/preferences/prefs.m \
 	gui/macosx/preferences/prefs_widgets.h \
 	gui/macosx/preferences/prefs_widgets.m \
+	gui/macosx/private/PIPPlaybackState.h \
+	gui/macosx/private/PIPMutablePlaybackState.h \
+	gui/macosx/private/PIPViewController.h \
+	gui/macosx/private/PIPViewControllerDelegate.h \
 	gui/macosx/shaders/VLCShaderTypes.h \
 	gui/macosx/views/VLCBasicView.h \
 	gui/macosx/views/VLCBasicView.m \
@@ -656,6 +660,8 @@ libmacosx_plugin_la_SOURCES = \
 	gui/macosx/windows/video/VLCFullVideoViewWindow.m \
 	gui/macosx/windows/video/VLCMainVideoViewAudioMediaDecorativeView.h \
 	gui/macosx/windows/video/VLCMainVideoViewAudioMediaDecorativeView.m \
+	gui/macosx/windows/video/PIPVoutViewController.h \
+	gui/macosx/windows/video/PIPVoutViewController.m \
 	gui/macosx/windows/video/VLCMainVideoViewController.h \
 	gui/macosx/windows/video/VLCMainVideoViewController.m \
 	gui/macosx/windows/video/VLCMainVideoViewOverlayView.h \

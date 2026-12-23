@@ -69,12 +69,25 @@ pulse_dep = dependency('libpulse', version: '>= 6.0', required: get_option('puls
 # ALSA
 alsa_dep = dependency('alsa', version: '>= 1.0.24', required: get_option('alsa'))
 
-# JACK (TODO: set required based on a get_option())
-jack_dep = dependency('jack', version: '>= 1.9.7', required: false)
-if not jack_dep.found()
-    # Try jack1 instead
-    jack_dep = dependency('jack', version: ['>= 0.120.1', '< 1.0'],
-        required: false)
+# GStreamer video decoder, chroma conversion and OpenGL interop
+gst_option = get_option('gst-decode')
+gst_app_dep = dependency('gstreamer-app-1.0', required: gst_option)
+gst_video_dep = dependency('gstreamer-video-1.0', required: gst_option)
+gst_allocators_dep = dependency('gstreamer-allocators-1.0', required: gst_option)
+gst_deps = [gst_app_dep, gst_video_dep, gst_allocators_dep]
+have_gst_decode = gst_app_dep.found() and gst_video_dep.found() and gst_allocators_dep.found()
+
+# Linux DVB scanner and MPEG-TS demuxer and muxer
+libdvbpsi_dep = dependency('libdvbpsi', version: '>= 1.2.0', required: get_option('libdvbpsi'))
+
+# JACK2 or JACK1
+jack_dep = disabler()
+if get_option('jack').allowed()
+    jack_dep = dependency('jack', version: '>= 1.9.7', required: false)
+    if not jack_dep.found()
+        jack_dep = dependency('jack', version: ['>= 0.120.1', '< 1.0'],
+            required: get_option('jack'))
+    endif
 endif
 
 frameworks = {}
@@ -162,6 +175,7 @@ ksuser_lib = cc.find_library('ksuser',
 
 # Helper libraries for modules
 # These are helper libraries used by some modules
+vlc_private_libs = []
 
 # PipeWire helper library
 if pipewire_dep.found()
@@ -171,9 +185,11 @@ if pipewire_dep.found()
         dependencies: [libvlccore_dep, pipewire_dep],
         link_with: [vlc_libcompat],
         link_args: gc_sections_linkargs,
+        version: '0.0.0',
         install: true,
-        install_dir: libdir_path,
+        install_dir: pkglibdir_path,
     )
+    vlc_private_libs += libvlc_pipewire
 else
     libvlc_pipewire = disabler()
 endif
@@ -186,9 +202,11 @@ if pulse_dep.found()
         dependencies: [libvlccore_dep, pulse_dep],
         link_with: [vlc_libcompat],
         link_args: gc_sections_linkargs,
+        version: '0.0.0',
         install: true,
-        install_dir: libdir_path,
+        install_dir: pkglibdir_path,
     )
+    vlc_private_libs += libvlc_pulse
 else
     libvlc_pulse = disabler()
 endif
@@ -507,6 +525,17 @@ foreach module : vlc_modules
         kwargs += { 'link_language': module.get('link_language') }
     endif
 
+    # Private libraries live in lib/vlc, two levels above plugins/<category>.
+    module_libs = [module.get('link_with', []), vlc_libcompat]
+    if host_system not in ['windows', 'darwin', 'os/2']
+        foreach lib : vlc_private_libs
+            if module_libs.contains(lib)
+                kwargs += { 'install_rpath': '$ORIGIN/../..' }
+                break
+            endif
+        endforeach
+    endif
+
     shortname = ''
 
     if module.has_key('shortname')
@@ -522,7 +551,7 @@ foreach module : vlc_modules
     vlc_plugin = library(
         module['name'] + '_plugin',
         module['sources'] + win_extra_sources,
-        link_with: [module.get('link_with', []), vlc_libcompat],
+        link_with: module_libs,
         link_args: [module.get('link_args', []), symbolic_linkargs, gc_sections_linkargs, vlc_plugin_link_args],
         link_depends: [module.get('link_depends', []), vlc_plugin_link_depends],
         include_directories: [module.get('include_directories', []), vlc_include_dirs],

@@ -9581,7 +9581,7 @@ msgstr "Määritä perinteisen äänenvoimakkuuden liukusäätimen värit"
 
 #: modules/gui/qt/qt.cpp:295
 msgid "Show each bar only near its edge of the screen"
-msgstr "Näytä kukin palkki vain sen oman näytön reunan lähellä"
+msgstr "Näytä kukin palkki vain omalla reunallaan näyttöä"
 
 #: modules/gui/qt/qt.cpp:252
 msgid ""

@@ -119,10 +119,15 @@ FocusScope {
     readonly property bool _edgeBars: MainCtx.fullscreenEdgeBars && _fullscreen && MainCtx.hasEmbededVideo
                                       && !_controlsUnderVideo
     property string _edgeBar: ""
-    readonly property string _onlyBar: (_edgeBars && !libraryVisible && !playlistVisibility.isPlaylistVisible) ? _edgeBar : ""
+    on_EdgeBarsChanged: _edgeBar = ""
+    readonly property string _onlyBar: (_edgeBars && !libraryVisible && !playlistVisibility.isPlaylistVisible
+                                        && !resumeDialog.visible) ? _edgeBar : ""
 
-    // the edge the pointer is near: as far as the bar there reaches
+    // the edge the pointer is near: as far as the bar there reaches (at the
+    // bottom with Live TV's banner, which sits on the controls)
     function _edgeAtPointer() {
+        if (tvOverlay.item?.bannerPointed)
+            return "bottom"
         const y = rootPlayer.mapFromItem(null, _pointerPlace.x, _pointerPlace.y).y
         return (_pointerPlace.y < 0) ? "" : (y < topBar.height) ? "top" : (y >= height - controlBar.height) ? "bottom" : ""
     }
@@ -398,6 +403,14 @@ FocusScope {
                         acceptedButtons: Qt.RightButton
                         enabled: Player.videoTracks.count === 0
                         onTapped: (eventPoint) => rootPlayer.showAudioContextMenu(eventPoint.globalPosition)
+                    }
+
+                    // a finger is nowhere before it presses: its place, for
+                    // the bar it asks for
+                    PointHandler {
+                        enabled: rootPlayer._edgeBars
+                        acceptedDevices: PointerDevice.TouchScreen
+                        onActiveChanged: if (active) rootPlayer._pointerPlace = point.scenePosition
                     }
 
                     // "Fullscreen controls sensitivity": in fullscreen, the

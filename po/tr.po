@@ -41055,7 +41055,7 @@ msgstr "Kitaplıkta henüz klasör yok"
 
 #: modules/gui/qt/qt.cpp:295
 msgid "Show each bar only near its edge of the screen"
-msgstr "Her çubuğu yalnızca ekranın kendi kenarının yakınında göster"
+msgstr "Her çubuğu yalnızca ekranın o çubuğa ait kenarının yakınında göster"
 
 #: modules/gui/qt/util/redesign_updater.cpp:1635
 msgid ""

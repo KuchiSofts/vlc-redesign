@@ -9614,7 +9614,7 @@ msgstr "A klasszikus hangerő-csúszka színeinek megadása"
 
 #: modules/gui/qt/qt.cpp:295
 msgid "Show each bar only near its edge of the screen"
-msgstr "Minden sáv csak a képernyő saját szélénél jelenjen meg"
+msgstr "Minden sáv csak a képernyő hozzá tartozó szélénél jelenjen meg"
 
 #: modules/gui/qt/qt.cpp:252
 msgid ""

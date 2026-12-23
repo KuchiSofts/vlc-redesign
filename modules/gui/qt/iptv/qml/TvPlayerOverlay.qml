@@ -31,6 +31,8 @@ FocusScope {
     property real startInset: 0
     // the player shows its idle picture: nothing plays (Player.qml)
     property bool idle: false
+    // the pointer is on the banner, with its buttons
+    readonly property bool bannerPointed: banner.wanted && banner.pointed
     // the item the keyboard goes back to when the list closes
     property Item restoreFocus: null
 

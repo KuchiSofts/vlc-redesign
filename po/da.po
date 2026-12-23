@@ -41023,7 +41023,7 @@ msgstr "GitHub er blevet spurgt for ofte fra dette netværk. Prøv igen senere."
 
 #: modules/gui/qt/qt.cpp:295
 msgid "Show each bar only near its edge of the screen"
-msgstr "Vis kun hver bjælke nær dens egen kant af skærmen"
+msgstr "Vis hver bjælke kun nær dens egen kant af skærmen"
 
 #: modules/gui/qt/util/redesign_updater.cpp:1635
 msgid ""

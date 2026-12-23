@@ -9586,7 +9586,7 @@ msgstr "Angiv farverne på den klassiske lydstyrkeskyder"
 
 #: modules/gui/qt/qt.cpp:295
 msgid "Show each bar only near its edge of the screen"
-msgstr "Vis kun hver bjælke nær dens egen kant af skærmen"
+msgstr "Vis hver bjælke kun nær dens egen kant af skærmen"
 
 #: modules/gui/qt/qt.cpp:252
 msgid ""

@@ -292,7 +292,10 @@ Playlist parseM3u(const QByteArray& data, const QString& base)
             if (pending.catchupSource.size() > kMaxTemplate)
                 pending.catchupSource.clear();
             if (!pending.catchupSource.isEmpty() && pending.catchup != CatchupMode::Xtream)
+                // (a whole address is none to append)
                 pending.catchup = a.value("catchup").compare("append", Qt::CaseInsensitive) == 0
+                                          && !pending.catchupSource.startsWith("http://", Qt::CaseInsensitive)
+                                          && !pending.catchupSource.startsWith("https://", Qt::CaseInsensitive)
                                       ? CatchupMode::Append : CatchupMode::Template;
             pending.catchupDays = a.value("catchup-days", a.value("tvg-rec", a.value("timeshift"))).toInt();
             if (pending.catchupDays > 0 && pending.catchup == CatchupMode::None)

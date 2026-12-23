@@ -19,8 +19,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 - **What's new and the update's card show the security fixes too:** 0.9.16's card named only its other fixes.
 - **Live TV: catch-up works with playlists that write `catchup-type="append"`** for `catchup="append"`, as some
-  providers do (#392, @Y-Harsha-Vardhan), on Android and the Samsung TV too: the address asked for was the
-  `catchup-source` alone, without the channel's.
+  providers do (#392, @Y-Harsha-Vardhan): the address asked for was the `catchup-source` alone, without the
+  channel's.
 - **The subtitle lines on the seek bar are at the right time for a MicroDVD file that gives its frame rate**
   (`{1}{1}23.976`) where the system's language writes a decimal comma (#393, @Y-Harsha-Vardhan): 25 frames a
   second were counted, two and a half minutes early an hour into a film at 23.976.
@@ -30,6 +30,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - Version 0.9.17 started (VLC_REDESIGN_VERSION).
 - *What's new* puts the lines of a version's Security part under Fixed, before the others (`whats_new_text.cpp`;
   `whats-new.cpp` tests it): no new text to translate.
+- A `catchup-source` that is a whole address is used as it is, also in a list that says `append`
+  (`iptv-parsers.cpp`). The Android and Samsung TV apps have both catch-up changes in their next version.
 
 ## [0.9.16] · 2026-12-23
 

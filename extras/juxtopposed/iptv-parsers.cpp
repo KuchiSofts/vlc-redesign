@@ -462,6 +462,12 @@ int main(int argc, char** argv)
         CHECK(whole.channels.size() == 1);
         if (whole.channels.size() == 1)
             CHECK(catchupUrl(whole.channels[0], start, 3600, now) == "https://b.example/3600");
+        // (and one marked "append" all the same)
+        const Playlist marked = parseM3u("#EXTM3U\n#EXTINF:-1 catchup-type=\"append\" catchup-days=\"1\""
+                                         " catchup-source=\"https://b.example/{duration}\",A\nhttps://a.example/1.m3u8\n");
+        CHECK(marked.channels.size() == 1);
+        if (marked.channels.size() == 1)
+            CHECK(catchupUrl(marked.channels[0], start, 3600, now) == "https://b.example/3600");
     }
     // a header naming thousands of guides (each looked for in the list):
     // once each, 32 at most

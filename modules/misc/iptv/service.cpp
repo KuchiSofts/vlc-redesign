@@ -84,6 +84,20 @@ bool hasSecrets(const SourceConfig& s)
     return !s.url.isEmpty() || !s.password.isEmpty() || !s.key.isEmpty() || !s.epg.isEmpty() || s.server != withoutLogin(s.server);
 }
 
+// The guides the keystore has of a source, without those removed meanwhile
+QStringList keptGuides(const SourceConfig& s, QStringList guides)
+{
+    guides.removeIf([&s](const QString& url) { return s.epgGone.contains(hashOf(url)); });
+    return guides;
+}
+
+// A guide of it removed: remembered until what the keystore has is read
+void forgetGuide(SourceConfig& s, const QString& url)
+{
+    if ((s.guidesUnread || s.olderFile) && !s.epgGone.contains(hashOf(url)))
+        s.epgGone << hashOf(url);
+}
+
 // Whether its list has no key yet (one of 0.9.15 or before, a new one)
 bool needsKey(const SourceConfig& s)
 {
@@ -729,6 +743,8 @@ void Service::loadConfig()
         SourceConfig s = sourceFromJson(v.toObject());
         if (s.id.isEmpty())
             continue;
+        for (const QJsonValue& e : v.toObject().value(QLatin1String("epgGone")).toArray())
+            s.epgGone << e.toString();
         // (its secrets in VLC's keystore: read by the worker, see loadSecrets;
         // here, as the module loads, a locked keyring's prompt froze the
         // interface)
@@ -740,7 +756,7 @@ void Service::loadConfig()
         {
             s.secrets = Host::Secrets::Locked;   // (not read yet)
             s.inFile = v.toObject().value(QLatin1String("inFile")).toBool();
-            s.olderFile = !s.inFile && (!s.epg.isEmpty() || s.server != withoutLogin(s.server)
+            s.olderFile = !s.inFile && (!s.epg.isEmpty() || !s.epgGone.isEmpty() || s.server != withoutLogin(s.server)
                           || QJsonArray::fromStringList(s.epgOff) != v.toObject().value(QLatin1String("epgOff")).toArray());
         }
         else
@@ -846,7 +862,7 @@ void Service::readSecrets(const QStringList& ids, bool again)
         if (s->inFile)
             continue;
         if (s->epg.isEmpty())
-            s->epg = kept.epg;
+            s->epg = keptGuides(*s, kept.epg);
         if (s->server == withoutLogin(kept.server))
             s->server = kept.server;
         // (what an older version left in the file, whole now: from here on
@@ -855,6 +871,7 @@ void Service::readSecrets(const QStringList& ids, bool again)
         {
             s->inFile = true;
             s->olderFile = false;
+            s->epgGone.clear();
         }
     }
 }
@@ -932,7 +949,7 @@ void Service::storeSecrets(QStringList ids, IfRefused ifRefused, bool ask)
                 if (SourceConfig* s = findSource(id))
                 {
                     const SourceConfig kept = sourceFromJson(QJsonDocument::fromJson(old).object());
-                    for (const QString& guide : kept.epg)
+                    for (const QString& guide : keptGuides(*s, kept.epg))
                         if (!s->epg.contains(guide))
                             s->epg << guide;
                     if (s->server == withoutLogin(kept.server))
@@ -940,7 +957,10 @@ void Service::storeSecrets(QStringList ids, IfRefused ifRefused, bool ask)
                     // (a keystore that failed to look says "none" too: the
                     // mark then stays until the new ones are stored)
                     if (answer == Host::Secrets::Read)
+                    {
                         s->guidesUnread = false;
+                        s->epgGone.clear();
+                    }
                 }
             }
             QByteArray secret;
@@ -986,7 +1006,10 @@ void Service::storeSecrets(QStringList ids, IfRefused ifRefused, bool ask)
             // (what the keystore has now is what was written: not read back over
             // a guide removed while it was asked)
             if (there)
+            {
                 s->guidesUnread = false;
+                s->epgGone.clear();
+            }
             if (there && stored.value(id) != secretsOf(*s))
             {
                 changed << id;
@@ -1022,6 +1045,8 @@ void Service::saveConfig()
         if (s.unsaved)
             continue;
         QJsonObject o = sourceToJson(s, false);
+        if ((s.guidesUnread || s.olderFile) && !s.epgGone.isEmpty())
+            o.insert(QLatin1String("epgGone"), QJsonArray::fromStringList(s.epgGone));
         if (s.inKeystore)
         {
             o.insert(QLatin1String("keystore"), true);
@@ -3083,6 +3108,11 @@ QJsonObject Service::request(const QJsonObject& r)
                     if (s.key.isEmpty())
                         s.key = old->key;
                 }
+                s.olderFile = old->olderFile;
+                s.epgGone = old->epgGone;
+                for (const QString& guide : std::as_const(old->epg))
+                    if (!s.epg.contains(guide))
+                        forgetGuide(s, guide);
                 m_sessions.remove(s.id);
                 // (what the dialog does not show)
                 s.seal = old->seal;
@@ -3096,7 +3126,6 @@ QJsonObject Service::request(const QJsonObject& r)
                 s.autoEdits = old->autoEdits;
                 s.inKeystore = old->inKeystore;
                 s.inFile = old->inFile;
-                s.olderFile = old->olderFile;
                 s.unsaved = old->unsaved;
                 s.guideIds = old->guideIds;
                 typed = !old->inKeystore || old->secrets != Host::Secrets::Read || s.url != old->url
@@ -3293,6 +3322,7 @@ QJsonObject Service::request(const QJsonObject& r)
                     s->autoGuideOff = true;
                     ++s->autoEdits;
                 }
+                forgetGuide(*s, url);
                 secret = s->epg.removeAll(url) > 0 && s->inKeystore && !s->inFile && !s->olderFile;
                 s->autoEpg.removeAll(url);
                 s->epgOff.removeAll(guide);

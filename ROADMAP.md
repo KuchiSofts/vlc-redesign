@@ -34,6 +34,7 @@ Updated as the work moves (last: 2026-12-23, 0.9.17 started; 0.9.16 published, a
 
 ## Next: 0.9.17 and after
 
+- 🔨 Live TV: a guide removed while the system's keyring is locked stays removed (merged for 0.9.17)
 - 📋 macOS: with *Play video inside main window* off, the video's own window opened behind the main one on
   the test Macs (a clip given at the start): to check with a file opened later, and to bring it to the front
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)

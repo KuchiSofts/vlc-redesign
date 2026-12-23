@@ -24,6 +24,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **macOS, Linux: the subtitle lines on the seek bar are at the right time for a MicroDVD file with its frame rate**
   (`{1}{1}23.976`) where the system's language writes a decimal comma (#393, @Y-Harsha-Vardhan): 25 frames a
   second were counted, two and a half minutes early an hour into a film at 23.976.
+- **Live TV: a guide removed while the system's keyring is locked stays removed** once the keyring opens.
 
 ### Technical
 

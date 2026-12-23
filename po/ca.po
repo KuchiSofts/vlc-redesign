@@ -41866,3 +41866,11 @@ msgstr "Clic del mig al vídeo"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Mostra una escala de temps a la barra de cerca"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"no se'n poden llegir l'enllaç i la contrasenya: desbloqueu el magatzem de "
+"claus o torneu-los a introduir"

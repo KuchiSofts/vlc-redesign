@@ -89,6 +89,10 @@ Every pull request is built on GitHub Actions; the result shows on the pull requ
 - Every text the user sees goes through `qsTr()` (QML) or `qtr()` / `N_()` (C++), with a context where one English
   word has two meanings.
 - A change a user can see gets a line in [CHANGELOG.md](CHANGELOG.md) under *Unreleased*, in plain words.
+- **No secret of a user leaves the app by itself.** A login, password, token, key, cookie or private link is never
+  in a log, a window's title, an error text, a problem report, a command line, an exported file or a request to
+  another service, and is kept on disk only where the user asked for it, in VLC's keystore where there is one. A
+  change that handles one says in its description where it goes, and comes with a test that looks for it.
 - Contributions are published under the project's licence, [GPL-2.0-or-later](COPYING).
 
 Pull requests target `main`. The maintainer may squash a pull request into one commit when merging it.

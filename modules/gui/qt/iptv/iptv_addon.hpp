@@ -224,6 +224,8 @@ public:
     // The address of the channel (or the programme of its archive) playing:
     // not a film, no subtitles looked for online (SubtitleFinder)
     static bool isTvUrl(const QString& url);
+    // (a channel as it is broadcast, not a programme of its archive)
+    static bool isLiveUrl(const QString& url);
 
     // A change the module tells (on the interface's thread)
     void onEvent(const QJsonObject& event);
@@ -234,6 +236,8 @@ public:
     Q_INVOKABLE void addSource(const QVariantMap& source, const QJSValue& done = QJSValue());
     Q_INVOKABLE void updateSource(const QString& id, const QVariantMap& source, const QJSValue& done = QJSValue());
     Q_INVOKABLE void getSource(const QString& id, const QJSValue& done);
+    // done(whether VLC has a keystore: a Linux session may have none)
+    Q_INVOKABLE void keystore(const QJSValue& done);
     Q_INVOKABLE void removeSource(const QString& id);
     Q_INVOKABLE void moveSource(const QString& id, int index);
     Q_INVOKABLE void setSourceEnabled(const QString& id, bool enabled);
@@ -251,7 +255,7 @@ public:
     // found), or remove it (Undo)
     Q_INVOKABLE void findGuide(const QString& id);
     // the password and key of an account forgotten, the source turned off
-    Q_INVOKABLE void signOut(const QString& id);
+    Q_INVOKABLE void signOut(const QString& id, const QJSValue& done);
     Q_INVOKABLE void removeAutoGuide(const QString& id);
     // a guide of a source (its id in status' guides) turned off or on, removed
     Q_INVOKABLE void setGuideEnabled(const QString& id, const QString& guide, bool enabled);

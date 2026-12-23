@@ -5995,6 +5995,14 @@ msgstr "ta povezava je en sam pretok, ne seznam kanalov"
 msgid "No guide"
 msgstr "Ni vodnika"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"povezave in gesla ni mogoče prebrati: odklenite shrambo ključev ali ju "
+"vnesite znova"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "strežnik je zavrnil dostop (%1)"

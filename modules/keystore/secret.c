@@ -220,6 +220,9 @@ Find(vlc_keystore *p_keystore, const char *const ppsz_values[KEY_MAX],
 
         /* fill secret */
         SecretValue *p_secret_value = secret_item_get_secret(p_item);
+        /* none: its keyring stayed locked (the prompt was dismissed) */
+        if (!p_secret_value)
+            continue;
         gsize i_len;
         const gchar *psz_value = secret_value_get(p_secret_value, &i_len);
         if (i_len > 0)
@@ -373,6 +376,17 @@ Open(vlc_object_t *p_this)
     cancellable_unregister(p_canc);
     if (!p_ss)
         return VLC_EGENERIC;
+
+    /* (asked for by its name, the check above is skipped) no owner: there is
+     * no such service, and none could be started. The next module is tried. */
+    gchar *psz_owner = g_dbus_proxy_get_name_owner(G_DBUS_PROXY(p_ss));
+    if (!psz_owner)
+    {
+        g_object_unref(p_ss);
+        secret_service_disconnect();
+        return VLC_EGENERIC;
+    }
+    g_free(psz_owner);
 
     vlc_keystore *p_keystore = (vlc_keystore *)p_this;
 

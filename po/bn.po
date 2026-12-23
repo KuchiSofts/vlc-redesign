@@ -40644,3 +40644,10 @@ msgstr "ভিডিওতে মাঝের বোতামে ক্লিক
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "সিক বারে সময়ের স্কেল দেখান"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"এর লিংক ও পাসওয়ার্ড পড়া যাচ্ছে না: কীস্টোরটি আনলক করুন, অথবা সেগুলো আবার লিখুন"

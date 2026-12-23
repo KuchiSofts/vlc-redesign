@@ -6021,6 +6021,14 @@ msgstr "esteka hau jario bakarra da, ez kateen zerrenda"
 msgid "No guide"
 msgstr "Gidarik ez"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"ezin dira esteka eta pasahitza irakurri: desblokeatu gako-biltegia, edo "
+"idatzi berriro"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "zerbitzariak sarbidea ukatu du (%1)"

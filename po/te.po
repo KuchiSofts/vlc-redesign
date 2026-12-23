@@ -39866,3 +39866,11 @@ msgstr "వీడియోపై మధ్య బటన్ నొక్కు"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "జరుపు పట్టీపై సమయ స్కేలును చూపించు"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"దాని లింకును, సంకేతపదాన్ని చదవడం సాధ్యం కావడం లేదు: కీస్టోర్‌ను అన్‌లాక్ చేయండి, "
+"లేదా వాటిని మళ్లీ నమోదు చేయండి"

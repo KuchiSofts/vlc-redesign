@@ -6018,6 +6018,14 @@ msgstr "тази връзка е единичен поток, а не списъ
 msgid "No guide"
 msgstr "Няма указател"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"връзката и паролата не могат да бъдат прочетени: отключете хранилището за "
+"ключове или ги въведете отново"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "сървърът отказа достъп (%1)"

@@ -978,7 +978,8 @@ kwallet_write_password( vlc_keystore* p_keystore, char* psz_entry_name, const ch
         goto end;
     }
 
-    i_ret = VLC_SUCCESS;
+    /* (not 0: the wallet was closed meanwhile) */
+    i_ret = i_reply == 0 ? VLC_SUCCESS : VLC_EGENERIC;
 
 end:
 
@@ -1323,7 +1324,13 @@ Open( vlc_object_t* p_this )
     if ( i_ret )
     {
         msg_Dbg( p_keystore, "kwallet_open failed" );
-        goto error;
+        /* VLC Redesign: a wallet that is here and did not open (its dialog
+         * dismissed) is said to who asked for it, where it listens; and its
+         * connection is closed: its name stayed on the bus, one more at each
+         * try, a hundred at most */
+        var_SetBool( vlc_object_parent( p_keystore ), "keystore-closed", true );
+        Close( p_this );
+        return i_ret;
     }
 
     p_keystore->pf_store = Store;

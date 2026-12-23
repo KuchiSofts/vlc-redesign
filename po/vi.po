@@ -41222,3 +41222,9 @@ msgstr "Nhấp chuột giữa vào video"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Hiện thang thời gian trên thanh tua"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr "không thể đọc liên kết và mật khẩu: hãy mở khóa kho khóa hoặc nhập lại"

@@ -246,11 +246,11 @@ static void testNextPvr()
     url = nextPvrLoginUrl(base, QStringLiteral("s"), QStringLiteral("k"));
     CHECK(item(url, "method") == QLatin1String("session.login") && item(url, "md5") == QLatin1String("k"));
     CHECK(parseNextPvrLogin(fixture("nextpvr-login-ok.json")) && !parseNextPvrLogin(fixture("nextpvr-login-fail.json")));
-    const QVector<Channel> channels = parseNextPvrChannels(fixture("nextpvr-channels.json"), base, QStringLiteral("made-up-sid"));
+    const QVector<Channel> channels = parseNextPvrChannels(fixture("nextpvr-channels.json"), base);
     CHECK(channels.size() == 2);
     CHECK(channels.value(0).id == QLatin1String("7101") && channels.value(0).number == QLatin1String("2.1"));
     CHECK(QUrl(channels.value(0).url).path() == QLatin1String("/live") && item(QUrl(channels.value(0).url), "channeloid") == QLatin1String("7101")
-          && item(QUrl(channels.value(0).url), "sid") == QLatin1String("made-up-sid"));
+          && item(QUrl(channels.value(0).url), "sid").isEmpty());   // (added as it plays)
     CHECK(item(QUrl(channels.value(0).logo), "method") == QLatin1String("channel.icon") && channels.value(1).logo.isEmpty());
     CHECK(channels.value(1).group == QLatin1String("Radio"));
     url = nextPvrListingsUrl(base, QStringLiteral("s"), QStringLiteral("7101"), T0, T0 + 3600);

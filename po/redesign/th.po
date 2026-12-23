@@ -5857,6 +5857,12 @@ msgstr "ลิงก์นี้เป็นสตรีมเดียว ไ�
 msgid "No guide"
 msgstr "ไม่มีแนะนำรายการ"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr "อ่านลิงก์และรหัสผ่านไม่ได้: ปลดล็อกที่เก็บกุญแจ หรือป้อนใหม่อีกครั้ง"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "เซิร์ฟเวอร์ปฏิเสธการเข้าถึง (%1)"

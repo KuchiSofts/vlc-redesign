@@ -5987,6 +5987,14 @@ msgstr "ši nuoroda yra vienas srautas, o ne kanalų sąrašas"
 msgid "No guide"
 msgstr "Nėra TV programos"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"nepavyksta perskaityti nuorodos ir slaptažodžio: atrakinkite raktų saugyklą "
+"arba įveskite juos iš naujo"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "serveris uždraudė prieigą (%1)"

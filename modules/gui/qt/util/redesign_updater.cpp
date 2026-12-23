@@ -67,8 +67,10 @@
 
 #include "dialogs/dialogs_provider.hpp"
 #include "dialogs/firstrun/whats_new_text.hpp"
+#include "iptv/iptv_addon.hpp"
 #include "maininterface/mainctx.hpp"
 #include "player/player_controller.hpp"
+#include "playlist/playlist_controller.hpp"
 #include "util/http_request.hpp"
 #include "util/redesign_delta.hpp"
 #include "util/redesign_version.hpp"
@@ -99,6 +101,8 @@ const qint64 releasesMaxBytes = 8 * 1024 * 1024;
 const char latestReleasePage[] = VLC_REDESIGN_REPO_URL "/releases/latest";
 const char keyLastCheck[] = "redesign/update-last-check";
 const char keySkipped[] = "redesign/update-skip";
+const char keyReopen[] = "redesign/update-reopen";   // address, then "live" when it is so, then its options
+const char kNoHistory[] = ":no-save-recentplay";
 // each step of a download (a stalled read ends it), and the whole of it
 constexpr int downloadStepMs = 30 * 1000;
 // (a small update is a few megabytes, held in the memory until its checksum
@@ -1928,14 +1932,67 @@ void RedesignUpdater::findStagedUpdate()
     }
 }
 
+// What plays, for the version that starts next: its address for the command
+// line, and the second it is at (0: none). Only a file goes there, as other
+// programs read command lines: a link may have a login or a token in it, it
+// waits in the settings, and the second alone has the next version open it
+std::pair<QString, int> RedesignUpdater::mediaToReopen()
+{
+    m_intf->mainSettings->remove(keyReopen);
+    PlayerController *player = m_intf->p_mainPlayerController;
+    const QUrl media = player ? player->getUrl() : QUrl();
+    if (!media.isValid() || media.scheme().isEmpty())
+        return {};
+    const QString address = media.toString(QUrl::FullyEncoded);
+    const int seconds = player->getTime().toMilliseconds() / 1000;
+    if (media.isLocalFile())
+        return { address, seconds };
+    QStringList link { address };
+    if (IptvAddon::isLiveUrl(media.toString()))
+        link << QStringLiteral("live");
+    // its options with it: what stays out of the history and the library (a
+    // channel, a film of an account) still does, and a channel that plays only
+    // with the user agent or the referrer of its list plays again
+    if (input_item_t *item = m_intf->p_mainPlaylistController->getCurrentItem().inputItem()) {
+        vlc_mutex_locker lock(&item->lock);
+        for (int i = 0; i < item->i_options; ++i) {
+            const QString option = QString::fromUtf8(item->ppsz_options[i]);
+            link << (option.startsWith(QLatin1Char(':')) ? option : QLatin1Char(':') + option);
+        }
+    }
+    m_intf->mainSettings->setValue(keyReopen, link);
+    m_intf->mainSettings->sync();
+    return { QString(), qMax(1, seconds) };
+}
+
 // VLC opened again after an update, on what was playing: it goes on where
 // it was (not with :start-time, which makes the media a clip starting there)
 void RedesignUpdater::resumeAfterUpdate()
 {
     const int64_t seconds = var_InheritInteger(m_intf, "redesign-resume-time");
     PlayerController *player = m_intf->p_mainPlayerController;
+    // (gone at any start; opened only at the one an update makes)
+    const QStringList link = m_intf->mainSettings->value(keyReopen).toStringList();
+    if (!link.isEmpty())
+        m_intf->mainSettings->remove(keyReopen);
     if (seconds <= 0 || !player)
         return;
+    if (!link.isEmpty()) {
+        const QString noHistory = QString::fromLatin1(kNoHistory);
+        const vlc::playlist::Media media(link.first(), QString(),
+                                         link.contains(noHistory) ? QStringList { noHistory } : QStringList());
+        // (the other options untrusted, as a list's own are: VLC takes its safe
+        // ones only, whoever wrote the settings)
+        for (const QString& option : link.mid(1))
+            if (media && option.startsWith(QLatin1Char(':')) && option != noHistory)
+                input_item_AddOption(media.raw(), qtu(option), 0);
+        // (once the interface runs: before, the video opened in a window of its own)
+        QTimer::singleShot(0, this, [this, media]() {
+            m_intf->p_mainPlaylistController->append(QVector<vlc::playlist::Media> { media }, true);
+        });
+        if (link.contains(QLatin1String("live")))
+            return;
+    }
     auto done = std::make_shared<bool>(false);
     auto seek = [player, seconds, done]() {
         if (*done || !player->isSeekable())
@@ -1992,14 +2049,11 @@ bool RedesignUpdater::launchHelper(bool relaunch)
     if (relaunch) {
         args << QStringLiteral("--relaunch");
         // Reopen on what was playing, where it was
-        PlayerController *player = m_intf->p_mainPlayerController;
-        const QUrl media = player ? player->getUrl() : QUrl();
-        if (media.isValid() && !media.isEmpty()) {
-            args << QStringLiteral("--resume") << media.toString(QUrl::FullyEncoded);
-            const int seconds = player->getTime().toMilliseconds() / 1000;
-            if (seconds > 0)
-                args << QStringLiteral("--time") << QString::number(seconds);
-        }
+        const auto [media, seconds] = mediaToReopen();
+        if (!media.isEmpty())
+            args << QStringLiteral("--resume") << media;
+        if (seconds > 0)
+            args << QStringLiteral("--time") << QString::number(seconds);
     }
 #ifdef _WIN32
     QProcess launcher;
@@ -2013,8 +2067,10 @@ bool RedesignUpdater::launchHelper(bool relaunch)
 #endif
     if (m_helperStarted)
         msg_Dbg(m_intf, "update to %s: put in place once VLC has quit", qtu(m_latestVersion));
-    else
+    else {
         msg_Warn(m_intf, "update to %s: the helper couldn't be started", qtu(m_latestVersion));
+        m_intf->mainSettings->remove(keyReopen);
+    }
     return m_helperStarted;
 }
 
@@ -2325,16 +2381,14 @@ void RedesignUpdater::launchInstaller(const QString &path)
                          QStringLiteral("i=0; while kill -0 %1 2>/dev/null && [ $i -lt 600 ]; do sleep 0.2; i=$((i + 1)); done; kill -0 %1 2>/dev/null && exit 1; exec \"$0\" \"$@\"")
                              .arg(QCoreApplication::applicationPid()),
                          path };
-    PlayerController *player = m_intf->p_mainPlayerController;
-    const QUrl media = player ? player->getUrl() : QUrl();
-    if (media.isValid() && !media.isEmpty() && !media.scheme().isEmpty()) {
-        const int seconds = player->getTime().toMilliseconds() / 1000;
-        if (seconds > 0)
-            args << QStringLiteral("--redesign-resume-time=%1").arg(seconds);
-        args << QStringLiteral("--") << media.toString(QUrl::FullyEncoded);
-    }
+    const auto [media, seconds] = mediaToReopen();
+    if (seconds > 0)
+        args << QStringLiteral("--redesign-resume-time=%1").arg(seconds);
+    if (!media.isEmpty())
+        args << QStringLiteral("--") << media;
     if (!QProcess::startDetached(QStringLiteral("/bin/sh"), args)) {
         // in place already: the next start is the new version
+        m_intf->mainSettings->remove(keyReopen);
         setState(Failed, qtr("The installer couldn't be started."));
         return;
     }
@@ -2345,16 +2399,14 @@ void RedesignUpdater::launchInstaller(const QString &path)
     // has quit, then opened where it was (vlc-redesign-update.sh apply)
     QStringList args = { updateScript(), QStringLiteral("apply"),
                          QString::number(QCoreApplication::applicationPid()), path, ownBundle() };
-    PlayerController *player = m_intf->p_mainPlayerController;
-    const QUrl media = player ? player->getUrl() : QUrl();
-    if (media.isValid() && !media.isEmpty() && !media.scheme().isEmpty()) {
-        const int seconds = player->getTime().toMilliseconds() / 1000;
-        if (seconds > 0)
-            args << QStringLiteral("--redesign-resume-time=%1").arg(seconds);
-        args << QStringLiteral("--") << media.toString(QUrl::FullyEncoded);
-    }
+    const auto [media, seconds] = mediaToReopen();
+    if (seconds > 0)
+        args << QStringLiteral("--redesign-resume-time=%1").arg(seconds);
+    if (!media.isEmpty())
+        args << QStringLiteral("--") << media;
     if (!QProcess::startDetached(QStringLiteral("/bin/sh"), args)) {
         removeTree(path);
+        m_intf->mainSettings->remove(keyReopen);
         setState(Failed, qtr("The update couldn't be started. It will be tried again next time."));
         return;
     }
@@ -2364,15 +2416,13 @@ void RedesignUpdater::launchInstaller(const QString &path)
     QStringList args = { QStringLiteral("/SILENT"), QStringLiteral("/SUPPRESSMSGBOXES"),
                          QStringLiteral("/NORESTART"), QStringLiteral("/UPDATE") };
     // Reopen on what was playing, where it was
-    PlayerController *player = m_intf->p_mainPlayerController;
-    const QUrl media = player ? player->getUrl() : QUrl();
-    if (media.isValid() && !media.isEmpty()) {
-        args << QStringLiteral("/RESUME=") + media.toString(QUrl::FullyEncoded);
-        const int seconds = player->getTime().toMilliseconds() / 1000;
-        if (seconds > 0)
-            args << QStringLiteral("/TIME=%1").arg(seconds);
-    }
+    const auto [media, seconds] = mediaToReopen();
+    if (!media.isEmpty())
+        args << QStringLiteral("/RESUME=") + media;
+    if (seconds > 0)
+        args << QStringLiteral("/TIME=%1").arg(seconds);
     if (!QProcess::startDetached(path, args)) {
+        m_intf->mainSettings->remove(keyReopen);
         setState(Failed, qtr("The installer couldn't be started."));
         return;
     }

@@ -42045,3 +42045,11 @@ msgstr "Μεσαίο κλικ στο βίντεο"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Εμφάνιση χρονικής κλίμακας στη γραμμή προόδου"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"δεν είναι δυνατή η ανάγνωση του συνδέσμου και του κωδικού πρόσβασης: "
+"ξεκλειδώστε τη θήκη κλειδιών ή πληκτρολογήστε τα ξανά"

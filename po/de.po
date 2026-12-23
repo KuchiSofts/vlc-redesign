@@ -41680,3 +41680,11 @@ msgstr "Mittelklick auf das Video"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Zeitskala auf der Zeitleiste anzeigen"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"Link und Passwort können nicht gelesen werden: Entsperren Sie den "
+"Schlüsselspeicher oder geben Sie beide erneut ein"

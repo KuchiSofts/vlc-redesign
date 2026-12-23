@@ -40238,3 +40238,11 @@ msgstr "भिडियोमा मध्य क्लिक"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "सिक पट्टीमा समयको स्केल देखाउनुहोस्"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"यसको लिङ्क र पासवर्ड पढ्न सकिँदैन: किस्टोर अनलक गर्नुहोस्, वा तिनलाई फेरि प्रविष्ट "
+"गर्नुहोस्"

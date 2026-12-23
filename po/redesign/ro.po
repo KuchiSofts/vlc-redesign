@@ -6023,6 +6023,14 @@ msgstr "acest link este un singur flux, nu o listă de canale"
 msgid "No guide"
 msgstr "Fără ghid"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"linkul și parola nu pot fi citite: deblochează depozitul de chei sau "
+"introdu-le din nou"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "serverul a refuzat accesul (%1)"

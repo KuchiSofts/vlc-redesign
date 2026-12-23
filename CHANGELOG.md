@@ -5,9 +5,9 @@ Changes of **VLC Redesign**, an unofficial VLC 4 build with the interface design
 For changes to VLC itself, see [NEWS](NEWS).
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each section groups changes by
-what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `c71895ce1f` (2026-12-22; its audio channel series of 2026-12-19 is held back, see 0.9.13).
+what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `1677ff4551` (2026-12-22; its audio channel series of 2026-12-19 is held back, see 0.9.13).
 
-**Contents:** [Unreleased](#unreleased) · [0.9.15](#0915--2026-12-21) · [0.9.14](#0914--2026-12-20) · [0.9.13](#0913--2026-12-19) · [0.9.12](#0912--2026-12-19) · [0.9.11](#0911--2026-12-18) · [0.9.10](#0910--2026-12-18) · [0.9.9](#099--2026-12-17) · [0.9.8](#098--2026-12-14) · [0.9.7](#097--2026-12-11) · [0.9.6](#096--2026-12-10) · [0.9.5](#095--2026-12-07) · [0.9.4](#094--2026-12-02) · [0.9.3](#093--2026-11-30) · [0.9.2](#092--2026-11-30) · [0.9.1](#091--2026-11-29) · [0.9.0](#090--2026-11-28) · [0.8.9](#089--2026-11-27) · [0.8.8](#088--2026-11-26) · [0.8.7](#087--2026-11-26) · [0.8.6](#086--2026-11-26) · [0.8.5](#085--2026-11-26) · [0.8.4](#084--2026-11-26) · [0.8.3](#083--2026-11-25) · [0.8.2](#082--2026-11-23) · [0.8.1](#081--2026-11-23) · [0.8.0](#080--2026-11-23) · [0.7.8](#078--2026-11-22) · [0.7.7](#077--2026-11-22) · [0.7.6](#076--2026-11-22) · [0.7.5](#075--2026-11-18) · [0.7.4](#074--2026-11-17) · [0.7.3](#073--2026-11-17) · [0.7.2](#072--2026-11-16) · [0.7.1](#071--2026-11-16) · [0.7.0](#070--2026-11-16) · [0.6.9](#069--2026-11-15) · [0.6.8](#068--2026-11-15) · [0.6.7](#067--2026-11-15) · [0.6.6](#066--2026-11-14) · [0.6.5](#065--2026-11-14) · [0.6.4](#064--2026-11-14) · [0.6.3](#063--2026-11-13) · [0.6.2](#062--2026-11-12) · [0.6.1](#061--2026-11-12) · [0.6.0](#060--2026-11-11) · [0.5.8](#058--2026-11-08) · [0.5.7](#057--2026-11-08) · [0.5.6](#056--2026-11-07) · [0.5.5](#055--2026-11-07) · [0.5.4](#054--2026-11-06) · [0.5.3](#053--2026-11-06) · [0.5.2](#052--2026-11-02) · [0.5.1](#051--2026-11-01) · [0.5.0](#050--2026-10-31) · [0.4.1](#041--2026-10-30) · [0.4.0](#040--2026-10-30) · [0.3.1](#031--2026-10-25) · [0.3.0](#030--2026-10-25) · [0.2.6](#026--2026-10-22) · [0.2.5](#025--2026-10-22) · [0.2.4](#024--2026-10-22) · [0.2.3](#023--2026-10-20) · [0.2.2](#022--2026-10-20) · [0.2.1](#021--2026-10-20) · [0.2.0](#020--2026-10-20) · [0.1.0](#010--2026-10-20) · [M3](#m3--dialogs-settings-and-playback-tools--2026-10-13) ·
+**Contents:** [Unreleased](#unreleased) · [0.9.16](#0916--2026-12-23) · [0.9.15](#0915--2026-12-21) · [0.9.14](#0914--2026-12-20) · [0.9.13](#0913--2026-12-19) · [0.9.12](#0912--2026-12-19) · [0.9.11](#0911--2026-12-18) · [0.9.10](#0910--2026-12-18) · [0.9.9](#099--2026-12-17) · [0.9.8](#098--2026-12-14) · [0.9.7](#097--2026-12-11) · [0.9.6](#096--2026-12-10) · [0.9.5](#095--2026-12-07) · [0.9.4](#094--2026-12-02) · [0.9.3](#093--2026-11-30) · [0.9.2](#092--2026-11-30) · [0.9.1](#091--2026-11-29) · [0.9.0](#090--2026-11-28) · [0.8.9](#089--2026-11-27) · [0.8.8](#088--2026-11-26) · [0.8.7](#087--2026-11-26) · [0.8.6](#086--2026-11-26) · [0.8.5](#085--2026-11-26) · [0.8.4](#084--2026-11-26) · [0.8.3](#083--2026-11-25) · [0.8.2](#082--2026-11-23) · [0.8.1](#081--2026-11-23) · [0.8.0](#080--2026-11-23) · [0.7.8](#078--2026-11-22) · [0.7.7](#077--2026-11-22) · [0.7.6](#076--2026-11-22) · [0.7.5](#075--2026-11-18) · [0.7.4](#074--2026-11-17) · [0.7.3](#073--2026-11-17) · [0.7.2](#072--2026-11-16) · [0.7.1](#071--2026-11-16) · [0.7.0](#070--2026-11-16) · [0.6.9](#069--2026-11-15) · [0.6.8](#068--2026-11-15) · [0.6.7](#067--2026-11-15) · [0.6.6](#066--2026-11-14) · [0.6.5](#065--2026-11-14) · [0.6.4](#064--2026-11-14) · [0.6.3](#063--2026-11-13) · [0.6.2](#062--2026-11-12) · [0.6.1](#061--2026-11-12) · [0.6.0](#060--2026-11-11) · [0.5.8](#058--2026-11-08) · [0.5.7](#057--2026-11-08) · [0.5.6](#056--2026-11-07) · [0.5.5](#055--2026-11-07) · [0.5.4](#054--2026-11-06) · [0.5.3](#053--2026-11-06) · [0.5.2](#052--2026-11-02) · [0.5.1](#051--2026-11-01) · [0.5.0](#050--2026-10-31) · [0.4.1](#041--2026-10-30) · [0.4.0](#040--2026-10-30) · [0.3.1](#031--2026-10-25) · [0.3.0](#030--2026-10-25) · [0.2.6](#026--2026-10-22) · [0.2.5](#025--2026-10-22) · [0.2.4](#024--2026-10-22) · [0.2.3](#023--2026-10-20) · [0.2.2](#022--2026-10-20) · [0.2.1](#021--2026-10-20) · [0.2.0](#020--2026-10-20) · [0.1.0](#010--2026-10-20) · [M3](#m3--dialogs-settings-and-playback-tools--2026-10-13) ·
 [M2](#m2--library-playlists-and-subtitles--2026-10-13) · [M1](#m1--first-native-shell-and-player--2026-10-12) ·
 [M0](#m0--baseline-and-build--2026-10-12) · [Differences from upstream VLC](#differences-from-upstream-vlc)
 
@@ -15,17 +15,87 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+## [0.9.16] · 2026-12-23
+
+A full release: the desktop apps, Android and the Samsung TV app. Your logins, tokens and private links stay in the
+app, on every platform. Two of the weaknesses were reported in private by @JBWortley.
+
+### Security
+
+- **The log leaves logins and tokens out** (reported by @JBWortley): the login and the query of an address,
+  credential and cookie headers, and the login in a Live TV address show as `*`. A log saved by 0.9.15 or
+  before can hold them: look before you share one.
+- **Windows: a new copy takes the settings only of a copy you started** (reported by @JBWortley), never those
+  of a folder that is merely next to it.
+- **A link's token is no longer part of its name:** it is not in the window's title or under a link in the
+  library (Home, Recent), and no subtitle service gets it.
+- **Live TV keeps every login in VLC's keystore:** a source's guide links and the login in a server's address
+  too, not only its link and password.
+- **Live TV: no login in clear in the channel lists kept on the disk:** a playlist's list, which often has yours in
+  every address, is encrypted; an account's is kept without its password. Signing out removes them.
+- **Linux: KWallet is used where it is the only keyring**, and the Flatpak reaches the desktop's keyrings. Up to
+  0.9.15 both kept the links and passwords in a file (one only your user can read).
+- **Linux: other programs no longer get a link with its login** from the media controls.
+- **An update opens a link again without naming it to other programs:** its address was on a command line.
+- **The play queue's recovery file is for your user alone**, and *Open Network Stream* remembers an address without
+  its password.
+- **Android: a saved or shared log hides logins and tokens**, those of older logs too, and so do the exported settings
+  and the feedback mail.
+- **Android: Remote Access talks only to a browser that signed in** with its code.
+- **Android: a stream's login stays in the app:** the lock screen, a car, the TV's home screen and other apps get its
+  name without it, and a server that sends VLC on to another one does not take the token along.
+- **Android: the cloud backup is made only when your screen lock encrypts it** (Android 9 and later; none on older
+  ones), and never has the sessions of Remote Access, Live TV's lists or the keys of the subtitle services.
+- **Samsung TV: VLC TV Server's code has twelve digits**, and nobody on the network can guess the stream's address.
+  Type the new code once on the TV.
+- **Samsung TV: a copy of the settings holds no login, token or access code.** A link that has one keeps its
+  server's name and is typed again after a restore.
+
 ### Fixed
 
+- **Live TV: a keystore that stays locked no longer costs a source its link and password.** An edit stored blanks over
+  them. The source now says why it does not load and takes them again, and an account is not asked with an empty
+  password meanwhile.
 - **Live TV: catch-up works with playlists that write `${timestamp}`, `${now}`, `${duration}` or `${offset}`** in
-  `catchup-source`: a `$` stayed in the address asked for, and `${timestamp}` was the programme's start, not the
-  time now.
+  `catchup-source` (#391, @Y-Harsha-Vardhan), on Android and the Samsung TV too: a `$` stayed in the address asked
+  for, and `${timestamp}` was the programme's start, not the time now.
+- **Android: Remote Access opens in the browser:** the app came without its web page, so there was only an error.
+- **Live TV: a channel without a logo no longer downloads the whole list again**, kept as its picture.
+- **The play queue comes back after a crash for a user name in any alphabet:** one with letters outside English kept
+  it from being saved.
+
+Going back to 0.9.15 after this version: a source then lacks its guide links and a server's login until you type them
+again, and a playlist's channels are downloaded again.
 
 ### Technical
 
 - Version 0.9.16 started (VLC_REDESIGN_VERSION).
+- Live TV: `sources.json` names the keystore (`"keystore": true`) and has nothing of a secret; each source has one
+  entry there, a JSON with its link, password, key, guide links, server and the key of its kept list. What is stored is
+  read back before the file goes without it. The keystore answers in three ways: read, not there, not given; what
+  was not given is asked for once more when it is needed and never stored over. On macOS the Keychain does not take these
+  entries: they stay in the user's file, as before.
+- Live TV: a playlist's kept list is sealed with AES-256-GCM (libgcrypt), a random key for each source and a random
+  nonce for each writing (`seal.hpp`); the download goes to memory, no file has it in clear meanwhile. A list an
+  earlier version kept is sealed at the first start, with its date.
+- Keystore modules: `secret` leaves its place to the next one where no Secret Service runs or can be started (asked for by
+  its name it opened without one, and KWallet was never tried), an entry without its secret is no crash, and a write
+  KWallet refused is an error.
+- Tests: `iptv-service.cpp` looks for the made-up logins of every kind of source in all that is kept (raw, in
+  percent form, base64, UTF-16), and has a keystore that refuses, is locked, or opens later. By hand, on Linux: the
+  module against a stand-in of the Secret Service and one of KWallet over D-Bus.
+- The log: every message passes `vlc_LogHideSecrets()` (`src/misc/log_secrets.c`) before the console, the file,
+  the messages window or the system's log gets it. It goes by the shape of the text: a short token in the path
+  of an address looks like any other word and stays. Tests: `log-secrets.c` (with the sanitizers), and
+  `launch-test.ps1` opens addresses with a made-up login and looks for it in the log and the title. RTSP's
+  library no longer prints its requests to the console with `-vv`: that went past VLC's log.
+- `bin/winvlc.c`: `LastProfile()` reads the notes under `HKCU\Software\VLC Redesign\Profiles` alone, by the time in
+  them; the search of the folders near a new copy, the copy installed for everyone and the dates of files are
+  gone. Test: `winvlc-profile.c`, on the CI's Windows runner.
+- A rule for every change: no secret of a user leaves the app by itself (CONTRIBUTING.md); `release-check.py`
+  checks that its tests are there, and says when a private security report waits.
 - The wiki's *Building from source* has the steps of the Linux build (Docker, Qt 6.8.3), which it still called
-  unsupported.
+  unsupported (#390, @Y-Harsha-Vardhan).
 - The decoder of a small update's patches (`bspatch`) and the reader of its blocks moved, as they are, out of
   the updater into `util/redesign_delta.cpp`, and have their first test: `update-delta.cpp` in
   `unit-tests.sh` (what a patch gives, what is refused, the two shapes of patch that wrote past the end of
@@ -71,6 +141,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   of the messages window is named *errors and info*, as it shows both. A text of VLC's own catalogue: renamed
   in `po/vlc.pot` and in the 110 languages by a script (no msgmerge), translated in the 20 complete ones;
   the others keep their old word marked fuzzy, so they show the English text. po/redesign is unchanged.
+- VideoLAN's master merged up to `1677ff4551` (2026-12-22, 4 commits, read before the merge): the playback speed
+  popup opens with its slider focused; on macOS two leaks of media sources are closed; on X11 the shortcuts work
+  when the window was shown before its interface.
+- VideoLAN's master merged up to `3c7c890418` (2026-12-22, 1 commit, read before the merge): two lines of its own
+  GitLab CI (where the Flatpak summaries go). Nothing of the build.
 
 ## [0.9.15] · 2026-12-21
 
@@ -4267,6 +4342,11 @@ the ones to watch when merging upstream, and the candidates to propose to VideoL
 | `modules/video_filter/{extract,gradfun,gradient,grain,invert,sepia,sharpen}.c` | Refuse differing input/output chromas |
 | `modules/text_renderer/freetype/freetype.c` | `freetype-fontsize` brought back; default text direction |
 | `bin/winvlc.c` | Portable language file read before the registry |
+| `src/misc/log_secrets.c`, `src/misc/messages.c` | Logins and tokens left out of every log message |
+| `src/input/item.c` | An address's name without its query, login and passwords |
+| `modules/access/http.c`, `modules/access/live555.cpp`, `src/config/chain.c` | Log lines in a form the log recognises a login in; no request printed past the log |
+| `modules/keystore/{secret,kwallet}.c`, `src/misc/keystore.c` | No Secret Service: the next keystore; an entry without its secret; a refused write is an error |
+| `modules/control/dbus/dbus.c` | A link's address, and a picture's with a query or a login, stay off the session bus |
 | `bin/cachegen.c` | Windows: a watchdog ends vlc-cache-gen once no plugin has loaded for 90 s (10 minutes at most), so a hung plugin can't keep it running |
 | `src/win32/filesystem.c` | `vlc_pipe()` names pipes per process (`vlc-<pid>-<n>-<time>`), first instance only, no remote clients |
 | `src/preparser/preparser.c` | Falls back to the in-process preparser when the external one can't start |

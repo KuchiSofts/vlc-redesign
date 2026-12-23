@@ -5980,6 +5980,14 @@ msgstr "tautan ini adalah satu aliran, bukan daftar saluran"
 msgid "No guide"
 msgstr "Tidak ada panduan"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"tautan dan kata sandinya tidak dapat dibaca: buka penyimpanan kunci, atau "
+"masukkan lagi"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "server menolak akses (%1)"

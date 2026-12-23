@@ -40134,3 +40134,11 @@ msgstr "Miðsmellur á myndina"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Sýna tímakvarða á spólunarstikunni"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"ekki er hægt að lesa tengilinn og lykilorðið: opnaðu lyklageymsluna eða sláðu "
+"þau inn aftur"

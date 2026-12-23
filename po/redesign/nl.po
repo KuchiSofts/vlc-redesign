@@ -6003,6 +6003,14 @@ msgid "No guide"
 msgstr "Geen gids"
 
 #: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"de link en het wachtwoord kunnen niet worden gelezen: ontgrendel de "
+"sleutelopslag of voer ze opnieuw in"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
 msgid "the server refused access (%1)"
 msgstr "de server weigerde de toegang (%1)"
 

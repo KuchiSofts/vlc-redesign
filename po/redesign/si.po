@@ -5888,6 +5888,14 @@ msgstr "මෙම සබැඳිය තනි ප්‍රවාහයකි, �
 msgid "No guide"
 msgstr "මාර්ගෝපදේශයක් නැත"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"එහි සබැඳිය සහ මුරපදය කියවිය නොහැක: යතුරු ගබඩාව අගුළු හරින්න, නැතහොත් ඒවා නැවත "
+"ඇතුළු කරන්න"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "සේවාදායකය ප්‍රවේශය ප්‍රතික්ෂේප කළා (%1)"

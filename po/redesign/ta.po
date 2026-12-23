@@ -5966,6 +5966,14 @@ msgstr "இந்த இணைப்பு ஒரே ஓடை, அலைவர�
 msgid "No guide"
 msgstr "வழிகாட்டி இல்லை"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"அதன் இணைப்பையும் கடவுச்சொல்லையும் படிக்க முடியவில்லை: சாவிக் களஞ்சியத்தின் பூட்டைத் "
+"திறக்கவும், அல்லது அவற்றை மீண்டும் உள்ளிடவும்"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "சேவையகம் அணுகலை மறுத்தது (%1)"

@@ -39842,3 +39842,9 @@ msgstr "คลิกปุ่มกลางบนวีดิทัศน์"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "แสดงมาตราเวลาบนแถบเลื่อนตำแหน่ง"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr "อ่านลิงก์และรหัสผ่านไม่ได้: ปลดล็อกที่เก็บกุญแจ หรือป้อนใหม่อีกครั้ง"

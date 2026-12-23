@@ -41613,3 +41613,11 @@ msgstr "Kliknutie prostredným tlačidlom na video"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Zobrazovať časovú stupnicu na posuvníku"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"odkaz a heslo sa nedajú prečítať: odomknite úložisko kľúčov alebo ich zadajte "
+"znova"

@@ -5976,6 +5976,14 @@ msgstr "бұл сілтеме арналар тізімі емес, бір ағ�
 msgid "No guide"
 msgstr "Телебағдарлама жоқ"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"оның сілтемесі мен құпия сөзін оқу мүмкін емес: кілттер қоймасының құлпын "
+"ашыңыз немесе оларды қайта енгізіңіз"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "сервер қатынаудан бас тартты (%1)"

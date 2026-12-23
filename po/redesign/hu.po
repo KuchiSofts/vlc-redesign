@@ -6012,6 +6012,14 @@ msgstr "ez a hivatkozás egyetlen adatfolyam, nem csatornák listája"
 msgid "No guide"
 msgstr "Nincs műsorújság"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"a hivatkozása és a jelszava nem olvasható: oldja fel a kulcstárolót, vagy "
+"adja meg őket újra"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "a kiszolgáló megtagadta a hozzáférést (%1)"

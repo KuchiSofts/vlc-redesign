@@ -293,9 +293,75 @@ foreach ($line in 'Received first picture', 'EOF reached') {
     else { Fail "the clip did not play: no `"$line`" in the log" }
 }
 
+# 2a. No secret of the user leaves the app by itself: a Live TV channel that is
+# not there (its login in the path; the older HTTP module tries it too), an
+# address without a file name, then a file, each with a login or a token (made
+# up). Neither may be in the log at its highest level, in clear or as the
+# request sends the login, nor in the title of the window
+# (all of its windows: the one .NET calls the main window has no title while a
+# video plays)
+Add-Type -TypeDefinition @'
+using System; using System.Runtime.InteropServices; using System.Text;
+public static class WindowTitles {
+    delegate bool Each(IntPtr window, IntPtr unused);
+    [DllImport("user32.dll")] static extern bool EnumWindows(Each each, IntPtr unused);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr window, StringBuilder text, int size);
+    public static string[] Of(int process) {
+        var titles = new System.Collections.Generic.List<string>();
+        EnumWindows((window, unused) => {
+            uint owner; GetWindowThreadProcessId(window, out owner);
+            var text = new StringBuilder(1024);
+            if (owner == process && GetWindowText(window, text, text.Capacity) > 0) titles.Add(text.ToString());
+            return true;
+        }, IntPtr.Zero);
+        return titles.ToArray();
+    }
+}
+'@
+$port = 8093
+$login = 'tester:made-up-pw'
+$token = 'made-up-token'
+$server = Start-Process python -ArgumentList '-m', 'http.server', $port, '--bind', '127.0.0.1', '--directory', "`"$work`"" `
+    -PassThru -WindowStyle Hidden
+$titles = @()
+try {
+    for ($i = 0; $i -lt 40; $i++) {
+        try { (New-Object Net.Sockets.TcpClient('127.0.0.1', $port)).Dispose(); break } catch { Start-Sleep -Milliseconds 250 }
+    }
+    $process = Start-Vlc 'login' @('--play-and-exit', "http://127.0.0.1:$port/live/tester/made-up-pw/1.ts",
+        "http://127.0.0.1:$port/?token=$token", "http://$login@127.0.0.1:${port}?mail=a@b.example&token=$token",
+        "http://$login@127.0.0.1:$port/clip.y4m?token=$token")
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    while (-not $process.HasExited -and $watch.Elapsed.TotalSeconds -lt 60) {
+        $titles += [WindowTitles]::Of($process.Id)
+        Start-Sleep -Milliseconds 100
+    }
+    Wait-Exit $process 5 'playback from an address with a login' 'login'
+} finally {
+    try { $server.Kill() } catch { }
+}
+$log = Join-Path $work 'login.log'
+$text = if (Test-Path $log) { [IO.File]::ReadAllText($log) } else { '' }
+if ($text.Contains("opening http://127.0.0.1:$port/live/*/*/1.ts") -and $text.Contains("127.0.0.1:$port/?token=*") -and
+    $text.Contains("http://*@127.0.0.1:$port/clip.y4m") -and $text.Contains('Received first picture')) {
+    Note 'ok: played from an address with a login, after two that cannot be played'
+} else {
+    Fail 'an address with a login or a token was not tried, or the last one did not play (login.log)'
+}
+$titles = @($titles | Sort-Object -Unique)
+Note "  titles of its windows: $($titles -join ' | ')"
+if (-not ($titles -like 'clip.y4m*')) { Fail 'no window was named after the file that played' }
+$encoded = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes($login))
+foreach ($secret in 'made-up-pw', $encoded, $token) {
+    if ($text.Contains($secret)) { Fail "a secret is in the log: $secret (login.log)" }
+    elseif (($titles -join ' ').Contains($secret)) { Fail "a secret is in the title of the window: $secret" }
+    else { Note "ok: $secret is neither in the log nor in the title of the window" }
+}
+
 # 3. No QML warning in either run (a warning of a QML file names it: qrc:;
 # Qt logs it as "qt generic warning" or "qt warning: (default)", errors too)
-foreach ($name in 'interface', 'slow-driver', 'playback') {
+foreach ($name in 'interface', 'slow-driver', 'playback', 'login') {
     $log = Join-Path $work "$name.log"
     if (-not (Test-Path $log)) { Fail "no log of the $name run"; continue }
     $warnings = @(Select-String -Path $log -Pattern 'qt (generic )?(warning|error|critical).*qrc:')

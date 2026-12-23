@@ -5956,6 +5956,14 @@ msgstr "ಈ ಕೊಂಡಿ ಒಂದೇ ಸ್ಟ್ರೀಮ್, ಚಾನಲ�
 msgid "No guide"
 msgstr "ಮಾರ್ಗದರ್ಶಿ ಇಲ್ಲ"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"ಅದರ ಲಿಂಕ್ ಮತ್ತು ಗುಪ್ತಪದವನ್ನು ಓದಲಾಗುತ್ತಿಲ್ಲ: ಕೀಸ್ಟೋರ್ ಅನ್ನು ಅನ್‌ಲಾಕ್ ಮಾಡಿ, ಅಥವಾ ಅವುಗಳನ್ನು "
+"ಮತ್ತೆ ನಮೂದಿಸಿ"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "ಸರ್ವರ್ ಪ್ರವೇಶವನ್ನು ನಿರಾಕರಿಸಿತು (%1)"

@@ -5989,6 +5989,14 @@ msgid "No guide"
 msgstr "Kılavuz yok"
 
 #: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"bağlantısı ve parolası okunamıyor: anahtar deposunun kilidini açın veya "
+"bunları yeniden girin"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
 msgid "the server refused access (%1)"
 msgstr "sunucu erişimi reddetti (%1)"
 

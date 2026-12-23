@@ -1,0 +1,244 @@
+/*****************************************************************************
+ * winvlc-profile.c: whose settings a new copy starts with (bin/winvlc.c)
+ *****************************************************************************
+ * Copyright (C) 2026 VLC authors and VideoLAN
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ *
+ * Windows only. Runs the launcher's own CarryOverSettings() in copies of this
+ * program named vlc.exe, in a new folder of the temporary folder, with
+ * a registry key of its own in the place of HKCU and HKLM: neither the profiles
+ * nor the notes of the user are read or changed.
+ *   gcc -municode -O1 -static -Iinclude extras/juxtopposed/winvlc-profile.c -o winvlc-profile.exe -lole32
+ *****************************************************************************/
+
+/* (what config.h has) */
+#define PACKAGE_NAME "vlc"
+#define PACKAGE_VERSION "0"
+#define _(text) (text)
+/* (the start of VLC itself: not called, so not linked) */
+#define WinMain static __attribute__((unused)) ProgramMain
+#include "../../bin/winvlc.c"
+
+#define TEST_KEY L"Software\\VLC Redesign profile test"
+#define MARK "mark="
+
+static wchar_t root[MAX_PATH];
+static HKEY user, machine;
+static int failed;
+
+static void Path(wchar_t *path, const wchar_t *name)
+{
+    if (!JoinPath(path, MAX_PATH, root, name))
+        exit(2);
+}
+
+/* A file and the folders it is in */
+static void Put(const wchar_t *name, const char *text)
+{
+    wchar_t path[MAX_PATH];
+    Path(path, name);
+    for (wchar_t *p = path + wcslen(root) + 1; (p = wcschr(p, L'\\')) != NULL; p++)
+    {
+        *p = L'\0';
+        CreateDirectoryW(path, NULL);
+        *p = L'\\';
+    }
+    FILE *file = _wfopen(path, L"wb");
+    if (file == NULL)
+        exit(2);
+    fputs(text, file);
+    fclose(file);
+}
+
+/* A copy whose settings and script carry a mark */
+static void Copy(const wchar_t *folder, const char *mark)
+{
+    static const wchar_t *const names[] = { L"vlc.exe", L"vlc-waveform.exe", L"portable\\vlcrc",
+                                            L"portable\\lua\\intf\\luaintf.lua" };
+    for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++)
+    {
+        wchar_t name[MAX_PATH];
+        char text[64];
+        JoinPath(name, MAX_PATH, folder, names[i]);
+        snprintf(text, sizeof(text), MARK "%s\n", mark);
+        Put(name, text);
+    }
+}
+
+static void Note(const wchar_t *folder, ULONGLONG time)
+{
+    wchar_t path[MAX_PATH], profile[MAX_PATH];
+    Path(path, folder);
+    JoinPath(profile, MAX_PATH, path, L"portable");
+    /* (one name for a folder, as the launcher notes it) */
+    if (GetLongPathNameW(profile, path, MAX_PATH) == 0)
+        exit(2);
+    if (RegSetKeyValueW(user, PROFILES_KEY, path, REG_QWORD, &time, sizeof(time)) != ERROR_SUCCESS)
+        exit(2);
+}
+
+static void Installed(HKEY where, const wchar_t *folder)
+{
+    wchar_t path[MAX_PATH];
+    Path(path, folder);
+    if (RegSetKeyValueW(where, UNINSTALL_KEY, L"InstallLocation", REG_SZ, path,
+                        (wcslen(path) + 1) * sizeof(*path)) != ERROR_SUCCESS)
+        exit(2);
+}
+
+static void Dated2099(const wchar_t *name)
+{
+    wchar_t path[MAX_PATH];
+    Path(path, name);
+    const SYSTEMTIME date = { .wYear = 2099, .wMonth = 1, .wDay = 1 };
+    FILETIME time;
+    SystemTimeToFileTime(&date, &time);
+    HANDLE file = CreateFileW(path, FILE_WRITE_ATTRIBUTES, 0, NULL, OPEN_EXISTING, 0, NULL);
+    if (file == INVALID_HANDLE_VALUE || !SetFileTime(file, NULL, NULL, &time))
+        exit(2);
+    CloseHandle(file);
+}
+
+/* The first start of the copy in new\: the mark of the settings it has then,
+ * "" for none */
+static void Starts(const char *what, const char *wanted)
+{
+    wchar_t self[MAX_PATH], copy[MAX_PATH], command[MAX_PATH + 16];
+    char got[64] = "";
+    Put(L"new\\portable\\made", "");
+    Path(copy, L"new\\vlc.exe");
+    GetModuleFileNameW(NULL, self, MAX_PATH);
+    if (!CopyFileW(self, copy, FALSE))
+        exit(2);
+    swprintf(command, MAX_PATH + 16, L"\"%ls\" start", copy);
+    STARTUPINFOW info = { .cb = sizeof(info) };
+    PROCESS_INFORMATION process;
+    DWORD code = 1;
+    if (!CreateProcessW(copy, command, NULL, NULL, FALSE, 0, NULL, NULL, &info, &process))
+        exit(2);
+    WaitForSingleObject(process.hProcess, 20000);
+    GetExitCodeProcess(process.hProcess, &code);
+    CloseHandle(process.hThread);
+    CloseHandle(process.hProcess);
+
+    wchar_t path[MAX_PATH];
+    Path(path, L"new\\portable\\vlcrc");
+    FILE *file = _wfopen(path, L"rb");
+    if (file != NULL)
+    {
+        if (fgets(got, sizeof(got), file) == NULL)
+            got[0] = '\0';
+        got[strcspn(got, "\r\n")] = '\0';
+        fclose(file);
+    }
+    const char *mark = strncmp(got, MARK, strlen(MARK)) == 0 ? got + strlen(MARK) : got;
+    Path(path, L"new\\portable\\lua\\intf\\luaintf.lua");
+    const BOOL script = GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES;
+    const BOOL good = code == 0 && strcmp(mark, wanted) == 0 && script == (wanted[0] != '\0');
+    printf("%s: %s: \"%s\"%s, exit code %lu\n", good ? "ok" : "FAIL", what, mark, script ? " with its script" : "", code);
+    failed += !good;
+}
+
+static void Remove(const wchar_t *folder)
+{
+    /* (two zeros end the list) */
+    wchar_t list[MAX_PATH + 1] = L"";
+    CopyPath(list, MAX_PATH, folder);
+    SHFILEOPSTRUCTW op = { .wFunc = FO_DELETE, .pFrom = list, .fFlags = FOF_NO_UI };
+    SHFileOperationW(&op);
+}
+
+static void Fresh(void)
+{
+    Remove(root);
+    CreateDirectoryW(root, NULL);
+    RegDeleteTreeW(user, NULL);
+    RegDeleteTreeW(machine, NULL);
+}
+
+static void Keys(void)
+{
+    if (RegCreateKeyExW(HKEY_CURRENT_USER, TEST_KEY L"\\user", 0, NULL, 0, KEY_ALL_ACCESS, NULL,
+                        &user, NULL) != ERROR_SUCCESS
+     || RegCreateKeyExW(HKEY_CURRENT_USER, TEST_KEY L"\\machine", 0, NULL, 0, KEY_ALL_ACCESS, NULL,
+                        &machine, NULL) != ERROR_SUCCESS)
+        exit(2);
+}
+
+int wmain(int argc, wchar_t **argv)
+{
+    Keys();
+    if (argc > 1 && wcscmp(argv[1], L"start") == 0)
+    {
+        /* for this process alone */
+        if (RegOverridePredefKey(HKEY_CURRENT_USER, user) != ERROR_SUCCESS
+         || RegOverridePredefKey(HKEY_LOCAL_MACHINE, machine) != ERROR_SUCCESS)
+            return 3;
+        CarryOverSettings();
+        return 0;
+    }
+
+    wchar_t temp[MAX_PATH], folder[MAX_PATH], name[64];
+    DWORD len = GetTempPathW(MAX_PATH, temp);
+    if (len == 0 || len >= MAX_PATH)
+        return 2;
+    /* (the long names, as the registry has them, not "RUNNER~1") */
+    len = GetLongPathNameW(temp, folder, MAX_PATH);
+    if (len == 0 || len >= MAX_PATH)
+        return 2;
+    folder[wcslen(folder) - 1] = L'\0';
+    swprintf(name, 64, L"winvlc-profile-%lu", GetCurrentProcessId());
+    if (!JoinPath(root, MAX_PATH, folder, name))
+        return 2;
+
+    Fresh();
+    Copy(L"vlc-planted", "planted");
+    Starts("a copy no one started, next to the new one", "");
+
+    Fresh();
+    Copy(L"vlc-zip\\vlc-planted", "planted");
+    Starts("a copy no one started, a folder deeper", "");
+
+    Fresh();
+    Copy(L"program", "shared");
+    Installed(machine, L"program");
+    Starts("the shared folder of the copy installed for everyone", "");
+    Note(L"program", 5);
+    Starts("the same, after this user started it", "");
+
+    Fresh();
+    Copy(L"old", "old");
+    Note(L"old", 5);
+    Starts("the copy this user started last", "old");
+
+    Fresh();
+    Copy(L"old", "old");
+    Copy(L"older", "older");
+    Copy(L"vlc-planted", "planted");
+    Note(L"old", 5);
+    Note(L"older", 4);
+    Dated2099(L"older\\portable\\vlcrc");
+    Dated2099(L"vlc-planted\\portable\\vlcrc");
+    Starts("the last start counts, not the dates of the files", "old");
+
+    Fresh();
+    Copy(L"old", "old");
+    Note(L"old", 5);
+    Put(L"old\\portable\\standalone", "");
+    Starts("a copy that keeps to itself", "");
+
+    Fresh();
+    Copy(L"old", "old");
+    Note(L"old", 5);
+    Put(L"new\\portable\\vlcrc", MARK "own\n");
+    Put(L"new\\portable\\lua\\intf\\luaintf.lua", "");
+    Starts("a copy with settings of its own", "own");
+
+    Remove(root);
+    RegCloseKey(user);
+    RegCloseKey(machine);
+    RegDeleteTreeW(HKEY_CURRENT_USER, TEST_KEY);
+    printf("whose settings a new copy takes: %d failed\n", failed);
+    return failed != 0;
+}

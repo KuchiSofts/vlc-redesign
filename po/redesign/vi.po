@@ -5948,6 +5948,12 @@ msgstr "liên kết này là một luồng đơn, không phải danh sách kênh
 msgid "No guide"
 msgstr "Không có hướng dẫn"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr "không thể đọc liên kết và mật khẩu: hãy mở khóa kho khóa hoặc nhập lại"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "máy chủ từ chối truy cập (%1)"

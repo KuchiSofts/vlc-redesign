@@ -10,7 +10,7 @@ Issues with a 👍 from many people move up this list.
 
 Status: ✅ done · 🟡 waiting for the reporter · 🔨 in progress · 📋 to do · 💡 idea
 
-**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-0916-and-after) ·
+**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-0917-and-after) ·
 [Each platform](#each-platform) · [Released versions](#released-versions) · [Staying close to VLC](#staying-close-to-vlc)
 
 The full plan, with every Figma frame, its status and the design tokens, is the
@@ -18,24 +18,21 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-22, 0.9.16 started: the Rust readers in every desktop package (Windows x64 and ARM64, macOS, Linux); VideoLAN's work up to 2026-12-22; 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-23, 0.9.16 published, a full release with Android and the Samsung TV app: logins and tokens stay in the app; the Rust readers in every desktop package (Windows x64 and ARM64, macOS, Linux); VideoLAN's work up to 2026-12-22; 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
-| **Windows x64** | ✅ released 0.9.15 | ██████████ 100 % | — fixes as the issues bring them |
-| **Windows on ARM64** | ✅ released 0.9.15 | ██████████ 100 % | a run by hand on a real ARM64 PC |
-| **Linux** (x86_64, ARM64) | ✅ released 0.9.15 | ██████████ 100 % | the Flatpak on Flathub |
-| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.15 | ██████████ 100 % | tests on a Mac by hand |
-| **Android** (phones) | ✅ released 0.9.8 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
-| **Android** (tablets) | ✅ released 0.9.8 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
-| **Android TV** | ✅ released 0.9.8 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
-| **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.8 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
+| **Windows x64** | ✅ released 0.9.16 | ██████████ 100 % | — fixes as the issues bring them |
+| **Windows on ARM64** | ✅ released 0.9.16 | ██████████ 100 % | a run by hand on a real ARM64 PC |
+| **Linux** (x86_64, ARM64) | ✅ released 0.9.16 | ██████████ 100 % | the Flatpak on Flathub |
+| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.16 | ██████████ 100 % | tests on a Mac by hand |
+| **Android** (phones) | ✅ released 0.9.16 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
+| **Android** (tablets) | ✅ released 0.9.16 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
+| **Android TV** | ✅ released 0.9.16 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
+| **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.16 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
 | **iPhone, iPad** | 💡 later | ░░░░░░░░░░ 0 % | after Android |
 
-## Next: 0.9.16 and after
-
-**0.9.16** is an update release of fixes, made as the issues bring them, and of the next contributions,
-each reviewed before it is taken.
+## Next: 0.9.17 and after
 
 - 📋 macOS: with *Play video inside main window* off, the video's own window opened behind the main one on
   the test Macs (a clip given at the start): to check with a file opened later, and to bring it to the front
@@ -115,7 +112,7 @@ Android and Swift files made from them and a check on every pull request that th
 
 - ✅ Its own app (`org.kuchisofts.vlcredesign`, beside VLC): the design's Home, library, player and Customize
   Player, casting, effects, recording, subtitles in every script and right to left, Live TV, the tablet layout
-- ✅ An APK on the [release page](https://github.com/KuchiSofts/vlc-redesign/releases/tag/v0.9.8) (not on Google Play);
+- ✅ An APK on the [release page](https://github.com/KuchiSofts/vlc-redesign/releases/tag/v0.9.16) (not on Google Play);
   the app says when a new version is out
 - ✅ Android TV: every page in the design with the remote (0.5.3): the welcome, Settings, the video and music
   players, details, search, the folder and playlist pages, About
@@ -134,6 +131,20 @@ Android and Swift files made from them and a check on every pull request that th
 ## Released versions
 
 Newest first. Every change is in the [changelog](CHANGELOG.md).
+
+### 0.9.16 (2026-12-23)
+
+**A full release**: every package of every system, with Android 0.9.16 and the Samsung TV app 0.9.16. Your logins,
+tokens and private links stay in the app:
+
+- ✅ The log leaves logins and tokens out, on the desktop and on Android
+- ✅ Windows: a new copy takes the settings only of a copy you started
+- ✅ Live TV: every login of a source in the system's keystore, and the channel lists kept encrypted or without the password
+- ✅ Android: the exported settings, the backups, the media controls and Remote Access without logins; Remote Access opens in the browser again
+- ✅ Samsung TV: the settings copy holds no secret, and VLC TV Server has a longer code
+- ✅ Live TV: catch-up works with more playlists (#391)
+- ✅ The Rust readers in every desktop package
+- ✅ VideoLAN's master merged up to `1677ff4551` (2026-12-22)
 
 ### 0.9.15 (2026-12-21)
 

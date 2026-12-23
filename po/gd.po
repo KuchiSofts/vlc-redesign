@@ -40555,3 +40555,11 @@ msgstr "Briogadh meadhanach air a' video"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Seall sgèile ama air bàr an t-sireadh"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"cha ghabh an ceangal is am facal-faire a leughadh: thoir a' ghlas far stòras "
+"nan iuchraichean no cuir a-steach a-rithist iad"

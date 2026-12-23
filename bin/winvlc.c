@@ -125,27 +125,9 @@ static BOOL ExistsIn(const wchar_t *folder, const wchar_t *name)
         && GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES;
 }
 
-static ULONGLONG WriteTime(const wchar_t *folder, const wchar_t *name)
-{
-    wchar_t path[MAX_PATH];
-    WIN32_FILE_ATTRIBUTE_DATA data;
-    if (!JoinPath(path, MAX_PATH, folder, name)
-     || !GetFileAttributesExW(path, GetFileExInfoStandard, &data))
-        return 0;
-    return ((ULONGLONG)data.ftLastWriteTime.dwHighDateTime << 32) | data.ftLastWriteTime.dwLowDateTime;
-}
-
-/* When the settings of a profile were last written, 0 if it has none */
-static ULONGLONG SettingsTime(const wchar_t *profile)
-{
-    const ULONGLONG core = WriteTime(profile, L"vlcrc");
-    const ULONGLONG qt = WriteTime(profile, L"vlc\\vlc-qt-interface.ini");
-    return core > qt ? core : qt;
-}
-
 static BOOL HasSettings(const wchar_t *profile)
 {
-    return SettingsTime(profile) != 0;
+    return ExistsIn(profile, L"vlcrc") || ExistsIn(profile, L"vlc\\vlc-qt-interface.ini");
 }
 
 #define PROFILES_KEY L"Software\\VLC Redesign\\Profiles"
@@ -153,85 +135,41 @@ static BOOL HasSettings(const wchar_t *profile)
 #define UNINSTALL_KEY L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\" \
                       L"{8F3C2A61-5B7E-4D9A-9C1E-6A2F0B4D7E15}_is1"
 
-struct last_profile
+/* The folder of the copy installed for all users (HKLM), whose users each
+ * keep their own profile in %APPDATA% (the installer makes no portable
+ * folder there) */
+static BOOL InstalledForEveryone(const wchar_t *folder)
 {
-    const wchar_t *self;
-    ULONGLONG newest;
-    wchar_t path[MAX_PATH];
-};
-
-/* A profile with settings, newer than the last one found */
-static void ConsiderProfile(struct last_profile *last, const wchar_t *profile, ULONGLONG time)
-{
-    if (_wcsicmp(profile, last->self) == 0 || ExistsIn(profile, L"standalone"))
-        return;
-    const ULONGLONG written = SettingsTime(profile);
-    if (written == 0)
-        return;
-    if (written > time)
-        time = written;
-    if (time > last->newest && CopyPath(last->path, MAX_PATH, profile))
-        last->newest = time;
+    wchar_t installed[MAX_PATH];
+    DWORD installed_size = sizeof(installed);
+    if (RegGetValueW(HKEY_LOCAL_MACHINE, UNINSTALL_KEY, L"InstallLocation", RRF_RT_REG_SZ, NULL,
+                     installed, &installed_size) != ERROR_SUCCESS)
+        return FALSE;
+    size_t len = wcslen(installed);
+    while (len > 3 && installed[len - 1] == L'\\')
+        installed[--len] = L'\0';
+    return _wcsicmp(installed, folder) == 0;
 }
 
-/* The profile of a copy of VLC Redesign that a version older than this one
- * did not note: its updater tells it from VLC */
-static void ConsiderCopy(struct last_profile *last, const wchar_t *folder)
+/* The portable folder that Setup up to 0.3.1 made for everyone: any user of
+ * the PC can write to it */
+static BOOL SharedProfile(const wchar_t *profile)
 {
-    wchar_t copy[MAX_PATH], profile[MAX_PATH];
-    if (!CopyPath(copy, MAX_PATH, folder))
-        return;
-    size_t len = wcslen(copy);
-    while (len > 3 && copy[len - 1] == L'\\')
-        copy[--len] = L'\0';
-    if (!ExistsIn(copy, L"vlc.exe")
-     || (!ExistsIn(copy, L"vlc-redesign-update.exe") && !ExistsIn(copy, L"vlc-waveform.exe"))
-     || !JoinPath(profile, MAX_PATH, copy, L"portable"))
-        return;
-    const DWORD long_len = GetLongPathNameW(profile, copy, MAX_PATH);
-    ConsiderProfile(last, long_len > 0 && long_len < MAX_PATH ? copy : profile, 0);
+    wchar_t folder[MAX_PATH];
+    wchar_t *last;
+    if (!CopyPath(folder, MAX_PATH, profile) || (last = wcsrchr(folder, L'\\')) == NULL)
+        return FALSE;
+    *last = L'\0';
+    return InstalledForEveryone(folder);
 }
 
-/* The copies in the folders of a folder (an unpacked zip: its folder, or the
- * folder in it) that have VLC in their name */
-static void ConsiderFolders(struct last_profile *last, const wchar_t *folder, int depth)
-{
-    wchar_t pattern[MAX_PATH];
-    if (!JoinPath(pattern, MAX_PATH, folder, L"*"))
-        return;
-    WIN32_FIND_DATAW data;
-    HANDLE find = FindFirstFileExW(pattern, FindExInfoBasic, &data, FindExSearchLimitToDirectories,
-                                   NULL, FIND_FIRST_EX_LARGE_FETCH);
-    if (find == INVALID_HANDLE_VALUE)
-        return;
-    do
-    {
-        if (!(data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
-         || (data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)
-         || wcscmp(data.cFileName, L".") == 0 || wcscmp(data.cFileName, L"..") == 0)
-            continue;
-        wchar_t child[MAX_PATH];
-        if (!JoinPath(child, MAX_PATH, folder, data.cFileName))
-            continue;
-        if (depth > 0)
-        {
-            ConsiderCopy(last, child);
-            continue;
-        }
-        wchar_t name[MAX_PATH];
-        if (!CopyPath(name, MAX_PATH, data.cFileName) || wcsstr(_wcslwr(name), L"vlc") == NULL)
-            continue;
-        ConsiderCopy(last, child);
-        ConsiderFolders(last, child, depth + 1);
-    } while (FindNextFileW(find, &data));
-    FindClose(find);
-}
-
-/* The profile with settings written last, this one aside: of the copies
- * noted, the installed one, the copies next to this one */
+/* The profile with settings, this one aside, of the copy this user started
+ * last. Only a copy that noted itself counts: settings can name programs and
+ * scripts to run, so a folder that is merely there (unpacked next to this
+ * one, say) is not asked, nor are the dates of its files. */
 static BOOL LastProfile(HKEY key, const wchar_t *self, wchar_t *path, size_t size)
 {
-    struct last_profile last = { .self = self };
+    ULONGLONG newest = 0;
     for (DWORD i = 0; ; i++)
     {
         wchar_t name[MAX_PATH];
@@ -240,36 +178,12 @@ static BOOL LastProfile(HKEY key, const wchar_t *self, wchar_t *path, size_t siz
         LONG ret = RegEnumValueW(key, i, name, &name_len, NULL, &type, (BYTE *)&time, &time_size);
         if (ret == ERROR_NO_MORE_ITEMS)
             break;
-        if (ret == ERROR_SUCCESS && type == REG_QWORD && time_size == sizeof(time))
-            ConsiderProfile(&last, name, time);
+        if (ret == ERROR_SUCCESS && type == REG_QWORD && time_size == sizeof(time) && time > newest
+         && _wcsicmp(name, self) != 0 && HasSettings(name) && !ExistsIn(name, L"standalone")
+         && !SharedProfile(name) && CopyPath(path, size, name))
+            newest = time;
     }
-
-    const HKEY roots[] = { HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE };
-    for (size_t i = 0; i < sizeof(roots) / sizeof(roots[0]); i++)
-    {
-        wchar_t folder[MAX_PATH];
-        DWORD folder_size = sizeof(folder);
-        if (RegGetValueW(roots[i], UNINSTALL_KEY, L"InstallLocation", RRF_RT_REG_SZ, NULL,
-                         folder, &folder_size) == ERROR_SUCCESS)
-            ConsiderCopy(&last, folder);
-    }
-
-    /* (a zip unpacked by Windows has a folder in its folder) */
-    wchar_t parent[MAX_PATH];
-    if (CopyPath(parent, MAX_PATH, self))
-    {
-        for (int up = 0; up < 3; up++)
-        {
-            wchar_t *end = wcsrchr(parent, L'\\');
-            if (end == NULL || end - parent < 2)
-                break;
-            *end = L'\0';
-            if (up > 0)
-                ConsiderFolders(&last, parent, 0);
-        }
-    }
-
-    return last.newest != 0 && CopyPath(path, size, last.path);
+    return newest != 0;
 }
 
 /* Copies a profile into an empty one, never over a file there; the lock
@@ -477,22 +391,6 @@ static void Repoint(const wchar_t *profile, const wchar_t *name, const wchar_t *
             DeleteFileW(temp);
     }
     free(text);
-}
-
-/* The folder of the copy installed for all users (HKLM), whose users each
- * keep their own profile in %APPDATA% (the installer makes no portable
- * folder there) */
-static BOOL InstalledForEveryone(const wchar_t *folder)
-{
-    wchar_t installed[MAX_PATH];
-    DWORD installed_size = sizeof(installed);
-    if (RegGetValueW(HKEY_LOCAL_MACHINE, UNINSTALL_KEY, L"InstallLocation", RRF_RT_REG_SZ, NULL,
-                     installed, &installed_size) != ERROR_SUCCESS)
-        return FALSE;
-    size_t len = wcslen(installed);
-    while (len > 3 && installed[len - 1] == L'\\')
-        installed[--len] = L'\0';
-    return _wcsicmp(installed, folder) == 0;
 }
 
 /* VLC Redesign keeps its settings apart from those of VLC (%APPDATA%\vlc and

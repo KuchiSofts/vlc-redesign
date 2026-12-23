@@ -39845,3 +39845,9 @@ msgstr "在影片上按一下中鍵"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "在跳轉列上顯示時間刻度"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr "無法讀取其連結與密碼：請解鎖金鑰庫，或重新輸入"

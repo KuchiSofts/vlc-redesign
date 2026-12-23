@@ -1426,7 +1426,12 @@ int GetInputMeta(vlc_playlist_item_t *item, DBusMessageIter *args)
     dbus_message_iter_open_container( args, DBUS_TYPE_ARRAY, "{sv}", &dict );
 
     ADD_META( 0, DBUS_TYPE_OBJECT_PATH, psz_trackid );
-    ADD_VLC_META_STRING( 1,  URI );
+    /* a file's address only: any program of the session reads it, and a link
+     * may have a login or a token in it */
+    char *psz_url = input_item_GetURI( p_input );
+    if( psz_url != NULL && !strncasecmp( psz_url, "file:", 5 ) )
+        ADD_META( 1, DBUS_TYPE_STRING, psz_url );
+    free( psz_url );
     ADD_VLC_META_STRING( 2,  Title );
     ADD_META_SINGLETON_STRING_LIST( 3,  Artist );
     ADD_VLC_META_STRING( 4,  Album );
@@ -1436,7 +1441,12 @@ int GetInputMeta(vlc_playlist_item_t *item, DBusMessageIter *args)
     ADD_META_SINGLETON_STRING_LIST( 8,  Genre );
     //ADD_META( 9, DBUS_TYPE_DOUBLE, rating );
     ADD_VLC_META_STRING( 10, Date ); // this is supposed to be in ISO 8601 extended format
-    ADD_VLC_META_STRING( 11, ArtURL );
+    /* the same for its picture on a server: only without a login or a query */
+    char *psz_art = input_item_GetArtURL( p_input );
+    if( psz_art != NULL
+     && ( !strncasecmp( psz_art, "file:", 5 ) || !strpbrk( psz_art, "?@" ) ) )
+        ADD_META( 11, DBUS_TYPE_STRING, psz_art );
+    free( psz_art );
     ADD_VLC_META_STRING( 12, TrackID );
 
     ADD_VLC_META_STRING( 17, Copyright );

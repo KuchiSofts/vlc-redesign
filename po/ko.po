@@ -40844,3 +40844,11 @@ msgstr "비디오 가운데 버튼 클릭"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "탐색 막대에 시간 눈금 표시"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"링크와 비밀번호를 읽을 수 없습니다. 키 저장소의 잠금을 해제하거나 다시 "
+"입력하세요"

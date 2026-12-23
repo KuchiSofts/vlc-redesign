@@ -86,14 +86,22 @@ struct Host
     // the bytes received and the size when known (0).
     virtual bool download(const QString& url, const QString& path, QString* error, qint64 limit, int idleSecs,
                           const std::function<void(qint64, qint64)>& progress = {}) = 0;
-    // A small answer (an Xtream Codes API call) read into memory; empty and
-    // why on an error, or when nothing came for idleSecs ("no answer")
-    virtual QByteArray fetch(const QString& url, QString* error, qint64 limit = 256 << 20,
-                             int idleSecs = kIdleSecs) = 0;
+    // An answer (an Xtream Codes API call, a playlist) read into memory; empty
+    // and why on an error, or when nothing came for idleSecs ("no answer")
+    virtual QByteArray fetch(const QString& url, QString* error, qint64 limit = 256 << 20, int idleSecs = kIdleSecs,
+                             const std::function<void(qint64, qint64)>& progress = {}) = 0;
     // The secrets of a source (its link, its password) in VLC's keystore;
-    // false when there is no keystore
-    virtual bool storeSecret(const QString& id, const QByteArray& secret) = 0;
-    virtual QByteArray loadSecret(const QString& id, bool* found) = 0;
+    // false when none is open
+    virtual bool canStoreSecrets() = 0;
+    // Refused: a keystore is here and did not take it (its prompt dismissed,
+    // a wallet that did not open); NoKeystore: there is none
+    enum class Stored { Yes, Refused, NoKeystore };
+    virtual Stored storeSecret(const QString& id, const QByteArray& secret) = 0;
+    // Missing: there is none (deleted, or of another computer); Locked: it
+    // is there but not given, or no keystore opens in this session. again: a
+    // keystore that did not open is tried once more
+    enum class Secrets { Read, Missing, Locked };
+    virtual Secrets loadSecret(const QString& id, QByteArray* secret, bool again) = 0;
     virtual void removeSecret(const QString& id) = 0;
     // A change for the interface (from any thread)
     virtual void notify(const QJsonObject& event) = 0;
@@ -125,11 +133,12 @@ struct SourceConfig
     // guide alone, for the channels of every source: "schedulesdirect"
     QString kind;
     QString url;             // the playlist (secret: often holds a token)
-    QStringList epg;         // the guides the user added
-    QString server;          // Xtream Codes, the servers: its address
+    QStringList epg;         // the guides the user added (secret: as url)
+    QString server;          // Xtream Codes, the servers: its address (a login in it: secret)
     QString username;        // (also for an M3U behind a login)
     QString password;        // (secret; NextPVR: its PIN)
     QString key;             // an API key (Jellyfin, Emby) (secret)
+    QString seal;            // the key its list is kept sealed with (secret: seal.hpp)
     QString catalogId;       // added from the catalog
     // (in memory) the user's changes of the automatic guide: one it was
     // looking for meanwhile does not undo them
@@ -137,9 +146,31 @@ struct SourceConfig
     // (in memory) its secrets are in VLC's keystore, not in the file (the
     // file's "keystore"; a new source's go there unless there is none)
     bool inKeystore = true;
+    // its guides and its server's login are in the file, the newer ones (an
+    // edit the keystore did not take, the file's "inFile"): its list is the
+    // one even when empty. They leave it once the keystore has them
+    bool inFile = false;
+    // (in memory) they are in the file as 0.9.15 writes them, which knows none
+    // of those the keystore may have (VLC taken back to it): what the file
+    // lacks is the keystore's
+    bool olderFile = false;
+    // its link was typed again while the keystore stayed locked: its guides
+    // and its server's login are still there, and not known here (the file's
+    // "guidesUnread")
+    bool guidesUnread = false;
+    // (in memory) a new one, not in the file before its secrets are somewhere
+    bool unsaved = false;
+    // (in memory) whether they were read from the keystore: what was not is
+    // never stored over with blanks
+    Host::Secrets secrets = Host::Secrets::Read;
+    // the keystore there is refused them (the file's "keystore": false): not
+    // asked again at each start
+    bool refused = false;
     bool enabled = true;
     bool useHeaderGuides = true;   // the guides the playlist names itself
-    QStringList epgOff;      // the guides turned off (of epg, the playlist's, autoEpg)
+    // the guides turned off (of epg, the playlist's, autoEpg), by the hash of
+    // their address: it often has the login in it
+    QStringList epgOff;
     // the automatic guide: the guides it attached, the iptv-org id of each
     // channel it matched (by identityOf), when it last looked; turned off
     // when the user removed it (not again by itself)
@@ -258,12 +289,21 @@ private:
     // as it starts (a locked keyring's prompt froze the interface when they
     // were read as the module loaded)
     void loadSecrets();
-    // The secrets of one source changed, to the keystore: out of m_lock (a
-    // keystore may ask the user), one source at a time (m_secretLock)
-    void storeSecrets(const QString& id);
-    // (with m_lock held) waits for loadSecrets, 10 s at most: false when they
-    // are still not read (what reads or changes a secret then fails)
-    bool secretsReady(std::unique_lock<std::mutex>& guard);
+    void readSecrets(const QStringList& ids, bool again);
+    // The secrets of sources changed, to the keystore: out of m_lock (a
+    // keystore may ask the user), one store at a time (m_secretLock). Where
+    // they are when it does not take them: where they were (Stay); all of
+    // them in the file, what the user just typed is not lost (InFile); the
+    // guides and the server's login of an edit in the file, the link and the
+    // password it holds stay in it (GuidesInFile). ask: false when its
+    // prompt was just dismissed (not shown once more)
+    enum class IfRefused { Stay, InFile, GuidesInFile };
+    void storeSecrets(QStringList ids, IfRefused ifRefused, bool ask = true);
+    // (with m_lock held, left meanwhile) waits for loadSecrets, 10 s at most,
+    // and asks again for those of this source when the keystore did not give
+    // them: false when it still does not (what reads or changes them fails)
+    bool secretsReady(std::unique_lock<std::mutex>& guard, const QString& id = QString());
+    void moveSecrets();
     QJsonObject sourceToJson(const SourceConfig& s, bool withSecrets) const;
     SourceConfig sourceFromJson(const QJsonObject& o) const;
     SourceConfig* findSource(const QString& id);

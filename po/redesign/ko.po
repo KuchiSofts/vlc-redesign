@@ -5914,6 +5914,14 @@ msgid "No guide"
 msgstr "편성표 없음"
 
 #: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"링크와 비밀번호를 읽을 수 없습니다. 키 저장소의 잠금을 해제하거나 다시 "
+"입력하세요"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
 msgid "the server refused access (%1)"
 msgstr "서버가 접근을 거부했습니다 (%1)"
 

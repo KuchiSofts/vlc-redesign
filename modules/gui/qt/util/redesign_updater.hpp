@@ -16,6 +16,7 @@
 
 #include <functional>
 #include <memory>
+#include <utility>
 
 class QJsonArray;
 
@@ -182,6 +183,7 @@ private:
     bool m_waitingForWindows = false;
     void findStagedUpdate();
     void resumeAfterUpdate();
+    std::pair<QString, int> mediaToReopen();
     bool isInstalledCopy() const;
     bool appFolderWritable() const;
     QString appDir() const;

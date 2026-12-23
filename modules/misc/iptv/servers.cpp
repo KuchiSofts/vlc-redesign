@@ -711,7 +711,7 @@ QUrl nextPvrChannelsUrl(const QString &base, const QString &sid)
                        { QStringLiteral("format"), QStringLiteral("json") } });
 }
 
-QVector<Channel> parseNextPvrChannels(const QByteArray &json, const QString &base, const QString &sid)
+QVector<Channel> parseNextPvrChannels(const QByteArray &json, const QString &base)
 {
     QVector<Channel> channels;
     for (const QJsonValue v : QJsonDocument::fromJson(json).object().value(QLatin1String("channels")).toArray())
@@ -730,8 +730,7 @@ QVector<Channel> parseNextPvrChannels(const QByteArray &json, const QString &bas
         c.group = text(o, "channelType").compare(QLatin1String("radio"), Qt::CaseInsensitive) == 0 ? QStringLiteral("Radio")
                                                                                                      : QString();
         c.url = withQuery(base + QStringLiteral("/live"), { { QStringLiteral("channeloid"), c.id },
-                                                            { QStringLiteral("client"), QStringLiteral("vlc-redesign") },
-                                                            { QStringLiteral("sid"), sid } })
+                                                            { QStringLiteral("client"), QStringLiteral("vlc-redesign") } })
                     .toString(QUrl::FullyEncoded);
         if (!c.name.isEmpty())
             channels.append(c);

@@ -98,6 +98,9 @@ int main(int argc, char** argv)
     CHECK(isChannelList("#EXTM3U\n#EXTINF:-1,A\nhttp://a/b\n"));
     CHECK(!isChannelList("#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\nseg1.ts\n"));
     CHECK(!parseM3u("<html>not a list</html>").error.isEmpty());
+    // a channel without a logo: none, not the list itself (downloaded again as a picture, its links kept with the logos)
+    CHECK(parseM3u("#EXTM3U\n#EXTINF:-1,A\nhttp://a/b\n", QStringLiteral("https://lists.example/get.php?username=u&password=p"))
+              .channels.value(0).logo.isEmpty());
     CHECK(looksAdult("XXX", "") && looksAdult("", "Playboy TV") && looksAdult("Private TV", ""));
     CHECK(looksAdult("18+", "") && !looksAdult("Kids", "Channel 118+") && !looksAdult("News", "Adultery Drama"));
     CHECK(displayGroup("02) News") == "News" && displayGroup("2026 Olympics") == "2026 Olympics");
@@ -431,13 +434,13 @@ int main(int argc, char** argv)
         const Playlist dollar = parseM3u(
             "#EXTM3U\n"
             "#EXTINF:-1 catchup-days=\"1\" catchup-source=\"https://a.example/?s=${start}&e=${end}&t=${timestamp}"
-            "&n=${now}&d=${duration}&o=${offset}\",A\n"
+            "&n=${now}&d=${duration}&o=${offset}&b={timestamp}\",A\n"
             "https://live.example/a.ts\n");
         CHECK(dollar.channels.size() == 1);
         if (dollar.channels.size() == 1)
             CHECK(catchupUrl(dollar.channels[0], start, 3600, now)
                   == "https://a.example/?s=" + s + "&e=" + QString::number(start.toSecsSinceEpoch() + 3600)
-                     + "&t=" + n + "&n=" + n + "&d=3600&o=7200");
+                     + "&t=" + n + "&n=" + n + "&d=3600&o=7200&b=" + s);
     }
     // a header naming thousands of guides (each looked for in the list):
     // once each, 32 at most

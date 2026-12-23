@@ -40678,3 +40678,11 @@ msgstr "کرتەی ناوەڕاست لەسەر ڤیدیۆ"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "پیشاندانی پێوەری کات لەسەر شریتی گواستنەوە"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"بەستەر و تێپەڕەوشەکەی ناخوێندرێنەوە: کۆگای کلیلەکان بکەرەوە، یان دووبارە "
+"بیاننووسەوە"

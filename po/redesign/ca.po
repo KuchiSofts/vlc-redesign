@@ -6044,6 +6044,14 @@ msgstr "aquest enllaç és un sol flux, no una llista de canals"
 msgid "No guide"
 msgstr "Sense guia"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"no se'n poden llegir l'enllaç i la contrasenya: desbloqueu el magatzem de "
+"claus o torneu-los a introduir"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "el servidor ha denegat l'accés (%1)"

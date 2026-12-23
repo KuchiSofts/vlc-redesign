@@ -45,6 +45,7 @@
 #include "stream.h"
 #include "stream_output/stream_output.h"
 #include "mrl_helpers.h"
+#include "../misc/log_secrets.h"
 
 #include <vlc_aout.h>
 #include <vlc_dialog.h>
@@ -3166,9 +3167,19 @@ static int InputSourceInit( input_source_t *in, input_thread_t *p_input,
     if( in->p_demux == NULL )
     {
         if( !b_in_can_fail && !input_Stopped( p_input ) )
-            vlc_dialog_display_error( p_input, _("Your media can't be opened"),
-                                      _("VLC is unable to open the MRL '%s'."
-                                      " Check the log for details."), psz_mrl );
+        {
+            /* (shown, and in the pictures of the screen users send) */
+            char *psz_shown = strdup( psz_mrl );
+            if( psz_shown != NULL )
+            {
+                if( strncasecmp( psz_shown, "file:///", 8 ) )
+                    vlc_LogHideSecrets( psz_shown );
+                vlc_dialog_display_error( p_input, _("Your media can't be opened"),
+                                          _("VLC is unable to open the MRL '%s'."
+                                          " Check the log for details."), psz_shown );
+                free( psz_shown );
+            }
+        }
         if( in->p_slave_es_out )
         {
             vlc_input_es_out_Delete(in->p_slave_es_out);

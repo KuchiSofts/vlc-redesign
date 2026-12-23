@@ -26,7 +26,7 @@ jobs:
       - name: Tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends g++ pkg-config qt6-base-dev qt6-declarative-dev zlib1g-dev libcurl4-openssl-dev
+          sudo apt-get install -y --no-install-recommends g++ pkg-config qt6-base-dev qt6-declarative-dev zlib1g-dev libgcrypt20-dev libcurl4-openssl-dev
 
       - name: Parsers and encodings (address and undefined-behaviour sanitizers)
         run: sh extras/juxtopposed/ci/unit-tests.sh
@@ -39,6 +39,9 @@ jobs:
           sparse-checkout: |
             extras/juxtopposed/signing
             modules/gui/qt/util
+            bin
+            include
+            lib
 
       - name: Build verify-test
         shell: pwsh
@@ -46,10 +49,21 @@ jobs:
           if (-not (Get-Command gcc -ErrorAction SilentlyContinue)) {
             choco install mingw -y --no-progress
             $env:PATH = "C:\ProgramData\mingw64\mingw64\bin;$env:PATH"
+            "C:\ProgramData\mingw64\mingw64\bin" >> $env:GITHUB_PATH
           }
           # (static: the runner's MinGW runtime DLLs are not on the PATH of the next step)
           gcc -O2 -Wall -Wextra -static -I modules/gui/qt/util extras/juxtopposed/signing/verify-test.c -o verify-test.exe
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      # a new copy starts with the settings of a copy this user started, never
+      # with those of a folder that is merely there (bin/winvlc.c)
+      - name: Whose settings a new copy takes
+        shell: pwsh
+        run: |
+          gcc -municode -O1 -static -Iinclude extras/juxtopposed/winvlc-profile.c -o winvlc-profile.exe -lole32
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./winvlc-profile.exe
+          exit $LASTEXITCODE
 
       # the signed checksums of the latest release must be good with the key
       # the app carries, and a changed copy (one byte) must not

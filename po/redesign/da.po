@@ -6000,6 +6000,14 @@ msgstr "dette link er en enkelt stream, ikke en liste over kanaler"
 msgid "No guide"
 msgstr "Ingen programguide"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"linket og adgangskoden kan ikke læses: lås nøglelageret op, eller indtast dem "
+"igen"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "serveren nægtede adgang (%1)"

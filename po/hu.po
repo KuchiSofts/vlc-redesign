@@ -41486,3 +41486,11 @@ msgstr "Középső kattintás a videón"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Időskála megjelenítése a tekerősávon"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"a hivatkozása és a jelszava nem olvasható: oldja fel a kulcstárolót, vagy "
+"adja meg őket újra"

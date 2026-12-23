@@ -349,7 +349,8 @@ credential_find_keystore(vlc_credential *p_credential, vlc_keystore *p_keystore)
         else
             p_entry = &p_credential->p_entries[0];
 
-        if (!p_entry || p_entry->p_secret[p_entry->i_secret_len - 1] != '\0')
+        if (!p_entry || p_entry->i_secret_len == 0
+         || p_entry->p_secret[p_entry->i_secret_len - 1] != '\0')
         {
             vlc_keystore_release_entries(p_credential->p_entries,
                                          p_credential->i_entries_count);

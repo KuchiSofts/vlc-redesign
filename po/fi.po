@@ -41325,3 +41325,11 @@ msgstr "Keskipainikkeen napsautus videossa"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Näytä aika-asteikko kelauspalkissa"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"linkkiä ja salasanaa ei voi lukea: avaa avainsäilön lukitus tai anna ne "
+"uudelleen"

@@ -41614,3 +41614,11 @@ msgstr "Clic del mitan sus la vidèo"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Afichar una escala de temps sus la barra de recèrca"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"impossible de legir lo ligam e lo senhal : desverrolhatz lo trossèl de claus "
+"o picatz-los tornamai"

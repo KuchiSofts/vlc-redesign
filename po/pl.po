@@ -41403,3 +41403,11 @@ msgstr "Kliknięcie wideo środkowym przyciskiem"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Pokazuj skalę czasu na pasku przewijania"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"nie można odczytać linku i hasła: odblokuj magazyn kluczy lub wprowadź je "
+"ponownie"

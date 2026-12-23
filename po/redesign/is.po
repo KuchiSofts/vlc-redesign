@@ -5963,6 +5963,14 @@ msgstr "þessi tengill er eitt streymi, ekki listi yfir rásir"
 msgid "No guide"
 msgstr "Engin dagskrá"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"ekki er hægt að lesa tengilinn og lykilorðið: opnaðu lyklageymsluna eða sláðu "
+"þau inn aftur"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "þjónninn hafnaði aðgangi (%1)"

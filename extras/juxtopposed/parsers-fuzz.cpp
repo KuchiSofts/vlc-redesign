@@ -1815,7 +1815,7 @@ std::vector<Target> makeTargets()
     }
     {
         Target t = target("servers::parseNextPvrChannels", Json, { srv + "nextpvr-channels.json" }, [](const QByteArray &d) {
-            roundTripM3u(servers::parseNextPvrChannels(d, QStringLiteral("http://pvr.example:8866"), QStringLiteral("sid")));
+            roundTripM3u(servers::parseNextPvrChannels(d, QStringLiteral("http://pvr.example:8866")));
         });
         list.push_back(t);
     }

@@ -5963,6 +5963,14 @@ msgstr "энэ холбоос нэг урсгал, сувгийн жагсаал
 msgid "No guide"
 msgstr "Хөтөлбөргүй"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"холбоос болон нууц үгийг нь уншиж чадахгүй байна: түлхүүрийн сангийн түгжээг "
+"тайлах эсвэл дахин оруулна уу"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "сервер хандалтаас татгалзлаа (%1)"

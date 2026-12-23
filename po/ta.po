@@ -40008,3 +40008,11 @@ msgstr "நிகழ்படத்தில் நடுச் சொடுக�
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "தாவும் பட்டியில் நேர அளவுகோலைக் காட்டு"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"அதன் இணைப்பையும் கடவுச்சொல்லையும் படிக்க முடியவில்லை: சாவிக் களஞ்சியத்தின் பூட்டைத் "
+"திறக்கவும், அல்லது அவற்றை மீண்டும் உள்ளிடவும்"

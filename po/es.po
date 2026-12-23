@@ -41606,3 +41606,11 @@ msgstr "Clic central en el vídeo"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Mostrar una escala de tiempo en la barra de progreso"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"no se pueden leer su enlace ni su contraseña: desbloquee el almacén de claves "
+"o vuelva a introducirlos"

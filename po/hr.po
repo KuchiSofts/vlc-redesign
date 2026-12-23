@@ -41345,3 +41345,11 @@ msgstr "Srednji klik na video"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Prikaži vremensku skalu na traci za premotavanje"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"poveznica i zaporka ne mogu se pročitati: otključajte spremište ključeva ili "
+"ih ponovno unesite"

@@ -5998,6 +5998,14 @@ msgstr "mae'r ddolen hon yn un ffrwd, nid rhestr sianeli"
 msgid "No guide"
 msgstr "Dim amserlen"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"nid oes modd darllen ei ddolen a'i gyfrinair: datglowch y storfa allweddi, "
+"neu rhowch nhw eto"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "gwrthododd y gweinydd fynediad (%1)"

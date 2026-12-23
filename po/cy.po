@@ -40447,3 +40447,11 @@ msgstr "Clicio canol ar y fideo"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Dangos graddfa amser ar y bar neidio"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"nid oes modd darllen ei ddolen a'i gyfrinair: datglowch y storfa allweddi, "
+"neu rhowch nhw eto"

@@ -40579,3 +40579,11 @@ msgstr "Clitche do mitan sol videyo"
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "Mostrer ene schåle do tins so l' bår di bodjaedje"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"on n' sait lére li loyén eyet l' sicret: disclawez li wårdeu d' clés, oudobén "
+"tapez les co on côp"

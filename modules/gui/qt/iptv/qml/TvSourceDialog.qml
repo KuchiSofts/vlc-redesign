@@ -89,6 +89,13 @@ Widgets.RedesignDialog {
     property string editing: ""
     property string _error: ""
     property bool _saving: false
+    // whether VLC has a keystore (a Linux session may have none: a source's
+    // password is then in a file only its user reads, and nothing is said)
+    property bool _keystore: false
+    // the source edited: whether all it keeps is in the keystore, and whether
+    // its page was filled before they were read (its blanks are not the user's)
+    property bool _editedKept: false
+    property bool _unread: false
     property var _catalog: null
 
     // the guide id of a channel: the user's wins over the one of its list
@@ -114,6 +121,7 @@ Widgets.RedesignDialog {
 
     function _clear() {
         editing = ""
+        _unread = false
         _error = ""
         nameField.text = ""
         urlField.text = ""
@@ -133,10 +141,25 @@ Widgets.RedesignDialog {
         _testWho = ""
     }
 
+    // whether the answer is an error, then said on the page
+    function _failed(answer) {
+        if (!answer.error)
+            return false
+        _error = answer.error === "incomplete" ? qsTr("This source cannot be added: fill in the fields marked as needed.")
+                                               : Iptv.errorText(answer.error, true)
+        return true
+    }
+
     function edit(id) {
         _clear()
         editing = id
         Iptv.getSource(id, (source) => {
+            // (an answer that comes late, for a source left meanwhile: its
+            // fields would be saved over another one)
+            if (root.editing !== id)
+                return
+            root._editedKept = source.inKeystore === true
+            root._unread = !!source.error
             nameField.text = source.name || ""
             // the password and key stay where they are: an empty field keeps them
             if (root._isServer(source.kind)) {
@@ -145,6 +168,7 @@ Widgets.RedesignDialog {
                 accServer.text = source.server || ""
                 accUser.text = source.username || ""
                 root.page = "accounts"
+                root._failed(source)
                 return
             }
             root.kind = source.kind === "xtream" ? "xtream" : "m3u"
@@ -156,6 +180,8 @@ Widgets.RedesignDialog {
             // the password stays where it is: an empty field keeps it
             passwordField.text = ""
             root.page = "link"
+            // (its link and password not read: to be typed again)
+            root._failed(source)
         })
     }
 
@@ -194,8 +220,12 @@ Widgets.RedesignDialog {
         if (kind === "epg") {
             // a guide for a source added before
             Iptv.getSource(epgTarget.value, (source) => {
+                if (root._failed(source))
+                    return
                 const epg = (source.epg || []).concat(guides.filter(g => (source.epg || []).indexOf(g) < 0))
-                Iptv.updateSource(epgTarget.value, Object.assign(source, { epg: epg, password: "" }), () => {
+                Iptv.updateSource(epgTarget.value, Object.assign(source, { epg: epg, password: "" }), (answer) => {
+                    if (root._failed(answer))
+                        return
                     root._clear()
                     root.page = "sources"
                 })
@@ -208,13 +238,13 @@ Widgets.RedesignDialog {
                            username: userField.text.trim(), password: passwordField.text, epg: guides }
                        : { kind: "m3u", name: nameField.text.trim(), url: urlField.text.trim(), epg: guides,
                            username: m3uUser.text.trim(), password: m3uPassword.text }
+        if (_unread)
+            source.unread = true
         _saving = true
         const done = (answer) => {
             root._saving = false
-            if (answer.error) {
-                root._error = qsTr("This source cannot be added: fill in the fields marked as needed.")
+            if (root._failed(answer))
                 return
-            }
             root._clear()
             root.page = "sources"
         }
@@ -225,6 +255,9 @@ Widgets.RedesignDialog {
     }
 
     onPageChanged: {
+        _error = ""
+        if (page === "link" || page === "accounts")
+            Iptv.keystore((there) => { root._keystore = there })
         if (page === "catalog" && !_catalog)
             Iptv.catalog((catalog) => root._catalog = catalog)
         // (the network looked at once, when the accounts first show)
@@ -293,6 +326,19 @@ Widgets.RedesignDialog {
         }
         Keys.onReturnPressed: root.accept()
         Keys.onEnterPressed: root.accept()
+    }
+
+    // the error of the page, else where VLC keeps what is typed there
+    component Note: Text {
+        property string kept
+        textFormat: Text.PlainText
+        Layout.fillWidth: true
+        text: root._error !== "" ? root._error : (root.editing !== "" ? root._editedKept : root._keystore) ? kept : ""
+        visible: text !== ""
+        wrapMode: Text.WordWrap
+        color: root._error !== "" ? root.c("#e15033", "#b03a22") : root.c("#404040", "#7c7c7b")
+        font.family: VLCStyle.redesign.fontFamily
+        font.pixelSize: root.px(12)
     }
 
     Widgets.FilePicker { id: filePicker; ctx: MainCtx }
@@ -613,16 +659,7 @@ Widgets.RedesignDialog {
             Accessible.name: qsTr("Guide links")
         }
 
-        Text {
-            textFormat: Text.PlainText
-            Layout.fillWidth: true
-            text: root._error !== "" ? root._error
-                  : qsTr("Links and passwords are kept in the keystore of VLC, never written to its log.")
-            wrapMode: Text.WordWrap
-            color: root._error !== "" ? root.c("#e15033", "#b03a22") : root.c("#404040", "#7c7c7b")
-            font.family: VLCStyle.redesign.fontFamily
-            font.pixelSize: root.px(12)
-        }
+        Note { kept: qsTr("Links and passwords are kept in the keystore of VLC, never written to its log.") }
     }
 
     // ---- the user's servers and tuners ----
@@ -777,6 +814,9 @@ Widgets.RedesignDialog {
                     root._test = ""
                     Iptv.testSource(root._accountSource(), root.editing, (answer) => {
                         root._testing = false
+                        // (its password not read: said, not "no answer")
+                        if (root._failed(answer))
+                            return
                         root._test = answer.result || "noAnswer"
                         root._testWho = answer.who || ""
                     })
@@ -804,24 +844,16 @@ Widgets.RedesignDialog {
                 objectName: "tvSourceSignOut"
                 visible: root.editing !== "" && (root._has("password") || root._has("key") || root._has("pin"))
                 text: qsTr("Sign Out")
-                onClicked: {
-                    Iptv.signOut(root.editing)
+                onClicked: Iptv.signOut(root.editing, (answer) => {
+                    if (root._failed(answer))
+                        return
                     root._clear()
                     root.page = "sources"
-                }
+                })
             }
         }
 
-        Text {
-            textFormat: Text.PlainText
-            Layout.fillWidth: true
-            text: root._error !== "" ? root._error
-                  : qsTr("Passwords and keys are kept in the keystore of VLC, never written to its log.")
-            wrapMode: Text.WordWrap
-            color: root._error !== "" ? root.c("#e15033", "#b03a22") : root.c("#404040", "#7c7c7b")
-            font.family: VLCStyle.redesign.fontFamily
-            font.pixelSize: root.px(12)
-        }
+        Note { kept: qsTr("Passwords and keys are kept in the keystore of VLC, never written to its log.") }
     }
 
     // ---- the guide id of a channel ----
@@ -1186,6 +1218,7 @@ Widgets.RedesignDialog {
             value: catalogPage.capability
             onChosen: (v) => catalogPage.capability = v
         }
+        Note { }
 
         GridView {
             id: cards
@@ -1309,8 +1342,9 @@ Widgets.RedesignDialog {
                             if (card.isGuide) {
                                 const target = Iptv.sources[0]
                                 Iptv.getSource(target.id, (source) => {
-                                    Iptv.updateSource(target.id, Object.assign(source, {
-                                        epg: (source.epg || []).concat([card.modelData.url]), password: "" }))
+                                    if (!root._failed(source))
+                                        Iptv.updateSource(target.id, Object.assign(source, {
+                                            epg: (source.epg || []).concat([card.modelData.url]), password: "" }), root._failed)
                                 })
                                 return
                             }

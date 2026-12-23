@@ -37,6 +37,11 @@
 #include <vlc_fs.h>
 #include <vlc_keystore.h>
 #include <vlc_strings.h>
+#ifdef _WIN32
+# include <io.h>
+# include <windows.h>
+# include <vlc_charset.h>
+#endif
 
 #include <assert.h>
 
@@ -132,6 +137,7 @@ values_write(FILE *p_file, const char *const ppsz_values[KEY_MAX])
     return VLC_SUCCESS;
 }
 
+#ifndef _WIN32 /* VLC Redesign: (on Windows nothing is written in place) */
 static int
 truncate0(int i_fd)
 {
@@ -141,21 +147,12 @@ truncate0(int i_fd)
     return _chsize(i_fd, 0) == 0 ? VLC_SUCCESS : VLC_EGENERIC;
 #endif
 }
+#endif
 
 /* a line is "{key1:VALUE1_B64,key2:VALUE2_B64}:PASSWORD_B64" */
 static int
-file_save(vlc_keystore *p_keystore, FILE *p_file, int i_fd, struct ks_list *p_list)
+entries_write(FILE *p_file, struct ks_list *p_list)
 {
-    vlc_keystore_sys *p_sys = p_keystore->p_sys;
-    int i_ret = VLC_EGENERIC;
-
-    rewind(p_file);
-    if (truncate0(i_fd))
-    {
-        vlc_unlink(p_sys->psz_file);
-        return i_ret;
-    }
-
     for (unsigned int i = 0; i < p_list->i_count; ++i)
     {
         vlc_keystore_entry *p_entry = &p_list->p_entries[i];
@@ -163,23 +160,85 @@ file_save(vlc_keystore *p_keystore, FILE *p_file, int i_fd, struct ks_list *p_li
             continue;
 
         if (fprintf(p_file, "{") < 0)
-            goto end;
+            return VLC_EGENERIC;
         if (values_write(p_file, (const char *const *) p_entry->ppsz_values))
-            goto end;
+            return VLC_EGENERIC;
         char *psz_b64 = vlc_b64_encode_binary(p_entry->p_secret,
                                               p_entry->i_secret_len);
         if (!psz_b64)
-            goto end;
+            return VLC_EGENERIC;
         if (fprintf(p_file, "}:%s\n", psz_b64) < 0)
         {
             free(psz_b64);
-            goto end;
+            return VLC_EGENERIC;
         }
         free(psz_b64);
     }
-    i_ret = VLC_SUCCESS;
-end:
+    return VLC_SUCCESS;
+}
 
+#ifdef _WIN32
+/* VLC Redesign: on Windows the list is written whole to a file beside it,
+ * which then takes its place. Written in place, a save that did not end (a
+ * full disk, VLC killed) left the file empty or cut, and every login kept in
+ * it was lost with the one being saved. *pp_file is closed by it: Windows
+ * puts no file in the place of one this program has open */
+static int
+file_save(vlc_keystore *p_keystore, FILE **pp_file, int i_fd, struct ks_list *p_list)
+{
+    vlc_keystore_sys *p_sys = p_keystore->p_sys;
+    (void) i_fd;
+
+    /* (a name of its own: two VLC may save at the same moment) */
+    char *psz_new;
+    if (asprintf(&psz_new, "%s.%lu.new", p_sys->psz_file,
+                 (unsigned long) GetCurrentProcessId()) == -1)
+        return VLC_EGENERIC;
+    wchar_t *pwsz_new = ToWide(psz_new);
+    wchar_t *pwsz_file = ToWide(p_sys->psz_file);
+
+    FILE *p_new = vlc_fopen(psz_new, "w");
+    bool b_saved = pwsz_new != NULL && pwsz_file != NULL && p_new != NULL
+                && entries_write(p_new, p_list) == VLC_SUCCESS
+                && fflush(p_new) == 0 && _commit(fileno(p_new)) == 0;
+    if (p_new != NULL && fclose(p_new) != 0)
+        b_saved = false;
+    if (b_saved)
+    {
+        fclose(*pp_file);
+        *pp_file = NULL;
+        /* (not ReplaceFile(): one of its failures leaves no file of the old
+         * name. A program that reads the file, a virus scanner, makes this
+         * fail for a moment) */
+        for (int i_try = 0;
+             !(b_saved = MoveFileExW(pwsz_new, pwsz_file,
+                                     MOVEFILE_REPLACE_EXISTING
+                                   | MOVEFILE_WRITE_THROUGH))
+             && i_try < 5; ++i_try)
+            Sleep(100);
+    }
+    if (!b_saved && pwsz_new != NULL)
+        DeleteFileW(pwsz_new);
+    free(pwsz_file);
+    free(pwsz_new);
+    free(psz_new);
+    return b_saved ? VLC_SUCCESS : VLC_EGENERIC;
+}
+#else
+static int
+file_save(vlc_keystore *p_keystore, FILE **pp_file, int i_fd, struct ks_list *p_list)
+{
+    vlc_keystore_sys *p_sys = p_keystore->p_sys;
+    FILE *p_file = *pp_file;
+
+    rewind(p_file);
+    if (truncate0(i_fd))
+    {
+        vlc_unlink(p_sys->psz_file);
+        return VLC_EGENERIC;
+    }
+
+    int i_ret = entries_write(p_file, p_list);
     if (i_ret != VLC_SUCCESS)
     {
         if (truncate0(i_fd))
@@ -187,6 +246,7 @@ end:
     }
     return i_ret;
 }
+#endif
 
 static int
 file_read(vlc_keystore *p_keystore, FILE *p_file, int i_fd, struct ks_list *p_list)
@@ -194,19 +254,18 @@ file_read(vlc_keystore *p_keystore, FILE *p_file, int i_fd, struct ks_list *p_li
     vlc_keystore_sys *p_sys = p_keystore->p_sys;
     char *psz_line = NULL;
     size_t i_line_len = 0;
-    ssize_t i_read;
     bool b_valid = false;
 
-    while ((i_read = getline(&psz_line, &i_line_len, p_file)) != -1)
+    while (getline(&psz_line, &i_line_len, p_file) != -1)
     {
+        vlc_keystore_entry *p_entry = NULL;
         char *p = psz_line;
+        /* VLC Redesign: (a getchar() was here: with a line that is none, the
+         * thread waited for the keyboard of who started VLC) */
         if (*(p++) != '{')
-        {
-            getchar();
-            goto end;
-        }
+            goto bad;
 
-        vlc_keystore_entry *p_entry = ks_list_new_entry(p_list);
+        p_entry = ks_list_new_entry(p_list);
         if (!p_entry)
             goto end;
 
@@ -220,19 +279,19 @@ file_read(vlc_keystore *p_keystore, FILE *p_file, int i_fd, struct ks_list *p_li
             /* read key */
             i_len = strcspn(p, ":");
             if (!i_len || p[i_len] == '\0')
-                goto end;
+                goto bad;
 
             p[i_len] = '\0';
             p_key = p;
             i_key = str2key(p_key);
             if (i_key == -1 || i_key >= KEY_MAX)
-                goto end;
+                goto bad;
             p += i_len + 1;
 
             /* read value */
             i_len = strcspn(p, ",}");
             if (!i_len || p[i_len] == '\0')
-                goto end;
+                goto bad;
 
             if (p[i_len] == '}')
                 b_end = true;
@@ -240,29 +299,52 @@ file_read(vlc_keystore *p_keystore, FILE *p_file, int i_fd, struct ks_list *p_li
             p[i_len] = '\0';
             p_value = vlc_b64_decode(p); /* BASE 64 */
             if (!p_value)
-                goto end;
+                goto bad;
             p += i_len + 1;
 
             p_entry->ppsz_values[i_key] = p_value;
         }
         /* read passwd */
         if (*p == '\0' || *p != ':')
-            goto end;
+            goto bad;
 
         p_entry->i_secret_len = vlc_b64_decode_binary(&p_entry->p_secret, p + 1);
         if (!p_entry->p_secret)
-            goto end;
+            goto bad;
+        continue;
+
+bad:
+#ifndef _WIN32
+        goto end;
+#else
+        /* VLC Redesign: (passed over: the logins after it are kept) */
+        if (p_entry)
+            vlc_keystore_release_entry(p_entry);
+#endif
     }
 
+#ifndef _WIN32
     b_valid = true;
+#else
+    b_valid = !ferror(p_file);
+#endif
 
 end:
     free(psz_line);
+#ifndef _WIN32
     if (!b_valid)
     {
         if (truncate0(i_fd))
             vlc_unlink(p_sys->psz_file);
     }
+#else
+    /* VLC Redesign: on Windows the file stays as it is. Emptied or removed
+     * here, one line that does not read took every login of the file with it.
+     * One that is not read to its end is not saved over (Store, Remove) */
+    (void) p_sys; (void) i_fd;
+    if (!b_valid)
+        return VLC_EGENERIC;
+#endif
     return VLC_SUCCESS;
 }
 
@@ -378,10 +460,11 @@ Store(vlc_keystore *p_keystore, const char *const ppsz_values[KEY_MAX],
     }
 
 
-    i_ret = file_save(p_keystore, p_file, i_fd, &list);
+    i_ret = file_save(p_keystore, &p_file, i_fd, &list);
 
 end:
-    file_close(p_file);
+    if (p_file != NULL) /* VLC Redesign: (closed by a save on Windows) */
+        file_close(p_file);
     ks_list_free(&list);
     return i_ret;
 }
@@ -473,11 +556,12 @@ Remove(vlc_keystore *p_keystore, const char *const ppsz_values[KEY_MAX])
     }
 
     if (i_count > 0
-     && file_save(p_keystore, p_file, i_fd, &list) != VLC_SUCCESS)
+     && file_save(p_keystore, &p_file, i_fd, &list) != VLC_SUCCESS)
         i_count = 0;
 
 end:
-    file_close(p_file);
+    if (p_file != NULL) /* VLC Redesign: (closed by a save on Windows) */
+        file_close(p_file);
     ks_list_free(&list);
     return i_count;
 }

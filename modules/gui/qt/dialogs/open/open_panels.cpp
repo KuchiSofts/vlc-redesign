@@ -772,12 +772,25 @@ NetOpenPanel::~NetOpenPanel()
         mrlList << ui.urlComboBox->itemText( i );
 
     if( mrlList.count() > 0 )
+        save( getSettings(), mrlList );
+}
+
+void NetOpenPanel::save( QSettings *settings, QStringList mrls )
+{
+    for( QString &mrl : mrls )
     {
-        /* Clean the list... */
-        mrlList.removeDuplicates();
-        /* ...and save the 8 last entries */
-        getSettings()->setValue( "OpenDialog/netMRL", mrlList );
+        QUrl url( mrl );
+        // (one that does not parse, its port mistyped: its password cannot be
+        // told from the rest, all that comes before the host goes)
+        if( !url.isValid() )
+            mrl.replace( QRegularExpression( QStringLiteral( "://.*@" ) ), QStringLiteral( "://" ) );
+        if( url.password().isEmpty() )
+            continue;
+        url.setPassword( QString() );
+        mrl = url.toString( QUrl::FullyEncoded );
     }
+    mrls.removeDuplicates();
+    settings->setValue( "OpenDialog/netMRL", mrls );
 }
 
 void NetOpenPanel::clear()

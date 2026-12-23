@@ -5988,6 +5988,14 @@ msgid "No guide"
 msgstr "Немає програми передач"
 
 #: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"не вдається прочитати посилання й пароль: розблокуйте сховище ключів або "
+"введіть їх знову"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
 msgid "the server refused access (%1)"
 msgstr "сервер відмовив у доступі (%1)"
 

@@ -41789,3 +41789,11 @@ msgstr "შუა ღილაკით დაწკაპუნება ვი
 #: modules/gui/qt/qt.cpp
 msgid "Show a time scale on the seek bar"
 msgstr "დროის სკალის ჩვენება გადახვევის ზოლზე"
+
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"მისი ბმულისა და პაროლის წაკითხვა შეუძლებელია: განბლოკეთ გასაღებების საცავი ან "
+"ხელახლა შეიყვანეთ ისინი"

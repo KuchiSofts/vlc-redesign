@@ -43,8 +43,10 @@ public:
             *error = QStringLiteral("stopped");
         return false;
     }
-    QByteArray fetch(const QString& url, QString* error, qint64, int) override
+    QByteArray fetch(const QString& url, QString* error, qint64, int, const std::function<void(qint64, qint64)>&) override
     {
+        if (url.endsWith(QLatin1String(".m3u")))
+            wait();
         {
             std::lock_guard<std::mutex> guard(m_lock);
             m_fetched << url;
@@ -53,8 +55,9 @@ public:
             *error = QStringLiteral("none here");
         return QByteArray();
     }
-    bool storeSecret(const QString&, const QByteArray&) override { return false; }
-    QByteArray loadSecret(const QString&, bool* found) override { *found = false; return {}; }
+    bool canStoreSecrets() override { return false; }
+    Stored storeSecret(const QString&, const QByteArray&) override { return Stored::NoKeystore; }
+    Secrets loadSecret(const QString&, QByteArray*, bool) override { return Secrets::Locked; }
     void removeSecret(const QString&) override {}
     void notify(const QJsonObject&) override {}
     void log(const QString&) override {}

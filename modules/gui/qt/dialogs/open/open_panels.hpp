@@ -156,6 +156,8 @@ public:
     void clear()  override;
     void onFocus() override;
     void onAccept() override;
+    /* Keeps the addresses, each without its password (asked for again) */
+    static void save( QSettings *, QStringList );
 private:
     Ui::OpenNetwork ui;
     bool b_recentList;

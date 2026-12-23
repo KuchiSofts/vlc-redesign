@@ -422,6 +422,8 @@ libvlccore_la_SOURCES = \
 	misc/epg.c \
 	misc/exit.c \
 	misc/image.c \
+	misc/log_secrets.c \
+	misc/log_secrets.h \
 	misc/messages.c \
 	misc/tracer.c \
 	misc/mime.c \
@@ -733,6 +735,7 @@ test_input_es_out_SOURCES = input/test/es_out.c \
 	input/es_out.c input/es_out.h \
 	input/source.c input/source.h \
 	input/item.c input/item.h \
+	misc/log_secrets.c misc/log_secrets.h \
 	clock/clock.c clock/clock.h \
 	text/strings.c \
 	clock/clock_internal.c clock/clock_internal.h \

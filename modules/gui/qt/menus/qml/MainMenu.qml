@@ -108,7 +108,7 @@ Widgets.RedesignMenu {
             model: root._recentAllowed ? root._recentModel : null
             delegate: Widgets.RedesignMenuItem {
                 required property var model
-                text: model.title || model.mrl || ""
+                text: model.title || "" // (never the address: it can hold a login)
                 onTriggered: MainCtx.mediaLibrary.addAndPlay([model.id])
             }
             onObjectAdded: (index, object) => recentMenu.insertItem(index, object)

@@ -618,6 +618,16 @@ bool SubtitleSearch::setCredentials(QSettings *settings, const QString &id,
     if (credentials == SubtitleSearch::credentials(settings, id))
         return false;
     const QString prefix = QString::fromLatin1(keyCredentials) + id + QLatin1Char('/');
+#ifndef _WIN32
+    // (kept as they are outside Windows: the settings file readable by this
+    // user only, not by the computer's other users, before they are in it; one
+    // that is new is there once the settings are written)
+    const auto ownOnly = [&] {
+        settings->sync();
+        QFile::setPermissions(settings->fileName(), QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    };
+    ownOnly();
+#endif
     const auto store = [&](const char *field, const QString &value) {
         if (value.isEmpty())
             settings->remove(prefix + QLatin1String(field));
@@ -629,10 +639,7 @@ bool SubtitleSearch::setCredentials(QSettings *settings, const QString &id,
     store("password", credentials.password);
     store("email", credentials.email.trimmed());
 #ifndef _WIN32
-    // (kept as they are outside Windows: the settings file then readable by
-    // this user only, not by the computer's other users)
-    settings->sync();
-    QFile::setPermissions(settings->fileName(), QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    ownOnly();
 #endif
     // (new ones: not refused, nor signed in with the old)
     settings->remove(QString::fromLatin1(keyRefused) + id);

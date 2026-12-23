@@ -5884,6 +5884,14 @@ msgstr "ਇਹ ਲਿੰਕ ਇੱਕੋ ਸਟ੍ਰੀਮ ਹੈ, ਚੈਨਲ
 msgid "No guide"
 msgstr "ਕੋਈ ਗਾਈਡ ਨਹੀਂ"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"ਇਸ ਦਾ ਲਿੰਕ ਅਤੇ ਪਾਸਵਰਡ ਪੜ੍ਹੇ ਨਹੀਂ ਜਾ ਸਕਦੇ: ਕੀਸਟੋਰ ਨੂੰ ਅਣਲਾਕ ਕਰੋ, ਜਾਂ ਇਹਨਾਂ ਨੂੰ "
+"ਦੁਬਾਰਾ ਦਿਓ"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "ਸਰਵਰ ਨੇ ਪਹੁੰਚ ਤੋਂ ਇਨਕਾਰ ਕੀਤਾ (%1)"

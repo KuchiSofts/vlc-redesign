@@ -12,8 +12,8 @@
 # the headlines "What's new" makes of a changelog, folder breadcrumbs, and the
 # waveform analysis queue with a stand-in for the decoder.
 # Run by .github/workflows/tests.yml; on Linux, from the root of the tree,
-# with g++, Qt 6 Base and Declarative development files, zlib, Python 3 and
-# Node.js:
+# with g++, Qt 6 Base and Declarative development files, zlib, libgcrypt,
+# Python 3 and Node.js:
 #   sh extras/juxtopposed/ci/unit-tests.sh
 set -eu
 out=${OUT:-build-tests}
@@ -47,6 +47,10 @@ echo "== subtitle cues"
 g++ -std=c++17 -O1 -Wall -Wextra $san -I. extras/juxtopposed/subtitle-cues-parser.cpp \
     modules/gui/qt/player/subtitle_cues_parser.cpp -o "$out/subtitle-cues-parser"
 "$out/subtitle-cues-parser"
+
+echo "== logins and tokens left out of the log"
+gcc -std=gnu11 -O1 -Wall -Wextra $san extras/juxtopposed/log-secrets.c src/misc/log_secrets.c -o "$out/log-secrets"
+"$out/log-secrets"
 
 echo "== shortcut feedback in full screen (the kinds, the jumps added up, the texts)"
 g++ -std=c++17 -O1 -Wall -Wextra $san -I. extras/juxtopposed/shortcut-feedback.cpp \
@@ -170,10 +174,12 @@ g++ -std=c++17 -O1 -Wall -Wextra $san -pthread -I. extras/juxtopposed/iptv-idle.
 "$out/iptv-idle"
 
 echo "== Live TV: the service (limits, failures, back-off, answers cut short, removals, the keystore)"
-g++ -std=c++17 -O1 -Wall -Wextra $san $fcast -fPIC -DHAVE_ZLIB -I. $(pkg-config --cflags Qt6Core) \
+gcrypt=
+if pkg-config --exists libgcrypt; then gcrypt=libgcrypt; fi
+g++ -std=c++17 -O1 -Wall -Wextra $san $fcast -fPIC -DHAVE_ZLIB ${gcrypt:+-DHAVE_GCRYPT} -I. $(pkg-config --cflags Qt6Core $gcrypt) \
     extras/juxtopposed/iptv-service.cpp modules/misc/iptv/service.cpp modules/misc/iptv/servers.cpp \
     modules/misc/iptv/autoguide.cpp modules/misc/iptv/playlist.cpp modules/misc/iptv/guide.cpp \
-    modules/misc/iptv/xtream.cpp $(pkg-config --libs Qt6Core) -lz -o "$out/iptv-service"
+    modules/misc/iptv/xtream.cpp $(pkg-config --libs Qt6Core $gcrypt) -lz -o "$out/iptv-service"
 "$out/iptv-service"
 
 echo "== subtitle services (keys and accounts, YIFY's page, the archives)"

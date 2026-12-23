@@ -5979,6 +5979,14 @@ msgstr "pautan ini satu strim, bukan senarai saluran"
 msgid "No guide"
 msgstr "Tiada panduan"
 
+#: modules/gui/qt/iptv/iptv_addon.cpp
+msgid ""
+"its link and password cannot be read: unlock the keystore, or enter them "
+"again"
+msgstr ""
+"pautan dan kata laluannya tidak dapat dibaca: buka kunci stor kunci, atau "
+"masukkannya semula"
+
 #: modules/gui/qt/iptv/iptv_addon.cpp:909
 msgid "the server refused access (%1)"
 msgstr "pelayan menolak akses (%1)"

@@ -53,6 +53,36 @@ static auto const strdup_helper = []( std::string const& src, char*& dst )
     return true;
 };
 
+/* The library names an address by all that follows its last '/': the query and
+ * the login, where it keeps its keys and tokens, are not to be shown. It gets
+ * the name the player gives it. */
+static std::string shownName( const std::string& name, const std::string& mrl )
+{
+    if( name.find_first_of( "?#@=" ) == std::string::npos ||
+        mrl.compare( 0, 7, "file://" ) == 0 )
+        return name;
+    auto item = vlc::wrap_cptr<input_item_t>( input_item_New( mrl.c_str(), nullptr ),
+                                              &input_item_Release );
+    if( item == nullptr || item->psz_name == nullptr )
+        return {};
+    return item->psz_name;
+}
+
+static std::string mainMrl( const std::vector<medialibrary::FilePtr>& files )
+{
+    for( const auto& f : files )
+        if( f->type() == medialibrary::IFile::Type::Main )
+            try
+            {
+                return f->mrl();
+            }
+            catch( const medialibrary::fs::errors::DeviceRemoved& )
+            {
+                break;
+            }
+    return "file://"; /* on a device that was removed: no address */
+}
+
 static_assert( static_cast<uint32_t>( VLC_ML_THUMBNAIL_SMALL ) ==
                 static_cast<uint32_t>( medialibrary::ThumbnailSizeType::Thumbnail ) &&
                static_cast<uint32_t>( VLC_ML_THUMBNAIL_BANNER ) ==
@@ -260,15 +290,17 @@ bool Convert( const medialibrary::IMedia* input, vlc_ml_media_t& output )
     output.i_last_played_date = input->lastPlayedDate();
     output.b_is_public = input->isPublic();
 
-    output.psz_title = strdup( input->title().c_str() );
+    auto files = input->files();
+    const auto fileName = shownName( input->fileName(), mainMrl( files ) );
+    output.psz_title = strdup( ( input->title() == input->fileName() ? fileName
+                                                       : input->title() ).c_str() );
     if ( unlikely( output.psz_title == nullptr ) )
         return false;
 
-    auto files = input->files();
     output.p_files = ml_convert_list<vlc_ml_file_list_t, vlc_ml_file_t>( files );
     if ( output.p_files == nullptr )
         return false;
-    if ( strdup_helper( input->fileName(), output.psz_filename ) == false )
+    if ( strdup_helper( fileName, output.psz_filename ) == false )
         return false;
 
     if ( convertTracks( input, output ) == false )
@@ -564,7 +596,7 @@ input_item_t* MediaToInputItem( const medialibrary::IMedia* media )
         return nullptr;
     }
     auto inputItem = vlc::wrap_cptr<input_item_t>(
-                input_item_NewExt( mrl.c_str(), media->fileName().c_str(),
+                input_item_NewExt( mrl.c_str(), shownName( media->fileName(), mrl ).c_str(),
                                    VLC_TICK_FROM_MS( media->duration() ),
                                    ITEM_TYPE_FILE, ITEM_NET_UNKNOWN ),
                 &input_item_Release );

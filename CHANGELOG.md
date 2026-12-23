@@ -27,8 +27,8 @@ app, on every platform. Two of the weaknesses were reported in private by @JBWor
   before can hold them: look before you share one.
 - **Windows: a new copy takes the settings only of a copy you started** (reported by @JBWortley), never those
   of a folder that is merely next to it.
-- **A link's token is no longer part of its name:** it is not in the window's title, and no subtitle service
-  gets it.
+- **A link's token is no longer part of its name:** it is not in the window's title or under a link in the
+  library (Home, Recent), and no subtitle service gets it.
 - **Live TV keeps every login in VLC's keystore:** a source's guide links and the login in a server's address
   too, not only its link and password.
 - **Live TV: no login in clear in the channel lists kept on the disk:** a playlist's list, which often has yours in

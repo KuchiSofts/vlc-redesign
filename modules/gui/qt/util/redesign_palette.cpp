@@ -829,13 +829,12 @@ Theme parse(const QString &text, QList<Issue> *issues)
                     theme.light.accent = color;
                 continue;
             }
-            // (the orange of the logo, by a name)
             if (name == QLatin1String("logo"))
             {
                 if (dark)
-                    theme.dark.colors.insert(logoDesignColor, color);
+                    theme.dark.logo = color;
                 if (light)
-                    theme.light.colors.insert(logoDesignColor, color);
+                    theme.light.logo = color;
                 continue;
             }
             if (name.startsWith(QLatin1String("design-")))

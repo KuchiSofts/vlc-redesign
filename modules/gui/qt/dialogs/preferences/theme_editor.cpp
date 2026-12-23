@@ -326,8 +326,8 @@ QVariantMap ThemeEditorController::values(const QString &text, bool dark) const
     }
     if (scheme.accent.isValid())
         map.insert(QStringLiteral("accent"), hexOf(scheme.accent));
-    if (scheme.colors.contains(RedesignPalette::logoDesignColor))
-        map.insert(QStringLiteral("logo"), hexOf(scheme.colors.value(RedesignPalette::logoDesignColor)));
+    if (scheme.logo.isValid())
+        map.insert(QStringLiteral("logo"), hexOf(scheme.logo));
     return map;
 }
 

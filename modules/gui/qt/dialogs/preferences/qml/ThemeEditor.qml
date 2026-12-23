@@ -455,12 +455,17 @@ Window {
         codeArea.cursorPosition = start + chosen.insert.length - (chosen.back ?? 0)
     }
 
-    // a role's color in the scheme edited (the accent, the logo: in both)
-    function schemeOf(role) {
-        return role === "accent" || role === "logo" ? "" : scheme
-    }
-    function setRole(role, color) {
-        setText(controller.withProperty(text, role, hexOf(color), schemeOf(role)))
+    // a role's color in the scheme edited (the accent, the logo: in both,
+    // unless the theme gives the scheme edited one of its own)
+    function setRole(role, value) {
+        if (role !== "accent" && role !== "logo") {
+            setText(controller.withProperty(text, role, value, scheme))
+            return
+        }
+        const both = controller.withProperty(text, role, value, "")
+        const read = controller.values(both, editingDark)[role]
+        setText(read !== undefined && Qt.colorEqual(qtColor(read), qtColor(value)) ? both
+                : controller.withProperty(text, role, value, scheme))
     }
 
     function roleColor(role) {
@@ -649,7 +654,7 @@ Window {
             else if (role.startsWith("design-"))
                 root.setText(controller.withProperty(root.text, role, root.hexOf(value), root.scheme))
             else
-                root.setRole(role, value)
+                root.setRole(role, root.hexOf(value))
         }
         property string _textBefore
         onAboutToShow: _textBefore = root.text
@@ -1698,9 +1703,7 @@ Window {
                                     const digits = threeDigits ? /^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/
                                                          : /^#?([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/
                                     if (digits.test(t))
-                                        root.setText(controller.withProperty(root.text, roleRow.modelData,
-                                                                             t.startsWith("#") ? t : "#" + t,
-                                                                             root.schemeOf(roleRow.modelData)))
+                                        root.setRole(roleRow.modelData, t.startsWith("#") ? t : "#" + t)
                                 }
                                 // (#rgb only when done: typing #123456 passes by #123)
                                 onTextEdited: commit(false)

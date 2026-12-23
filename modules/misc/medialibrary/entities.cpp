@@ -43,6 +43,8 @@
 #include <medialibrary/filesystem/Errors.h>
 #include <medialibrary/IBookmark.h>
 
+#include <vlc_url.h>
+
 #include <algorithm>
 
 static auto const strdup_helper = []( std::string const& src, char*& dst )
@@ -55,17 +57,27 @@ static auto const strdup_helper = []( std::string const& src, char*& dst )
 
 /* The library names an address by all that follows its last '/': the query and
  * the login, where it keeps its keys and tokens, are not to be shown. It gets
- * the name the player gives it. */
+ * the name the player gives it, or its host when it has none. */
 static std::string shownName( const std::string& name, const std::string& mrl )
 {
-    if( name.find_first_of( "?#@=" ) == std::string::npos ||
-        mrl.compare( 0, 7, "file://" ) == 0 )
+    if( mrl.compare( 0, 7, "file://" ) == 0 ||
+        ( !name.empty() && name.find_first_of( "?#@=" ) == std::string::npos
+          && mrl.find_first_of( "?#" ) == std::string::npos ) )
         return name;
     auto item = vlc::wrap_cptr<input_item_t>( input_item_New( mrl.c_str(), nullptr ),
                                               &input_item_Release );
-    if( item == nullptr || item->psz_name == nullptr )
-        return {};
-    return item->psz_name;
+    if( item != nullptr && item->psz_name != nullptr && *item->psz_name != '\0' )
+        return item->psz_name;
+
+    std::string host;
+    vlc_url_t url;
+    vlc_UrlParse( &url, mrl.c_str() );
+    if( url.psz_host != nullptr )
+        host = url.psz_host;
+    if( url.i_port > 0 )
+        host += ':' + std::to_string( url.i_port );
+    vlc_UrlClean( &url );
+    return host;
 }
 
 static std::string mainMrl( const std::vector<medialibrary::FilePtr>& files )

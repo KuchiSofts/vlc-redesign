@@ -176,6 +176,28 @@ int64_t fractionMs(int64_t value, int digits)
     }
 }
 
+// A frame rate, "25" or "23.976" (0: it is none). Not by strtod: it wants
+// the decimal comma of the user's locale, which VLC sets
+double parseRate(View s)
+{
+    size_t p = 0;
+    int64_t whole, part = 0;
+    int digits = 0;
+    if (!readNumber(s, p, whole, digits))
+        return 0;
+    digits = 0;
+    if (p < s.size() && s[p] == '.') {
+        ++p;
+        readNumber(s, p, part, digits);
+    }
+    if (p != s.size())
+        return 0;
+    double scale = 1;
+    for (int i = 0; i < digits; ++i)
+        scale *= 10;
+    return (whole * scale + part) / scale;
+}
+
 // "[h:]m:s[.,fraction]" (SRT, WebVTT, ASS, SubViewer), and the
 // "h:m:s:ms" of VobSub; a '-' before it for the delays of VobSub
 bool parseTime(View s, size_t &pos, int64_t &ms)
@@ -474,10 +496,8 @@ std::vector<Cue> parseMicroDvd(const std::vector<View> &lines, double fps)
         const View text = line.substr(p + 1);
         if (first && startFrame == 1 && endFrame == 1) {
             first = false;
-            const std::string number(trim(text));
-            char *end = nullptr;
-            const double value = strtod(number.c_str(), &end);
-            if (end && *end == '\0' && value > 1 && value < 200) {
+            const double value = parseRate(trim(text));
+            if (value > 1 && value < 200) {
                 fps = value;
                 continue;
             }

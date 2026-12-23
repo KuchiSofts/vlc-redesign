@@ -111,7 +111,7 @@ else:
 
 # The developers' lines (the version started, VideoLAN's master merged, CI, Weblate) go under
 # "### Technical": the release notes leave that part out and show every other one to users, and the
-# What's new window shows Added, Changed and Fixed
+# What's new window shows Security, Added, Changed and Fixed
 part, stray = '', []
 for line in body_of_target.splitlines():
     if line.startswith('### '):

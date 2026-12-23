@@ -86,7 +86,7 @@ QString releaseSummary(const QString& notes, int most)
     const auto kindOf = [](const QString& name) {
         const QString kind = name.trimmed().toLower();
         return kind == QLatin1String("added") || kind == QLatin1String("changed")
-            || kind == QLatin1String("fixed");
+            || kind == QLatin1String("fixed") || kind == QLatin1String("security");
     };
     const QStringList lines = notes.split(QLatin1Char('\n'));
     // (notes without those headings, a release of before them: every bullet)
@@ -240,8 +240,8 @@ QVariantList parseChangelog(const QString& changelog, const QString& version, bo
     if (start < 0)
         return {};
 
-    static const char* const kinds[] = { "added", "changed", "fixed" };
-    QStringList items[3];
+    static const char* const kinds[] = { "added", "changed", "fixed", "security" };
+    QStringList items[4];
     int group = -1;
     QString bullet;
     // a bullet of a bullet: its lines are not the headline's
@@ -264,7 +264,7 @@ QVariantList parseChangelog(const QString& changelog, const QString& version, bo
             flush();
             const QString name = line.mid(4).trimmed();
             group = -1;
-            for (int k = 0; k < 3; ++k) {
+            for (int k = 0; k < 4; ++k) {
                 if (name.compare(QLatin1String(kinds[k]), Qt::CaseInsensitive) == 0)
                     group = k;
             }
@@ -290,6 +290,8 @@ QVariantList parseChangelog(const QString& changelog, const QString& version, bo
             bullet += QLatin1Char(' ') + trimmed;
     }
     flush();
+    // a security fix is a fix, the first of them: no heading of its own to translate
+    items[2] = items[3] + items[2];
 
     QVariantList result;
     for (int k = 0; k < 3; ++k) {

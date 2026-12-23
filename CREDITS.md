@@ -140,7 +140,9 @@ Thank you to everyone who tested, reported and translated:
   - [@fredinGit](https://github.com/fredinGit): a time scale on the seek bar
     ([#371](https://github.com/KuchiSofts/vlc-redesign/issues/371)).
   - [@Y-Harsha-Vardhan](https://github.com/Y-Harsha-Vardhan): catch-up addresses of Live TV playlists
-    ([#391](https://github.com/KuchiSofts/vlc-redesign/pull/391)) and the wiki's steps of the Linux build
+    ([#391](https://github.com/KuchiSofts/vlc-redesign/pull/391),
+    [#392](https://github.com/KuchiSofts/vlc-redesign/pull/392)), the frame rate of MicroDVD subtitles on the seek
+    bar ([#393](https://github.com/KuchiSofts/vlc-redesign/pull/393)) and the wiki's steps of the Linux build
     ([#390](https://github.com/KuchiSofts/vlc-redesign/pull/390)).
 - **Translations:**
   - [@Kinglucas962](https://github.com/Kinglucas962): Brazilian Portuguese

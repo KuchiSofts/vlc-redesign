@@ -15,6 +15,16 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Fixed
+
+- **What's new and the update's card show the security fixes too:** 0.9.16's card named only its other fixes.
+
+### Technical
+
+- Version 0.9.17 started (VLC_REDESIGN_VERSION).
+- *What's new* puts the lines of a version's Security part under Fixed, before the others (`whats_new_text.cpp`;
+  `whats-new.cpp` tests it): no new text to translate.
+
 ## [0.9.16] · 2026-12-23
 
 A full release: the desktop apps, Android and the Samsung TV app. Your logins, tokens and private links stay in the

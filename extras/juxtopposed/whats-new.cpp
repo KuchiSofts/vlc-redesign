@@ -203,6 +203,19 @@ int main()
         CHECK_EQ(releaseSummary(QStringLiteral("### Fixed\n- a\n- b\n"), 0), "");
         CHECK_EQ(releaseSummary(QStringLiteral("No bullet at all.\n\n## Downloads\n")), "");
     }
+    // a Security part: its lines are under Fixed, before the others
+    {
+        const QVariantList safe = parseChangelog(QStringLiteral(
+            "## [2.0.0]\n\n### Security\n\n- **The log leaves logins out:** more.\n- Android: x\n\n"
+            "### Fixed\n\n- **A fix.** More.\n\n### Technical\n\n- t\n"), QStringLiteral("2.0.0"));
+        CHECK(safe.size() == 1);
+        if (safe.size() == 1) {
+            CHECK_EQ(safe[0].toMap().value(QStringLiteral("kind")).toString(), "fixed");
+            CHECK_EQ(safe[0].toMap().value(QStringLiteral("items")).toStringList().join(QLatin1Char('|')),
+                     "The log leaves logins out|A fix");
+        }
+        CHECK_EQ(releaseSummary(QStringLiteral("### Security\n- a\n### Fixed\n- b\n")), "a\nb");
+    }
     // no changelog, or none of its sections
     CHECK(parseChangelog(QString(), QStringLiteral("1.0.0")).isEmpty());
     CHECK(parseChangelog(QStringLiteral("# Changelog\n\n## [0.9.0]\n\n### Added\n\n- x\n"), QStringLiteral("1.0.0")).isEmpty());

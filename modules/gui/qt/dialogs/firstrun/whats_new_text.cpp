@@ -86,7 +86,7 @@ QString releaseSummary(const QString& notes, int most)
     const auto kindOf = [](const QString& name) {
         const QString kind = name.trimmed().toLower();
         return kind == QLatin1String("added") || kind == QLatin1String("changed")
-            || kind == QLatin1String("fixed");
+            || kind == QLatin1String("fixed") || kind == QLatin1String("security");
     };
     const QStringList lines = notes.split(QLatin1Char('\n'));
     // (notes without those headings, a release of before them: every bullet)
@@ -268,6 +268,9 @@ QVariantList parseChangelog(const QString& changelog, const QString& version, bo
                 if (name.compare(QLatin1String(kinds[k]), Qt::CaseInsensitive) == 0)
                     group = k;
             }
+            // (a security fix is a fix: no heading of its own to translate)
+            if (name.compare(QLatin1String("security"), Qt::CaseInsensitive) == 0)
+                group = 2;
             continue; // Technical, Documentation...: not for the card
         }
         if (group < 0)

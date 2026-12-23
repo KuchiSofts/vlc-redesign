@@ -37,8 +37,8 @@ QString headline(const QString& bullet);
 bool forOtherSystem(const QString& bullet);
 
 // The notes of a release in a few plain lines, for the update's card: the
-// first bullets of their Added, Changed and Fixed parts that are about this
-// system, each whole (a bullet wrapped over lines is one line), without
+// first bullets of their Security, Added, Changed and Fixed parts that are
+// about this system, each whole (a bullet wrapped over lines is one line), without
 // Markdown. Notes without those parts: their first bullets.
 QString releaseSummary(const QString& notes, int most = 4);
 
@@ -46,6 +46,7 @@ QString releaseSummary(const QString& notes, int most = 4);
 // "## [Unreleased]" (a build between two releases); ownSection: the version
 // has its own.
 // [{ kind: "added" | "changed" | "fixed", items: [text...], more: n }]
+// (the Security part of a version is under "fixed")
 QVariantList parseChangelog(const QString& changelog, const QString& version,
                             bool* ownSection = nullptr);
 

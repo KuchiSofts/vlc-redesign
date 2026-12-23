@@ -61,7 +61,8 @@ T.Pane {
     property alias networkAddressbar: networkAddressbar
 
     background: Rectangle {
-        color: root.Theme.bg.primary
+        // the color of the page behind it (stackViewParent): no band, no step at the rounded corner
+        color: VLCStyle.redesign.color(VLCStyle.redesign.windowBackground, "#c2c2c1", root.Theme.palette?.isDark ?? true)
     }
 
     RowLayout {

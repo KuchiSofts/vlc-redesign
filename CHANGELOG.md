@@ -24,6 +24,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Fixed
 
+- **The theme editor in the light theme:** its small buttons, its list of words and the contrast numbers stayed dark, the
+  numbers unreadable.
 - **Radio and the network folders: the header has the color of its page**, without a gray band and a step in its
   corner.
 

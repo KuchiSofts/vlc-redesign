@@ -953,10 +953,10 @@ Window {
                 background: Rectangle {
                     radius: root.px(4)
                     color: VLCStyle.themePicking ? VLCStyle.redesign.accentBackground
-                           : pickButton.hovered ? root.c("#292929") : root.c("#202020")
+                           : pickButton.hovered ? root.c("#292929", "#9c9c9b") : root.c("#202020", "#ababaa")
                     border.width: 1
                     border.color: pickButton.visualFocus || VLCStyle.themePicking ? VLCStyle.redesign.accent
-                                                                                 : root.c("#353535")
+                                                                                 : root.c("#353535", "#8e8e8d")
                 }
                 contentItem: Image {
                     source: "qrc:///redesign/icons/pick/default.svg"
@@ -980,7 +980,7 @@ Window {
                 onClicked: root.switchSide()
                 background: Rectangle {
                     radius: root.px(4)
-                    color: sideButton.hovered ? root.c("#292929") : "transparent"
+                    color: sideButton.hovered ? root.c("#292929", "#9c9c9b") : "transparent"
                     border.width: sideButton.visualFocus ? 1 : 0
                     border.color: VLCStyle.redesign.accent
                 }
@@ -1203,7 +1203,7 @@ Window {
                                     background: Rectangle {
                                         radius: height / 2
                                         color: levelChip.chosen ? VLCStyle.redesign.accentBackground
-                                               : levelChip.hovered ? root.c("#292929") : root.c("#202020")
+                                               : levelChip.hovered ? root.c("#292929", "#9c9c9b") : root.c("#202020", "#ababaa")
                                         border.width: levelChip.visualFocus ? 1 : 0
                                         border.color: VLCStyle.redesign.accent
                                     }
@@ -1256,7 +1256,7 @@ Window {
                                 width: pickedCountText.implicitWidth + root.px(12)
                                 height: root.px(18)
                                 radius: height / 2
-                                color: root.pickedCount > 0 ? VLCStyle.redesign.accentBackground : root.c("#202020")
+                                color: root.pickedCount > 0 ? VLCStyle.redesign.accentBackground : root.c("#202020", "#ababaa")
                                 Text {
                                     id: pickedCountText
                                     anchors.centerIn: parent
@@ -1318,7 +1318,7 @@ Window {
                                     background: Rectangle {
                                         radius: root.px(4)
                                         color: propertyRow.kind === "color" ? root.safeColor(propertyRow.shown)
-                                                                            : root.c("#202020")
+                                                                            : root.c("#202020", "#ababaa")
                                         border.width: propertyTool.visualFocus || propertyTool.hovered ? root.px(2) : 1
                                         border.color: propertyTool.visualFocus || propertyTool.hovered
                                                       ? VLCStyle.redesign.accent : root.c("#4c4c4c")
@@ -1559,9 +1559,9 @@ Window {
                             onClicked: root.setText(MainCtx.paletteThemeFromColor(modelData, root.qtColor(root.roleColor("accent"))))
                             background: Rectangle {
                                 radius: root.px(4)
-                                color: hueChip.hovered ? root.c("#292929") : root.c("#202020")
+                                color: hueChip.hovered ? root.c("#292929", "#9c9c9b") : root.c("#202020", "#ababaa")
                                 border.width: hueChip.visualFocus ? root.px(2) : 1
-                                border.color: hueChip.visualFocus ? VLCStyle.redesign.accent : root.c("#353535")
+                                border.color: hueChip.visualFocus ? VLCStyle.redesign.accent : root.c("#353535", "#8e8e8d")
                             }
                             contentItem: Item {
                                 Rectangle {
@@ -1669,7 +1669,7 @@ Window {
                                 height: root.px(20)
                                 radius: height / 2
                                 readonly property bool low: roleRow.ratio < roleRow.needed
-                                color: low ? Qt.rgba(0.88, 0.31, 0.2, 0.22) : root.c("#202020")
+                                color: low ? Qt.rgba(0.88, 0.31, 0.2, 0.22) : root.c("#202020", "#ababaa")
                                 Text {
                                     id: badgeText
                                     anchors.centerIn: parent
@@ -2041,7 +2041,7 @@ Window {
                     width: countText.implicitWidth + root.px(12)
                     height: root.px(20)
                     radius: height / 2
-                    color: VLCStyle.themeHighlightCount > 0 ? VLCStyle.redesign.accentBackground : root.c("#202020")
+                    color: VLCStyle.themeHighlightCount > 0 ? VLCStyle.redesign.accentBackground : root.c("#202020", "#ababaa")
                     Text {
                         id: countText
                         anchors.centerIn: parent
@@ -2114,7 +2114,7 @@ Window {
             y: at.y + height + root.px(4) <= content.height ? at.y + root.px(2)
                                                             : at.y - codeArea.cursorRectangle.height - height - root.px(2)
             radius: root.px(6)
-            color: root.c("#202020")
+            color: root.c("#202020", "#ababaa")
             border.color: root.c("#373737")
 
             Column {

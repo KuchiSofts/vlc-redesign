@@ -133,7 +133,7 @@ FocusScope {
             // (its place: the service of the same name)
             if (entry.key === "radio")
                 rows.push({ section: "service", icon: "radio", title: entry.title,
-                            place: { section: "service", source: "radio", title: entry.title } })
+                            place: { section: "service", source: "radio", rail: true, title: entry.title } })
             const section = _allSections.find(s => s.section === _sidebarSection[entry.key])
             if (section)
                 rows.push(section)
@@ -153,7 +153,7 @@ FocusScope {
             : location.section === "playlist" && String(location.playlistId) === String(row.place.playlistId)
     }
     // the radio's countries, or what is in one of them
-    readonly property bool _radioShown: location.source === "radio"
+    readonly property bool radioShown: location.source === "radio"
         || (location.trail ?? []).some(crumb => crumb.place?.source === "radio")
     // (then its row is lit, not its section's)
     readonly property bool _pinShown: _sections.some(row => row.pin && _isPinOpen(row))
@@ -305,7 +305,8 @@ FocusScope {
             return "music"
         case "service":
         case "netfolder":
-            return _radioShown ? "service" : "network"
+            // (Radio hidden in Edit Sidebar: Network, as its other services)
+            return radioShown && _sections.some(row => row.section === "service") ? "service" : "network"
         case "playlist":
             return "playlists"
         case "folder":
@@ -366,6 +367,8 @@ FocusScope {
         case "playlists": return qsTr("Playlists")
         case "recent": return qsTr("Recent")
         case "tv": return qsTr("TV")
+        // (from the column; the same service in Network has the name of the service)
+        case "service": return place.rail ? qsTr("Radio") : ""
         case "songs": return qsTr("Songs")
         case "albums": return qsTr("Albums")
         case "artists": return qsTr("Artists")
@@ -723,7 +726,7 @@ FocusScope {
                         readonly property bool current: modelData.pin
                             ? root._isPinOpen(modelData)
                             : root.location.section === modelData.section
-                                  && (modelData.section !== "service" || root._radioShown)
+                                  && (modelData.section !== "service" || root.radioShown)
                               || (modelData.section === "playlists" && root.location.section === "playlist"
                                   && !root._pinShown)
                         iconName: modelData.icon

@@ -775,10 +775,13 @@ FocusScope {
                     playlists: ["video", "playlists"], playlist: ["video", "playlists"],
                     recent: ["home", "recent"], folder: ["network"], folders: ["folders"], tv: ["tv"]
                 }
+                const radio = compactLibrary.item.radioShown
                 rootPlayer.libraryVisible = false
                 MainCtx.playerView = false
+                if (radio)
+                    History.push(["radio"])
                 // A folder opens in the folder page of the library
-                if (section === "folder" && compactLibrary.item.location.folder)
+                else if (section === "folder" && compactLibrary.item.location.folder)
                     History.push(["folder"], { folderUrl: compactLibrary.item.location.folder })
                 else if (properties)
                     History.push(uris[section] ?? ["home"], properties)

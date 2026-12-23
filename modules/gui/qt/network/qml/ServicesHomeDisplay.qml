@@ -56,7 +56,9 @@ Widgets.PageLoader {
     property bool enableEndFade: true
 
     function _showServiceHome(reason) {
-        if (service !== "")
+        if (service !== "" && pageName === "source_root")
+            currentItem?.positionContentAtBeginning?.() // (there already: no second one in the history)
+        else if (service !== "")
             _showServiceRoot(service, reason)
         else
             History.push([...root.pagePrefix, "all"], reason)

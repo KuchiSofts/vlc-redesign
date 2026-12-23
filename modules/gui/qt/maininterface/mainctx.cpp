@@ -2925,15 +2925,15 @@ void MainCtx::restorePalette()
 static void updateSystemLogoIcons(const QColor &color, bool asked)
 {
     const QString dir = QDir::toNativeSeparators(QCoreApplication::applicationDirPath());
-    const auto kept = [&dir](HKEY root) {
-        wchar_t text[16] = L"";
-        DWORD size = sizeof(text);
-        return RegGetValueW(root, L"Software\\VLC Redesign\\Logo", qUtf16Printable(dir), RRF_RT_REG_SZ,
-                            nullptr, text, &size) == ERROR_SUCCESS ? QString::fromWCharArray(text) : QString();
-    };
+    wchar_t kept[16] = L"";
+    DWORD size = sizeof(kept);
+    if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\VLC Redesign\\Logo", qUtf16Printable(dir), RRF_RT_REG_SZ,
+                     nullptr, kept, &size) != ERROR_SUCCESS)
+        kept[0] = 0;
     const QString wanted = color.isValid() ? color.name(QColor::HexRgb).mid(1) : QString();
-    // (chosen now: the shared shortcuts too, which may have been declined)
-    if (wanted == kept(HKEY_CURRENT_USER) && (!asked || wanted == kept(HKEY_LOCAL_MACHINE)))
+    // (only a color that changed: never an administrator prompt for a theme
+    // that leaves the logo as it is, nor again after a declined one)
+    if (wanted == QString::fromWCharArray(kept))
         return;
     QStringList arguments{ QStringLiteral("--icons"), wanted.isEmpty() ? QStringLiteral("default") : wanted };
     // (the shortcuts of all users: Windows asks for an administrator, only

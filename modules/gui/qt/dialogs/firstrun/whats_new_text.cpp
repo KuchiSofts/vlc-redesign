@@ -240,8 +240,8 @@ QVariantList parseChangelog(const QString& changelog, const QString& version, bo
     if (start < 0)
         return {};
 
-    static const char* const kinds[] = { "added", "changed", "fixed" };
-    QStringList items[3];
+    static const char* const kinds[] = { "added", "changed", "fixed", "security" };
+    QStringList items[4];
     int group = -1;
     QString bullet;
     // a bullet of a bullet: its lines are not the headline's
@@ -264,13 +264,10 @@ QVariantList parseChangelog(const QString& changelog, const QString& version, bo
             flush();
             const QString name = line.mid(4).trimmed();
             group = -1;
-            for (int k = 0; k < 3; ++k) {
+            for (int k = 0; k < 4; ++k) {
                 if (name.compare(QLatin1String(kinds[k]), Qt::CaseInsensitive) == 0)
                     group = k;
             }
-            // (a security fix is a fix: no heading of its own to translate)
-            if (name.compare(QLatin1String("security"), Qt::CaseInsensitive) == 0)
-                group = 2;
             continue; // Technical, Documentation...: not for the card
         }
         if (group < 0)
@@ -293,6 +290,8 @@ QVariantList parseChangelog(const QString& changelog, const QString& version, bo
             bullet += QLatin1Char(' ') + trimmed;
     }
     flush();
+    // a security fix is a fix, the first of them: no heading of its own to translate
+    items[2] = items[3] + items[2];
 
     QVariantList result;
     for (int k = 0; k < 3; ++k) {

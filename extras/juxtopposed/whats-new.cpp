@@ -203,11 +203,11 @@ int main()
         CHECK_EQ(releaseSummary(QStringLiteral("### Fixed\n- a\n- b\n"), 0), "");
         CHECK_EQ(releaseSummary(QStringLiteral("No bullet at all.\n\n## Downloads\n")), "");
     }
-    // a Security part: its lines are under Fixed, before the others
+    // a Security part: its lines are under Fixed, before the others wherever the part is
     {
         const QVariantList safe = parseChangelog(QStringLiteral(
-            "## [2.0.0]\n\n### Security\n\n- **The log leaves logins out:** more.\n- Android: x\n\n"
-            "### Fixed\n\n- **A fix.** More.\n\n### Technical\n\n- t\n"), QStringLiteral("2.0.0"));
+            "## [2.0.0]\n\n### Fixed\n\n- **A fix.** More.\n\n"
+            "### Security\n\n- **The log leaves logins out:** more.\n- Android: x\n\n### Technical\n\n- t\n"), QStringLiteral("2.0.0"));
         CHECK(safe.size() == 1);
         if (safe.size() == 1) {
             CHECK_EQ(safe[0].toMap().value(QStringLiteral("kind")).toString(), "fixed");

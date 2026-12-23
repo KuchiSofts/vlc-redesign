@@ -20,6 +20,9 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Live TV: catch-up works with playlists that write `${timestamp}`, `${now}`, `${duration}` or `${offset}`** in
   `catchup-source`: a `$` stayed in the address asked for, and `${timestamp}` was the programme's start, not the
   time now.
+- **The subtitle lines on the seek bar are at the right time for a MicroDVD file that gives its frame rate**
+  (`{1}{1}23.976`) where the system's language writes a decimal comma (German, French, Polish...): 25 frames a
+  second were counted, two and a half minutes early an hour into a film at 23.976.
 
 ### Technical
 

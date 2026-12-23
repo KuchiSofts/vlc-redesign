@@ -73,6 +73,8 @@ readonly property var items: ({
         "redesign/video-frame-autohide": [qsTr("Playback Controls"), qsTr("Hide the border with the controls"), "", null,
                                           { info: true }],
         "qt-fs-controller": [qsTr("Playback Controls"), qsTr("Show controls in fullscreen"), "", null, { info: true }],
+        // not in the design (discussion #388)
+        "qt-fs-edge-bars": [qsTr("Playback Controls"), qsTr("Show each bar only near its edge of the screen"), "", null, { info: false }],
         // what a key of VLC shows in fullscreen (issue #72; ShortcutFeedback.qml);
         // the line under it: SettingsOptionList
         "qt-fs-shortcut-feedback": [qsTr("Playback Controls"), qsTr("When you use a shortcut in full screen"), "",

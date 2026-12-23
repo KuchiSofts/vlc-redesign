@@ -207,6 +207,9 @@ class MainCtx : public QObject, public QMLSingleton<MainCtx>
     // "Show controls in fullscreen" of the settings (qt-fs-controller): the
     // mouse shows them in fullscreen
     Q_PROPERTY(bool fullscreenControls READ fullscreenControls NOTIFY fullscreenControlsChanged FINAL)
+    // qt-fs-edge-bars (discussion #388): the mouse shows each bar only near
+    // its edge of the screen
+    Q_PROPERTY(bool fullscreenEdgeBars READ fullscreenEdgeBars NOTIFY fullscreenEdgeBarsChanged FINAL)
     // "When you use a shortcut in full screen" of the settings
     // (qt-fs-shortcut-feedback, issue #72): 0 a key shows the controls, as
     // before; 1 a thin progress line and a short message instead
@@ -523,6 +526,7 @@ public:
     int mouseHideTimeout() const { return m_mouseHideTimeout; }
     int fsSensitivity() const { return m_fsSensitivity; }
     bool fullscreenControls() const { return m_fullscreenControls; }
+    bool fullscreenEdgeBars() const { return m_fullscreenEdgeBars; }
     int fsShortcutFeedback() const { return m_fsShortcutFeedback; }
     bool shortcutFeedbackActive() const { return m_shortcutFeedbackActive; }
     void setShortcutFeedbackActive(bool active);
@@ -961,6 +965,7 @@ protected:
     int m_mouseHideTimeout = 1000;
     int m_fsSensitivity = 3;
     bool m_fullscreenControls = true;
+    bool m_fullscreenEdgeBars = false;
     int m_fsShortcutFeedback = 0;
     bool m_shortcutFeedbackActive = false;
     int m_hotkeySerial = 0;
@@ -1175,6 +1180,7 @@ signals:
     void mouseHideTimeoutChanged();
     void fsSensitivityChanged();
     void fullscreenControlsChanged();
+    void fullscreenEdgeBarsChanged();
     void fsShortcutFeedbackChanged();
     void shortcutFeedbackActiveChanged();
     // A key went to the hotkeys while shortcutFeedbackActive: its kind

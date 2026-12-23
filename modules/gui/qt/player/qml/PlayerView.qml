@@ -112,6 +112,20 @@ FocusScope {
     // controls hide over the video (the picture keeps its size), unless a
     // second setting says it goes with them: the video fills the window then
     readonly property bool _fullscreen: MainCtx.intfMainWindow.visibility === Window.FullScreen
+
+    // Discussion #388, an option (off): in fullscreen the mouse shows the top
+    // bar near the top of the screen, the controls near its bottom, and
+    // neither in between. The bar it asked for, "" for both: a key, a panel
+    readonly property bool _edgeBars: MainCtx.fullscreenEdgeBars && _fullscreen && MainCtx.hasEmbededVideo
+                                      && !_controlsUnderVideo
+    property string _edgeBar: ""
+    readonly property string _onlyBar: (_edgeBars && !libraryVisible && !playlistVisibility.isPlaylistVisible) ? _edgeBar : ""
+
+    // the edge the pointer is near: as far as the bar there reaches
+    function _edgeAtPointer() {
+        const y = rootPlayer.mapFromItem(null, _pointerPlace.x, _pointerPlace.y).y
+        return (_pointerPlace.y < 0) ? "" : (y < topBar.height) ? "top" : (y >= height - controlBar.height) ? "bottom" : ""
+    }
     readonly property real _frameWidth: VLCStyle.dp(MainCtx.videoFrame, VLCStyle.scale)
     // Where the pointer last moved in the window, on the video or on its
     // border: one place for both, so the border coming or going under a
@@ -230,6 +244,11 @@ FocusScope {
                 || playlistVisibility.isPlaylistVisible
                 || resumeDialog.visible
                 || controlBar.hovered
+
+        // a key shows both bars; so does the next one to show them once they hid
+        onKeyboardMove: rootPlayer._edgeBar = ""
+        onAskShow: rootPlayer._edgeBar = ""
+        onIsVisibleChanged: if (!isVisible) rootPlayer._edgeBar = ""
 
         onForceUnlock:{
             controlBar.forceUnlock()
@@ -416,8 +435,14 @@ FocusScope {
                         // its pointer only (the keyboard still shows them)
                         else if (rootPlayer._fullscreen && !MainCtx.fullscreenControls)
                             fullscreenCursorTimer.restart()
-                        else
+                        else if (rootPlayer._edgeBars && !rootPlayer._edgeAtPointer())
+                            fullscreenCursorTimer.restart()
+                        else {
+                            // (not while a menu of the other bar is open)
+                            if (rootPlayer._edgeBars && playerToolbarVisibilityFSM.lockCount === 0)
+                                rootPlayer._edgeBar = rootPlayer._edgeAtPointer()
                             playerToolbarVisibilityFSM.mouseMove();
+                        }
                     }
 
                     Component.onCompleted: {
@@ -565,13 +590,23 @@ FocusScope {
         }
     }
 
-    // the bars show and hide together, one fade for both
+    // the bars show and hide together (each alone with _edgeBars)
+    FadeControllerStateGroup {
+        id: topBarVisibility
+        Binding on state {
+            when: playerToolbarVisibilityFSM.started
+            value: ((playerToolbarVisibilityFSM.isVisible && rootPlayer._onlyBar !== "bottom") || rootPlayer._controlsUnderVideo)
+                   ? "visible" : "hidden"
+        }
+    }
+
     FadeControllerStateGroup {
         id: toolbarVisibility
         //initial state value is "", using a binding avoid animation on startup
         Binding on state {
             when: playerToolbarVisibilityFSM.started
-            value: (playerToolbarVisibilityFSM.isVisible || rootPlayer._controlsUnderVideo) ? "visible" : "hidden"
+            value: ((playerToolbarVisibilityFSM.isVisible && rootPlayer._onlyBar !== "top") || rootPlayer._controlsUnderVideo)
+                   ? "visible" : "hidden"
         }
 
         onStateChanged: {
@@ -598,8 +633,8 @@ FocusScope {
 
         // In fullscreen both bars show on mouse moves and hide again, the
         // title stays reachable (pinned or not).
-        visible: toolbarVisibility.fadeVisible
-        opacity: toolbarVisibility.fadeOpacity
+        visible: topBarVisibility.fadeVisible
+        opacity: topBarVisibility.fadeOpacity
 
         focus: true
         title: Player.title

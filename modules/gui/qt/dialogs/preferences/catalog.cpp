@@ -53,6 +53,8 @@ static const Option entries[] = {
     // the mouse shows the controls in fullscreen (Player.qml), the skins
     // read it too
     {"interface", "qt-fs-controller"},
+    // each bar at its own edge of the screen (discussion #388)
+    {"interface", "qt-fs-edge-bars"},
     // what a key of the hotkeys shows in fullscreen: the controls, or the
     // player's short feedback (ShortcutFeedback.qml, issue #72)
     {"interface", "qt-fs-shortcut-feedback"},

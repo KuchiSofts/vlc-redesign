@@ -976,6 +976,7 @@ void MainCtx::loadPrefs(const bool callSignals)
     loadFromVLCOption(m_mouseHideTimeout, "mouse-hide-timeout", &MainCtx::mouseHideTimeoutChanged);
     loadFromVLCOption(m_fsSensitivity, "qt-fs-sensitivity", &MainCtx::fsSensitivityChanged);
     loadFromVLCOption(m_fullscreenControls, "qt-fs-controller", &MainCtx::fullscreenControlsChanged);
+    loadFromVLCOption(m_fullscreenEdgeBars, "qt-fs-edge-bars", &MainCtx::fullscreenEdgeBarsChanged);
     loadFromVLCOption(m_fsShortcutFeedback, "qt-fs-shortcut-feedback", &MainCtx::fsShortcutFeedbackChanged);
     loadFromVLCOption(m_playlistTree, "playlist-tree", &MainCtx::playlistTreeChanged);
     loadFromVLCOption(m_showErrorDialogs, "qt-error-dialogs", &MainCtx::showErrorDialogsChanged);

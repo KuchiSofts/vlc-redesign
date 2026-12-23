@@ -33,10 +33,10 @@ Updated as the work moves (last: 2026-12-23, 0.9.17 started; 0.9.16 published, a
 - 🟡 VideoLAN's new audio channels (11 commits of 2026-12-19) are held back until three faults found in them
   are fixed upstream: the sound stays as in 0.9.12
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
-- 📋 Android: a list of internet radio stations to browse, as the desktop app has in Network, Services,
-  Radio Browser (discussion #381)
-- 📋 Full screen: the bottom bar only when the cursor goes to the bottom edge, the top bar only when it goes to
-  the top edge, as a setting, off by default; today any mouse movement shows both (discussion #388)
+- 🔨 Android: internet radio by country in the Live TV catalog, the stations of Radio Browser as on the
+  desktop (discussion #381): built, for the Android app's next version
+- 🔨 Full screen: each bar only when the mouse is near its edge of the screen, a setting, off by default
+  (discussion #388): built for 0.9.17
 - 📋 Reading text out of the picture (OCR), a button for the play bar (discussion #387): asked whether it
   means the text of a paused picture or picture subtitles turned into text
 - 🟡 The readers of other people's data in Rust, one at a time, each compared with the C++ it replaces: the zip

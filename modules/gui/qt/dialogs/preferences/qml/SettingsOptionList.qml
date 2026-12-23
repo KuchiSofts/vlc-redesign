@@ -307,8 +307,9 @@ Column {
                                 || !!(root.settingsModel.revision,
                                       root.settingsModel.valueFor("one-instance-when-started-from-file")))
                                // the mouse sensitivity of the controls in
-                               // fullscreen: while the mouse shows them
-                               && (model.key !== "qt-fs-sensitivity"
+                               // fullscreen, and where it shows them: while
+                               // the mouse shows them
+                               && ((model.key !== "qt-fs-sensitivity" && model.key !== "qt-fs-edge-bars")
                                    || !!(root.settingsModel.revision, root.settingsModel.valueFor("qt-fs-controller")))
                                && (!(model.key ?? "").endsWith("-caching") || model.category !== "network"
                                    || Number((root.settingsModel.revision, root.settingsModel.valueFor("x-buffering"))) === 4)

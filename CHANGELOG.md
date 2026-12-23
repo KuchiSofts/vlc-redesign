@@ -15,6 +15,13 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Added
+
+- **Full screen: each bar only at its own edge**, an option, off by default (Settings > Interface > Playback
+  Controls > *Show each bar only near its edge of the screen*). The seek bar and the buttons show when the mouse
+  reaches the bottom, the top bar when it reaches the top, and nothing covers the video in between (discussion
+  #388, @thisisxhardik).
+
 ### Fixed
 
 - **What's new and the update's card show the security fixes too:** 0.9.16's card named only its other fixes.

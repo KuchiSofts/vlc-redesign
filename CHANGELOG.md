@@ -20,6 +20,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Live TV: catch-up works with playlists that write `${timestamp}`, `${now}`, `${duration}` or `${offset}`** in
   `catchup-source`: a `$` stayed in the address asked for, and `${timestamp}` was the programme's start, not the
   time now.
+- **Live TV: catch-up works with playlists that write `catchup-type="append"`** for `catchup="append"`, as some
+  providers do: the address asked for was the `catchup-source` alone, without the channel's.
 
 ### Technical
 

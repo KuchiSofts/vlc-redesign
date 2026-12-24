@@ -234,7 +234,8 @@ Setup shows the language and the privacy choices of those settings, and changes 
 
 The old settings are never deleted, not by an update and not by the uninstaller: they stay in the folder of the program
 as `portable-shared` (then `portable-shared-2`, and so on). In a folder that only an administrator can change they are
-kept but not copied when any user of the PC could have written to them (0.3.1 and before); Setup then keeps the language
+kept but not copied when any user of the PC could have written to them (0.3.1 and before), or when your account is not
+an administrator's; Setup then keeps the language
 and the privacy choices that were off. Delete the folder yourself once every account
 has its settings.
 

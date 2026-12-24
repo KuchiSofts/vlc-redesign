@@ -4798,7 +4798,8 @@ begin
 end;
 
 { With UAC off Windows asks no one for an administrator: Setup for everyone
-  would start without the rights, say so, and wait for an OK }
+  would start without the rights, say so, and wait for an OK.
+  (Switched since Windows last started, the value is not yet what it does) }
 function NobodyToAsk(): Boolean;
 var
   Lua: Cardinal;

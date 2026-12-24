@@ -37,11 +37,7 @@ Widgets.RedesignContextMenu {
         }, {
             "text": (dataList) => root._allFavorite(dataList) ? qsTr("Remove from Favorites") : qsTr("Favorite"),
             "icon": "favorite",
-            "action": (dataList, options, indexes) => {
-                const favorite = !root._allFavorite(dataList)
-                for (let i = 0; i < indexes.length; ++i)
-                    root.model.setFavorite(indexes[i], favorite)
-            }
+            "action": (dataList) => root.model.setFavorite(root._ids(dataList), !root._allFavorite(dataList))
         }, {
             "text": qsTr("Shuffle"),
             "icon": "shuffle",
@@ -89,7 +85,7 @@ Widgets.RedesignContextMenu {
         }, {
             "text": qsTr("Rename"),
             "icon": "edit",
-            "action": (dataList, options, indexes) => root.model.showDialogRename(indexes[0]),
+            "action": (dataList) => root.model.showDialogRename(dataList[0].id, dataList[0].name),
             "visible": (dataList) => dataList.length === 1
         }, {
             "text": qsTr("Delete"),
@@ -117,7 +113,7 @@ Widgets.RedesignContextMenu {
     property SidebarItems sidebarPins: SidebarItems {}
 
     function _ids(dataList) {
-        return dataList.map(data => data.id)
+        return dataList.map(data => data.id).filter(id => !!id)
     }
 
     function _allFavorite(dataList) {

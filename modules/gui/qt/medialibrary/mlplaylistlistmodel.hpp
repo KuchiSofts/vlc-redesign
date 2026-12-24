@@ -86,9 +86,9 @@ public: // Interface
 
     Q_INVOKABLE bool deletePlaylists(const QVariantList & ids);
 
-    Q_INVOKABLE bool showDialogRename(const QModelIndex & index);
+    Q_INVOKABLE bool showDialogRename(const MLItemId & playlistId, const QString & name);
 
-    Q_INVOKABLE void setFavorite(const QModelIndex & index, bool favorite);
+    Q_INVOKABLE void setFavorite(const QVariantList & ids, bool favorite);
 
     Q_INVOKABLE MLItemId getItemId(int index) const;
 

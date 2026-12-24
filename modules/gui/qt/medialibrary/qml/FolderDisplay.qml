@@ -160,8 +160,9 @@ Widgets.PageExt {
           icon: "pin",
           action: (dataList) => {
               const url = String(root._folderOf(dataList))
-              if (sidebarPins.isPinnedFolder(url))
-                  sidebarPins.unpin(sidebarPins._pinKey({ kind: "folder", url: url }))
+              const pin = sidebarPins.pinOfFolder(url)
+              if (pin)
+                  sidebarPins.unpin(pin.key)
               else
                   sidebarPins.pinFolder(url)
           } },
@@ -238,7 +239,6 @@ Widgets.PageExt {
 
         parentItem: root
 
-        function row(indexes) { return indexes[0] }
         function file(dataList) { return dataList[0] }
         function indexed(dataList) { return dataList.length === 1 && dataList[0].isIndexed }
 
@@ -248,12 +248,12 @@ Widgets.PageExt {
             { text: (dataList) => fileMenu.indexed(dataList) && dataList[0].played ? qsTr("Mark as Unwatched")
                                                                                      : qsTr("Mark as Watched"),
               icon: "mark-watched",
-              action: (dataList, options, indexes) => folderModel.setPlayed(fileMenu.row(indexes), !dataList[0].played),
+              action: (dataList) => folderModel.setPlayed(dataList[0].mediaId, !dataList[0].played),
               enabled: fileMenu.indexed },
             { text: (dataList) => fileMenu.indexed(dataList) && dataList[0].isFavorite ? qsTr("Remove from Favorites")
                                                                                          : qsTr("Favorite"),
               icon: "favorite",
-              action: (dataList, options, indexes) => folderModel.setFavorite(fileMenu.row(indexes), !dataList[0].isFavorite),
+              action: (dataList) => folderModel.setFavorite(dataList[0].mediaId, !dataList[0].isFavorite),
               enabled: fileMenu.indexed },
             // the 2nd argument: transcode only (Convert), not the Stream output
             { text: qsTr("Stream"), icon: "streaming",
@@ -263,7 +263,7 @@ Widgets.PageExt {
             { text: qsTr("Add to Queue"), icon: "queue",
               action: (dataList) => MainPlaylistController.append(dataList.map(d => d.url), false) },
             { text: qsTr("Add to Playlist"), icon: "playlist",
-              action: (dataList, options, indexes) => DialogsProvider.playlistsDialog([folderModel.mediaId(fileMenu.row(indexes))]),
+              action: (dataList) => DialogsProvider.playlistsDialog([dataList[0].mediaId]),
               enabled: fileMenu.indexed },
             // the folder opens with the file selected
             { text: qsTr("Show in File Explorer"), icon: "folder-open",
@@ -271,7 +271,7 @@ Widgets.PageExt {
             // the folder of the file in the library; this page already
             // shows it: the file is made current and scrolled to
             { text: qsTr("Go to Source"), icon: "go-to",
-              action: (dataList, options, indexes) => {
+              action: (dataList) => {
                   const url = String(fileMenu.file(dataList).url)
                   const parent = url.substring(0, url.lastIndexOf("/"))
                   // the paths compared: the URLs of the folder and of the
@@ -280,8 +280,14 @@ Widgets.PageExt {
                   if (path(parent) !== path(root.folderUrl)) {
                       History.push(["folder"], { folderUrl: parent }, Qt.MouseFocusReason)
                   } else {
-                      grid.currentIndex = fileMenu.row(indexes)
-                      grid.positionViewAtIndex(grid.currentIndex, GridView.Contain)
+                      // (its row now: the rows may have moved since the menu opened)
+                      for (let i = 0; i < folderModel.count; ++i) {
+                          if (String(folderModel.data(folderModel.index(i, 0), LocalFolderModel.UrlRole)) !== url)
+                              continue
+                          grid.currentIndex = i
+                          grid.positionViewAtIndex(i, GridView.Contain)
+                          break
+                      }
                   }
               } },
             { text: qsTr("Add Subtitle Tracks"), icon: "subtitles",
@@ -289,7 +295,7 @@ Widgets.PageExt {
             { text: qsTr("Add Audio Tracks"), icon: "audio",
               action: (dataList) => root._tracksDialog(true).openForUrl(fileMenu.file(dataList).url) },
             { text: qsTr("Properties & Metadata"), icon: "info",
-              action: (dataList, options, indexes) => DialogsProvider.mediaInfoDialog(folderModel.mediaId(fileMenu.row(indexes))),
+              action: (dataList) => DialogsProvider.mediaInfoDialog(dataList[0].mediaId),
               enabled: fileMenu.indexed }
         ]
 
@@ -298,6 +304,7 @@ Widgets.PageExt {
                 const index = folderModel.index(i, 0)
                 return {
                     url: folderModel.data(index, LocalFolderModel.UrlRole),
+                    mediaId: folderModel.mediaId(i),
                     isIndexed: folderModel.data(index, LocalFolderModel.IsIndexedRole),
                     isFavorite: folderModel.data(index, LocalFolderModel.IsFavoriteRole),
                     played: folderModel.data(index, LocalFolderModel.PlayCountRole) > 0

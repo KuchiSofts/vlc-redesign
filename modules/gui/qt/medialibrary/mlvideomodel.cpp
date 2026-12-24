@@ -30,27 +30,23 @@ MLVideoModel::MLVideoModel(QObject* parent)
 
 // Interface
 
-void MLVideoModel::setItemPlayed(const QModelIndex & index, bool played)
+void MLVideoModel::setItemPlayed(const QVariantList & ids, bool played)
 {
-    MLVideo * video = static_cast<MLVideo *>(item(index.row()));
-
-    if (video == nullptr)
-        return;
-
     assert(m_mediaLib);
 
-    int64_t id = video->getId().id;
+    const QSet<MLItemId> mediaIds = toMediaIds(ids);
 
     // ML thread
-    m_mediaLib->runOnMLThread(this, [id, played] (vlc_medialibrary_t * ml)
+    m_mediaLib->runOnMLThread(this, [mediaIds, played] (vlc_medialibrary_t * ml)
     {
-        vlc_ml_media_set_played(ml, id, played);
+        for (const MLItemId & id : mediaIds)
+            vlc_ml_media_set_played(ml, id.id, played);
     });
 
-    // NOTE: We want the change to be visible right away.
-    video->setIsNew(played == false);
-
-    emit dataChanged(index, index, { VIDEO_IS_NEW });
+    updateLoadedItems(mediaIds, VIDEO_IS_NEW, [played](MLItem * item)
+    {
+        static_cast<MLVideo *>(item)->setIsNew(played == false);
+    });
 }
 
 QVariant MLVideoModel::itemRoleData(const MLItem *item, int role) const

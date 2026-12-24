@@ -136,6 +136,10 @@ echo "== Cover tracks (a song's picture kept as a video track is its cover, not 
 g++ -std=c++17 -O1 -Wall -Wextra $san -I. extras/juxtopposed/cover-track.cpp -o "$out/cover-track"
 "$out/cover-track"
 
+echo "== Playlists: rows shown and real positions (media whose file is missing)"
+g++ -std=c++17 -O1 -Wall -Wextra $san -I. extras/juxtopposed/playlist-rows.cpp -o "$out/playlist-rows"
+"$out/playlist-rows"
+
 echo "== Live TV: searches after channel numbers change"
 g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC -I. $(pkg-config --cflags Qt6Core) \
     extras/juxtopposed/iptv-channel-rows.cpp $(pkg-config --libs Qt6Core) -o "$out/iptv-channel-rows"

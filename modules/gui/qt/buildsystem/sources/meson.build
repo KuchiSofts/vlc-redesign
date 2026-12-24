@@ -238,6 +238,7 @@ qt_plugin_sources = files(
     '../../medialibrary/mlplaylistmedia.hpp',
     '../../medialibrary/mlplaylistmodel.cpp',
     '../../medialibrary/mlplaylistmodel.hpp',
+    '../../medialibrary/mlplaylistrows.hpp',
     '../../medialibrary/thumbnailcollector.hpp',
     '../../medialibrary/thumbnailcollector.cpp',
     '../../medialibrary/mlcustomcover.hpp',

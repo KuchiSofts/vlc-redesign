@@ -44,7 +44,7 @@ Widgets.DragItem {
 
     onRequestInputItems: (indexes, data, resolve, reject) => {
         console.assert(mlIDRole)
-        const inputIdList = data.map(o => o[root.mlIDRole])
+        const inputIdList = data.map(o => o[root.mlIDRole]).filter(id => !!id)
         MediaLib.mlInputItem(inputIdList, resolve)
     }
 }

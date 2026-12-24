@@ -558,13 +558,12 @@ MLItemId LocalFolderModel::mediaId(int row) const
     return MLItemId(m_entries[m_rows[row]].mlId, VLC_ML_PARENT_UNKNOWN);
 }
 
-void LocalFolderModel::setPlayed(int row, bool played)
+void LocalFolderModel::setPlayed(const MLItemId& media, bool played)
 {
-    if (!m_ml || row < 0 || row >= m_rows.size() || m_entries[m_rows[row]].mlId <= 0)
+    if (!m_ml || !media.isValid())
         return;
-    const int64_t id = m_entries[m_rows[row]].mlId;
     m_ml->runOnMLThread(this,
-    [id, played](vlc_medialibrary_t* ml)
+    [id = media.id, played](vlc_medialibrary_t* ml)
     {
         vlc_ml_media_set_played(ml, id, played);
     },
@@ -572,15 +571,20 @@ void LocalFolderModel::setPlayed(int row, bool played)
     [this]() { loadLibraryData(); });
 }
 
-void LocalFolderModel::setFavorite(int row, bool favorite)
+void LocalFolderModel::setFavorite(const MLItemId& media, bool favorite)
 {
-    if (!m_ml || row < 0 || row >= m_rows.size() || m_entries[m_rows[row]].mlId <= 0)
+    if (!m_ml || !media.isValid())
         return;
-    const int64_t id = m_entries[m_rows[row]].mlId;
-    m_entries[m_rows[row]].favorite = favorite;
-    emit dataChanged(index(row), index(row), { IsFavoriteRole });
+    for (int row = 0; row < m_rows.size(); ++row)
+    {
+        if (m_entries[m_rows[row]].mlId != media.id)
+            continue;
+        m_entries[m_rows[row]].favorite = favorite;
+        emit dataChanged(index(row), index(row), { IsFavoriteRole });
+        break;
+    }
     m_ml->runOnMLThread(this,
-    [id, favorite](vlc_medialibrary_t* ml)
+    [id = media.id, favorite](vlc_medialibrary_t* ml)
     {
         vlc_ml_media_set_favorite(ml, id, favorite);
     });

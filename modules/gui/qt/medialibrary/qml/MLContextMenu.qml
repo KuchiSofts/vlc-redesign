@@ -81,8 +81,8 @@ Widgets.RedesignContextMenu {
             "text": (dataList) => root._every(dataList, data => (data["playcount"] ?? 0) > 0)
                                   ? qsTr("Mark as Unwatched") : qsTr("Mark as Watched"),
             "icon": "mark-watched",
-            "action": (dataList, options, indexes) => {
-                root._setPlayed(indexes, !root._every(dataList, data => (data["playcount"] ?? 0) > 0))
+            "action": (dataList) => {
+                root._setPlayed(dataList, !root._every(dataList, data => (data["playcount"] ?? 0) > 0))
             },
             "visible": (dataList) => typeof root.model.setItemPlayed === "function"
                                      && root._every(dataList, data => typeof data["isNew"] === "boolean")
@@ -90,8 +90,8 @@ Widgets.RedesignContextMenu {
             "text": (dataList) => root._every(dataList, data => data["isFavorite"] === true)
                                   ? qsTr("Remove from Favorites") : qsTr("Favorite"),
             "icon": "favorite",
-            "action": (dataList, options, indexes) => {
-                root._setFavorite(indexes, !root._every(dataList, data => data["isFavorite"] === true))
+            "action": (dataList) => {
+                root._setFavorite(dataList, !root._every(dataList, data => data["isFavorite"] === true))
             },
             "visible": (dataList) => typeof root.model.setMediaIsFavorite === "function"
                                      && root._every(dataList, data => typeof data["isFavorite"] === "boolean")
@@ -125,8 +125,8 @@ Widgets.RedesignContextMenu {
             // the folder of the file in the library
             "text": qsTr("Go to Source"),
             "icon": "go-to",
-            "action": function(dataList, options, indexes) {
-                History.push(["folder"], { folderUrl: _parentUrl(dataList, indexes) }, Qt.MouseFocusReason)
+            "action": function(dataList) {
+                History.push(["folder"], { folderUrl: MainCtx.folderMRL(String(dataList[0]["mrl"])) }, Qt.MouseFocusReason)
             },
             "visible": _hasUrls,
             "enabled": _openContainingFolder
@@ -239,22 +239,6 @@ Widgets.RedesignContextMenu {
         DialogsProvider.playlistsDialog(_mlIDList(dataList), type)
     }
 
-    function addFavorite(dataList, options, indexes) {
-        _setFavorite(indexes, true)
-    }
-
-    function removeFavorite(dataList, options, indexes) {
-        _setFavorite(indexes, false)
-    }
-
-    function markSeen(dataList, options, indexes) {
-        _setPlayed(indexes, true)
-    }
-
-    function markUnseen(dataList, options, indexes) {
-        _setPlayed(indexes, false)
-    }
-
     function openContainingFolder(dataList, options, indexes) {
         MainCtx.showInFileManager(String(dataList[0]["mrl"]))
     }
@@ -304,21 +288,21 @@ Widgets.RedesignContextMenu {
         if (dataList.length !== 1)
             return false
 
-        if (!(role in dataList[0]))
+        // (they open the deletions: never by a row that may be another item)
+        if (!(role in dataList[0]) || dataList[0].uncertain)
             return false
 
         return (dataList[0][role] === expected)
     }
 
-    // every selected item (as Add to Queue)
-    function _setPlayed(indexes, played) {
-        for (let i = 0; i < indexes.length; ++i)
-            model.setItemPlayed(indexes[i], played)
+    // every selected item (as Add to Queue), by its id: the rows may have
+    // moved since the menu opened
+    function _setPlayed(dataList, played) {
+        model.setItemPlayed(_mlIDList(dataList), played)
     }
 
-    function _setFavorite(indexes, favorite) {
-        for (let i = 0; i < indexes.length; ++i)
-            model.setMediaIsFavorite(indexes[i], favorite)
+    function _setFavorite(dataList, favorite) {
+        model.setMediaIsFavorite(_mlIDList(dataList), favorite)
     }
 
     // A file of the computer: the "isLocal" of the model, else its URL
@@ -330,12 +314,6 @@ Widgets.RedesignContextMenu {
 
     function _openContainingFolder(dataList, options, indexes) {
         return dataList.length === 1 && _isLocal(dataList[0])
-    }
-
-    function _parentUrl(dataList, indexes) {
-        if (typeof model.getParentURL === "function")
-            return model.getParentURL(indexes[0])
-        return MainCtx.folderMRL(String(dataList[0]["mrl"]))
     }
 
     // Add Subtitle / Audio Tracks: the videos (a media, a folder or a
@@ -396,8 +374,9 @@ Widgets.RedesignContextMenu {
     function _mlIDList(dataList, role = root.idDataRole) {
         const idList = []
         for (let i in dataList) {
-            console.assert(dataList[i][role] !== undefined)
-            idList.push(dataList[i][role])
+            // (a row that failed to load has none)
+            if (dataList[i][role] !== undefined)
+                idList.push(dataList[i][role])
         }
 
         return idList

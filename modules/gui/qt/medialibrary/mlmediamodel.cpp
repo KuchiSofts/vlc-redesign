@@ -32,59 +32,37 @@ MLMediaModel::MLMediaModel(QObject *par)
 {
 }
 
-void MLMediaModel::setMediaIsFavorite(const QModelIndex &index, bool isFavorite)
+void MLMediaModel::setMediaIsFavorite(const QVariantList &ids, bool isFavorite)
 {
     assert(m_mediaLib != nullptr);
 
-    const auto media = static_cast<MLMedia *>(item(index.row()));
-    assert(media != nullptr);
+    const QSet<MLItemId> mediaIds = toMediaIds(ids);
 
     // on ML thread
-    m_mediaLib->runOnMLThread(this, [id = media->getId().id, isFavorite](vlc_medialibrary_t *ml)
+    m_mediaLib->runOnMLThread(this, [mediaIds, isFavorite](vlc_medialibrary_t *ml)
     {
-        vlc_ml_media_set_favorite(ml, id, isFavorite);
+        for (const MLItemId &id : mediaIds)
+            vlc_ml_media_set_favorite(ml, id.id, isFavorite);
     });
 
-    media->setIsFavorite(isFavorite);
-
-    emit dataChanged(index, index, { MEDIA_IS_FAVORITE });
+    updateLoadedItems(mediaIds, MEDIA_IS_FAVORITE, [isFavorite](MLItem *item)
+    {
+        static_cast<MLMedia *>(item)->setIsFavorite(isFavorite);
+    });
 }
 
-QUrl MLMediaModel::getParentURL(const QModelIndex &index) {
-    const auto media = static_cast<MLMedia *>(item(index.row()));
-    assert(media != nullptr);
-    return getParentURL(media);
-}
-
-QUrl MLMediaModel::getParentURL(const MLMedia *media) const{
-    assert(media != nullptr);
-    return getParentURLFromURL(media->mrl());
-}
-
-bool MLMediaModel::getPermissions(const MLMedia* media) const
+// The media of a selection: a group, an album... has an id of its own kind
+QSet<MLItemId> MLMediaModel::toMediaIds(const QVariantList &ids)
 {
-    QString mrl = media->mrl();
-
-    QUrl fileUrl(mrl);
-    QString localPath = fileUrl.toLocalFile();
-
-    if (localPath.isEmpty())
-        return false;
-
-    QFileDevice::Permissions filePermissions = QFile::permissions(localPath);
-
-    if (!(filePermissions & QFileDevice::WriteUser))
-        return false;
-
-    QUrl parentUrl = getParentURL(media);
-    QString parentPath = parentUrl.toLocalFile();
-
-    if (parentPath.isEmpty())
-        return false;
-
-    QFileDevice::Permissions folderPermissions = QFile::permissions(parentPath);
-
-    return folderPermissions & QFileDevice::WriteUser;
+    QSet<MLItemId> mediaIds;
+    mediaIds.reserve(ids.size());
+    for (const QVariant &id : ids)
+    {
+        const auto itemId = id.value<MLItemId>();
+        if (itemId.isValid() && !itemId.hasParent())
+            mediaIds.insert(itemId);
+    }
+    return mediaIds;
 }
 
 void MLMediaModel::deleteFileFromSource(MLItemId id, const QString &expectedMrl,
@@ -203,7 +181,7 @@ QVariant MLMediaModel::itemRoleData(const MLItem *item, int role) const
     case MEDIA_LAST_PLAYED_DATE:
         return QVariant::fromValue( media->lastPlayedDate().toString( QLocale::system().dateFormat( QLocale::ShortFormat ) ) );
     case MEDIA_IS_DELETABLE_FILE:
-        return QVariant::fromValue(getPermissions(media));
+        return QVariant::fromValue(FileTrash::isDeletable(QUrl(media->mrl()).toLocalFile()));
     }
     return {};
 }

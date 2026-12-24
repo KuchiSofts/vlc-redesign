@@ -291,6 +291,14 @@ void ListCache<T>::moveRange(int first, int last, int to)
     if (unlikely(!m_cachedData))
         return;
 
+    //rows not loaded can't be moved here
+    const size_t loaded = m_cachedData->list.size();
+    if (static_cast<size_t>(last) >= loaded || static_cast<size_t>(to) > loaded)
+    {
+        invalidate();
+        return;
+    }
+
     emit beginMoveRows(first, last, to);
     auto it = m_cachedData->list.begin();
     //build a temporary list with the items in order
@@ -754,6 +762,15 @@ void ListCache<T>::asyncFetchMore()
             m_appendTask = 0;
             if (m_maxReferedIndex > m_cachedData->loadedCount)
             {
+                if (list.empty())
+                {
+                    //rows not loaded are gone from the source: count them again.
+                    //the missing rows are not referred anymore, so a count that
+                    //stays wrong doesn't fetch them in a loop
+                    m_maxReferedIndex = m_cachedData->loadedCount;
+                    invalidate();
+                    return;
+                }
                 asyncFetchMore();
             }
         });

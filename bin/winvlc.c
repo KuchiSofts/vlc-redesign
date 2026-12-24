@@ -191,7 +191,7 @@ static void CopyProfile(const wchar_t *from, const wchar_t *to, int depth)
             continue;
         if (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
         {
-            if (_wcsicmp(data.cFileName, L"cache") == 0)
+            if (_wcsicmp(data.cFileName, L"cache") == 0 && wcslen(from) > 10 && _wcsicmp(from + wcslen(from) - 10, L"\\mlstorage") == 0)
                 continue;
             CreateDirectoryW(target, NULL);
             CopyProfile(source, target, depth + 1);

@@ -71,7 +71,7 @@ static bool CopyFile(int in, int to, const char *name, const struct stat *st)
 
 /* Copies what is in a folder (closed here) into an empty one. Links are
  * followed: a copy that kept them would write to the files of the old one. */
-static bool CopyFolder(int from, int to, const struct folder *up)
+static bool CopyFolder(int from, int to, const char *folder, const struct folder *up)
 {
     struct stat st;
     DIR *dir = fdopendir(from);
@@ -112,14 +112,14 @@ static bool CopyFolder(int from, int to, const struct folder *up)
             const struct folder *f = &self;
             while (f != NULL && (f->dev != st.st_dev || f->ino != st.st_ino))
                 f = f->up;
-            /* cache: the podcasts of the library, up to 1 GB, that it
-             * downloads again (as bin/winvlc.c) */
-            if (f == NULL && strcmp(name, "cache"))
+            /* mlstorage/cache: the podcasts of the library, up to 1 GB, that
+             * it downloads again (as bin/winvlc.c) */
+            if (f == NULL && (strcmp(name, "cache") || strcmp(folder, "mlstorage")))
             {
                 int out = -1;
                 ok = mkdirat(to, name, 0700) == 0
                   && (out = openat(to, name, O_RDONLY | O_DIRECTORY | O_CLOEXEC)) != -1
-                  && CopyFolder(in, out, &self);
+                  && CopyFolder(in, out, name, &self);
                 if (out != -1)
                 {
                     in = -1; /* closed by CopyFolder() */
@@ -179,7 +179,7 @@ static bool CopyProfile(int from, const char *path)
     int out = open(temp, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
     bool ok = false;
     if (in != -1 && out != -1)
-        ok = CopyFolder(in, out, NULL) && Sync(out);
+        ok = CopyFolder(in, out, "", NULL) && Sync(out);
     else if (in != -1)
         close(in);
     if (out != -1)

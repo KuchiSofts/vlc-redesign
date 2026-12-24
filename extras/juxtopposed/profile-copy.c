@@ -56,7 +56,8 @@ static void Reset(void)
     unsetenv("VLC_CONFIG_PATH");
     unsetenv("VLC_USERDATA_PATH");
     Run("chmod -R u+rwx . && rm -rf .config .local dotfiles sum* && mkdir -p .config/vlc dotfiles"
-        " .local/share/vlc/ml/mlstorage/cache .local/share/vlc/lua/extensions .local/share/vlc/iptv");
+        " .local/share/vlc/ml/mlstorage/cache .local/share/vlc/lua/extensions .local/share/vlc/iptv"
+        " .local/share/vlc/lua/cache && touch .local/share/vlc/lua/cache/mine");
     Run("echo volume=1 > dotfiles/vlcrc && ln -s ../../dotfiles/vlcrc .config/vlc/vlcrc"
         " && echo accent=2 > .config/vlc/vlc-qt-interface.conf && chmod 600 .config/vlc/vlc-qt-interface.conf"
         " && touch .config/vlc/vlc-qt-interface.conf.lock .config/vlc/theme-guard-1-a.mark"
@@ -145,6 +146,7 @@ int main(int argc, char *argv[])
     CHECK(Is("test \"$(ls -A .config/vlc-redesign | wc -l)\" = 2"));
     CHECK(Is("cmp -s .local/share/vlc/ml/ml.db " DATA "ml/ml.db && cmp -s .local/share/vlc/ml/ml.db-wal " DATA "ml/ml.db-wal"));
     CHECK(Is("test ! -e " DATA "ml/mlstorage/cache && test ! -e " DATA "lua/loop && test -f " DATA "lua/extensions/x.lua"));
+    CHECK(Is("test -f " DATA "lua/cache/mine"));
     CHECK(Is("test \"$(date -r " DATA "iptv/guide +%F)\" = 2020-01-02"));
     CHECK(getenv("VLC_CONFIG_PATH") == NULL && getenv("VLC_USERDATA_PATH") == NULL);
 

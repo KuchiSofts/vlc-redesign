@@ -497,6 +497,8 @@ void IptvAddon::sendOptions()
     const QStringList languages = s->value(kLanguages).toString().split(QRegularExpression(QStringLiteral("[,; ]+")),
                                                                          Qt::SkipEmptyParts);
     r.insert(QLatin1String("languages"), QJsonArray::fromStringList(languages));
+    // (the interface's language: the encoding of a list that is not in UTF-8)
+    r.insert(QLatin1String("language"), QLocale().name());
     call(r, nullptr);
 }
 

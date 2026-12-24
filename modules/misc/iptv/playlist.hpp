@@ -10,6 +10,7 @@
 
 #include <QByteArray>
 #include <QDateTime>
+#include <QLocale>
 #include <QString>
 #include <QStringList>
 #include <QVector>
@@ -73,7 +74,8 @@ struct Playlist
 
 // Reads an M3U / M3U8 playlist of channels. base resolves relative
 // addresses.
-Playlist parseM3u(const QByteArray& data, const QString& base = QString());
+// (language: the interface's, whose code page a list not in UTF-8 is read in)
+Playlist parseM3u(const QByteArray& data, const QString& base = QString(), const QLocale& language = QLocale());
 
 // Whether a playlist looks like a channel list, not an HLS media playlist
 // (#EXT-X- segments): an HLS address is one channel, not a list.

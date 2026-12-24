@@ -1604,12 +1604,17 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
         return kept;
     };
     QString base = asUrl(cfg.url);
+    QLocale language;
+    {
+        std::lock_guard<std::mutex> guard(m_lock);
+        language = m_language;
+    }
     Playlist list;
     // (read before it is written: an error page or a list without channels
     // never replaces the list kept)
     const auto keepList = [&](const QByteArray& answer) {
         if (isChannelList(answer))
-            list = parseM3u(answer, base);
+            list = parseM3u(answer, base, language);
         else
             list.error = QStringLiteral("this link is a single stream, not a list of channels");
         if (list.error.isEmpty() && !writeAll(path, toKeep(answer)))
@@ -1671,7 +1676,7 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
         return false;
     }
     if (list.channels.isEmpty())
-        list = parseM3u(data, base);
+        list = parseM3u(data, base, language);
     // (up to 0.9.15 the list was kept there too, as the logo of a channel without one)
     QFile::remove(m_cacheDir + QStringLiteral("/logos/") + hashOf(QUrl(base).resolved(QUrl()).toString()));
     if (!list.error.isEmpty())
@@ -3038,6 +3043,8 @@ QJsonObject Service::request(const QJsonObject& r)
             reread = m_started && (days != m_guideDays || languages != m_languages);
             m_guideDays = days;
             m_languages = languages;
+            if (r.contains(QLatin1String("language")))
+                m_language = QLocale(r.value(QLatin1String("language")).toString());
             m_refreshHours = qMax(0, r.value(QLatin1String("refreshHours")).toInt(m_refreshHours));
         }
         if (reread)

@@ -1747,6 +1747,24 @@ void testNoChannelsAnswered(const QString& dir)
     CHECK(waitFor([&]() { return tv.status(id).value(QLatin1String("error")).toString() == QLatin1String("no channels"); }));
 }
 
+// A list not in UTF-8: in the code page of the interface's language
+void testListLanguage(const QString& dir)
+{
+    FakeHost host;
+    host.onDownload = [](const QString& url, const QString& path) {
+        return url.endsWith(QLatin1String("/list.m3u")) && writeFile(path, "#EXTM3U\n#EXTINF:-1,\xf2\xf8\xe5\xf5\nhttp://s.example.com/1\n");
+    };
+    iptv::Service service(host, dir + QStringLiteral("/data"), dir + QStringLiteral("/cache"), kCatalog);
+    service.request({ { QStringLiteral("op"), QStringLiteral("setOptions") }, { QStringLiteral("language"), QStringLiteral("he_IL") } });
+    service.request({ { QStringLiteral("op"), QStringLiteral("start") } });
+    service.request({ { QStringLiteral("op"), QStringLiteral("addSource") }, { QStringLiteral("source"), m3uSource() } });
+    CHECK(waitFor([&]() {
+        return service.request({ { QStringLiteral("op"), QStringLiteral("channels") } }).value(QLatin1String("channels")).toArray()
+                   .at(0).toObject().value(QLatin1String("name")).toString() == QString::fromUtf8("ערוץ");
+    }));
+    CHECK(service.waitStopped(5000));
+}
+
 // An account of films alone: its films are there, and it is no failure; one
 // with channels that answers none of them still says so
 void testFilmsAlone(const QString& dir)
@@ -2694,6 +2712,7 @@ int main(int argc, char** argv)
     testDuplicates(root + QStringLiteral("/duplicates"));
     testCutShortAndConcurrent(root + QStringLiteral("/xtream"));
     testNoChannelsAnswered(root + QStringLiteral("/nochannels"));
+    testListLanguage(root + QStringLiteral("/language"));
     testFilmsAlone(root + QStringLiteral("/films"));
     testWrongAnswers(root + QStringLiteral("/wrong"), fixtures);
     testHdhrGuideRefreshed(root + QStringLiteral("/hdhr"), fixtures);

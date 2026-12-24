@@ -387,6 +387,9 @@ private:
     // options of the interface
     int m_guideDays = 7;
     int m_refreshHours = 24;
+    // the interface's (on Windows this module has a Qt of its own, whose
+    // default is the system's)
+    QLocale m_language;
     QSet<QString> m_languages;
     bool m_started = false;
     qint64 m_catalogChecked = 0;

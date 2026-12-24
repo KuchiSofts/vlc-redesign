@@ -221,9 +221,9 @@ QString fillTemplate(QString tpl, const QDateTime& start, int duration, const QD
 
 namespace {
 
-// The Windows code page of the lists in the user's language that aren't in
-// UTF-8 (the pages of subtitle_providers.cpp)
-unsigned codePage()
+// The Windows code page of the lists in this language that aren't in UTF-8
+// (the pages of subtitle_providers.cpp)
+unsigned codePageOf(const QLocale& language)
 {
     static const QHash<QString, unsigned> pages = {
         { "he", 1255 }, { "yi", 1255 },
@@ -236,7 +236,7 @@ unsigned codePage()
         { "lt", 1257 }, { "lv", 1257 }, { "et", 1257 }, { "vi", 1258 }, { "th", 874 },
         { "ja", 932 }, { "zh", 936 }, { "ko", 949 },
     };
-    const QString locale = QLocale().name();
+    const QString locale = language.name();
     if (locale == QLatin1String("zh_TW") || locale == QLatin1String("zh_HK"))
         return 950;
     return pages.value(locale.section(u'_', 0, 0), 1252);
@@ -279,13 +279,13 @@ QString decodePage(const QByteArray& data, unsigned page)
 }
 
 // The text of a list: UTF-8, and a line that is not in the code page of the
-// user's language (a list may be put together from several)
-QString decodeList(const QByteArray& data)
+// interface's language (a list may be put together from several)
+QString decodeList(const QByteArray& data, const QLocale& language)
 {
     const QString text = QString::fromUtf8(data);
     if (!text.contains(QChar::ReplacementCharacter))
         return text;
-    const unsigned page = codePage();
+    const unsigned page = codePageOf(language);
     QString out;
     out.reserve(text.size());
     qsizetype at = 0;
@@ -320,10 +320,10 @@ bool isChannelList(const QByteArray& data)
     return head.contains("#EXTINF");
 }
 
-Playlist parseM3u(const QByteArray& data, const QString& base)
+Playlist parseM3u(const QByteArray& data, const QString& base, const QLocale& language)
 {
     Playlist out;
-    QString text = decodeList(data);
+    QString text = decodeList(data, language);
     if (text.startsWith(QChar(0xFEFF)))
         text.remove(0, 1);
     if (!text.trimmed().startsWith(QLatin1String("#EXTM3U"), Qt::CaseInsensitive)

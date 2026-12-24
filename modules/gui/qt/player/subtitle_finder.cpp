@@ -294,8 +294,10 @@ void SubtitleFinder::saveCopy(const QString &path)
     if (to.isEmpty())
         return;
     // (a name typed without its end: the dialog asked about another file, so
-    // one that is there stays)
-    const bool endAdded = QFileInfo(to).suffix() != from.suffix();
+    // one that is there stays. In a Flatpak the name stays as typed: only the
+    // file chosen may be written, one beside it would be lost)
+    const bool endAdded = QFileInfo(to).suffix().compare(from.suffix(), Qt::CaseInsensitive) != 0
+                          && !QFile::exists(QStringLiteral("/.flatpak-info"));
     if (endAdded)
         to += QLatin1Char('.') + from.suffix();
     if (QFileInfo(to) == from)

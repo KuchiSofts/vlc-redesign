@@ -290,6 +290,8 @@ waiting = {}
 for line in read('extras/juxtopposed/release/waiting.txt').splitlines():
     if line.strip() and not line.startswith('#'):
         repo, n, seen, why = line.split(None, 3)
+        check(re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ', seen), 'waiting.txt: the date of %s #%s' % (repo, n),
+              '%s: write it as 2026-12-24T17:16:02Z' % seen)
         waiting[(repo, int(n))] = seen
 
 
@@ -301,11 +303,11 @@ if release:
     name = REPO.split('/')[0]
     threads = ('query($r:String!){repository(owner:"%s",name:$r){'
                'issues(first:100,states:OPEN){totalCount nodes{number title createdAt author{login} '
-               'comments(last:50){nodes{createdAt author{login}}}}} '
+               'comments(last:50){totalCount nodes{createdAt author{login}}}}} '
                'pullRequests(first:100,states:OPEN){totalCount nodes{number title author{__typename login}}} '
                'discussions(first:100,states:OPEN){totalCount nodes{number title createdAt author{login} '
-               'comments(last:50){nodes{createdAt author{login} '
-               'replies(last:50){nodes{createdAt author{login}}}}}}}}}') % name
+               'comments(last:50){totalCount nodes{createdAt author{login} '
+               'replies(last:50){totalCount nodes{createdAt author{login}}}}}}}}}') % name
     planned = [l for l in re.split(r'\n(?=\s*- )', read('ROADMAP.md')) if re.match(r'\s*- (📋|🔨|🟡)', l)]
     for repo in ('vlc-redesign', 'vlc-redesign-android'):
         answer = gh('api', 'graphql', '-f', 'query=' + threads, '-F', 'r=' + repo)
@@ -315,6 +317,12 @@ if release:
         r = json.loads(answer)['data']['repository']
         for kind in ('issues', 'pullRequests', 'discussions'):
             check(r[kind]['totalCount'] <= 100, 'Every one read: %s %s' % (repo, kind), 'more than 100: read the next page')
+        # (the lists of messages: of an issue, of a discussion, under a comment)
+        lists = [(x['number'], x['comments']) for x in r['issues']['nodes'] + r['discussions']['nodes']]
+        lists += [(d['number'], c['replies']) for d in r['discussions']['nodes'] for c in d['comments']['nodes']]
+        for n, l in lists:
+            if l['totalCount'] > 50:
+                check(False, 'Every message read: %s #%d' % (repo, n), 'more than 50 in one list: read the older ones too')
         by = lambda x: (x['author'] or {}).get('login', '')
         mark = '' if repo == 'vlc-redesign' else 'android'
         for i in r['issues']['nodes']:

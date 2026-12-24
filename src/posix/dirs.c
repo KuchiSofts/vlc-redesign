@@ -145,16 +145,18 @@ static char *config_GetAppDir (const char *xdg_name, const char *xdg_default)
     snprintf (var, sizeof (var), "XDG_%s_HOME", xdg_name);
 
     const char *home = getenv (var);
-    if (home != NULL)
+    if (home != NULL && *home != '\0')
     {
-        if (asprintf (&psz_dir, "%s/vlc", home) == -1)
+        /* (not the "vlc" of the distribution's VLC, whose folders are copied
+         * at the first start: bin/profile.c) */
+        if (asprintf (&psz_dir, "%s/vlc-redesign", home) == -1)
             psz_dir = NULL;
         return psz_dir;
     }
 
     char *psz_home = config_GetHomeDir ();
     if( psz_home == NULL
-     || asprintf( &psz_dir, "%s/%s/vlc", psz_home, xdg_default ) == -1 )
+     || asprintf( &psz_dir, "%s/%s/vlc-redesign", psz_home, xdg_default ) == -1 )
         psz_dir = NULL;
     free (psz_home);
     return psz_dir;

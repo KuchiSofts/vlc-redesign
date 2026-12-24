@@ -30,7 +30,7 @@ endif
 vlc_LDADD = ../lib/libvlc.la ../src/libvlccore.la
 vlc_CPPFLAGS = $(AM_CPPFLAGS)
 if !HAVE_WIN32
-vlc_SOURCES = vlc.c override.c
+vlc_SOURCES = vlc.c override.c profile.c profile.h
 vlc_LDADD += $(LIBDL)
 else
 vlc_SOURCES = winvlc.c winvlc_message.c winvlc_message.h

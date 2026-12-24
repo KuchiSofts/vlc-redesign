@@ -44,6 +44,9 @@
 #endif
 
 #include "../lib/libvlc_internal.h"
+#ifndef __OS2__
+# include "profile.h"
+#endif
 
 #ifdef __OS2__
 # include <iconv.h>
@@ -172,6 +175,10 @@ int main(int argc, const char *argv[])
         "cannot be run by non-trusted users first).\n", argv[0]);
         return 1;
     }
+#endif
+
+#ifndef __OS2__
+    AdoptProfile ();
 #endif
 
     setlocale (LC_ALL, "");

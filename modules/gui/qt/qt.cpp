@@ -1324,6 +1324,10 @@ static void *Thread( void *obj )
             configDir.chop( 4 ); /* the "\vlc" dir is added again by QSettings */
         QSettings::setPath( QSettings::IniFormat, QSettings::UserScope, configDir );
     }
+#elif !defined(__APPLE__)
+    // beside vlcrc, in the folder of the core (settingsFolder())
+    QSettings::setPath( QSettings::NativeFormat, QSettings::UserScope,
+                        QFileInfo( QVLCUserDir( VLC_CONFIG_DIR ) ).path() );
 #endif
 
     p_intf->mainSettings = new QSettings(
@@ -1332,7 +1336,7 @@ static void *Thread( void *obj )
 #else
             QSettings::NativeFormat,
 #endif
-            QSettings::UserScope, "vlc", "vlc-qt-interface" );
+            QSettings::UserScope, settingsFolder(), "vlc-qt-interface" );
 #ifndef _WIN32
     // (what is typed in it, a subtitle service's account too, is this user's
     // alone, not the computer's other users')

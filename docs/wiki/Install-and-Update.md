@@ -347,6 +347,11 @@ brings the KDE 6.8 runtime from Flathub. On those older systems it is untested.
 The .deb and the .rpm install VLC Redesign **next to the distribution's own `vlc`** and replace nothing of it: the
 program goes in `/opt/vlc-redesign`, the command is `vlc-redesign`, and the menu entry is *VLC Redesign*.
 
+Its settings and library are its own too, in `~/.config/vlc-redesign` and `~/.local/share/vlc-redesign` (up to 0.9.18
+they were in the distribution VLC's folders, `vlc` in the same places). The first start copies what is in those older
+folders, once, and leaves them as they are. If another VLC has the media library open just then, the library is used
+where it is and copied at a later start.
+
 ### Which file
 
 | Your system | x86_64 (most PCs) | ARM64 |
@@ -408,7 +413,9 @@ version's files: apt and dnf replace the older version, and the new Flatpak is i
   `flatpak uninstall --user --unused` then removes the runtime, if no other app uses it.
 - **The AppImage or the folder:** delete it.
 
-The distribution's own `vlc` is not touched.
+The distribution's own `vlc` is not touched. Your settings and library stay for a later install; to remove them too,
+delete `~/.config/vlc-redesign`, `~/.local/share/vlc-redesign` and `~/.cache/vlc-redesign` (in the Flatpak they are
+under `~/.var/app/org.kuchisofts.VLCRedesign`).
 
 ## macOS
 

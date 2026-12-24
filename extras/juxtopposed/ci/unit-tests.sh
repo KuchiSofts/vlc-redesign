@@ -52,6 +52,10 @@ echo "== logins and tokens left out of the log"
 gcc -std=gnu11 -O1 -Wall -Wextra $san extras/juxtopposed/log-secrets.c src/misc/log_secrets.c -o "$out/log-secrets"
 "$out/log-secrets"
 
+echo "== the profile, copied once from the one shared with the distribution's VLC (Linux)"
+gcc -std=gnu11 -D_GNU_SOURCE -O1 -Wall -Wextra $san -Iinclude extras/juxtopposed/profile-copy.c bin/profile.c -o "$out/profile-copy"
+"$out/profile-copy"
+
 echo "== shortcut feedback in full screen (the kinds, the jumps added up, the texts)"
 g++ -std=c++17 -O1 -Wall -Wextra $san -I. extras/juxtopposed/shortcut-feedback.cpp \
     modules/gui/qt/player/shortcut_feedback.cpp -o "$out/shortcut-feedback"

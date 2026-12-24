@@ -398,6 +398,9 @@ private:
     std::condition_variable m_secretsWait;
     // the keystore's calls, one at a time (never with m_lock held)
     std::mutex m_secretLock;
+    // the lists of films and series written, or the folder of a source
+    // edited to another account removed (before m_lock, never with it held)
+    std::mutex m_libraryLock;
 
     std::mutex m_jobLock;
     std::condition_variable m_jobWait;

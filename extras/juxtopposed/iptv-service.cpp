@@ -1837,6 +1837,70 @@ void testFilmsAlone(const QString& dir)
     right(tv, 2, "no channels");
 }
 
+// Edited to another account that has nothing: nothing of the one before is
+// left, a refresh and a list of its films on their way included. Another
+// password alone: the same account, all of it stays
+void testAnotherAccount(const QString& dir)
+{
+    FakeHost host;
+    std::atomic<bool> none { false }, hold { false };
+    host.onFetch = [&](const QString& url) -> QByteArray {
+        if (hold && url.contains(QLatin1String("username=me&")) && url.contains(QLatin1String("streams")))
+            waitFor([&]() { return !hold; });
+        if (!url.contains(QLatin1String("action=")))
+            return kAccount;
+        if (none || !url.contains(QLatin1String("username=me&")))
+            return "[]";
+        if (url.contains(QLatin1String("action=get_live_streams")))
+            return kStreams;
+        if (url.contains(QLatin1String("action=get_vod_categories")))
+            return R"([{"category_id":"5","category_name":"Films"}])";
+        return url.contains(QLatin1String("action=get_vod_streams")) ? kFilms : QByteArray("[]");
+    };
+    const auto account = [](const char* user, const char* password) {
+        return QJsonObject { { QStringLiteral("kind"), QStringLiteral("xtream") },
+                             { QStringLiteral("server"), QStringLiteral("http://panel.example.com") },
+                             { QStringLiteral("username"), QLatin1String(user) },
+                             { QStringLiteral("password"), QLatin1String(password) } };
+    };
+    Tv tv(host, dir);
+    const QString id = tv.add(account("me", "made-up"));
+    const auto films = [&](bool force) {
+        return tv.ask({ { QStringLiteral("op"), QStringLiteral("vod") }, { QStringLiteral("id"), id },
+                        { QStringLiteral("kind"), QStringLiteral("movie") }, { QStringLiteral("force"), force } })
+            .value(QLatin1String("items")).toArray().size();
+    };
+    const auto settled = [&](const char* error) {
+        return waitFor([&]() {
+            const QJsonObject s = tv.status(id);
+            return !s.value(QLatin1String("busy")).toBool() && s.value(QLatin1String("error")).toString() == QLatin1String(error);
+        });
+    };
+    CHECK(waitFor([&]() { return tv.channels().size() == 2 && tv.status(id).value(QLatin1String("vod")).toBool(); }));
+    CHECK(settled("") && films(false) == 1);
+
+    none = true;
+    CHECK(!tv.ask(updateOf(id.toLatin1().constData(), account("me", "another"))).contains(QLatin1String("error")));
+    CHECK(settled("no channels"));
+    CHECK(tv.channels().size() == 2 && tv.status(id).value(QLatin1String("vod")).toBool() && films(true) == 1);
+    none = false;
+
+    hold = true;
+    const QString lists = QStringLiteral("action=get_live_streams"), filmsAsked = QStringLiteral("action=get_vod_streams");
+    const int before = host.fetchesOf(lists), filmsBefore = host.fetchesOf(filmsAsked);
+    tv.ask(opOf("refresh", id.toLatin1().constData()));
+    std::thread late([&]() { CHECK(films(true) == 0); });
+    CHECK(waitFor([&]() { return host.fetchesOf(lists) > before && host.fetchesOf(filmsAsked) > filmsBefore; }));
+    CHECK(!tv.ask(updateOf(id.toLatin1().constData(), account("you", "another"))).contains(QLatin1String("error")));
+    hold = false;
+    late.join();
+    CHECK(waitFor([&]() { return host.fetchesOf(lists) > before + 1 && tv.channels().isEmpty(); }));
+    CHECK(settled("no channels"));
+    CHECK(tv.channels().isEmpty() && !tv.status(id).value(QLatin1String("vod")).toBool() && films(false) == 0);
+    CHECK(!QFile::exists(tv.sourceDir(id) + QStringLiteral("/live_streams.json")));
+    CHECK(!QFile::exists(tv.sourceDir(id) + QStringLiteral("/vod_streams.json")));
+}
+
 // A wrong answer with HTTP 200 (a page of the provider, a list without
 // channels, a guide without programmes), or a guide that fails, never
 // replaces the list and the guide kept
@@ -2716,8 +2780,8 @@ void testListSealed(const QString& dir)
     host.refusesStores = true;
     tv.ask({ { QStringLiteral("op"), QStringLiteral("updateSource") }, { QStringLiteral("id"), id },
              { QStringLiteral("source"), m3uSource(QStringLiteral("https://lists.example/2.m3u")) } });
-    CHECK(waitFor([&]() { return fileOf(path) == list; }));
-    CHECK(shown(tv) && !fileOf(dir + QStringLiteral("/data/sources.json")).contains(other.toLatin1()));
+    CHECK(waitFor([&]() { return QFile::exists(path) && shown(tv) && fileOf(path) == list; }));
+    CHECK( !fileOf(dir + QStringLiteral("/data/sources.json")).contains(other.toLatin1()));
 }
 #endif
 
@@ -2737,6 +2801,7 @@ int main(int argc, char** argv)
     testNoChannelsAnswered(root + QStringLiteral("/nochannels"));
     testListLanguage(root + QStringLiteral("/language"));
     testFilmsAlone(root + QStringLiteral("/films"));
+    testAnotherAccount(root + QStringLiteral("/another"));
     testWrongAnswers(root + QStringLiteral("/wrong"), fixtures);
     testHdhrGuideRefreshed(root + QStringLiteral("/hdhr"), fixtures);
     testAutoGuideRemovedMeanwhile(root + QStringLiteral("/autoguide"));

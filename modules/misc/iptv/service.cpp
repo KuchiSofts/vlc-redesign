@@ -66,6 +66,13 @@ QString withoutLogin(const QString& server)
     return at < host ? s : s.remove(host, at + 1 - host);
 }
 
+// Whose lists a source has: a playlist's address, or an account's server and
+// user name (another password is the same account still)
+QStringList accountOf(const SourceConfig& s)
+{
+    return { s.kind, s.kind == QLatin1String("m3u") ? s.url : withoutLogin(xtream::normalizeServer(s.server)), s.username };
+}
+
 // Why nothing is done of what needs the secrets of a source
 const QString keystoreClosed = QStringLiteral("the keystore is not open yet");
 
@@ -3180,7 +3187,7 @@ QJsonObject Service::request(const QJsonObject& r)
         QString id;
         // (what the keystore has already is not asked of it again, and one
         // that refuses takes nothing it holds into the file: storeSecrets)
-        bool store = true, typed = true, dismissed = false;
+        bool store = true, typed = true, dismissed = false, another = false;
         {
             std::unique_lock<std::mutex> guard(m_lock);
             if (op == QLatin1String("updateSource"))
@@ -3251,6 +3258,7 @@ QJsonObject Service::request(const QJsonObject& r)
                 s.guideIds = old->guideIds;
                 typed = !old->inKeystore || old->secrets != Host::Secrets::Read || s.url != old->url
                         || s.password != old->password || s.key != old->key;
+                another = accountOf(s) != accountOf(*old);
                 store = typed || old->inFile || old->olderFile || secretsOf(s) != secretsOf(*old);
                 *old = s;
             }
@@ -3262,6 +3270,21 @@ QJsonObject Service::request(const QJsonObject& r)
             }
             id = s.id;
             saveConfig();
+        }
+        // another account: what was kept of the one before is not its own.
+        // Now, and on the worker after a refresh of the one before in
+        // progress, which would write it again
+        const auto forget = [this, id]() {
+            std::lock_guard<std::mutex> libraryGuard(m_libraryLock);
+            QDir(sourceDir(id)).removeRecursively();
+            std::lock_guard<std::mutex> guard(m_lock);
+            m_state.remove(id);
+            m_sessions.remove(id);
+        };
+        if (another)
+        {
+            forget();
+            post(forget);
         }
         // its secrets alone to the keystore, out of the lock
         if (store)
@@ -3807,7 +3830,16 @@ QJsonObject Service::vod(const QJsonObject& r)
             512 << 20);
         // (kept only when it has some: one cut short, empty or an error of
         // the panel would be the films shown for a day)
-        if (!(series ? xtream::parseSeries(list, {}) : xtream::parseVodStreams(list, account, {})).isEmpty())
+        const bool some = !(series ? xtream::parseSeries(list, {}) : xtream::parseVodStreams(list, account, {})).isEmpty();
+        std::lock_guard<std::mutex> libraryGuard(m_libraryLock);
+        {
+            // (edited to another account meanwhile: these are not its own)
+            std::lock_guard<std::mutex> guard(m_lock);
+            const SourceConfig* s = findSource(cfg.id);
+            if (!s || accountOf(*s) != accountOf(cfg))
+                return QJsonObject { { QStringLiteral("error"), QStringLiteral("no such account") } };
+        }
+        if (some)
         {
             if (!xtream::parseCategories(categories).isEmpty())
                 writeAll(categoriesPath, categories);

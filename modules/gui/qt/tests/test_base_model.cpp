@@ -29,6 +29,7 @@
 #include <deque>
 #include <functional>
 #include <memory>
+#include <tuple>
 #include <vector>
 
 #include <QCoreApplication>
@@ -310,6 +311,9 @@ public:
 
     //insert an item in the cache as a medialibrary event would do
     void insertInCache(int id, int position);
+
+    //move items in the cache
+    void moveInCache(int first, int last, int to);
 };
 
 class ManualModelPrivate : public BaseModelPrivateT<ItemPtr>
@@ -364,6 +368,12 @@ void ManualModel::insertInCache(int id, int position)
 {
     Q_D(ManualModel);
     d->m_cache->insertItem(std::make_shared<Item>(id), position);
+}
+
+void ManualModel::moveInCache(int first, int last, int to)
+{
+    Q_D(ManualModel);
+    d->m_cache->moveRange(first, last, to);
 }
 
 using Ranges = QList<std::pair<int, int>>;
@@ -770,6 +780,30 @@ private slots:
         for (const ManualBackend::Request& req : m.backend().history)
             QVERIFY2(req.offset >= 50,
                      qPrintable(QString("requested %1 items at offset %2").arg(req.limit).arg(req.offset)));
+    }
+
+    //a move from or to rows not loaded reloads the model
+    void testMovePastLoadedData()
+    {
+        ManualModel m;
+        QVERIFY(initModel(m, 50, 20, 0));
+        QCOMPARE(m.getLoadedCount(), 20u);
+
+        QSignalSpy movedSpy(&m, &QAbstractItemModel::rowsMoved);
+        m.moveInCache(0, 0, 20);
+        QCOMPARE(movedSpy.count(), 1);
+        QCOMPARE(idAt(m, 19), QVariant(0));
+
+        for (const auto& [first, last, to] : {std::tuple{0, 1, 40}, {30, 31, 0}, {18, 21, 0}})
+        {
+            m.backend().clearHistory();
+            m.moveInCache(first, last, to);
+            QCOMPARE(m.backend().history.size(), 1u);
+            QVERIFY(m.backend().runAll());
+            QCOMPARE(m.getCount(), 50u);
+            QCOMPARE(idAt(m, 0), QVariant(0));
+        }
+        QCOMPARE(movedSpy.count(), 1);
     }
 
     //rows removed from the source before they are loaded must leave the model,

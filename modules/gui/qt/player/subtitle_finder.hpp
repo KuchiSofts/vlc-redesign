@@ -10,6 +10,7 @@
 
 #include <QHash>
 #include <QObject>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 #include <QTimer>
@@ -170,6 +171,7 @@ private:
     // the secondary language shown too (SubtitlePreferences::showBoth)
     // (primaryHash: the file whose track was selected just now)
     void ensureSecondary(const QString &primaryHash = {});
+    bool trackSaved() const;
     void preferPrimaryFile(const QString &primary);
     // the best one of the language the user picks most (learned), unless
     // the video has it (local) or one is loaded
@@ -187,6 +189,9 @@ private:
     double lengthMinutes() const;
     // a file of the video's own subtitle folder in that language ("" if none)
     QString folderSubtitle(const QString &language) const;
+    // the language of the file of that folder with that hash of its MRL (""
+    // if none)
+    QString folderLanguage(const QString &hash) const;
     // that file added to the media and shown (alongside: with the one shown)
     void attachFolderFile(const QString &path, bool alongside);
     void cancelServiceCheck(const QString &id);
@@ -230,6 +235,8 @@ private:
         bool listed;
     };
     QList<AddedFile> m_added;
+    // the tracks shown when the primary one of them was chosen
+    QSet<QString> m_shownBefore;
     // downloads waiting for the one going on: { id, alongside }
     QList<QPair<QString, bool>> m_queue;
     // in-flight credential checks, per service (cancelled when superseded or

@@ -65,6 +65,36 @@ test("Favorite and Mark as Watched act on the ids of the items the menu opened f
     assert.deepEqual(calls, [["played", [7, 900], true], ["favorite", [7, 900], false]])
 })
 
+test("deleting playlists asks once and takes the ones not loaded too", () => {
+    const list = readFileSync("modules/gui/qt/medialibrary/qml/PlaylistMediaList.qml", "utf8")
+    const source = list.match(/^    function deleteSelectedPlaylists\([\s\S]*?^    }/m)[0]
+    const answers = []
+    const deleted = []
+    let asked = 0
+    const root = {
+        _deleteRequest: 0,
+        selectionModel: { hasSelection: true, selectedIndexes: [{ row: 0 }, { row: 1 }, { row: 500 }] },
+        model: {
+            getData: (indexes, callback) => answers.push(callback),
+            deletePlaylists: ids => deleted.push([...ids])
+        }
+    }
+    // (in QML the function sees the properties of the page by their name)
+    const deletePlaylists = runInNewContext(`with (root) (${source})`, {
+        console,
+        root,
+        qsTr: text => text,
+        DialogsProvider: { questionDialog: () => { ++asked; return true } },
+        sidebarPins: { isPinnedPlaylist: () => false }
+    })
+    deletePlaylists()
+    deletePlaylists()
+    for (const answer of answers)
+        answer([{ id: 1 }, {}, { id: 501 }])
+    assert.equal(asked, 1)
+    assert.deepEqual(deleted, [[1, 501]])
+})
+
 test("a library refresh during the trash prompt keeps the original media and path", () => {
     assert.deepEqual(confirmDeletion([true], false), [trash])
 })

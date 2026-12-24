@@ -26,7 +26,7 @@ import VLC.MainInterface
 import VLC.Widgets as Widgets
 import VLC.Style
 import VLC.Player
-import VLC.PlayerControls
+import VLC.Util
 
 Templates.Pane {
     id: root
@@ -73,7 +73,7 @@ Templates.Pane {
 
         _applyItem(loader, item)
 
-        PlayerControlbarControls.relayLocks(item, root.requestLockUnlockAutoHide)
+        Helpers.relayLocks(item, root.requestLockUnlockAutoHide)
     }
 
     // Children

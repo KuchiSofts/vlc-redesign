@@ -2159,7 +2159,7 @@ void prepareDownload(QObject *context, const Result &result, const Credentials &
 }
 
 QByteArray subtitleOf(const QByteArray &download, const Result &result, const QString &videoName,
-                      QString *extension, QString *error)
+                      int season, int episode, QString *extension, QString *error)
 {
     QByteArray data = download;
     QString name = result.fileName;
@@ -2180,11 +2180,14 @@ QByteArray subtitleOf(const QByteArray &download, const Result &result, const QS
     }
     else if (data.startsWith("PK\x03\x04"))
     {
-        // the subtitle of the archive: the one named most like the video,
-        // in UTF-8 rather than not when there are two (Wizdom gives both)
+        // the subtitle of the archive: the one of the episode, named most
+        // like the video, in UTF-8 rather than not when there are two
+        // (Wizdom gives both)
         const QList<QPair<QString, QByteArray>> files = unzip(data);
         const QString video = simplified(QFileInfo(videoName).completeBaseName());
-        double best = -1e9;
+        double best = -1.;
+        int subtitles = 0;
+        QPair<QString, QByteArray> lone;
         data.clear();
         for (const auto &file : files)
         {
@@ -2195,20 +2198,23 @@ QByteArray subtitleOf(const QByteArray &download, const Result &result, const QS
             if (file.first.endsWith(QLatin1String(".txt"), Qt::CaseInsensitive)
                 && subtitlecues::parse(std::string(file.second.constData(), size_t(file.second.size()))).empty())
                 continue;
+            if (++subtitles == 1)
+                lone = file;
             const QString entry = simplified(QFileInfo(file.first).completeBaseName());
-            double score = validUtf8(file.second) ? 5. : 0.;
-            if (!video.isEmpty() && entry == video)
-                score += 20.;
-            for (const QString &word : video.split(QLatin1Char(' '), Qt::SkipEmptyParts))
-                if (word.size() > 1 && entry.contains(word))
-                    score += 1.;
-            score += std::log10(double(file.second.size()) + 1.) * 0.1;
+            const double score = archiveEntryScore(file.first, entry, video, validUtf8(file.second),
+                                                   file.second.size(), season, episode);
             if (score > best)
             {
                 best = score;
                 data = file.second;
                 name = file.first;
             }
+        }
+        // (the only one there: the one chosen, whatever number its name has)
+        if (subtitles == 1)
+        {
+            name = lone.first;
+            data = lone.second;
         }
         if (data.isEmpty())
         {

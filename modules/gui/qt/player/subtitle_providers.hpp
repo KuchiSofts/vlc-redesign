@@ -163,10 +163,11 @@ void prepareDownload(QObject *context, const Result &result, const Credentials &
 
 // The subtitle of what was downloaded: unpacked (gzip, zip), in UTF-8,
 // without the ads a service adds; its extension (srt, ass, vtt...). Empty,
-// with the reason, when it is not one. Runs on any thread (SubtitleFinder
+// with the reason, when it is not one. season, episode: the video's, for the
+// archive of a season (-1: none). Runs on any thread (SubtitleFinder
 // calls it on a worker one)
 QByteArray subtitleOf(const QByteArray &download, const Result &result, const QString &videoName,
-                      QString *extension, QString *error);
+                      int season, int episode, QString *extension, QString *error);
 
 // The User-Agent the services are told
 QByteArray userAgent();

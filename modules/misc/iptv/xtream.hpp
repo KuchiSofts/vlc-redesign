@@ -50,6 +50,7 @@ struct AccountInfo
     int maxConnections = 0;
     int activeConnections = 0;
     int serverOffsetSecs = 0;
+    QByteArray timeZone;         // "Europe/London", empty when unknown
     QStringList outputFormats;   // "m3u8", "ts"
     QString error;
 };

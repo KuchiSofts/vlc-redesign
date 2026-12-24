@@ -1583,16 +1583,18 @@ void SubtitleSearch::download(const QString &id, const QString &folder, bool pru
             auto saved = std::make_shared<Saved>();
             const QByteArray body = file;
             const QString videoName = m_media.name;
+            const bool series = m_match.imdb.isEmpty() || m_match.series;
+            const int season = series ? m_media.season : -1, episode = series ? m_media.episode : -1;
             const QString keep = QFileInfo(folder).fileName();
-            runInBackground(this, [saved, body, result, videoName, folder, stem, pruneRoot, keep]() {
+            runInBackground(this, [saved, body, result, videoName, season, episode, folder, stem, pruneRoot, keep]() {
                 QThread::currentThread()->setPriority(QThread::LowPriority);
                 // the cache cleaned up once a session, as it grows
                 static std::atomic<bool> pruned { false };
                 if (!pruneRoot.isEmpty() && !pruned.exchange(true))
                     pruneCache(pruneRoot, keep);
                 QString extension;
-                const QByteArray text = SubtitleProviders::subtitleOf(body, result, videoName, &extension,
-                                                                      &saved->error);
+                const QByteArray text = SubtitleProviders::subtitleOf(body, result, videoName, season, episode,
+                                                                      &extension, &saved->error);
                 if (text.isEmpty())
                     return;
                 const QString file = stem + QLatin1Char('.') + extension;

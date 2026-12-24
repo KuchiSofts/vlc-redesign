@@ -38,6 +38,7 @@
 #include "playlist/media.hpp"
 #include "playlist/playlist_controller.hpp"
 #include "playlist/playlist_item.hpp"
+#include "util/imagehelper.hpp"
 
 #include <algorithm>
 #include <mutex>
@@ -365,10 +366,14 @@ IptvAddon::IptvAddon(qt_intf_t* intf, QObject* parent)
         connect(m_intf->p_mainPlaylistController, &vlc::playlist::PlaylistController::currentItemChanged,
                 this, &IptvAddon::checkPlaying);
     if (m_intf->p_mi)
+    {
         connect(m_intf->p_mi, &MainCtx::settingValueChanged, this, [this](const QString& key) {
             if (key.startsWith(QLatin1String("redesign/iptv-")))
                 reloadSettings();
         });
+        // (nothing is sent while it is off: call)
+        connect(m_intf->p_mi, &MainCtx::interfaceLanguageChanged, this, &IptvAddon::sendOptions);
+    }
     reloadSettings();
 }
 
@@ -496,6 +501,8 @@ void IptvAddon::sendOptions()
     const QStringList languages = s->value(kLanguages).toString().split(QRegularExpression(QStringLiteral("[,; ]+")),
                                                                          Qt::SkipEmptyParts);
     r.insert(QLatin1String("languages"), QJsonArray::fromStringList(languages));
+    // (the interface's language: the encoding of a list that is not in UTF-8)
+    r.insert(QLatin1String("language"), QLocale().name());
     call(r, nullptr);
 }
 
@@ -1506,12 +1513,15 @@ QQuickImageResponse* IptvLogoProvider::requestImageResponse(const QString& id, c
         if (!path.isEmpty())
         {
             QImageReader reader(path);
-            reader.setAutoTransform(true);
-            const QSize size = reader.size();
-            // the size shown, the logo's proportions kept
-            if (requestedSize.isValid() && size.isValid())
-                reader.setScaledSize(size.scaled(requestedSize, Qt::KeepAspectRatio));
-            image = reader.read();
+            if (ImageHelper::isRaster(reader))
+            {
+                reader.setAutoTransform(true);
+                const QSize size = reader.size();
+                // the size shown, the logo's proportions kept
+                if (requestedSize.isValid() && size.isValid())
+                    reader.setScaledSize(size.scaled(requestedSize, Qt::KeepAspectRatio));
+                image = reader.read();
+            }
         }
         // A channel without a logo (or one that can't be fetched) is no
         // error: an empty pixel, and TvLogo shows the initials (an error

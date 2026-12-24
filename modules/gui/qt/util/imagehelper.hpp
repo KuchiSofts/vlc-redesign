@@ -49,6 +49,14 @@ public:
     static QImage logoOnTile(const QImage& logo, const QSize& whole, const QString& tile);
 
     static class QImageIOHandler* createSvgImageIOHandler();
+
+    /* whether the picture is made of pixels, told by what it holds and not by
+     * its name: the only ones read when they come from outside (a cover, a
+     * logo, an add-on's icon). A resource of the app (":/") always is fine */
+    static bool isRaster(const class QImageReader& reader);
+    /* such a picture, a null one when it is another kind */
+    static QPixmap loadRaster(const QString& path);
+    static QPixmap loadRaster(const QByteArray& data);
 };
 
 #endif // IMAGEHELPER_HPP

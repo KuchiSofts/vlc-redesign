@@ -211,6 +211,26 @@ static void testCommon()
     // (1080p is no episode, nor x264)
     CHECK(releaseOfEpisode(QStringLiteral("Show.1080p.x264"), 2, 3));
     CHECK(!releaseOfEpisode(QStringLiteral("Show.S02E01-720p"), 2, 3));
+
+    // the archive of a season: the video's episode, whatever the encoding
+    // and the size of the others; one that names none by its words
+    const QString video = QStringLiteral("northern bay s02e03 720p bluray x264 groupa");
+    const auto score = [&](const char *name, bool utf8, qsizetype size, int season = 2, int episode = 3) {
+        const QString own = QString::fromLatin1(name);
+        QString words = own.section(QLatin1Char('/'), -1).chopped(4).toLower();
+        words.replace(QLatin1Char('.'), QLatin1Char(' ')).replace(QLatin1Char('-'), QLatin1Char(' '));
+        return archiveEntryScore(own, words, video, utf8, size, season, episode);
+    };
+    const double right = score("Season 2/NB.2x03.srt", false, 20000);
+    CHECK(right > 0 && right > score("Northern.Bay.720p.BluRay.x264-GROUPA.srt", true, 90000));
+    CHECK(score("Northern.Bay.S02E04.720p.BluRay.x264-GROUPA.srt", true, 90000) < 0);
+    CHECK(score("Northern.Bay.S01E03.srt", true, 90000) < 0);
+    CHECK(score("S02E01-E05/Northern.Bay.S02E03.srt", true, 90000) > 100);
+    CHECK(score("Northern.Bay.S02E03-04.srt", true, 90000) > 100);
+    CHECK(score("Northern.Bay.S02E03.720p.srt", false, 90000) > score("Northern.Bay.S02E03.srt", true, 90000));
+    CHECK(score("a.srt", true, 90000) > score("b.srt", false, 8 << 20));
+    // (a film: no name is another episode's)
+    CHECK(score("Northern.Bay.S02E04.srt", true, 90000, -1, -1) > 0);
 }
 
 static void testSubSource()
@@ -489,6 +509,13 @@ static void testAssrt()
     CHECK(item(url, "q") == QLatin1String("The Voyage 1999"));
     CHECK(item(url, "token") == QLatin1String("my-key") && item(url, "is_file") == QLatin1String("1"));
     CHECK(item(assrtSearchUrl(episode()), "q") == QLatin1String("Northern Bay S02E03"));
+    // (a title with the mark of a number of its own)
+    Query marked = episode();
+    marked.title = QStringLiteral("100%2 Bay %1");
+    CHECK(item(assrtSearchUrl(marked), "q") == QLatin1String("100%2 Bay %1 S02E03"));
+    marked.series = false;
+    marked.year = 1999;
+    CHECK(item(assrtSearchUrl(marked), "q") == QLatin1String("100%2 Bay %1 1999"));
 
     QString error;
     bool refused = true;

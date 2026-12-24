@@ -10,6 +10,7 @@
 
 #include <QByteArray>
 #include <QDateTime>
+#include <QLocale>
 #include <QString>
 #include <QStringList>
 #include <QVector>
@@ -51,7 +52,9 @@ struct Channel
     CatchupMode catchup = CatchupMode::None;
     int catchupDays = 0;
     QString catchupSource;
-    // Xtream Codes: the server's offset from UTC, for its timeshift addresses
+    // Xtream Codes: the server's time zone, for its timeshift addresses
+    // ("Europe/London", empty when unknown), and its offset from UTC now
+    QByteArray timeZone;
     int timeOffsetSecs = 0;
     // options VLC needs for this stream (#EXTVLCOPT, http-user-agent...)
     QStringList options;
@@ -71,7 +74,8 @@ struct Playlist
 
 // Reads an M3U / M3U8 playlist of channels. base resolves relative
 // addresses.
-Playlist parseM3u(const QByteArray& data, const QString& base = QString());
+// (language: the interface's, whose code page a list not in UTF-8 is read in)
+Playlist parseM3u(const QByteArray& data, const QString& base = QString(), const QLocale& language = QLocale());
 
 // Whether a playlist looks like a channel list, not an HLS media playlist
 // (#EXT-X- segments): an HLS address is one channel, not a list.

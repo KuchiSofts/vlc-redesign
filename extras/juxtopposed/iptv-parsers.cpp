@@ -16,6 +16,7 @@
 #include <QDateTime>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QLocale>
 #include <QTimeZone>
 #include <cstdio>
 #include <zlib.h>
@@ -105,6 +106,35 @@ int main(int argc, char** argv)
     CHECK(looksAdult("18+", "") && !looksAdult("Kids", "Channel 118+") && !looksAdult("News", "Adultery Drama"));
     CHECK(displayGroup("02) News") == "News" && displayGroup("2026 Olympics") == "2026 Olympics");
     CHECK(guideKey("BBC One +1") == "bbc one" && guideKey("UK| Sky-News FHD") == "sky news");
+
+    // a list not in UTF-8: the code page of the user's language, a line at a time
+    {
+        const QLocale before;
+        const QByteArray mixed = "#EXTM3U\n"
+            "#EXTINF:-1 group-title=\"\xe7\xe3\xf9\xe5\xfa\",\xf2\xf8\xe5\xf5 1\r\nhttp://s.example.com/1\r\n"   // CP1255
+            "#EXTINF:-1,\xd7\xa2\xd7\xa8\xd7\x95\xd7\xa5\nhttp://s.example.com/2\n"   // UTF-8
+            "#EXTINF:-1,\xd7\xa2\xd7\xa8\xd7\x95\xd7\nhttp://s.example.com/3\n"       // UTF-8, its last letter cut
+            "#EXTINF:-1,\xf2\xf8\xe5\xf5\nhttp://s.example.com/4\n"
+            "#EXTINF:-1,A\xef\xbf\xbd\nhttp://s.example.com/5";   // UTF-8, with the mark of a letter lost before
+        QLocale::setDefault(QLocale(QLocale::Hebrew, QLocale::Israel));
+        const Playlist hebrew = parseM3u(mixed);
+        CHECK(hebrew.error.isEmpty() && hebrew.channels.size() == 5);
+        CHECK(hebrew.channels.value(4).name == QLatin1Char('A') + QChar(QChar::ReplacementCharacter));
+        CHECK(hebrew.channels.value(0).group == QString::fromUtf8("חדשות"));
+        CHECK(hebrew.channels.value(0).name == QString::fromUtf8("ערוץ 1"));
+        CHECK(hebrew.channels.value(0).url == "http://s.example.com/1");
+        CHECK(hebrew.channels.value(1).name == QString::fromUtf8("ערוץ"));
+        CHECK(hebrew.channels.value(2).name == QString::fromUtf8("ערו") + QChar(QChar::ReplacementCharacter));
+        CHECK(hebrew.channels.value(3).name == QString::fromUtf8("ערוץ"));
+        QLocale::setDefault(QLocale(QLocale::Russian, QLocale::Russia));
+        CHECK(parseM3u("#EXTM3U\n#EXTINF:-1,\xcf\xe5\xf0\xe2\xfb\xe9\nhttp://s.example.com/1\n").channels.value(0).name
+              == QString::fromUtf8("Первый"));
+        // (another language: Western Europe's; a byte the page has not: marked)
+        QLocale::setDefault(QLocale(QLocale::French, QLocale::France));
+        CHECK(parseM3u("#EXTM3U\n#EXTINF:-1,T\xe9l\xe9 \x81 1\nhttp://s.example.com/1\n").channels.value(0).name.startsWith(
+              QString::fromUtf8("Télé ")));
+        QLocale::setDefault(before);
+    }
 
     // the guides a playlist names: web addresses, and files of this computer
     // only for a playlist of this computer, never a share of a server
@@ -260,6 +290,38 @@ int main(int argc, char** argv)
         // in the server's time (UTC+3): 18:00 UTC is 21:00 there
         CHECK(catchupUrl(live[0], start, 3600, now)
               == "http://panel.example:8080/timeshift/me/p%40ss/60/2026-10-25:21-00/101.ts");
+    }
+    // the archive across a change of the hour: the server's time zone at the
+    // programme's start; the offset of now without a zone, or with one its
+    // clock does not follow
+    {
+        const auto archive = [&](const QByteArray& zone, const QByteArray& clock) {
+            const AccountInfo at = parseAccountInfo(R"({"user_info":{"auth":1},"server_info":{"timezone":")" + zone
+                + R"(","timestamp_now":)" + QByteArray::number(utc(2026, 10, 25, 18, 0)) + R"(,"time_now":")" + clock + "\"}}");
+            const auto streams = parseLiveStreams(R"([{"stream_id":1,"name":"One","tv_archive":1,"tv_archive_duration":5}])",
+                                                  fromLink, categories, at);
+            const QDateTime before = QDateTime::fromSecsSinceEpoch(utc(2026, 10, 24, 18, 0), QTimeZone::utc());
+            return catchupUrl(streams.value(0), before, 3600, now).section(u'/', -2, -2)
+                   + ' ' + catchupUrl(streams.value(0), start, 3600, now).section(u'/', -2, -2);
+        };
+        CHECK(archive("Europe/London", "2026-10-25 18:00:00") == "2026-10-24:19-00 2026-10-25:18-00");
+        CHECK(archive("Europe/Berlin", "2026-10-25 19:00:02") == "2026-10-24:20-00 2026-10-25:19-00");
+        CHECK(archive("", "2026-10-25 19:00:00") == "2026-10-24:19-00 2026-10-25:19-00");
+        CHECK(archive("No/Where", "2026-10-25 19:00:00") == "2026-10-24:19-00 2026-10-25:19-00");
+        CHECK(archive("Europe/London", "2026-10-25 21:00:00") == "2026-10-24:21-00 2026-10-25:21-00");
+        CHECK(archive("Europe/London", "") == "2026-10-24:19-00 2026-10-25:18-00");
+    }
+    // a password with signs an address encodes: whole in the archive's address
+    {
+        const Account signs { "http://panel.example.com:8080", "me+1", "p+w/%1:9" };
+        const auto coded = parseLiveStreams(R"([{"stream_id":101,"name":"One","tv_archive":1,"tv_archive_duration":5}])",
+                                            signs, categories, info);
+        CHECK(coded.size() == 1);
+        CHECK(QUrl(catchupUrl(coded.value(0), start, 3600, now)).toString(QUrl::FullyEncoded)
+              == "http://panel.example.com:8080/timeshift/me%2B1/p%2Bw%2F%251%3A9/60/2026-10-25:21-00/101.ts");
+        const Playlist flussonic = parseM3u("#EXTM3U\n#EXTINF:-1 catchup-days=\"2\",A\nhttp://flu.example.com/a/tracks-v%252a1.m3u8\n");
+        CHECK(QUrl(catchupUrl(flussonic.channels.value(0), start, 3600, now)).toString(QUrl::FullyEncoded)
+              == "http://flu.example.com/a/tracks-v%252a1-" + s + "-3600.m3u8");
     }
     const auto films = parseVodStreams(R"([{"stream_id":7,"name":"Film","container_extension":"mkv","rating":"7.5"}])",
                                        fromLink, categories);
@@ -511,6 +573,30 @@ int main(int argc, char** argv)
         const Guide comment = parseXmltv(gzipOf("<tv><!--" + QByteArray(64 << 20, 'x') + "--></tv>"), plain);
         CHECK(comment.error == "a text of the guide is too long");
         std::printf("64 MB of spaces, a 64 MB comment (gzip): %lld ms\n", (long long)timer.elapsed());
+        // (a comment full of '<', a header of entities: one token each)
+        const Guide marks = parseXmltv(gzipOf("<tv><!--" + QByteArray(64 << 20, '<') + "--></tv>"), plain);
+        CHECK(marks.error == "a text of the guide is too long");
+        const Guide entities = parseXmltv(gzipOf("<!DOCTYPE tv [" + QByteArray("<!ENTITY a \"b\">").repeated(1 << 20)
+                                                 + "]><tv></tv>"), plain);
+        CHECK(entities.error == "a text of the guide is too long");
+        // elements in elements without end, everywhere they are read, and a
+        // title of many short texts: each stays in memory
+        const QByteArray open = QByteArray("<a>").repeated(20 << 20);
+        for (const QByteArray& before : { QByteArray("<tv>"), QByteArray("<tv><channel id=\"a\">"),
+                                          QByteArray("<tv><programme channel=\"a\" start=\"20261025180000\">"),
+                                          QByteArray("<tv><programme channel=\"a\">") })
+        {
+            const Guide deep = parseXmltv(gzipOf(before + open), plain);
+            CHECK(deep.error == "the guide could not be read");
+        }
+        const Guide pieces = parseXmltv(gzipOf("<tv><programme channel=\"a\" start=\"20261025180000\"><title>"
+                                               + QByteArray("abcdefgh<!---->").repeated(8 << 20) + "</title></programme></tv>"),
+                                        plain);
+        CHECK(pieces.error.isEmpty() && pieces.programmes.value("a").value(0).title.size() == 512);
+        // (as deep as a guide is, and more)
+        const Guide nested = parseXmltv("<tv><programme channel=\"a\" start=\"20261025180000\"><credits>" + QByteArray("<b>").repeated(40)
+                                        + QByteArray("</b>").repeated(40) + "</credits><title>T</title></programme></tv>", plain);
+        CHECK(nested.error.isEmpty() && nested.programmes.value("a").value(0).title == "T");
         // (a guide with texts of a few megabytes is read)
         GuideFilter keysOnly = filter;
         keysOnly.cancel = nullptr;

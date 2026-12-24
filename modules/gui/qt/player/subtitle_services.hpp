@@ -233,6 +233,12 @@ QStringList withChosenLanguagesFirst(const QStringList &entries, const QString &
 
 // Whether a file name is a subtitle's (srt, ass, ssa, vtt, sub, smi, txt)
 bool isSubtitleName(const QString &name);
+// How well a subtitle of an archive fits the video, by its name in the
+// archive; entry, video: their names in plain words. Negative when it names
+// another episode (a season's archive). The one that names the episode goes
+// first, then the most words in common; UTF-8 only between equals
+double archiveEntryScore(const QString &name, const QString &entry, const QString &video, bool utf8,
+                         qsizetype size, int season, int episode);
 // A gzip file inflated: empty unless it is whole (its end and its CRC read)
 // and unpacks to at most limit bytes
 QByteArray gunzip(const QByteArray &data, qsizetype limit);

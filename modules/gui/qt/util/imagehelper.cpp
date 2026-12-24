@@ -30,6 +30,7 @@
 #include <QScreen>
 #include <QBuffer>
 #include <QImageIOHandler>
+#include <QImageReader>
 #include <QPluginLoader>
 #include <QFile>
 #include <QThread>
@@ -140,6 +141,28 @@ QIcon ImageHelper::loadLogoIcon(const QString &look)
         icon.addPixmap(QPixmap::fromImage(logoOnTile(image, QSize(side, side), tile)));
     }
     return icon;
+}
+
+bool ImageHelper::isRaster(const QImageReader &reader)
+{
+    static const QList<QByteArray> formats = { "png", "jpg", "jpeg", "webp", "gif", "bmp", "ico",
+                                               "avif", "heic", "heif", "tif", "tiff" };
+    return reader.fileName().startsWith(QLatin1String(":/")) || formats.contains(reader.format().toLower());
+}
+
+QPixmap ImageHelper::loadRaster(const QString &path)
+{
+    QImageReader reader(path);
+    return isRaster(reader) ? QPixmap::fromImageReader(&reader) : QPixmap();
+}
+
+QPixmap ImageHelper::loadRaster(const QByteArray &data)
+{
+    QBuffer buffer;
+    buffer.setData(data);
+    buffer.open(QBuffer::ReadOnly);
+    QImageReader reader(&buffer);
+    return isRaster(reader) ? QPixmap::fromImageReader(&reader) : QPixmap();
 }
 
 QImageIOHandler *ImageHelper::createSvgImageIOHandler()

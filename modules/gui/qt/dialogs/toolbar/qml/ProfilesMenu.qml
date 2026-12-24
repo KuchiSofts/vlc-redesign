@@ -26,6 +26,7 @@ Controls.Popup {
             + VLCStyle.dp(1, VLCStyle.scale) + VLCStyle.dp(60, VLCStyle.scale)
             + ((switchError || profileModel.lastError) ? VLCStyle.dp(56, VLCStyle.scale) : 0)
     padding: 0
+    focus: true
     closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutside
 
     background: Rectangle {

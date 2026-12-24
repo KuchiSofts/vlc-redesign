@@ -153,6 +153,15 @@ Controls.Popup {
         history.reset()
     }
     onVisibleChanged: if (!visible && opened) close()
+    // VLC quits with the editor open: as Cancel (it is destroyed unclosed; the
+    // profile it was opened for left its settings in use)
+    Connections {
+        target: MainCtx
+        function onInterfaceUnloading() {
+            if (root.opened && !root.saved)
+                MainCtx.controlbarProfileModel.reload()
+        }
+    }
     onClosed: {
         // before the shortcuts come back: the prompts give them back too
         namePrompt.close()

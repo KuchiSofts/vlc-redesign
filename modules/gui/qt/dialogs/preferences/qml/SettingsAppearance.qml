@@ -137,6 +137,8 @@ SettingsSectionTitle {
         } else if (wasSlate && palette !== "slate" && _slateAccent) {
             if (selectedAccent.toLowerCase() === hexOf(MainCtx.slateAccent()))
                 chooseAccent("#D37918")
+            if (_accentBefore.toLowerCase() === hexOf(MainCtx.slateAccent()))
+                _accentBefore = "#D37918"
             _slateAccent = false
         }
     }

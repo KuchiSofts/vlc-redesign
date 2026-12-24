@@ -29,6 +29,8 @@ Column {
         background: Rectangle {
             radius: VLCStyle.dp(6, VLCStyle.scale)
             color: profileButton.hovered || profilesMenu.opened ? VLCStyle.redesign.color("#252525", "#9c9c9b") : "transparent"
+            border.width: profileButton.visualFocus ? 1 : 0
+            border.color: VLCStyle.redesign.focusColor
         }
         // (right to left: the row mirrored, the chevron pointing left)
         contentItem: Row {
@@ -84,6 +86,8 @@ Column {
         background: Rectangle {
             radius: VLCStyle.dp(6, VLCStyle.scale)
             color: customizeButton.hovered ? VLCStyle.redesign.color("#252525", "#9c9c9b") : "transparent"
+            border.width: customizeButton.visualFocus ? 1 : 0
+            border.color: VLCStyle.redesign.focusColor
         }
         contentItem: Text {
             text: qsTr("Customize player")

@@ -483,7 +483,7 @@ Window {
 
     // the app's icon: what is behind the logo, for both schemes
     readonly property var logoShapes: ["none", "circle", "rounded", "square"]
-    readonly property string logoShape: values["logo-background"] === undefined ? "none" : values["logo-shape"] ?? "rounded"
+    readonly property string logoShape: values["logo-background"] === undefined || iconBackground.a === 0 ? "none" : values["logo-shape"] ?? "rounded"
     readonly property int logoSize: values["logo-size"] ?? 76
     function setLogo(background, shape, size) {
         let theme = controller.withProperty(text, "logo-background", background, "")
@@ -1732,7 +1732,7 @@ Window {
                             Accessible.checkable: true
                             Accessible.checked: current
                             Accessible.name: modelData === "none" ? qsTr("None") : qsTr("Background") + ": " + modelData
-                            onClicked: root.setLogo(root.roleColor("logo-background"), modelData, root.logoSize)
+                            onClicked: root.setLogo(root.hexOf(root.iconBackground), modelData, root.logoSize)
                             background: Rectangle {
                                 radius: root.px(4)
                                 color: shapeChip.hovered ? root.c("#292929", "#9c9c9b") : root.c("#202020", "#ababaa")

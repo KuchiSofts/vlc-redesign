@@ -261,6 +261,18 @@ int main(int argc, char** argv)
         CHECK(catchupUrl(live[0], start, 3600, now)
               == "http://panel.example:8080/timeshift/me/p%40ss/60/2026-10-25:21-00/101.ts");
     }
+    // a password with signs an address encodes: whole in the archive's address
+    {
+        const Account signs { "http://panel.example.com:8080", "me+1", "p+w/%1:9" };
+        const auto coded = parseLiveStreams(R"([{"stream_id":101,"name":"One","tv_archive":1,"tv_archive_duration":5}])",
+                                            signs, categories, info);
+        CHECK(coded.size() == 1);
+        CHECK(QUrl(catchupUrl(coded.value(0), start, 3600, now)).toString(QUrl::FullyEncoded)
+              == "http://panel.example.com:8080/timeshift/me%2B1/p%2Bw%2F%251%3A9/60/2026-10-25:21-00/101.ts");
+        const Playlist flussonic = parseM3u("#EXTM3U\n#EXTINF:-1 catchup-days=\"2\",A\nhttp://flu.example.com/a/tracks-v%252a1.m3u8\n");
+        CHECK(QUrl(catchupUrl(flussonic.channels.value(0), start, 3600, now)).toString(QUrl::FullyEncoded)
+              == "http://flu.example.com/a/tracks-v%252a1-" + s + "-3600.m3u8");
+    }
     const auto films = parseVodStreams(R"([{"stream_id":7,"name":"Film","container_extension":"mkv","rating":"7.5"}])",
                                        fromLink, categories);
     CHECK(films.size() == 1 && films.value(0).url == "http://panel.example:8080/movie/me/p%40ss/7.mkv");

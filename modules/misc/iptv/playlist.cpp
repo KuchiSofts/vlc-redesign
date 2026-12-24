@@ -388,7 +388,7 @@ QString catchupUrl(const Channel& channel, const QDateTime& start, int durationS
             if (name == QLatin1String("index"))
                 name = QStringLiteral("archive");
             path = path.left(slash + 1)
-                   + QStringLiteral("%1-%2-%3.m3u8").arg(name).arg(utc).arg(durationSecs);
+                   + QStringLiteral("%1-%2-%3.m3u8").arg(name, QString::number(utc), QString::number(durationSecs));
         }
         else
             return QString();
@@ -407,10 +407,11 @@ QString catchupUrl(const Channel& channel, const QDateTime& start, int durationS
         const QString pass = parts.at(parts.size() - 2);
         // in the provider's local time: Xtream panels take the server's zone
         const QDateTime local = start.toUTC().addSecs(channel.timeOffsetSecs);
+        // (all at once: one after the other, the minutes went into the "%2B" of a password;
+        // counted in qint64: near INT_MAX they overflowed)
         url.setPath(QStringLiteral("/timeshift/%1/%2/%3/%4/%5.ts")
-                        .arg(user, pass)
-                        .arg((qint64(durationSecs) + 59) / 60)   // (in qint64: near INT_MAX it overflowed)
-                        .arg(local.toString("yyyy-MM-dd:HH-mm"), id),
+                        .arg(user, pass, QString::number((qint64(durationSecs) + 59) / 60),
+                             local.toString("yyyy-MM-dd:HH-mm"), id),
                     QUrl::TolerantMode);
         url.setQuery(QString());
         return url.toString();

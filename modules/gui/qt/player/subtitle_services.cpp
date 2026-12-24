@@ -953,10 +953,11 @@ double popularity(qint64 downloads)
 QString keywords(const Query &query)
 {
     if (query.series && query.season >= 0 && query.episode >= 0)
-        return QStringLiteral("%1 S%2E%3").arg(query.title).arg(query.season, 2, 10, QLatin1Char('0'))
-                                          .arg(query.episode, 2, 10, QLatin1Char('0'));
+        // (the title last put in: it may have a "%2" of its own)
+        return query.title + QStringLiteral(" S%1E%2").arg(query.season, 2, 10, QLatin1Char('0'))
+                                                      .arg(query.episode, 2, 10, QLatin1Char('0'));
     if (!query.series && query.year > 0)
-        return QStringLiteral("%1 %2").arg(query.title).arg(query.year);
+        return query.title + QLatin1Char(' ') + QString::number(query.year);
     return query.title;
 }
 

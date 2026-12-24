@@ -489,6 +489,13 @@ static void testAssrt()
     CHECK(item(url, "q") == QLatin1String("The Voyage 1999"));
     CHECK(item(url, "token") == QLatin1String("my-key") && item(url, "is_file") == QLatin1String("1"));
     CHECK(item(assrtSearchUrl(episode()), "q") == QLatin1String("Northern Bay S02E03"));
+    // (a title with the mark of a number of its own)
+    Query marked = episode();
+    marked.title = QStringLiteral("100%2 Bay %1");
+    CHECK(item(assrtSearchUrl(marked), "q") == QLatin1String("100%2 Bay %1 S02E03"));
+    marked.series = false;
+    marked.year = 1999;
+    CHECK(item(assrtSearchUrl(marked), "q") == QLatin1String("100%2 Bay %1 1999"));
 
     QString error;
     bool refused = true;

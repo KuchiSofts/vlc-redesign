@@ -602,9 +602,14 @@ void SubtitleFinder::onStarted()
             const QString file = folderSubtitle(secondary);
             if (!file.isEmpty())
             {
-                msg_Dbg(m_intf, "subtitles: %s from the video's folder: %s", qtu(secondary),
-                        qtu(QFileInfo(file).fileName()));
-                attachFolderFile(file, true);
+                // (the primary one on its way: this one follows once that is
+                // shown, ensureSecondary; one file is waited for at a time)
+                if (m_selectHash.isEmpty())
+                {
+                    msg_Dbg(m_intf, "subtitles: %s from the video's folder: %s", qtu(secondary),
+                            qtu(QFileInfo(file).fileName()));
+                    attachFolderFile(file, true);
+                }
                 needSecondary = false;
             }
         }
@@ -1057,8 +1062,8 @@ void SubtitleFinder::preferPrimaryFile(const QString &primary)
     vlc_player_Unlock(player);
 }
 
-// The secondary language shown too: a track of the media, else the best
-// subtitle found online
+// The secondary language shown too: a track of the media, else the file of
+// the video's own subtitle folder, else the best subtitle found online
 void SubtitleFinder::ensureSecondary()
 {
     const QString secondary = m_preferences->secondary();
@@ -1082,6 +1087,12 @@ void SubtitleFinder::ensureSecondary()
     vlc_player_Unlock(player);
     if (found)
         return;
+    const QString file = folderSubtitle(secondary);
+    if (m_selectHash.isEmpty() && !file.isEmpty() && !hasTrackOf(file))
+    {
+        attachFolderFile(file, true);
+        return;
+    }
     const QVariantMap best = m_search->bestOf(secondary);
     if (!best.isEmpty())
         loadAlongside(best.value(QStringLiteral("id")).toString());

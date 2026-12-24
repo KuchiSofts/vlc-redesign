@@ -754,6 +754,7 @@ static DWORD AdoptProfile(const wchar_t *from, const wchar_t *was, const wchar_t
  * the error, and the folder they are in (else ""). */
 static BOOL CarryOverSettings(DWORD *error, wchar_t *kept)
 {
+    *error = ERROR_SUCCESS;
     kept[0] = L'\0';
     wchar_t profile[MAX_PATH], path[MAX_PATH], app[MAX_PATH] = L"";
     if (!ProfileDir(profile, MAX_PATH) || ExistsIn(profile, L"standalone"))
@@ -1017,7 +1018,8 @@ int WINAPI WinMain( HINSTANCE hInstance, HINSTANCE hPrevInstance,
     {
         /* (in Windows' own words) */
         wchar_t *message = NULL;
-        FormatMessageW(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+        FormatMessageW(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS
+                       | FORMAT_MESSAGE_MAX_WIDTH_MASK /* no line breaks */,
                        NULL, carry_error, 0, (wchar_t *)&message, 0, NULL);
         char *heading = message != NULL ? FromWide(message) : NULL;
         char *folder = FromWide(kept);

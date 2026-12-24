@@ -65,7 +65,7 @@ folder keeps it apart. VLC Redesign never reads or changes the settings of an of
 **On Linux** the settings are in `~/.config/vlc-redesign` (`vlcrc`, `vlc-qt-interface.conf`), the library and the
 extensions in `~/.local/share/vlc-redesign`, the caches in `~/.cache/vlc-redesign`. The first start copies the settings
 and the library of `~/.config/vlc` and `~/.local/share/vlc`, once, and never changes them
-([more](Install-and-Update#linux)).
+([more](Install-and-Update#linux)). In the Flatpak they are under `~/.var/app/org.kuchisofts.VLCRedesign`.
 
 ## Reset the settings
 

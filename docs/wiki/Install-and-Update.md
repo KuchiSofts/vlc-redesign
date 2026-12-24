@@ -349,8 +349,9 @@ program goes in `/opt/vlc-redesign`, the command is `vlc-redesign`, and the menu
 
 Its settings and library are its own too, in `~/.config/vlc-redesign` and `~/.local/share/vlc-redesign` (up to 0.9.18
 they were in the distribution VLC's folders, `vlc` in the same places). The first start copies what is in those older
-folders, once, and leaves them as they are. If another VLC has the media library open just then, the library is used
-where it is and copied at a later start.
+folders, once, and leaves them as they are. If VLC Redesign is still open from before the update just then, or another
+VLC has the media library open, the older folders are used as they are, and copied at the first start without one.
+(The distribution's VLC 3 has no such library: it can stay open.) The Flatpak has folders of its own and keeps them.
 
 ### Which file
 

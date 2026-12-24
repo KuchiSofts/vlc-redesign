@@ -30,7 +30,7 @@
 #include <sys/wait.h>
 #include <signal.h>
 
-#include "../../bin/profile.h"
+#include "../../bin/profile.c"
 
 static int failed;
 #define CHECK(cond) \
@@ -79,14 +79,59 @@ static bool NothingLeft(void)
 
 #define DATA ".local/share/vlc-redesign/"
 
-int main(void)
+/* An instance of this app: a program named vlc, in no folder of the system */
+static pid_t StartApp(void)
 {
+    pid_t pid = fork();
+    if (pid == 0)
+    {
+        execl("app/bin/vlc", "vlc", "instance", (char *)NULL);
+        _exit(1);
+    }
+    /* (until it is that program) */
+    for (int i = 0; i < 1000 && !AppRuns(); i++)
+        usleep(5000);
+    return pid;
+}
+
+static bool UsesOld(void)
+{
+    const char *config = getenv("VLC_CONFIG_PATH"), *data = getenv("VLC_USERDATA_PATH");
+    return config && data && strstr(config, "/.config/vlc") && strstr(data, "/.local/share/vlc")
+        && Is("test ! -e .config/vlc-redesign && test ! -e .local/share/vlc-redesign");
+}
+
+int main(int argc, char *argv[])
+{
+    (void) argv;
+    if (argc > 1) /* StartApp() */
+    {
+        pause();
+        return 0;
+    }
+
     char root[] = "/tmp/profile-copy-XXXXXX";
     if (mkdtemp(root) == NULL || chdir(root) != 0)
         return 1;
     setenv("HOME", root, 1);
     unsetenv("XDG_CONFIG_HOME");
     setenv("XDG_DATA_HOME", "", 1); /* (empty is not set) */
+
+    Run("mkdir -p app/bin");
+    char self[PATH_MAX], command[PATH_MAX + 32];
+    ssize_t len = readlink("/proc/self/exe", self, sizeof (self) - 1);
+    self[len > 0 ? len : 0] = '\0';
+    snprintf(command, sizeof (command), "cp '%s' app/bin/vlc", self);
+    Run(command);
+
+    /* whose program it is */
+    CHECK(IsThisApp("/opt/vlc-redesign/bin/vlc"));
+    CHECK(IsThisApp("/opt/vlc-redesign/bin/vlc (deleted)"));
+    CHECK(IsThisApp("/tmp/.mount_vlc-reAbCdEf/bin/vlc"));
+    CHECK(!IsThisApp("/usr/bin/vlc") && !IsThisApp("/usr/bin/vlc (deleted)"));
+    CHECK(!IsThisApp("/snap/vlc/1/usr/bin/vlc") && !IsThisApp("/app/bin/vlc"));
+    CHECK(!IsThisApp("/opt/vlc-redesign/libexec/vlc/vlc-preparser") && !IsThisApp("/usr/bin/bash"));
+    CHECK(!AppRuns());
 
     /* the first start */
     Reset();
@@ -117,19 +162,37 @@ int main(void)
     CHECK(Is("grep -q 9 .config/vlc-redesign/vlcrc && test -z \"$(ls -A " DATA ")\""));
     CHECK(OldUnchanged());
 
-    /* the library is open in another VLC: the settings are copied, the data
-     * used where it is, and copied by the next start */
+    /* the library is open in another VLC: both folders are used where they
+     * are, and copied by the next start without it */
     Reset();
     int lock = open(".local/share/vlc/ml/mlstorage/ml.lock", O_RDWR);
     CHECK(flock(lock, LOCK_EX | LOCK_NB) == 0);
     AdoptProfile();
-    CHECK(Is("test -f .config/vlc-redesign/vlcrc && test ! -e .local/share/vlc-redesign"));
-    CHECK(getenv("VLC_USERDATA_PATH") && strstr(getenv("VLC_USERDATA_PATH"), "/.local/share/vlc"));
+    CHECK(UsesOld());
     close(lock);
     AdoptProfile();
-    CHECK(getenv("VLC_USERDATA_PATH") == NULL);
-    CHECK(Is("cmp -s .local/share/vlc/ml/ml.db " DATA "ml/ml.db"));
+    CHECK(getenv("VLC_CONFIG_PATH") == NULL && getenv("VLC_USERDATA_PATH") == NULL);
+    CHECK(Is("test -f .config/vlc-redesign/vlcrc && cmp -s .local/share/vlc/ml/ml.db " DATA "ml/ml.db"));
     CHECK(OldUnchanged());
+
+    /* an instance of this app from before the update, with no library: the
+     * same, and what it saved meanwhile is in the copy */
+    Reset();
+    pid_t app = StartApp();
+    AdoptProfile();
+    CHECK(UsesOld());
+    Run("echo volume=7 > dotfiles/vlcrc");
+    CHECK(kill(app, SIGKILL) == 0 && waitpid(app, NULL, 0) == app);
+    AdoptProfile();
+    CHECK(getenv("VLC_CONFIG_PATH") == NULL && getenv("VLC_USERDATA_PATH") == NULL);
+    CHECK(Is("grep -q 7 .config/vlc-redesign/vlcrc && test -f " DATA "ml/ml.db"));
+
+    /* its own Flatpak keeps its folders */
+    Reset();
+    setenv("FLATPAK_ID", VLC_REDESIGN_FLATPAK_ID, 1);
+    AdoptProfile();
+    CHECK(UsesOld());
+    unsetenv("FLATPAK_ID");
 
     /* a copy cut short (no room: files of 100,000 bytes at most) is not
      * one: nothing of it is left, the old folder is used, then copied */
@@ -175,7 +238,6 @@ int main(void)
 
     if (chdir("/") == 0)
     {
-        char command[64];
         snprintf(command, sizeof (command), "rm -rf %s", root);
         Run(command);
     }

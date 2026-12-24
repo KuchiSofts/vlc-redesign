@@ -25,6 +25,7 @@
 #include <unistd.h>
 
 #include "profile.h"
+#include "../modules/gui/qt/util/redesign_version.hpp"
 
 /* A folder being copied, in the one above it */
 struct folder
@@ -154,11 +155,13 @@ static bool Sync(int fd)
 #endif
 }
 
-/* The library of the old folder is open in another VLC (medialibrary's
- * LockFile); if not, it can't be opened until the lock returned is closed */
-static bool LibraryInUse(int from, int *lock)
+/* The library of the old data folder is open in a VLC (medialibrary's
+ * LockFile); if not, none can open it until the lock returned is closed */
+static bool LibraryInUse(const char *data, int *lock)
 {
-    *lock = openat(from, "ml/mlstorage/ml.lock", O_RDWR | O_CLOEXEC);
+    char path[PATH_MAX + 32];
+    snprintf(path, sizeof (path), "%s/ml/mlstorage/ml.lock", data);
+    *lock = open(path, O_RDWR | O_CLOEXEC);
     return *lock != -1 && flock(*lock, LOCK_EX | LOCK_NB) != 0 && errno == EWOULDBLOCK;
 }
 
@@ -188,11 +191,21 @@ static bool CopyProfile(int from, const char *path)
     return ok;
 }
 
-static void AdoptFolder(const char *xdg_name, const char *xdg_default, const char *env)
+/* The settings or the data: the folder of old, and the one of this app */
+struct profile
 {
-    char base[PATH_MAX - 32], old[PATH_MAX], path[PATH_MAX];
+    const char *env; /* names the folder the core uses instead (src/config/dirs.c) */
+    char old[PATH_MAX], path[PATH_MAX];
+    int from; /* the old one, open, while it is to be copied; else -1 */
+};
+
+static void FindFolder(struct profile *p, const char *xdg_name, const char *xdg_default)
+{
+    char base[PATH_MAX - 32];
     int len;
 
+    p->from = -1;
+    p->old[0] = '\0';
     /* (the folders of src/posix/dirs.c) */
     const char *home = getenv(xdg_name);
     if (home != NULL && *home != '\0')
@@ -211,44 +224,117 @@ static void AdoptFolder(const char *xdg_name, const char *xdg_default, const cha
     }
     if (len < 0 || (size_t)len >= sizeof (base))
         return;
-    snprintf(old, sizeof (old), "%s/vlc", base);
-    snprintf(path, sizeof (path), "%s/vlc-redesign", base);
+    snprintf(p->old, sizeof (p->old), "%s/vlc", base);
+    snprintf(p->path, sizeof (p->path), "%s/vlc-redesign", base);
 
-    const char *chosen = getenv(env);
+    const char *chosen = getenv(p->env);
     if (chosen != NULL)
     {
-        if (strcmp(chosen, old))
+        if (strcmp(chosen, p->old))
             return; /* the user's own folder */
-        unsetenv(env); /* from the VLC that started this one (an update) */
+        unsetenv(p->env); /* from the VLC that started this one (an update) */
     }
 
     struct stat st;
-    if (lstat(path, &st) == 0)
-        return; /* (an empty one too: that is how to start from nothing) */
-    int from = open(old, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
-    if (from == -1)
-        return;
+    if (lstat(p->path, &st) != 0) /* (an empty one counts: that is how to start from nothing) */
+        p->from = open(p->old, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+}
 
-    /* Several files opened at once start several VLC: the first one copies,
-     * the others wait for it */
-    flock(from, LOCK_EX);
-    if (lstat(path, &st) != 0)
+/* Whether a program (/proc/PID/exe) may be this app: a "vlc" that is not the
+ * distribution's, nor one of a Snap or a Flatpak, whose profile is elsewhere.
+ * Its file may be gone: "/opt/vlc-redesign/bin/vlc (deleted)" after an update */
+static bool IsThisApp(const char *exe)
+{
+    static const char *const others[] = { "/usr/bin/", "/usr/local/bin/", "/snap/", "/app/" };
+    for (size_t i = 0; i < sizeof (others) / sizeof (others[0]); i++)
+        if (!strncmp(exe, others[i], strlen(others[i])))
+            return false;
+    const char *name = strrchr(exe, '/');
+    return name != NULL && !strncmp(name, "/vlc", 4) && (name[4] == '\0' || strchr(" .;", name[4]));
+}
+
+/* Another instance of this app runs: it may have no library open, and still
+ * saves its settings in the old folder. Yes when it can't be told. */
+static bool AppRuns(void)
+{
+    DIR *dir = opendir("/proc");
+    if (dir == NULL)
+        return true;
+
+    bool found = false, self = false;
+    const struct dirent *ent;
+    while (!found && (ent = readdir(dir)) != NULL)
     {
-        int lock;
-        if (LibraryInUse(from, &lock)
-         || (!CopyProfile(from, path) && lstat(path, &st) != 0))
+        char link[64], exe[PATH_MAX];
+        struct stat st;
+        const long pid = strtol(ent->d_name, NULL, 10);
+        if (pid <= 0)
+            continue;
+        if (pid == (long)getpid())
         {
-            fprintf(stderr, "%s could not be copied to %s now: used as it is.\n", old, path);
-            setenv(env, old, 1);
+            self = true;
+            continue;
         }
-        if (lock != -1)
-            close(lock);
+        if (fstatat(dirfd(dir), ent->d_name, &st, 0) != 0 || st.st_uid != getuid())
+            continue;
+        snprintf(link, sizeof (link), "/proc/%ld/exe", pid);
+        const ssize_t len = readlink(link, exe, sizeof (exe) - 1);
+        if (len > 0)
+        {
+            exe[len] = '\0';
+            found = IsThisApp(exe);
+        }
     }
-    close(from);
+    closedir(dir);
+    return found || !self; /* (no /proc of this system there) */
 }
 
 void AdoptProfile(void)
 {
-    AdoptFolder("XDG_CONFIG_HOME", ".config", "VLC_CONFIG_PATH");
-    AdoptFolder("XDG_DATA_HOME", ".local/share", "VLC_USERDATA_PATH");
+    struct profile dirs[2] = { { .env = "VLC_CONFIG_PATH" }, { .env = "VLC_USERDATA_PATH" } };
+    FindFolder(&dirs[0], "XDG_CONFIG_HOME", ".config");
+    FindFolder(&dirs[1], "XDG_DATA_HOME", ".local/share");
+    if (dirs[0].from == -1 && dirs[1].from == -1)
+        return;
+
+    /* Several files opened at once start several VLC: one looks and copies,
+     * the others wait for it */
+    struct stat st;
+    for (int i = 0; i < 2; i++)
+        if (dirs[i].from != -1)
+        {
+            flock(dirs[i].from, LOCK_EX);
+            if (lstat(dirs[i].path, &st) == 0)
+            {
+                close(dirs[i].from);
+                dirs[i].from = -1;
+            }
+        }
+
+    /* This app's own Flatpak has folders no other VLC uses, and can't see
+     * its other instances: it keeps the ones it has */
+    const char *flatpak = getenv("FLATPAK_ID");
+    const bool keep = flatpak != NULL && !strcmp(flatpak, VLC_REDESIGN_FLATPAK_ID);
+
+    /* Decided once for both, the library's lock held until both are copied */
+    int lock = -1;
+    const bool in_use = !keep && (LibraryInUse(dirs[1].old, &lock) || AppRuns());
+    for (int i = 0; i < 2; i++)
+    {
+        const struct profile *p = &dirs[i];
+        if (p->from == -1)
+            continue;
+        if (keep || in_use || (!CopyProfile(p->from, p->path) && lstat(p->path, &st) != 0))
+        {
+            if (!keep)
+                fprintf(stderr, "%s is not copied to %s now (%s): used as it is.\n",
+                        p->old, p->path, in_use ? "in use" : "the copy failed");
+            setenv(p->env, p->old, 1);
+        }
+    }
+    if (lock != -1)
+        close(lock);
+    for (int i = 0; i < 2; i++)
+        if (dirs[i].from != -1)
+            close(dirs[i].from);
 }

@@ -559,6 +559,19 @@ static const struct vlc_player_track *trackOfFile(vlc_player_t *player, const QS
     return track ? track : trackOf(player, mrlHash(fileMrl(file)));
 }
 
+// That track shown alone, when the file is listed already: the hash it is
+// known by, for the one shown alongside ("": not listed)
+static QString selectListed(vlc_player_t *player, const QString &file)
+{
+    vlc_player_locker lock{ player };
+    const struct vlc_player_track *track = trackOfFile(player, file);
+    if (!track)
+        return {};
+    if (!track->selected)
+        vlc_player_SelectEsId(player, track->es_id, VLC_PLAYER_SELECT_EXCLUSIVE);
+    return QString::fromLatin1(vlc_es_id_GetStrId(track->es_id), 32);
+}
+
 bool SubtitleFinder::hasTrackOf(const QString &file) const
 {
     vlc_player_locker lock{ m_intf->p_player };
@@ -665,7 +678,9 @@ void SubtitleFinder::onStarted()
         bool needPrimary = rememberedLanguage != primary && !local.contains(primary);
         bool needSecondary = showBoth && rememberedLanguage != secondary && !local.contains(secondary);
         // the video's own subtitle folder ("Subs") has it: shown from there,
-        // nothing searched for it (local files: whatever the online setting)
+        // nothing searched for it (local files: whatever the online setting).
+        // A media played again lists it already: not added a second time
+        QString primaryHash;
         if (needPrimary)
         {
             const QString file = folderSubtitle(primary);
@@ -673,7 +688,9 @@ void SubtitleFinder::onStarted()
             {
                 msg_Dbg(m_intf, "subtitles: %s from the video's folder: %s", qtu(primary),
                         qtu(QFileInfo(file).fileName()));
-                attachFolderFile(file, false);
+                primaryHash = selectListed(m_intf->p_player, file);
+                if (primaryHash.isEmpty())
+                    attachFolderFile(file, false);
                 needPrimary = false;
             }
         }
@@ -684,7 +701,9 @@ void SubtitleFinder::onStarted()
             {
                 msg_Dbg(m_intf, "subtitles: %s from the video's folder: %s", qtu(secondary),
                         qtu(QFileInfo(file).fileName()));
-                attachFolderFile(file, true);
+                // (listed: ensureSecondary shows it)
+                if (!hasTrackOf(file))
+                    attachFolderFile(file, true);
                 needSecondary = false;
             }
         }
@@ -695,8 +714,9 @@ void SubtitleFinder::onStarted()
             msg_Dbg(m_intf, "subtitles: not searched by itself (the setting is off)");
         if ((!needPrimary && !needSecondary) || !searchesByItself())
         {
-            if (rememberedLanguage != primary)
-                ensureSecondary();
+            // (the one remembered on its way: selectAdded does it then)
+            if (rememberedLanguage != primary || m_added.isEmpty())
+                ensureSecondary(primaryHash);
             return;
         }
         m_autoPending = true;

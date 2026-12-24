@@ -436,37 +436,96 @@ static BOOL RetiredProfile(const wchar_t *portable, wchar_t *path)
     return FALSE;
 }
 
-/* Whether this user can change a folder without an administrator's rights,
- * also when this process has them */
-static BOOL UserCanWrite(const wchar_t *folder)
+/* This user without an administrator's rights, also when this process has
+ * them; or any other ordinary user of the PC: the groups alone. To ask what
+ * they may do, not to act as them. */
+static HANDLE OrdinaryUser(BOOL other)
 {
-    const SECURITY_INFORMATION what = OWNER_SECURITY_INFORMATION | GROUP_SECURITY_INFORMATION
-                                    | DACL_SECURITY_INFORMATION;
-    DWORD size = 0;
-    GetFileSecurityW(folder, what, NULL, 0, &size);
-    PSECURITY_DESCRIPTOR security = size > 0 ? malloc(size) : NULL;
-    if (security == NULL)
-        return FALSE;
     HANDLE token = NULL, limited = NULL, asked = NULL;
-    GENERIC_MAPPING mapping = { FILE_GENERIC_READ, FILE_GENERIC_WRITE, FILE_GENERIC_EXECUTE, FILE_ALL_ACCESS };
-    PRIVILEGE_SET privileges;
-    DWORD privileges_size = sizeof(privileges), granted;
-    BOOL allowed = FALSE;
-    if (!GetFileSecurityW(folder, what, security, size, &size)
-     || !OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY | TOKEN_DUPLICATE, &token)
-     || !CreateRestrictedToken(token, LUA_TOKEN, 0, NULL, 0, NULL, 0, NULL, &limited)
-     || !DuplicateToken(limited, SecurityIdentification, &asked)
-     || !AccessCheck(security, asked, FILE_GENERIC_WRITE | DELETE, &mapping, &privileges, &privileges_size,
-                     &granted, &allowed))
-        allowed = FALSE;
-    if (asked != NULL)
-        CloseHandle(asked);
+    union { TOKEN_USER user; BYTE size[sizeof(TOKEN_USER) + SECURITY_MAX_SID_SIZE]; } self;
+    DWORD size;
+    if (OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY | TOKEN_DUPLICATE, &token)
+     && GetTokenInformation(token, TokenUser, &self, sizeof(self), &size)
+     && CreateRestrictedToken(token, LUA_TOKEN, other ? 1 : 0, other ? &self.user.User : NULL,
+                              0, NULL, 0, NULL, &limited)
+     && !DuplicateToken(limited, SecurityIdentification, &asked))
+        asked = NULL;
     if (limited != NULL)
         CloseHandle(limited);
     if (token != NULL)
         CloseHandle(token);
+    return asked;
+}
+
+/* All that a user may do with a file or folder; FALSE if that can't be told */
+static BOOL RightsOf(HANDLE user, const wchar_t *path, ACCESS_MASK *rights)
+{
+    const SECURITY_INFORMATION what = OWNER_SECURITY_INFORMATION | GROUP_SECURITY_INFORMATION
+                                    | DACL_SECURITY_INFORMATION;
+    DWORD size = 0;
+    GetFileSecurityW(path, what, NULL, 0, &size);
+    PSECURITY_DESCRIPTOR security = size > 0 ? malloc(size) : NULL;
+    if (security == NULL)
+        return FALSE;
+    GENERIC_MAPPING mapping = { FILE_GENERIC_READ, FILE_GENERIC_WRITE, FILE_GENERIC_EXECUTE, FILE_ALL_ACCESS };
+    PRIVILEGE_SET privileges;
+    DWORD privileges_size = sizeof(privileges);
+    BOOL any;
+    *rights = 0;
+    const BOOL told = user != NULL && GetFileSecurityW(path, what, security, size, &size)
+                   && AccessCheck(security, user, MAXIMUM_ALLOWED, &mapping, &privileges, &privileges_size,
+                                  rights, &any);
     free(security);
-    return allowed;
+    return told;
+}
+
+/* Whether no other user can have written what CopyProfile takes from here */
+static BOOL OnlyOurs(HANDLE others, const wchar_t *path, BOOL folder, int depth)
+{
+    ACCESS_MASK rights;
+    if (!RightsOf(others, path, &rights)
+     || (rights & (FILE_WRITE_DATA | FILE_APPEND_DATA | FILE_DELETE_CHILD | DELETE | WRITE_DAC | WRITE_OWNER)))
+        return FALSE;
+    wchar_t pattern[MAX_PATH];
+    if (!folder || depth > 8 || !JoinPath(pattern, MAX_PATH, path, L"*"))
+        return TRUE;
+    WIN32_FIND_DATAW data;
+    HANDLE find = FindFirstFileW(pattern, &data);
+    if (find == INVALID_HANDLE_VALUE)
+        return FALSE;
+    BOOL ours = TRUE;
+    do
+    {
+        const BOOL is_folder = (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+        wchar_t name[MAX_PATH];
+        if (wcscmp(data.cFileName, L".") != 0 && wcscmp(data.cFileName, L"..") != 0
+         && !(data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)
+         && !(is_folder && _wcsicmp(data.cFileName, L"cache") == 0)
+         && JoinPath(name, MAX_PATH, path, data.cFileName))
+            ours = OnlyOurs(others, name, is_folder, depth + 1);
+    } while (ours && FindNextFileW(find, &data));
+    ours = ours && GetLastError() == ERROR_NO_MORE_FILES;
+    FindClose(find);
+    return ours;
+}
+
+/* Whether the profile set aside may be this user's. Where they can change the
+ * program itself, any profile in it is no worse. In a folder that only an
+ * administrator can change: not one that every user of the PC could write to,
+ * as Setup up to 0.3.1 made it; but the one of an administrator without UAC,
+ * whose VLC wrote it there. (Its folder was renamed: its rights are the same.) */
+static BOOL MayAdopt(const wchar_t *app, const wchar_t *retired)
+{
+    ACCESS_MASK rights;
+    HANDLE self = OrdinaryUser(FALSE), others = OrdinaryUser(TRUE);
+    const BOOL may = (RightsOf(self, app, &rights)
+                      && (rights & (FILE_GENERIC_WRITE | DELETE)) == (FILE_GENERIC_WRITE | DELETE))
+                  || OnlyOurs(others, retired, TRUE, 0);
+    if (self != NULL)
+        CloseHandle(self);
+    if (others != NULL)
+        CloseHandle(others);
+    return may;
 }
 
 /* The noted copies whose folder is gone (deleted, or a zip unpacked in a
@@ -509,14 +568,13 @@ static void NoteProfile(HKEY key, const wchar_t *profile)
  * profile of VLC itself (%APPDATA%\vlc, VLC 3's too) is never one of them; a
  * copy with a "standalone" file in its profile keeps to itself.
  * The copy installed for everyone takes over its own former profile first,
- * the one Setup set aside, for each user who started it. Not in a folder that
- * only an administrator can change: there the profile that Setup up to 0.3.1
- * made was the one thing any user of the PC could write to. */
-static void CarryOverSettings(void)
+ * the one Setup set aside, for each user who started it (see MayAdopt).
+ * TRUE when this copy has settings then. */
+static BOOL CarryOverSettings(void)
 {
     wchar_t profile[MAX_PATH], path[MAX_PATH], app[MAX_PATH] = L"";
     if (!ProfileDir(profile, MAX_PATH) || ExistsIn(profile, L"standalone"))
-        return;
+        return FALSE;
     /* a portable copy's profile, or the user's own of the copy installed
      * for everyone; not that of a copy that can't write next to itself */
     if (!PortableProfile(path, MAX_PATH))
@@ -524,10 +582,10 @@ static void CarryOverSettings(void)
         const DWORD read = GetModuleFileNameW(NULL, path, MAX_PATH);
         wchar_t *last = (read != 0 && read != MAX_PATH) ? wcsrchr(path, L'\\') : NULL;
         if (last == NULL)
-            return;
+            return FALSE;
         *last = L'\0';
         if (!InstalledForEveryone(path))
-            return;
+            return FALSE;
         const DWORD app_len = GetLongPathNameW(path, app, MAX_PATH);
         if (app_len >= MAX_PATH)
             app[0] = L'\0';
@@ -539,14 +597,14 @@ static void CarryOverSettings(void)
     HKEY key;
     if (RegCreateKeyExW(HKEY_CURRENT_USER, PROFILES_KEY, 0, NULL, 0, KEY_QUERY_VALUE | KEY_SET_VALUE,
                         NULL, &key, NULL) != ERROR_SUCCESS)
-        return;
+        return FALSE;
     PruneProfiles(key);
     /* where the settings are, and where they were when they were written */
     wchar_t from[MAX_PATH], last[MAX_PATH];
     const BOOL empty = !HasSettings(profile) && !ExistsIn(profile, L"ml\\ml.db");
     const BOOL retired = empty && app[0] != L'\0' && JoinPath(last, MAX_PATH, app, L"portable")
                       && RegQueryValueExW(key, last, NULL, NULL, NULL, NULL) == ERROR_SUCCESS
-                      && RetiredProfile(last, from) && UserCanWrite(app);
+                      && RetiredProfile(last, from) && MayAdopt(app, from);
     if (retired || (empty && LastProfile(key, profile, last, MAX_PATH) && CopyPath(from, MAX_PATH, last)))
     {
         /* its VLC still runs: a copy of a library being written could be torn
@@ -560,6 +618,7 @@ static void CarryOverSettings(void)
     }
     NoteProfile(key, profile);
     RegCloseKey(key);
+    return HasSettings(profile) || ExistsIn(profile, L"ml\\ml.db");
 }
 
 /* The interface language is kept in the profile (portable\language: an ISO
@@ -680,12 +739,12 @@ int WINAPI WinMain( HINSTANCE hInstance, HINSTANCE hPrevInstance,
         return 0;
     }
     /* The installer too, when it set the profile of this copy aside: what a
-     * first start does with it */
+     * first start does with it. 1: this user has no settings after it */
     if (argc == 2 && wcscmp (wargv[1], L"--adopt-profile") == 0)
     {
-        CarryOverSettings ();
+        const BOOL settings = CarryOverSettings ();
         LocalFree (wargv);
-        return 0;
+        return settings ? 0 : 1;
     }
 
     char *argv[argc + 3];

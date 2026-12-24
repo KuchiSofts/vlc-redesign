@@ -3933,23 +3933,22 @@ begin
   Result := FileExists(Dir + 'vlcrc') or FileExists(Dir + 'vlc\vlc-qt-interface.ini') or FileExists(Dir + 'ml\ml.db');
 end;
 
-{ Whether vlc.exe will copy portable\ of a folder into the profile of the
-  user who started Setup (RetireProfile): the rules of CarryOverSettings
-  (bin/winvlc.c), asked as that user: no settings in %APPDATA%, a copy they
-  started, a folder they can change }
+{ Whether portable\ of a folder may go to the user who started Setup, asked as
+  that user: no settings in %APPDATA%, and a copy they started. For what the
+  pages show; vlc.exe, once it is in place, looks at the rights as well, and
+  when it says no, KeepChoices writes what was off. }
 function UserTakesOver(Dir: String): Boolean;
 var
-  Own, Probe: String;
+  Own: String;
   Code: Integer;
 begin
   Own := 'if exist "%APPDATA%\{#AppName}\';
-  Probe := '"' + AddBackslash(Dir) + 'setup-write-test"';
   Result := ExecAsOriginalUser(ExpandConstant('{sys}\cmd.exe'), '/d /s /c "(' + Own + 'vlcrc" exit 1) & (' +
               Own + 'vlc\vlc-qt-interface.ini" exit 1) & (' + Own + 'ml\ml.db" exit 1) & "' +
               ExpandConstant('{sys}\reg.exe') + '" query "HKCU\' + PROFILES + '" /v "' + AddBackslash(Dir) +
-              'portable" >nul 2>&1 && (type nul >' + Probe + ') && del ' + Probe + '"',
+              'portable" >nul 2>&1"',
               '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0);
-  Log(Format('The settings in %s\portable go to the user: %s', [Dir, BoolText(Result)]));
+  Log(Format('The settings in %s\portable may go to the user: %s', [Dir, BoolText(Result)]));
 end;
 
 { The profile whose choices the app starts with: the one of ProfileDirOf,
@@ -4170,6 +4169,35 @@ begin
             (GetIniString('interface', 'right-to-left', '', SettingsFile(CHOICES_FILE)) <> '');
 end;
 
+procedure NewChoicesFile(FileName: String);
+begin
+  { (%APPDATA%\VLC Redesign of an install for everyone: made here) }
+  ForceDirectories(ExtractFileDir(FileName));
+  if not FileExists(FileName) then
+    SaveStringToFile(FileName, '; The answers of {#AppName} Setup (its Privacy and Layout pages). {#AppName}' + #13#10 +
+                     '; puts them into its settings at its next start, then deletes this file.' + #13#10 +
+                     '[privacy]' + #13#10, False);
+end;
+
+{ The profile that the pages showed did not go to the user: its language, and
+  what was off, unless the user chose otherwise here }
+procedure KeepChoices(Language: String; Updates, Subtitles: Boolean);
+var
+  FileName: String;
+begin
+  FileName := ProfileFile(CHOICES_FILE);
+  NewChoicesFile(FileName);
+  if not Updates and (GetIniString('privacy', 'update-check', '', FileName) = '') then
+    SetIniString('privacy', 'update-check', 'false', FileName);
+  if not Subtitles and (GetIniString('privacy', 'subtitle-search', '', FileName) = '') then
+    SetIniString('privacy', 'subtitle-search', 'false', FileName);
+  { (one of the list, never the text of the file) }
+  if (AppLanguageIndex(Language) >= 0) and not FileExists(ProfileFile(LANGUAGE_FILE)) then
+    SaveStringToFile(ProfileFile(LANGUAGE_FILE), AppLanguageCodes[AppLanguageIndex(Language)], False);
+  Log('Privacy: the settings stay where they were; update check ' + BoolText(Updates) + ', online subtitles ' +
+      BoolText(Subtitles));
+end;
+
 { After the files are in place: the answers, for the app's next start (see
   the top). Those of the page where it was shown: all of them for a new
   profile, what was changed for one with settings. Otherwise (a silent
@@ -4218,12 +4246,7 @@ begin
     end;
   end;
   FileName := ProfileFile(CHOICES_FILE);
-  { (%APPDATA%\VLC Redesign of an install for everyone: made here) }
-  ForceDirectories(ExtractFileDir(FileName));
-  if not FileExists(FileName) then
-    SaveStringToFile(FileName, '; The answers of {#AppName} Setup (its Privacy and Layout pages). {#AppName}' + #13#10 +
-                     '; puts them into its settings at its next start, then deletes this file.' + #13#10 +
-                     '[privacy]' + #13#10, False);
+  NewChoicesFile(FileName);
   if WriteUpdates then
     SetIniString('privacy', 'update-check', BoolText(Updates), FileName);
   if WriteSubtitles then
@@ -5651,12 +5674,14 @@ end;
   profile again and never deleted (another user of the PC may need it):
   portable-shared, then portable-shared-2... vlc.exe, as the user who started
   Setup, copies the last one into the user's own when that has no settings; it
-  does the same at the first start of any other user (CarryOverSettings). }
-procedure RetireProfile();
+  does the same at the first start of any other user (CarryOverSettings).
+  False when that user has no settings after it. }
+function RetireProfile(): Boolean;
 var
   Old, Aside: String;
   I, Code: Integer;
 begin
+  Result := True;
   Old := ExpandConstant('{app}\portable');
   if not DirExists(Old) then
     Exit;
@@ -5675,6 +5700,7 @@ begin
   if not ExecAsOriginalUser(AppExe(), '--adopt-profile', '', SW_HIDE, ewWaitUntilTerminated, Code) then
     Code := -1;
   Log(Format('The profile %s set aside as %s, offered to the user: %d', [Old, Aside, Code]));
+  Result := Code = 0;
 end;
 
 { The answers, into the profile of the user who started Setup, by that user
@@ -5710,6 +5736,9 @@ end;
 { The profile as the app is to find it. Once: before VLC opens again ([Run]
   comes before ssPostInstall), or after the installation }
 procedure FinishProfile();
+var
+  Shown, Updates, Subtitles: Boolean;
+  Language: AnsiString;
 begin
   if ProfileDone then
     Exit;
@@ -5722,8 +5751,19 @@ begin
   SaveLanguage();
   SaveChoices();
   GiveAnswersToUser();
-  if IsAdminInstallMode and Registers() then
-    RetireProfile();
+  if not IsAdminInstallMode or not Registers() then
+    Exit;
+  { (read before it is set aside) }
+  Shown := SettingsFile('') <> ProfileFile('');
+  Updates := VlcrcValue('redesign-update-check') <> '0';
+  Subtitles := CompareText(InterfaceValue('redesign', 'subtitle-auto-search'), 'false') <> 0;
+  if not LoadStringFromFile(SettingsFile(LANGUAGE_FILE), Language) then
+    Language := '';
+  if not RetireProfile() and Shown then
+  begin
+    KeepChoices(Trim(String(Language)), Updates, Subtitles);
+    GiveAnswersToUser();
+  end;
 end;
 
 function ReopensNow(): Boolean;

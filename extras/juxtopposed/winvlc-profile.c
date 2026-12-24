@@ -146,7 +146,7 @@ static void Starts(const char *what, const char *wanted)
     const char *mark = strncmp(got, MARK, strlen(MARK)) == 0 ? got + strlen(MARK) : got;
     Path(path, L"new\\portable\\lua\\intf\\luaintf.lua");
     const BOOL script = GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES;
-    const BOOL good = code == 0 && strcmp(mark, wanted) == 0 && script == (wanted[0] != '\0');
+    const BOOL good = code == (wanted[0] == '\0') && strcmp(mark, wanted) == 0 && script == (wanted[0] != '\0');
     printf("%s: %s: \"%s\"%s, exit code %lu\n", good ? "ok" : "FAIL", what, mark, script ? " with its script" : "", code);
     failed += !good;
 }
@@ -190,16 +190,16 @@ static void Profile(const char *what, BOOL wanted)
     failed += got != wanted;
 }
 
-/* Who may change new\ itself, not what is in it */
-static void Protect(BOOL on)
+/* Who may change a file or folder itself, not what is in it already */
+#define ADMINS_ONLY L"D:P(A;;FA;;;BA)(A;;0x1200a9;;;WD)"
+#define EVERYONE L"D:P(A;OICI;FA;;;WD)"
+static void Protect(const wchar_t *name, const wchar_t *rights)
 {
-    wchar_t app[MAX_PATH];
+    wchar_t path[MAX_PATH];
     PSECURITY_DESCRIPTOR security;
-    Path(app, L"new");
-    if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(on ? L"D:P(A;;FA;;;BA)(A;;0x1200a9;;;WD)"
-                                                                 : L"D:P(A;OICI;FA;;;WD)",
-                                                              SDDL_REVISION_1, &security, NULL)
-     || !SetFileSecurityW(app, DACL_SECURITY_INFORMATION, security))
+    Path(path, name);
+    if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(rights, SDDL_REVISION_1, &security, NULL)
+     || !SetFileSecurityW(path, DACL_SECURITY_INFORMATION, security))
         exit(2);
     LocalFree(security);
 }
@@ -214,7 +214,7 @@ static void Adopts(const char *what, const char *wanted, BOOL protected)
     GetModuleFileNameW(NULL, self, MAX_PATH);
     if (!CopyFileW(self, copy, FALSE))
         exit(2);
-    Protect(protected);
+    Protect(L"new", protected ? ADMINS_ONLY : EVERYONE);
     swprintf(command, MAX_PATH + 16, L"\"%ls\" start", copy);
     STARTUPINFOW info = { .cb = sizeof(info) };
     PROCESS_INFORMATION process;
@@ -225,7 +225,7 @@ static void Adopts(const char *what, const char *wanted, BOOL protected)
     GetExitCodeProcess(process.hProcess, &code);
     CloseHandle(process.hThread);
     CloseHandle(process.hProcess);
-    Protect(FALSE);
+    Protect(L"new", EVERYONE);
     Path(path, L"appdata\\VLC Redesign\\vlcrc");
     FILE *file = _wfopen(path, L"rb");
     if (file != NULL)
@@ -237,7 +237,7 @@ static void Adopts(const char *what, const char *wanted, BOOL protected)
     }
     Path(path, L"new\\portable-shared\\vlcrc");
     const BOOL kept = GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES;
-    const BOOL good = code == 0 && strcmp(got, wanted) == 0 && kept;
+    const BOOL good = code == (wanted[0] == '\0') && strcmp(got, wanted) == 0 && kept;
     printf("%s: %s: \"%s\"%s, exit code %lu\n", good ? "ok" : "FAIL", what, got, kept ? "" : ", the one set aside is gone", code);
     failed += !good;
 }
@@ -286,8 +286,7 @@ int wmain(int argc, wchar_t **argv)
         if (RegOverridePredefKey(HKEY_CURRENT_USER, user) != ERROR_SUCCESS
          || RegOverridePredefKey(HKEY_LOCAL_MACHINE, machine) != ERROR_SUCCESS)
             return 3;
-        CarryOverSettings();
-        return 0;
+        return CarryOverSettings() ? 0 : 1;
     }
 
     wchar_t temp[MAX_PATH], folder[MAX_PATH], name[64];
@@ -405,9 +404,24 @@ int wmain(int argc, wchar_t **argv)
     Put(L"new\\portable-shared-2\\vlcrc", MARK "later\n");
     Adopts("another user, and a later one set aside", MARK "later", FALSE);
 
+    /* a program folder that only an administrator can change */
     SetAside();
     NoteOf(L"new\\portable");
-    Adopts("a folder that only an administrator can change", "", TRUE);
+    Adopts("Program Files, a profile no other user can write to (no UAC)", MARK "aside", TRUE);
+    static const struct { const char *what; const wchar_t *name, *rights; } open_to_all[] = {
+        { "Program Files, a profile every user can write to (0.3.1)", L"new\\portable-shared", EVERYONE },
+        { "the same, writable and not deletable", L"new\\portable-shared", L"D:P(A;;FA;;;BA)(A;;0x1201bf;;;BU)(A;;0x1200a9;;;WD)" },
+        { "the same, new files alone", L"new\\portable-shared", L"D:P(A;;FA;;;BA)(A;;0x1200ab;;;WD)" },
+        { "the same, its settings alone", L"new\\portable-shared\\vlcrc", EVERYONE },
+    };
+    for (size_t i = 0; i < sizeof(open_to_all) / sizeof(open_to_all[0]); i++)
+    {
+        SetAside();
+        NoteOf(L"new\\portable");
+        Protect(open_to_all[i].name, open_to_all[i].rights);
+        Adopts(open_to_all[i].what, "", TRUE);
+        Protect(open_to_all[i].name, EVERYONE);
+    }
     SetAside();
     NoteOf(L"new\\portable");
     Put(L"appdata\\VLC Redesign\\vlcrc", MARK "there\n");

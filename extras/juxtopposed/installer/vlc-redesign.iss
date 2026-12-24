@@ -5807,7 +5807,11 @@ begin
     { The shortcuts and the file types were written anew: again in the color
       a theme gave the logo (nothing to do without one) }
     if IsAdminInstallMode then
+    begin
+      { started with /ALLUSERS, no Setup of the user's own is there to do it }
+      RemoveOwnEntry();
       Exec(ExpandConstant('{app}\vlc-redesign-update.exe'), '--icons-shared', '', SW_HIDE, ewWaitUntilTerminated, Code);
+    end;
     ExecAsOriginalUser(ExpandConstant('{app}\vlc-redesign-update.exe'), '--icons', '', SW_HIDE, ewNoWait, Code);
     { Windows may check a new program for seconds the first time it runs
       (up to 10 s measured): let it check VLC and its helpers now, hidden

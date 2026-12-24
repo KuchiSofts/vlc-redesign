@@ -124,8 +124,20 @@ void VLCSystray::handleClick(
     {
     case QSystemTrayIcon::Trigger:
     case QSystemTrayIcon::DoubleClick:
-        toggleUpdateMenu();
+    {
+#ifndef Q_OS_MACOS // (there a click opens the menu)
+        /* A double click comes as Trigger then DoubleClick, or as two
+         * Triggers (StatusNotifierItem): it ends with the window shown */
+        const bool again = m_lastClick.isValid()
+                           && !m_lastClick.hasExpired( QApplication::doubleClickInterval() );
+        m_lastClick.start();
+        if( again || reason == QSystemTrayIcon::DoubleClick )
+            showUpdateMenu();
+        else
+            toggleUpdateMenu();
+#endif
         break;
+    }
     case QSystemTrayIcon::MiddleClick:
         if (PlaylistController* const playlistController = m_intf->p_mainPlaylistController)
             playlistController->togglePlayPause();

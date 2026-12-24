@@ -410,12 +410,14 @@ Column {
 
             // "Rescan plugins" ends Smooth Playback in the design (not on
             // macOS: the cache is in the signed app, made with it; the row of
-            // the process priority is not on Linux)
+            // the process priority is not on Linux, where the folder of the
+            // plugins is often read-only)
             Loader {
                 width: parent.width
                 active: parent.visible && root.category === "performance" && root.search.length === 0
                         && root.filterMode !== "advanced" && model.key === (Qt.platform.os === "windows" ? "redesign/process-priority" : "drop-late-frames")
                         && Qt.platform.os !== "osx" && Qt.platform.os !== "macos"
+                        && root.settingsModel.canRescanPlugins
                 sourceComponent: SettingsActionRow {
                     width: root.width
                     label: qsTr("Rescan plugins")

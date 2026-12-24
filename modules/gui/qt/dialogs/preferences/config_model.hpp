@@ -42,6 +42,8 @@ class ConfigModel : public QAbstractListModel
     Q_PROPERTY(bool dirty READ dirty NOTIFY dirtyChanged)
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
     // While the plugins are scanned again ("Rescan plugins"): its button says so
+    // Whether it can write its cache, known on Linux (not in a package of the system, an AppImage, a Flatpak)
+    Q_PROPERTY(bool canRescanPlugins READ canRescanPlugins CONSTANT)
     Q_PROPERTY(bool rescanningPlugins READ rescanningPlugins NOTIFY rescanningPluginsChanged)
     Q_PROPERTY(QStringList categories READ categories NOTIFY categoriesChanged)
     // Changes with every staged value: for the bindings reading valueFor()
@@ -95,6 +97,7 @@ public:
     Q_INVOKABLE QString displayPath(const QString &path) const;
     // Regenerates the cache of the plugins (vlc-cache-gen) for the next start
     Q_INVOKABLE bool rescanPlugins();
+    bool canRescanPlugins() const;
     bool rescanningPlugins() const { return m_rescanningPlugins; }
     // The folder of vlcrc in the file manager
     Q_INVOKABLE bool openConfigFolder();

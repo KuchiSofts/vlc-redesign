@@ -120,6 +120,15 @@ void ConfigModel::setRescanningPlugins(bool rescanning)
     emit rescanningPluginsChanged();
 }
 
+bool ConfigModel::canRescanPlugins() const
+{
+#ifdef __linux__
+    return QFileInfo(sysPath(VLC_PKG_LIB_DIR, "plugins")).isWritable();
+#else
+    return true;
+#endif
+}
+
 bool ConfigModel::rescanPlugins()
 {
     if (m_rescanningPlugins)

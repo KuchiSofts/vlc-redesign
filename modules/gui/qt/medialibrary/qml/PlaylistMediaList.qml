@@ -77,6 +77,8 @@ MainViewLoader {
     property var _currentView: currentItem
 
     property int _deleteRequest: 0
+    // the playlists deleted here: their rows are shown a little longer
+    property var _deletedIds: []
 
     //---------------------------------------------------------------------------------------------
     // Signals
@@ -216,13 +218,16 @@ MainViewLoader {
 
         const model = root.model
         const request = ++_deleteRequest
-        // (the ids of the rows not loaded too)
+        // (the playlists shown, and the ids of the rows not loaded)
         model.getData(root.selectionModel.selectedIndexes, (dataList) => {
             // asked once for a key pressed again meanwhile
             if (request !== root._deleteRequest)
                 return
-            // (a row that failed to load has no id)
-            const items = dataList.map(data => data.id).filter(id => !!id)
+            // (a row that failed to load has no id, an uncertain one may
+            // be a playlist not selected)
+            const items = dataList.filter(data => !!data.id && !data.uncertain
+                                                  && !root._deletedIds.includes(String(data.id)))
+                                  .map(data => data.id)
             if (items.length === 0)
                 return
             // asked even with the error dialogs turned off: nothing undoes it
@@ -230,8 +235,9 @@ MainViewLoader {
                                                     "Do you really want to delete the selected playlists?",
                                                     items.length),
                                                qsTr("Delete playlist", "Delete playlists", items.length), true,
-                                               qsTr("Delete"), qsTr("Cancel")) && model) {
-                model.deletePlaylists(items)
+                                               qsTr("Delete"), qsTr("Cancel")) && model
+                    && model.deletePlaylists(items)) {
+                root._deletedIds = root._deletedIds.concat(items.map(id => String(id)))
                 // a deleted playlist goes from the sidebar too
                 for (const id of items)
                     if (sidebarPins.isPinnedPlaylist(String(id)))

@@ -288,7 +288,8 @@ Widgets.RedesignContextMenu {
         if (dataList.length !== 1)
             return false
 
-        if (!(role in dataList[0]))
+        // (they open the deletions: never by a row that may be another item)
+        if (!(role in dataList[0]) || dataList[0].uncertain)
             return false
 
         return (dataList[0][role] === expected)
@@ -373,8 +374,9 @@ Widgets.RedesignContextMenu {
     function _mlIDList(dataList, role = root.idDataRole) {
         const idList = []
         for (let i in dataList) {
-            console.assert(dataList[i][role] !== undefined)
-            idList.push(dataList[i][role])
+            // (a row that failed to load has none)
+            if (dataList[i][role] !== undefined)
+                idList.push(dataList[i][role])
         }
 
         return idList

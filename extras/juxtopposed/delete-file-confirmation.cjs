@@ -73,10 +73,11 @@ test("deleting playlists asks once and takes the ones not loaded too", () => {
     let asked = 0
     const root = {
         _deleteRequest: 0,
+        _deletedIds: [],
         selectionModel: { hasSelection: true, selectedIndexes: [{ row: 0 }, { row: 1 }, { row: 500 }] },
         model: {
             getData: (indexes, callback) => answers.push(callback),
-            deletePlaylists: ids => deleted.push([...ids])
+            deletePlaylists: ids => { deleted.push([...ids]); return true }
         }
     }
     // (in QML the function sees the properties of the page by their name)
@@ -93,6 +94,15 @@ test("deleting playlists asks once and takes the ones not loaded too", () => {
         answer([{ id: 1 }, {}, { id: 501 }])
     assert.equal(asked, 1)
     assert.deepEqual(deleted, [[1, 501]])
+
+    // the row of a playlist just deleted is still shown, and the database
+    // already holds another one at a row not loaded: neither is deleted
+    deletePlaylists()
+    answers.pop()([{ id: 1 }, { id: 2 }, { id: 502, uncertain: true }])
+    assert.deepEqual(deleted, [[1, 501], [2]])
+    deletePlaylists()
+    answers.pop()([{ id: 1 }, { id: 502, uncertain: true }])
+    assert.equal(asked, 2)
 })
 
 test("a library refresh during the trash prompt keeps the original media and path", () => {

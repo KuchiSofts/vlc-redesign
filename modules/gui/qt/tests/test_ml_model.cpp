@@ -27,6 +27,7 @@
 #include <vector>
 
 #include <QCoreApplication>
+#include <QJSEngine>
 #include <QTest>
 
 struct vlc_medialibrary_t;
@@ -45,11 +46,27 @@ public:
         return QVariant::fromValue(item->getId());
     }
 
+    QHash<int, QByteArray> roleNames() const override
+    {
+        return { { Qt::UserRole, QByteArrayLiteral("id") } };
+    }
+
     void appendRange(int64_t min, int64_t max)
     {
         for (int64_t i = min; i <= max; ++i)
             m_items.emplace_back(i, VLC_ML_PARENT_UNKNOWN);
         emit resetRequested();
+    }
+
+    void appendToDatabase(int64_t id)
+    {
+        m_items.emplace_back(id, VLC_ML_PARENT_UNKNOWN);
+    }
+
+    // the database only: its event comes later
+    void removeFromDatabase(size_t position)
+    {
+        m_items.erase(m_items.begin() + position);
     }
 
     void updateItem(size_t position, int64_t id)
@@ -91,7 +108,7 @@ protected:
             uint32_t count = queryParams->i_nbResults;
             size_t maxIndex = std::min(
                 static_cast<size_t>(offset + count),
-                m_mlTestModel.m_items.size() - 1);
+                m_mlTestModel.m_items.size()) - 1;
             std::vector<std::unique_ptr<MLItem>> ret;
             for (size_t i = offset; i <= maxIndex; ++i) {
                 ret.emplace_back(std::make_unique<MLItem>(m_mlTestModel.m_items[i]));
@@ -206,6 +223,44 @@ private slots:
         const int mid = (low + high) / 2;
         m_model->getIndexFromId2(MLItemId{mid, VLC_ML_PARENT_UNKNOWN}, cb);
         QCOMPARE(row, mid - 1);
+    }
+
+    // a change of the database not shown yet: the rows loaded give the items
+    // shown, the others are said uncertain, in the order asked
+    void testGetDataGivesShownItems()
+    {
+        QJSEngine engine;
+        QJSEngine::setObjectOwnership(m_model.get(), QJSEngine::CppOwnership);
+        const QJSValue model = engine.newQObject(m_model.get());
+
+        m_model->appendRange(1, 300);
+        m_model->componentComplete();
+        QVERIFY(QTest::qWaitFor([this] () { return !m_model->loading(); }));
+        QCOMPARE(m_model->getLoadedCount(), 100u);
+
+        const auto ask = [&](const QVector<int>& rows) {
+            const QJSValue answer = engine.evaluate(QStringLiteral(
+                "(function() { const a = { text: '' };"
+                " a.fill = data => { a.text = data.map(d => (d.id ? d.id.toString() : 'none')"
+                                                          " + (d.uncertain ? '?' : '')).join() };"
+                " return a })()"));
+            m_model->getDataFlat(rows, answer.property(QStringLiteral("fill")));
+            if (!QTest::qWaitFor([&]() { return !answer.property(QStringLiteral("text")).toString().isEmpty(); }))
+                return QString();
+            return answer.property(QStringLiteral("text")).toString().remove(QStringLiteral("UNKNOWN - "));
+        };
+
+        QCOMPARE(ask({250, 1, 0}), QStringLiteral("251,2,1"));
+
+        m_model->removeFromDatabase(0);
+        QCOMPARE(m_model->getCount(), 300u);
+        QCOMPARE(ask({0}), QStringLiteral("1"));
+        QCOMPARE(ask({250, 1, 0}), QStringLiteral("252?,2,1"));
+        QCOMPARE(ask({299, 99}), QStringLiteral("none,100"));
+
+        // as many rows, but not the ones shown
+        m_model->appendToDatabase(301);
+        QCOMPARE(ask({250, 1}), QStringLiteral("252?,2"));
     }
 
 private:

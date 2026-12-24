@@ -113,7 +113,7 @@ Widgets.RedesignContextMenu {
     property SidebarItems sidebarPins: SidebarItems {}
 
     function _ids(dataList) {
-        return dataList.map(data => data.id)
+        return dataList.map(data => data.id).filter(id => !!id)
     }
 
     function _allFavorite(dataList) {

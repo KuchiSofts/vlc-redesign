@@ -1382,9 +1382,6 @@ void NavigationBarContextMenu::popup(int index, const QPoint& pos, bool setFirst
     assert(m_ctx);
     assert(m_model);
 
-    QMenu *menu = newMenu();
-    assert(menu);
-
     const auto modelIndex = m_model->index(index, 0);
     assert(modelIndex.isValid());
 
@@ -1395,6 +1392,9 @@ void NavigationBarContextMenu::popup(int index, const QPoint& pos, bool setFirst
         emit pageRequested(m_model->data(modelIndex, NavigationModel::URI).toStringList());
         return;
     }
+
+    QMenu *menu = newMenu();
+    assert(menu);
 
     populateMenuForChildren(menu, children, setFirstActionAsActive);
 

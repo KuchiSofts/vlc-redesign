@@ -109,6 +109,7 @@ void ControlListFilter::setPlayer(PlayerController * player)
         connect(player, &PlayerController::hasMenuChanged,           this, &ControlListFilter::invalidateFilter);
         connect(player, &PlayerController::hasChaptersChanged,       this, &ControlListFilter::invalidateFilter);
         connect(player, &PlayerController::hasTitlesChanged,         this, &ControlListFilter::invalidateFilter);
+        connect(player, &PlayerController::hasProgramsChanged,       this, &ControlListFilter::invalidateFilter);
     }
 
     invalidate();

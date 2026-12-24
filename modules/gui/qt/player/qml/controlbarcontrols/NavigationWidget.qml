@@ -26,6 +26,7 @@ import VLC.MainInterface
 import VLC.Widgets as Widgets
 import VLC.Style
 import VLC.Player
+import VLC.Util
 
 Templates.Pane {
     id: root
@@ -72,9 +73,7 @@ Templates.Pane {
 
         _applyItem(loader, item)
 
-        item.requestLockUnlockAutoHide.connect(loader, function(lock) {
-            controlLayout.requestLockUnlockAutoHide(lock)
-        })
+        Helpers.relayLocks(item, root.requestLockUnlockAutoHide)
     }
 
     // Children

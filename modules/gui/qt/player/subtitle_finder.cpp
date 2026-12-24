@@ -25,6 +25,7 @@
 #include <QThread>
 #include <QUrl>
 
+#include <algorithm>
 #include <memory>
 
 #include <vlc_common.h>
@@ -421,67 +422,121 @@ void SubtitleFinder::attachFolderFile(const QString &path, bool alongside)
     const QString uri = QUrl::fromLocalFile(path).toString(QUrl::FullyEncoded);
     if (recordSource(uri, QStringLiteral("file"), QFileInfo(path).fileName()))
         emit sourcesChanged();
-    m_selectHash = mrlHash(uri);
-    m_selectAlongside = alongside;
+    selectOnceListed(uri, alongside);
     m_player->AddAssociatedMedia(SPU_ES, uri, !alongside, false, false);
 }
 
 // VLC shows a subtitle added to a media only when none is (b_forced), so
-// the track of the file is selected once it is listed
-void SubtitleFinder::selectAdded()
+// the track of the file is selected once it is listed (selectAdded)
+void SubtitleFinder::selectOnceListed(const QString &uri, bool alongside)
 {
-    if (m_selectHash.isEmpty())
-        return;
-    const QByteArray prefix = m_selectHash.toLatin1() + '/';
-    vlc_player_t *player = m_intf->p_player;
-    vlc_player_Lock(player);
-    const size_t count = vlc_player_GetSubtitleTrackCount(player);
+    // (those before it are done, one that never came too)
+    if (std::any_of(m_added.cbegin(), m_added.cend(), [](const AddedFile &file) { return file.listed; }))
+        m_added.clear();
+    m_added.append({ mrlHash(uri), alongside, false });
+}
+
+// The track of a file, by the hash of its MRL (the player is locked)
+static const struct vlc_player_track *trackOf(vlc_player_t *player, const QString &hash)
+{
+    const QByteArray prefix = hash.toLatin1() + '/';
+    const size_t count = hash.isEmpty() ? 0 : vlc_player_GetSubtitleTrackCount(player);
     for (size_t i = 0; i < count; ++i)
     {
         const struct vlc_player_track *track = vlc_player_GetSubtitleTrackAt(player, i);
         const char *id = track ? vlc_es_id_GetStrId(track->es_id) : nullptr;
         if (id && !strncmp(id, prefix.constData(), size_t(prefix.size())))
-        {
-            const bool alongside = m_selectAlongside;
-            if (!track->selected)
-                vlc_player_SelectEsId(player, track->es_id, alongside ? VLC_PLAYER_SELECT_SIMULTANEOUS
-                                                                      : VLC_PLAYER_SELECT_EXCLUSIVE);
-            m_selectHash.clear();
-            m_selectAlongside = false;
-            // the default subtitle shown (alone): the secondary one with it
-            if (!alongside)
-            {
-                const quint64 revision = m_revision;
-                QMetaObject::invokeMethod(this, [this, revision]() {
-                    if (revision == m_revision)
-                        ensureSecondary();
-                }, Qt::QueuedConnection);
-            }
-            break;
-        }
+            return track;
     }
-    vlc_player_Unlock(player);
+    return nullptr;
+}
+
+// The track shown with the primary one (the player is locked). A primary one
+// selected just now is not marked as selected yet: named here, it is not
+// replaced by the one shown before it.
+static void selectAlongside(vlc_player_t *player, const struct vlc_player_track *track,
+                            const struct vlc_player_track *primary)
+{
+    if (primary == track)
+        return;
+    if (primary)
+    {
+        vlc_es_id_t *const ids[] = { track->es_id, primary->es_id, nullptr };
+        vlc_player_SelectEsIdList(player, SPU_ES, ids);
+    }
+    else if (!track->selected)
+        vlc_player_SelectEsId(player, track->es_id, VLC_PLAYER_SELECT_SIMULTANEOUS);
+}
+
+void SubtitleFinder::selectAdded()
+{
+    vlc_player_t *player = m_intf->p_player;
+    vlc_player_locker lock{ player };
+    const struct vlc_player_track *primary = nullptr, *secondary = nullptr;
+    QString primaryHash;
+    bool newPrimary = false, newSecondary = false;
+    qsizetype last = -1;
+    for (qsizetype i = 0; i < m_added.size(); ++i)
+    {
+        AddedFile &file = m_added[i];
+        const struct vlc_player_track *track = trackOf(player, file.hash);
+        if (!track)
+            continue;
+        (file.alongside ? secondary : primary) = track;
+        if (!file.alongside)
+            primaryHash = file.hash;
+        if (!file.listed)
+        {
+            (file.alongside ? newSecondary : newPrimary) = true;
+            last = i;
+        }
+        file.listed = true;
+    }
+    if (last < 0)
+        return;
+    // VLC opens the files in their order: one before the last listed that is
+    // not listed itself could not be opened, nothing waits for it
+    for (qsizetype i = last - 1; i >= 0; --i)
+        if (!m_added[i].listed)
+        {
+            const QString hash = m_added.takeAt(i).hash;
+            m_folderSubtitles.removeIf([&hash](const FolderSubtitle &file) {
+                return mrlHash(QUrl::fromLocalFile(file.path).toString(QUrl::FullyEncoded)) == hash;
+            });
+        }
+    if (newPrimary && !primary->selected)
+        vlc_player_SelectEsId(player, primary->es_id, VLC_PLAYER_SELECT_EXCLUSIVE);
+    if (secondary && (newPrimary || newSecondary))
+        selectAlongside(player, secondary, primary);
+    const bool waiting = std::any_of(m_added.cbegin(), m_added.cend(),
+                                     [](const AddedFile &file) { return !file.listed; });
+    if (!waiting)
+        m_added.clear();
+    // the default subtitle shown (alone): the secondary one with it
+    if (newPrimary && !secondary && !waiting)
+    {
+        const quint64 revision = m_revision;
+        QMetaObject::invokeMethod(this, [this, revision, primaryHash]() {
+            if (revision == m_revision)
+                ensureSecondary(primaryHash);
+        }, Qt::QueuedConnection);
+    }
+}
+
+// The track of a local file (the player is locked): added by the finder (its
+// URL), or by the media library (a file linked to the media: VLC's MRL, which
+// escapes more)
+static const struct vlc_player_track *trackOfFile(vlc_player_t *player, const QString &file)
+{
+    const struct vlc_player_track *track =
+        trackOf(player, mrlHash(QUrl::fromLocalFile(file).toString(QUrl::FullyEncoded)));
+    return track ? track : trackOf(player, mrlHash(fileMrl(file)));
 }
 
 bool SubtitleFinder::hasTrackOf(const QString &file) const
 {
-    // added by the finder (its URL), or by the media library (a file linked
-    // to the media: VLC's MRL, which escapes more)
-    const QByteArray prefix = mrlHash(QUrl::fromLocalFile(file).toString(QUrl::FullyEncoded)).toLatin1() + '/';
-    const QByteArray libraryPrefix = mrlHash(fileMrl(file)).toLatin1() + '/';
-    bool found = false;
-    vlc_player_t *player = m_intf->p_player;
-    vlc_player_Lock(player);
-    const size_t count = vlc_player_GetSubtitleTrackCount(player);
-    for (size_t i = 0; i < count && !found; ++i)
-    {
-        const struct vlc_player_track *track = vlc_player_GetSubtitleTrackAt(player, i);
-        const char *id = track ? vlc_es_id_GetStrId(track->es_id) : nullptr;
-        found = id && (!strncmp(id, prefix.constData(), size_t(prefix.size()))
-                       || !strncmp(id, libraryPrefix.constData(), size_t(libraryPrefix.size())));
-    }
-    vlc_player_Unlock(player);
-    return found;
+    vlc_player_locker lock{ m_intf->p_player };
+    return trackOfFile(m_intf->p_player, file) != nullptr;
 }
 
 bool SubtitleFinder::supported() const
@@ -515,8 +570,7 @@ void SubtitleFinder::onInputChanged(bool hasInput)
     m_queue.clear();
     m_loadingId.clear();
     m_loadedIds.clear();
-    m_selectHash.clear();
-    m_selectAlongside = false;
+    m_added.clear();
     m_titleResults.clear();
     // (a title search for the media before: its answer is dropped)
     ++m_titleRevision;
@@ -1057,13 +1111,14 @@ void SubtitleFinder::preferPrimaryFile(const QString &primary)
     vlc_player_Unlock(player);
 }
 
-// The secondary language shown too: a track of the media, else the best
-// subtitle found online
-void SubtitleFinder::ensureSecondary()
+// The secondary language shown too: a track of the media, else the file of
+// the video's own subtitle folder, else the best subtitle found online
+void SubtitleFinder::ensureSecondary(const QString &primaryHash)
 {
     const QString secondary = m_preferences->secondary();
     if (!m_preferences->showBoth() || secondary.isEmpty())
         return;
+    const QString file = folderSubtitle(secondary);
     vlc_player_t *player = m_intf->p_player;
     bool found = false;
     vlc_player_Lock(player);
@@ -1075,13 +1130,27 @@ void SubtitleFinder::ensureSecondary()
             && SubtitlePreferences::normalize(qfu(track->fmt.psz_language)) == secondary)
         {
             found = true;
-            if (!track->selected)
-                vlc_player_SelectEsId(player, track->es_id, VLC_PLAYER_SELECT_SIMULTANEOUS);
+            selectAlongside(player, track, trackOf(player, primaryHash));
         }
+    }
+    // the folder's file, listed already with no language ("Hebrew.srt")
+    if (const struct vlc_player_track *track = found || file.isEmpty() ? nullptr : trackOfFile(player, file))
+    {
+        found = true;
+        selectAlongside(player, track, trackOf(player, primaryHash));
     }
     vlc_player_Unlock(player);
     if (found)
         return;
+    // (not one on its way, added just before)
+    const QString hash = mrlHash(QUrl::fromLocalFile(file).toString(QUrl::FullyEncoded));
+    const bool added = std::any_of(m_added.cbegin(), m_added.cend(),
+                                   [&hash](const AddedFile &other) { return other.hash == hash; });
+    if (!added && !file.isEmpty())
+    {
+        attachFolderFile(file, true);
+        return;
+    }
     const QVariantMap best = m_search->bestOf(secondary);
     if (!best.isEmpty())
         loadAlongside(best.value(QStringLiteral("id")).toString());
@@ -1219,10 +1288,7 @@ void SubtitleFinder::attach(const QString &file, const QString &id, const QStrin
     }
     noteFile(uri, QStringLiteral("online"), release, provider);
     if (select)
-    {
-        m_selectHash = mrlHash(uri);
-        m_selectAlongside = alongside;
-    }
+        selectOnceListed(uri, alongside);
     // used: it stays in the cache (pruneCache goes by the time of the files)
     {
         QFile used(file);

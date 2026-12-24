@@ -15,6 +15,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Technical
+
+- Version 0.9.19 started.
+
 ## [0.9.18] · 2026-12-24
 
 An update release of the desktop apps (Android and the Samsung TV app stay at 0.9.17). A theme can give the logo a color

@@ -417,6 +417,15 @@ QString SubtitleFinder::folderSubtitle(const QString &language) const
     return hearingImpaired;
 }
 
+QString SubtitleFinder::folderLanguage(const QString &hash) const
+{
+    for (const FolderSubtitle &file : m_folderSubtitles)
+        if (hash == mrlHash(QUrl::fromLocalFile(file.path).toString(QUrl::FullyEncoded))
+            || hash == mrlHash(fileMrl(file.path)))
+            return file.language;
+    return {};
+}
+
 void SubtitleFinder::attachFolderFile(const QString &path, bool alongside)
 {
     const QString uri = QUrl::fromLocalFile(path).toString(QUrl::FullyEncoded);
@@ -675,7 +684,16 @@ void SubtitleFinder::onStarted()
         // sub-language); the secondary one too when both are shown
         if (rememberedLanguage != primary && local.contains(primary))
             preferPrimaryFile(primary);
-        bool needPrimary = rememberedLanguage != primary && !local.contains(primary);
+        // (played again, the only one in the default language is the folder's
+        // file added the first time: VLC does not show it by itself)
+        const QString primaryFile = folderSubtitle(primary);
+        const bool primaryListed = remembered.isEmpty() && local.count(primary) == 1
+            && !primaryFile.isEmpty() && hasTrackOf(primaryFile);
+        // (one in another language chosen for this media, listed: it stays)
+        const bool otherChosen = !remembered.isEmpty() && hasTrackOf(remembered[0])
+            && !(showBoth && rememberedLanguage == secondary);
+        bool needPrimary = rememberedLanguage != primary && !otherChosen
+            && (!local.contains(primary) || primaryListed);
         bool needSecondary = showBoth && rememberedLanguage != secondary && !local.contains(secondary);
         // the video's own subtitle folder ("Subs") has it: shown from there,
         // nothing searched for it (local files: whatever the online setting).
@@ -683,14 +701,13 @@ void SubtitleFinder::onStarted()
         QString primaryHash;
         if (needPrimary)
         {
-            const QString file = folderSubtitle(primary);
-            if (!file.isEmpty())
+            if (!primaryFile.isEmpty())
             {
                 msg_Dbg(m_intf, "subtitles: %s from the video's folder: %s", qtu(primary),
-                        qtu(QFileInfo(file).fileName()));
-                primaryHash = selectListed(m_intf->p_player, file);
+                        qtu(QFileInfo(primaryFile).fileName()));
+                primaryHash = selectListed(m_intf->p_player, primaryFile);
                 if (primaryHash.isEmpty())
-                    attachFolderFile(file, false);
+                    attachFolderFile(primaryFile, false);
                 needPrimary = false;
             }
         }
@@ -794,6 +811,13 @@ QStringList SubtitleFinder::localLanguages() const
         if (!language.isEmpty())
         {
             languages.append(language);
+            continue;
+        }
+        // (one of the video's own subtitle folder: its name says it)
+        const QString own = fromFile ? folderLanguage(QString::fromLatin1(id, 32)) : QString();
+        if (!own.isEmpty())
+        {
+            languages.append(own);
             continue;
         }
         // A file of the user's beside the video (or added to it) whose name

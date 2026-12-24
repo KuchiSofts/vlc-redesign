@@ -188,6 +188,9 @@ private:
     double lengthMinutes() const;
     // a file of the video's own subtitle folder in that language ("" if none)
     QString folderSubtitle(const QString &language) const;
+    // the language of the file of that folder with that hash of its MRL (""
+    // if none)
+    QString folderLanguage(const QString &hash) const;
     // that file added to the media and shown (alongside: with the one shown)
     void attachFolderFile(const QString &path, bool alongside);
     void cancelServiceCheck(const QString &id);

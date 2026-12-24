@@ -3233,10 +3233,45 @@ begin
   CloseProcesses(Pids, True);
 end;
 
+function VlcVersion(): String;
+var
+  Version: Int64;
+begin
+  Result := '';
+  if GetPackedVersion(ExpandConstant('{app}\vlc.exe'), Version) then
+    Result := VersionToStr(Version);
+end;
+
+{ The version of this Setup, written as VlcVersion does }
+function ThisVersion(): String;
+var
+  Version: Int64;
+begin
+  Result := '';
+  if StrToVersion('{#AppVersion}', Version) then
+    Result := VersionToStr(Version);
+end;
+
+{ A Setup was cut off, and nothing else (a small update, a copy from
+  elsewhere) changed the program since: vlc.exe is of a version that the
+  file "whole" names }
+function AsideIsWhole(Aside: String): Boolean;
+var
+  Lines: TArrayOfString;
+  I: Integer;
+begin
+  Result := False;
+  if DirExists(Aside + '\plugins') and LoadStringsFromFile(Aside + '\whole', Lines) then
+    for I := 0 to GetArrayLength(Lines) - 1 do
+      Result := Result or ((Lines[I] <> '') and (Lines[I] = VlcVersion()));
+end;
+
 { The version before, whole, out of the way: a Setup that stops in the middle
   puts it back (PutBack). The file "whole" says that the folder holds all of
-  it: one that is there already is of a Setup cut off (the power), and what is
-  in place now is half of another version. False when a file is held. }
+  it, and which versions vlc.exe may be of then: the one set aside and those
+  of the Setups since. One that is there already is of a Setup cut off (the
+  power), and what is in place now is half of another version. False when a
+  file is held. }
 function SetAside(): Boolean;
 var
   App, Aside: String;
@@ -3244,7 +3279,9 @@ begin
   Result := True;
   App := ExpandConstant('{app}\');
   Aside := App + '{#Aside}';
-  if not (FileExists(Aside + '\whole') and DirExists(Aside + '\plugins')) then
+  if AsideIsWhole(Aside) then
+    SaveStringToFile(Aside + '\whole', ThisVersion() + #13#10, True)
+  else
   begin
     if not DirExists(App + 'plugins') then
       Exit;
@@ -3252,7 +3289,7 @@ begin
     DelTree(Aside, True, True, True);
     EndHelpers();
     Result := ForceDirectories(Aside) and CopyPrograms(App, Aside)
-              and SaveStringToFile(Aside + '\whole', '', False) and RenameRetry(App + 'plugins', Aside + '\plugins');
+              and SaveStringToFile(Aside + '\whole', VlcVersion() + #13#10 + ThisVersion() + #13#10, False) and RenameRetry(App + 'plugins', Aside + '\plugins');
     if not Result then
     begin
       Log('The version before could not be set aside');

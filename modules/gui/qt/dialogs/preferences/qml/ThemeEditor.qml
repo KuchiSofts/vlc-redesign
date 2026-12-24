@@ -1743,6 +1743,13 @@ Window {
                         }
                     }
                     ActionButton {
+                        text: qsTr("Logo")
+                        onClicked: {
+                            picker.role = "logo"
+                            picker.openWith(root.iconLogo)
+                        }
+                    }
+                    ActionButton {
                         text: qsTr("Background")
                         onClicked: {
                             picker.role = "logo-background"

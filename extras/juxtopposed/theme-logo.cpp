@@ -42,6 +42,9 @@ int main()
     CHECK(look("--logo: #fff; --logo-background: #6366f1; --logo-shape: circle; --logo-size: 50%;")
           == QLatin1String("ffffff-6366f1-c50"));
     CHECK(look("--logo-background: #191919; --logo-shape: none;") == QString());
+    CHECK(iconTile(parse(QStringLiteral(":root { --logo-background: #191919; --logo-shape: circle; }")))
+          == QLatin1String("191919-c76"));
+    CHECK(iconTile(parse(QStringLiteral(":root { --logo: #ffffff; }"))).isEmpty());
     // (one icon: not in the block of a scheme, where the editor could not change it)
     QList<Issue> schemes;
     CHECK(iconLook(parse(QStringLiteral(":root { --logo-background: #191919; } .dark { --logo-background: #ffffff; }"),

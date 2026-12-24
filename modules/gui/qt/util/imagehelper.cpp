@@ -89,18 +89,38 @@ QImage ImageHelper::loadSvgToImage(const QString &path, const QSize &size)
     return image;
 }
 
+// (a tile: "rrggbb-r76")
+QSize ImageHelper::logoSizeOnTile(const QSize &whole, const QString &tile)
+{
+    const double part = tile.mid(8).toInt() / 100.;
+    return tile.size() == 10 ? QSize(qRound(whole.width() * part), qRound(whole.height() * part)) : whole;
+}
+
+QImage ImageHelper::logoOnTile(const QImage &logo, const QSize &whole, const QString &tile)
+{
+    if (tile.size() != 10 || logo.isNull())
+        return logo;
+    QImage image(whole, QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::transparent);
+    QPainter painter(&image);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(QColor(QLatin1Char('#') + tile.left(6)));
+    const double radius = whole.width() * (tile.at(7) == QLatin1Char('c') ? .5 : tile.at(7) == QLatin1Char('r') ? .22 : 0);
+    painter.drawRoundedRect(QRectF(QPointF(0, 0), QSizeF(whole)), radius, radius);
+    painter.drawImage(QPointF((whole.width() - logo.width()) / 2., (whole.height() - logo.height()) / 2.), logo);
+    return image;
+}
+
 QIcon ImageHelper::loadLogoIcon(const QString &look)
 {
     QIcon icon;
-    // ("rrggbb" or "rrggbb-rrggbb-r76", drawn as logo-icons.c does)
-    const QStringList parts = look.split(QLatin1Char('-'));
-    const bool tile = parts.size() == 3 && parts[2].size() == 3;
-    const QChar shape = tile ? parts[2].at(0) : QChar();
-    const double part = tile ? parts[2].mid(1).toInt() / 100. : 1.;
+    // ("rrggbb" or "rrggbb-rrggbb-r76")
+    const QString tile = look.mid(7);
     QFile file(QStringLiteral(":/logo/vlc.svg"));
     if (!file.open(QFile::ReadOnly))
         return icon;
-    const QByteArray svg = file.readAll().replace("#D37918", (QLatin1Char('#') + parts[0]).toLatin1());
+    const QByteArray svg = file.readAll().replace("#D37918", (QLatin1Char('#') + look.left(6)).toLatin1());
     for (const int side : {16, 20, 24, 32, 40, 48, 64, 128, 256})
     {
         const auto svgHandler = QScopedPointer<QImageIOHandler>(createSvgImageIOHandler());
@@ -109,25 +129,11 @@ QIcon ImageHelper::loadLogoIcon(const QString &look)
         if (!svgHandler || !buffer.open(QBuffer::ReadOnly))
             break;
         svgHandler->setDevice(&buffer);
-        svgHandler->setOption(QImageIOHandler::ScaledSize, QSize(qRound(side * part), qRound(side * part)));
+        svgHandler->setOption(QImageIOHandler::ScaledSize, logoSizeOnTile(QSize(side, side), tile));
         QImage image;
         if (!svgHandler->canRead() || !svgHandler->read(&image))
             continue;
-        if (tile)
-        {
-            QImage whole(side, side, QImage::Format_ARGB32_Premultiplied);
-            whole.fill(Qt::transparent);
-            QPainter painter(&whole);
-            painter.setRenderHint(QPainter::Antialiasing);
-            painter.setPen(Qt::NoPen);
-            painter.setBrush(QColor(QLatin1Char('#') + parts[1]));
-            const double radius = shape == QLatin1Char('c') ? side / 2. : shape == QLatin1Char('r') ? side * .22 : 0;
-            painter.drawRoundedRect(QRectF(0, 0, side, side), radius, radius);
-            painter.drawImage(QPointF((side - image.width()) / 2., (side - image.height()) / 2.), image);
-            painter.end();
-            image = whole;
-        }
-        icon.addPixmap(QPixmap::fromImage(image));
+        icon.addPixmap(QPixmap::fromImage(logoOnTile(image, QSize(side, side), tile)));
     }
     return icon;
 }

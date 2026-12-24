@@ -27,9 +27,11 @@ import VLC.Util
 Image {
     id: root
 
-    // the logo of the design, in the color of the theme
-    readonly property url logoSource: Qt.colorEqual(VLCStyle.redesign.logoColor, "#D37918") ? "qrc:///redesign/logo.svg"
-        : SVGColorImage.colorize("qrc:///redesign/logo.svg").any({ "#D37918": VLCStyle.redesign.logoColor }).uri()
+    // the logo of the design, in the color of the theme and on its background
+    readonly property url logoSource: !VLCStyle.redesign.logoTile && Qt.colorEqual(VLCStyle.redesign.logoColor, "#D37918")
+        ? "qrc:///redesign/logo.svg"
+        : SVGColorImage.colorize("qrc:///redesign/logo.svg").any({ "#D37918": VLCStyle.redesign.logoColor })
+                       .tile(VLCStyle.redesign.logoTile).uri()
 
     sourceSize: Qt.size(VLCStyle.icon_normal, VLCStyle.icon_normal)
 

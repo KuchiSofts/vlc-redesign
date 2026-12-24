@@ -149,6 +149,8 @@ QColor apply(const QColor &color, const Scheme &scheme);
 // The app's icon of a theme as extras/juxtopposed/updater/logo-icons.c reads
 // it: "rrggbb", "rrggbb-rrggbb-r76", or nothing for the design's own
 QString iconLook(const Theme &theme);
+// what is behind its logo: "rrggbb-r76", or nothing
+QString iconTile(const Theme &theme);
 
 // A theme from its text: :root (both schemes), :root.dark / :root.light, or
 // @media (prefers-color-scheme: dark|light) { :root { } }; properties

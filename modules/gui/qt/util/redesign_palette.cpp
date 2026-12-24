@@ -1123,23 +1123,28 @@ QString withElementProperty(const QString &text, const QString &selector, const 
     return source;
 }
 
+QString iconTile(const Theme &theme)
+{
+    const IconTile &tile = theme.tile;
+    if (!tile.background.isValid() || tile.shape == QLatin1String("none"))
+        return QString();
+    const QChar shape = tile.shape.isEmpty() ? QLatin1Char('r') : tile.shape.at(0);
+    return QStringLiteral("%1-%2%3").arg(tile.background.name(QColor::HexRgb).mid(1), QString(shape),
+                                         QString::number(tile.size));
+}
+
 QString iconLook(const Theme &theme)
 {
     // (one icon for both schemes: the dark one's logo, the design's own)
     QColor logo = theme.dark.logo.isValid() ? theme.dark.logo : theme.light.logo;
     const QColor design(0xD3, 0x79, 0x18);
-    const IconTile &tile = theme.tile;
-    const bool plain = !tile.background.isValid() || tile.shape == QLatin1String("none");
+    const QString tile = iconTile(theme);
     if (!logo.isValid())
         logo = design;
-    if (plain && logo.rgb() == design.rgb())
+    if (tile.isEmpty() && logo.rgb() == design.rgb())
         return QString();
     const QString color = logo.name(QColor::HexRgb).mid(1);
-    if (plain)
-        return color;
-    const QChar shape = tile.shape.isEmpty() ? QLatin1Char('r') : tile.shape.at(0);
-    return QStringLiteral("%1-%2-%3%4").arg(color, tile.background.name(QColor::HexRgb).mid(1), QString(shape),
-                                            QString::number(tile.size));
+    return tile.isEmpty() ? color : color + QLatin1Char('-') + tile;
 }
 
 QString withProperty(const QString &text, const QString &property, const QString &value, const QString &scheme)

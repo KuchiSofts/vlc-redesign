@@ -42,6 +42,12 @@ public:
      * the system asks for */
     static QIcon loadLogoIcon(const QString& look);
 
+    /* what is behind the logo in the app's icon (RedesignPalette::iconTile),
+     * drawn as extras/juxtopposed/updater/logo-icons.c does: the size of the
+     * logo on it, and the logo drawn at that size on it (any thread) */
+    static QSize logoSizeOnTile(const QSize& whole, const QString& tile);
+    static QImage logoOnTile(const QImage& logo, const QSize& whole, const QString& tile);
+
     static class QImageIOHandler* createSvgImageIOHandler();
 };
 

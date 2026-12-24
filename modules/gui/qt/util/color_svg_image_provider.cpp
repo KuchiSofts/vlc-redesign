@@ -53,7 +53,7 @@ QPair<QByteArray, QColor> colorizeSvg(const QString &filename, const QList<QPair
 
     for (const auto& replacePair: replacements)
     {
-        if (replacePair.first == PATH_KEY)
+        if (replacePair.first == PATH_KEY || replacePair.first == TILE_KEY)
             continue;
         else if (replacePair.first == BACKGROUND_KEY)
         {
@@ -144,13 +144,20 @@ public:
                         scaledSize = m_requestedSize;
                     }
 
+                    QString tile;
+                    for (const auto& pair : m_replacements)
+                        if (pair.first == TILE_KEY)
+                            tile = pair.second;
+
                     if (!scaledSize.isEmpty())
-                        svgHandler->setOption(QImageIOHandler::ScaledSize, scaledSize);
+                        svgHandler->setOption(QImageIOHandler::ScaledSize, ImageHelper::logoSizeOnTile(scaledSize, tile));
 
                     if (data.second.isValid())
                         svgHandler->setOption(QImageIOHandler::BackgroundColor, data.second);
 
                     svgHandler->read(&image);
+                    if (!scaledSize.isEmpty())
+                        image = ImageHelper::logoOnTile(image, scaledSize, tile);
                 }
                 else
                 {
@@ -301,6 +308,13 @@ SVGColorImageBuilder* SVGColorImageBuilder::any(QVariantMap map)
 SVGColorImageBuilder* SVGColorImageBuilder::background(QColor bg)
 {
     m_query.addQueryItem(BACKGROUND_KEY, bg.name(QColor::HexArgb));
+    return this;
+}
+
+SVGColorImageBuilder* SVGColorImageBuilder::tile(const QString &look)
+{
+    if (!look.isEmpty())
+        m_query.addQueryItem(TILE_KEY, look);
     return this;
 }
 

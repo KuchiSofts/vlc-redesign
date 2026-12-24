@@ -230,6 +230,7 @@ and the uninstaller run in the language of the install.
 and library to `%APPDATA%\VLC Redesign`, unless you have settings there already. The same happens when an update finds
 settings in the `portable` folder of an install for everyone, where 0.9.18 kept them if you had chosen a folder outside
 `C:\Program Files`. Another Windows account that used that copy gets them at its own first start.
+Setup shows the language and the privacy choices of those settings, and changes only what you change.
 
 The old settings are never deleted, not by an update and not by the uninstaller: they stay in the folder of the program
 as `portable-shared` (then `portable-shared-2`, and so on). In a folder that only an administrator can change they are

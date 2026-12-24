@@ -2832,6 +2832,9 @@ var
   TimerId: Longword;
   { FinishProfile did its work }
   ProfileDone: Boolean;
+  { What UserTakesOver said, and for which folder }
+  TakesOver: Boolean;
+  TakesOverFor: String;
   { This Setup installs (it is not one that starts another); the version
     before is set aside; the files are in place }
   Installs, IsAside, Installed: Boolean;
@@ -3887,12 +3890,56 @@ begin
   Result := AddBackslash(ProfileDirOf(WizardDirValue)) + Name;
 end;
 
+function HasSettingsIn(Dir: String): Boolean;
+begin
+  Dir := AddBackslash(Dir);
+  Result := FileExists(Dir + 'vlcrc') or FileExists(Dir + 'vlc\vlc-qt-interface.ini') or FileExists(Dir + 'ml\ml.db');
+end;
+
+{ Whether vlc.exe will copy portable\ of a folder into the profile of the
+  user who started Setup (RetireProfile): the rules of CarryOverSettings
+  (bin/winvlc.c), asked as that user: no settings in %APPDATA%, a copy they
+  started, a folder they can change }
+function UserTakesOver(Dir: String): Boolean;
+var
+  Own, Probe: String;
+  Code: Integer;
+begin
+  Own := 'if exist "%APPDATA%\{#AppName}\';
+  Probe := '"' + AddBackslash(Dir) + 'setup-write-test"';
+  Result := ExecAsOriginalUser(ExpandConstant('{sys}\cmd.exe'), '/d /s /c "(' + Own + 'vlcrc" exit 1) & (' +
+              Own + 'vlc\vlc-qt-interface.ini" exit 1) & (' + Own + 'ml\ml.db" exit 1) & "' +
+              ExpandConstant('{sys}\reg.exe') + '" query "HKCU\' + PROFILES + '" /v "' + AddBackslash(Dir) +
+              'portable" >nul 2>&1 && (type nul >' + Probe + ') && del ' + Probe + '"',
+              '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0);
+  Log(Format('The settings in %s\portable go to the user: %s', [Dir, BoolText(Result)]));
+end;
+
+{ The profile whose choices the app starts with: the one of ProfileDirOf,
+  or the one taken over into it }
+function SettingsFile(Name: String): String;
+var
+  Dir: String;
+begin
+  Result := ProfileFile(Name);
+  Dir := RemoveBackslashUnlessRoot(WizardDirValue);
+  if not IsAdminInstallMode or not Registers() or HasSettingsIn(ProfileFile(''))
+     or not HasSettingsIn(AddBackslash(Dir) + 'portable') then
+    Exit;
+  if TakesOverFor <> Dir then
+  begin
+    TakesOverFor := Dir;
+    TakesOver := UserTakesOver(Dir);
+  end;
+  if TakesOver then
+    Result := AddBackslash(Dir) + 'portable\' + Name;
+end;
+
 { A profile that vlc.exe leaves as it is: with settings, or a library
   (bin/winvlc.c fills one without them with the settings of the last copy) }
 function ProfileHasSettings(): Boolean;
 begin
-  Result := FileExists(ProfileFile('vlcrc')) or FileExists(ProfileFile('vlc\vlc-qt-interface.ini')) or
-            FileExists(ProfileFile('ml\ml.db'));
+  Result := HasSettingsIn(SettingsFile(''));
 end;
 
 { An option of vlcrc as it is written there, '' for its default (VLC writes
@@ -3904,7 +3951,7 @@ var
   L: String;
 begin
   Result := '';
-  if not LoadStringsFromFile(ProfileFile('vlcrc'), Lines) then
+  if not LoadStringsFromFile(SettingsFile('vlcrc'), Lines) then
     Exit;
   for I := 0 to GetArrayLength(Lines) - 1 do
   begin
@@ -3917,7 +3964,7 @@ end;
 { A setting of the interface (QSettings: "true" or "false"), '' if unset }
 function InterfaceValue(Section, Key: String): String;
 begin
-  Result := GetIniString(Section, Key, '', ProfileFile('vlc\vlc-qt-interface.ini'));
+  Result := GetIniString(Section, Key, '', SettingsFile('vlc\vlc-qt-interface.ini'));
 end;
 
 { The profile was asked already: by this page (its answers wait for the
@@ -4056,7 +4103,7 @@ end;
 
 function ChoicesMade(): Boolean;
 begin
-  Result := UserHasSettings() or FileExists(ProfileFile(CHOICES_FILE)) or
+  Result := UserHasSettings() or FileExists(SettingsFile(CHOICES_FILE)) or
             (CompareText(InterfaceValue('redesign', 'privacy-asked'), 'true') = 0);
 end;
 
@@ -4064,9 +4111,9 @@ end;
   a new one); the switches of the command line turn them off }
 procedure LoadChoices();
 begin
-  if ChoicesReadFor = ProfileFile('') then
+  if ChoicesReadFor = SettingsFile('') then
     Exit;
-  ChoicesReadFor := ProfileFile('');
+  ChoicesReadFor := SettingsFile('');
   ProfileFresh := not ProfileHasSettings();
   InitialUpdates := VlcrcValue('redesign-update-check') <> '0';
   InitialSubtitles := CompareText(InterfaceValue('redesign', 'subtitle-auto-search'), 'false') <> 0;
@@ -4083,7 +4130,7 @@ end;
 function LayoutChosen(): Boolean;
 begin
   Result := UserHasSettings() or (InterfaceValue('redesign', 'right-to-left') <> '') or
-            (GetIniString('interface', 'right-to-left', '', ProfileFile(CHOICES_FILE)) <> '');
+            (GetIniString('interface', 'right-to-left', '', SettingsFile(CHOICES_FILE)) <> '');
 end;
 
 { After the files are in place: the answers, for the app's next start (see
@@ -4481,8 +4528,8 @@ begin
     Exit;
   FileName := ProfileFile(LANGUAGE_FILE);
   ForceDirectories(ExtractFileDir(FileName));
-  if FileExists(FileName) then
-    Log('Language: ' + FileName + ' kept')
+  if FileExists(SettingsFile(LANGUAGE_FILE)) then
+    Log('Language: ' + SettingsFile(LANGUAGE_FILE) + ' kept')
   else if SaveStringToFile(FileName, AppLanguage, False) then
     Log('Language: ' + FileName + ' written: ' + AppLanguage)
   else
@@ -4901,7 +4948,7 @@ end;
   and /SUBLANG= }
 function ShowLayout(): Boolean;
 begin
-  Result := not FileExists(ProfileFile(LANGUAGE_FILE));
+  Result := not FileExists(SettingsFile(LANGUAGE_FILE));
 end;
 
 procedure CreatePrivacy();

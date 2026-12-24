@@ -10,6 +10,7 @@
 
 #include <QHash>
 #include <QObject>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 #include <QTimer>
@@ -230,6 +231,8 @@ private:
         bool listed;
     };
     QList<AddedFile> m_added;
+    // the tracks shown when the primary one of them was chosen
+    QSet<QString> m_shownBefore;
     // downloads waiting for the one going on: { id, alongside }
     QList<QPair<QString, bool>> m_queue;
     // in-flight credential checks, per service (cancelled when superseded or

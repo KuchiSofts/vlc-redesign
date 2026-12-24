@@ -468,6 +468,20 @@ static void selectAlongside(vlc_player_t *player, const struct vlc_player_track 
         vlc_player_SelectEsId(player, track->es_id, VLC_PLAYER_SELECT_SIMULTANEOUS);
 }
 
+// The ids of the tracks shown (the player is locked)
+static QSet<QString> selectedTracks(vlc_player_t *player)
+{
+    QSet<QString> ids;
+    const size_t count = vlc_player_GetSubtitleTrackCount(player);
+    for (size_t i = 0; i < count; ++i)
+    {
+        const struct vlc_player_track *track = vlc_player_GetSubtitleTrackAt(player, i);
+        if (track && track->selected)
+            ids.insert(qfu(vlc_es_id_GetStrId(track->es_id)));
+    }
+    return ids;
+}
+
 void SubtitleFinder::selectAdded()
 {
     vlc_player_t *player = m_intf->p_player;
@@ -504,10 +518,22 @@ void SubtitleFinder::selectAdded()
                 return mrlHash(QUrl::fromLocalFile(file.path).toString(QUrl::FullyEncoded)) == hash;
             });
         }
-    if (newPrimary && !primary->selected)
-        vlc_player_SelectEsId(player, primary->es_id, VLC_PLAYER_SELECT_EXCLUSIVE);
+    const QSet<QString> shown = selectedTracks(player);
+    if (newPrimary)
+    {
+        m_shownBefore = shown;
+        if (!primary->selected)
+            vlc_player_SelectEsId(player, primary->es_id, VLC_PLAYER_SELECT_EXCLUSIVE);
+    }
     if (secondary && (newPrimary || newSecondary))
-        selectAlongside(player, secondary, primary);
+    {
+        // the primary one chosen earlier, and neither it nor what it replaced
+        // is shown: the user picked another since, or turned them off
+        const bool changed = primary && !newPrimary && shown != m_shownBefore
+            && shown != QSet<QString>{ qfu(vlc_es_id_GetStrId(primary->es_id)) };
+        if (!changed || !shown.isEmpty())
+            selectAlongside(player, secondary, changed ? nullptr : primary);
+    }
     const bool waiting = std::any_of(m_added.cbegin(), m_added.cend(),
                                      [](const AddedFile &file) { return !file.listed; });
     if (!waiting)

@@ -22,6 +22,7 @@
 # include "config.h"
 #endif
 
+#include <errno.h>
 #include <poll.h>
 #include <signal.h>
 #include <stdlib.h>
@@ -101,7 +102,10 @@ char *vlc_getProxyUrl(const char *url)
         {
              struct pollfd ufd = { .fd = fd[0], .events = POLLIN };
              const vlc_tick_t left = deadline - vlc_tick_now();
-             if (left <= 0 || poll(&ufd, 1, MS_FROM_VLC_TICK(left) + 1) == 0)
+             const int ready = left > 0 ? poll(&ufd, 1, MS_FROM_VLC_TICK(left) + 1) : 0;
+             if (ready < 0 && errno == EINTR)
+                 continue;
+             if (ready <= 0)
              {
                  kill(pid, SIGKILL);
                  len = 0;

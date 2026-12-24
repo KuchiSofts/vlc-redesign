@@ -542,7 +542,6 @@ static BOOL OnlyOurs(HANDLE others, const wchar_t *path, BOOL folder, int depth)
         wchar_t name[MAX_PATH];
         if (wcscmp(data.cFileName, L".") != 0 && wcscmp(data.cFileName, L"..") != 0
          && !(data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)
-         && !(is_folder && _wcsicmp(data.cFileName, L"cache") == 0)
          && JoinPath(name, MAX_PATH, path, data.cFileName))
             ours = OnlyOurs(others, name, is_folder, depth + 1);
     } while (ours && FindNextFileW(find, &data));

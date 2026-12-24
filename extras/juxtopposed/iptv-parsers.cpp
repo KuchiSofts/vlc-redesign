@@ -114,10 +114,12 @@ int main(int argc, char** argv)
             "#EXTINF:-1 group-title=\"\xe7\xe3\xf9\xe5\xfa\",\xf2\xf8\xe5\xf5 1\r\nhttp://s.example.com/1\r\n"   // CP1255
             "#EXTINF:-1,\xd7\xa2\xd7\xa8\xd7\x95\xd7\xa5\nhttp://s.example.com/2\n"   // UTF-8
             "#EXTINF:-1,\xd7\xa2\xd7\xa8\xd7\x95\xd7\nhttp://s.example.com/3\n"       // UTF-8, its last letter cut
-            "#EXTINF:-1,\xf2\xf8\xe5\xf5\nhttp://s.example.com/4";
+            "#EXTINF:-1,\xf2\xf8\xe5\xf5\nhttp://s.example.com/4\n"
+            "#EXTINF:-1,A\xef\xbf\xbd\nhttp://s.example.com/5";   // UTF-8, with the mark of a letter lost before
         QLocale::setDefault(QLocale(QLocale::Hebrew, QLocale::Israel));
         const Playlist hebrew = parseM3u(mixed);
-        CHECK(hebrew.error.isEmpty() && hebrew.channels.size() == 4);
+        CHECK(hebrew.error.isEmpty() && hebrew.channels.size() == 5);
+        CHECK(hebrew.channels.value(4).name == QLatin1Char('A') + QChar(QChar::ReplacementCharacter));
         CHECK(hebrew.channels.value(0).group == QString::fromUtf8("חדשות"));
         CHECK(hebrew.channels.value(0).name == QString::fromUtf8("ערוץ 1"));
         CHECK(hebrew.channels.value(0).url == "http://s.example.com/1");

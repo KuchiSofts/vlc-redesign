@@ -303,7 +303,7 @@ QString decodeList(const QByteArray& data)
             broken += c == QChar::ReplacementCharacter ? 1 : 0;
             letters += c.unicode() >= 0x80 ? 1 : 0;
         }
-        out += broken * 2 > letters ? decodePage(line, page) : utf8;
+        out += !line.isValidUtf8() && broken * 2 > letters ? decodePage(line, page) : utf8;
         at = next;
     }
     return out;

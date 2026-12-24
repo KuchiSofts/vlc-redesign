@@ -907,7 +907,7 @@ Dialog {
         radius: root.px(6)
         color: root.c("#191919")
         border.width: 1
-        border.color: root.c("#2C2C2C")
+        border.color: VLCStyle.redesign.color("#2C2C2C", "#8e8e8d")
 
         Text {
             id: errorText

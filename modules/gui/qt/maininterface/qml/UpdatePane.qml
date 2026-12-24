@@ -62,11 +62,11 @@ T.Pane {
 
             readonly property bool collapseText: (width < VLCStyle.colWidth(5))
 
-            Image {
+            Widgets.BannerCone {
                 id: cone
 
                 sourceSize: Qt.size(VLCStyle.icon_normal, VLCStyle.icon_normal)
-                source: "qrc:///redesign/logo.svg"
+                source: logoSource
             }
 
             Widgets.LabelExt {

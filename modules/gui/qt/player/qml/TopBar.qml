@@ -309,7 +309,7 @@ FocusScope{
 
                 Widgets.BannerCone {
                     id: logo
-                    source: "qrc:///redesign/logo.svg"
+                    source: logoSource
 
                     // (from the outer edge of the bar)
                     anchors.left: parent.left
@@ -318,7 +318,6 @@ FocusScope{
                     width: VLCStyle.redesign.iconSize
                     height: VLCStyle.redesign.iconSize
 
-                    color: VLCStyle.redesign.logoColor
                 }
             }
 

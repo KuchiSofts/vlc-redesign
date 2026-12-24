@@ -162,6 +162,8 @@ class MainCtx : public QObject, public QMLSingleton<MainCtx>
     Q_PROPERTY(QString paletteChoice READ paletteChoice NOTIFY paletteChanged FINAL)
     Q_PROPERTY(QString paletteTheme READ paletteTheme NOTIFY paletteChanged FINAL)
     Q_PROPERTY(bool paletteTinted READ paletteTinted NOTIFY paletteChanged FINAL)
+    // the logo's color in the custom theme (invalid: none given)
+    Q_PROPERTY(QColor paletteLogo READ paletteLogo NOTIFY paletteChanged FINAL)
     // the custom theme's rules for the elements of the interface, in the
     // scheme shown: [{ selector, properties: { name: value } }] (ThemeStyler),
     // and its glass switch
@@ -454,6 +456,7 @@ public:
     Q_INVOKABLE bool paletteIconExists(const QString &name, const QString &state) const;
     bool paletteGlass() const { return m_paletteScheme.glass; }
     bool paletteTinted() const { return !m_paletteTint.isNeutral() || !m_paletteScheme.isEmpty(); }
+    QColor paletteLogo() const { return paletteDark() ? m_paletteScheme.dark.logo : m_paletteScheme.light.logo; }
     // changes with every palette shown (the native dialogs key on it)
     unsigned paletteRevision() const { return m_paletteRevision; }
     // a color as the palette shown draws it in the dark or the light scheme

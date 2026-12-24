@@ -829,6 +829,14 @@ Theme parse(const QString &text, QList<Issue> *issues)
                     theme.light.accent = color;
                 continue;
             }
+            if (name == QLatin1String("logo"))
+            {
+                if (dark)
+                    theme.dark.logo = color;
+                if (light)
+                    theme.light.logo = color;
+                continue;
+            }
             if (name.startsWith(QLatin1String("design-")))
             {
                 const QColor design = name.size() == 13 ? parseColor(QLatin1Char('#') + name.mid(7)) : QColor();

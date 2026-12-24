@@ -27,13 +27,15 @@ import VLC.Util
 Image {
     id: root
 
-    required property color color
+    // the logo of the design, in the color of the theme
+    readonly property url logoSource: Qt.colorEqual(VLCStyle.redesign.logoColor, "#D37918") ? "qrc:///redesign/logo.svg"
+        : SVGColorImage.colorize("qrc:///redesign/logo.svg").any({ "#D37918": VLCStyle.redesign.logoColor }).uri()
 
     sourceSize: Qt.size(VLCStyle.icon_normal, VLCStyle.icon_normal)
 
     mipmap: MainCtx.useXmasCone()
     source: MainCtx.useXmasCone() ? "qrc:///logo/vlc48-xmas.png" // TODO: new xmas cone for designs?
-                                  : "qrc:///redesign/logo.svg"
+                                  : logoSource
 
     focus: false
 }

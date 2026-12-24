@@ -403,7 +403,7 @@ Window {
                          : { text: name, hint: "", insert: name + " {\n    \n}", back: 2 })
             } else if (context.kind === "property") {
                 const properties = isRoot
-                    ? ["accent"].concat(controller.roleNames()).map(role => ({ name: "--" + role, value: String(roleColor(role)) }))
+                    ? ["accent", "logo"].concat(controller.roleNames()).map(role => ({ name: "--" + role, value: String(roleColor(role)) }))
                         .concat([{ name: "--glass", value: "on" }, { name: "--design-", value: "" }])
                     : (styler ? styler.propertiesOf(context.selector) : [])
                 list = properties.filter(entry => entry.name.toLowerCase().includes(word))
@@ -417,7 +417,7 @@ Window {
                     } else if (context.property.startsWith("--")) {
                         // (the color the role has now)
                         const name = context.property.slice(2)
-                        if (name === "accent" || controller.roleNames().includes(name))
+                        if (name === "accent" || name === "logo" || controller.roleNames().includes(name))
                             values = [String(roleColor(name))]
                     }
                 } else if (styler) {
@@ -455,9 +455,17 @@ Window {
         codeArea.cursorPosition = start + chosen.insert.length - (chosen.back ?? 0)
     }
 
-    // a role's color in the scheme edited (the accent: in both)
-    function setRole(role, color) {
-        setText(controller.withProperty(text, role, hexOf(color), role === "accent" ? "" : scheme))
+    // a role's color in the scheme edited (the accent, the logo: in both,
+    // unless the theme gives the scheme edited one of its own)
+    function setRole(role, value) {
+        if (role !== "accent" && role !== "logo") {
+            setText(controller.withProperty(text, role, value, scheme))
+            return
+        }
+        const both = controller.withProperty(text, role, value, "")
+        const read = controller.values(both, editingDark)[role]
+        setText(read !== undefined && Qt.colorEqual(qtColor(read), qtColor(value)) ? both
+                : controller.withProperty(text, role, value, scheme))
     }
 
     function roleColor(role) {
@@ -466,6 +474,8 @@ Window {
             return given
         if (role === "accent")
             return hexOf(VLCStyle.redesign.accent)
+        if (role === "logo")
+            return "#d37918"
         return hexOf(MainCtx.paletteSample("custom", text, controller.roleGrey(role, editingDark), editingDark))
     }
 
@@ -565,14 +575,15 @@ Window {
         "text-secondary": qsTr("Secondary text"),
         "text-muted": qsTr("Muted text"),
         "text-disabled": qsTr("Disabled text"),
-        "accent": qsTr("Accent color")
+        "accent": qsTr("Accent color"),
+        "logo": qsTr("Logo")
     })
     // the contrast a text needs on the background (AA: 4.5 for text, 3 for
     // what is less read)
     readonly property var textRoles: ({ "text": 4.5, "text-secondary": 3, "text-muted": 3 })
     // the roles of the scheme edited (in light, the muted text is the text)
     readonly property var editedRoles: controller.roleNames().filter(role => editingDark || role !== "text-muted")
-                                       .concat(["accent"])
+                                       .concat(["accent", "logo"])
     // to start from: hues of a moderate color (a tint of a third of its
     // chroma: Slate's strength, about)
     readonly property var startColors: ["#5f8fc9", "#4fa3a0", "#6a9f6a", "#9a7bc4", "#c47b9a", "#c98a5f", "#b5a06a"]
@@ -585,7 +596,7 @@ Window {
         selectorColor: VLCStyle.redesign.accent
         propertyColor: root.editingDark ? "#8fb8e8" : "#1f5fa8"
         valueColor: root.c("#eaeaea")
-        errorColor: "#e15033"
+        errorColor: root.c("#e15033", "#7a1414")
     }
     Widgets.FilePicker { id: filePicker; ctx: MainCtx }
     // the scheme shown while it is edited, and back on closing
@@ -643,7 +654,7 @@ Window {
             else if (role.startsWith("design-"))
                 root.setText(controller.withProperty(root.text, role, root.hexOf(value), root.scheme))
             else
-                root.setRole(role, value)
+                root.setRole(role, root.hexOf(value))
         }
         property string _textBefore
         onAboutToShow: _textBefore = root.text
@@ -941,11 +952,11 @@ Window {
                 onClicked: VLCStyle.themePicking = !VLCStyle.themePicking
                 background: Rectangle {
                     radius: root.px(4)
-                    color: VLCStyle.themePicking ? VLCStyle.redesign.accentBackground
-                           : pickButton.hovered ? root.c("#292929") : root.c("#202020")
+                    color: VLCStyle.themePicking ? root.c(VLCStyle.redesign.accentBackground)
+                           : pickButton.hovered ? root.c("#292929", "#9c9c9b") : root.c("#202020", "#ababaa")
                     border.width: 1
                     border.color: pickButton.visualFocus || VLCStyle.themePicking ? VLCStyle.redesign.accent
-                                                                                 : root.c("#353535")
+                                                                                 : root.c("#353535", "#8e8e8d")
                 }
                 contentItem: Image {
                     source: "qrc:///redesign/icons/pick/default.svg"
@@ -969,7 +980,7 @@ Window {
                 onClicked: root.switchSide()
                 background: Rectangle {
                     radius: root.px(4)
-                    color: sideButton.hovered ? root.c("#292929") : "transparent"
+                    color: sideButton.hovered ? root.c("#292929", "#9c9c9b") : "transparent"
                     border.width: sideButton.visualFocus ? 1 : 0
                     border.color: VLCStyle.redesign.accent
                 }
@@ -1191,8 +1202,8 @@ Window {
                                     onClicked: root.pickedLevel = index
                                     background: Rectangle {
                                         radius: height / 2
-                                        color: levelChip.chosen ? VLCStyle.redesign.accentBackground
-                                               : levelChip.hovered ? root.c("#292929") : root.c("#202020")
+                                        color: levelChip.chosen ? root.c(VLCStyle.redesign.accentBackground)
+                                               : levelChip.hovered ? root.c("#292929", "#9c9c9b") : root.c("#202020", "#ababaa")
                                         border.width: levelChip.visualFocus ? 1 : 0
                                         border.color: VLCStyle.redesign.accent
                                     }
@@ -1200,7 +1211,7 @@ Window {
                                         id: levelText
                                         textFormat: Text.PlainText
                                         text: levelChip.modelData.type
-                                        color: levelChip.chosen ? VLCStyle.redesign.accent : root.c("#969696")
+                                        color: levelChip.chosen ? VLCStyle.redesign.onAccent : root.c("#969696")
                                         font.family: MainCtx.redesignMonoFontFamily
                                         font.pixelSize: root.px(11)
                                         horizontalAlignment: Text.AlignHCenter
@@ -1245,12 +1256,12 @@ Window {
                                 width: pickedCountText.implicitWidth + root.px(12)
                                 height: root.px(18)
                                 radius: height / 2
-                                color: root.pickedCount > 0 ? VLCStyle.redesign.accentBackground : root.c("#202020")
+                                color: root.pickedCount > 0 ? root.c(VLCStyle.redesign.accentBackground) : root.c("#202020", "#ababaa")
                                 Text {
                                     id: pickedCountText
                                     anchors.centerIn: parent
                                     text: root.pickedCount
-                                    color: root.pickedCount > 0 ? VLCStyle.redesign.accent : root.c("#6b6b6b")
+                                    color: root.pickedCount > 0 ? VLCStyle.redesign.onAccent : root.c("#6b6b6b", "#4d4d4d")
                                     font.family: MainCtx.redesignMonoFontFamily
                                     font.pixelSize: root.px(11)
                                 }
@@ -1307,7 +1318,7 @@ Window {
                                     background: Rectangle {
                                         radius: root.px(4)
                                         color: propertyRow.kind === "color" ? root.safeColor(propertyRow.shown)
-                                                                            : root.c("#202020")
+                                                                            : root.c("#202020", "#ababaa")
                                         border.width: propertyTool.visualFocus || propertyTool.hovered ? root.px(2) : 1
                                         border.color: propertyTool.visualFocus || propertyTool.hovered
                                                       ? VLCStyle.redesign.accent : root.c("#4c4c4c")
@@ -1548,9 +1559,9 @@ Window {
                             onClicked: root.setText(MainCtx.paletteThemeFromColor(modelData, root.qtColor(root.roleColor("accent"))))
                             background: Rectangle {
                                 radius: root.px(4)
-                                color: hueChip.hovered ? root.c("#292929") : root.c("#202020")
+                                color: hueChip.hovered ? root.c("#292929", "#9c9c9b") : root.c("#202020", "#ababaa")
                                 border.width: hueChip.visualFocus ? root.px(2) : 1
-                                border.color: hueChip.visualFocus ? VLCStyle.redesign.accent : root.c("#353535")
+                                border.color: hueChip.visualFocus ? VLCStyle.redesign.accent : root.c("#353535", "#8e8e8d")
                             }
                             contentItem: Item {
                                 Rectangle {
@@ -1658,12 +1669,12 @@ Window {
                                 height: root.px(20)
                                 radius: height / 2
                                 readonly property bool low: roleRow.ratio < roleRow.needed
-                                color: low ? Qt.rgba(0.88, 0.31, 0.2, 0.22) : root.c("#202020")
+                                color: low ? Qt.rgba(0.88, 0.31, 0.2, 0.22) : root.c("#202020", "#ababaa")
                                 Text {
                                     id: badgeText
                                     anchors.centerIn: parent
                                     text: roleRow.ratio.toFixed(1) + ":1"
-                                    color: contrastBadge.low ? "#e15033" : root.c("#969696")
+                                    color: contrastBadge.low ? root.c("#e15033", "#7a1414") : root.c("#969696")
                                     font.family: MainCtx.redesignMonoFontFamily
                                     font.pixelSize: root.px(11)
                                 }
@@ -1692,9 +1703,7 @@ Window {
                                     const digits = threeDigits ? /^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/
                                                          : /^#?([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/
                                     if (digits.test(t))
-                                        root.setText(controller.withProperty(root.text, roleRow.modelData,
-                                                                             t.startsWith("#") ? t : "#" + t,
-                                                                             roleRow.modelData === "accent" ? "" : root.scheme))
+                                        root.setRole(roleRow.modelData, t.startsWith("#") ? t : "#" + t)
                                 }
                                 // (#rgb only when done: typing #123456 passes by #123)
                                 onTextEdited: commit(false)
@@ -1827,7 +1836,7 @@ Window {
                         font.family: MainCtx.redesignMonoFontFamily
                         font.pixelSize: root.px(13)
                         color: root.c("#eaeaea")
-                        selectionColor: VLCStyle.redesign.accentBackground
+                        selectionColor: root.c(VLCStyle.redesign.accentBackground)
                         selectedTextColor: root.c("#eaeaea")
                         background: null
                         Accessible.name: qsTr("Code")
@@ -2007,7 +2016,7 @@ Window {
                                     height: gutter.line
                                     text: number
                                     horizontalAlignment: Text.AlignRight
-                                    color: wrong ? "#e15033" : root.c("#404040")
+                                    color: wrong ? root.c("#e15033", "#7a1414") : root.c("#404040")
                                     font: codeArea.font
                                 }
                             }
@@ -2032,12 +2041,12 @@ Window {
                     width: countText.implicitWidth + root.px(12)
                     height: root.px(20)
                     radius: height / 2
-                    color: VLCStyle.themeHighlightCount > 0 ? VLCStyle.redesign.accentBackground : root.c("#202020")
+                    color: VLCStyle.themeHighlightCount > 0 ? root.c(VLCStyle.redesign.accentBackground) : root.c("#202020", "#ababaa")
                     Text {
                         id: countText
                         anchors.centerIn: parent
                         text: "● " + (VLCStyle.themeHighlightCount > 60 ? "60+" : Math.max(0, VLCStyle.themeHighlightCount))
-                        color: VLCStyle.themeHighlightCount > 0 ? VLCStyle.redesign.accent : root.c("#6b6b6b")
+                        color: VLCStyle.themeHighlightCount > 0 ? VLCStyle.redesign.onAccent : root.c("#6b6b6b", "#4d4d4d")
                         font.family: MainCtx.redesignMonoFontFamily
                         font.pixelSize: root.px(11)
                     }
@@ -2073,7 +2082,7 @@ Window {
                                      : issueRow.modelData.kind === "unsafe" ? qsTr("Not allowed in a theme")
                                      : issueRow.modelData.kind === "large" ? qsTr("Too large")
                                      : qsTr("Cannot be read")) + "  ·  " + issueRow.modelData.text
-                            color: "#e15033"
+                            color: root.c("#e15033", "#7a1414")
                             font.family: VLCStyle.redesign.fontFamily
                             font.pixelSize: root.px(12)
                             horizontalAlignment: Text.AlignLeft
@@ -2105,7 +2114,7 @@ Window {
             y: at.y + height + root.px(4) <= content.height ? at.y + root.px(2)
                                                             : at.y - codeArea.cursorRectangle.height - height - root.px(2)
             radius: root.px(6)
-            color: root.c("#202020")
+            color: root.c("#202020", "#ababaa")
             border.color: root.c("#373737")
 
             Column {
@@ -2122,7 +2131,7 @@ Window {
                         width: completionColumn.width
                         height: root.px(24)
                         radius: root.px(3)
-                        color: index === root.completionIndex ? VLCStyle.redesign.accentBackground : "transparent"
+                        color: index === root.completionIndex ? root.c(VLCStyle.redesign.accentBackground) : "transparent"
                         Text {
                             anchors.left: parent.left
                             anchors.leftMargin: root.px(8)
@@ -2131,7 +2140,7 @@ Window {
                             anchors.verticalCenter: parent.verticalCenter
                             textFormat: Text.PlainText
                             text: completionRow.modelData.text
-                            color: completionRow.index === root.completionIndex ? VLCStyle.redesign.accent : root.c("#eaeaea")
+                            color: completionRow.index === root.completionIndex ? VLCStyle.redesign.onAccent : root.c("#eaeaea")
                             font.family: MainCtx.redesignMonoFontFamily
                             font.pixelSize: root.px(12)
                             elide: Text.ElideRight
@@ -2143,7 +2152,7 @@ Window {
                             anchors.verticalCenter: parent.verticalCenter
                             textFormat: Text.PlainText
                             text: completionRow.modelData.hint
-                            color: root.c("#6b6b6b")
+                            color: root.c("#6b6b6b", "#4d4d4d")
                             font.family: MainCtx.redesignMonoFontFamily
                             font.pixelSize: root.px(11)
                         }
@@ -2178,7 +2187,7 @@ Window {
                 anchors.leftMargin: root.px(12)
                 anchors.rightMargin: root.px(12)
                 text: root.message
-                color: root.messageIsError ? "#e15033" : root.c("#969696")
+                color: root.messageIsError ? root.c("#e15033", "#7a1414") : root.c("#969696")
                 font.family: VLCStyle.redesign.fontFamily
                 font.pixelSize: root.px(12)
                 wrapMode: Text.WordWrap

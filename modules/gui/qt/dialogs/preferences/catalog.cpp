@@ -37,7 +37,9 @@ static const Option entries[] = {
     // same setting on every app)
     {"interface", "qt:redesign/interface-size"},
     {"interface", "video-on-top"},
-    {"interface", "qt-titlebar"}, {"interface", "qt-name-in-title"},
+    {"interface", "qt-titlebar"},
+    // the classic menu bar, F10 (issue #399)
+    {"interface", "qt-menubar"}, {"interface", "qt-name-in-title"},
     {"interface", "qt-fullscreen-screennumber"},
     // the window moved by a drag on the video (discussion #285): an option, off
     {"interface", "qt:redesign/video-drag-window"},

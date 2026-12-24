@@ -32,7 +32,9 @@ Updated as the work moves (last: 2026-12-23, 0.9.18 started; 0.9.17 published, a
 - 🟡 VideoLAN's new audio channels (11 commits of 2026-12-19) are held back until three faults found in them
   are fixed upstream: the sound stays as in 0.9.12
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
-- 📋 The color of the logo, in the window and on the icons of media files, as a choice that updates keep (#397)
+- 🔨 The color of the logo in the window, in the theme editor (#397): written for 0.9.18
+- 📋 The color of the icons of media files, as a choice that updates keep (#397)
+- 🔨 The classic menu bar: a switch in Settings (#399): written for 0.9.18
 - 📋 Reading text out of the picture (OCR), a button for the play bar (discussion #387): asked whether it
   means the text of a paused picture or picture subtitles turned into text
 - 🟡 The readers of other people's data in Rust, one at a time, each compared with the C++ it replaces: the zip

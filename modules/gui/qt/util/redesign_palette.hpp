@@ -63,14 +63,16 @@ struct Role
 const QList<Role> &roles();
 
 // One theme of a scheme (dark or light): the roles given, by the grey of the
-// design each stands for; single colors of the design; the accent
+// design each stands for; single colors of the design; the accent; the logo
+// (apart: its orange is the default accent's too)
 struct Scheme
 {
     QHash<QRgb, QColor> roles;
     QHash<QRgb, QColor> colors;
     QColor accent;
+    QColor logo;
 
-    bool isEmpty() const { return roles.isEmpty() && colors.isEmpty() && !accent.isValid(); }
+    bool isEmpty() const { return roles.isEmpty() && colors.isEmpty() && !accent.isValid() && !logo.isValid(); }
 };
 
 // A rule for the elements of the interface: a selector (a QML type's name,

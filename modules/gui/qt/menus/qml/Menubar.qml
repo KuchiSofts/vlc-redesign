@@ -231,9 +231,6 @@ Item {
 
         padding: 0
 
-        // reached with Alt and its letter: no stop of the Tab key without a sign
-        focusPolicy: Qt.NoFocus
-
         implicitWidth: contentItem.implicitWidth + leftPadding + rightPadding
         implicitHeight: contentItem.implicitHeight + VLCStyle.margin_xxxsmall * 2
 
@@ -244,7 +241,7 @@ Item {
 
         Theme.colorSet: root.Theme.colorSet
         Theme.enabled: control.enabled
-        Theme.focused: control.focused
+        Theme.focused: control.focused || control.visualFocus
         Theme.hovered: control.hovered
 
         contentItem: IconLabel {

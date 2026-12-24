@@ -39,7 +39,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - *Reset all settings* shows the default theme at once, and a profile that can't be loaded leaves the one you had.
 - *Follow accent* and the Slate accent show the right color again.
 - Leaving VLC with *Customize Player* open counts as *Cancel*.
-- The keyboard focus shows on every control of the settings, and Tab no longer stops on the classic menu bar.
+- The keyboard focus shows on every control of the settings, and on the classic menu bar.
 
 **Library and playlists**
 

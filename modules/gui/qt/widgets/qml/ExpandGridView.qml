@@ -1008,7 +1008,7 @@ FocusScope {
             gesturePolicy: TapHandler.ReleaseWithinBounds
 
             onTapped: (eventPoint, button) => {
-                if (_onItem())
+                if (_pressOnItem)
                     return
 
                 initialAction()
@@ -1019,15 +1019,19 @@ FocusScope {
             }
 
             onCanceled: {
-                if (!_onItem())
+                if (!_pressOnItem)
                     initialAction()
             }
 
             // A right press on an item comes here too (a button takes the
-            // left one only): the selection and the menu are the item's
-            function _onItem() {
+            // left one only): the selection and the menu are the item's.
+            // Looked up at the press: the point is empty once canceled
+            property bool _pressOnItem: false
+            onPressedChanged: {
+                if (!pressed)
+                    return
                 const pos = parent.mapToItem(flickable.contentItem, point.pressPosition)
-                return root._idChildrenList.includes(flickable.contentItem.childAt(pos.x, pos.y))
+                _pressOnItem = root._idChildrenList.includes(flickable.contentItem.childAt(pos.x, pos.y))
             }
 
             function initialAction() {

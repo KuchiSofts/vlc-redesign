@@ -813,6 +813,12 @@ Theme parse(const QString &text, QList<Issue> *issues)
                 continue;
             }
             const QString name = property.mid(2);
+            // (the app has one icon: what is behind the logo is of no scheme)
+            if (name.startsWith(QLatin1String("logo-")) && !scheme.isEmpty())
+            {
+                issue(line, Issue::UnknownProperty, property);
+                continue;
+            }
             if (name == QLatin1String("logo-shape"))
             {
                 const QString shape = value.toLower();

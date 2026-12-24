@@ -42,6 +42,10 @@ int main()
     CHECK(look("--logo: #fff; --logo-background: #6366f1; --logo-shape: circle; --logo-size: 50%;")
           == QLatin1String("ffffff-6366f1-c50"));
     CHECK(look("--logo-background: #191919; --logo-shape: none;") == QString());
+    // (one icon: not in the block of a scheme, where the editor could not change it)
+    QList<Issue> schemes;
+    CHECK(iconLook(parse(QStringLiteral(":root { --logo-background: #191919; } .dark { --logo-background: #ffffff; }"),
+                         &schemes)) == QLatin1String("d37918-191919-r76") && schemes.size() == 1);
     // (out of range or unknown: left out, and said)
     QList<Issue> issues;
     const Theme bad = parse(QStringLiteral(":root { --logo-background: #191919; --logo-size: 99%; --logo-shape: star; }"),

@@ -486,6 +486,18 @@ Window {
         theme = controller.withProperty(theme, "logo-shape", shape, "")
         setText(controller.withProperty(theme, "logo-size", size + "%", ""))
     }
+    // (one icon for both schemes, as RedesignPalette::iconLook takes it)
+    readonly property color iconLogo: qtColor(controller.values(text, true)["logo"]
+                                              ?? controller.values(text, false)["logo"] ?? "#d37918")
+    readonly property color iconBackground: qtColor(roleColor("logo-background"))
+    function setLogoDesign(design) {
+        setLogo(design.background, design.shape, 76)
+        let theme = controller.withProperty(text, "logo", design.logo, "")
+        for (const scheme of ["dark", "light"])
+            if (!Qt.colorEqual(qtColor(controller.values(theme, scheme === "dark")["logo"]), design.logo))
+                theme = controller.withProperty(theme, "logo", design.logo, scheme)
+        setText(theme)
+    }
     readonly property var logoDesigns: [
         { logo: "#d37918", background: "#191919", shape: "none" },
         { logo: "#d37918", background: "#191919", shape: "rounded" },
@@ -1655,8 +1667,8 @@ Window {
                             required property int modelData
                             anchors.bottom: parent?.bottom
                             width: root.px(modelData)
-                            logo: root.roleColor("logo")
-                            background: root.roleColor("logo-background")
+                            logo: root.iconLogo
+                            background: root.iconBackground
                             shape: root.logoShape
                             logoSize: root.logoSize
                         }
@@ -1674,10 +1686,7 @@ Window {
                             width: root.px(42)
                             height: root.px(42)
                             Accessible.name: qsTr("Logo") + " " + (index + 1)
-                            onClicked: {
-                                root.setLogo(modelData.background, modelData.shape, 76)
-                                root.setRole("logo", modelData.logo)
-                            }
+                            onClicked: root.setLogoDesign(modelData)
                             background: Rectangle {
                                 radius: root.px(4)
                                 color: designChip.hovered ? root.c("#292929", "#9c9c9b") : root.c("#202020", "#ababaa")
@@ -1709,6 +1718,7 @@ Window {
                             height: root.px(34)
                             readonly property bool current: root.logoShape === modelData
                             Accessible.role: Accessible.RadioButton
+                            Accessible.checkable: true
                             Accessible.checked: current
                             Accessible.name: modelData === "none" ? qsTr("None") : qsTr("Background") + ": " + modelData
                             onClicked: root.setLogo(root.roleColor("logo-background"), modelData, root.logoSize)

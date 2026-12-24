@@ -92,7 +92,7 @@ QImage ImageHelper::loadSvgToImage(const QString &path, const QSize &size)
 QIcon ImageHelper::loadLogoIcon(const QString &look)
 {
     QIcon icon;
-    // ("rrggbb" or "rrggbb-rrggbb-r64", drawn as logo-icons.c does)
+    // ("rrggbb" or "rrggbb-rrggbb-r76", drawn as logo-icons.c does)
     const QStringList parts = look.split(QLatin1Char('-'));
     const bool tile = parts.size() == 3 && parts[2].size() == 3;
     const QChar shape = tile ? parts[2].at(0) : QChar();
@@ -100,7 +100,7 @@ QIcon ImageHelper::loadLogoIcon(const QString &look)
     QFile file(QStringLiteral(":/logo/vlc.svg"));
     if (!file.open(QFile::ReadOnly))
         return icon;
-    const QByteArray svg = file.readAll().replace("#D37918", QByteArray("#") + parts[0].toLatin1());
+    const QByteArray svg = file.readAll().replace("#D37918", (QLatin1Char('#') + parts[0]).toLatin1());
     for (const int side : {16, 20, 24, 32, 40, 48, 64, 128, 256})
     {
         const auto svgHandler = QScopedPointer<QImageIOHandler>(createSvgImageIOHandler());

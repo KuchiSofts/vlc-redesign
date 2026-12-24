@@ -370,7 +370,8 @@ static BOOL is_logo_in(const wchar_t *text, const wchar_t *folder)
 {
     const size_t n = wcslen(folder);
     text += *text == L'"';
-    return n && !_wcsnicmp(text, folder, n) && !_wcsnicmp(text + n, L"\\logo-", 6);
+    return n && !_wcsnicmp(text, folder, n)
+           && (!_wcsnicmp(text + n, L"\\logo-", 6) || !_wcsnicmp(text + n, L"\\tile-", 6));
 }
 
 static BOOL is_our_icon(const wchar_t *text)
@@ -567,12 +568,14 @@ static void remove_unused(HKEY root, const wchar_t *folder)
 {
     wchar_t path[LONG_PATH];
     WIN32_FIND_DATAW found;
-    if (!put(path, folder, L"\\logo-*.ico", L""))
+    if (!put(path, folder, L"\\*.ico", L""))
         return;
     HANDLE find = FindFirstFileW(path, &found);
     if (find == INVALID_HANDLE_VALUE)
         return;
     do {
+        if (_wcsnicmp(found.cFileName, L"logo-", 5) && _wcsnicmp(found.cFileName, L"tile-", 5))
+            continue;
         BOOL used = FALSE;
         HKEY key;
         if (RegOpenKeyExW(root, STATE_KEY, 0, KEY_READ, &key) == ERROR_SUCCESS) {
@@ -653,6 +656,10 @@ int logo_icons(BOOL shared, const wchar_t *color, BOOL ask)
     }
     CoTaskMemFree(local);
     if (!plain) {
+        /* (a name of its own: 0.9.18, in a copy beside this one, deletes every
+         * logo-*.ico whose state it cannot read) */
+        if (look.shape)
+            wcscpy(name, L"\\tile-");
         wcscat(wcscat(name, color), L".ico");
         if ((!shared && !*icons) || !put(ico, shared ? app : icons, name, L"")
             || !make_ico(source, ico, &look))

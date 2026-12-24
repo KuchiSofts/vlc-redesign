@@ -12,6 +12,37 @@
 static int failed;
 #define CHECK(condition) do { if (!(condition)) { printf("FAIL line %d: %s\n", __LINE__, #condition); ++failed; } } while (0)
 
+/* One pixel, twice from the same place in the file; and a file cut short */
+static void odd_files(const wchar_t *to, const look_t *look)
+{
+    uint8_t ico_file[6 + 2 * 16 + 48] = { 0, 0, 1, 0, 2, 0 };
+    for (int i = 0; i < 2; ++i) {
+        uint8_t *entry = ico_file + 6 + 16 * i;
+        entry[0] = entry[1] = 1;
+        wr32(entry + 8, 48);
+        wr32(entry + 12, 6 + 2 * 16);
+    }
+    uint8_t *dib = ico_file + 6 + 2 * 16;
+    wr32(dib, 40);
+    wr32(dib + 4, 1);
+    wr32(dib + 8, 2);
+    dib[12] = 1;
+    dib[14] = 32;
+    for (int cut = 0; cut < 2; ++cut) {
+        FILE *f = _wfopen(to, L"wb");
+        if (!f) {
+            ++failed;
+            return;
+        }
+        fwrite(ico_file, 1, sizeof(ico_file) - cut, f);
+        fclose(f);
+        wchar_t out[LONG_PATH];
+        CHECK(put(out, to, L".out", L""));
+        CHECK(make_ico(to, out, look) == !cut);
+        DeleteFileW(out);
+    }
+}
+
 int wmain(int argc, wchar_t **argv)
 {
     look_t look;
@@ -42,6 +73,7 @@ int wmain(int argc, wchar_t **argv)
         CHECK(logo > (int)(w * w / 12));
     }
     free(ico_file);
+    odd_files(argv[2], &look);
     printf("logo-icons: %d failed\n", failed);
     return failed != 0;
 }

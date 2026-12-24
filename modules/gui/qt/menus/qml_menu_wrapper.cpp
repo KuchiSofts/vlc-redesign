@@ -1006,8 +1006,8 @@ void PlaylistMediaContextMenu::popup(const QModelIndexList & selected, QPoint po
 
     action->setIcon(RedesignMenuStyle::menuIcon(":/menu/remove.svg"));
 
-    connect(action, &QAction::triggered, [this, selected]() {
-        m_model->remove(selected);
+    connect(action, &QAction::triggered, [this, selected, ids]() {
+        m_model->remove(selected, ids);
     });
 
     menu->popup(pos);

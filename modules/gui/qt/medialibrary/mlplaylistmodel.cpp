@@ -29,6 +29,7 @@
 // MediaLibrary includes
 #include "mlhelper.hpp"
 #include "mlplaylistmedia.hpp"
+#include "mlplaylistrows.hpp"
 
 #include "playlist/playlist_controller.hpp"
 #include "playlist/media.hpp"
@@ -207,7 +208,10 @@ void MLPlaylistModel::moveImpl(int64_t playlistId, HighLowRanges&& ranges)
     int64_t id = parentId().id;
     assert(id);
     //get Ranges in asc order
-    auto rangeList = getSortedRowsRanges(indexes, true);
+    QList<int> rows;
+    for (const QModelIndex & index : indexes)
+        rows.append(index.row());
+    auto rangeList = getSortedRowsRanges(rows, true);
     assert(rangeList.size() > 0);
 
     //split ranges between those who are above and those who below the destination
@@ -239,34 +243,10 @@ void MLPlaylistModel::moveImpl(int64_t playlistId, HighLowRanges&& ranges)
 }
 
 
-void MLPlaylistModel::removeImpl(int64_t playlistId, const std::vector<std::pair<int, int> >&& rangeList, size_t index)
-{
-    if (index >= rangeList.size())
-    {
-        //we're done
-        endTransaction();
-        return;
-    }
-
-    std::pair<int, int> range = rangeList[index];
-
-    m_mediaLib->runOnMLThread(this,
-    //ML thread
-    [playlistId, range](vlc_medialibrary_t* ml) {
-        vlc_ml_playlist_remove(ml, playlistId, range.first, range.second - range.first + 1);
-    },
-    //UI thread
-    [this, playlistId, range, rows = std::move(rangeList), index]() {
-        if (!m_cacheResetDuringTransaction)
-            deleteRangeInCache(range.first, range.second);
-        removeImpl(playlistId, std::move(rows), index+1);
-    });
-}
-
-/* Q_INVOKABLE */ void MLPlaylistModel::remove(const QModelIndexList & indexes)
+/* Q_INVOKABLE */ void MLPlaylistModel::remove(const QModelIndexList & indexes, const QVariantList & ids)
 {
     assert(m_mediaLib);
-    if (indexes.size() == 0)
+    if (indexes.size() == 0 || indexes.size() != ids.size())
         return;
 
     if (unlikely(m_transactionPending) || !searchPattern().isEmpty())
@@ -275,12 +255,70 @@ void MLPlaylistModel::removeImpl(int64_t playlistId, const std::vector<std::pair
     int64_t id = parentId().id;
     assert(id);
 
-    //get range in decreasing order to avoid having to update the index
-    auto rangeList = getSortedRowsRanges(indexes, false);
-    assert(rangeList.size() > 0);
+    std::vector<std::pair<int, int64_t>> chosen;
+    for (qsizetype i = 0; i < indexes.size(); ++i)
+    {
+        const auto itemId = ids[i].value<MLItemId>();
+        // a row that failed to load has no id
+        if (itemId.isValid())
+            chosen.emplace_back(indexes[i].row(), itemId.id);
+    }
+    if (chosen.empty())
+        return;
 
     setTransactionPending(true);
-    removeImpl(id, std::move(rangeList), 0);
+
+    struct Ctx {
+        // in decreasing order, to avoid having to update the index
+        std::vector<std::pair<int, int>> ranges;
+        // the rows chosen are the ones removed
+        bool sameRows = false;
+    };
+    m_mediaLib->runOnMLThread<Ctx>(this,
+    //ML thread
+    [id, chosen](vlc_medialibrary_t* ml, Ctx& ctx) {
+        // the playlist may have changed since the rows were chosen
+        const vlc_ml_query_params_t query = vlc_ml_query_params_create();
+        const ml_unique_ptr<vlc_ml_media_list_t> list { vlc_ml_list_playlist_media(ml, &query, id) };
+        if (!list)
+            return;
+
+        std::vector<int64_t> media;
+        for (const vlc_ml_media_t & item : ml_range_iterate<vlc_ml_media_t>(list))
+            media.push_back(item.i_id);
+
+        const std::vector<int> rows = playlistRowsOf(media, chosen);
+        if (rows.empty())
+            return;
+
+        ctx.sameRows = rows.size() == chosen.size()
+            && std::all_of(chosen.begin(), chosen.end(), [&rows](const auto & row) {
+                return std::binary_search(rows.begin(), rows.end(), row.first);
+            });
+        ctx.ranges = getSortedRowsRanges(QList<int>(rows.begin(), rows.end()), false);
+        for (const auto & range : ctx.ranges)
+        {
+            if (vlc_ml_playlist_remove(ml, id, range.first, range.second - range.first + 1) != VLC_SUCCESS)
+                ctx.sameRows = false;
+        }
+    },
+    //UI thread
+    [this, chosen](quint64, Ctx& ctx) {
+        // removed from the list right away when it still shows these rows, else loaded again
+        const bool shown = ctx.sameRows && rowsInCache(ctx.ranges.front().second + 1)
+            && std::all_of(chosen.begin(), chosen.end(), [this](const auto & row) {
+                const MLItem * item = itemCache(row.first);
+                return item && item->getId().id == row.second;
+            });
+        if (shown)
+        {
+            for (const auto & range : ctx.ranges)
+                deleteRangeInCache(range.first, range.second);
+        }
+        else
+            m_cacheResetDuringTransaction = true;
+        endTransaction();
+    });
 }
 
 void MLPlaylistModel::endTransaction()
@@ -452,13 +490,9 @@ void MLPlaylistModel::thumbnailUpdated(const QModelIndex& idx, MLItem* mlitem, c
 // Private functions
 //-------------------------------------------------------------------------------------------------
 
-std::vector<std::pair<int, int>> MLPlaylistModel::getSortedRowsRanges(const QModelIndexList & indexes, bool asc) const
+std::vector<std::pair<int, int>> MLPlaylistModel::getSortedRowsRanges(QList<int> rows, bool asc)
 {
-    assert (indexes.size() > 0);
-
-    QList<int> rows;
-    for (const QModelIndex & index : indexes)
-        rows.append(index.row());
+    assert (rows.size() > 0);
 
     std::sort(rows.begin(), rows.end());
 

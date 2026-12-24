@@ -158,6 +158,14 @@ Widgets.PageExt {
         view.setCurrentItem(index)
     }
 
+    property int _deleteRequest: 0
+
+    // The media of the rows chosen: the model removes these ones, wherever
+    // they are by then (not the ones it may not have read from their rows)
+    function _removeRows(indexes, dataList) {
+        model.remove(indexes, dataList.map(data => data.uncertain ? undefined : data.id))
+    }
+
     function onDelete()
     {
         if (!root.canEditPositions)
@@ -168,11 +176,17 @@ Widgets.PageExt {
         if (indexes.length === 0)
             return;
 
-        // asked even with the error dialogs turned off: nothing undoes it
-        if (DialogsProvider.questionDialog(qsTr("Remove selected media from this playlist?"),
-                                           qsTr("Remove from playlist"), true,
-                                           qsTr("Remove"), qsTr("Cancel")) && root.canEditPositions)
-            model.remove(indexes);
+        const request = ++_deleteRequest
+        model.getData(indexes, (dataList) => {
+            // asked once for a key pressed again meanwhile
+            if (request !== root._deleteRequest)
+                return
+            // asked even with the error dialogs turned off: nothing undoes it
+            if (DialogsProvider.questionDialog(qsTr("Remove selected media from this playlist?"),
+                                               qsTr("Remove from playlist"), true,
+                                               qsTr("Remove"), qsTr("Cancel")) && root.canEditPositions)
+                root._removeRows(indexes, dataList)
+        })
     }
 
 
@@ -265,7 +279,7 @@ Widgets.PageExt {
                 "enabled": (dataList, options) => options?.canEditPositions && root.canEditPositions,
                 "action": (dataList, options, indexes) => {
                     if (options?.canEditPositions && root.canEditPositions)
-                        root.model.remove(indexes)
+                        root._removeRows(indexes, dataList)
                 }
             }]
         }

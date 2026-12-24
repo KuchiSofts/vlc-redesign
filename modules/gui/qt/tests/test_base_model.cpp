@@ -24,6 +24,7 @@
 #include "../util/base_model.hpp"
 #include "../util/base_model_p.hpp"
 #include "../util/locallistcacheloader.hpp"
+#include "../medialibrary/mlplaylistrows.hpp"
 
 #include <algorithm>
 #include <deque>
@@ -780,6 +781,26 @@ private slots:
         for (const ManualBackend::Request& req : m.backend().history)
             QVERIFY2(req.offset >= 50,
                      qPrintable(QString("requested %1 items at offset %2").arg(req.limit).arg(req.offset)));
+    }
+
+    //rows chosen in a playlist that changed since: the same media, or nothing
+    void testPlaylistRowsOf()
+    {
+        using Rows = std::vector<int>;
+        //nothing changed: the row chosen, of a media there twice too
+        QCOMPARE(playlistRowsOf({7, 8, 7}, {{2, 7}}), Rows({2}));
+        QCOMPARE(playlistRowsOf({7, 8, 9}, {{2, 9}, {0, 7}}), Rows({0, 2}));
+        //a row inserted before, or removed
+        QCOMPARE(playlistRowsOf({1, 7, 8}, {{1, 8}}), Rows({2}));
+        QCOMPARE(playlistRowsOf({8, 9}, {{1, 8}}), Rows({0}));
+        //gone
+        QCOMPARE(playlistRowsOf({7, 9}, {{1, 8}}), Rows());
+        QCOMPARE(playlistRowsOf({}, {{1, 8}}), Rows());
+        //moved, there twice: ambiguous, unless both were chosen
+        QCOMPARE(playlistRowsOf({1, 7, 8, 7}, {{0, 7}}), Rows());
+        QCOMPARE(playlistRowsOf({1, 7, 8, 7}, {{0, 7}, {2, 7}}), Rows({1, 3}));
+        //one still in place, the other moved
+        QCOMPARE(playlistRowsOf({7, 1, 8, 7}, {{0, 7}, {2, 7}}), Rows({0, 3}));
     }
 
     //a move from or to rows not loaded reloads the model

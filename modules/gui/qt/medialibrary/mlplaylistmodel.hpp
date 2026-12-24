@@ -57,7 +57,9 @@ public: // Interface
 
     Q_INVOKABLE void move(const QModelIndexList & indexes, int to);
 
-    Q_INVOKABLE void remove(const QModelIndexList & indexes);
+    // ids: the media of each row (see getData) when it was chosen. A row that
+    // holds another one now is found again, or left alone if that is ambiguous
+    Q_INVOKABLE void remove(const QModelIndexList & indexes, const QVariantList & ids);
 
     bool transactionPending() const { return m_transactionPending; };
 
@@ -92,9 +94,7 @@ private: // Functions
     /**
      * returns list of row indexes in decreasing order
      */
-    std::vector<std::pair<int, int>> getSortedRowsRanges(const QModelIndexList & indexes, bool asc) const;
-
-    void removeImpl(int64_t playlistId, const std::vector<std::pair<int, int> >&& rangeList, size_t index);
+    static std::vector<std::pair<int, int>> getSortedRowsRanges(QList<int> rows, bool asc);
 
     void moveImpl(int64_t playlistId, HighLowRanges&& ranges);
 

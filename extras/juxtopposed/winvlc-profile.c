@@ -454,20 +454,68 @@ int wmain(int argc, wchar_t **argv)
     Put(L"appdata\\VLC Redesign\\vlcrc", MARK "since\n");
     Adopts("a rerun, after a change", MARK "since", FALSE);
 
-    /* cut off while it moved: the rest, and nothing over what is there */
+    /* cut off before it was put in place */
     SetAside();
     NoteOf(L"new\\portable");
-    Put(L"appdata\\VLC Redesign\\ml\\ml.db", "moved");
     Put(L"appdata\\VLC Redesign\\language", "en");
     Put(L"appdata\\VLC Redesign.ready\\vlcrc", MARK "whole\n");
     Put(L"appdata\\VLC Redesign.ready\\language", "he");
-    Put(L"appdata\\VLC Redesign.ready\\ml\\thumb.jpg", "thumb");
-    Adopts("a move cut off", MARK "whole", FALSE);
-    Holds("moved before", L"appdata\\VLC Redesign\\ml\\ml.db", "moved");
-    Holds("moved now", L"appdata\\VLC Redesign\\ml\\thumb.jpg", "thumb");
+    Put(L"appdata\\VLC Redesign.ready\\ml\\ml.db", "ready");
+    /* (held, as by an indexer: the one rename fails, nothing changes) */
+    Path(library, L"appdata\\VLC Redesign.ready\\ml\\ml.db");
+    open = CreateFileW(library, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    if (open == INVALID_HANDLE_VALUE)
+        return 2;
+    Adopts("a whole copy with a file that is held", "", FALSE);
+    Holds("its library", L"appdata\\VLC Redesign.ready\\ml\\ml.db", "ready");
+    Holds("the profile's own", L"appdata\\VLC Redesign\\ml", NULL);
+    Holds("chosen in Setup", L"appdata\\VLC Redesign\\language", "en");
+    Noted("the same", TRUE);
+    CloseHandle(open);
+    Adopts("the same, not held any more", MARK "whole", FALSE);
+    Holds("its library", L"appdata\\VLC Redesign\\ml\\ml.db", "ready");
     Holds("chosen in Setup", L"appdata\\VLC Redesign\\language", "en");
     Holds("what was cut off", L"appdata\\VLC Redesign.ready", NULL);
     Noted("the same", FALSE);
+
+    /* a whole copy beside a profile in use since: both stay as they are */
+    SetAside();
+    NoteOf(L"new\\portable");
+    Put(L"appdata\\VLC Redesign\\vlcrc", MARK "since\n");
+    Put(L"appdata\\VLC Redesign.ready\\vlcrc", MARK "whole\n");
+    Put(L"appdata\\VLC Redesign.ready\\ml\\ml.db", "ready");
+    Adopts("a whole copy beside settings made since", MARK "since", FALSE);
+    Holds("no library for them", L"appdata\\VLC Redesign\\ml", NULL);
+    Holds("that of the copy", L"appdata\\VLC Redesign.ready\\ml\\ml.db", "ready");
+
+    /* the rest of a library is no part of another one */
+    SetAside();
+    NoteOf(L"new\\portable");
+    Put(L"appdata\\VLC Redesign\\ml\\ml.db-wal", "old");
+    Adopts("a profile with an old -wal", MARK "aside", FALSE);
+    Holds("not beside the library", L"appdata\\VLC Redesign\\ml\\ml.db-wal", NULL);
+    Holds("its library", L"appdata\\VLC Redesign\\ml\\ml.db", "library");
+    Holds("the old one", L"appdata\\VLC Redesign.old\\ml\\ml.db-wal", "old");
+
+    /* a profile moved elsewhere, with a junction in its place */
+    SetAside();
+    NoteOf(L"new\\portable");
+    Put(L"other drive\\Settings\\language", "en");
+    wchar_t command[2 * MAX_PATH + 64], junction[MAX_PATH];
+    Path(junction, L"appdata\\VLC Redesign");
+    Path(library, L"other drive\\Settings");
+    swprintf(command, 2 * MAX_PATH + 64, L"cmd /c mklink /J \"%ls\" \"%ls\" >nul", junction, library);
+    if (_wsystem(command) != 0)
+        return 2;
+    Adopts("a junction", MARK "aside", FALSE);
+    Holds("its folder", L"other drive\\Settings\\ml\\ml.db", "library");
+    Holds("chosen in Setup", L"other drive\\Settings\\language", "en");
+    if (!(GetFileAttributesW(junction) & FILE_ATTRIBUTE_REPARSE_POINT))
+    {
+        printf("FAIL: the junction is gone\n");
+        failed++;
+    }
+    RemoveDirectoryW(junction);
 
     /* a file that can't be read: nothing, and all of it once it can */
     SetAside();

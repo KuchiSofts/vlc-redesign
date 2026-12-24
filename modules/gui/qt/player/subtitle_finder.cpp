@@ -542,6 +542,22 @@ void SubtitleFinder::selectAdded()
             && shown != QSet<QString>{ qfu(vlc_es_id_GetStrId(primary->es_id)) };
         if (!changed || !shown.isEmpty())
             selectAlongside(player, secondary, changed ? nullptr : primary);
+        else
+        {
+            // (or VLC is between the two: it says the one before is gone,
+            // then that the primary one is shown. Looked at once more.)
+            const quint64 revision = m_revision;
+            const QString hash = QString::fromLatin1(vlc_es_id_GetStrId(secondary->es_id), 32);
+            QTimer::singleShot(500, this, [this, revision, hash]() {
+                if (revision != m_revision)
+                    return;
+                vlc_player_t *player = m_intf->p_player;
+                vlc_player_locker lock{ player };
+                const struct vlc_player_track *track = trackOf(player, hash);
+                if (track && !selectedTracks(player).isEmpty())
+                    selectAlongside(player, track, nullptr);
+            });
+        }
     }
     const bool waiting = std::any_of(m_added.cbegin(), m_added.cend(),
                                      [](const AddedFile &file) { return !file.listed; });

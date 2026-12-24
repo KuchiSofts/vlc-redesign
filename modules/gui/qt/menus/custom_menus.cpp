@@ -209,6 +209,9 @@ QActionGroup* ListMenuHelper::getActionGroup() const
 
 void ListMenuHelper::setIcon(QAction* action,  const QUrl& iconUrl)
 {
+    // the icon on its way belongs to its action: each row has its own, and it
+    // goes with the row
+    delete action->findChild<QQuickImageResponse *>(Qt::FindDirectChildrenOnly);
 
     if (!iconUrl.isValid())
     {
@@ -216,21 +219,12 @@ void ListMenuHelper::setIcon(QAction* action,  const QUrl& iconUrl)
         return;
     }
 
-    if (m_iconLoader)
-    {
-        disconnect(m_iconLoader.get(), nullptr, this, nullptr);
-        m_iconLoader->cancel();
-    }
-    m_iconLoader.reset(VLCAccessImageProvider::requestImageResponseUnWrapped(iconUrl, {64,64}));
-    connect(m_iconLoader.get(), &QQuickImageResponse::finished, this, [this, action] {
-        std::unique_ptr<QQuickTextureFactory> factory(m_iconLoader->textureFactory());
-        if (!factory)
-        {
-            action->setIcon({});
-            return;
-        }
-        QImage img = factory->image();
-        action->setIcon(QIcon(QPixmap::fromImage(img)));
+    QQuickImageResponse * loader = VLCAccessImageProvider::requestImageResponseUnWrapped(iconUrl, {64,64});
+    loader->setParent(action);
+    connect(loader, &QQuickImageResponse::finished, action, [loader, action] {
+        std::unique_ptr<QQuickTextureFactory> factory(loader->textureFactory());
+        action->setIcon(factory ? QIcon(QPixmap::fromImage(factory->image())) : QIcon());
+        loader->deleteLater();
     });
 }
 

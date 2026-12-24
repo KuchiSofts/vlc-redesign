@@ -19,6 +19,7 @@
 /* (the start of VLC itself: not called, so not linked) */
 #define WinMain static __attribute__((unused)) ProgramMain
 #include "../../bin/winvlc.c"
+#include <sddl.h>
 
 #define TEST_KEY L"Software\\VLC Redesign profile test"
 #define MARK "mark="
@@ -75,6 +76,16 @@ static void Note(const wchar_t *folder, ULONGLONG time)
     if (GetLongPathNameW(profile, path, MAX_PATH) == 0)
         exit(2);
     if (RegSetKeyValueW(user, PROFILES_KEY, path, REG_QWORD, &time, sizeof(time)) != ERROR_SUCCESS)
+        exit(2);
+}
+
+/* The same for a profile whose folder was set aside since */
+static void NoteOf(const wchar_t *name)
+{
+    wchar_t profile[MAX_PATH];
+    const ULONGLONG time = 5;
+    Path(profile, name);
+    if (RegSetKeyValueW(user, PROFILES_KEY, profile, REG_QWORD, &time, sizeof(time)) != ERROR_SUCCESS)
         exit(2);
 }
 
@@ -135,9 +146,18 @@ static void Starts(const char *what, const char *wanted)
     const char *mark = strncmp(got, MARK, strlen(MARK)) == 0 ? got + strlen(MARK) : got;
     Path(path, L"new\\portable\\lua\\intf\\luaintf.lua");
     const BOOL script = GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES;
-    const BOOL good = code == 0 && strcmp(mark, wanted) == 0 && script == (wanted[0] != '\0');
+    const BOOL good = code == (wanted[0] == '\0') && strcmp(mark, wanted) == 0 && script == (wanted[0] != '\0');
     printf("%s: %s: \"%s\"%s, exit code %lu\n", good ? "ok" : "FAIL", what, mark, script ? " with its script" : "", code);
     failed += !good;
+}
+
+static void Library(const char *what, BOOL wanted)
+{
+    wchar_t path[MAX_PATH];
+    Path(path, L"new\\portable\\ml\\ml.db");
+    const BOOL got = GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES;
+    printf("%s: %s: %s\n", got == wanted ? "ok" : "FAIL", what, got ? "with its library" : "without its library");
+    failed += got != wanted;
 }
 
 static void Remove(const wchar_t *folder)
@@ -170,6 +190,102 @@ static void Profile(const char *what, BOOL wanted)
     failed += got != wanted;
 }
 
+/* Who may change a file or folder itself, not what is in it already */
+#define ADMINS_ONLY L"D:P(A;;FA;;;BA)(A;;0x1200a9;;;WD)"
+#define EVERYONE L"D:P(A;OICI;FA;;;WD)"
+static void Protect(const wchar_t *name, const wchar_t *rights)
+{
+    wchar_t path[MAX_PATH];
+    PSECURITY_DESCRIPTOR security;
+    Path(path, name);
+    if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(rights, SDDL_REVISION_1, &security, NULL)
+     || !SetFileSecurityW(path, DACL_SECURITY_INFORMATION, security))
+        exit(2);
+    LocalFree(security);
+}
+
+/* The first start of the copy in new\, the one of everyone, whose portable\
+ * Setup set aside: the mark the user's own in %APPDATA% has then */
+static void Adopts(const char *what, const char *wanted, BOOL protected)
+{
+    wchar_t self[MAX_PATH], copy[MAX_PATH], command[MAX_PATH + 16], path[MAX_PATH];
+    char got[64] = "";
+    Path(copy, L"new\\vlc.exe");
+    GetModuleFileNameW(NULL, self, MAX_PATH);
+    if (!CopyFileW(self, copy, FALSE))
+        exit(2);
+    Protect(L"new", protected ? ADMINS_ONLY : EVERYONE);
+    swprintf(command, MAX_PATH + 16, L"\"%ls\" start", copy);
+    STARTUPINFOW info = { .cb = sizeof(info) };
+    PROCESS_INFORMATION process;
+    DWORD code = 99;
+    if (!CreateProcessW(copy, command, NULL, NULL, FALSE, 0, NULL, NULL, &info, &process))
+        exit(2);
+    WaitForSingleObject(process.hProcess, 20000);
+    GetExitCodeProcess(process.hProcess, &code);
+    CloseHandle(process.hThread);
+    CloseHandle(process.hProcess);
+    Protect(L"new", EVERYONE);
+    Path(path, L"appdata\\VLC Redesign\\vlcrc");
+    FILE *file = _wfopen(path, L"rb");
+    if (file != NULL)
+    {
+        if (fgets(got, sizeof(got), file) == NULL)
+            got[0] = '\0';
+        got[strcspn(got, "\r\n")] = '\0';
+        fclose(file);
+    }
+    Path(path, L"new\\portable-shared\\vlcrc");
+    const BOOL kept = GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES;
+    const BOOL good = code == (wanted[0] == '\0') && strcmp(got, wanted) == 0 && kept;
+    printf("%s: %s: \"%s\"%s, exit code %lu\n", good ? "ok" : "FAIL", what, got, kept ? "" : ", the one set aside is gone", code);
+    failed += !good;
+}
+
+/* new\ as Setup leaves it */
+static void SetAside(void)
+{
+    Fresh();
+    Put(L"new\\portable-shared\\vlcrc", MARK "aside\n");
+    Put(L"new\\portable-shared\\ml\\ml.db", "library");
+    Put(L"new\\portable-shared\\language", "he");
+    Installed(machine, L"new");
+    Put(L"appdata\\made", "");
+}
+
+/* Whether the note of new\portable outlives the start of any copy */
+static void Noted(const char *what, BOOL wanted)
+{
+    HKEY key;
+    wchar_t profile[MAX_PATH];
+    Path(profile, L"new\\portable");
+    if (RegOpenKeyExW(user, PROFILES_KEY, 0, KEY_ALL_ACCESS, &key) != ERROR_SUCCESS)
+        exit(2);
+    PruneProfiles(key);
+    const BOOL got = RegQueryValueExW(key, profile, NULL, NULL, NULL, NULL) == ERROR_SUCCESS;
+    RegCloseKey(key);
+    printf("%s: %s: %s\n", got == wanted ? "ok" : "FAIL", what, got ? "noted" : "not noted");
+    failed += got != wanted;
+}
+
+/* What a file says; NULL: there is no such file or folder */
+static void Holds(const char *what, const wchar_t *name, const char *wanted)
+{
+    wchar_t path[MAX_PATH];
+    char got[64] = "";
+    Path(path, name);
+    const BOOL there = GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES;
+    FILE *file = _wfopen(path, L"rb");
+    if (file != NULL)
+    {
+        got[fread(got, 1, sizeof(got) - 1, file)] = '\0';
+        fclose(file);
+    }
+    const BOOL good = wanted == NULL ? !there : there && strcmp(got, wanted) == 0;
+    printf("%s: %s: %s\n", good ? "ok" : "FAIL", what, there ? got : "not there");
+    failed += !good;
+}
+
 static void Keys(void)
 {
     if (RegCreateKeyExW(HKEY_CURRENT_USER, TEST_KEY L"\\user", 0, NULL, 0, KEY_ALL_ACCESS, NULL,
@@ -188,8 +304,7 @@ int wmain(int argc, wchar_t **argv)
         if (RegOverridePredefKey(HKEY_CURRENT_USER, user) != ERROR_SUCCESS
          || RegOverridePredefKey(HKEY_LOCAL_MACHINE, machine) != ERROR_SUCCESS)
             return 3;
-        CarryOverSettings();
-        return 0;
+        return CarryOverSettings() ? 0 : 1;
     }
 
     wchar_t temp[MAX_PATH], folder[MAX_PATH], name[64];
@@ -227,6 +342,28 @@ int wmain(int argc, wchar_t **argv)
 
     Fresh();
     Copy(L"old", "old");
+    Put(L"old\\portable\\ml\\ml.db", "library");
+    Note(L"old", 5);
+    Starts("the same, with a library", "old");
+    Library("a copy that is closed", TRUE);
+
+    Fresh();
+    Copy(L"old", "old");
+    Put(L"old\\portable\\ml\\ml.db", "library");
+    Note(L"old", 5);
+    wchar_t library[MAX_PATH];
+    Path(library, L"old\\portable\\ml\\ml.db");
+    /* (as SQLite opens it) */
+    HANDLE open = CreateFileW(library, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                              NULL, OPEN_EXISTING, 0, NULL);
+    if (open == INVALID_HANDLE_VALUE)
+        return 2;
+    Starts("the same, while that copy runs", "old");
+    Library("a copy that runs", FALSE);
+    CloseHandle(open);
+
+    Fresh();
+    Copy(L"old", "old");
     Copy(L"older", "older");
     Copy(L"vlc-planted", "planted");
     Note(L"old", 5);
@@ -258,6 +395,99 @@ int wmain(int argc, wchar_t **argv)
     Put(L"new\\portable\\vlcrc", MARK "own\n");
     Put(L"new\\portable\\lua\\intf\\luaintf.lua", "");
     Starts("a copy with settings of its own", "own");
+
+    /* (for the processes started here) */
+    wchar_t appdata[MAX_PATH];
+    Path(appdata, L"appdata");
+    SetEnvironmentVariableW(L"APPDATA", appdata);
+
+    SetAside();
+    Adopts("everyone's copy that this user never started", "", FALSE);
+    NoteOf(L"new\\portable");
+    Noted("its settings set aside", TRUE);
+    Put(L"appdata\\VLC Redesign\\language", "en");
+    Adopts("the same, after this user started it", MARK "aside", FALSE);
+    wchar_t taken[MAX_PATH];
+    Path(taken, L"appdata\\VLC Redesign\\ml\\ml.db");
+    const BOOL library_taken = GetFileAttributesW(taken) != INVALID_FILE_ATTRIBUTES;
+    printf("%s: its library\n", library_taken ? "ok" : "FAIL");
+    failed += !library_taken;
+    Noted("the same, taken over", FALSE);
+
+    /* another user of the PC: an empty %APPDATA%, a note of their own */
+    Path(taken, L"appdata");
+    Remove(taken);
+    Put(L"appdata\\made", "");
+    NoteOf(L"new\\portable");
+    Put(L"new\\portable-shared-2\\vlcrc", MARK "later\n");
+    Adopts("another user, and a later one set aside", MARK "later", FALSE);
+
+    /* a program folder that only an administrator can change */
+    SetAside();
+    NoteOf(L"new\\portable");
+    Adopts("Program Files, a profile no other user can write to (no UAC)", MARK "aside", TRUE);
+    static const struct { const char *what; const wchar_t *name, *rights; } open_to_all[] = {
+        { "Program Files, a profile every user can write to (0.3.1)", L"new\\portable-shared", EVERYONE },
+        { "the same, writable and not deletable", L"new\\portable-shared", L"D:P(A;;FA;;;BA)(A;;0x1201bf;;;BU)(A;;0x1200a9;;;WD)" },
+        { "the same, new files alone", L"new\\portable-shared", L"D:P(A;;FA;;;BA)(A;;0x1200ab;;;WD)" },
+        { "the same, its settings alone", L"new\\portable-shared\\vlcrc", EVERYONE },
+    };
+    for (size_t i = 0; i < sizeof(open_to_all) / sizeof(open_to_all[0]); i++)
+    {
+        SetAside();
+        NoteOf(L"new\\portable");
+        Protect(open_to_all[i].name, open_to_all[i].rights);
+        Adopts(open_to_all[i].what, "", TRUE);
+        Protect(open_to_all[i].name, EVERYONE);
+    }
+    /* cut off while it copied: from the start again */
+    SetAside();
+    NoteOf(L"new\\portable");
+    Put(L"appdata\\VLC Redesign.new\\vlcrc", MARK "half\n");
+    Put(L"appdata\\VLC Redesign.new\\ml\\ml.db", "half");
+    Adopts("a copy cut off", MARK "aside", FALSE);
+    Holds("its library", L"appdata\\VLC Redesign\\ml\\ml.db", "library");
+    Holds("what was cut off", L"appdata\\VLC Redesign.new", NULL);
+    Noted("the same", FALSE);
+    /* all over again: nothing changes */
+    NoteOf(L"new\\portable");
+    Put(L"appdata\\VLC Redesign\\vlcrc", MARK "since\n");
+    Adopts("a rerun, after a change", MARK "since", FALSE);
+
+    /* cut off while it moved: the rest, and nothing over what is there */
+    SetAside();
+    NoteOf(L"new\\portable");
+    Put(L"appdata\\VLC Redesign\\ml\\ml.db", "moved");
+    Put(L"appdata\\VLC Redesign\\language", "en");
+    Put(L"appdata\\VLC Redesign.ready\\vlcrc", MARK "whole\n");
+    Put(L"appdata\\VLC Redesign.ready\\language", "he");
+    Put(L"appdata\\VLC Redesign.ready\\ml\\thumb.jpg", "thumb");
+    Adopts("a move cut off", MARK "whole", FALSE);
+    Holds("moved before", L"appdata\\VLC Redesign\\ml\\ml.db", "moved");
+    Holds("moved now", L"appdata\\VLC Redesign\\ml\\thumb.jpg", "thumb");
+    Holds("chosen in Setup", L"appdata\\VLC Redesign\\language", "en");
+    Holds("what was cut off", L"appdata\\VLC Redesign.ready", NULL);
+    Noted("the same", FALSE);
+
+    /* a file that can't be read: nothing, and all of it once it can */
+    SetAside();
+    NoteOf(L"new\\portable");
+    Path(library, L"new\\portable-shared\\language");
+    open = CreateFileW(library, GENERIC_READ, 0, NULL, OPEN_EXISTING, 0, NULL);
+    if (open == INVALID_HANDLE_VALUE)
+        return 2;
+    Adopts("a file that is locked", "", FALSE);
+    Holds("its library", L"appdata\\VLC Redesign\\ml\\ml.db", NULL);
+    Holds("the part copied", L"appdata\\VLC Redesign.new", NULL);
+    Noted("the same", TRUE);
+    CloseHandle(open);
+    Adopts("the same, not locked any more", MARK "aside", FALSE);
+    Holds("the file that was locked", L"appdata\\VLC Redesign\\language", "he");
+
+    SetAside();
+    NoteOf(L"new\\portable");
+    Put(L"appdata\\VLC Redesign\\vlcrc", MARK "there\n");
+    Adopts("settings in %APPDATA% already", MARK "there", FALSE);
 
     Remove(root);
     RegCloseKey(user);

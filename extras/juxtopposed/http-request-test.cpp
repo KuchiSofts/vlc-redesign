@@ -43,6 +43,26 @@
 
 #ifdef _WIN32
 # include <windows.h>
+#else
+# include <cstdlib>
+# include <cstring>
+// libvlccore's, here: the proxy it finds, what it was asked for, and the
+// proxy of VLC's settings
+static QByteArray proxySetting, proxyAsked, ownSetting;
+static int proxyAsks = 0, proxyTakesMs = 0;
+extern "C" char *config_GetPsz(const char *)
+{
+    return ownSetting.isEmpty() ? nullptr : strdup(ownSetting.constData());
+}
+extern "C" char *vlc_getProxyUrl(const char *url)
+{
+    if (proxySetting.isEmpty()) // (not written then: several threads ask)
+        return nullptr;
+    proxyAsked = url;
+    ++proxyAsks;
+    std::this_thread::sleep_for(std::chrono::milliseconds(proxyTakesMs));
+    return strdup(proxySetting.constData());
+}
 #endif
 
 static int checks = 0;
@@ -344,6 +364,82 @@ static void testHeaders(const Servers &s)
     CHECK(r.status == 206 && r.header("Content-Range") == "bytes 134464-199999/200000" && r.body.size() == 65536
           && quint8(r.body.at(0)) == quint8((7 * 134464 + 3) & 255));
 }
+
+#ifndef _WIN32
+static void testProxy(const Servers &s)
+{
+    // The proxy of VLC's settings, with its password (the test server
+    // answers for any host); asked for by the server alone
+    HttpRequest request;
+    request.url = QUrl(QStringLiteral("http://nowhere.invalid:81/echo?token=SECRET"));
+    proxySetting = "http://me:pw@127.0.0.1:" + QByteArray::number(QUrl(s.url(s.first, "/")).port()) + " direct://";
+    HttpResponse r = httpRequestSync(request);
+    const QJsonObject seen = QJsonDocument::fromJson(r.body).object();
+    CHECK(r.status == 200 && seen["path"].toString() == QLatin1String("http://nowhere.invalid:81/echo?token=SECRET"));
+    CHECK(seen["headers"].toObject()["Proxy-Authorization"].toString() == QLatin1String("Basic bWU6cHc="));
+    CHECK(proxyAsked == "http://nowhere.invalid:81");
+    // the same server again: not asked again; a slow answer: the deadline
+    CHECK(httpRequestSync(request).status == 200 && proxyAsks == 1);
+    proxyTakesMs = 300;
+    request.url = QUrl(QStringLiteral("http://slow.invalid/echo"));
+    request.deadlineMs = 200;
+    r = httpRequestSync(request);
+    CHECK(r.error == QLatin1String("Timed out") && proxyAsks == 2);
+    proxyTakesMs = 0;
+    request.deadlineMs = HttpRequest().deadlineMs;
+    // this computer and the local networks: never through it (nor through
+    // the environment's), and the core is not asked; the next ones over are
+    // no such network
+    const int asks = proxyAsks;
+    const QByteArray through = proxySetting;
+    qputenv("http_proxy", "http://127.0.0.1:1");
+    request.url = QUrl(s.url(s.first, "/echo"));
+    r = httpRequestSync(request);
+    CHECK(r.status == 200 && !QJsonDocument::fromJson(r.body).object()["path"].toString().startsWith(QLatin1String("http")));
+    qputenv("http_proxy", through.left(through.indexOf(' ')));
+    request.timeoutMs = 300;
+    for (const char *host : { "localhost", "tv.localhost", "127.9.9.9", "10.255.255.1", "172.16.0.9", "172.31.255.9",
+                              "192.168.255.9", "169.254.9.9", "[::1]", "[fd00::9]", "[fe80::9]", "[::ffff:10.255.255.1]" })
+    {
+        request.url = QUrl(QStringLiteral("http://%1:9/echo").arg(QLatin1String(host)));
+        CHECK(httpRequestSync(request).status == 0);
+    }
+    CHECK(proxyAsks == asks);
+    for (const char *host : { "172.15.0.9", "172.32.0.9", "11.0.0.9", "192.169.0.9", "[2001:db8::9]", "10.example",
+                              "localhost.example" })
+    {
+        request.url = QUrl(QStringLiteral("http://%1:9/echo").arg(QLatin1String(host)));
+        CHECK(httpRequestSync(request).status == 200);
+    }
+    request.timeoutMs = HttpRequest().timeoutMs;
+    qunsetenv("http_proxy");
+    // one that doesn't answer: an error, without the password
+    request.url = QUrl(QStringLiteral("http://refused.invalid/echo"));
+    proxySetting = "http://me:pw@127.0.0.1:1";
+    r = httpRequestSync(request);
+    CHECK(r.status == 0 && !r.error.isEmpty() && !r.error.contains(QLatin1String("pw")));
+    // HTTPS: the environment's own proxy, not its http_proxy
+    qputenv("http_proxy", proxySetting);
+    qputenv("https_proxy", "http://127.0.0.1:" + QByteArray::number(QUrl(s.url(s.first, "/")).port()));
+    request.url = QUrl(QStringLiteral("https://nowhere.invalid/echo"));
+    const QString refused = r.error;
+    r = httpRequestSync(request);
+    CHECK(!r.error.isEmpty() && r.error != refused);
+    // with http_proxy alone, no proxy (there is no such host then), unless
+    // VLC's settings name it
+    qunsetenv("https_proxy");
+    request.url = QUrl(QStringLiteral("https://alone.invalid/echo"));
+    r = httpRequestSync(request);
+    CHECK(r.error.contains(QLatin1String("resolve host")));
+    ownSetting = proxySetting;
+    request.url = QUrl(QStringLiteral("https://own.invalid/echo"));
+    r = httpRequestSync(request);
+    CHECK(r.error == refused);
+    ownSetting.clear();
+    qunsetenv("http_proxy");
+    proxySetting.clear();
+}
+#endif
 
 static void testBounds(const Servers &s)
 {
@@ -675,6 +771,9 @@ int main(int argc, char **argv)
         {
             testRedirects(servers);
             testHeaders(servers);
+#ifndef _WIN32
+            testProxy(servers);
+#endif
             testBounds(servers);
             testStress(servers);
         }

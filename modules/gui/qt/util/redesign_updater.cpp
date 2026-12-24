@@ -768,7 +768,9 @@ RedesignUpdater::RedesignUpdater(qt_intf_t *intf, QObject *parent)
             return;
         const QDateTime last = QDateTime::fromString(
             m_intf->mainSettings->value(keyLastCheck).toString(), Qt::ISODate);
-        if (!last.isValid() || last.secsTo(QDateTime::currentDateTimeUtc()) > 20 * 3600)
+        // (a last check in the future: the clock was wrong then)
+        const qint64 since = last.secsTo(QDateTime::currentDateTimeUtc());
+        if (m_stageDropped || !last.isValid() || since < 0 || since > 20 * 3600)
             check(false);
     });
     connect(qApp, &QCoreApplication::aboutToQuit, this, &RedesignUpdater::applyOnExit);
@@ -973,7 +975,8 @@ bool RedesignUpdater::isInstalledCopy() const
 {
 #ifdef _WIN32
     // The installer leaves its uninstaller next to vlc.exe
-    return QFileInfo::exists(appDir() + QStringLiteral("/unins000.exe"));
+    // (one moved to the root of a drive: Setup installs in a folder only)
+    return QFileInfo::exists(appDir() + QStringLiteral("/unins000.exe")) && !QDir(appDir()).isRoot();
 #elif defined(__linux__)
     // An AppImage the user can replace: the file and its folder writable
     // (the new one is written next to it, then renamed over it)
@@ -1021,7 +1024,7 @@ bool RedesignUpdater::appFolderWritable() const
 bool RedesignUpdater::smallUpdate() const
 {
     // (one that failed is not tried again: the installer then)
-    if (m_deltaFailed || m_steps.isEmpty() || !appFolderWritable())
+    if (m_deltaFailed || m_latestVersion == m_failedVersion || m_steps.isEmpty() || !appFolderWritable())
         return false;
     // a long way that weighs more than the installer: the installer, for a
     // copy that can run it (a portable one has the small updates only)
@@ -1702,6 +1705,11 @@ QString RedesignUpdater::stageStep(const QByteArray &delta, const QString &dir, 
         if (!safeRelativePath(path) || size < 0 || size > largestFile)
             return qtr("The update is damaged.");
         const QString target = staged + QLatin1Char('/') + path;
+        // The Live TV add-on left out in Setup: the update has nothing to
+        // change there, and doesn't bring it back
+        if (path.compare(QLatin1String("plugins/misc/libiptv_plugin.dll"), Qt::CaseInsensitive) == 0
+            && !QFileInfo::exists(target) && !QFileInfo::exists(dir + QLatin1Char('/') + path))
+            continue;
         QByteArray data;
         // (the checksum of data, when its decoder already took it; whether the
         // decoder behind the first one was asked)
@@ -1869,6 +1877,17 @@ void RedesignUpdater::findStagedUpdate()
         return;
     }
 #endif
+    // The version whose small update the helper could not put in place
+    // (failed.txt), until this copy is that version or a newer one
+    QFile failed(work + QStringLiteral("/failed.txt"));
+    if (failed.open(QIODevice::ReadOnly)) {
+        m_failedVersion = QString::fromUtf8(failed.readAll()).trimmed();
+        failed.close();
+        if (!versionLess(currentVersion(), m_failedVersion)) {
+            m_failedVersion.clear();
+            failed.remove();
+        }
+    }
     if (!ready.open(QIODevice::ReadOnly)) {
         // the helper of the last update, done
         QFile::remove(appDir() + QStringLiteral("/.update/vlc-redesign-update.exe"));
@@ -1882,6 +1901,17 @@ void RedesignUpdater::findStagedUpdate()
     }
     const QString version = QString::fromUtf8(ready.readAll()).trimmed();
     ready.close();
+    // It would fail again, and be offered for ever: dropped, and the releases
+    // looked at soon (the installer, or a newer version). Not while old files
+    // wait in the backup (restore.txt): the helper puts them back at quit
+    if (!version.isEmpty() && version == m_failedVersion
+        && !QFileInfo::exists(work + QStringLiteral("/restore.txt"))) {
+        msg_Warn(m_intf, "the small update to %s could not be put in place: not tried again", qtu(version));
+        ready.remove();
+        removeStaleStage(work + QStringLiteral("/staged"));
+        m_stageDropped = true;
+        return;
+    }
     if (!version.isEmpty() && versionLess(currentVersion(), version)) {
 #ifdef _WIN32
         // Its programs checked again before it may be put in place (they
@@ -2415,13 +2445,28 @@ void RedesignUpdater::launchInstaller(const QString &path)
 #else
     QStringList args = { QStringLiteral("/SILENT"), QStringLiteral("/SUPPRESSMSGBOXES"),
                          QStringLiteral("/NORESTART"), QStringLiteral("/UPDATE") };
-    // This user's own copy (its folder in HKCU): said to Setup, which else
-    // updates the one installed for everyone when there are both
-    const QSettings own(QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\"
-                                       "{8F3C2A61-5B7E-4D9A-9C1E-6A2F0B4D7E15}_is1"), QSettings::NativeFormat);
-    const QString ownDir = own.value(QStringLiteral("InstallLocation")).toString();
-    if (!ownDir.isEmpty() && QFileInfo(ownDir) == QFileInfo(appDir()))
-        args << QStringLiteral("/CURRENTUSER");
+    // This copy is the one to update: its folder said to Setup, as Setup
+    // wrote it in the registry when it is an installed copy's (it compares the
+    // text: a short name or a link leads to the same folder), and that it is
+    // this user's own when it is (HKCU)
+    const auto installed = [this](const QString &root) {
+        const QSettings entry(root + QStringLiteral("\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\"
+                                                    "{8F3C2A61-5B7E-4D9A-9C1E-6A2F0B4D7E15}_is1"), QSettings::NativeFormat);
+        const QString dir = QDir::cleanPath(QDir::fromNativeSeparators(
+            entry.value(QStringLiteral("InstallLocation")).toString()));
+        return !dir.isEmpty() && QFileInfo(dir) == QFileInfo(appDir()) ? dir : QString();
+    };
+    QString dir = installed(QStringLiteral("HKEY_LOCAL_MACHINE"));
+    if (dir.isEmpty()) {
+        dir = installed(QStringLiteral("HKEY_CURRENT_USER"));
+        if (!dir.isEmpty())
+            args << QStringLiteral("/CURRENTUSER");
+        else
+            dir = appDir();
+    }
+    // (never one that ends in a backslash, which would take the quote after
+    // it: a drive's root alone does, and it is no installed copy)
+    args << QStringLiteral("/DIR=") + QDir::toNativeSeparators(dir);
     // Reopen on what was playing, where it was
     const auto [media, seconds] = mediaToReopen();
     if (!media.isEmpty())

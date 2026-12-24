@@ -190,6 +190,10 @@ If VLC Redesign is open from the folder being installed to, Setup says *VLC Rede
 and open it again when it's done.* It asks VLC to close, ends it after 15 seconds if it has not, and opens it again
 afterwards on what was playing. If it still does not close: *VLC Redesign didn't close. Close it and click Retry.*
 
+Before anything changes, Setup looks for 450 MB of free space. An update keeps the programs and plugins of the version
+before next to the new ones until it is done: when it stops in the middle, they are put back, and an update started in
+the app opens VLC Redesign again. After a power cut in the middle, run the installer again.
+
 *VLC Redesign is ready. Find it in the Start menu.*
 
 - A card **Make it your default player**: *Windows keeps the apps you chose before. Open Default apps and choose VLC
@@ -222,7 +226,26 @@ and the uninstaller run in the language of the install.
 | File types | For every account | For your Windows account |
 | Updates | The installer, into the same folder (it needs the rights) | Small updates |
 
-An update keeps the mode of the install, its folder and your settings.
+**Install for everyone** into the folder of a copy that was yours (installed for you, or portable) moves your settings
+and library to `%APPDATA%\VLC Redesign`, unless you have settings there already. The same happens when an update finds
+settings in the `portable` folder of an install for everyone, where 0.9.18 kept them if you had chosen a folder outside
+`C:\Program Files`. Another Windows account that used that copy gets them at its own first start.
+Setup shows the language and the privacy choices of those settings, and changes only what you change.
+
+The old settings are never deleted, not by an update and not by the uninstaller: they stay in the folder of the program
+as `portable-shared` (then `portable-shared-2`, and so on). In a folder that only an administrator can change they are
+kept but not copied when any user of the PC could have written to them (0.3.1 and before); Setup then keeps the language
+and the privacy choices that were off. Delete the folder yourself once every account
+has its settings.
+
+An update keeps the mode of the install, its folder and your settings. **Update now** updates the copy it was clicked
+in (from 0.9.19 on):
+
+- An installed copy whose folder you moved is updated where it is now, and Windows' list of apps, the Start menu and
+  the file types then lead to it.
+- A copy made of an installed one that is still there is updated in its own folder, and nothing else changes: the
+  list of apps, the Start menu and the file types stay those of the installed one. To remove such a copy, delete its
+  folder. Don't run the `unins000.exe` in it: that one removes the installed copy.
 
 ### Silent install
 
@@ -264,7 +287,8 @@ the installer, for that. To remove it, delete its folder.
 
 A new copy (installed or portable) whose `portable` folder is still empty starts with the settings of the copy you
 used last: settings, theme and accent, library, playlists, history and downloaded subtitles. The copy it came from
-stays as it was. Each copy notes its profile under `HKCU\Software\VLC Redesign\Profiles` when it starts, and only
+stays as it was. If that copy is still open then, everything comes over but the library: the new copy starts its
+own (add your media folders to it). Each copy notes its profile under `HKCU\Software\VLC Redesign\Profiles` when it starts, and only
 those count: a copy you never started on this account (one from another PC, a folder you moved or renamed since, a
 stick under another drive letter, or version 0.2 and older) gives nothing by itself. To use its settings, copy what is
 in its `portable` folder into that of the new copy before the first start (installed for everyone: into
@@ -299,8 +323,8 @@ updates** in **⋯ → About VLC**. When one is out, a card offers it:
   release, and every new file is checked against its own SHA-256. **Restart now** puts it in place in about two
   seconds and opens VLC Redesign again on what was playing, where it was; **Later** puts it in place when you close
   VLC Redesign. Your `portable` folder is never touched.
-- **If anything goes wrong** (a file held by another program, for example), every file goes back as it was and the
-  update is tried again next time. If a file of VLC Redesign was changed since it was installed, the card says the
+- **If anything goes wrong** (a file held by another program, for example), every file goes back as it was, and the
+  next start offers the installer for that version instead (**Download** in a portable copy). If a file of VLC Redesign was changed since it was installed, the card says the
   small update can't be used: update with the installer (**Release page**).
 - **The installer** is used when no small update fits: a copy installed for everyone, a version with no way of
   small updates to the newest (more than fourteen releases behind; a copy of 0.6.8 or older, whose updater takes
@@ -310,8 +334,8 @@ updates** in **⋯ → About VLC**. When one is out, a card offers it:
   Redesign where you were.
 - **Download** (a portable copy with no small update to take): opens the release page.
 
-Only HTTPS files from GitHub are used, downloads follow Windows' proxy settings, and each step gives up after
-30 seconds without data. Running a newer installer by hand works too: it closes a running VLC Redesign politely and
+Only HTTPS files from GitHub are used, downloads follow the system's proxy settings (on macOS and Linux the proxy of
+VLC's settings first), and each step gives up after 30 seconds without data. Running a newer installer by hand works too: it closes a running VLC Redesign politely and
 opens it again afterwards.
 
 | Your copy | How it updates |

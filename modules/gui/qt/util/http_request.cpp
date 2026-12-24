@@ -30,7 +30,13 @@
 #  define WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY 4
 # endif
 #elif defined(QT_HAS_LIBCURL)
+# include <arpa/inet.h>
+# include <cstdlib>
 # include <curl/curl.h>
+// (vlc_network.h and vlc_configuration.h, of libvlccore; said here for the
+// test, which has its own)
+extern "C" char* vlc_getProxyUrl(const char* url);
+extern "C" char* config_GetPsz(const char* name);
 # if defined(__linux__) && !defined(__ANDROID__)
 #  include <unistd.h>
 #  include "../../../misc/ca_bundle.h"
@@ -670,6 +676,85 @@ const char* systemCaFile()
 #endif
 }
 
+// The proxy to an address, as the core finds it for streams: of VLC's
+// settings, else of the system. Empty: none, or the environment's, which
+// libcurl knows itself. It may hold a password: never to be logged.
+QByteArray findProxy(const QUrl& url)
+{
+    // the server alone: on Linux it goes on the command line of a program,
+    // and an address may hold a login or a token
+    const QByteArray origin = url.toEncoded(QUrl::RemoveUserInfo | QUrl::RemovePath | QUrl::RemoveQuery
+                                            | QUrl::RemoveFragment);
+    const std::unique_ptr<char, decltype(&std::free)> found(vlc_getProxyUrl(origin.constData()), &std::free);
+    // (libproxy names them all, "http://a:80 direct://")
+    QByteArray proxy = QByteArray(found.get()).trimmed();
+    if (const qsizetype end = proxy.indexOf(' '); end >= 0)
+        proxy.truncate(end);
+#ifndef __APPLE__
+    // the core knows http_proxy alone, also for HTTPS: libcurl reads the
+    // environment by the scheme, unless VLC's settings name that same proxy
+    const std::unique_ptr<char, decltype(&std::free)> own(config_GetPsz("http-proxy"), &std::free);
+    if (url.scheme() == QLatin1String("https") && proxy == qgetenv("http_proxy") && (!own || !*own))
+        return {};
+#endif
+    if (proxy.startsWith("direct://"))
+        return {};
+    // (libcurl takes "socks" for SOCKS 4)
+    if (proxy.startsWith("socks://"))
+        proxy.replace(0, 5, "socks5h");
+    return proxy;
+}
+
+// This computer and the networks of the house or the office: a server there
+// (a TV server, say) is reached without a proxy. By the address as written:
+// a name that leads to one is not looked up.
+bool isLocalHost(const QUrl& url)
+{
+    const QString host = url.host().section(QLatin1Char('%'), 0, 0); // (no scope)
+    if (host == QLatin1String("localhost") || host.endsWith(QLatin1String(".localhost")))
+        return true;
+    const QByteArray text = host.toLatin1();
+    unsigned char ip[16];
+    const unsigned char* v4 = ip;
+    if (inet_pton(AF_INET6, text.constData(), ip) == 1)
+    {
+        static const unsigned char loopback[16] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 };
+        static const unsigned char mapped[12] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff };
+        if (std::equal(loopback, loopback + 16, ip) || (ip[0] & 0xfe) == 0xfc
+            || (ip[0] == 0xfe && (ip[1] & 0xc0) == 0x80))
+            return true;
+        if (!std::equal(mapped, mapped + 12, ip))
+            return false;
+        v4 = ip + 12;
+    }
+    else if (inet_pton(AF_INET, text.constData(), ip) != 1)
+        return false;
+    return v4[0] == 127 || v4[0] == 10 || (v4[0] == 172 && (v4[1] & 0xf0) == 16)
+        || (v4[0] == 192 && v4[1] == 168) || (v4[0] == 169 && v4[1] == 254);
+}
+
+// The same, remembered for a minute: on Linux each question is a program run
+QByteArray proxyOf(const QUrl& url)
+{
+    struct Answer { QByteArray proxy; QDeadlineTimer until; };
+    // (never destroyed: at the end a stuck worker may still be here)
+    static auto& lock = *new std::mutex;
+    static auto& answers = *new QHash<QString, Answer>;
+
+    const QString key = QStringLiteral("%1://%2:%3").arg(url.scheme(), url.host()).arg(url.port());
+    {
+        std::lock_guard<std::mutex> guard(lock);
+        const auto found = answers.constFind(key);
+        if (found != answers.constEnd() && !found->until.hasExpired())
+            return found->proxy;
+    }
+    const QByteArray proxy = findProxy(url);
+    std::lock_guard<std::mutex> guard(lock);
+    answers.removeIf([](const auto& entry) { return entry.value().until.hasExpired(); });
+    answers.insert(key, { proxy, QDeadlineTimer(60 * 1000) });
+    return proxy;
+}
+
 int curlProgress(void* opaque, curl_off_t dltotal, curl_off_t, curl_off_t, curl_off_t)
 {
     auto* t = static_cast<CurlTransfer*>(opaque);
@@ -702,6 +787,15 @@ HttpResponse performHop(const HttpRequest& request, RequestState& state, const Q
         return response;
     }
 
+    const bool local = isLocalHost(url);
+    const QByteArray proxy = local ? QByteArray() : proxyOf(url);
+    // (that may have taken seconds)
+    if (state.cancelled || deadline.hasExpired())
+    {
+        response.error = state.cancelled ? cancelled : QStringLiteral("Timed out");
+        return response;
+    }
+
     CURL* curl = curl_easy_init();
     if (!curl)
     {
@@ -723,6 +817,9 @@ HttpResponse performHop(const HttpRequest& request, RequestState& state, const Q
         curl_easy_setopt(curl, CURLOPT_PASSWORD, password.constData());
     }
     curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
+    // (an empty one: not the environment's either)
+    if (local || !proxy.isEmpty())
+        curl_easy_setopt(curl, CURLOPT_PROXY, local ? "" : proxy.constData());
     if (const char* ca = systemCaFile()) {
         curl_easy_setopt(curl, CURLOPT_CAINFO, ca);
         // (an HTTPS proxy of the environment is checked against a file of

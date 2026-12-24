@@ -12,7 +12,9 @@
 ; Updates: a running VLC Redesign from the install folder is closed politely
 ; (then forced after 15 s) and opened again afterwards. The app's updater
 ; passes /UPDATE /RESUME=<media> /TIME=<seconds> so playback continues where
-; it was; a manual run reopens the media VLC was started with.
+; it was; a manual run reopens the media VLC was started with. From 0.9.19 on
+; it passes /DIR=<its folder> too: that copy is the one updated, wherever it
+; was moved to (IsForEveryone, Registers).
 ;
 ; File types: VLC Redesign is always offered in "Open with" and in Windows'
 ; Default apps for the types VLC plays. The Options page can also make it
@@ -86,6 +88,8 @@
 #define AppName "VLC Redesign"
 #define AppIdGuid "8F3C2A61-5B7E-4D9A-9C1E-6A2F0B4D7E15"
 #define RepoUrl "https://github.com/KuchiSofts/vlc-redesign"
+; The programs and plugins of the version before, while Setup runs (SetAside)
+#define Aside ".setup-before"
 
 [Setup]
 AppId={{{#AppIdGuid}}
@@ -122,6 +126,7 @@ ShowLanguageDialog=no
 LanguageDetectionMethod=none
 UsePreviousLanguage=yes
 UninstallDisplayName={#AppName}
+Uninstallable=Registers
 UninstallDisplayIcon={app}\vlc.exe
 ; /DArm64: the Windows on ARM64 package (make-release.ps1 -Arch aarch64),
 ; only for ARM64 Windows. The x64 one also installs there (emulated). Both
@@ -2638,7 +2643,8 @@ Name: "{app}\portable"; Flags: uninsneveruninstall; Check: not IsAdminInstallMod
 ; (see ProfileDirOf)
 
 [InstallDelete]
-; Plugins of a previous version that this one no longer has
+; Plugins of a previous version that this one no longer has (set aside before,
+; SetAside: here only what a Setup cut off in the middle left)
 Type: filesandordirs; Name: "{app}\plugins"
 Type: files; Name: "{app}\plugins.dat"
 ; A small update the app staged and never put in place: this one is newer
@@ -2648,6 +2654,7 @@ Type: filesandordirs; Name: "{app}\.update"
 ; What small updates added since the install (the uninstaller only knows the
 ; files it installed), and their working folder; portable\ stays
 Type: filesandordirs; Name: "{app}\.update"
+Type: filesandordirs; Name: "{app}\{#Aside}"
 Type: filesandordirs; Name: "{app}\plugins"
 Type: filesandordirs; Name: "{app}\lua"
 Type: filesandordirs; Name: "{app}\skins"
@@ -2666,8 +2673,8 @@ Type: files; Name: "{app}\*.ico"
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""VLC Redesign"" dir=in program=""{app}\vlc.exe"""; Flags: runhidden; Check: IsAdminInstallMode; RunOnceId: "RemoveFirewallRule"
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\vlc.exe"; Comment: "{cm:ShortcutComment}"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\vlc.exe"; Comment: "{cm:ShortcutComment}"; Check: WantDesktopIcon
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\vlc.exe"; Comment: "{cm:ShortcutComment}"; Check: Registers
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\vlc.exe"; Comment: "{cm:ShortcutComment}"; Check: WantDesktopIcon and Registers
 
 [Run]
 #ifdef Arm64
@@ -2680,7 +2687,7 @@ Filename: "{app}\vlc-cache-gen.exe"; Parameters: """{app}\plugins"""; Flags: now
 ; Reopen VLC as it was (update or running instance); otherwise the last
 ; page's "Open VLC Redesign now" does (CurStepChanged). As the user who
 ; started Setup, never as an administrator (an install for everyone)
-Filename: "{app}\vlc.exe"; Parameters: "{code:RelaunchArgs}"; Flags: nowait runasoriginaluser; Check: ShouldRelaunch
+Filename: "{app}\vlc.exe"; Parameters: "{code:RelaunchArgs}"; Flags: nowait runasoriginaluser; Check: ReopensNow
 
 [Code]
 const
@@ -2823,6 +2830,14 @@ var
   { The width of the toggles' label, 33 in the design (see make-art.py) }
   ToggleLabel: Integer;
   TimerId: Longword;
+  { FinishProfile did its work }
+  ProfileDone: Boolean;
+  { What UserTakesOver said, and for which folder }
+  TakesOver: Boolean;
+  TakesOverFor: String;
+  { This Setup installs (it is not one that starts another); the version
+    before is set aside; the files are in place }
+  Installs, IsAside, Installed: Boolean;
   { This Setup starts another one, for everyone }
   ForEveryone: Boolean;
   WasRunning: Boolean;
@@ -3035,6 +3050,40 @@ begin
   Result := HasSwitch('UPDATE');
 end;
 
+{ The folder of the copy that asks for its update, '' when it doesn't say
+  (the app up to 0.9.18) }
+function AskingDir(): String;
+begin
+  Result := '';
+  if IsUpdate() then
+    Result := RemoveBackslashUnlessRoot(ExpandConstant('{param:DIR|}'));
+end;
+
+{ The folder of a copy Setup installed (HKLM: for everyone, HKCU: for this
+  user), '' when there is none }
+function InstalledDir(Root: Integer): String;
+begin
+  if not RegQueryStringValue(Root, UNINSTALL_KEY, 'Inno Setup: App Path', Result)
+     or not FileExists(AddBackslash(Result) + 'vlc.exe') then
+    Result := '';
+end;
+
+{ The copy asking for its update is the installed one }
+function AsksFrom(Root: Integer): Boolean;
+begin
+  Result := (AskingDir() <> '') and (CompareText(AskingDir(), InstalledDir(Root)) = 0);
+end;
+
+{ Whether this copy goes into Windows' list of apps, the Start menu and the
+  file types. Every install does, and a copy moved elsewhere (nothing is left
+  in the folder installed to). Not a second one, copied from the installed
+  one that is still there: it is updated where it is, and the list, with its
+  uninstaller, stays that of the installed one. }
+function Registers(): Boolean;
+begin
+  Result := (AskingDir() = '') or AsksFrom(HKA) or ((InstalledDir(HKLM) = '') and (InstalledDir(HKCU) = ''));
+end;
+
 function ShouldRelaunch(): Boolean;
 begin
   { (an update from the app always: VLC may have closed before Setup looked) }
@@ -3093,11 +3142,188 @@ begin
   Result := not FindRunning(Pids, CmdLine, Here);
 end;
 
+{ Megabytes free that Setup wants: the new version whole (330 MB) beside the
+  old one, which goes at the end.
+  shortcut: a number by hand, to raise when the package grows past it }
+const
+  SPACE_MB = 450;
+
+{ '' when the drive has room for it, else Inno's own sentence }
+function NoRoom(): String;
+var
+  Dir: String;
+  Free, Total: Int64;
+begin
+  Result := '';
+  Dir := ExpandConstant('{app}');
+  while not DirExists(Dir) and (ExtractFileDir(Dir) <> Dir) do
+    Dir := ExtractFileDir(Dir);
+  if GetSpaceOnDisk64(Dir, Free, Total) and (Free < Int64(SPACE_MB) * 1024 * 1024) then
+  begin
+    Result := SetupMessage(msgDiskSpaceMBLabel);
+    StringChangeEx(Result, '[mb]', IntToStr(SPACE_MB), True);
+    Log(Format('%d MB free where %s goes', [Free div (1024 * 1024), Dir]));
+  end;
+end;
+
+{ Copies (or, back, puts in place) the programs next to vlc.exe, without the
+  uninstaller, which Setup sees to itself }
+function CopyPrograms(From, Dest: String): Boolean;
+var
+  Rec: TFindRec;
+  Ext: String;
+begin
+  Result := True;
+  if not FindFirst(AddBackslash(From) + '*', Rec) then
+    Exit;
+  try
+    repeat
+      Ext := Lowercase(ExtractFileExt(Rec.Name));
+      if (Rec.Attributes and FILE_ATTRIBUTE_DIRECTORY = 0) and ((Ext = '.exe') or (Ext = '.dll'))
+         and (CompareText(Copy(Rec.Name, 1, 5), 'unins') <> 0) then
+        Result := FileCopy(AddBackslash(From) + Rec.Name, AddBackslash(Dest) + Rec.Name, False) and Result;
+    until not FindNext(Rec);
+  finally
+    FindClose(Rec);
+  end;
+end;
+
+function RenameRetry(From, Dest: String): Boolean;
+var
+  I: Integer;
+begin
+  { (an antivirus or an indexer that reads a file in it) }
+  Result := RenameFile(From, Dest);
+  for I := 1 to 20 do
+    if not Result then
+    begin
+      Sleep(250);
+      Result := RenameFile(From, Dest);
+    end;
+end;
+
+{ VLC's helpers of this folder that outlive it (vlc-cache-gen for minutes, with
+  every plugin open): what they make is made again }
+procedure EndHelpers();
+var
+  Locator, Service, Procs, Proc: Variant;
+  Pids: TProcessIds;
+  I, N: Integer;
+begin
+  try
+    Locator := CreateOleObject('WbemScripting.SWbemLocator');
+    Service := Locator.ConnectServer('.', 'root\CIMV2');
+    Procs := Service.ExecQuery(
+      'SELECT ProcessId, ExecutablePath FROM Win32_Process WHERE Name = ''vlc-cache-gen.exe'' ' +
+      'OR Name = ''vlc-preparser.exe'' OR Name = ''vlc-waveform.exe''');
+    for I := 0 to Procs.Count - 1 do
+    begin
+      Proc := Procs.ItemIndex(I);
+      if (not VarIsNull(Proc.ExecutablePath))
+         and (CompareText(ExtractFileDir(Proc.ExecutablePath), ExpandConstant('{app}')) = 0) then
+      begin
+        N := GetArrayLength(Pids);
+        SetArrayLength(Pids, N + 1);
+        Pids[N] := Proc.ProcessId;
+      end;
+    end;
+  except
+    Log('Cannot list processes: ' + GetExceptionMessage);
+  end;
+  CloseProcesses(Pids, True);
+end;
+
+function VlcVersion(): String;
+var
+  Version: Int64;
+begin
+  Result := '';
+  if GetPackedVersion(ExpandConstant('{app}\vlc.exe'), Version) then
+    Result := VersionToStr(Version);
+end;
+
+{ The version of this Setup, written as VlcVersion does }
+function ThisVersion(): String;
+var
+  Version: Int64;
+begin
+  Result := '';
+  if StrToVersion('{#AppVersion}', Version) then
+    Result := VersionToStr(Version);
+end;
+
+{ A Setup was cut off, and nothing else (a small update, a copy from
+  elsewhere) changed the program since: vlc.exe is of a version that the
+  file "whole" names, or it was being written then and has none }
+function AsideIsWhole(Aside: String): Boolean;
+var
+  Lines: TArrayOfString;
+  I: Integer;
+begin
+  Result := False;
+  if DirExists(Aside + '\plugins') and LoadStringsFromFile(Aside + '\whole', Lines) then
+    for I := 0 to GetArrayLength(Lines) - 1 do
+      Result := Result or (Lines[I] = VlcVersion()) or (VlcVersion() = '');
+end;
+
+{ The version before, whole, out of the way: a Setup that stops in the middle
+  puts it back (PutBack). The file "whole" says that the folder holds all of
+  it, and which versions vlc.exe may be of then: the one set aside and those
+  of the Setups since. One that is there already is of a Setup cut off (the
+  power), and what is in place now is half of another version. False when a
+  file is held. }
+function SetAside(): Boolean;
+var
+  App, Aside: String;
+begin
+  Result := True;
+  App := ExpandConstant('{app}\');
+  Aside := App + '{#Aside}';
+  if AsideIsWhole(Aside) then
+    SaveStringToFile(Aside + '\whole', ThisVersion() + #13#10, True)
+  else
+  begin
+    if not DirExists(App + 'plugins') then
+      Exit;
+    { (what is left of one that ended well) }
+    DelTree(Aside, True, True, True);
+    EndHelpers();
+    Result := ForceDirectories(Aside) and CopyPrograms(App, Aside)
+              and SaveStringToFile(Aside + '\whole', VlcVersion() + #13#10 + ThisVersion() + #13#10, False) and RenameRetry(App + 'plugins', Aside + '\plugins');
+    if not Result then
+    begin
+      Log('The version before could not be set aside');
+      DelTree(Aside, True, True, True);
+      Exit;
+    end;
+  end;
+  IsAside := True;
+end;
+
+{ Setup did not finish: the version before in place again }
+procedure PutBack();
+var
+  App, Aside: String;
+  Done: Boolean;
+begin
+  App := ExpandConstant('{app}\');
+  Aside := App + '{#Aside}';
+  DelTree(App + 'plugins', True, True, True);
+  Done := RenameRetry(Aside + '\plugins', App + 'plugins');
+  Done := CopyPrograms(Aside, App) and Done;
+  Log('The version before put back: ' + IntToStr(Ord(Done)));
+  { (otherwise it stays there, for the next Setup) }
+  if Done then
+    DelTree(Aside, True, True, True);
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
-  if CloseRunning() then
-    Result := ''
-  else
+  { (before VLC is closed: nothing has changed then) }
+  Result := NoRoom();
+  if Result <> '' then
+    Exit;
+  if not CloseRunning() or not SetAside() then
     Result := CustomMessage('StillRunning');
 end;
 
@@ -3701,12 +3927,55 @@ begin
   Result := AddBackslash(ProfileDirOf(WizardDirValue)) + Name;
 end;
 
+function HasSettingsIn(Dir: String): Boolean;
+begin
+  Dir := AddBackslash(Dir);
+  Result := FileExists(Dir + 'vlcrc') or FileExists(Dir + 'vlc\vlc-qt-interface.ini') or FileExists(Dir + 'ml\ml.db');
+end;
+
+{ Whether portable\ of a folder may go to the user who started Setup, asked as
+  that user: no settings in %APPDATA%, and a copy they started. For what the
+  pages show; vlc.exe, once it is in place, looks at the rights as well, and
+  when it says no, KeepChoices writes what was off. }
+function UserTakesOver(Dir: String): Boolean;
+var
+  Own: String;
+  Code: Integer;
+begin
+  Own := 'if exist "%APPDATA%\{#AppName}\';
+  Result := ExecAsOriginalUser(ExpandConstant('{sys}\cmd.exe'), '/d /s /c "(' + Own + 'vlcrc" exit 1) & (' +
+              Own + 'vlc\vlc-qt-interface.ini" exit 1) & (' + Own + 'ml\ml.db" exit 1) & "' +
+              ExpandConstant('{sys}\reg.exe') + '" query "HKCU\' + PROFILES + '" /v "' + AddBackslash(Dir) +
+              'portable" >nul 2>&1"',
+              '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0);
+  Log(Format('The settings in %s\portable may go to the user: %s', [Dir, BoolText(Result)]));
+end;
+
+{ The profile whose choices the app starts with: the one of ProfileDirOf,
+  or the one taken over into it }
+function SettingsFile(Name: String): String;
+var
+  Dir: String;
+begin
+  Result := ProfileFile(Name);
+  Dir := RemoveBackslashUnlessRoot(WizardDirValue);
+  if not IsAdminInstallMode or not Registers() or HasSettingsIn(ProfileFile(''))
+     or not HasSettingsIn(AddBackslash(Dir) + 'portable') then
+    Exit;
+  if TakesOverFor <> Dir then
+  begin
+    TakesOverFor := Dir;
+    TakesOver := UserTakesOver(Dir);
+  end;
+  if TakesOver then
+    Result := AddBackslash(Dir) + 'portable\' + Name;
+end;
+
 { A profile that vlc.exe leaves as it is: with settings, or a library
   (bin/winvlc.c fills one without them with the settings of the last copy) }
 function ProfileHasSettings(): Boolean;
 begin
-  Result := FileExists(ProfileFile('vlcrc')) or FileExists(ProfileFile('vlc\vlc-qt-interface.ini')) or
-            FileExists(ProfileFile('ml\ml.db'));
+  Result := HasSettingsIn(SettingsFile(''));
 end;
 
 { An option of vlcrc as it is written there, '' for its default (VLC writes
@@ -3718,7 +3987,7 @@ var
   L: String;
 begin
   Result := '';
-  if not LoadStringsFromFile(ProfileFile('vlcrc'), Lines) then
+  if not LoadStringsFromFile(SettingsFile('vlcrc'), Lines) then
     Exit;
   for I := 0 to GetArrayLength(Lines) - 1 do
   begin
@@ -3731,7 +4000,7 @@ end;
 { A setting of the interface (QSettings: "true" or "false"), '' if unset }
 function InterfaceValue(Section, Key: String): String;
 begin
-  Result := GetIniString(Section, Key, '', ProfileFile('vlc\vlc-qt-interface.ini'));
+  Result := GetIniString(Section, Key, '', SettingsFile('vlc\vlc-qt-interface.ini'));
 end;
 
 { The profile was asked already: by this page (its answers wait for the
@@ -3870,7 +4139,7 @@ end;
 
 function ChoicesMade(): Boolean;
 begin
-  Result := UserHasSettings() or FileExists(ProfileFile(CHOICES_FILE)) or
+  Result := UserHasSettings() or FileExists(SettingsFile(CHOICES_FILE)) or
             (CompareText(InterfaceValue('redesign', 'privacy-asked'), 'true') = 0);
 end;
 
@@ -3878,9 +4147,9 @@ end;
   a new one); the switches of the command line turn them off }
 procedure LoadChoices();
 begin
-  if ChoicesReadFor = ProfileFile('') then
+  if ChoicesReadFor = SettingsFile('') then
     Exit;
-  ChoicesReadFor := ProfileFile('');
+  ChoicesReadFor := SettingsFile('');
   ProfileFresh := not ProfileHasSettings();
   InitialUpdates := VlcrcValue('redesign-update-check') <> '0';
   InitialSubtitles := CompareText(InterfaceValue('redesign', 'subtitle-auto-search'), 'false') <> 0;
@@ -3897,7 +4166,36 @@ end;
 function LayoutChosen(): Boolean;
 begin
   Result := UserHasSettings() or (InterfaceValue('redesign', 'right-to-left') <> '') or
-            (GetIniString('interface', 'right-to-left', '', ProfileFile(CHOICES_FILE)) <> '');
+            (GetIniString('interface', 'right-to-left', '', SettingsFile(CHOICES_FILE)) <> '');
+end;
+
+procedure NewChoicesFile(FileName: String);
+begin
+  { (%APPDATA%\VLC Redesign of an install for everyone: made here) }
+  ForceDirectories(ExtractFileDir(FileName));
+  if not FileExists(FileName) then
+    SaveStringToFile(FileName, '; The answers of {#AppName} Setup (its Privacy and Layout pages). {#AppName}' + #13#10 +
+                     '; puts them into its settings at its next start, then deletes this file.' + #13#10 +
+                     '[privacy]' + #13#10, False);
+end;
+
+{ The profile that the pages showed did not go to the user: its language, and
+  what was off, unless the user chose otherwise here }
+procedure KeepChoices(Language: String; Updates, Subtitles: Boolean);
+var
+  FileName: String;
+begin
+  FileName := ProfileFile(CHOICES_FILE);
+  NewChoicesFile(FileName);
+  if not Updates and (GetIniString('privacy', 'update-check', '', FileName) = '') then
+    SetIniString('privacy', 'update-check', 'false', FileName);
+  if not Subtitles and (GetIniString('privacy', 'subtitle-search', '', FileName) = '') then
+    SetIniString('privacy', 'subtitle-search', 'false', FileName);
+  { (one of the list, never the text of the file) }
+  if (AppLanguageIndex(Language) >= 0) and not FileExists(ProfileFile(LANGUAGE_FILE)) then
+    SaveStringToFile(ProfileFile(LANGUAGE_FILE), AppLanguageCodes[AppLanguageIndex(Language)], False);
+  Log('Privacy: the settings stay where they were; update check ' + BoolText(Updates) + ', online subtitles ' +
+      BoolText(Subtitles));
 end;
 
 { After the files are in place: the answers, for the app's next start (see
@@ -3948,12 +4246,7 @@ begin
     end;
   end;
   FileName := ProfileFile(CHOICES_FILE);
-  { (%APPDATA%\VLC Redesign of an install for everyone: made here) }
-  ForceDirectories(ExtractFileDir(FileName));
-  if not FileExists(FileName) then
-    SaveStringToFile(FileName, '; The answers of {#AppName} Setup (its Privacy and Layout pages). {#AppName}' + #13#10 +
-                     '; puts them into its settings at its next start, then deletes this file.' + #13#10 +
-                     '[privacy]' + #13#10, False);
+  NewChoicesFile(FileName);
   if WriteUpdates then
     SetIniString('privacy', 'update-check', BoolText(Updates), FileName);
   if WriteSubtitles then
@@ -4054,13 +4347,16 @@ begin
     Result := Trim(S);
 end;
 
-{ The language of the copy Setup installs over: the one installed (its
-  folder in the registry), or one left where a new install goes }
+{ The language of the copy Setup installs over: the one that asks for its
+  update, the one installed (its folder in the registry), or one left where
+  a new install goes }
 function ExistingLanguage(): String;
 var
   Dir: String;
 begin
-  if RegQueryStringValue(HKA, UNINSTALL_KEY, 'Inno Setup: App Path', Dir) and (Dir <> '') then
+  if AskingDir() <> '' then
+    Result := LanguageIn(AskingDir())
+  else if RegQueryStringValue(HKA, UNINSTALL_KEY, 'Inno Setup: App Path', Dir) and (Dir <> '') then
     Result := LanguageIn(Dir)
   else
     Result := LanguageIn(ExpandConstant('{autopf}\{#AppName}'));
@@ -4292,8 +4588,8 @@ begin
     Exit;
   FileName := ProfileFile(LANGUAGE_FILE);
   ForceDirectories(ExtractFileDir(FileName));
-  if FileExists(FileName) then
-    Log('Language: ' + FileName + ' kept')
+  if FileExists(SettingsFile(LANGUAGE_FILE)) then
+    Log('Language: ' + SettingsFile(LANGUAGE_FILE) + ' kept')
   else if SaveStringToFile(FileName, AppLanguage, False) then
     Log('Language: ' + FileName + ' written: ' + AppLanguage)
   else
@@ -4470,6 +4766,47 @@ begin
     CloseHandle(Mutex);
 end;
 
+procedure RemoveOwnShortcut(FileName, Dir: String);
+var
+  Shell, Link: Variant;
+begin
+  if not FileExists(FileName) then
+    Exit;
+  try
+    Shell := CreateOleObject('WScript.Shell');
+    Link := Shell.CreateShortcut(FileName);
+    if CompareText(ExtractFileDir(Link.TargetPath), Dir) = 0 then
+      DeleteFile(FileName);
+  except
+    Log('Cannot read ' + FileName + ': ' + GetExceptionMessage);
+  end;
+end;
+
+{ This user's own copy is the one of everyone now, in the same folder: once in
+  the list of apps and once in the Start menu, not twice }
+procedure RemoveOwnEntry();
+var
+  Dir: String;
+begin
+  Dir := InstalledDir(HKCU);
+  if (Dir = '') or (CompareText(Dir, InstalledDir(HKLM)) <> 0) then
+    Exit;
+  RemoveOwnShortcut(ExpandConstant('{userprograms}\{#AppName}.lnk'), Dir);
+  RemoveOwnShortcut(ExpandConstant('{userdesktop}\{#AppName}.lnk'), Dir);
+  Log('This user''s own entry of ' + Dir + ' removed: ' +
+      BoolText(RegDeleteKeyIncludingSubkeys(HKCU, UNINSTALL_KEY)));
+end;
+
+{ With UAC off Windows asks no one for an administrator: Setup for everyone
+  would start without the rights, say so, and wait for an OK }
+function NobodyToAsk(): Boolean;
+var
+  Lua: Cardinal;
+begin
+  Result := not IsAdmin and RegQueryDWordValue(HKLM, 'SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System',
+                                               'EnableLUA', Lua) and (Lua = 0);
+end;
+
 { Setup again for everyone, waited for: Windows asks for the administrator.
   False when it didn't start: the rights were refused (its exit code is that
   of a wizard cancelled, so it says so with a mutex). Not done: nothing
@@ -4493,7 +4830,7 @@ begin
   Info.Show := SW_SHOWNORMAL;
   Result := False;
   Code := 1;
-  if ShellExecuteEx(Info) and (Info.Process <> 0) then
+  if not NobodyToAsk() and ShellExecuteEx(Info) and (Info.Process <> 0) then
   begin
     while WaitForSingleObject(Info.Process, 200) = WAIT_TIMEOUT do
       Result := Result or SetupStarted();
@@ -4505,12 +4842,18 @@ begin
   Log(Format('Setup for everyone (the copy there: "%s"): started %s, ended with %d', [Shared, BoolText(Result), Code]));
   if (Code <> 0) and IsUpdate() and (Shared <> '') then
     Exec(AddBackslash(Shared) + 'vlc.exe', RelaunchArgs(''), Shared, SW_SHOWNORMAL, ewNoWait, Ignored);
+  RemoveOwnEntry();
 end;
 
 { (not 'runas': Setup asks for the rights itself then, and still knows the
   user who started it) }
 procedure ForEveryoneClick(Sender: TObject);
 begin
+  if NobodyToAsk() then
+  begin
+    MsgBox(SetupMessage(msgAdminPrivilegesRequired), mbError, MB_OK);
+    Exit;
+  end;
   WizardForm.Hide();
   Relaunching := SetupForEveryone('');
   { (shown first: Inno doesn't close a hidden wizard, and this Setup would
@@ -4712,7 +5055,7 @@ end;
   and /SUBLANG= }
 function ShowLayout(): Boolean;
 begin
-  Result := not FileExists(ProfileFile(LANGUAGE_FILE));
+  Result := not FileExists(SettingsFile(LANGUAGE_FILE));
 end;
 
 procedure CreatePrivacy();
@@ -4837,6 +5180,10 @@ begin
   Buttons[NavNext].Box.BringToFront();
 
   ShowStep(0, WizardForm.WelcomePage);
+  { (Setup notes what was chosen for the installed copy only) }
+  if (AskingDir() <> '') and not AsksFrom(HKA)
+     and not FileExists(AddBackslash(AskingDir()) + 'plugins\misc\libiptv_plugin.dll') then
+    WizardSelectComponents('!livetv');
   SyncButtons();
   TimerId := SetTimer(0, 0, 60, CreateCallback(@OnTimer));
 end;
@@ -4999,15 +5346,6 @@ end;
 
 { ---- For everyone, or for this user -------------------------------------- }
 
-{ The folder of a copy Setup installed (HKLM: for everyone, HKCU: for this
-  user), '' when there is none }
-function InstalledDir(Root: Integer): String;
-begin
-  if not RegQueryStringValue(Root, UNINSTALL_KEY, 'Inno Setup: App Path', Result)
-     or not FileExists(AddBackslash(Result) + 'vlc.exe') then
-    Result := '';
-end;
-
 function OlderThanThis(Dir: String): Boolean;
 var
   Installed, This: Int64;
@@ -5048,16 +5386,29 @@ begin
   Log(Format('Two copies, started last: everyone''s %s, this user''s %s', [SharedStart, OwnStart]));
 end;
 
+{ Whether this user can write in a folder that is there }
+function CanWrite(Dir: String): Boolean;
+var
+  Probe: String;
+begin
+  Probe := AddBackslash(Dir) + 'setup-write-test';
+  Result := SaveStringToFile(Probe, '', False);
+  DeleteFile(Probe);
+end;
+
 { Setup starts for this user only. True when it has to be for everyone: a new
   install, or an update of the copy installed for everyone (the app up to
   0.9.18 didn't say so: that copy stayed as it was and got a second one
-  beside it). }
+  beside it). The copy that says its folder is compared first; one that was
+  moved stays this user's, unless only an administrator can write there. }
 function IsForEveryone(Shared: String): Boolean;
 begin
   Result := False;
   if IsAdminInstallMode or HasSwitch('CURRENTUSER') then
     Exit;
-  if InstalledDir(HKCU) = '' then
+  if AskingDir() <> '' then
+    Result := AsksFrom(HKLM) or not (AsksFrom(HKCU) or CanWrite(AskingDir()))
+  else if InstalledDir(HKCU) = '' then
     { (a script's silent install without /ALLUSERS stays this user's) }
     Result := not WizardSilent or (IsUpdate() and (Shared <> ''))
   else
@@ -5072,6 +5423,8 @@ begin
     CreateMutex(STARTED_MUTEX);
   Shared := InstalledDir(HKLM);
   ForEveryone := IsForEveryone(Shared);
+  if AskingDir() <> '' then
+    Shared := AskingDir();
   try
     ExtractTemporaryFile('InterSetup-Regular.ttf');
     ExtractTemporaryFile('InterSetup-SemiBold.ttf');
@@ -5091,10 +5444,44 @@ begin
     Result := not SetupForEveryone(Shared) and (Shared = '');
     ForEveryone := False;
   end;
+  Installs := Result;
+end;
+
+{ Setup stops before the files are in place: the version before put back, and
+  the app, which closed itself for its update, open again on what was playing.
+  (An elevated Setup leaves that to the one that started it and waits,
+  SetupForEveryone: nothing of VLC runs as an administrator) }
+procedure GiveUp();
+var
+  Pids: TProcessIds;
+  CmdLine: String;
+  Here: Boolean;
+  I, Code: Integer;
+begin
+  if IsAside then
+    PutBack();
+  if not IsUpdate() or IsAdminInstallMode then
+    Exit;
+  { (it may be closing still) }
+  for I := 1 to 30 do
+    if FindRunning(Pids, CmdLine, Here) then
+      Sleep(500)
+    else
+    begin
+      Exec(AppExe(), RelaunchArgs(''), ExtractFileDir(AppExe()), SW_SHOWNORMAL, ewNoWait, Code);
+      Exit;
+    end;
 end;
 
 procedure DeinitializeSetup();
 begin
+  if Installs and not Installed then
+    try
+      GiveUp();
+    except
+      { (stopped before the folder was known) }
+      Log('Nothing put back: ' + GetExceptionMessage);
+    end;
   if TimerId <> 0 then
     KillTimer(0, TimerId);
   if FontsLoaded then
@@ -5295,27 +5682,40 @@ begin
   DeleteKeyIfEmpty('Software\{#AppName}');
 end;
 
-{ An earlier install for everyone made portable\ there, writable by every
-  user and so every user's profile (see [Dirs]). It is set aside, never a
-  profile again; any user may have changed what it holds, so it is copied
-  into no one's profile. The uninstaller removes it. }
-procedure RetireSharedProfile();
+{ An install for everyone keeps each user's settings in %APPDATA%: portable\
+  there would be every user's profile. One comes from an earlier version (0.9.18
+  used the empty one its setup left, where users can write), or was the profile
+  of the copy that was this user's own until now. It is set aside, never a
+  profile again and never deleted (another user of the PC may need it):
+  portable-shared, then portable-shared-2... vlc.exe, as the user who started
+  Setup, copies the last one into the user's own when that has no settings; it
+  does the same at the first start of any other user (CarryOverSettings).
+  False when that user has no settings after it. }
+function RetireProfile(): Boolean;
 var
-  Shared, Aside: String;
+  Old, Aside: String;
+  I, Code: Integer;
 begin
-  Shared := ExpandConstant('{app}\portable');
-  Aside := ExpandConstant('{app}\portable-shared');
-  if not DirExists(Shared) then
+  Result := True;
+  Old := ExpandConstant('{app}\portable');
+  if not DirExists(Old) then
     Exit;
-  { (empty: what the setup of 0.9.18 left, not a profile to keep) }
-  if RemoveDir(Shared) then
+  { (after the last one: vlc.exe goes by the number) }
+  I := 99;
+  while (I > 1) and not DirExists(Old + '-shared-' + IntToStr(I)) do
+    I := I - 1;
+  Aside := Old + '-shared';
+  if (I > 1) or DirExists(Aside) then
+    Aside := Aside + '-' + IntToStr(I + 1);
+  if not RenameRetry(Old, Aside) then
+  begin
+    Log('The profile ' + Old + ' could not be set aside');
     Exit;
-  if DirExists(Aside) then
-    DelTree(Aside, True, True, True);
-  if RenameFile(Shared, Aside) then
-    Log('Shared profile ' + Shared + ' set aside as ' + Aside)
-  else
-    Log('Shared profile ' + Shared + ' could not be set aside');
+  end;
+  if not ExecAsOriginalUser(AppExe(), '--adopt-profile', '', SW_HIDE, ewWaitUntilTerminated, Code) then
+    Code := -1;
+  Log(Format('The profile %s set aside as %s, offered to the user: %d', [Old, Aside, Code]));
+  Result := Code = 0;
 end;
 
 { The answers, into the profile of the user who started Setup, by that user
@@ -5348,24 +5748,61 @@ begin
   Log(Format('The answers given to the user who started Setup: %d', [Code]));
 end;
 
+{ The profile as the app is to find it. Once: before VLC opens again ([Run]
+  comes before ssPostInstall), or after the installation }
+procedure FinishProfile();
+var
+  Shown, Updates, Subtitles: Boolean;
+  Language: AnsiString;
+begin
+  if ProfileDone then
+    Exit;
+  ProfileDone := True;
+  Installed := True;
+  { Empty, it still is the profile vlc.exe takes before the user's own in
+    %APPDATA%: the setup of 0.9.18 left one, and VLC started as if new }
+  if IsAdminInstallMode then
+    RemoveDir(ExpandConstant('{app}\portable'));
+  SaveLanguage();
+  SaveChoices();
+  GiveAnswersToUser();
+  if not IsAdminInstallMode or not Registers() then
+    Exit;
+  { (read before it is set aside) }
+  Shown := SettingsFile('') <> ProfileFile('');
+  Updates := VlcrcValue('redesign-update-check') <> '0';
+  Subtitles := CompareText(InterfaceValue('redesign', 'subtitle-auto-search'), 'false') <> 0;
+  if not LoadStringFromFile(SettingsFile(LANGUAGE_FILE), Language) then
+    Language := '';
+  if not RetireProfile() and Shown then
+  begin
+    KeepChoices(Trim(String(Language)), Updates, Subtitles);
+    GiveAnswersToUser();
+  end;
+end;
+
+function ReopensNow(): Boolean;
+begin
+  FinishProfile();
+  Result := ShouldRelaunch();
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   Code: Integer;
 begin
-  if (CurStep = ssInstall) and IsAdminInstallMode then
-    RetireSharedProfile();
   if CurStep = ssPostInstall then
   begin
-    { Empty, it still is the profile vlc.exe takes before the user's own in
-      %APPDATA%: the setup of 0.9.18 left one, and VLC started as if new }
-    if IsAdminInstallMode then
-      RemoveDir(ExpandConstant('{app}\portable'));
-    SaveLanguage();
-    SaveChoices();
-    GiveAnswersToUser();
-    RegisterFileTypes();
-    if not WantDesktopIcon() then
-      DeleteFile(ExpandConstant('{autodesktop}\{#AppName}.lnk'));
+    FinishProfile();
+    { The version before goes: first the file that calls it whole }
+    DeleteFile(ExpandConstant('{app}\{#Aside}\whole'));
+    DelTree(ExpandConstant('{app}\{#Aside}'), True, True, True);
+    if Registers() then
+    begin
+      RegisterFileTypes();
+      if not WantDesktopIcon() then
+        DeleteFile(ExpandConstant('{autodesktop}\{#AppName}.lnk'));
+    end;
     { The shortcuts and the file types were written anew: again in the color
       a theme gave the logo (nothing to do without one) }
     if IsAdminInstallMode then
@@ -5411,13 +5848,16 @@ begin
   if CurUninstallStep = usPostUninstall then
   begin
     { The program goes with its settings, library and history (an update
-      keeps them: it installs over the program, never uninstalls it) }
-    if DirExists(ExpandConstant('{app}\portable')) then
+      keeps them: it installs over the program, never uninstalls it). For
+      everyone, a portable\ is one that could not be set aside, and like
+      those that were (RetireProfile) it stays: it may be the only copy of
+      some user's settings }
+    if DirExists(ExpandConstant('{app}\portable')) and not IsAdminInstallMode then
       DelTree(ExpandConstant('{app}\portable'), True, True, True);
-    if DirExists(ExpandConstant('{app}\portable-shared')) then
-      DelTree(ExpandConstant('{app}\portable-shared'), True, True, True);
-    { no copy starts with these settings any more }
-    RegDeleteValue(HKCU, PROFILES, ExpandConstant('{app}\portable'));
+    { no copy starts with these settings any more (one set aside may be taken
+      over still, by an install in the same folder) }
+    if not DirExists(ExpandConstant('{app}\portable-shared')) then
+      RegDeleteValue(HKCU, PROFILES, ExpandConstant('{app}\portable'));
     RegDeleteKeyIfEmpty(HKCU, PROFILES);
     RegDeleteKeyIfEmpty(HKCU, 'Software\{#AppName}');
     RemoveDir(ExpandConstant('{app}'));

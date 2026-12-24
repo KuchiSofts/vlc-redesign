@@ -87,6 +87,13 @@ char *vlc_getProxyUrl(const char *url)
     if (NULL != proxySettings) {
         NSURL *requestedURL = [[NSURL alloc] initWithString:[NSString stringWithUTF8String:url]];
         NSString *scheme = requestedURL.scheme;
+        if (scheme == nil)
+            return NULL;
+        /* (a host the user excepted from the proxies) */
+        NSArray *proxies = CFBridgingRelease(CFNetworkCopyProxiesForURL((__bridge CFURLRef)requestedURL,
+                                                                        (__bridge CFDictionaryRef)proxySettings));
+        if ([proxies.firstObject[(NSString *)kCFProxyTypeKey] isEqual:(NSString *)kCFProxyTypeNone])
+            return NULL;
         NSString *proxyHost;
         NSNumber *proxyPort;
 
@@ -108,7 +115,9 @@ char *vlc_getProxyUrl(const char *url)
         if (proxyHost == NULL)
             return NULL;
 
-        NSString *returnValue = [[NSString alloc] initWithFormat:@"%@://%@:%i", scheme, proxyHost, proxyPort.intValue];
+        /* the scheme of the proxy, not of the address: the one for HTTPS is
+         * spoken to in plain HTTP too (CONNECT) */
+        NSString *returnValue = [[NSString alloc] initWithFormat:@"http://%@:%i", proxyHost, proxyPort.intValue];
         return strdup([returnValue UTF8String]);
     }
 #endif

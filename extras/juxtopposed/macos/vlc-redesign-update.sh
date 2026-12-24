@@ -30,7 +30,9 @@
 #       Once the process <pid> (the running VLC) has quit: the old application
 #       moved aside, the staged one renamed into its place (the old one back
 #       if that fails), the old one removed, and the application opened again
-#       with the arguments (what was playing, where it was).
+#       with the arguments (what was playing, where it was): the new one, or
+#       the old one when the update couldn't be put in place, the staged copy
+#       then removed (it is downloaded again).
 #
 # Nothing here asks for a password: an application the user can't replace
 # (not writable) is never offered the update in place (the app opens the
@@ -171,6 +173,15 @@ apply)
     staged=${3%/}
     target=${4%/}
     shift 4
+    # (VLC_REDESIGN_UPDATE_NO_OPEN=1: the launch test swaps without opening)
+    reopen() {
+        [ "${VLC_REDESIGN_UPDATE_NO_OPEN:-}" = 1 ] && return
+        if [ $# -gt 0 ]; then
+            open -n "$target" --args "$@"
+        else
+            open -n "$target"
+        fi
+    }
     # VLC quits within seconds; never wait more than two minutes
     waited=0
     while kill -0 "$pid" 2>/dev/null && [ "$waited" -lt 600 ]; do
@@ -204,35 +215,27 @@ RUNNING
             # (the application asks before it closes for an update, "Close
             # the other VLC windows first": this is a window opened since.
             # The window that closed is given back as it was)
-            if [ "${VLC_REDESIGN_UPDATE_NO_OPEN:-}" != 1 ]; then
-                if [ $# -gt 0 ]; then
-                    open -n "$target" --args "$@"
-                else
-                    open -n "$target"
-                fi
-            fi
+            reopen "$@"
             die 6 "another window of VLC is still running"
         fi
     fi
-    [ -d "$staged" ] || die 4 "no staged update"
+    [ -d "$staged" ] || { reopen "$@"; die 4 "no staged update"; }
     old="$(dirname "$target")/.vlc-redesign-old.app"
     rm -rf "$old"
     if mv "$target" "$old"; then
         if ! mv "$staged" "$target"; then
             mv "$old" "$target"
+            rm -rf "$staged"
+            reopen "$@"
             die 3 "the update couldn't be put in place"
         fi
         rm -rf "$old"
     else
+        rm -rf "$staged"
+        reopen "$@"
         die 3 "the application can't be moved"
     fi
-    # (VLC_REDESIGN_UPDATE_NO_OPEN=1: the launch test swaps without opening)
-    [ "${VLC_REDESIGN_UPDATE_NO_OPEN:-}" = 1 ] && exit 0
-    if [ $# -gt 0 ]; then
-        open -n "$target" --args "$@"
-    else
-        open -n "$target"
-    fi
+    reopen "$@"
     ;;
 *)
     die 1 "usage: vlc-redesign-update.sh stage|apply ..."

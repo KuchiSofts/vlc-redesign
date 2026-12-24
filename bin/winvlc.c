@@ -169,17 +169,20 @@ static BOOL LastProfile(HKEY key, const wchar_t *self, wchar_t *path, size_t siz
 
 /* Copies a profile into an empty one, never over a file there; the lock
  * files of a VLC that runs from it, and the caches (the podcasts the library
- * keeps, up to 1 GB: it downloads them again) stay behind */
-static void CopyProfile(const wchar_t *from, const wchar_t *to, int depth)
+ * keeps, up to 1 GB: it downloads them again) stay behind, and the library
+ * when it is not asked for. FALSE when a file could not be copied (not for
+ * what is never copied: links, a path too long for VLC) */
+static BOOL CopyProfile(const wchar_t *from, const wchar_t *to, BOOL library, int depth)
 {
     wchar_t pattern[MAX_PATH];
     if (depth > 8 || !JoinPath(pattern, MAX_PATH, from, L"*"))
-        return;
+        return TRUE;
+    BOOL whole = TRUE;
     WIN32_FIND_DATAW data;
     HANDLE find = FindFirstFileExW(pattern, FindExInfoBasic, &data, FindExSearchNameMatch,
                                    NULL, FIND_FIRST_EX_LARGE_FETCH);
     if (find == INVALID_HANDLE_VALUE)
-        return;
+        return FALSE;
     do
     {
         if (wcscmp(data.cFileName, L".") == 0 || wcscmp(data.cFileName, L"..") == 0
@@ -191,18 +194,65 @@ static void CopyProfile(const wchar_t *from, const wchar_t *to, int depth)
             continue;
         if (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
         {
-            if (_wcsicmp(data.cFileName, L"cache") == 0 && wcslen(from) > 10 && _wcsicmp(from + wcslen(from) - 10, L"\\mlstorage") == 0)
+            if ((_wcsicmp(data.cFileName, L"cache") == 0 && wcslen(from) > 10
+              && _wcsicmp(from + wcslen(from) - 10, L"\\mlstorage") == 0)
+             || (!library && depth == 0 && _wcsicmp(data.cFileName, L"ml") == 0))
                 continue;
             CreateDirectoryW(target, NULL);
-            CopyProfile(source, target, depth + 1);
+            whole = CopyProfile(source, target, library, depth + 1) && whole;
             continue;
         }
         const size_t len = wcslen(data.cFileName);
         if (len >= 5 && _wcsicmp(data.cFileName + len - 5, L".lock") == 0)
             continue;
-        CopyFileW(source, target, TRUE);
+        if (!CopyFileW(source, target, TRUE) && GetLastError() != ERROR_FILE_EXISTS)
+            whole = FALSE;
+    } while (FindNextFileW(find, &data));
+    whole = GetLastError() == ERROR_NO_MORE_FILES && whole;
+    FindClose(find);
+    return whole;
+}
+
+/* Moves what is in a folder into another, never over a file there (that one
+ * stays, and the one moved goes), or deletes it (to: NULL). FALSE when
+ * something is left. */
+static BOOL MoveTree(const wchar_t *from, const wchar_t *to)
+{
+    wchar_t pattern[MAX_PATH];
+    WIN32_FIND_DATAW data;
+    if (!JoinPath(pattern, MAX_PATH, from, L"*"))
+        return FALSE;
+    HANDLE find = FindFirstFileW(pattern, &data);
+    if (find == INVALID_HANDLE_VALUE)
+        return GetFileAttributesW(from) == INVALID_FILE_ATTRIBUTES;
+    BOOL done = TRUE;
+    do
+    {
+        wchar_t source[MAX_PATH], target[MAX_PATH];
+        if (wcscmp(data.cFileName, L".") == 0 || wcscmp(data.cFileName, L"..") == 0)
+            continue;
+        if (!JoinPath(source, MAX_PATH, from, data.cFileName)
+         || (to != NULL && !JoinPath(target, MAX_PATH, to, data.cFileName)))
+        {
+            done = FALSE;
+            continue;
+        }
+        if (to != NULL && MoveFileW(source, target))
+            continue;
+        if (to != NULL && GetFileAttributesW(target) == INVALID_FILE_ATTRIBUTES)
+            done = FALSE;
+        else if (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+            /* (of a link, the link alone) */
+            done = ((data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)
+                    ? RemoveDirectoryW(source) : MoveTree(source, to != NULL ? target : NULL)) && done;
+        else
+        {
+            SetFileAttributesW(source, FILE_ATTRIBUTE_NORMAL);
+            done = DeleteFileW(source) && done;
+        }
     } while (FindNextFileW(find, &data));
     FindClose(find);
+    return done && RemoveDirectoryW(from);
 }
 
 /* The library of a profile is open (SQLite shares its files with other
@@ -415,8 +465,120 @@ static BOOL FolderGone(const wchar_t *folder)
     return error == ERROR_FILE_NOT_FOUND || error == ERROR_PATH_NOT_FOUND;
 }
 
+/* The portable folder of a copy that is everyone's now, set aside by Setup
+ * (vlc-redesign.iss, RetireProfile: portable-shared, then portable-shared-2...):
+ * the last one with settings */
+static BOOL RetiredProfile(const wchar_t *portable, wchar_t *path)
+{
+    if (wcslen(portable) + sizeof("-shared-100") > MAX_PATH)
+        return FALSE;
+    for (unsigned i = 100; i > 0; i--)
+    {
+        if (i > 1)
+            swprintf(path, MAX_PATH, L"%ls-shared-%u", portable, i);
+        else
+            swprintf(path, MAX_PATH, L"%ls-shared", portable);
+        if (HasSettings(path) || ExistsIn(path, L"ml\\ml.db"))
+            return TRUE;
+    }
+    return FALSE;
+}
+
+/* This user without an administrator's rights, also when this process has
+ * them; or any other ordinary user of the PC: the groups alone. To ask what
+ * they may do, not to act as them. */
+static HANDLE OrdinaryUser(BOOL other)
+{
+    HANDLE token = NULL, limited = NULL, asked = NULL;
+    union { TOKEN_USER user; BYTE size[sizeof(TOKEN_USER) + SECURITY_MAX_SID_SIZE]; } self;
+    DWORD size;
+    if (OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY | TOKEN_DUPLICATE, &token)
+     && GetTokenInformation(token, TokenUser, &self, sizeof(self), &size)
+     && CreateRestrictedToken(token, LUA_TOKEN, other ? 1 : 0, other ? &self.user.User : NULL,
+                              0, NULL, 0, NULL, &limited)
+     && !DuplicateToken(limited, SecurityIdentification, &asked))
+        asked = NULL;
+    if (limited != NULL)
+        CloseHandle(limited);
+    if (token != NULL)
+        CloseHandle(token);
+    return asked;
+}
+
+/* All that a user may do with a file or folder; FALSE if that can't be told */
+static BOOL RightsOf(HANDLE user, const wchar_t *path, ACCESS_MASK *rights)
+{
+    const SECURITY_INFORMATION what = OWNER_SECURITY_INFORMATION | GROUP_SECURITY_INFORMATION
+                                    | DACL_SECURITY_INFORMATION;
+    DWORD size = 0;
+    GetFileSecurityW(path, what, NULL, 0, &size);
+    PSECURITY_DESCRIPTOR security = size > 0 ? malloc(size) : NULL;
+    if (security == NULL)
+        return FALSE;
+    GENERIC_MAPPING mapping = { FILE_GENERIC_READ, FILE_GENERIC_WRITE, FILE_GENERIC_EXECUTE, FILE_ALL_ACCESS };
+    PRIVILEGE_SET privileges;
+    DWORD privileges_size = sizeof(privileges);
+    BOOL any;
+    *rights = 0;
+    const BOOL told = user != NULL && GetFileSecurityW(path, what, security, size, &size)
+                   && AccessCheck(security, user, MAXIMUM_ALLOWED, &mapping, &privileges, &privileges_size,
+                                  rights, &any);
+    free(security);
+    return told;
+}
+
+/* Whether no other user can have written what CopyProfile takes from here */
+static BOOL OnlyOurs(HANDLE others, const wchar_t *path, BOOL folder, int depth)
+{
+    ACCESS_MASK rights;
+    if (!RightsOf(others, path, &rights)
+     || (rights & (FILE_WRITE_DATA | FILE_APPEND_DATA | FILE_DELETE_CHILD | DELETE | WRITE_DAC | WRITE_OWNER)))
+        return FALSE;
+    wchar_t pattern[MAX_PATH];
+    if (!folder || depth > 8 || !JoinPath(pattern, MAX_PATH, path, L"*"))
+        return TRUE;
+    WIN32_FIND_DATAW data;
+    HANDLE find = FindFirstFileW(pattern, &data);
+    if (find == INVALID_HANDLE_VALUE)
+        return FALSE;
+    BOOL ours = TRUE;
+    do
+    {
+        const BOOL is_folder = (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+        wchar_t name[MAX_PATH];
+        if (wcscmp(data.cFileName, L".") != 0 && wcscmp(data.cFileName, L"..") != 0
+         && !(data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)
+         && !(is_folder && _wcsicmp(data.cFileName, L"cache") == 0)
+         && JoinPath(name, MAX_PATH, path, data.cFileName))
+            ours = OnlyOurs(others, name, is_folder, depth + 1);
+    } while (ours && FindNextFileW(find, &data));
+    ours = ours && GetLastError() == ERROR_NO_MORE_FILES;
+    FindClose(find);
+    return ours;
+}
+
+/* Whether the profile set aside may be this user's. Where they can change the
+ * program itself, any profile in it is no worse. In a folder that only an
+ * administrator can change: not one that every user of the PC could write to,
+ * as Setup up to 0.3.1 made it; but the one of an administrator without UAC,
+ * whose VLC wrote it there. (Its folder was renamed: its rights are the same.) */
+static BOOL MayAdopt(const wchar_t *app, const wchar_t *retired)
+{
+    ACCESS_MASK rights;
+    HANDLE self = OrdinaryUser(FALSE), others = OrdinaryUser(TRUE);
+    const BOOL may = (RightsOf(self, app, &rights)
+                      && (rights & (FILE_GENERIC_WRITE | DELETE)) == (FILE_GENERIC_WRITE | DELETE))
+                  || OnlyOurs(others, retired, TRUE, 0);
+    if (self != NULL)
+        CloseHandle(self);
+    if (others != NULL)
+        CloseHandle(others);
+    return may;
+}
+
 /* The noted copies whose folder is gone (deleted, or a zip unpacked in a
- * temporary folder): their note goes too */
+ * temporary folder): their note goes too, but for one that Setup set aside,
+ * which this user's first start may still take over */
 static void PruneProfiles(HKEY key)
 {
     wchar_t (*gone)[MAX_PATH] = malloc(32 * sizeof(*gone));
@@ -429,7 +591,8 @@ static void PruneProfiles(HKEY key)
         LONG ret = RegEnumValueW(key, i, gone[count], &name_len, NULL, NULL, NULL, NULL);
         if (ret == ERROR_NO_MORE_ITEMS)
             break;
-        if (ret == ERROR_SUCCESS && FolderGone(gone[count]))
+        wchar_t aside[MAX_PATH];
+        if (ret == ERROR_SUCCESS && FolderGone(gone[count]) && !RetiredProfile(gone[count], aside))
             count++;
     }
     for (DWORD i = 0; i < count; i++)
@@ -437,17 +600,68 @@ static void PruneProfiles(HKEY key)
     free(gone);
 }
 
+/* The copy with this profile starts now */
+static void NoteProfile(HKEY key, const wchar_t *profile)
+{
+    FILETIME now;
+    GetSystemTimeAsFileTime(&now);
+    const ULONGLONG time = ((ULONGLONG)now.dwHighDateTime << 32) | now.dwLowDateTime;
+    RegSetValueExW(key, profile, 0, REG_QWORD, (const BYTE *)&time, sizeof(time));
+}
+
+/* Copies a profile set aside into the user's own, all of it or nothing: into
+ * "VLC Redesign.new" beside it, named "VLC Redesign.ready" once whole, and
+ * from there in place, which a later start finishes if this one is cut off.
+ * was: its folder when it was written. */
+static BOOL AdoptProfile(const wchar_t *from, const wchar_t *was, const wchar_t *profile)
+{
+    wchar_t part[MAX_PATH], ready[MAX_PATH];
+    if (wcslen(profile) + sizeof(".ready") > MAX_PATH)
+        return FALSE;
+    swprintf(part, MAX_PATH, L"%ls.new", profile);
+    swprintf(ready, MAX_PATH, L"%ls.ready", profile);
+    BOOL whole = FALSE;
+    if (GetFileAttributesW(ready) != INVALID_FILE_ATTRIBUTES)
+        whole = TRUE;
+    else if (MoveTree(part, NULL) && from != NULL && CreateDirectoryW(part, NULL))
+    {
+        /* (an antivirus or an indexer may hold a file for a moment) */
+        for (int i = 0; i < 8 && !whole; i++)
+        {
+            if (i > 0)
+                Sleep(250);
+            whole = !LibraryInUse(from) && CopyProfile(from, part, TRUE, 0);
+        }
+        Repoint(part, L"vlcrc", was, profile, NULL);
+        Repoint(part, L"vlc\\vlc-qt-interface.ini", was, profile, "RecoveryFilePath=");
+        whole = whole && MoveFileW(part, ready);
+        if (!whole)
+            MoveTree(part, NULL);
+    }
+    for (int i = 0; whole && i < 8; i++)
+    {
+        if (i > 0)
+            Sleep(250);
+        if (MoveTree(ready, profile))
+            return TRUE;
+    }
+    return FALSE;
+}
+
 /* An update keeps the settings. Each portable copy is noted with the time it
  * last started (HKCU\Software\VLC Redesign\Profiles), and one that starts
  * with an empty profile (a new version unpacked into a new folder, an install
  * in another place) begins with a copy of the profile that started last. The
  * profile of VLC itself (%APPDATA%\vlc, VLC 3's too) is never one of them; a
- * copy with a "standalone" file in its profile keeps to itself. */
-static void CarryOverSettings(void)
+ * copy with a "standalone" file in its profile keeps to itself.
+ * The copy installed for everyone takes over its own former profile first,
+ * the one Setup set aside, for each user who started it (see MayAdopt).
+ * TRUE when this copy has settings then. */
+static BOOL CarryOverSettings(void)
 {
-    wchar_t profile[MAX_PATH], path[MAX_PATH];
+    wchar_t profile[MAX_PATH], path[MAX_PATH], app[MAX_PATH] = L"";
     if (!ProfileDir(profile, MAX_PATH) || ExistsIn(profile, L"standalone"))
-        return;
+        return FALSE;
     /* a portable copy's profile, or the user's own of the copy installed
      * for everyone; not that of a copy that can't write next to itself */
     if (!PortableProfile(path, MAX_PATH))
@@ -455,10 +669,13 @@ static void CarryOverSettings(void)
         const DWORD read = GetModuleFileNameW(NULL, path, MAX_PATH);
         wchar_t *last = (read != 0 && read != MAX_PATH) ? wcsrchr(path, L'\\') : NULL;
         if (last == NULL)
-            return;
+            return FALSE;
         *last = L'\0';
         if (!InstalledForEveryone(path))
-            return;
+            return FALSE;
+        const DWORD app_len = GetLongPathNameW(path, app, MAX_PATH);
+        if (app_len >= MAX_PATH)
+            app[0] = L'\0';
     }
     /* (one name for a folder however VLC was started) */
     const DWORD len = GetLongPathNameW(profile, path, MAX_PATH);
@@ -467,25 +684,40 @@ static void CarryOverSettings(void)
     HKEY key;
     if (RegCreateKeyExW(HKEY_CURRENT_USER, PROFILES_KEY, 0, NULL, 0, KEY_QUERY_VALUE | KEY_SET_VALUE,
                         NULL, &key, NULL) != ERROR_SUCCESS)
-        return;
+        return FALSE;
     PruneProfiles(key);
-    wchar_t last[MAX_PATH];
-    if (!HasSettings(profile) && !ExistsIn(profile, L"ml\\ml.db")
-     && LastProfile(key, profile, last, MAX_PATH)
-     /* its VLC still runs: a copy of a library being written could be torn
-      * (SQLite keeps it in ml.db and ml.db-wal); a later start of this
-      * copy, still empty, copies it */
-     && !LibraryInUse(last))
+    wchar_t from[MAX_PATH], last[MAX_PATH];
+    BOOL retired = FALSE;
+    if (app[0] != L'\0' && JoinPath(last, MAX_PATH, app, L"portable")
+     && RegQueryValueExW(key, last, NULL, NULL, NULL, NULL) == ERROR_SUCCESS)
     {
-        CopyProfile(last, profile, 0);
+        /* (one start at a time; one that waited finds it done) */
+        HANDLE mutex = CreateMutexW(NULL, FALSE, L"VLC Redesign adopts a profile");
+        const DWORD wait = mutex != NULL ? WaitForSingleObject(mutex, 60000) : WAIT_FAILED;
+        if (wait == WAIT_OBJECT_0 || wait == WAIT_ABANDONED)
+        {
+            retired = !HasSettings(profile) && !ExistsIn(profile, L"ml\\ml.db")
+                   && RetiredProfile(last, from) && MayAdopt(app, from);
+            if (AdoptProfile(retired ? from : NULL, last, profile))
+                RegDeleteValueW(key, last);
+            ReleaseMutex(mutex);
+        }
+        if (mutex != NULL)
+            CloseHandle(mutex);
+    }
+    if (!retired && !HasSettings(profile) && !ExistsIn(profile, L"ml\\ml.db")
+     && LastProfile(key, profile, last, MAX_PATH))
+    {
+        /* its VLC still runs: a copy of a library being written could be torn
+         * (SQLite keeps it in ml.db and ml.db-wal), so this copy makes its
+         * own. Everything else now: at its next start it has settings */
+        CopyProfile(last, profile, !LibraryInUse(last), 0);
         Repoint(profile, L"vlcrc", last, profile, NULL);
         Repoint(profile, L"vlc\\vlc-qt-interface.ini", last, profile, "RecoveryFilePath=");
     }
-    FILETIME now;
-    GetSystemTimeAsFileTime(&now);
-    const ULONGLONG time = ((ULONGLONG)now.dwHighDateTime << 32) | now.dwLowDateTime;
-    RegSetValueExW(key, profile, 0, REG_QWORD, (const BYTE *)&time, sizeof(time));
+    NoteProfile(key, profile);
     RegCloseKey(key);
+    return HasSettings(profile) || ExistsIn(profile, L"ml\\ml.db");
 }
 
 /* The interface language is kept in the profile (portable\language: an ISO
@@ -604,6 +836,14 @@ int WINAPI WinMain( HINSTANCE hInstance, HINSTANCE hPrevInstance,
     {
         LocalFree (wargv);
         return 0;
+    }
+    /* The installer too, when it set the profile of this copy aside: what a
+     * first start does with it. 1: this user has no settings after it */
+    if (argc == 2 && wcscmp (wargv[1], L"--adopt-profile") == 0)
+    {
+        const BOOL settings = CarryOverSettings ();
+        LocalFree (wargv);
+        return settings ? 0 : 1;
     }
 
     char *argv[argc + 3];

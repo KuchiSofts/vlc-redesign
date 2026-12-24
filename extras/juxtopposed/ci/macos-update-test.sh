@@ -340,6 +340,35 @@ if [ -n "${4:-}" ]; then
     [ ! -e "$(dirname "$target")/.vlc-redesign-update.app" ] || fail "asked to stop: a staged copy is left behind"
 fi
 
+# 5. a swap that fails (the first rename, then the second): the application
+# as it was, opened again with its arguments, the staged copy gone
+if [ -n "${4:-}" ]; then
+    swap=$work/swap
+    mkdir -p "$swap/bin"
+    printf '%s\n' '#!/bin/sh' "printf '%s|' \"\$@\" > \"$swap/opened\"" > "$swap/bin/open"
+    printf '%s\n' '#!/bin/sh' 'case $1 in *"$FAIL") exit 1 ;; esac' 'exec /bin/mv "$@"' > "$swap/bin/mv"
+    chmod 755 "$swap/bin/open" "$swap/bin/mv"
+    for part in "VLC Redesign.app" ".vlc-redesign-update.app"; do
+        rm -rf "$swap/apps" "$swap/opened"
+        mkdir -p "$swap/apps/VLC Redesign.app" "$swap/apps/.vlc-redesign-update.app"
+        : > "$swap/apps/VLC Redesign.app/before"
+        true &
+        gone=$!
+        wait $gone
+        FAIL=$part PATH="$swap/bin:$PATH" /bin/sh "$helper" apply "$gone" "$swap/apps/.vlc-redesign-update.app" \
+            "$swap/apps/VLC Redesign.app" --redesign-resume-time=5 -- 'file:///a film.mkv' 2> "$work/swap.log"
+        code=$?
+        opened=$(cat "$swap/opened" 2> /dev/null)
+        if [ $code = 3 ] && [ -e "$swap/apps/VLC Redesign.app/before" ] \
+                && [ "$(ls -A "$swap/apps")" = "VLC Redesign.app" ] \
+                && [ "$opened" = "-n|$swap/apps/VLC Redesign.app|--args|--redesign-resume-time=5|--|file:///a film.mkv|" ]; then
+            note "ok: a swap that fails at $part: the application as it was, opened again"
+        else
+            fail "a swap that fails at $part: exit $code, in the folder: $(ls -A "$swap/apps" | tr '\n' ' '), opened: $opened"
+        fi
+    done
+fi
+
 rm -rf "$installed" /Applications/.vlc-redesign-update.app /Applications/.vlc-redesign-old.app
 note "$failures failure(s)"
 exit $failures

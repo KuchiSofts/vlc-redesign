@@ -770,7 +770,7 @@ RedesignUpdater::RedesignUpdater(qt_intf_t *intf, QObject *parent)
             m_intf->mainSettings->value(keyLastCheck).toString(), Qt::ISODate);
         // (a last check in the future: the clock was wrong then)
         const qint64 since = last.secsTo(QDateTime::currentDateTimeUtc());
-        if (!last.isValid() || since < 0 || since > 20 * 3600)
+        if (m_stageDropped || !last.isValid() || since < 0 || since > 20 * 3600)
             check(false);
     });
     connect(qApp, &QCoreApplication::aboutToQuit, this, &RedesignUpdater::applyOnExit);
@@ -1023,7 +1023,7 @@ bool RedesignUpdater::appFolderWritable() const
 bool RedesignUpdater::smallUpdate() const
 {
     // (one that failed is not tried again: the installer then)
-    if (m_deltaFailed || m_steps.isEmpty() || !appFolderWritable())
+    if (m_deltaFailed || m_latestVersion == m_failedVersion || m_steps.isEmpty() || !appFolderWritable())
         return false;
     // a long way that weighs more than the installer: the installer, for a
     // copy that can run it (a portable one has the small updates only)
@@ -1876,6 +1876,17 @@ void RedesignUpdater::findStagedUpdate()
         return;
     }
 #endif
+    // The version whose small update the helper could not put in place
+    // (failed.txt), until this copy is that version or a newer one
+    QFile failed(work + QStringLiteral("/failed.txt"));
+    if (failed.open(QIODevice::ReadOnly)) {
+        m_failedVersion = QString::fromUtf8(failed.readAll()).trimmed();
+        failed.close();
+        if (!versionLess(currentVersion(), m_failedVersion)) {
+            m_failedVersion.clear();
+            failed.remove();
+        }
+    }
     if (!ready.open(QIODevice::ReadOnly)) {
         // the helper of the last update, done
         QFile::remove(appDir() + QStringLiteral("/.update/vlc-redesign-update.exe"));
@@ -1889,6 +1900,17 @@ void RedesignUpdater::findStagedUpdate()
     }
     const QString version = QString::fromUtf8(ready.readAll()).trimmed();
     ready.close();
+    // It would fail again, and be offered for ever: dropped, and the releases
+    // looked at soon (the installer, or a newer version). Not while old files
+    // wait in the backup (restore.txt): the helper puts them back at quit
+    if (!version.isEmpty() && version == m_failedVersion
+        && !QFileInfo::exists(work + QStringLiteral("/restore.txt"))) {
+        msg_Warn(m_intf, "the small update to %s could not be put in place: not tried again", qtu(version));
+        ready.remove();
+        removeStaleStage(work + QStringLiteral("/staged"));
+        m_stageDropped = true;
+        return;
+    }
     if (!version.isEmpty() && versionLess(currentVersion(), version)) {
 #ifdef _WIN32
         // Its programs checked again before it may be put in place (they

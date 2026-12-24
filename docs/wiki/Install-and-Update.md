@@ -299,8 +299,8 @@ updates** in **⋯ → About VLC**. When one is out, a card offers it:
   release, and every new file is checked against its own SHA-256. **Restart now** puts it in place in about two
   seconds and opens VLC Redesign again on what was playing, where it was; **Later** puts it in place when you close
   VLC Redesign. Your `portable` folder is never touched.
-- **If anything goes wrong** (a file held by another program, for example), every file goes back as it was and the
-  update is tried again next time. If a file of VLC Redesign was changed since it was installed, the card says the
+- **If anything goes wrong** (a file held by another program, for example), every file goes back as it was, and the
+  next start offers the installer for that version instead (**Download** in a portable copy). If a file of VLC Redesign was changed since it was installed, the card says the
   small update can't be used: update with the installer (**Release page**).
 - **The installer** is used when no small update fits: a copy installed for everyone, a version with no way of
   small updates to the newest (more than fourteen releases behind; a copy of 0.6.8 or older, whose updater takes

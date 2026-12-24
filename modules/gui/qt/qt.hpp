@@ -42,6 +42,7 @@
 static_assert(QT_VERSION >= QT_VERSION_CHECK(6, 12, 1), "With static Qt, the Qt version must be greater than or equal to what we provide in the contribs.");
 #endif
 
+#include <QDir>
 #include <QFileInfo>
 #include <QString>
 
@@ -161,7 +162,7 @@ static inline QString settingsFolder()
 #if defined(_WIN32) || defined(__APPLE__)
     return QStringLiteral( "vlc" );
 #else
-    return QFileInfo( QVLCUserDir( VLC_CONFIG_DIR ) ).fileName();
+    return QFileInfo( QDir::cleanPath( QVLCUserDir( VLC_CONFIG_DIR ) ) ).fileName();
 #endif
 }
 

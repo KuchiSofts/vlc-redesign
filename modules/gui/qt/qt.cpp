@@ -1327,7 +1327,7 @@ static void *Thread( void *obj )
 #elif !defined(__APPLE__)
     // beside vlcrc, in the folder of the core (settingsFolder())
     QSettings::setPath( QSettings::NativeFormat, QSettings::UserScope,
-                        QFileInfo( QVLCUserDir( VLC_CONFIG_DIR ) ).path() );
+                        QFileInfo( QDir::cleanPath( QVLCUserDir( VLC_CONFIG_DIR ) ) ).path() );
 #endif
 
     p_intf->mainSettings = new QSettings(

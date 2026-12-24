@@ -196,6 +196,12 @@ MainViewLoader {
         return Promise.resolve()
     }
 
+    function renameSelectedPlaylist() {
+        const index = root.selectionModel.selectedIndexes[0]
+        root.model.showDialogRename(root.model.getItemId(index.row),
+                                    root.model.data(index, MLPlaylistListModel.PLAYLIST_NAME) ?? "")
+    }
+
     function deleteSelectedPlaylists() {
         console.assert(root.model)
         console.assert(root.selectionModel)

@@ -38,6 +38,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QImage>
+#include <QPointer>
 
 //-------------------------------------------------------------------------------------------------
 // Static variables
@@ -282,20 +283,13 @@ void removeThumbnails(int64_t id)
 
 //-------------------------------------------------------------------------------------------------
 
-/* Q_INVOKABLE */ bool MLPlaylistListModel::showDialogRename(const QModelIndex & index)
+/* Q_INVOKABLE */ bool MLPlaylistListModel::showDialogRename(const MLItemId & playlistId, const QString & name)
 {
-    int row = index.row();
-
-    if (row < 0 || row >= rowCount())
+    // a row not loaded yet has no id
+    if (!playlistId.isValid())
         return false;
 
-    MLPlaylist * playlist = static_cast<MLPlaylist *> (item(row));
-
-    // a row not loaded yet has no item
-    if (!playlist)
-        return false;
-
-    QString name = playlist->getName();
+    const QPointer<MLPlaylistListModel> self(this);
 
     DialogsProvider * provider = DialogsProvider::getInstance();
 
@@ -305,51 +299,59 @@ void removeThumbnails(int64_t id)
                                              qtr("Please enter the new playlist name:"),
                                              name, &ok).toString();
 
-    if (ok == false || result.isEmpty() || result == name)
+    // (the model may be gone, or its rows changed, while the dialog was open)
+    if (!self || ok == false || result.isEmpty() || result == name)
         return false;
-
-    int64_t id = playlist->getId().id;
 
     m_mediaLib->runOnMLThread(this,
     // ML thread
-    [id, result](vlc_medialibrary_t * ml)
+    [id = playlistId.id, result](vlc_medialibrary_t * ml)
     {
         vlc_ml_playlist_rename(ml, id, qtu(result));
     });
 
     // NOTE: We want the change to be visible right away.
-    playlist->setName(result);
+    int row = -1;
+    if (const auto playlist = static_cast<MLPlaylist *>(findInCache(playlistId, &row)))
+    {
+        playlist->setName(result);
 
-    emit dataChanged(index, index, { PLAYLIST_NAME });
+        emit dataChanged(index(row), index(row), { PLAYLIST_NAME });
+    }
 
     return true;
 }
 
-/* Q_INVOKABLE */ void MLPlaylistListModel::setFavorite(const QModelIndex & index, bool favorite)
+/* Q_INVOKABLE */ void MLPlaylistListModel::setFavorite(const QVariantList & ids, bool favorite)
 {
-    int row = index.row();
-
-    if (row < 0 || row >= rowCount())
-        return;
-
-    MLPlaylist * playlist = static_cast<MLPlaylist *> (item(row));
-
-    // a row not loaded yet has no item (a selection of all the playlists)
-    if (!playlist)
-        return;
-
-    int64_t id = playlist->getId().id;
+    std::vector<MLItemId> playlistIds;
+    for (const QVariant & id : ids)
+    {
+        const auto itemId = id.value<MLItemId>();
+        if (itemId.isValid())
+            playlistIds.push_back(itemId);
+    }
 
     m_mediaLib->runOnMLThread(this,
     // ML thread
-    [id, favorite](vlc_medialibrary_t * ml)
+    [playlistIds, favorite](vlc_medialibrary_t * ml)
     {
-        vlc_ml_playlist_set_favorite(ml, id, favorite);
+        for (const MLItemId & id : playlistIds)
+            vlc_ml_playlist_set_favorite(ml, id.id, favorite);
     });
 
-    playlist->setIsFavorite(favorite);
+    // NOTE: We want the change to be visible right away (on the rows loaded).
+    for (const MLItemId & id : playlistIds)
+    {
+        int row = -1;
+        const auto playlist = static_cast<MLPlaylist *>(findInCache(id, &row));
+        if (!playlist)
+            continue;
 
-    emit dataChanged(index, index, { PLAYLIST_IS_FAVORITE });
+        playlist->setIsFavorite(favorite);
+
+        emit dataChanged(index(row), index(row), { PLAYLIST_IS_FAVORITE });
+    }
 }
 
 //-------------------------------------------------------------------------------------------------

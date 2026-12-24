@@ -254,6 +254,8 @@ Item {
 
         background: Rectangle {
             color: control.Theme.bg.primary
+            border.width: control.visualFocus ? VLCStyle.focus_border : 0
+            border.color: control.Theme.visualFocus
         }
     }
 }

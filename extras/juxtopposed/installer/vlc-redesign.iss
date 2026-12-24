@@ -2647,6 +2647,8 @@ Name: "{app}\portable"; Flags: uninsneveruninstall; Check: not IsAdminInstallMod
 ; SetAside: here only what a Setup cut off in the middle left)
 Type: filesandordirs; Name: "{app}\plugins"
 Type: files; Name: "{app}\plugins.dat"
+; A site's script VideoLAN removed (by name: a user's own scripts stay)
+Type: files; Name: "{app}\lua\playlist\zapiks.lua*"
 ; A small update the app staged and never put in place: this one is newer
 Type: filesandordirs; Name: "{app}\.update"
 
@@ -4782,11 +4784,25 @@ begin
   end;
 end;
 
+var
+  OwnTypes: Boolean; { the file types of this user's own copy, see RemoveOwnEntry }
+
+function TypesRoot(): Integer;
+begin
+  if OwnTypes then
+    Result := HKCU
+  else
+    Result := HKA;
+end;
+
+procedure UnregisterFileTypes(); forward;
+
 { This user's own copy is the one of everyone now, in the same folder: once in
-  the list of apps and once in the Start menu, not twice }
+  the list of apps, the Start menu and the file types, not twice }
 procedure RemoveOwnEntry();
 var
   Dir: String;
+  Code: Integer;
 begin
   Dir := InstalledDir(HKCU);
   if (Dir = '') or (CompareText(Dir, InstalledDir(HKLM)) <> 0) then
@@ -4795,6 +4811,13 @@ begin
   RemoveOwnShortcut(ExpandConstant('{userdesktop}\{#AppName}.lnk'), Dir);
   Log('This user''s own entry of ' + Dir + ' removed: ' +
       BoolText(RegDeleteKeyIncludingSubkeys(HKCU, UNINSTALL_KEY)));
+  OwnTypes := True;
+  UnregisterFileTypes();
+  OwnTypes := False;
+  { (a theme's color of the icons was with the types; Setup for everyone does
+    it itself) }
+  if not IsAdminInstallMode then
+    Exec(AddBackslash(Dir) + 'vlc-redesign-update.exe', '--icons', '', SW_HIDE, ewNoWait, Code);
 end;
 
 { With UAC off Windows asks no one for an administrator: Setup for everyone
@@ -5515,7 +5538,7 @@ end;
 
 procedure DeleteKeyIfEmpty(Key: String);
 begin
-  RegDeleteKeyIfEmpty(HKA, Key);
+  RegDeleteKeyIfEmpty(TypesRoot(), Key);
 end;
 
 { The type of an extension, "Open with" and Default apps: always }
@@ -5562,14 +5585,14 @@ var
 begin
   ProgId := PROGID_PREFIX + Ext;
   Key := 'Software\Classes\' + Ext;
-  if RegQueryStringValue(HKA, Key, '', Cur) and (Cur = ProgId) then
+  if RegQueryStringValue(TypesRoot(), Key, '', Cur) and (Cur = ProgId) then
   begin
-    if RegQueryStringValue(HKA, Key, BACKUP_VALUE, Old) and (Old <> '') then
-      RegWriteStringValue(HKA, Key, '', Old)
+    if RegQueryStringValue(TypesRoot(), Key, BACKUP_VALUE, Old) and (Old <> '') then
+      RegWriteStringValue(TypesRoot(), Key, '', Old)
     else
-      RegDeleteValue(HKA, Key, '');
+      RegDeleteValue(TypesRoot(), Key, '');
   end;
-  RegDeleteValue(HKA, Key, BACKUP_VALUE);
+  RegDeleteValue(TypesRoot(), Key, BACKUP_VALUE);
 end;
 
 procedure SetContextMenu(Key: String; Add: Boolean);
@@ -5578,8 +5601,8 @@ var
 begin
   if not Add then
   begin
-    RegDeleteKeyIncludingSubkeys(HKA, Key + '\VLCRedesign.Play');
-    RegDeleteKeyIncludingSubkeys(HKA, Key + '\VLCRedesign.Enqueue');
+    RegDeleteKeyIncludingSubkeys(TypesRoot(), Key + '\VLCRedesign.Play');
+    RegDeleteKeyIncludingSubkeys(TypesRoot(), Key + '\VLCRedesign.Enqueue');
     DeleteKeyIfEmpty(Key);
     Exit;
   end;
@@ -5624,7 +5647,7 @@ begin
   repeat
     Ext := NextExt(List);
     if Ext <> '' then
-      RegDeleteValue(HKA, 'Software\Classes\' + Ext + '\OpenWithProgids', 'VLCRedesign.Media');
+      RegDeleteValue(TypesRoot(), 'Software\Classes\' + Ext + '\OpenWithProgids', 'VLCRedesign.Media');
   until List = '';
   if Keep and RegKeyExists(HKA, 'Software\Classes\VLCRedesign.Media') then
   begin
@@ -5633,7 +5656,7 @@ begin
                         '"' + AppExe() + '" --started-from-file "%1"');
   end
   else
-    RegDeleteKeyIncludingSubkeys(HKA, 'Software\Classes\VLCRedesign.Media');
+    RegDeleteKeyIncludingSubkeys(TypesRoot(), 'Software\Classes\VLCRedesign.Media');
 end;
 
 procedure RegisterFileTypes();
@@ -5659,12 +5682,12 @@ begin
     begin
       ReleaseType(Ext);
       Key := 'Software\Classes\' + Ext;
-      RegDeleteValue(HKA, Key + '\OpenWithProgids', PROGID_PREFIX + Ext);
+      RegDeleteValue(TypesRoot(), Key + '\OpenWithProgids', PROGID_PREFIX + Ext);
       DeleteKeyIfEmpty(Key + '\OpenWithProgids');
       SetContextMenu('Software\Classes\SystemFileAssociations\' + Ext + '\shell', False);
       DeleteKeyIfEmpty('Software\Classes\SystemFileAssociations\' + Ext);
       DeleteKeyIfEmpty(Key);
-      RegDeleteKeyIncludingSubkeys(HKA, 'Software\Classes\' + PROGID_PREFIX + Ext);
+      RegDeleteKeyIncludingSubkeys(TypesRoot(), 'Software\Classes\' + PROGID_PREFIX + Ext);
     end;
   until List = '';
 end;
@@ -5676,8 +5699,8 @@ begin
   UnregisterList(PLAYLIST_EXTS);
   SetContextMenu('Software\Classes\Directory\shell', False);
   RemoveOldOpenWith(False);
-  RegDeleteValue(HKA, 'Software\RegisteredApplications', '{#AppName}');
-  RegDeleteKeyIncludingSubkeys(HKA, CAPABILITIES);
+  RegDeleteValue(TypesRoot(), 'Software\RegisteredApplications', '{#AppName}');
+  RegDeleteKeyIncludingSubkeys(TypesRoot(), CAPABILITIES);
   { (not the profiles the copies noted: the settings of the next copy)
   }
   DeleteKeyIfEmpty('Software\{#AppName}');

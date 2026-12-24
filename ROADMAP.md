@@ -10,7 +10,7 @@ Issues with a 👍 from many people move up this list.
 
 Status: ✅ done · 🟡 waiting for the reporter · 🔨 in progress · 📋 to do · 💡 idea
 
-**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-0918-and-after) ·
+**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-0919-and-after) ·
 [Each platform](#each-platform) · [Released versions](#released-versions) · [Staying close to VLC](#staying-close-to-vlc)
 
 The full plan, with every Figma frame, its status and the design tokens, is the
@@ -18,21 +18,21 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-23, 0.9.18 started; 0.9.17 published, a full release: Radio, a page of its own in every app; 0.9.16 published, a full release with Android and the Samsung TV app: logins and tokens stay in the app; the Rust readers in every desktop package (Windows x64 and ARM64, macOS, Linux); VideoLAN's work up to 2026-12-22; 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-24, 0.9.18 published, an update release of the desktop apps: the color of the logo in a theme, on Windows also in the shortcuts and the icons of media files (#397), and a switch for the classic menu bar (#399); Android and the Samsung TV app stay at 0.9.17; 0.9.17 published, a full release: Radio, a page of its own in every app; 0.9.16 published, a full release with Android and the Samsung TV app: logins and tokens stay in the app; the Rust readers in every desktop package (Windows x64 and ARM64, macOS, Linux); VideoLAN's work up to 2026-12-22; 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
-| **Windows x64** | ✅ released 0.9.17 | ██████████ 100 % | — fixes as the issues bring them |
-| **Windows on ARM64** | ✅ released 0.9.17 | ██████████ 100 % | a run by hand on a real ARM64 PC |
-| **Linux** (x86_64, ARM64) | ✅ released 0.9.17 | ██████████ 100 % | the Flatpak on Flathub |
-| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.17 | ██████████ 100 % | tests on a Mac by hand |
+| **Windows x64** | ✅ released 0.9.18 | ██████████ 100 % | — fixes as the issues bring them |
+| **Windows on ARM64** | ✅ released 0.9.18 | ██████████ 100 % | a run by hand on a real ARM64 PC |
+| **Linux** (x86_64, ARM64) | ✅ released 0.9.18 | ██████████ 100 % | the Flatpak on Flathub |
+| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.18 | ██████████ 100 % | tests on a Mac by hand |
 | **Android** (phones) | ✅ released 0.9.17 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
 | **Android** (tablets) | ✅ released 0.9.17 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
 | **Android TV** | ✅ released 0.9.17 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
 | **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.17 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
 | **iPhone, iPad** | 💡 later | ░░░░░░░░░░ 0 % | after Android |
 
-## Next: 0.9.18 and after
+## Next: 0.9.19 and after
 
 - 📋 macOS: with *Play video inside main window* off, the video's own window opened behind the main one on
   the test Macs (a clip given at the start): to check with a file opened later, and to bring it to the front
@@ -40,8 +40,6 @@ Updated as the work moves (last: 2026-12-23, 0.9.18 started; 0.9.17 published, a
 - 🟡 VideoLAN's new audio channels (11 commits of 2026-12-19) are held back until three faults found in them
   are fixed upstream: the sound stays as in 0.9.12
 - 📋 More view types in the library: smaller and larger grids, a detailed list (discussion #300)
-- 🔨 The color of the logo, in the theme editor: the window, and on Windows the shortcuts and the icons of media files, kept by updates (#397): written for 0.9.18
-- 🔨 The classic menu bar: a switch in Settings (#399): written for 0.9.18
 - 📋 Reading text out of the picture (OCR), a button for the play bar (discussion #387): asked whether it
   means the text of a paused picture or picture subtitles turned into text
 - 🟡 The readers of other people's data in Rust, one at a time, each compared with the C++ it replaces: the zip
@@ -129,6 +127,16 @@ Android and Swift files made from them and a check on every pull request that th
 ## Released versions
 
 Newest first. Every change is in the [changelog](CHANGELOG.md).
+
+### 0.9.18 (2026-12-24)
+
+**An update release of the desktop apps** (Android and the Samsung TV app stay at 0.9.17):
+
+- ✅ The color of the logo, in the theme editor: in the window, and on Windows also on the shortcuts, the taskbar and the icons of media files; an update keeps it (#397)
+- ✅ The classic menu bar has a switch: Settings → Interface → Window → *Show the menu bar* (#399)
+- ✅ The theme editor in the light theme: every button, list and number readable
+- ✅ Radio and the network folders: the header in the color of its page
+- ✅ VideoLAN's master merged up to `22cd4ae19d` (2026-12-23)
 
 ### 0.9.17 (2026-12-23)
 

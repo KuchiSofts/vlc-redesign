@@ -37,6 +37,7 @@
 
 #include "util/listcacheloader.hpp"
 #include <QQmlEngine>
+#include <QSet>
 
 // Fordward declarations
 class MediaLib;
@@ -135,6 +136,10 @@ protected:
     MLItem *itemCache(int signedidx) const;
 
     MLItem *findInCache(const MLItemId& id, int *index) const;
+
+    // NOTE: For a change to be visible right away: the items of these ids among
+    //       the rows loaded are changed, in one pass, and their role notified.
+    void updateLoadedItems(const QSet<MLItemId>& ids, int role, const std::function<void (MLItem*)>& update);
 
     //update and notify changes on an item if this item is in the cache
     void updateItemInCache(const MLItemId& id);

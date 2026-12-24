@@ -28,6 +28,7 @@
 
 #include <QCoreApplication>
 #include <QJSEngine>
+#include <QSignalSpy>
 #include <QTest>
 
 struct vlc_medialibrary_t;
@@ -67,6 +68,16 @@ public:
     void removeFromDatabase(size_t position)
     {
         m_items.erase(m_items.begin() + position);
+    }
+
+    QList<int64_t> updateItems(const QList<int64_t>& ids)
+    {
+        QSet<MLItemId> itemIds;
+        for (const int64_t id : ids)
+            itemIds.insert(MLItemId(id, VLC_ML_PARENT_UNKNOWN));
+        QList<int64_t> updated;
+        updateLoadedItems(itemIds, Qt::UserRole, [&updated](MLItem* item) { updated.append(item->getId().id); });
+        return updated;
     }
 
     void updateItem(size_t position, int64_t id)
@@ -261,6 +272,20 @@ private slots:
         // as many rows, but not the ones shown
         m_model->appendToDatabase(301);
         QCOMPARE(ask({250, 1}), QStringLiteral("252?,2"));
+    }
+
+    // each loaded row of the ids changed and notified once, the others left
+    void testUpdateLoadedItems()
+    {
+        m_model->appendRange(1, 300);
+        m_model->componentComplete();
+        QVERIFY(QTest::qWaitFor([this] () { return !m_model->loading(); }));
+
+        QSignalSpy changedSpy(m_model.get(), &QAbstractItemModel::dataChanged);
+        QCOMPARE(m_model->updateItems({5, 100, 250, 999}), QList<int64_t>({5, 100}));
+        QCOMPARE(changedSpy.count(), 2);
+        QCOMPARE(changedSpy.at(0).at(0).toModelIndex().row(), 4);
+        QCOMPARE(changedSpy.at(1).at(0).toModelIndex().row(), 99);
     }
 
 private:

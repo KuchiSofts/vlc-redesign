@@ -324,12 +324,12 @@ void removeThumbnails(int64_t id)
 
 /* Q_INVOKABLE */ void MLPlaylistListModel::setFavorite(const QVariantList & ids, bool favorite)
 {
-    std::vector<MLItemId> playlistIds;
+    QSet<MLItemId> playlistIds;
     for (const QVariant & id : ids)
     {
         const auto itemId = id.value<MLItemId>();
         if (itemId.isValid())
-            playlistIds.push_back(itemId);
+            playlistIds.insert(itemId);
     }
 
     m_mediaLib->runOnMLThread(this,
@@ -340,18 +340,10 @@ void removeThumbnails(int64_t id)
             vlc_ml_playlist_set_favorite(ml, id.id, favorite);
     });
 
-    // NOTE: We want the change to be visible right away (on the rows loaded).
-    for (const MLItemId & id : playlistIds)
+    updateLoadedItems(playlistIds, PLAYLIST_IS_FAVORITE, [favorite](MLItem * item)
     {
-        int row = -1;
-        const auto playlist = static_cast<MLPlaylist *>(findInCache(id, &row));
-        if (!playlist)
-            continue;
-
-        playlist->setIsFavorite(favorite);
-
-        emit dataChanged(index(row), index(row), { PLAYLIST_IS_FAVORITE });
-    }
+        static_cast<MLPlaylist *>(item)->setIsFavorite(favorite);
+    });
 }
 
 //-------------------------------------------------------------------------------------------------

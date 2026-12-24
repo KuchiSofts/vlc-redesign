@@ -61,7 +61,7 @@ public:
                                           bool toTrash, QJSValue onTrashFailed);
 
 protected:
-    static std::vector<int64_t> toMediaIds(const QVariantList &ids);
+    static QSet<MLItemId> toMediaIds(const QVariantList &ids);
 
     QHash<int, QByteArray> roleNames() const override;
     QVariant itemRoleData(const MLItem *item, int role) const override;

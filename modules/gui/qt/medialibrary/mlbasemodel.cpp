@@ -30,7 +30,6 @@
 #include "util/asynctask.hpp"
 
 #include <QQmlEngine>
-#include <QSet>
 
 
 /// MLListCache
@@ -641,6 +640,22 @@ MLItem *MLBaseModel::findInCache(const MLItemId& id, int *index) const
     }, index);
 
     return item ? item->get() : nullptr;
+}
+
+void MLBaseModel::updateLoadedItems(const QSet<MLItemId>& ids, int role, const std::function<void (MLItem*)>& update)
+{
+    for (int row = 0; row < rowCount(); ++row)
+    {
+        MLItem *item = itemCache(row);
+        // (the rows are loaded in order)
+        if (!item)
+            break;
+        if (!ids.contains(item->getId()))
+            continue;
+
+        update(item);
+        emit dataChanged(index(row), index(row), { role });
+    }
 }
 
 void MLBaseModel::updateItemInCache(const MLItemId&)

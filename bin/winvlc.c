@@ -207,8 +207,20 @@ static BOOL CopyProfile(const wchar_t *from, const wchar_t *to, BOOL library, in
         const size_t len = wcslen(data.cFileName);
         if (len >= 5 && _wcsicmp(data.cFileName + len - 5, L".lock") == 0)
             continue;
-        if (!CopyFileW(source, target, TRUE) && GetLastError() != ERROR_FILE_EXISTS)
-            error = GetLastError();
+        if (!CopyFileW(source, target, TRUE))
+        {
+            if (GetLastError() != ERROR_FILE_EXISTS)
+                error = GetLastError();
+            continue;
+        }
+        /* (on the disk before a rename calls the copy whole: a power cut) */
+        HANDLE copy = CreateFileW(target, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                                  NULL, OPEN_EXISTING, 0, NULL);
+        if (copy != INVALID_HANDLE_VALUE)
+        {
+            FlushFileBuffers(copy);
+            CloseHandle(copy);
+        }
     } while (FindNextFileW(find, &data));
     if (GetLastError() != ERROR_NO_MORE_FILES)
         error = GetLastError();
@@ -647,7 +659,7 @@ static BOOL RealFolder(const wchar_t *folder, wchar_t *path)
 
 /* A whole profile in the place of one without settings and library, by one
  * rename; what Setup wrote there goes along, and anything else there is kept
- * as "VLC Redesign.old". An error leaves everything as it was.
+ * as "VLC Redesign.old" (-2, -3...). An error leaves everything as it was.
  * shortcut: a power cut between the two steps leaves a junction without its
  * folder, look for .ready at the junction's target if that is ever seen */
 static DWORD PutInPlace(const wchar_t *ready, const wchar_t *profile)
@@ -657,6 +669,8 @@ static DWORD PutInPlace(const wchar_t *ready, const wchar_t *profile)
     BOOL moved[2] = { FALSE, FALSE }, aside = FALSE;
     DWORD error = ERROR_SUCCESS;
     swprintf(old, MAX_PATH, L"%ls.old", profile);
+    for (int i = 2; i < 100 && GetFileAttributesW(old) != INVALID_FILE_ATTRIBUTES; i++)
+        swprintf(old, MAX_PATH, L"%ls.old-%d", profile, i);
     for (int i = 0; i < 2 && error == ERROR_SUCCESS; i++)
     {
         if (!JoinPath(here[i], MAX_PATH, profile, answers[i]) || !JoinPath(there[i], MAX_PATH, ready, answers[i]))

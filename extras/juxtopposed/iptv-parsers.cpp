@@ -523,6 +523,30 @@ int main(int argc, char** argv)
         const Guide comment = parseXmltv(gzipOf("<tv><!--" + QByteArray(64 << 20, 'x') + "--></tv>"), plain);
         CHECK(comment.error == "a text of the guide is too long");
         std::printf("64 MB of spaces, a 64 MB comment (gzip): %lld ms\n", (long long)timer.elapsed());
+        // (a comment full of '<', a header of entities: one token each)
+        const Guide marks = parseXmltv(gzipOf("<tv><!--" + QByteArray(64 << 20, '<') + "--></tv>"), plain);
+        CHECK(marks.error == "a text of the guide is too long");
+        const Guide entities = parseXmltv(gzipOf("<!DOCTYPE tv [" + QByteArray("<!ENTITY a \"b\">").repeated(1 << 20)
+                                                 + "]><tv></tv>"), plain);
+        CHECK(entities.error == "a text of the guide is too long");
+        // elements in elements without end, everywhere they are read, and a
+        // title of many short texts: each stays in memory
+        const QByteArray open = QByteArray("<a>").repeated(20 << 20);
+        for (const QByteArray& before : { QByteArray("<tv>"), QByteArray("<tv><channel id=\"a\">"),
+                                          QByteArray("<tv><programme channel=\"a\" start=\"20261025180000\">"),
+                                          QByteArray("<tv><programme channel=\"a\">") })
+        {
+            const Guide deep = parseXmltv(gzipOf(before + open), plain);
+            CHECK(deep.error == "the guide could not be read");
+        }
+        const Guide pieces = parseXmltv(gzipOf("<tv><programme channel=\"a\" start=\"20261025180000\"><title>"
+                                               + QByteArray("abcdefgh<!---->").repeated(8 << 20) + "</title></programme></tv>"),
+                                        plain);
+        CHECK(pieces.error.isEmpty() && pieces.programmes.value("a").value(0).title.size() == 512);
+        // (as deep as a guide is, and more)
+        const Guide nested = parseXmltv("<tv><programme channel=\"a\" start=\"20261025180000\"><credits>" + QByteArray("<b>").repeated(40)
+                                        + QByteArray("</b>").repeated(40) + "</credits><title>T</title></programme></tv>", plain);
+        CHECK(nested.error.isEmpty() && nested.programmes.value("a").value(0).title == "T");
         // (a guide with texts of a few megabytes is read)
         GuideFilter keysOnly = filter;
         keysOnly.cancel = nullptr;

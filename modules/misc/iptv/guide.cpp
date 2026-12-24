@@ -290,9 +290,9 @@ namespace {
 
 // In front of the XML reader: it keeps a whole text (a run of spaces, a
 // comment) in memory, an inflated guide of 4 GB of spaces asked for 16 GB.
-// The reading fails after `longest` bytes without a '<' (no guide has a text
-// of megabytes), and stops when it is cancelled (VLC quitting), even inside
-// such a text.
+// The reading fails after `longest` bytes without a token read whole (no
+// guide has a text of megabytes; a comment may be full of '<'), and stops
+// when it is cancelled (VLC quitting), even inside such a text.
 class XmlGuard : public QIODevice
 {
 public:
@@ -304,6 +304,7 @@ public:
     bool atEnd() const override { return (m_ended || m_stopped) && QIODevice::atEnd(); }
     bool cancelled() const { return m_cancelled; }
     bool tooLong() const { return m_tooLong; }
+    void tokenRead() { m_since = 0; }
 
 protected:
     qint64 readData(char* data, qint64 maxSize) override
@@ -321,10 +322,7 @@ protected:
             m_ended = true;
             return got;
         }
-        qint64 last = got - 1;
-        while (last >= 0 && data[last] != '<')
-            --last;
-        m_since = last >= 0 ? got - 1 - last : m_since + got;
+        m_since += got;
         if (m_since > m_longest)
         {
             m_tooLong = m_stopped = true;
@@ -345,15 +343,86 @@ private:
     bool m_tooLong = false;
 };
 
+// The XML reader of a guide, its reading functions those of Qt: the guard
+// told of each token, and an error past the depth of any guide (tv,
+// programme, credits, actor, image) or in a text without end cut in pieces
+// (Qt keeps every open element, and joins the pieces: a guide of a few
+// megabytes, packed, asked for gigabytes)
+class GuideReader : public QXmlStreamReader
+{
+public:
+    explicit GuideReader(XmlGuard* guard) : QXmlStreamReader(guard), m_guard(guard) {}
+    bool tooDeep() const { return m_tooDeep; }
+
+    TokenType readNext()
+    {
+        const TokenType token = QXmlStreamReader::readNext();
+        m_guard->tokenRead();
+        if (token == EndElement)
+            --m_depth;
+        else if (token == StartElement && ++m_depth > 64)
+        {
+            m_tooDeep = true;
+            raiseError(QStringLiteral("the guide could not be read"));
+        }
+        return token;
+    }
+    bool readNextStartElement()
+    {
+        for (TokenType token = readNext(); token != Invalid; token = readNext())
+            if (token == StartElement || token == EndElement)
+                return token == StartElement;
+        return false;
+    }
+    void skipCurrentElement()
+    {
+        for (int depth = 1; depth > 0;)
+        {
+            const TokenType token = readNext();
+            if (token == Invalid)
+                return;
+            depth += token == StartElement ? 1 : token == EndElement ? -1 : 0;
+        }
+    }
+    QString readElementText()
+    {
+        QString out;
+        for (;;)
+            switch (readNext())
+            {
+            case Characters:
+            case EntityReference:
+                // (its first million: a few thousand are kept)
+                if (out.size() < (1 << 20))
+                    out += text();
+                break;
+            case Comment:
+            case ProcessingInstruction:
+                break;
+            case EndElement:
+                return out;
+            default:
+                if (!hasError())
+                    raiseError(QStringLiteral("Expected character data."));
+                return out;
+            }
+    }
+
+private:
+    XmlGuard* const m_guard;
+    int m_depth = 0;
+    bool m_tooDeep = false;
+};
+
 }
 
 Guide parseXmltv(QIODevice& device, const GuideFilter& filter)
 {
     Guide guide;
-    // (8 MB at most without a '<': a text the reader would hold whole)
+    // (8 MB at most in one token: a text the reader would hold whole)
     XmlGuard guarded(&device, filter.cancel, 8 << 20);
     guarded.open(QIODevice::ReadOnly | QIODevice::Unbuffered);
-    QXmlStreamReader xml(&guarded);
+    GuideReader xml(&guarded);
     int sinceCheck = 0;
     // a guide id -> the key its programmes are kept under ("" dropped)
     QHash<QString, QString> keyOfId;
@@ -516,6 +585,8 @@ Guide parseXmltv(QIODevice& device, const GuideFilter& filter)
         guide.error = QStringLiteral("cancelled");
     else if (guarded.tooLong())
         guide.error = QStringLiteral("a text of the guide is too long");
+    else if (xml.tooDeep())
+        guide.error = QStringLiteral("the guide could not be read");
     else if (xml.hasError() && guide.programmes.isEmpty())
         guide.error = xml.errorString();
 

@@ -294,7 +294,7 @@ for line in read('extras/juxtopposed/release/waiting.txt').splitlines():
 
 
 def handled(repo, n, last):
-    return waiting.get((repo, n), '') >= last
+    return (repo, n) in waiting and waiting[(repo, n)] >= last
 
 
 if release:
@@ -302,7 +302,7 @@ if release:
     threads = ('query($r:String!){repository(owner:"%s",name:$r){'
                'issues(first:100,states:OPEN){totalCount nodes{number title createdAt author{login} '
                'comments(last:50){nodes{createdAt author{login}}}}} '
-               'pullRequests(first:100,states:OPEN){totalCount nodes{number title author{login}}} '
+               'pullRequests(first:100,states:OPEN){totalCount nodes{number title author{__typename login}}} '
                'discussions(first:100,states:OPEN){totalCount nodes{number title createdAt author{login} '
                'comments(last:50){nodes{createdAt author{login} '
                'replies(last:50){nodes{createdAt author{login}}}}}}}}}') % name
@@ -319,11 +319,12 @@ if release:
         mark = '' if repo == 'vlc-redesign' else 'android'
         for i in r['issues']['nodes']:
             last = max([i['createdAt']] + [c['createdAt'] for c in i['comments']['nodes'] if by(c) != name])
-            check(re.search(r'%s#%d\b' % (mark, i['number']), body_of_target) or handled(repo, i['number'], last),
+            check(re.search(r'(?<!\w)%s#%d\b' % (mark, i['number']), body_of_target) or handled(repo, i['number'], last),
                   'Done before the release: %s #%d' % (repo, i['number']),
                   '"%s": fix it (changelog of %s), or waiting.txt when only its author can go on' % (i['title'], target))
         for i in r['pullRequests']['nodes']:
-            check(by(i) == name, 'Done before the release: %s pull request #%d' % (repo, i['number']),
+            # (Dependabot's are no request of a person)
+            check(by(i) == name or (i['author'] or {}).get('__typename') == 'Bot', 'Done before the release: %s pull request #%d' % (repo, i['number']),
                   '"%s" of %s: merge or close it' % (i['title'], by(i)))
         for d in r['discussions']['nodes']:
             said = [d] + [m for c in d['comments']['nodes'] for m in [c] + c['replies']['nodes']]

@@ -459,7 +459,7 @@ Widgets.PageExt {
                 readonly property real contentRightMargin: continueWatchingRow.contentRightMargin
                 // (as large as the cards of the music rows, which grow to
                 // end their row at the page's margin: 200 in the design)
-                readonly property real baseCardSize: VLCStyle.dp(200, VLCStyle.scale) * VLCStyle.redesign.gridScale
+                readonly property real baseCardSize: VLCStyle.redesign.gridBase(VLCStyle.dp(200, VLCStyle.scale), width - leftMargin - rightMargin)
                 // (the design's size at the design's own page width, as the rows)
                 // (fewer folders than the row holds keep the design's size:
                 // four grown cards beside an empty third of the row filled nothing)

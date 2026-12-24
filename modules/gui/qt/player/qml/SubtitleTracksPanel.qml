@@ -313,7 +313,11 @@ ColumnLayout {
         // the downloaded subtitle shown, kept where the user says (#399)
         HeaderButton {
             objectName: "saveSubtitleButton"
-            readonly property string path: root._localTracks.find(t => t.checked && t.source.kind === "online")?.source.path ?? ""
+            // (of two shown, the one of the language chosen)
+            readonly property string path: {
+                const shown = root._localTracks.filter(t => t.checked && t.source.kind === "online")
+                return (shown.find(t => t.language === root._shownLanguage) ?? shown[0])?.source.path ?? ""
+            }
             visible: path !== ""
             iconName: "save"
             description: qsTr("Save File")

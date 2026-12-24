@@ -75,8 +75,8 @@ Widgets.ExpandGridView {
     Util.GridSizeHelper {
         id: gridHelper
 
-        basePictureWidth: Math.round(root.basePictureWidth * VLCStyle.redesign.gridScale)
-        basePictureHeight: Math.round(root.basePictureHeight * VLCStyle.redesign.gridScale)
+        basePictureWidth: VLCStyle.redesign.gridBase(root.basePictureWidth, root._availableContentWidth)
+        basePictureHeight: Math.round(root.basePictureHeight * basePictureWidth / root.basePictureWidth)
 
         availableWidth: root._availableContentWidth
         fixedPictureWidth: root.fixedPictureWidth

@@ -289,14 +289,24 @@ void SubtitleFinder::saveCopy(const QString &path)
         start = QUrl::fromLocalFile(video.absolutePath() + QLatin1Char('/') + video.completeBaseName()
                                     + QLatin1Char('.') + from.suffix());
     }
-    const QString to = DialogsProvider::getSaveFileName(nullptr, qtr("Save File"), start,
+    QString to = DialogsProvider::getSaveFileName(nullptr, qtr("Save File"), start,
                                                         QStringLiteral("*.") + from.suffix());
-    if (to.isEmpty() || QFileInfo(to) == from)
+    if (to.isEmpty())
         return;
-    // (a file there is replaced only once the copy is whole)
+    // (a name typed without its end: the dialog asked about another file, so
+    // one that is there stays)
+    const bool endAdded = QFileInfo(to).suffix() != from.suffix();
+    if (endAdded)
+        to += QLatin1Char('.') + from.suffix();
+    if (QFileInfo(to) == from)
+        return;
+    // (a file there is replaced only once the copy is whole; a sandbox may
+    // allow the file chosen and no other beside it: written in place then)
     QFile source(path);
     QSaveFile copy(to);
-    if (!source.open(QIODevice::ReadOnly) || !copy.open(QIODevice::WriteOnly)
+    copy.setDirectWriteFallback(true);
+    if ((endAdded && QFile::exists(to))
+        || !source.open(QIODevice::ReadOnly) || !copy.open(QIODevice::WriteOnly)
         || copy.write(source.readAll()) != source.size() || !copy.commit())
         emit downloadFailed(qtr("The subtitle couldn't be saved."));
 }

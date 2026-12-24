@@ -374,7 +374,7 @@ Widgets.PageExt {
         readonly property real rowGap: VLCStyle.dp(10, VLCStyle.scale)
         // (the design's card; the cards of a row grow to end it at the
         // page's margin, by a third at most, as the other grids do)
-        readonly property real baseCardWidth: VLCStyle.dp(316, VLCStyle.scale) * VLCStyle.redesign.gridScale
+        readonly property real baseCardWidth: VLCStyle.redesign.gridBase(VLCStyle.dp(316, VLCStyle.scale), width - margin)
         readonly property real cardWidth: Math.max(baseCardWidth,
             Math.min(Math.floor((width - margin + gap) / columns) - gap, Math.round(baseCardWidth * 1.35)))
         // 316 x 9 / 16: 177.75 as Figma lays the rows out (dp() would round)
@@ -490,6 +490,7 @@ Widgets.PageExt {
             padding: 0
             // (the card draws its own name: the one an assistive tool reads)
             Accessible.name: card.model?.name ?? ""
+            Accessible.description: root._details && card.model ? [card.model.modified, card.model.size].join(" ") : ""
             Accessible.selectable: root._selectOnClick
             Accessible.selected: card.selected
 

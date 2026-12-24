@@ -290,6 +290,11 @@ QtObject {
         readonly property real cardMaxGrowth: 1.35
         // the size of the cards chosen in "View Options" (discussion #300)
         readonly property real gridScale: [0.7, 1, 1.5][MainCtx.gridSize] ?? 1
+        // (a larger card never wider than the page)
+        function gridBase(base, pageWidth) {
+            const scaled = Math.round(base * gridScale)
+            return gridScale > 1 ? Math.max(base, Math.min(scaled, Math.floor(pageWidth))) : scaled
+        }
         function cardWidth(base, filled, pageWidth) {
             const grown = Math.max(base, Math.min(filled, Math.round(base * cardMaxGrowth)))
             const away = Math.abs(pageWidth - vlc_style.dp(1660, vlc_style.scale))

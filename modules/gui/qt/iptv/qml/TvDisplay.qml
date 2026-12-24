@@ -317,7 +317,7 @@ Widgets.PageExt {
                 focus: visible
                 readonly property real gap: root.px(20)
                 // (the rows end at the page's margin, as every grid's)
-                readonly property real cardWidth: VLCStyle.redesign.gridCardWidth(Math.round(root.px(196) * VLCStyle.redesign.gridScale), gap, width)
+                readonly property real cardWidth: VLCStyle.redesign.gridCardWidth(VLCStyle.redesign.gridBase(root.px(196), width - gap), gap, width)
                 cellWidth: cardWidth + gap
                 cellHeight: cardWidth * 9 / 16 + root.px(14 + 19 + 4 + 15) + gap
                 bottomMargin: root.px(20)

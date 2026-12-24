@@ -650,7 +650,9 @@ FocusScope {
         opacity: topBarVisibility.fadeOpacity
 
         focus: true
-        title: MainCtx.titleLocation && Player.location !== "" ? Player.location : Player.title
+        readonly property bool _located: MainCtx.titleLocation && Player.location !== ""
+        title: _located ? Player.location : Player.title
+        titleElide: _located ? Text.ElideMiddle : Text.ElideRight
         barIdentifier: controlBar.identifier
 
         pinControls: MainCtx.pinVideoControls

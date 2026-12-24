@@ -1239,7 +1239,13 @@ void MainCtx::loadFromSettingsImpl(const bool callSignals)
     loadFromSettings(m_artistAlbumsWidth, "MainWindow/artist-albums-width", 120, this,  &MainCtx::artistAlbumsWidthChanged);
 
     loadFromSettings(m_gridView, "MainWindow/grid-view", true, this, &MainCtx::gridViewChanged);
-    loadFromSettings(m_gridSize, "MainWindow/grid-size", 1, this, &MainCtx::gridSizeChanged);
+    {
+        // (anything else in the file: the design's size)
+        bool isNumber = false;
+        const int size = getSettings()->value("MainWindow/grid-size", 1).toInt(&isNumber);
+        m_gridSize = isNumber && size >= 0 && size <= 2 ? size : 1;
+        emit gridSizeChanged(m_gridSize);
+    }
     loadFromSettings(m_folderDetails, "MainWindow/folder-details", false, this, &MainCtx::folderDetailsChanged);
 
     loadFromSettings(m_grouping, "MainWindow/grouping", GROUPING_NONE, this, &MainCtx::groupingChanged);

@@ -366,10 +366,14 @@ IptvAddon::IptvAddon(qt_intf_t* intf, QObject* parent)
         connect(m_intf->p_mainPlaylistController, &vlc::playlist::PlaylistController::currentItemChanged,
                 this, &IptvAddon::checkPlaying);
     if (m_intf->p_mi)
+    {
         connect(m_intf->p_mi, &MainCtx::settingValueChanged, this, [this](const QString& key) {
             if (key.startsWith(QLatin1String("redesign/iptv-")))
                 reloadSettings();
         });
+        // (nothing is sent while it is off: call)
+        connect(m_intf->p_mi, &MainCtx::interfaceLanguageChanged, this, &IptvAddon::sendOptions);
+    }
     reloadSettings();
 }
 

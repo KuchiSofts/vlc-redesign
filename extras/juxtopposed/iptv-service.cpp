@@ -1793,8 +1793,12 @@ void testListLanguage(const QString& dir)
 void testFilmsAlone(const QString& dir)
 {
     FakeHost host;
-    std::atomic<bool> live { false };
+    std::atomic<bool> live { false }, noCategories { false }, noFilms { false };
     host.onFetch = [&](const QString& url) -> QByteArray {
+        if (url.contains(QLatin1String("action=get_vod_streams")))
+            return noFilms ? QByteArray("[]") : kFilms;
+        if (noCategories && url.contains(QLatin1String("action=get_vod_categories")))
+            return "[]";
         if (url.contains(QLatin1String("action=get_live_streams")) && live)
             return kStreams;
         if (url.contains(QLatin1String("action=get_vod_categories")))
@@ -1835,6 +1839,22 @@ void testFilmsAlone(const QString& dir)
     live = false;
     refresh(tv);
     right(tv, 2, "no channels");
+    // the films gone: only when the list itself is empty too
+    live = true;
+    noCategories = true;
+    refresh(tv);
+    right(tv, 2, "");
+    noFilms = true;
+    // (a refresh nobody asked for takes nothing away: here an edit's)
+    const int asked = host.fetchesOf(QStringLiteral("action=get_series_categories"));
+    tv.ask(updateOf(id.toLatin1().constData(), { { QStringLiteral("kind"), QStringLiteral("xtream") },
+                                                 { QStringLiteral("server"), QStringLiteral("http://panel.example.com/") },
+                                                 { QStringLiteral("username"), QStringLiteral("me") } }));
+    CHECK(waitFor([&]() { return host.fetchesOf(QStringLiteral("action=get_series_categories")) > asked; }));
+    right(tv, 2, "");
+    refresh(tv);
+    CHECK(waitFor([&]() { return !tv.status(id).value(QLatin1String("vod")).toBool(); }));
+    CHECK(tv.channels().size() == 2);
 }
 
 // Edited to another account that has nothing: nothing of the one before is

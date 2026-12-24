@@ -259,6 +259,13 @@ bool isJson(const QByteArray& data)
     return error.error == QJsonParseError::NoError && !doc.isNull();
 }
 
+// A list that says it has nothing (not an error, nor an answer cut short)
+bool isEmptyList(const QByteArray& data)
+{
+    const QJsonDocument doc = QJsonDocument::fromJson(data);
+    return doc.isArray() && doc.array().isEmpty();
+}
+
 // Seconds of a request or of the settings (a double of JSON): within the
 // years a guide can name, never a number out of range of a qint64
 qint64 secsOf(const QJsonValue& v)
@@ -1444,7 +1451,7 @@ void Service::refreshSources(const QStringList& ids, bool guides, bool force)
         }
         progress(id, QStringLiteral("playlist"), 0, 0);
         SourceState fresh = state;
-        if (!loadPlaylist(cfg, true, fresh))
+        if (!loadPlaylist(cfg, true, fresh, force))
         {
             const QString error = fresh.error;
             // offline, or the provider is down: the last channels stay
@@ -1494,7 +1501,7 @@ void Service::refreshSources(const QStringList& ids, bool guides, bool force)
                 findGuide(id, true);
 }
 
-bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& state)
+bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& state, bool force)
 {
     const QString dir = sourceDir(cfg.id);
     QDir().mkpath(dir);
@@ -1543,16 +1550,23 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
                     xtream::apiUrl(account, QStringLiteral("get_vod_categories")).toString(QUrl::FullyEncoded), &error);
                 const QByteArray seriesCategories = m_host.fetch(
                     xtream::apiUrl(account, QStringLiteral("get_series_categories")).toString(QUrl::FullyEncoded), &error);
-                // (as for the channels: an empty answer takes nothing away)
+                // (as for the channels: an empty answer takes nothing away,
+                // unless the user asked and the list itself is empty too)
                 const QString libraryPath = dir + QStringLiteral("/library.json");
                 const QJsonObject had = QJsonDocument::fromJson(readAll(libraryPath)).object();
-                writeAll(libraryPath,
-                         QJsonDocument(QJsonObject {
-                             { QStringLiteral("vod"), had.value(QLatin1String("vod")).toBool()
-                                                          || !xtream::parseCategories(vodCategories).isEmpty() },
-                             { QStringLiteral("series"), had.value(QLatin1String("series")).toBool()
-                                                             || !xtream::parseCategories(seriesCategories).isEmpty() } })
-                             .toJson(QJsonDocument::Compact));
+                const auto has = [&](const QString& key, const QByteArray& categories, const QString& listAction) {
+                    if (!xtream::parseCategories(categories).isEmpty())
+                        return true;
+                    return had.value(key).toBool()
+                           && !(force && isEmptyList(categories)
+                                && isEmptyList(m_host.fetch(xtream::apiUrl(account, listAction).toString(QUrl::FullyEncoded),
+                                                            &error, 512 << 20)));
+                };
+                const QString vod = QStringLiteral("vod"), series = QStringLiteral("series");
+                writeAll(libraryPath, QJsonDocument(QJsonObject {
+                                          { vod, has(vod, vodCategories, QStringLiteral("get_vod_streams")) },
+                                          { series, has(series, seriesCategories, QStringLiteral("get_series")) } })
+                                          .toJson(QJsonDocument::Compact));
             }
         }
         const QByteArray kept = readKept(cfg.kind, accountPath);

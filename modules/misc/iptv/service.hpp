@@ -328,7 +328,7 @@ private:
     void startup();
     void schedule();
     void refreshSources(const QStringList& ids, bool guides, bool force = false);
-    bool loadPlaylist(const SourceConfig& cfg, bool download, SourceState& state);
+    bool loadPlaylist(const SourceConfig& cfg, bool download, SourceState& state, bool force = false);
     // a server of the user: its channels and guide written as the source's
     // playlist.m3u and guide.xml (false and why when it can't be asked)
     bool downloadServer(const SourceConfig& cfg, SourceState& state);

@@ -11,7 +11,8 @@
 #      its end silently (--aout=dummy), no QML warning;
 #   4. screenshots (not counted, kept with the logs): the main window, then
 #      About (Shift+F1);
-#   5. the uninstaller removes the copy.
+#   5. the update from the app goes into that copy, never into a second one;
+#   6. the uninstaller removes the copy.
 # Steps 4 types real keys into the window: CI only (-Interactive is refused
 # when CI is not set), never on a PC someone uses.
 #   pwsh -File arm64-install-test.ps1 -Setup <setup.exe> -Package <package> [-WorkDir <dir>]
@@ -173,7 +174,30 @@ if ((Test-Path $aboutLog) -and (Select-String -Path $aboutLog -Pattern 'exceptio
     Fail 'an exception thrown in the interface was not caught (about.log)'
 }
 
-# 5. Uninstall
+# The update from the app ("Update now" of a copy installed for every user, as
+# launchInstaller starts Setup, without its mode): into the same folder, and no
+# second copy for the user (what 0.9.18 and before did). A file removed first
+# shows that Setup really wrote there.
+$uninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{8F3C2A61-5B7E-4D9A-9C1E-6A2F0B4D7E15}_is1'
+$gone = Join-Path $InstallDir 'THANKS.txt'
+Remove-Item $gone
+$p = Start-Process -FilePath $Setup -PassThru -ArgumentList '/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/UPDATE'
+if (-not $p.WaitForExit(300 * 1000)) { Fail 'the update from the app did not end within 300 s' }
+if (Test-Path $gone) { Note "ok: the update went into $InstallDir" }
+else { Fail "the update from the app did not go into $InstallDir" }
+if ((Test-Path "HKCU:\$uninstallKey") -or (Test-Path "$env:LOCALAPPDATA\Programs\VLC Redesign")) {
+    Fail 'the update from the app installed a second copy for the user'
+} else { Note 'ok: no second copy after the update' }
+$again = $null
+for ($i = 0; $i -lt 60 -and -not $again; $i++) {
+    Start-Sleep 1
+    $again = Get-Process vlc -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $vlc -and $_.MainWindowHandle -ne [IntPtr]::Zero }
+}
+if ($again) { Note 'ok: VLC open again after the update' } else { Fail 'VLC did not open again after the update' }
+Get-Process vlc -ErrorAction SilentlyContinue | Stop-Process -Force
+Get-Process vlc-cache-gen -ErrorAction SilentlyContinue | ForEach-Object { $null = $_.WaitForExit(660 * 1000) }
+
+# 6. Uninstall
 $uninstaller = Join-Path $InstallDir 'unins000.exe'
 if (Test-Path $uninstaller) {
     $u = Start-Process -FilePath $uninstaller -PassThru -Wait -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'

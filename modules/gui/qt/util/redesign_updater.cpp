@@ -2415,6 +2415,13 @@ void RedesignUpdater::launchInstaller(const QString &path)
 #else
     QStringList args = { QStringLiteral("/SILENT"), QStringLiteral("/SUPPRESSMSGBOXES"),
                          QStringLiteral("/NORESTART"), QStringLiteral("/UPDATE") };
+    // This user's own copy (its folder in HKCU): said to Setup, which else
+    // updates the one installed for everyone when there are both
+    const QSettings own(QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\"
+                                       "{8F3C2A61-5B7E-4D9A-9C1E-6A2F0B4D7E15}_is1"), QSettings::NativeFormat);
+    const QString ownDir = own.value(QStringLiteral("InstallLocation")).toString();
+    if (!ownDir.isEmpty() && QFileInfo(ownDir) == QFileInfo(appDir()))
+        args << QStringLiteral("/CURRENTUSER");
     // Reopen on what was playing, where it was
     const auto [media, seconds] = mediaToReopen();
     if (!media.isEmpty())

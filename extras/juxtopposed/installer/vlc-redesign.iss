@@ -99,13 +99,15 @@ AppUpdatesURL={#RepoUrl}/releases/latest
 AppCopyright=GPL v2 or later. Interface design by Juxtopposed (CC BY 4.0). VLC is a trademark of VideoLAN.
 VersionInfoVersion={#AppVersion}
 VersionInfoDescription={#AppName} Setup
-; Per-user (no administrator rights, no conflict with an installed official
-; VLC); "Install for everyone" on the Options page starts Setup again with
-; /ALLUSERS, for Program Files. An update keeps the mode of the install.
+; A new install goes to Program Files, for everyone: Setup starts itself again
+; with /ALLUSERS and Windows asks for the administrator (InitializeSetup).
+; Refused, with /CURRENTUSER, or silent without /ALLUSERS: for this user, no
+; rights needed. An update keeps the mode of the install:
+; UpdatesSharedCopy sees to it, as Inno's own UsePreviousPrivileges only
+; counts where Setup may ask with its dialog.
 DefaultDirName={autopf}\{#AppName}
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=commandline
-UsePreviousPrivileges=yes
 UsePreviousAppDir=yes
 ; The pages: Welcome, Options (ours: the folder and the toggles), the
 ; installation, Done. The folder and tasks pages give way to Options.
@@ -2622,7 +2624,7 @@ Source: "art\fonts\*.ttf"; Flags: dontcopy noencryption
 ; (notice.txt in English, notice.<language>.txt in the others)
 Source: "notice*.txt"; Flags: dontcopy noencryption
 ; portable\ holds the user's settings and library: never shipped, never replaced
-Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "\portable\*,*.old-*,\plugins\misc\libiptv_plugin.dll"; Components: app; Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "\portable,\portable\*,*.old-*,\plugins\misc\libiptv_plugin.dll"; Components: app; Flags: recursesubdirs createallsubdirs ignoreversion
 ; Live TV, when chosen (unchecked: its plugin is not installed at all)
 Source: "{#SourceDir}\plugins\misc\libiptv_plugin.dll"; DestDir: "{app}\plugins\misc"; Components: livetv; Flags: ignoreversion skipifsourcedoesntexist
 
@@ -2766,6 +2768,19 @@ type
     Left, Top, Right, Bottom: Longint;
   end;
 
+  { SHELLEXECUTEINFOW: ShellExecuteEx gives the process, to wait for it }
+  TShellExecuteInfo = record
+    Size, Mask: Longword;
+    Wnd: HWND;
+    Verb, FileName, Parameters, Directory: String;
+    Show: Integer;
+    InstApp, IdList: HWND;
+    ClassName: String;
+    ClassKey: HWND;
+    HotKey: Longword;
+    Icon, Process: HWND;
+  end;
+
   { A button of the redesign's dialogs (RedesignButton.qml): its box, the
     label on it, and what it does }
   TDesignButton = record
@@ -2856,6 +2871,14 @@ function GetWindowRect(Wnd: HWND; var Rect: TWinRect): Boolean;
   external 'GetWindowRect@user32.dll stdcall';
 function ShellExecute(Wnd: HWND; Operation, FileName, Parameters, Directory: String; ShowCmd: Integer): Integer;
   external 'ShellExecuteW@shell32.dll stdcall';
+function ShellExecuteEx(var Info: TShellExecuteInfo): Boolean;
+  external 'ShellExecuteExW@shell32.dll stdcall';
+function WaitForSingleObject(Handle: HWND; Milliseconds: Longword): Longword;
+  external 'WaitForSingleObject@kernel32.dll stdcall';
+function GetExitCodeProcess(Process: HWND; var ExitCode: Longword): Boolean;
+  external 'GetExitCodeProcess@kernel32.dll stdcall';
+function CloseHandle(Handle: HWND): Boolean;
+  external 'CloseHandle@kernel32.dll stdcall';
 function GetCurrentProcessId(): Longword;
   external 'GetCurrentProcessId@kernel32.dll stdcall';
 function ProcessIdToSessionId(ProcessId: Longword; var SessionId: Longword): Boolean;
@@ -2995,7 +3018,8 @@ end;
 
 function ShouldRelaunch(): Boolean;
 begin
-  Result := WasRunning or (ExpandConstant('{param:RESUME|}{param:TIME|}') <> '');
+  { (an update from the app always: VLC may have closed before Setup looked) }
+  Result := WasRunning or IsUpdate() or (ExpandConstant('{param:RESUME|}{param:TIME|}') <> '');
 end;
 
 function RelaunchArgs(Param: String): String;
@@ -4374,12 +4398,12 @@ end;
 
 { ---- "Install for everyone": Setup again, elevated ------------------------ }
 
-procedure ForEveryoneClick(Sender: TObject);
+function ForEveryoneParams(): String;
 var
-  Params, P, F: String;
+  P, F: String;
   I: Integer;
 begin
-  Params := '/ALLUSERS';
+  Result := '/ALLUSERS';
   { with what this one was given (/UILANG=, /NOUPDATECHECK, /LOG=...), as
     Relaunch, but its mode and its language; a log of its own (this one's
     is still open) }
@@ -4394,9 +4418,16 @@ begin
         F := Copy(P, 6, Length(P));
         P := '/LOG=' + ChangeFileExt(F, '') + '-allusers' + ExtractFileExt(F);
       end;
-      Params := Params + ' ' + AddQuotes(P);
+      Result := Result + ' ' + AddQuotes(P);
     end;
   end;
+end;
+
+procedure ForEveryoneClick(Sender: TObject);
+var
+  Params: String;
+begin
+  Params := ForEveryoneParams();
   { in this language, if it was chosen or isn't English (otherwise as
     Setup starts there) }
   if (AppLanguage <> '') or (Lang <> 0) then
@@ -4887,8 +4918,88 @@ end;
 
 { ---- Fonts --------------------------------------------------------------- }
 
-function InitializeSetup(): Boolean;
+{ ---- An update of the copy installed for everyone ------------------------- }
+
+{ The folder of a copy Setup installed (HKLM: for everyone, HKCU: for this
+  user), '' when there is none }
+function InstalledDir(Root: Integer): String;
 begin
+  if not RegQueryStringValue(Root, UNINSTALL_KEY, 'Inno Setup: App Path', Result)
+     or not FileExists(AddBackslash(Result) + 'vlc.exe') then
+    Result := '';
+end;
+
+function OlderThanThis(Dir: String): Boolean;
+var
+  Installed, This: Int64;
+begin
+  Result := GetPackedVersion(AddBackslash(Dir) + 'vlc.exe', Installed) and StrToVersion('{#AppVersion}', This)
+            and (ComparePackedVersion(Installed, This) < 0);
+end;
+
+{ Setup starts for this user only. True when it has to be for everyone: a new
+  install, or an update of the copy installed for everyone (the app up to
+  0.9.18 didn't say so: that copy stayed as it was and got a second one
+  beside it). }
+function IsForEveryone(Shared: String): Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  if IsAdminInstallMode then
+    Exit;
+  for I := 1 to ParamCount do
+    if CompareText(ParamStr(I), '/CURRENTUSER') = 0 then
+      Exit;
+  if InstalledDir(HKCU) = '' then
+    { (a script's silent install without /ALLUSERS stays this user's) }
+    Result := not WizardSilent or (IsUpdate() and (Shared <> ''))
+  else
+    { Both are there: a copy of this user takes Setup only when its small
+      updates can't be used, so an older shared one is what asked }
+    Result := IsUpdate() and (Shared <> '') and OlderThanThis(Shared);
+end;
+
+{ Setup again for everyone, waited for: Windows asks for the administrator.
+  Its exit code: 1 when the rights were refused (nothing changed then; an
+  update opens VLC again). }
+function SetupForEveryone(Shared: String): Longword;
+var
+  Info: TShellExecuteInfo;
+  Ignored: Integer;
+begin
+  Info.Size := SizeOf(Info);
+  Info.Mask := $00000040; { SEE_MASK_NOCLOSEPROCESS }
+  Info.Verb := 'open';
+  Info.FileName := ExpandConstant('{srcexe}');
+  Info.Parameters := ForEveryoneParams();
+  Info.Directory := ExtractFileDir(Info.FileName);
+  Info.Show := SW_SHOWNORMAL;
+  Result := 1;
+  if ShellExecuteEx(Info) and (Info.Process <> 0) then
+  begin
+    WaitForSingleObject(Info.Process, $FFFFFFFF);
+    if not GetExitCodeProcess(Info.Process, Result) then
+      Result := 1;
+    CloseHandle(Info.Process);
+  end;
+  Log(Format('Setup for everyone (the copy there: "%s") ended with %d', [Shared, Result]));
+  if (Result <> 0) and IsUpdate() and (Shared <> '') then
+    Exec(AddBackslash(Shared) + 'vlc.exe', RelaunchArgs(''), Shared, SW_SHOWNORMAL, ewNoWait, Ignored);
+end;
+
+function InitializeSetup(): Boolean;
+var
+  Shared: String;
+begin
+  Shared := InstalledDir(HKLM);
+  if IsForEveryone(Shared) then
+    { (a new install without an administrator goes on, for this user) }
+    if (SetupForEveryone(Shared) <> 1) or (Shared <> '') then
+    begin
+      Result := False;
+      Exit;
+    end;
   Result := True;
   try
     ExtractTemporaryFile('InterSetup-Regular.ttf');
@@ -5135,6 +5246,10 @@ begin
     RetireSharedProfile();
   if CurStep = ssPostInstall then
   begin
+    { Empty, it still is the profile vlc.exe takes before the user's own in
+      %APPDATA%: the setup of 0.9.18 left one, and VLC started as if new }
+    if IsAdminInstallMode then
+      RemoveDir(ExpandConstant('{app}\portable'));
     SaveLanguage();
     SaveChoices();
     RegisterFileTypes();

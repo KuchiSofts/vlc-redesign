@@ -788,19 +788,24 @@ private slots:
     {
         using Rows = std::vector<int>;
         //nothing changed: the row chosen, of a media there twice too
-        QCOMPARE(playlistRowsOf({7, 8, 7}, {{2, 7}}), Rows({2}));
-        QCOMPARE(playlistRowsOf({7, 8, 9}, {{2, 9}, {0, 7}}), Rows({0, 2}));
+        QCOMPARE(playlistRowsOf({7, 8, 7}, {{2, 7, 2}}), Rows({2}));
+        QCOMPARE(playlistRowsOf({7, 8, 9}, {{2, 9, 1}, {0, 7, 1}}), Rows({0, 2}));
         //a row inserted before, or removed
-        QCOMPARE(playlistRowsOf({1, 7, 8}, {{1, 8}}), Rows({2}));
-        QCOMPARE(playlistRowsOf({8, 9}, {{1, 8}}), Rows({0}));
+        QCOMPARE(playlistRowsOf({1, 7, 8}, {{1, 8, 1}}), Rows({2}));
+        QCOMPARE(playlistRowsOf({8, 9}, {{1, 8, 1}}), Rows({0}));
         //gone
-        QCOMPARE(playlistRowsOf({7, 9}, {{1, 8}}), Rows());
-        QCOMPARE(playlistRowsOf({}, {{1, 8}}), Rows());
+        QCOMPARE(playlistRowsOf({7, 9}, {{1, 8, 1}}), Rows());
+        QCOMPARE(playlistRowsOf({}, {{1, 8, 1}}), Rows());
+        //gone, its other copy stays, moved or at the row chosen
+        QCOMPARE(playlistRowsOf({8, 7}, {{0, 7, 2}}), Rows());
+        QCOMPARE(playlistRowsOf({7, 8}, {{0, 7, 2}}), Rows());
         //moved, there twice: ambiguous, unless both were chosen
-        QCOMPARE(playlistRowsOf({1, 7, 8, 7}, {{0, 7}}), Rows());
-        QCOMPARE(playlistRowsOf({1, 7, 8, 7}, {{0, 7}, {2, 7}}), Rows({1, 3}));
+        QCOMPARE(playlistRowsOf({1, 7, 8, 7}, {{0, 7, 2}}), Rows());
+        QCOMPARE(playlistRowsOf({1, 7, 8, 7}, {{0, 7, 2}, {2, 7, 2}}), Rows({1, 3}));
         //one still in place, the other moved
-        QCOMPARE(playlistRowsOf({7, 1, 8, 7}, {{0, 7}, {2, 7}}), Rows({0, 3}));
+        QCOMPARE(playlistRowsOf({7, 1, 8, 7}, {{0, 7, 2}, {2, 7, 2}}), Rows({0, 3}));
+        //not all rows were loaded: only a row still in place
+        QCOMPARE(playlistRowsOf({7, 8, 9}, {{1, 8, 0}, {0, 9, 0}}), Rows({1}));
     }
 
     //a move from or to rows not loaded reloads the model

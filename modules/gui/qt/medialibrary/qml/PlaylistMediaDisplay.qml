@@ -162,8 +162,8 @@ Widgets.PageExt {
 
     // The media of the rows chosen: the model removes these ones, wherever
     // they are by then (not the ones it may not have read from their rows)
-    function _removeRows(indexes, dataList) {
-        model.remove(indexes, dataList.map(data => data.uncertain ? undefined : data.id))
+    function _removeRows(indexes, dataList, copies) {
+        model.remove(indexes, dataList.map(data => data.uncertain ? undefined : data.id), copies)
     }
 
     function onDelete()
@@ -177,6 +177,7 @@ Widgets.PageExt {
             return;
 
         const request = ++_deleteRequest
+        const copies = model.copiesShown(indexes)
         model.getData(indexes, (dataList) => {
             // asked once for a key pressed again meanwhile
             if (request !== root._deleteRequest)
@@ -185,7 +186,7 @@ Widgets.PageExt {
             if (DialogsProvider.questionDialog(qsTr("Remove selected media from this playlist?"),
                                                qsTr("Remove from playlist"), true,
                                                qsTr("Remove"), qsTr("Cancel")) && root.canEditPositions)
-                root._removeRows(indexes, dataList)
+                root._removeRows(indexes, dataList, copies)
         })
     }
 
@@ -271,7 +272,8 @@ Widgets.PageExt {
             showPlayAsAudioAction: true
 
             tableView_popup: (_, indexes, globalPos) => contextMenu.popup(indexes, globalPos, {
-                canEditPositions: root.canEditPositions
+                canEditPositions: root.canEditPositions,
+                copies: root.model.copiesShown(indexes)
             })
             extraActions: [{
                 "text": qsTr("Remove Selected"),
@@ -279,7 +281,7 @@ Widgets.PageExt {
                 "enabled": (dataList, options) => options?.canEditPositions && root.canEditPositions,
                 "action": (dataList, options, indexes) => {
                     if (options?.canEditPositions && root.canEditPositions)
-                        root._removeRows(indexes, dataList)
+                        root._removeRows(indexes, dataList, options.copies)
                 }
             }]
         }

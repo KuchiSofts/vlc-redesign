@@ -8,23 +8,44 @@
 #include <cstdint>
 #include <map>
 #include <set>
-#include <utility>
+#include <tuple>
 #include <vector>
 
-// The rows to remove from a playlist that holds these media now, for rows
-// chosen earlier with the media each held then, in order. A row that holds
-// another media now is found again only when nothing else could be meant: all
-// the other rows of its media were chosen too. Else it is left out.
-inline std::vector<int> playlistRowsOf(const std::vector<int64_t> &media,
-                                       const std::vector<std::pair<int, int64_t>> &chosen)
+// A row of a playlist when it was chosen
+struct ChosenPlaylistRow
 {
+    int row;
+    int64_t id;  // of its media
+    int copies;  // rows that held this media, 0 when not all rows were loaded
+
+    bool operator<(const ChosenPlaylistRow &other) const
+    {
+        return std::tie(row, id, copies) < std::tie(other.row, other.id, other.copies);
+    }
+};
+
+// The rows to remove from a playlist that holds these media now, in order. A
+// media there more or fewer times than when it was chosen is left out: a copy
+// gone is not replaced by another one. A row that holds another media now is
+// found again only when nothing else could be meant: the number of copies is
+// known, and all the other rows of its media were chosen too.
+inline std::vector<int> playlistRowsOf(const std::vector<int64_t> &media,
+                                       const std::vector<ChosenPlaylistRow> &chosen)
+{
+    std::map<int64_t, int> copies;
+    for (const int64_t id : media)
+        ++copies[id];
+
     std::set<int> rows;
     std::map<int64_t, size_t> moved;
-    for (const auto &[row, id] : std::set<std::pair<int, int64_t>>(chosen.begin(), chosen.end()))
+    for (const auto &[row, id, chosenCopies] : std::set<ChosenPlaylistRow>(chosen.begin(), chosen.end()))
     {
+        const auto now = copies.find(id);
+        if (now == copies.end() || (chosenCopies > 0 && chosenCopies != now->second))
+            continue;
         if (row >= 0 && static_cast<size_t>(row) < media.size() && media[row] == id)
             rows.insert(row);
-        else
+        else if (chosenCopies > 0)
             ++moved[id];
     }
 

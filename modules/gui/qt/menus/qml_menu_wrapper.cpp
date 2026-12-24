@@ -960,6 +960,8 @@ void PlaylistMediaContextMenu::popup(const QModelIndexList & selected, QPoint po
     for (const QModelIndex& modelIndex : selected)
         ids.push_back(m_model->data(modelIndex, MLPlaylistModel::MEDIA_ID));
 
+    const QList<int> copies = m_model->copiesShown(selected);
+
     auto menu =newMenu();
 
     MediaLib * ml = m_model->ml();
@@ -1006,8 +1008,8 @@ void PlaylistMediaContextMenu::popup(const QModelIndexList & selected, QPoint po
 
     action->setIcon(RedesignMenuStyle::menuIcon(":/menu/remove.svg"));
 
-    connect(action, &QAction::triggered, [this, selected, ids]() {
-        m_model->remove(selected, ids);
+    connect(action, &QAction::triggered, [this, selected, ids, copies]() {
+        m_model->remove(selected, ids, copies);
     });
 
     menu->popup(pos);

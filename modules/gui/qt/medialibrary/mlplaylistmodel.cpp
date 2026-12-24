@@ -243,10 +243,32 @@ void MLPlaylistModel::moveImpl(int64_t playlistId, HighLowRanges&& ranges)
 }
 
 
-/* Q_INVOKABLE */ void MLPlaylistModel::remove(const QModelIndexList & indexes, const QVariantList & ids)
+/* Q_INVOKABLE */ QList<int> MLPlaylistModel::copiesShown(const QModelIndexList & indexes) const
+{
+    QHash<int64_t, int> copies;
+    for (int row = 0; row < rowCount(); ++row)
+    {
+        const MLItem * item = itemCache(row);
+        if (!item)
+            return QList<int>(indexes.size(), 0);
+        ++copies[item->getId().id];
+    }
+
+    QList<int> result;
+    result.reserve(indexes.size());
+    for (const QModelIndex & index : indexes)
+    {
+        const MLItem * item = itemCache(index.row());
+        result.push_back(item ? copies.value(item->getId().id) : 0);
+    }
+    return result;
+}
+
+/* Q_INVOKABLE */ void MLPlaylistModel::remove(const QModelIndexList & indexes, const QVariantList & ids,
+                                               const QList<int> & copies)
 {
     assert(m_mediaLib);
-    if (indexes.size() == 0 || indexes.size() != ids.size())
+    if (indexes.size() == 0 || indexes.size() != ids.size() || indexes.size() != copies.size())
         return;
 
     if (unlikely(m_transactionPending) || !searchPattern().isEmpty())
@@ -255,13 +277,13 @@ void MLPlaylistModel::moveImpl(int64_t playlistId, HighLowRanges&& ranges)
     int64_t id = parentId().id;
     assert(id);
 
-    std::vector<std::pair<int, int64_t>> chosen;
+    std::vector<ChosenPlaylistRow> chosen;
     for (qsizetype i = 0; i < indexes.size(); ++i)
     {
         const auto itemId = ids[i].value<MLItemId>();
         // a row that failed to load has no id
         if (itemId.isValid())
-            chosen.emplace_back(indexes[i].row(), itemId.id);
+            chosen.push_back({ indexes[i].row(), itemId.id, copies[i] });
     }
     if (chosen.empty())
         return;
@@ -293,7 +315,7 @@ void MLPlaylistModel::moveImpl(int64_t playlistId, HighLowRanges&& ranges)
 
         ctx.sameRows = rows.size() == chosen.size()
             && std::all_of(chosen.begin(), chosen.end(), [&rows](const auto & row) {
-                return std::binary_search(rows.begin(), rows.end(), row.first);
+                return std::binary_search(rows.begin(), rows.end(), row.row);
             });
         ctx.ranges = getSortedRowsRanges(QList<int>(rows.begin(), rows.end()), false);
         for (const auto & range : ctx.ranges)
@@ -307,8 +329,8 @@ void MLPlaylistModel::moveImpl(int64_t playlistId, HighLowRanges&& ranges)
         // removed from the list right away when it still shows these rows, else loaded again
         const bool shown = ctx.sameRows && rowsInCache(ctx.ranges.front().second + 1)
             && std::all_of(chosen.begin(), chosen.end(), [this](const auto & row) {
-                const MLItem * item = itemCache(row.first);
-                return item && item->getId().id == row.second;
+                const MLItem * item = itemCache(row.row);
+                return item && item->getId().id == row.id;
             });
         if (shown)
         {

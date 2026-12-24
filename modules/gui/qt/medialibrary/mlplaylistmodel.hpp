@@ -57,9 +57,15 @@ public: // Interface
 
     Q_INVOKABLE void move(const QModelIndexList & indexes, int to);
 
-    // ids: the media of each row (see getData) when it was chosen. A row that
-    // holds another one now is found again, or left alone if that is ambiguous
-    Q_INVOKABLE void remove(const QModelIndexList & indexes, const QVariantList & ids);
+    // How many rows hold the media of each of these rows, 0 when not all rows
+    // are loaded
+    Q_INVOKABLE QList<int> copiesShown(const QModelIndexList & indexes) const;
+
+    // ids, copies: the media of each row (see getData) and copiesShown() when it
+    // was chosen. A row that holds another one now is found again, or left alone
+    // if that is ambiguous
+    Q_INVOKABLE void remove(const QModelIndexList & indexes, const QVariantList & ids,
+                            const QList<int> & copies);
 
     bool transactionPending() const { return m_transactionPending; };
 

@@ -5140,6 +5140,11 @@ begin
     RegisterFileTypes();
     if not WantDesktopIcon() then
       DeleteFile(ExpandConstant('{autodesktop}\{#AppName}.lnk'));
+    { The shortcuts and the file types were written anew: again in the color
+      a theme gave the logo (nothing to do without one) }
+    if IsAdminInstallMode then
+      Exec(ExpandConstant('{app}\vlc-redesign-update.exe'), '--icons-shared', '', SW_HIDE, ewWaitUntilTerminated, Code);
+    ExecAsOriginalUser(ExpandConstant('{app}\vlc-redesign-update.exe'), '--icons', '', SW_HIDE, ewNoWait, Code);
     { Windows may check a new program for seconds the first time it runs
       (up to 10 s measured): let it check VLC and its helpers now, hidden
       and without waiting (all return at once), not when a file is opened.
@@ -5160,6 +5165,7 @@ var
   Pids: TProcessIds;
   CmdLine: String;
   Here: Boolean;
+  Code: Integer;
 begin
   if CurUninstallStep = usUninstall then
   begin
@@ -5170,6 +5176,10 @@ begin
       if FindRunning(Pids, CmdLine, Here) then
         CloseProcesses(Pids, True);
     end;
+    { The logo's color out of Windows' icons (this user's, and all users') }
+    Exec(ExpandConstant('{app}\vlc-redesign-update.exe'), '--icons default', '', SW_HIDE, ewWaitUntilTerminated, Code);
+    if IsAdminInstallMode then
+      Exec(ExpandConstant('{app}\vlc-redesign-update.exe'), '--icons-shared default', '', SW_HIDE, ewWaitUntilTerminated, Code);
     UnregisterFileTypes();
   end;
   if CurUninstallStep = usPostUninstall then

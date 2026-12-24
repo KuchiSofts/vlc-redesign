@@ -44,7 +44,7 @@ VLCSystray::VLCSystray(MainCtx* ctx, QObject* parent)
     if( m_ctx->useXmasCone() )
         iconVLC = QIcon::fromTheme( "vlc-xmas", QIcon( ":/logo/vlc128-xmas.png" ) );
     else
-        iconVLC = QIcon::fromTheme( "vlc", QIcon( ":/logo/vlc.svg" ) );
+        iconVLC = QApplication::windowIcon();
 
     setIcon(iconVLC);
     /* the name of what plays: the icon may come while a media plays ("Show
@@ -70,6 +70,14 @@ VLCSystray::VLCSystray(MainCtx* ctx, QObject* parent)
     /* The tooltip and the menu in another language of the interface */
     connect( m_ctx, &MainCtx::interfaceLanguageChanged,
             this, &VLCSystray::retranslate );
+    /* The logo in another color */
+    connect( m_ctx, &MainCtx::logoIconChanged, this, [this]() {
+        if( m_ctx->useXmasCone() )
+            return;
+        setIcon( QApplication::windowIcon() );
+        m_menu->setIcon( QApplication::windowIcon() );
+        update();
+    } );
 }
 
 VLCSystray::~VLCSystray()
@@ -204,7 +212,7 @@ void VLCSystray::update()
 #else
     /* Hide / Show VLC and cone */
     QAction* const visibilityAction = m_menu->addAction(
-        QIcon( ":/logo/vlc.svg" ), QString(), this, [this]() {
+        QApplication::windowIcon(), QString(), this, [this]() {
             if( m_ctx->interfaceVisibility() == QWindow::Hidden )
                 showUpdateMenu();
             else

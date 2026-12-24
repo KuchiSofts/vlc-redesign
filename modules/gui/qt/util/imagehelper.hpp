@@ -24,6 +24,8 @@
 #define IMAGEHELPER_HPP
 
 #include <QString>
+#include <QColor>
+#include <QIcon>
 #include <QPixmap>
 
 class ImageHelper
@@ -35,6 +37,10 @@ public:
     /* render a Svg to an image of this size in pixels (any thread), a null
      * image when it cannot */
     static QImage loadSvgToImage(const QString& path, const QSize& size);
+
+    /* the app's icon with the logo in this color, at the sizes the system
+     * asks for */
+    static QIcon loadLogoIcon(const QColor& color);
 
     static class QImageIOHandler* createSvgImageIOHandler();
 };

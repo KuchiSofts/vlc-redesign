@@ -187,6 +187,11 @@ InterfaceWindowHandler::InterfaceWindowHandler(qt_intf_t *_p_intf, MainCtx* main
 #endif
 
     m_window->setIcon( QApplication::windowIcon() );
+    connect( m_mainCtx, &MainCtx::logoIconChanged, this, [this]()
+    {
+        if( m_window )
+            m_window->setIcon( QApplication::windowIcon() );
+    } );
     /* "Window opacity" of the settings, at once */
     m_window->setOpacity( m_mainCtx->windowOpacity() );
     connect( m_mainCtx, &MainCtx::windowOpacityChanged, this, [this]()

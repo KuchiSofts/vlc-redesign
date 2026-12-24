@@ -43,6 +43,8 @@
 #include <string.h>
 #include <wchar.h>
 
+#include "logo-icons.h"
+
 #define MAX_FILES 4096
 #define APP_UNINSTALL_KEY \
     L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{8F3C2A61-5B7E-4D9A-9C1E-6A2F0B4D7E15}_is1"
@@ -650,6 +652,10 @@ static int read_removed(wchar_t **out)
 
 int wmain(int argc, wchar_t **argv)
 {
+    /* the logo's color in Windows' icons: nothing of an update */
+    if (argc > 1 && (!wcscmp(argv[1], L"--icons") || !wcscmp(argv[1], L"--icons-shared")))
+        return logo_icons(argv[1][7] != 0, argc > 2 ? argv[2] : NULL,
+                          argc > 3 && !wcscmp(argv[3], L"--ask"));
     DWORD pid = 0;
     const wchar_t *version = L"", *resume = NULL, *time = NULL;
     BOOL again = FALSE, recover_only = FALSE;

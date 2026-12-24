@@ -902,6 +902,10 @@ protected:
     QString m_paletteTheme;
     RedesignPalette::Tint m_paletteTint;
     RedesignPalette::Theme m_paletteScheme;
+    // the logo's color in the theme saved, in the app's icon and the
+    // system's ones (asked: the user chose it now)
+    void updateLogoIcon(const QString &choice, const QString &theme, bool asked);
+    QColor m_logoIconColor;
     bool m_paletteRulesOff = false;
     bool m_paletteRulesPreview = false;
     bool m_paletteGuardArmed = false;
@@ -1151,6 +1155,8 @@ signals:
     // the language of the interface changed: texts made once (models, menus,
     // dialogs) are made again; qsTr() bindings are retranslated by the engine
     void interfaceLanguageChanged();
+    // the app's icon (QApplication::windowIcon()) in the logo's color
+    void logoIconChanged();
 
     void pinVideoControlsChanged();
     void rightToLeftChanged();

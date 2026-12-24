@@ -34,6 +34,7 @@
 #include "medialibrary.h"
 #include "fs/fs.h"
 #include "fs/devicelister.h"
+#include "playlist_rows.h"
 
 #include <medialibrary/IMedia.h>
 #include <medialibrary/IAlbum.h>
@@ -50,6 +51,40 @@
 #include <algorithm>
 #include <sstream>
 #include <initializer_list>
+#include <numeric>
+
+namespace
+{
+
+// The rows of a playlist as VLC_ML_LIST_PLAYLIST_MEDIA lists them
+bool playlistRows( const medialibrary::IPlaylist& playlist, redesign_playlist::Rows& rows )
+{
+    medialibrary::QueryParameters params{};
+    params.includeMissing = true;
+    const auto shown = playlist.media( nullptr );
+    const auto all = playlist.media( &params );
+    if ( shown == nullptr || all == nullptr )
+        return false;
+
+    rows.total = all->count();
+    if ( shown->count() == rows.total ) // no media is missing
+    {
+        rows.positions.resize( rows.total );
+        std::iota( rows.positions.begin(), rows.positions.end(), 0 );
+        return true;
+    }
+
+    const auto media = all->all();
+    rows.total = media.size();
+    for ( uint32_t i = 0; i < rows.total; ++i )
+    {
+        if ( media[i]->isPresent() )
+            rows.positions.push_back( i );
+    }
+    return true;
+}
+
+}
 
 class Logger : public medialibrary::ILogger
 {
@@ -817,7 +852,11 @@ int MediaLibrary::Control( int query, va_list args )
             auto playlist = m_ml->playlist( playlist_id );
             if ( playlist == nullptr )
                 return VLC_EGENERIC;
-            uint32_t position = va_arg( args, uint32_t );
+            redesign_playlist::Rows rows;
+            if ( playlistRows( *playlist, rows ) == false )
+                return VLC_EGENERIC;
+            const uint32_t position =
+                redesign_playlist::insertPosition( rows, va_arg( args, uint32_t ) );
             if ( media_id_count > 1 && playlist->add(std::vector<int64_t>{media_ids, media_ids + media_id_count}, position) == false )
                 return VLC_EGENERIC;
             else if ( media_id_count == 1 && playlist->add(*media_ids, position) == false )
@@ -834,8 +873,15 @@ int MediaLibrary::Control( int query, va_list args )
             uint32_t from = va_arg( args, uint32_t );
             uint32_t to   = va_arg( args, uint32_t );
             const uint32_t count   = va_arg( args, uint32_t );
-            if ( playlist->move(from, to, count) == false )
+            redesign_playlist::Rows rows;
+            if ( playlistRows( *playlist, rows ) == false ||
+                 from > rows.positions.size() || count > rows.positions.size() - from )
                 return VLC_EGENERIC;
+            for ( const auto& move : redesign_playlist::movesOf( rows, from, to, count ) )
+            {
+                if ( playlist->move( move.from, move.to, move.count ) == false )
+                    return VLC_EGENERIC;
+            }
             return VLC_SUCCESS;
         }
         case VLC_ML_PLAYLIST_REMOVE:
@@ -847,8 +893,16 @@ int MediaLibrary::Control( int query, va_list args )
                 return VLC_EGENERIC;
             uint32_t position = va_arg( args, uint32_t );
             uint32_t count = va_arg( args, uint32_t );
-            if ( playlist->remove(position, count) == false )
+            redesign_playlist::Rows rows;
+            if ( playlistRows( *playlist, rows ) == false )
                 return VLC_EGENERIC;
+            // from the last: the positions before do not change
+            const auto ranges = redesign_playlist::rangesOf( rows, position, count );
+            for ( auto range = ranges.rbegin(); range != ranges.rend(); ++range )
+            {
+                if ( playlist->remove( range->first, range->count ) == false )
+                    return VLC_EGENERIC;
+            }
             return VLC_SUCCESS;
         }
         case VLC_ML_PLAYLIST_RENAME:

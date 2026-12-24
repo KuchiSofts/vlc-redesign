@@ -88,6 +88,8 @@
 #define AppName "VLC Redesign"
 #define AppIdGuid "8F3C2A61-5B7E-4D9A-9C1E-6A2F0B4D7E15"
 #define RepoUrl "https://github.com/KuchiSofts/vlc-redesign"
+; The programs and plugins of the version before, while Setup runs (SetAside)
+#define Aside ".setup-before"
 
 [Setup]
 AppId={{{#AppIdGuid}}
@@ -2641,7 +2643,8 @@ Name: "{app}\portable"; Flags: uninsneveruninstall; Check: not IsAdminInstallMod
 ; (see ProfileDirOf)
 
 [InstallDelete]
-; Plugins of a previous version that this one no longer has
+; Plugins of a previous version that this one no longer has (set aside before,
+; SetAside: here only what a Setup cut off in the middle left)
 Type: filesandordirs; Name: "{app}\plugins"
 Type: files; Name: "{app}\plugins.dat"
 ; A small update the app staged and never put in place: this one is newer
@@ -2651,6 +2654,7 @@ Type: filesandordirs; Name: "{app}\.update"
 ; What small updates added since the install (the uninstaller only knows the
 ; files it installed), and their working folder; portable\ stays
 Type: filesandordirs; Name: "{app}\.update"
+Type: filesandordirs; Name: "{app}\{#Aside}"
 Type: filesandordirs; Name: "{app}\plugins"
 Type: filesandordirs; Name: "{app}\lua"
 Type: filesandordirs; Name: "{app}\skins"
@@ -2828,6 +2832,9 @@ var
   TimerId: Longword;
   { The folder was that of the copy installed for everyone before this Setup }
   SharedBefore, ProfileDone: Boolean;
+  { This Setup installs (it is not one that starts another); the version
+    before is set aside; the files are in place }
+  Installs, IsAside, Installed: Boolean;
   { This Setup starts another one, for everyone }
   ForEveryone: Boolean;
   WasRunning: Boolean;
@@ -3132,11 +3139,151 @@ begin
   Result := not FindRunning(Pids, CmdLine, Here);
 end;
 
+{ Megabytes free that Setup wants: the new version whole (330 MB) beside the
+  old one, which goes at the end.
+  shortcut: a number by hand, to raise when the package grows past it }
+const
+  SPACE_MB = 450;
+
+{ '' when the drive has room for it, else Inno's own sentence }
+function NoRoom(): String;
+var
+  Dir: String;
+  Free, Total: Int64;
+begin
+  Result := '';
+  Dir := ExpandConstant('{app}');
+  while not DirExists(Dir) and (ExtractFileDir(Dir) <> Dir) do
+    Dir := ExtractFileDir(Dir);
+  if GetSpaceOnDisk64(Dir, Free, Total) and (Free < Int64(SPACE_MB) * 1024 * 1024) then
+  begin
+    Result := SetupMessage(msgDiskSpaceMBLabel);
+    StringChangeEx(Result, '[mb]', IntToStr(SPACE_MB), True);
+    Log(Format('%d MB free where %s goes', [Free div (1024 * 1024), Dir]));
+  end;
+end;
+
+{ Copies (or, back, puts in place) the programs next to vlc.exe, without the
+  uninstaller, which Setup sees to itself }
+function CopyPrograms(From, Dest: String): Boolean;
+var
+  Rec: TFindRec;
+  Ext: String;
+begin
+  Result := True;
+  if not FindFirst(AddBackslash(From) + '*', Rec) then
+    Exit;
+  try
+    repeat
+      Ext := Lowercase(ExtractFileExt(Rec.Name));
+      if (Rec.Attributes and FILE_ATTRIBUTE_DIRECTORY = 0) and ((Ext = '.exe') or (Ext = '.dll'))
+         and (CompareText(Copy(Rec.Name, 1, 5), 'unins') <> 0) then
+        Result := FileCopy(AddBackslash(From) + Rec.Name, AddBackslash(Dest) + Rec.Name, False) and Result;
+    until not FindNext(Rec);
+  finally
+    FindClose(Rec);
+  end;
+end;
+
+function RenameRetry(From, Dest: String): Boolean;
+var
+  I: Integer;
+begin
+  { (an antivirus or an indexer that reads a file in it) }
+  Result := RenameFile(From, Dest);
+  for I := 1 to 20 do
+    if not Result then
+    begin
+      Sleep(250);
+      Result := RenameFile(From, Dest);
+    end;
+end;
+
+{ VLC's helpers of this folder that outlive it (vlc-cache-gen for minutes, with
+  every plugin open): what they make is made again }
+procedure EndHelpers();
+var
+  Locator, Service, Procs, Proc: Variant;
+  Pids: TProcessIds;
+  I, N: Integer;
+begin
+  try
+    Locator := CreateOleObject('WbemScripting.SWbemLocator');
+    Service := Locator.ConnectServer('.', 'root\CIMV2');
+    Procs := Service.ExecQuery(
+      'SELECT ProcessId, ExecutablePath FROM Win32_Process WHERE Name = ''vlc-cache-gen.exe'' ' +
+      'OR Name = ''vlc-preparser.exe'' OR Name = ''vlc-waveform.exe''');
+    for I := 0 to Procs.Count - 1 do
+    begin
+      Proc := Procs.ItemIndex(I);
+      if (not VarIsNull(Proc.ExecutablePath))
+         and (CompareText(ExtractFileDir(Proc.ExecutablePath), ExpandConstant('{app}')) = 0) then
+      begin
+        N := GetArrayLength(Pids);
+        SetArrayLength(Pids, N + 1);
+        Pids[N] := Proc.ProcessId;
+      end;
+    end;
+  except
+    Log('Cannot list processes: ' + GetExceptionMessage);
+  end;
+  CloseProcesses(Pids, True);
+end;
+
+{ The version before, whole, out of the way: a Setup that stops in the middle
+  puts it back (PutBack). The file "whole" says that the folder holds all of
+  it: one that is there already is of a Setup cut off (the power), and what is
+  in place now is half of another version. False when a file is held. }
+function SetAside(): Boolean;
+var
+  App, Aside: String;
+begin
+  Result := True;
+  App := ExpandConstant('{app}\');
+  Aside := App + '{#Aside}';
+  if not (FileExists(Aside + '\whole') and DirExists(Aside + '\plugins')) then
+  begin
+    if not DirExists(App + 'plugins') then
+      Exit;
+    { (what is left of one that ended well) }
+    DelTree(Aside, True, True, True);
+    EndHelpers();
+    Result := ForceDirectories(Aside) and CopyPrograms(App, Aside)
+              and SaveStringToFile(Aside + '\whole', '', False) and RenameRetry(App + 'plugins', Aside + '\plugins');
+    if not Result then
+    begin
+      Log('The version before could not be set aside');
+      DelTree(Aside, True, True, True);
+      Exit;
+    end;
+  end;
+  IsAside := True;
+end;
+
+{ Setup did not finish: the version before in place again }
+procedure PutBack();
+var
+  App, Aside: String;
+  Done: Boolean;
+begin
+  App := ExpandConstant('{app}\');
+  Aside := App + '{#Aside}';
+  DelTree(App + 'plugins', True, True, True);
+  Done := RenameRetry(Aside + '\plugins', App + 'plugins');
+  Done := CopyPrograms(Aside, App) and Done;
+  Log('The version before put back: ' + IntToStr(Ord(Done)));
+  { (otherwise it stays there, for the next Setup) }
+  if Done then
+    DelTree(Aside, True, True, True);
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
-  if CloseRunning() then
-    Result := ''
-  else
+  { (before VLC is closed: nothing has changed then) }
+  Result := NoRoom();
+  if Result <> '' then
+    Exit;
+  if not CloseRunning() or not SetAside() then
     Result := CustomMessage('StillRunning');
 end;
 
@@ -5143,10 +5290,44 @@ begin
     Result := not SetupForEveryone(Shared) and (Shared = '');
     ForEveryone := False;
   end;
+  Installs := Result;
+end;
+
+{ Setup stops before the files are in place: the version before put back, and
+  the app, which closed itself for its update, open again on what was playing.
+  (An elevated Setup leaves that to the one that started it and waits,
+  SetupForEveryone: nothing of VLC runs as an administrator) }
+procedure GiveUp();
+var
+  Pids: TProcessIds;
+  CmdLine: String;
+  Here: Boolean;
+  I, Code: Integer;
+begin
+  if IsAside then
+    PutBack();
+  if not IsUpdate() or IsAdminInstallMode then
+    Exit;
+  { (it may be closing still) }
+  for I := 1 to 30 do
+    if FindRunning(Pids, CmdLine, Here) then
+      Sleep(500)
+    else
+    begin
+      Exec(AppExe(), RelaunchArgs(''), ExtractFileDir(AppExe()), SW_SHOWNORMAL, ewNoWait, Code);
+      Exit;
+    end;
 end;
 
 procedure DeinitializeSetup();
 begin
+  if Installs and not Installed then
+    try
+      GiveUp();
+    except
+      { (stopped before the folder was known) }
+      Log('Nothing put back: ' + GetExceptionMessage);
+    end;
   if TimerId <> 0 then
     KillTimer(0, TimerId);
   if FontsLoaded then
@@ -5445,6 +5626,7 @@ begin
   if ProfileDone then
     Exit;
   ProfileDone := True;
+  Installed := True;
   { Empty, it still is the profile vlc.exe takes before the user's own in
     %APPDATA%: the setup of 0.9.18 left one, and VLC started as if new }
   if IsAdminInstallMode then
@@ -5479,6 +5661,9 @@ begin
   if CurStep = ssPostInstall then
   begin
     FinishProfile();
+    { The version before goes: first the file that calls it whole }
+    DeleteFile(ExpandConstant('{app}\{#Aside}\whole'));
+    DelTree(ExpandConstant('{app}\{#Aside}'), True, True, True);
     if Registers() then
     begin
       RegisterFileTypes();

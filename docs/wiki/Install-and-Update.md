@@ -190,6 +190,10 @@ If VLC Redesign is open from the folder being installed to, Setup says *VLC Rede
 and open it again when it's done.* It asks VLC to close, ends it after 15 seconds if it has not, and opens it again
 afterwards on what was playing. If it still does not close: *VLC Redesign didn't close. Close it and click Retry.*
 
+Before anything changes, Setup looks for 450 MB of free space. An update keeps the programs and plugins of the version
+before next to the new ones until it is done: when it stops in the middle, they are put back, and an update started in
+the app opens VLC Redesign again. After a power cut in the middle, run the installer again.
+
 *VLC Redesign is ready. Find it in the Start menu.*
 
 - A card **Make it your default player**: *Windows keeps the apps you chose before. Open Default apps and choose VLC

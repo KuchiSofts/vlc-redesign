@@ -150,6 +150,15 @@ static void Starts(const char *what, const char *wanted)
     failed += !good;
 }
 
+static void Library(const char *what, BOOL wanted)
+{
+    wchar_t path[MAX_PATH];
+    Path(path, L"new\\portable\\ml\\ml.db");
+    const BOOL got = GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES;
+    printf("%s: %s: %s\n", got == wanted ? "ok" : "FAIL", what, got ? "with its library" : "without its library");
+    failed += got != wanted;
+}
+
 static void Remove(const wchar_t *folder)
 {
     /* (two zeros end the list) */
@@ -282,6 +291,28 @@ int wmain(int argc, wchar_t **argv)
     Copy(L"old", "old");
     Note(L"old", 5);
     Starts("the copy this user started last", "old");
+
+    Fresh();
+    Copy(L"old", "old");
+    Put(L"old\\portable\\ml\\ml.db", "library");
+    Note(L"old", 5);
+    Starts("the same, with a library", "old");
+    Library("a copy that is closed", TRUE);
+
+    Fresh();
+    Copy(L"old", "old");
+    Put(L"old\\portable\\ml\\ml.db", "library");
+    Note(L"old", 5);
+    wchar_t library[MAX_PATH];
+    Path(library, L"old\\portable\\ml\\ml.db");
+    /* (as SQLite opens it) */
+    HANDLE open = CreateFileW(library, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                              NULL, OPEN_EXISTING, 0, NULL);
+    if (open == INVALID_HANDLE_VALUE)
+        return 2;
+    Starts("the same, while that copy runs", "old");
+    Library("a copy that runs", FALSE);
+    CloseHandle(open);
 
     Fresh();
     Copy(L"old", "old");

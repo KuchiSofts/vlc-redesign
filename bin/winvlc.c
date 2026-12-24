@@ -169,9 +169,10 @@ static BOOL LastProfile(HKEY key, const wchar_t *self, wchar_t *path, size_t siz
 
 /* Copies a profile into an empty one, never over a file there; the lock
  * files of a VLC that runs from it, and the caches (the podcasts the library
- * keeps, up to 1 GB: it downloads them again) stay behind. FALSE when
- * anything else did (the answers Setup wrote there first aside) */
-static BOOL CopyProfile(const wchar_t *from, const wchar_t *to, int depth)
+ * keeps, up to 1 GB: it downloads them again) stay behind, and the library
+ * when it is not asked for. FALSE when anything else did (the answers Setup
+ * wrote there first aside) */
+static BOOL CopyProfile(const wchar_t *from, const wchar_t *to, BOOL library, int depth)
 {
     wchar_t pattern[MAX_PATH];
     if (depth > 8 || !JoinPath(pattern, MAX_PATH, from, L"*"))
@@ -196,10 +197,11 @@ static BOOL CopyProfile(const wchar_t *from, const wchar_t *to, int depth)
         }
         if (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
         {
-            if (_wcsicmp(data.cFileName, L"cache") == 0)
+            if (_wcsicmp(data.cFileName, L"cache") == 0
+             || (!library && depth == 0 && _wcsicmp(data.cFileName, L"ml") == 0))
                 continue;
             CreateDirectoryW(target, NULL);
-            whole = CopyProfile(source, target, depth + 1) && whole;
+            whole = CopyProfile(source, target, library, depth + 1) && whole;
             continue;
         }
         const size_t len = wcslen(data.cFileName);
@@ -491,13 +493,12 @@ static void CarryOverSettings(void)
     PruneProfiles(key);
     wchar_t last[MAX_PATH];
     if (!HasSettings(profile) && !ExistsIn(profile, L"ml\\ml.db")
-     && LastProfile(key, profile, last, MAX_PATH)
-     /* its VLC still runs: a copy of a library being written could be torn
-      * (SQLite keeps it in ml.db and ml.db-wal); a later start of this
-      * copy, still empty, copies it */
-     && !LibraryInUse(last))
+     && LastProfile(key, profile, last, MAX_PATH))
     {
-        CopyProfile(last, profile, 0);
+        /* its VLC still runs: a copy of a library being written could be torn
+         * (SQLite keeps it in ml.db and ml.db-wal), so this copy makes its
+         * own. Everything else now: at its next start it has settings */
+        CopyProfile(last, profile, !LibraryInUse(last), 0);
         Repoint(profile, L"vlcrc", last, profile, NULL);
         Repoint(profile, L"vlc\\vlc-qt-interface.ini", last, profile, "RecoveryFilePath=");
     }
@@ -530,7 +531,8 @@ static int AdoptProfile(const wchar_t *name)
     int ret = 1;
     if (RegQueryValueExW(key, old, NULL, NULL, NULL, NULL) == ERROR_SUCCESS)
     {
-        if (CopyProfile(from, profile, 0))
+        const BOOL library = !LibraryInUse(from);
+        if (CopyProfile(from, profile, library, 0) && library)
             ret = 0;
         Repoint(profile, L"vlcrc", old, profile, NULL);
         Repoint(profile, L"vlc\\vlc-qt-interface.ini", old, profile, "RecoveryFilePath=");

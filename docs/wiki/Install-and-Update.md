@@ -279,7 +279,8 @@ the installer, for that. To remove it, delete its folder.
 
 A new copy (installed or portable) whose `portable` folder is still empty starts with the settings of the copy you
 used last: settings, theme and accent, library, playlists, history and downloaded subtitles. The copy it came from
-stays as it was. Each copy notes its profile under `HKCU\Software\VLC Redesign\Profiles` when it starts, and only
+stays as it was. If that copy is still open then, everything comes over but the library: the new copy starts its
+own (add your media folders to it). Each copy notes its profile under `HKCU\Software\VLC Redesign\Profiles` when it starts, and only
 those count: a copy you never started on this account (one from another PC, a folder you moved or renamed since, a
 stick under another drive letter, or version 0.2 and older) gives nothing by itself. To use its settings, copy what is
 in its `portable` folder into that of the new copy before the first start (installed for everyone: into

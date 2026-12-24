@@ -58,6 +58,12 @@ $p = Start-Process -FilePath $Setup -PassThru -Wait -ArgumentList @(
 if ($p.ExitCode -ne 0) { Fail "setup ended with exit code $($p.ExitCode) (see setup.log)"; exit $failures }
 if (-not (Test-Path (Join-Path $InstallDir 'vlc.exe'))) { Fail "no vlc.exe in $InstallDir"; exit $failures }
 Note "ok: installed in $InstallDir"
+# (it would hide the settings each user has in %APPDATA%: 0.9.18)
+function Test-NoProfile([string]$when) {
+    if (Test-Path (Join-Path $InstallDir 'portable')) { Fail "a portable folder in $InstallDir after the $when" }
+    else { Note "ok: no portable folder after the $when" }
+}
+Test-NoProfile 'install'
 # (an install for every user starts vlc-cache-gen without waiting for it)
 Get-Process vlc-cache-gen -ErrorAction SilentlyContinue | ForEach-Object {
     if (-not $_.WaitForExit(660 * 1000)) { Fail 'vlc-cache-gen of the installer did not end within 660 s' }
@@ -185,6 +191,7 @@ $p = Start-Process -FilePath $Setup -PassThru -ArgumentList '/SILENT', '/SUPPRES
 if (-not $p.WaitForExit(300 * 1000)) { Fail 'the update from the app did not end within 300 s' }
 if (Test-Path $gone) { Note "ok: the update went into $InstallDir" }
 else { Fail "the update from the app did not go into $InstallDir" }
+Test-NoProfile 'update'
 if ((Test-Path "HKCU:\$uninstallKey") -or (Test-Path "$env:LOCALAPPDATA\Programs\VLC Redesign")) {
     Fail 'the update from the app installed a second copy for the user'
 } else { Note 'ok: no second copy after the update' }

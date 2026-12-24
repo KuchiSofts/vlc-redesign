@@ -82,7 +82,7 @@ static void Installed(HKEY where, const wchar_t *folder)
 {
     wchar_t path[MAX_PATH];
     Path(path, folder);
-    if (RegSetKeyValueW(where, UNINSTALL_KEY, L"InstallLocation", REG_SZ, path,
+    if (RegSetKeyValueW(where, VLC_REDESIGN_UNINSTALL_KEY, L"InstallLocation", REG_SZ, path,
                         (wcslen(path) + 1) * sizeof(*path)) != ERROR_SUCCESS)
         exit(2);
 }
@@ -157,6 +157,19 @@ static void Fresh(void)
     RegDeleteTreeW(machine, NULL);
 }
 
+/* Whether new\portable is the profile of the copy in new\ */
+static void Profile(const char *what, BOOL wanted)
+{
+    wchar_t app[MAX_PATH], portable[MAX_PATH];
+    Path(app, L"new");
+    Path(portable, L"new\\portable");
+    RegOverridePredefKey(HKEY_LOCAL_MACHINE, machine);
+    const BOOL got = IsPortableProfile(app, portable);
+    RegOverridePredefKey(HKEY_LOCAL_MACHINE, NULL);
+    printf("%s: %s: %s\n", got == wanted ? "ok" : "FAIL", what, got ? "the profile" : "not the profile");
+    failed += got != wanted;
+}
+
 static void Keys(void)
 {
     if (RegCreateKeyExW(HKEY_CURRENT_USER, TEST_KEY L"\\user", 0, NULL, 0, KEY_ALL_ACCESS, NULL,
@@ -227,6 +240,17 @@ int wmain(int argc, wchar_t **argv)
     Note(L"old", 5);
     Put(L"old\\portable\\standalone", "");
     Starts("a copy that keeps to itself", "");
+
+    /* which folder is the profile: src/win32/profile.h, for the core too */
+    Fresh();
+    Put(L"new\\portable\\made", "");
+    Profile("an empty folder of a copy of one user", TRUE);
+    Installed(machine, L"new");
+    Profile("the same, installed for everyone (0.9.18)", FALSE);
+    Put(L"new\\portable\\setup-choices.ini", "");
+    Profile("the same with the answers of Setup alone", FALSE);
+    Put(L"new\\portable\\vlcrc", "");
+    Profile("the same with settings", TRUE);
 
     Fresh();
     Copy(L"old", "old");

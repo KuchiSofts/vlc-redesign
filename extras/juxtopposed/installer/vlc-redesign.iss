@@ -103,7 +103,7 @@ VersionInfoDescription={#AppName} Setup
 ; with /ALLUSERS and Windows asks for the administrator (InitializeSetup).
 ; Refused, with /CURRENTUSER, or silent without /ALLUSERS: for this user, no
 ; rights needed. An update keeps the mode of the install:
-; UpdatesSharedCopy sees to it, as Inno's own UsePreviousPrivileges only
+; IsForEveryone sees to it, as Inno's own UsePreviousPrivileges only
 ; counts where Setup may ask with its dialog.
 DefaultDirName={autopf}\{#AppName}
 PrivilegesRequired=lowest
@@ -2744,6 +2744,9 @@ const
   FR_PRIVATE = $10;
   SMTO_ABORTIFHUNG = $0002;
   SETUP_QUIT_MESSAGE = 'VLC Redesign Setup Quit';
+  { Setup for everyone runs, for the one that waits for it }
+  STARTED_MUTEX = 'VLCRedesignSetupForEveryone';
+  WAIT_TIMEOUT = 258;
 
   { The types VLC plays (extras/package/win32/NSIS/helpers/extensions.nsh) }
   VIDEO_EXTS = '.3g2 .3gp .3gp2 .3gpp .amrec .amv .asf .avi .bik .dav .divx .drc .dv .evo .f4v .flv .gvi .gxf .k3g .m1v .m2t .m2v .m2ts .m4v .mkv .mov .mp2v .mp4 .mp4v .mpa .mpe .mpeg .mpeg1 .mpeg2 .mpeg4 .mpg .mpv2 .mts .mtv .mxf .nsv .nuv .ogg .ogm .ogx .ogv .qt .rec .rm .rmvb .rpl .skm .thp .tod .tp .ts .tts .vob .vp6 .vro .webm .wmv .wtv .xesc';
@@ -2820,6 +2823,8 @@ var
   { The width of the toggles' label, 33 in the design (see make-art.py) }
   ToggleLabel: Integer;
   TimerId: Longword;
+  { This Setup starts another one, for everyone }
+  ForEveryone: Boolean;
   WasRunning: Boolean;
   RunningArgs: String;
   Relaunching: Boolean;
@@ -3011,9 +3016,21 @@ begin
     Result := Trim(Copy(CmdLine, P + 1, Length(CmdLine)));
 end;
 
+{ A switch of the command line, /NAME or -NAME }
+function HasSwitch(Name: String): Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  for I := 1 to ParamCount do
+    if (CompareText(ParamStr(I), '/' + Name) = 0) or (CompareText(ParamStr(I), '-' + Name) = 0) then
+      Result := True;
+end;
+
 function IsUpdate(): Boolean;
 begin
-  Result := ExpandConstant('{param:UPDATE|0}') <> '0';
+  { (not param:UPDATE, which only finds /UPDATE=...) }
+  Result := HasSwitch('UPDATE');
 end;
 
 function ShouldRelaunch(): Boolean;
@@ -3643,17 +3660,6 @@ end;
 
 { ---- Privacy ------------------------------------------------------------- }
 
-{ A switch of the command line, /NAME or -NAME }
-function HasSwitch(Name: String): Boolean;
-var
-  I: Integer;
-begin
-  Result := False;
-  for I := 1 to ParamCount do
-    if (CompareText(ParamStr(I), '/' + Name) = 0) or (CompareText(ParamStr(I), '-' + Name) = 0) then
-      Result := True;
-end;
-
 function BoolText(B: Boolean): String;
 begin
   if B then
@@ -3662,12 +3668,26 @@ begin
     Result := 'false';
 end;
 
+{ Setup runs with the account of another administrator than the user who
+  started it (/USERDATA=, only compared, never opened) }
+function OtherAccount(): Boolean;
+var
+  Data: String;
+begin
+  Data := ExpandConstant('{param:USERDATA|}');
+  Result := IsAdminInstallMode and (Data <> '') and (CompareText(Data, ExpandConstant('{userappdata}')) <> 0);
+end;
+
 { The profile of a copy installed in a folder: portable\ next to vlc.exe
   (see [Dirs]); installed for everyone, the user's own %APPDATA%\VLC
-  Redesign, where vlc.exe keeps it then (bin/winvlc.c) }
+  Redesign, where vlc.exe keeps it then (bin/winvlc.c). With another
+  account that is not the user's: the answers wait in a folder of Setup
+  (GiveAnswersToUser) }
 function ProfileDirOf(Dir: String): String;
 begin
-  if IsAdminInstallMode then
+  if OtherAccount() then
+    Result := ExpandConstant('{tmp}\answers')
+  else if IsAdminInstallMode or ForEveryone then
     Result := ExpandConstant('{userappdata}\{#AppName}')
   else
     Result := AddBackslash(Dir) + 'portable';
@@ -4404,6 +4424,9 @@ var
   I: Integer;
 begin
   Result := '/ALLUSERS';
+  { whose settings they are, when the administrator is someone else }
+  if ExpandConstant('{param:USERDATA|}') = '' then
+    Result := Result + ' ' + AddQuotes('/USERDATA=' + ExpandConstant('{userappdata}'));
   { with what this one was given (/UILANG=, /NOUPDATECHECK, /LOG=...), as
     Relaunch, but its mode and its language; a log of its own (this one's
     is still open) }
@@ -4916,9 +4939,7 @@ begin
       SetPreviousData(PreviousDataKey, Names[I], '0');
 end;
 
-{ ---- Fonts --------------------------------------------------------------- }
-
-{ ---- An update of the copy installed for everyone ------------------------- }
+{ ---- For everyone, or for this user -------------------------------------- }
 
 { The folder of a copy Setup installed (HKLM: for everyone, HKCU: for this
   user), '' when there is none }
@@ -4937,35 +4958,62 @@ begin
             and (ComparePackedVersion(Installed, This) < 0);
 end;
 
+{ When the copy with this profile last started (bin/winvlc.c notes it, a
+  64-bit number), as text that compares like the number; '' if never }
+function LastStart(Profile: String): String;
+var
+  Time: AnsiString;
+  I: Integer;
+begin
+  Result := '';
+  if RegQueryBinaryValue(HKCU, PROFILES, Profile, Time) and (Length(Time) = 8) then
+    for I := 8 downto 1 do
+      Result := Result + Format('%.3d', [Ord(Time[I])]);
+end;
+
+{ Both copies are there and one asks for its update: the one that started
+  last. Without those notes, the shared one if it is older than this }
+function SharedOneAsks(Shared, Own: String): Boolean;
+var
+  SharedStart, OwnStart, EmptyStart: String;
+begin
+  OwnStart := LastStart(AddBackslash(Own) + 'portable');
+  SharedStart := LastStart(ExpandConstant('{userappdata}\{#AppName}'));
+  { (with the empty folder the setup of 0.9.18 left) }
+  EmptyStart := LastStart(AddBackslash(Shared) + 'portable');
+  if CompareStr(EmptyStart, SharedStart) > 0 then
+    SharedStart := EmptyStart;
+  if (OwnStart = '') and (SharedStart = '') then
+    Result := OlderThanThis(Shared)
+  else
+    Result := CompareStr(SharedStart, OwnStart) > 0;
+  Log(Format('Two copies, started last: everyone''s %s, this user''s %s', [SharedStart, OwnStart]));
+end;
+
 { Setup starts for this user only. True when it has to be for everyone: a new
   install, or an update of the copy installed for everyone (the app up to
   0.9.18 didn't say so: that copy stayed as it was and got a second one
   beside it). }
 function IsForEveryone(Shared: String): Boolean;
-var
-  I: Integer;
 begin
   Result := False;
-  if IsAdminInstallMode then
+  if IsAdminInstallMode or HasSwitch('CURRENTUSER') then
     Exit;
-  for I := 1 to ParamCount do
-    if CompareText(ParamStr(I), '/CURRENTUSER') = 0 then
-      Exit;
   if InstalledDir(HKCU) = '' then
     { (a script's silent install without /ALLUSERS stays this user's) }
     Result := not WizardSilent or (IsUpdate() and (Shared <> ''))
   else
-    { Both are there: a copy of this user takes Setup only when its small
-      updates can't be used, so an older shared one is what asked }
-    Result := IsUpdate() and (Shared <> '') and OlderThanThis(Shared);
+    Result := IsUpdate() and (Shared <> '') and SharedOneAsks(Shared, InstalledDir(HKCU));
 end;
 
 { Setup again for everyone, waited for: Windows asks for the administrator.
-  Its exit code: 1 when the rights were refused (nothing changed then; an
-  update opens VLC again). }
-function SetupForEveryone(Shared: String): Longword;
+  False when it didn't start: the rights were refused (its exit code is that
+  of a wizard cancelled, so it says so with a mutex). Not done: nothing
+  changed, and an update opens VLC again. }
+function SetupForEveryone(Shared: String): Boolean;
 var
   Info: TShellExecuteInfo;
+  Code: Longword;
   Ignored: Integer;
 begin
   Info.Size := SizeOf(Info);
@@ -4973,18 +5021,24 @@ begin
   Info.Verb := 'open';
   Info.FileName := ExpandConstant('{srcexe}');
   Info.Parameters := ForEveryoneParams();
+  { the language is settled here: Setup again in another one, from there,
+    would no longer know the user who started it }
+  if (AppLanguage <> '') or (Lang > 0) or not WizardSilent then
+    Info.Parameters := Info.Parameters + ' /LANG=' + ActiveLanguage;
   Info.Directory := ExtractFileDir(Info.FileName);
   Info.Show := SW_SHOWNORMAL;
-  Result := 1;
+  Result := False;
+  Code := 1;
   if ShellExecuteEx(Info) and (Info.Process <> 0) then
   begin
-    WaitForSingleObject(Info.Process, $FFFFFFFF);
-    if not GetExitCodeProcess(Info.Process, Result) then
-      Result := 1;
+    while WaitForSingleObject(Info.Process, 200) = WAIT_TIMEOUT do
+      Result := Result or CheckForMutexes(STARTED_MUTEX);
+    if not GetExitCodeProcess(Info.Process, Code) then
+      Code := 1;
     CloseHandle(Info.Process);
   end;
-  Log(Format('Setup for everyone (the copy there: "%s") ended with %d', [Shared, Result]));
-  if (Result <> 0) and IsUpdate() and (Shared <> '') then
+  Log(Format('Setup for everyone (the copy there: "%s"): started %s, ended with %d', [Shared, BoolText(Result), Code]));
+  if (Code <> 0) and IsUpdate() and (Shared <> '') then
     Exec(AddBackslash(Shared) + 'vlc.exe', RelaunchArgs(''), Shared, SW_SHOWNORMAL, ewNoWait, Ignored);
 end;
 
@@ -4992,15 +5046,10 @@ function InitializeSetup(): Boolean;
 var
   Shared: String;
 begin
+  if IsAdminInstallMode then
+    CreateMutex(STARTED_MUTEX);
   Shared := InstalledDir(HKLM);
-  if IsForEveryone(Shared) then
-    { (a new install without an administrator goes on, for this user) }
-    if (SetupForEveryone(Shared) <> 1) or (Shared <> '') then
-    begin
-      Result := False;
-      Exit;
-    end;
-  Result := True;
+  ForEveryone := IsForEveryone(Shared);
   try
     ExtractTemporaryFile('InterSetup-Regular.ttf');
     ExtractTemporaryFile('InterSetup-SemiBold.ttf');
@@ -5014,6 +5063,12 @@ begin
     Log('Inter not loaded: Segoe UI instead');
   { (after the fonts: the question uses them) }
   Result := ChooseLanguage();
+  if Result and ForEveryone then
+  begin
+    { (a new install without an administrator goes on, for this user) }
+    Result := not SetupForEveryone(Shared) and (Shared = '');
+    ForEveryone := False;
+  end;
 end;
 
 procedure DeinitializeSetup();
@@ -5230,12 +5285,45 @@ begin
   Aside := ExpandConstant('{app}\portable-shared');
   if not DirExists(Shared) then
     Exit;
+  { (empty: what the setup of 0.9.18 left, not a profile to keep) }
+  if RemoveDir(Shared) then
+    Exit;
   if DirExists(Aside) then
     DelTree(Aside, True, True, True);
   if RenameFile(Shared, Aside) then
     Log('Shared profile ' + Shared + ' set aside as ' + Aside)
   else
     Log('Shared profile ' + Shared + ' could not be set aside');
+end;
+
+{ The answers, into the profile of the user who started Setup, by that user
+  (never by the administrator: it is a folder the user controls). Settings
+  that are there already stay as they are. Every line is one of ours: a
+  language of the list, true or false. }
+procedure GiveAnswersToUser();
+var
+  Lines: TArrayOfString;
+  Language: AnsiString;
+  Dir, Cmd: String;
+  I, Code: Integer;
+begin
+  if not OtherAccount() then
+    Exit;
+  Dir := '%APPDATA%\{#AppName}';
+  Cmd := 'md "' + Dir + '" 2>nul';
+  if LoadStringFromFile(ProfileFile(LANGUAGE_FILE), Language) then
+    Cmd := Cmd + ' & (if not exist "' + Dir + '\language" <nul set /p "=' + String(Language) + '" >"' + Dir + '\language")';
+  if LoadStringsFromFile(ProfileFile(CHOICES_FILE), Lines) then
+  begin
+    Cmd := Cmd + ' & ((echo ;';
+    for I := 0 to GetArrayLength(Lines) - 1 do
+      if (Lines[I] <> '') and (Lines[I][1] <> ';') then
+        Cmd := Cmd + '& echo ' + Lines[I];
+    Cmd := Cmd + ')>"' + Dir + '\' + CHOICES_FILE + '")';
+  end;
+  ExecAsOriginalUser(ExpandConstant('{sys}\cmd.exe'), '/d /s /c "if not exist "' + Dir + '\vlcrc" (' + Cmd + ')"', '',
+                     SW_HIDE, ewWaitUntilTerminated, Code);
+  Log(Format('The answers given to the user who started Setup: %d', [Code]));
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
@@ -5252,6 +5340,7 @@ begin
       RemoveDir(ExpandConstant('{app}\portable'));
     SaveLanguage();
     SaveChoices();
+    GiveAnswersToUser();
     RegisterFileTypes();
     if not WantDesktopIcon() then
       DeleteFile(ExpandConstant('{autodesktop}\{#AppName}.lnk'));

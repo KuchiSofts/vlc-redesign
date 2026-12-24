@@ -69,6 +69,8 @@ Controls.Popup {
                 background: Rectangle {
                     radius: VLCStyle.dp(6, VLCStyle.scale)
                     color: parent.hovered || parent.activeProfile ? VLCStyle.redesign.color("#252525", "#9c9c9b") : "transparent"
+                    border.width: parent.visualFocus ? 1 : 0
+                    border.color: VLCStyle.redesign.focusColor
                 }
                 contentItem: Row {
                     spacing: VLCStyle.dp(12, VLCStyle.scale)
@@ -220,6 +222,8 @@ Controls.Popup {
             background: Rectangle {
                 radius: VLCStyle.dp(6, VLCStyle.scale)
                 color: parent.hovered ? VLCStyle.redesign.color("#252525", "#9c9c9b") : "transparent"
+                border.width: parent.visualFocus ? 1 : 0
+                border.color: VLCStyle.redesign.focusColor
             }
             contentItem: Row {
                 spacing: VLCStyle.dp(12, VLCStyle.scale)

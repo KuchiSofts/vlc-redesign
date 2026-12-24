@@ -1126,7 +1126,7 @@ QString withElementProperty(const QString &text, const QString &selector, const 
 QString iconTile(const Theme &theme)
 {
     const IconTile &tile = theme.tile;
-    if (!tile.background.isValid() || tile.shape == QLatin1String("none"))
+    if (tile.background.alpha() == 0 || !tile.background.isValid() || tile.shape == QLatin1String("none"))
         return QString();
     const QChar shape = tile.shape.isEmpty() ? QLatin1Char('r') : tile.shape.at(0);
     return QStringLiteral("%1-%2%3").arg(tile.background.name(QColor::HexRgb).mid(1), QString(shape),

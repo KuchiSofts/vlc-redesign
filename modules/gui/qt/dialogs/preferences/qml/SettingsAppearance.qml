@@ -73,8 +73,13 @@ SettingsSectionTitle {
         selectedPalette = initialPalette
         initialThemeText = MainCtx.settingValue("redesign/theme", "")
         selectedThemeText = initialThemeText
-        _slateAccent = false
+        // (Slate brought its accent in an earlier visit: it leaves with it)
+        _slateAccent = initialPalette === "slate" && initialAccent.toLowerCase() === hexOf(MainCtx.slateAccent())
     }
+
+    // Everything reset: the theme shown is the default now, not one to go
+    // back from when Settings closes
+    function keepShown() { themeBridge.acceptTheme() }
 
     function chooseTheme(index) {
         selectedTheme = index
@@ -104,11 +109,11 @@ SettingsSectionTitle {
     // Follow the Windows accent color: on, the accent is the system's
     // ("system"); off, the color chosen before it (the default if none)
     readonly property bool followSystemAccent: selectedAccent === VLCStyle.redesign.systemAccentChoice
+    property string _accentBefore: "#D37918"
     function chooseFollowSystemAccent(on) {
-        if (on)
-            chooseAccent(VLCStyle.redesign.systemAccentChoice)
-        else
-            chooseAccent(initialAccent !== VLCStyle.redesign.systemAccentChoice ? initialAccent : "#D37918")
+        if (on && !followSystemAccent)
+            _accentBefore = selectedAccent
+        chooseAccent(on ? VLCStyle.redesign.systemAccentChoice : _accentBefore)
     }
 
     function hexOf(color) {

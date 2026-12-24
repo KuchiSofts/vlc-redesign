@@ -1450,6 +1450,8 @@ Window {
                                     background: Rectangle {
                                         radius: width / 2
                                         color: propertyReset.hovered ? root.c("#373737") : "transparent"
+                                        border.width: propertyReset.visualFocus ? root.px(2) : 0
+                                        border.color: VLCStyle.redesign.accent
                                     }
                                     contentItem: Item {
                                         Repeater {

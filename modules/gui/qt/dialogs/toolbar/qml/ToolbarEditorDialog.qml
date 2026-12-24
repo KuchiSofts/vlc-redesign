@@ -141,12 +141,15 @@ Controls.Popup {
         saved = false
         MainCtx.holdGlobalShortcuts(root, true)
         // Retain the current profile as the rollback point for Cancel/Escape.
-        MainCtx.controlbarProfileModel.save(false)
+        // (opened for another profile: that was kept before it was chosen)
+        const action = MainCtx.controlbarProfileModel.takeProfileAction()
+        if (!action)
+            MainCtx.controlbarProfileModel.save(false)
         MainCtx.controlbarProfileModel.editing = true
         closeButton.forceActiveFocus(Qt.PopupFocusReason)
         // "New profile", or Rename, Clone, Delete of a profile, opened the
         // editor: the name or the confirmation first
-        root.profileAction(MainCtx.controlbarProfileModel.takeProfileAction())
+        root.profileAction(action)
         history.reset()
     }
     onVisibleChanged: if (!visible && opened) close()

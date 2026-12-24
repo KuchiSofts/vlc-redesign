@@ -874,6 +874,7 @@ Dialog {
         preferredWidth: root.px(560)
         onAccepted: {
             config.resetAll()
+            appearance.keepShown()
             // nothing staged to keep: the settings are the defaults now
             root.saved = true
             root.close()

@@ -8,12 +8,20 @@
  *****************************************************************************/
 #include "playlist.hpp"
 
+#include <QHash>
+#include <QLocale>
 #include <QRegularExpression>
 #include <QSet>
 #include <QUrl>
 #include <QUrlQuery>
 
 #include <cmath>
+#include <cstring>
+#ifdef _WIN32
+# include <windows.h>
+#else
+# include <iconv.h>
+#endif
 
 namespace iptv {
 
@@ -210,6 +218,98 @@ QString fillTemplate(QString tpl, const QDateTime& start, int duration, const QD
 
 }
 
+namespace {
+
+// The Windows code page of the lists in the user's language that aren't in
+// UTF-8 (the pages of subtitle_providers.cpp)
+unsigned codePage()
+{
+    static const QHash<QString, unsigned> pages = {
+        { "he", 1255 }, { "yi", 1255 },
+        { "ar", 1256 }, { "fa", 1256 }, { "ur", 1256 }, { "ckb", 1256 },
+        { "ru", 1251 }, { "uk", 1251 }, { "bg", 1251 }, { "be", 1251 }, { "mk", 1251 },
+        { "sr", 1251 }, { "kk", 1251 }, { "ky", 1251 }, { "tg", 1251 }, { "mn", 1251 },
+        { "el", 1253 }, { "tr", 1254 }, { "az", 1254 },
+        { "cs", 1250 }, { "sk", 1250 }, { "pl", 1250 }, { "hu", 1250 }, { "ro", 1250 },
+        { "hr", 1250 }, { "sl", 1250 }, { "bs", 1250 }, { "sq", 1250 },
+        { "lt", 1257 }, { "lv", 1257 }, { "et", 1257 }, { "vi", 1258 }, { "th", 874 },
+        { "ja", 932 }, { "zh", 936 }, { "ko", 949 },
+    };
+    const QString locale = QLocale().name();
+    if (locale == QLatin1String("zh_TW") || locale == QLatin1String("zh_HK"))
+        return 950;
+    return pages.value(locale.section(u'_', 0, 0), 1252);
+}
+
+QString decodePage(const QByteArray& data, unsigned page)
+{
+#ifdef _WIN32
+    const int length = MultiByteToWideChar(page, 0, data.constData(), int(data.size()), nullptr, 0);
+    if (length > 0)
+    {
+        QString text(length, Qt::Uninitialized);
+        MultiByteToWideChar(page, 0, data.constData(), int(data.size()), reinterpret_cast<wchar_t*>(text.data()), length);
+        return text;
+    }
+#else
+    const iconv_t cd = iconv_open("UTF-8", ("CP" + QByteArray::number(page)).constData());
+    if (cd != iconv_t(-1))
+    {
+        QByteArray out(data.size() * 4 + 16, Qt::Uninitialized);
+        char* src = const_cast<char*>(data.constData());
+        char* dst = out.data();
+        size_t srcLeft = size_t(data.size()), dstLeft = size_t(out.size());
+        while (iconv(cd, &src, &srcLeft, &dst, &dstLeft) == size_t(-1) && srcLeft > 0 && dstLeft >= 3)
+        {
+            // (a byte the page does not have)
+            ++src;
+            --srcLeft;
+            memcpy(dst, "\xEF\xBF\xBD", 3);
+            dst += 3;
+            dstLeft -= 3;
+        }
+        // (the last letter: glibc holds it back for the marks that may follow)
+        iconv(cd, nullptr, nullptr, &dst, &dstLeft);
+        iconv_close(cd);
+        return QString::fromUtf8(out.constData(), out.size() - qsizetype(dstLeft));
+    }
+#endif
+    return QString::fromLatin1(data);
+}
+
+// The text of a list: UTF-8, and a line that is not in the code page of the
+// user's language (a list may be put together from several)
+QString decodeList(const QByteArray& data)
+{
+    const QString text = QString::fromUtf8(data);
+    if (!text.contains(QChar::ReplacementCharacter))
+        return text;
+    const unsigned page = codePage();
+    QString out;
+    out.reserve(text.size());
+    qsizetype at = 0;
+    while (at < data.size())
+    {
+        const qsizetype end = data.indexOf('\n', at);
+        const qsizetype next = end < 0 ? data.size() : end + 1;
+        const QByteArray line = data.mid(at, next - at);
+        const QString utf8 = QString::fromUtf8(line);
+        // (more letters broken than read: a UTF-8 name cut in the middle of
+        // its last letter stays one)
+        qsizetype broken = 0, letters = 0;
+        for (const QChar c : utf8)
+        {
+            broken += c == QChar::ReplacementCharacter ? 1 : 0;
+            letters += c.unicode() >= 0x80 ? 1 : 0;
+        }
+        out += broken * 2 > letters ? decodePage(line, page) : utf8;
+        at = next;
+    }
+    return out;
+}
+
+}
+
 bool isChannelList(const QByteArray& data)
 {
     const QByteArray head = data.left(64 * 1024);
@@ -222,7 +322,7 @@ bool isChannelList(const QByteArray& data)
 Playlist parseM3u(const QByteArray& data, const QString& base)
 {
     Playlist out;
-    QString text = QString::fromUtf8(data);
+    QString text = decodeList(data);
     if (text.startsWith(QChar(0xFEFF)))
         text.remove(0, 1);
     if (!text.trimmed().startsWith(QLatin1String("#EXTM3U"), Qt::CaseInsensitive)

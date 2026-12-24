@@ -16,6 +16,7 @@
 #include <QDateTime>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QLocale>
 #include <QTimeZone>
 #include <cstdio>
 #include <zlib.h>
@@ -105,6 +106,33 @@ int main(int argc, char** argv)
     CHECK(looksAdult("18+", "") && !looksAdult("Kids", "Channel 118+") && !looksAdult("News", "Adultery Drama"));
     CHECK(displayGroup("02) News") == "News" && displayGroup("2026 Olympics") == "2026 Olympics");
     CHECK(guideKey("BBC One +1") == "bbc one" && guideKey("UK| Sky-News FHD") == "sky news");
+
+    // a list not in UTF-8: the code page of the user's language, a line at a time
+    {
+        const QLocale before;
+        const QByteArray mixed = "#EXTM3U\n"
+            "#EXTINF:-1 group-title=\"\xe7\xe3\xf9\xe5\xfa\",\xf2\xf8\xe5\xf5 1\r\nhttp://s.example.com/1\r\n"   // CP1255
+            "#EXTINF:-1,\xd7\xa2\xd7\xa8\xd7\x95\xd7\xa5\nhttp://s.example.com/2\n"   // UTF-8
+            "#EXTINF:-1,\xd7\xa2\xd7\xa8\xd7\x95\xd7\nhttp://s.example.com/3\n"       // UTF-8, its last letter cut
+            "#EXTINF:-1,\xf2\xf8\xe5\xf5\nhttp://s.example.com/4";
+        QLocale::setDefault(QLocale(QLocale::Hebrew, QLocale::Israel));
+        const Playlist hebrew = parseM3u(mixed);
+        CHECK(hebrew.error.isEmpty() && hebrew.channels.size() == 4);
+        CHECK(hebrew.channels.value(0).group == QString::fromUtf8("חדשות"));
+        CHECK(hebrew.channels.value(0).name == QString::fromUtf8("ערוץ 1"));
+        CHECK(hebrew.channels.value(0).url == "http://s.example.com/1");
+        CHECK(hebrew.channels.value(1).name == QString::fromUtf8("ערוץ"));
+        CHECK(hebrew.channels.value(2).name == QString::fromUtf8("ערו") + QChar(QChar::ReplacementCharacter));
+        CHECK(hebrew.channels.value(3).name == QString::fromUtf8("ערוץ"));
+        QLocale::setDefault(QLocale(QLocale::Russian, QLocale::Russia));
+        CHECK(parseM3u("#EXTM3U\n#EXTINF:-1,\xcf\xe5\xf0\xe2\xfb\xe9\nhttp://s.example.com/1\n").channels.value(0).name
+              == QString::fromUtf8("Первый"));
+        // (another language: Western Europe's; a byte the page has not: marked)
+        QLocale::setDefault(QLocale(QLocale::French, QLocale::France));
+        CHECK(parseM3u("#EXTM3U\n#EXTINF:-1,T\xe9l\xe9 \x81 1\nhttp://s.example.com/1\n").channels.value(0).name.startsWith(
+              QString::fromUtf8("Télé ")));
+        QLocale::setDefault(before);
+    }
 
     // the guides a playlist names: web addresses, and files of this computer
     // only for a playlist of this computer, never a share of a server

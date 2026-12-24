@@ -83,6 +83,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - macOS: the startup volume chosen in Settings is kept, and an update that fails opens VLC again.
 - Updates, subtitles and Live TV go through your proxy; servers on your own network don't.
 
+### Documentation
+
+- The guide says what to do about a black picture in full screen on Hyprland before 0.57 (#404, @mufleh754).
+
 ### Technical
 
 - `vlc.exe` and the core take the portable folder of a copy installed for everyone only when it holds settings

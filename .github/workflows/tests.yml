@@ -43,6 +43,7 @@ jobs:
             modules/gui/qt/util
             bin
             include
+            src/win32
             lib
 
       - name: Build verify-test

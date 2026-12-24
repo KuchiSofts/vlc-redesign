@@ -1741,7 +1741,7 @@ void Service::loadGuides(bool download, const QStringList& onlySources, bool for
 {
     // what to read: the guides of every source, and the keys of every
     // channel (a guide of one source may hold channels of another)
-    struct Wanted { QString url; QString sourceId; int refreshHours; };
+    struct Wanted { QString url; QString sourceId; int refreshHours; QString error; };
     QVector<Wanted> wanted;
     GuideFilter filter;
     int days;
@@ -1756,8 +1756,11 @@ void Service::loadGuides(bool download, const QStringList& onlySources, bool for
             for (const QString& url : urls)
                 if (std::none_of(wanted.cbegin(), wanted.cend(), [&](const Wanted& w) { return w.url == url; }))
                     // (the guide of the server itself, not one the user added)
-                    wanted.append({ url, s.id, QUrl(url).isLocalFile() ? refreshHoursOf(s.kind, m_refreshHours)
-                                                                       : m_refreshHours });
+                {
+                    const bool own = QUrl(url).isLocalFile();
+                    wanted.append({ url, s.id, own ? refreshHoursOf(s.kind, m_refreshHours) : m_refreshHours,
+                                    own ? state.guideError : QString() });
+                }
             for (const Channel& c : state.channels)
                 for (const QString& k : keysOf(s, c).keys)
                     filter.keys.insert(k);
@@ -1815,7 +1818,7 @@ void Service::loadGuides(bool download, const QStringList& onlySources, bool for
         auto data = std::make_shared<GuideData>();
         data->url = w.url;
         data->sourceId = w.sourceId;
-        data->error = error;
+        data->error = error.isEmpty() ? w.error : error;
         if (!QFileInfo::exists(path))
         {
             // nothing yet: kept for the status, with its error
@@ -2484,6 +2487,17 @@ bool Service::downloadServer(const SourceConfig& cfg, SourceState& state)
         return false;
     };
 
+    // the guide that came put in place of the one kept, or why not (on its
+    // row, and once in the log)
+    const auto keepGuide = [&](bool programmes, const QByteArray& xmltv) {
+        const bool takes = takesPlace(programmes, guidePath, &m_quit);
+        if (takes && !xmltv.isEmpty())
+            writeAll(guidePath, xmltv);
+        if (!takes && !m_quit && state.guideError.isEmpty())
+            m_host.log(QStringLiteral("Live TV: %1 gave no guide, the one before stays").arg(cfg.kind));
+        state.guideError = takes ? QString() : QStringLiteral("the guide could not be read");
+    };
+
     // Tvheadend and Channels DVR: their own M3U and XMLTV
     if (cfg.kind == QLatin1String("tvheadend") || cfg.kind == QLatin1String("channels"))
     {
@@ -2510,9 +2524,8 @@ bool Service::downloadServer(const SourceConfig& cfg, SourceState& state)
         call.timeoutMs = 120000;
         call.maxBytes = 512 << 20;
         const HttpReply guide = m_host.call(call);
-        if (guide.status == 200 && guide.error.isEmpty() && !guide.body.isEmpty()
-            && takesPlace(hasProgrammes(guide.body, &m_quit), guidePath, &m_quit))
-            writeAll(guidePath, guide.body);
+        const bool came = guide.status == 200 && guide.error.isEmpty();
+        keepGuide(came && hasProgrammes(guide.body, &m_quit), came ? guide.body : QByteArray());
         m_host.debug(QStringLiteral("%1: its playlist and guide in %2 ms").arg(cfg.kind).arg(took.elapsed()));
         return writeAll(playlistPath, m3uNamingGuide(playlist.body, guideUrl));
     }
@@ -2616,8 +2629,7 @@ bool Service::downloadServer(const SourceConfig& cfg, SourceState& state)
     m_host.debug(QStringLiteral("%1: %2 channels and %3 programmes in %4 ms")
                      .arg(cfg.kind).arg(channels.size()).arg(programmes.size()).arg(took.elapsed()));
     // (a guide that did not come, or not whole, leaves the one kept)
-    if (takesPlace(!programmes.isEmpty() && !guideCut, guidePath, &m_quit))
-        writeAll(guidePath, servers::xmltvOf(channels, programmes));
+    keepGuide(!programmes.isEmpty() && !guideCut, servers::xmltvOf(channels, programmes));
     return writeAll(playlistPath, servers::m3uOf(channels, guideUrl));
 }
 

@@ -1923,13 +1923,23 @@ void testWrongAnswers(const QString& dir, const QString& fixtures)
         const QString guidePath = tv.sourceDir(id) + QStringLiteral("/guide.xml"), listPath = tv.sourceDir(id) + QStringLiteral("/playlist.m3u");
         const QByteArray kept = fileOf(guidePath), keptList = fileOf(listPath);
         CHECK(kept.contains("<programme"));
+        const auto rowError = [&]() {
+            return tv.status(id).value(QLatin1String("guides")).toArray().at(0).toObject().value(QLatin1String("error")).toString();
+        };
         for (const int status : { 200, 500, 0 })
         {
             set(list, page, status);
             refresh(tv, id, QString());
             CHECK(fileOf(guidePath) == kept && fileOf(listPath) == keptList);
             CHECK(tv.status(id).value(QLatin1String("error")).toString().isEmpty());
+            CHECK(rowError() == QLatin1String("the guide could not be read"));
         }
+        // (said once, without an address)
+        const QStringList said = host.logs().filter(QStringLiteral("Live TV: %1 gave no guide").arg(QLatin1String(kind)));
+        CHECK(said.size() == 1 && !said.value(0).contains(QLatin1String("example")));
+        set(list, guide);
+        refresh(tv, id, QString());
+        CHECK(rowError().isEmpty());
         if (qstrcmp(kind, "tvheadend") == 0 || qstrcmp(kind, "channels") == 0)
         {
             set(page, guide);

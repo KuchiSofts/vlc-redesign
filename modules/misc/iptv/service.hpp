@@ -279,6 +279,8 @@ private:
         // the same of its automatic guide (iptv-org's list did not come)
         qint64 guideAttempt = 0;
         int guideFailures = 0;
+        // its server did not give its guide the last time: the one kept stays
+        QString guideError;
     };
     struct ChannelEntry
     {

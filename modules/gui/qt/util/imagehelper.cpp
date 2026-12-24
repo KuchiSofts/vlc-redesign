@@ -92,8 +92,11 @@ QImage ImageHelper::loadSvgToImage(const QString &path, const QSize &size)
 // (a tile: "rrggbb-r76")
 QSize ImageHelper::logoSizeOnTile(const QSize &whole, const QString &tile)
 {
-    const double part = tile.mid(8).toInt() / 100.;
-    return tile.size() == 10 ? QSize(qRound(whole.width() * part), qRound(whole.height() * part)) : whole;
+    if (tile.size() != 10)
+        return whole;
+    // (whole pixels on every side: half a one would blur it)
+    const double margin = (100 - tile.mid(8).toInt()) / 200.;
+    return whole - 2 * QSize(qRound(whole.width() * margin), qRound(whole.height() * margin));
 }
 
 QImage ImageHelper::logoOnTile(const QImage &logo, const QSize &whole, const QString &tile)
@@ -108,7 +111,8 @@ QImage ImageHelper::logoOnTile(const QImage &logo, const QSize &whole, const QSt
     painter.setBrush(QColor(QLatin1Char('#') + tile.left(6)));
     const double radius = whole.width() * (tile.at(7) == QLatin1Char('c') ? .5 : tile.at(7) == QLatin1Char('r') ? .22 : 0);
     painter.drawRoundedRect(QRectF(QPointF(0, 0), QSizeF(whole)), radius, radius);
-    painter.drawImage(QPointF((whole.width() - logo.width()) / 2., (whole.height() - logo.height()) / 2.), logo);
+    painter.drawImage((whole.width() - logo.width()) / 2, (whole.height() - logo.height()) / 2, logo);
+    painter.end();
     return image;
 }
 

@@ -467,6 +467,10 @@ Window {
             setLogo(value, logoShape === "none" ? "rounded" : logoShape, logoSize)
             return
         }
+        if (role === "icon-logo") {
+            setIconLogo(value)
+            return
+        }
         if (role !== "accent" && role !== "logo") {
             setText(controller.withProperty(text, role, value, scheme))
             return
@@ -490,13 +494,16 @@ Window {
     readonly property color iconLogo: qtColor(controller.values(text, true)["logo"]
                                               ?? controller.values(text, false)["logo"] ?? "#d37918")
     readonly property color iconBackground: qtColor(roleColor("logo-background"))
+    function setIconLogo(color) {
+        let theme = controller.withProperty(text, "logo", color, "")
+        for (const scheme of ["dark", "light"])
+            if (!Qt.colorEqual(qtColor(controller.values(theme, scheme === "dark")["logo"]), qtColor(color)))
+                theme = controller.withProperty(theme, "logo", color, scheme)
+        setText(theme)
+    }
     function setLogoDesign(design) {
         setLogo(design.background, design.shape, 76)
-        let theme = controller.withProperty(text, "logo", design.logo, "")
-        for (const scheme of ["dark", "light"])
-            if (!Qt.colorEqual(qtColor(controller.values(theme, scheme === "dark")["logo"]), design.logo))
-                theme = controller.withProperty(theme, "logo", design.logo, scheme)
-        setText(theme)
+        setIconLogo(design.logo)
     }
     readonly property var logoDesigns: [
         { logo: "#d37918", background: "#191919", shape: "none" },
@@ -642,6 +649,7 @@ Window {
         "text-disabled": qsTr("Disabled text"),
         "accent": qsTr("Accent color"),
         "logo": qsTr("Logo"),
+        "icon-logo": qsTr("Logo"),
         "logo-background": qsTr("Background")
     })
     // the contrast a text needs on the background (AA: 4.5 for text, 3 for
@@ -1705,7 +1713,8 @@ Window {
                         }
                     }
                 }
-                Row {
+                Flow {
+                    width: parent.width
                     spacing: root.px(8)
                     // the shape, drawn (none: a line through it)
                     Repeater {
@@ -1745,7 +1754,7 @@ Window {
                     ActionButton {
                         text: qsTr("Logo")
                         onClicked: {
-                            picker.role = "logo"
+                            picker.role = "icon-logo"
                             picker.openWith(root.iconLogo)
                         }
                     }

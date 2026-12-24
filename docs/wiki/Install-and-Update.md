@@ -418,6 +418,11 @@ The distribution's own `vlc` is not touched. Your settings and library stay for 
 delete `~/.config/vlc-redesign`, `~/.local/share/vlc-redesign` and `~/.cache/vlc-redesign` (in the Flatpak they are
 under `~/.var/app/org.kuchisofts.VLCRedesign`).
 
+Up to 0.9.18 the settings and sign-ins were in `~/.config/vlc` and `~/.local/share/vlc`, and they are still there after
+the update. The distribution's VLC uses these two folders too, so don't delete them whole if you use it. VLC Redesign's
+own in them are `~/.config/vlc/vlc-qt-interface.conf` (the interface's settings, with the accounts of the subtitle
+services) and `~/.local/share/vlc/iptv/` (Live TV's sources and their sign-ins): delete these two to remove the sign-ins.
+
 ## macOS
 
 VLC Redesign for macOS needs **macOS 12 Monterey or later**. Take the disk image of your Mac (*Apple menu › About

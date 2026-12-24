@@ -1682,7 +1682,9 @@ static void *Thread( void *obj )
     // screen's scale (no seasonal cone: one icon on every platform)
     app.setWindowIcon( QIcon::fromTheme( "vlc", QIcon( ":/logo/vlc.svg" ) ) );
 
-    app.setDesktopFileName( PACKAGE );
+    // (the .desktop file of the packages; an X11 desktop matches the window
+    // by its StartupWMClass, "vlc": extras/juxtopposed/linux-packages.sh)
+    app.setDesktopFileName( QStringLiteral(VLC_REDESIGN_FLATPAK_ID) );
 
     DialogErrorModel::createInstance( p_intf );
     VLCDialogModel::createInstance( p_intf );

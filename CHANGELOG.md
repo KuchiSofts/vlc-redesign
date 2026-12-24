@@ -15,8 +15,26 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Changed
+
+- **Windows: a new install goes to `C:\Program Files\VLC Redesign`.** Windows asks for an administrator; refuse, and
+  Setup installs for you only, as before.
+
+### Fixed
+
+- **Windows: your settings after an install for everyone:** the Setup of 0.9.18 left an empty `portable` folder in
+  `C:\Program Files\VLC Redesign`, and VLC Redesign started as if it were new. The settings were never deleted: they are
+  in `%APPDATA%\VLC Redesign`, and this version uses them again.
+- **Windows: no second copy after an update:** *Update now* in a copy installed for everyone put a new copy beside it,
+  for one user. The update now goes into the folder of the copy that asked.
+
 ### Technical
 
+- `vlc.exe` and the core take the portable folder of a copy installed for everyone only when it holds settings
+  (`src/win32/profile.h`).
+- Setup starts itself again for everyone and waits: a refusal changes nothing and opens VLC again; with another
+  administrator's account the answers still go to the user who started Setup.
+- The install test on ARM64 Windows now also updates the copy as the app does.
 - Version 0.9.19 started.
 
 ## [0.9.18] · 2026-12-24

@@ -183,6 +183,8 @@ Item {
                     width: 0
                     height: 0
 
+                    focusPolicy: Qt.NoFocus
+
                     onClicked: root._openMenu(hiddenButton, modelData)
                     Accessible.onPressAction: root._openMenu(hiddenButton, modelData)
 
@@ -239,7 +241,7 @@ Item {
 
         Theme.colorSet: root.Theme.colorSet
         Theme.enabled: control.enabled
-        Theme.focused: control.focused
+        Theme.focused: control.focused || control.visualFocus
         Theme.hovered: control.hovered
 
         contentItem: IconLabel {
@@ -252,6 +254,8 @@ Item {
 
         background: Rectangle {
             color: control.Theme.bg.primary
+            border.width: control.visualFocus ? VLCStyle.focus_border : 0
+            border.color: control.Theme.visualFocus
         }
     }
 }

@@ -10,6 +10,7 @@
 
 #include <QHash>
 #include <QObject>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 #include <QTimer>
@@ -168,7 +169,9 @@ private:
     // the first of m_queue, if any
     void downloadNext();
     // the secondary language shown too (SubtitlePreferences::showBoth)
-    void ensureSecondary();
+    // (primaryHash: the file whose track was selected just now)
+    void ensureSecondary(const QString &primaryHash = {});
+    bool trackSaved() const;
     void preferPrimaryFile(const QString &primary);
     // the best one of the language the user picks most (learned), unless
     // the video has it (local) or one is loaded
@@ -177,7 +180,8 @@ private:
     // release, service }), if its file is still there
     QStringList rememberedChoice() const;
     bool hasTrackOf(const QString &file) const;
-    // the track of the file just added, once VLC lists it: shown
+    // the tracks of the files just added, once VLC lists them: shown
+    void selectOnceListed(const QString &uri, bool alongside);
     void selectAdded();
     QStringList localLanguages() const;
     bool loadedLanguage(const QString &language) const;
@@ -185,6 +189,9 @@ private:
     double lengthMinutes() const;
     // a file of the video's own subtitle folder in that language ("" if none)
     QString folderSubtitle(const QString &language) const;
+    // the language of the file of that folder with that hash of its MRL (""
+    // if none)
+    QString folderLanguage(const QString &hash) const;
     // that file added to the media and shown (alongside: with the one shown)
     void attachFolderFile(const QString &path, bool alongside);
     void cancelServiceCheck(const QString &id);
@@ -219,8 +226,17 @@ private:
     // the title search going on: the answers of one before it (another
     // name typed, another media, a title chosen) are dropped
     quint64 m_titleRevision = 0;
-    QString m_selectHash; // the file whose track is to be shown
-    bool m_selectAlongside = false;
+    // the files added whose tracks are to be shown, in the order VLC opens
+    // them, until each is listed
+    struct AddedFile
+    {
+        QString hash;
+        bool alongside;
+        bool listed;
+    };
+    QList<AddedFile> m_added;
+    // the tracks shown when the primary one of them was chosen
+    QSet<QString> m_shownBefore;
     // downloads waiting for the one going on: { id, alongside }
     QList<QPair<QString, bool>> m_queue;
     // in-flight credential checks, per service (cancelled when superseded or

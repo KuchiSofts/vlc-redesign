@@ -25,6 +25,7 @@
 
 // MediaLibrary includes
 #include "medialibrary/mlhelper.hpp"
+#include "util/imagehelper.hpp"
 
 #include <cmath>
 
@@ -230,7 +231,7 @@ void CoverGenerator::drawImage(QPainter & painter, const QString & fileName, con
 
     QImageReader reader(&file);
 
-    if (reader.canRead() == false)
+    if (reader.canRead() == false || !ImageHelper::isRaster(reader))
         return;
 
     QSize size = reader.size().scaled(target.width(),

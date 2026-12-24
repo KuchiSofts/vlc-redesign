@@ -27,6 +27,7 @@
 
 #define PATH_KEY "_res_PATH"
 #define BACKGROUND_KEY "_res_BG"
+#define TILE_KEY "_res_TILE"
 #define COLOR1_KEY "_res_C1"
 #define COLOR2_KEY "_res_C2"
 #define COLOR_ACCENT_KEY "_res_ACCENT"
@@ -78,6 +79,12 @@ public:
      * @param bg the new color, RGBA colors are supported
      */
     Q_INVOKABLE SVGColorImageBuilder* background(QColor bg);
+
+    /**
+     * @brief will draw the image smaller, on the background of the app's icon
+     * @param look RedesignPalette::iconTile, empty for none
+     */
+    Q_INVOKABLE SVGColorImageBuilder* tile(const QString& look);
 
     /**
      * @brief any will replace any string provided in the map

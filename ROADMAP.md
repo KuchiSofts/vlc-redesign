@@ -34,6 +34,10 @@ Updated as the work moves (last: 2026-12-24, 0.9.19 started; 0.9.18 published, a
 
 ## Next: 0.9.19 and after
 
+- 🔨 0.9.19: updates of every kind of copy keep the settings and the library and stay in the same folder; an icon of
+  your own in the theme editor; the faults found in a check of the whole app (the changelog lists them)
+- ✅ Linux with Hyprland before 0.57: a black picture in full screen (#404) is Hyprland's, fixed there in 0.57;
+  the way round it for older ones is in the guide
 - 📋 macOS: with *Play video inside main window* off, the video's own window opened behind the main one on
   the test Macs (a clip given at the start): to check with a file opened later, and to bring it to the front
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)

@@ -158,6 +158,11 @@ AccountInfo parseAccountInfo(const QByteArray& json)
     const qint64 nowUtc = num(server.value("timestamp_now"));
     const QDateTime local = QDateTime::fromString(str(server.value("time_now")),
                                                   QStringLiteral("yyyy-MM-dd HH:mm:ss"));
+    // (an empty name would be this computer's zone)
+    const QByteArray zoneName = str(server.value("timezone")).toLatin1();
+    const QTimeZone zone = zoneName.isEmpty() ? QTimeZone() : QTimeZone(zoneName);
+    if (zone.isValid())
+        info.timeZone = zoneName;
     if (nowUtc > 0 && nowUtc < (qint64(1) << 40) && local.isValid())
     {
         QDateTime asUtc = local;
@@ -167,6 +172,9 @@ AccountInfo parseAccountInfo(const QByteArray& json)
         // zone is a day from UTC at most (a clock that is not one: none)
         if (diff >= -26 * 3600 && diff <= 26 * 3600)
             info.serverOffsetSecs = int(qRound64(double(diff) / 900.0) * 900);
+        // (a name the clock does not follow: the clock is right)
+        if (zone.isValid() && zone.offsetFromUtc(QDateTime::fromSecsSinceEpoch(nowUtc, QTimeZone::utc())) != info.serverOffsetSecs)
+            info.timeZone.clear();
     }
     if (!info.authenticated)
         info.error = info.status.isEmpty() ? QStringLiteral("wrong user name or password")
@@ -212,6 +220,7 @@ QVector<Channel> parseLiveStreams(const QByteArray& json, const Account& account
             c.catchup = CatchupMode::Xtream;
             c.catchupDays = qMax<int>(1, int(num(o.value("tv_archive_duration"))));
             c.timeOffsetSecs = info.serverOffsetSecs;
+            c.timeZone = info.timeZone;
         }
         c.adult = num(o.value("is_adult")) == 1 || looksAdult(c.group, c.name);
         out.append(std::move(c));

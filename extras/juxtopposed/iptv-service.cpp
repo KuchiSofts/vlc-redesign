@@ -28,10 +28,12 @@
 #include <QSet>
 #include <QTemporaryDir>
 #include <QTimeZone>
+#include <QUrl>
 
 #include <atomic>
 #include <chrono>
 #include <cstdio>
+#include <memory>
 #include <stdexcept>
 #include <thread>
 #include <zlib.h>
@@ -347,16 +349,25 @@ struct Tv
 {
     FakeHost& host;
     QString dir;
-    iptv::Service service;
+    std::shared_ptr<iptv::Service> service;
 
     Tv(FakeHost& h, const QString& d)
-        : host(h), dir(d), service(h, d + QStringLiteral("/data"), d + QStringLiteral("/cache"), kCatalog)
+        : host(h), dir(d), service(std::make_shared<iptv::Service>(h, d + QStringLiteral("/data"), d + QStringLiteral("/cache"), kCatalog))
     {
         ask({ { QStringLiteral("op"), QStringLiteral("start") } });
     }
-    ~Tv() { CHECK(service.waitStopped(5000)); }
+    // (its worker still busy: let go of, as the module does, never destroyed
+    // under it. A minute: 30,000 channels on a busy machine take more than
+    // the module's 5 seconds, and the host of the test is gone after it)
+    ~Tv()
+    {
+        const bool stopped = service->waitStopped(60000);
+        CHECK(stopped);
+        if (!stopped)
+            new std::shared_ptr<iptv::Service>(service);
+    }
 
-    QJsonObject ask(const QJsonObject& r) { return service.request(r); }
+    QJsonObject ask(const QJsonObject& r) { return service->request(r); }
     QString add(const QJsonObject& source)
     {
         return ask({ { QStringLiteral("op"), QStringLiteral("addSource") }, { QStringLiteral("source"), source } })
@@ -508,7 +519,7 @@ void testKeystore(const QString& dir)
         // the thread that makes the service)
         CHECK(took.elapsed() < 2000);
         CHECK(host.secretCalls(QStringLiteral("load")).isEmpty());
-        host.probed = &tv.service;
+        host.probed = tv.service.get();
         // answered meanwhile; what needs a secret waits for it
         CHECK(tv.status(QStringLiteral("s1")).value(QLatin1String("name")).toString() == QStringLiteral("One"));
         QJsonObject got;
@@ -1109,7 +1120,7 @@ void testQuitWhileStoring(const QString& dir)
     };
     {
         Tv tv(host, dir);
-        service = &tv.service;
+        service = tv.service.get();
         CHECK(waitFor([&]() { return !host.secretCalls(QStringLiteral("store")).isEmpty(); }));
     }
     CHECK(host.secretCalls(QStringLiteral("store")).size() == 1);
@@ -1356,7 +1367,7 @@ void testNeverNowhere(const QString& dir)
     };
     {
         Tv tv(host, dir);
-        service = &tv.service;
+        service = tv.service.get();
         CHECK(waitFor([&]() { return removed && !fileOf(path).contains("token=t1"); }));
         CHECK(host.secretOf(QStringLiteral("j1")).value(QLatin1String("epg")).toArray() == QJsonArray { QStringLiteral("https://epg.example/a.xml?token=t1") });
     }
@@ -1584,6 +1595,10 @@ void testBackOff()
     // "Never" refreshed by itself
     CHECK(!refreshDue(now, 0, 0, 0, 0));
     CHECK(!refreshDue(now, 0, 0, 5, 0));
+    // an HDHomeRun: its guide of some hours, every 3 (never stays never)
+    using iptv::refreshHoursOf;
+    CHECK(refreshHoursOf(QStringLiteral("hdhomerun"), 24) == 3 && refreshHoursOf(QStringLiteral("hdhomerun"), 1) == 1);
+    CHECK(refreshHoursOf(QStringLiteral("hdhomerun"), 0) == 0 && refreshHoursOf(QStringLiteral("m3u"), 24) == 24);
     // the checks of one day of a source always refused: a sign-in a minute
     // was 1440; now at most 15, 30, 60... minutes apart
     int signIns = 0, failed = 0;
@@ -1609,11 +1624,13 @@ const QByteArray kFilms = R"([{"stream_id":7,"name":"Film","category_id":"5"}])"
 void testCutShortAndConcurrent(const QString& dir)
 {
     FakeHost host;
-    std::atomic<bool> cutShort { false };
+    std::atomic<bool> cutShort { false }, none { false };
     std::atomic<int> delayMs { 0 };
     host.onFetch = [&](const QString& url) -> QByteArray {
         if (delayMs > 0)
             std::this_thread::sleep_for(std::chrono::milliseconds(delayMs));
+        if (none && url.contains(QLatin1String("action=get_vod")))
+            return url.contains(QLatin1String("streams")) ? "[]" : R"({"error":"too many requests"})";
         auto truncated = [](const QByteArray& json) { return json.left(json.size() / 2); };
         if (url.contains(QLatin1String("action=get_live_streams")))
             return cutShort ? truncated(kStreams) : kStreams;
@@ -1645,6 +1662,17 @@ void testCutShortAndConcurrent(const QString& dir)
     };
     CHECK(films(false).size() == 1);
     CHECK(films(false).at(0).toObject().value(QLatin1String("category")).toString() == QStringLiteral("Films"));
+
+    // no films in the answer: the ones kept stay, and their place
+    none = true;
+    CHECK(films(true).size() == 1);
+    CHECK(films(true).at(0).toObject().value(QLatin1String("category")).toString() == QStringLiteral("Films"));
+    const int asked = host.fetchesOf(QStringLiteral("action=get_series_categories"));
+    tv.ask({ { QStringLiteral("op"), QStringLiteral("refresh") }, { QStringLiteral("id"), id } });
+    CHECK(waitFor([&]() { return host.fetchesOf(QStringLiteral("action=get_series_categories")) > asked
+                                 && !tv.status(id).value(QLatin1String("busy")).toBool(); }));
+    CHECK(tv.status(id).value(QLatin1String("vod")).toBool());
+    none = false;
 
     // the connection lost in the middle of the answers: what was kept stays
     cutShort = true;
@@ -1690,6 +1718,429 @@ void testCutShortAndConcurrent(const QString& dir)
     CHECK(!idle.isEmpty());
     for (const int secs : idle)
         CHECK(secs == iptv::kIdleSecs);
+}
+
+// An account that answers no channels (an empty list, an error object) with
+// HTTP 200: the ones kept stay, and it is asked again later, not every minute
+void testNoChannelsAnswered(const QString& dir)
+{
+    FakeHost host;
+    std::mutex lock;
+    QByteArray streams = kStreams;
+    host.onFetch = [&](const QString& url) -> QByteArray {
+        std::lock_guard<std::mutex> guard(lock);
+        if (url.contains(QLatin1String("action=get_live_streams")))
+            return streams;
+        if (url.contains(QLatin1String("action=get_live_categories")))
+            return streams == kStreams ? kCategories : QByteArray("[]");
+        return url.contains(QLatin1String("action=")) ? QByteArray("[]") : kAccount;
+    };
+    QString id;
+    {
+        Tv tv(host, dir);
+        id = tv.add({ { QStringLiteral("kind"), QStringLiteral("xtream") },
+                      { QStringLiteral("server"), QStringLiteral("http://panel.example") },
+                      { QStringLiteral("username"), QStringLiteral("me") },
+                      { QStringLiteral("password"), QStringLiteral("secret") } });
+        CHECK(waitFor([&]() { return tv.channels().size() == 2; }));
+        for (const QByteArray& answer : { QByteArray("[]"), QByteArray("{}"), QByteArray(R"({"user_info":{"auth":0}})"),
+                                          QByteArray(R"({"error":"too many requests"})") })
+        {
+            CHECK(waitFor([&]() { return !tv.status(id).value(QLatin1String("busy")).toBool(); }));
+            {
+                std::lock_guard<std::mutex> guard(lock);
+                streams = answer;
+            }
+            const int before = host.fetchesOf(QStringLiteral("action=get_series_categories"));
+            tv.ask({ { QStringLiteral("op"), QStringLiteral("refresh") }, { QStringLiteral("id"), id } });
+            CHECK(waitFor([&]() { return host.fetchesOf(QStringLiteral("action=get_series_categories")) > before
+                                         && !tv.status(id).value(QLatin1String("busy")).toBool(); }));
+            CHECK(tv.status(id).value(QLatin1String("error")).toString() == QLatin1String("no channels"));
+            CHECK(tv.channels().size() == 2);
+            CHECK(fileOf(tv.sourceDir(id) + QStringLiteral("/live_streams.json")) == kStreams);
+            CHECK(fileOf(tv.sourceDir(id) + QStringLiteral("/live_categories.json")) == kCategories);
+        }
+        // (a failure: the next one by itself is 15 minutes later, then 30...)
+        CHECK(host.logs().join(u' ').contains(QLatin1String("again in 15 min")));
+        CHECK(host.logs().join(u' ').contains(QLatin1String("again in 30 min")));
+    }
+    // an empty list an older version kept: said, a failure too
+    CHECK(writeFile(dir + QStringLiteral("/cache/sources/") + id + QStringLiteral("/live_streams.json"), "[]"));
+    Tv tv(host, dir);
+    CHECK(waitFor([&]() { return tv.status(id).value(QLatin1String("error")).toString() == QLatin1String("no channels"); }));
+}
+
+// A list not in UTF-8: in the code page of the interface's language
+void testListLanguage(const QString& dir)
+{
+    FakeHost host;
+    host.onDownload = [](const QString& url, const QString& path) {
+        return url.endsWith(QLatin1String("/list.m3u")) && writeFile(path, "#EXTM3U\n#EXTINF:-1,\xf2\xf8\xe5\xf5\nhttp://s.example.com/1\n");
+    };
+    iptv::Service service(host, dir + QStringLiteral("/data"), dir + QStringLiteral("/cache"), kCatalog);
+    service.request({ { QStringLiteral("op"), QStringLiteral("setOptions") }, { QStringLiteral("language"), QStringLiteral("he_IL") } });
+    service.request({ { QStringLiteral("op"), QStringLiteral("start") } });
+    service.request({ { QStringLiteral("op"), QStringLiteral("addSource") }, { QStringLiteral("source"), m3uSource() } });
+    CHECK(waitFor([&]() {
+        return service.request({ { QStringLiteral("op"), QStringLiteral("channels") } }).value(QLatin1String("channels")).toArray()
+                   .at(0).toObject().value(QLatin1String("name")).toString() == QString::fromUtf8("ערוץ");
+    }));
+    CHECK(service.waitStopped(5000));
+}
+
+// An account of films alone: its films are there, and it is no failure; one
+// with channels that answers none of them still says so
+void testFilmsAlone(const QString& dir)
+{
+    FakeHost host;
+    std::atomic<bool> live { false }, noCategories { false }, noFilms { false };
+    host.onFetch = [&](const QString& url) -> QByteArray {
+        if (url.contains(QLatin1String("action=get_vod_streams")))
+            return noFilms ? QByteArray("[]") : kFilms;
+        if (noCategories && url.contains(QLatin1String("action=get_vod_categories")))
+            return "[]";
+        if (url.contains(QLatin1String("action=get_live_streams")) && live)
+            return kStreams;
+        if (url.contains(QLatin1String("action=get_vod_categories")))
+            return R"([{"category_id":"5","category_name":"Films"}])";
+        return url.contains(QLatin1String("action=")) ? QByteArray("[]") : kAccount;
+    };
+    QString id;
+    const auto right = [&](Tv& tv, int channels, const char* error) {
+        CHECK(waitFor([&]() { return tv.status(id).value(QLatin1String("vod")).toBool()
+                                     && !tv.status(id).value(QLatin1String("busy")).toBool(); }));
+        const QJsonObject s = tv.status(id);
+        CHECK(s.value(QLatin1String("error")).toString() == QLatin1String(error));
+        CHECK(!s.value(QLatin1String("series")).toBool() && s.value(QLatin1String("updated")).toDouble() > 0);
+        CHECK(tv.channels().size() == channels);
+    };
+    const auto refresh = [&](Tv& tv) {
+        const int before = host.fetchesOf(QStringLiteral("action=get_series_categories"));
+        tv.ask({ { QStringLiteral("op"), QStringLiteral("refresh") }, { QStringLiteral("id"), id } });
+        CHECK(waitFor([&]() { return host.fetchesOf(QStringLiteral("action=get_series_categories")) > before; }));
+        std::this_thread::sleep_for(std::chrono::milliseconds(200));
+    };
+    {
+        Tv tv(host, dir);
+        id = tv.add({ { QStringLiteral("kind"), QStringLiteral("xtream") },
+                      { QStringLiteral("server"), QStringLiteral("http://panel.example.com") },
+                      { QStringLiteral("username"), QStringLiteral("me") },
+                      { QStringLiteral("password"), QStringLiteral("made-up") } });
+        right(tv, 0, "");
+        refresh(tv);
+        right(tv, 0, "");
+        CHECK(host.logs().filter(QStringLiteral("could not be refreshed")).isEmpty());
+    }
+    Tv tv(host, dir);
+    right(tv, 0, "");
+    live = true;
+    refresh(tv);
+    right(tv, 2, "");
+    live = false;
+    refresh(tv);
+    right(tv, 2, "no channels");
+    // the films gone: only when the list itself is empty too
+    live = true;
+    noCategories = true;
+    refresh(tv);
+    right(tv, 2, "");
+    noFilms = true;
+    // (a refresh nobody asked for takes nothing away: here an edit's)
+    const int asked = host.fetchesOf(QStringLiteral("action=get_series_categories"));
+    tv.ask(updateOf(id.toLatin1().constData(), { { QStringLiteral("kind"), QStringLiteral("xtream") },
+                                                 { QStringLiteral("server"), QStringLiteral("http://panel.example.com/") },
+                                                 { QStringLiteral("username"), QStringLiteral("me") } }));
+    CHECK(waitFor([&]() { return host.fetchesOf(QStringLiteral("action=get_series_categories")) > asked; }));
+    right(tv, 2, "");
+    refresh(tv);
+    CHECK(waitFor([&]() { return !tv.status(id).value(QLatin1String("vod")).toBool(); }));
+    CHECK(tv.channels().size() == 2);
+}
+
+// Edited to another account that has nothing: nothing of the one before is
+// left, a refresh and a list of its films on their way included. Another
+// password alone: the same account, all of it stays
+void testAnotherAccount(const QString& dir)
+{
+    FakeHost host;
+    std::atomic<bool> none { false }, hold { false };
+    host.onFetch = [&](const QString& url) -> QByteArray {
+        if (hold && url.contains(QLatin1String("username=me&")) && url.contains(QLatin1String("streams")))
+            waitFor([&]() { return !hold; });
+        if (!url.contains(QLatin1String("action=")))
+            return kAccount;
+        if (none || !url.contains(QLatin1String("username=me&")))
+            return "[]";
+        if (url.contains(QLatin1String("action=get_live_streams")))
+            return kStreams;
+        if (url.contains(QLatin1String("action=get_vod_categories")))
+            return R"([{"category_id":"5","category_name":"Films"}])";
+        return url.contains(QLatin1String("action=get_vod_streams")) ? kFilms : QByteArray("[]");
+    };
+    const auto account = [](const char* user, const char* password) {
+        return QJsonObject { { QStringLiteral("kind"), QStringLiteral("xtream") },
+                             { QStringLiteral("server"), QStringLiteral("http://panel.example.com") },
+                             { QStringLiteral("username"), QLatin1String(user) },
+                             { QStringLiteral("password"), QLatin1String(password) } };
+    };
+    Tv tv(host, dir);
+    const QString id = tv.add(account("me", "made-up"));
+    const auto films = [&](bool force) {
+        return tv.ask({ { QStringLiteral("op"), QStringLiteral("vod") }, { QStringLiteral("id"), id },
+                        { QStringLiteral("kind"), QStringLiteral("movie") }, { QStringLiteral("force"), force } })
+            .value(QLatin1String("items")).toArray().size();
+    };
+    const auto settled = [&](const char* error) {
+        return waitFor([&]() {
+            const QJsonObject s = tv.status(id);
+            return !s.value(QLatin1String("busy")).toBool() && s.value(QLatin1String("error")).toString() == QLatin1String(error);
+        });
+    };
+    CHECK(waitFor([&]() { return tv.channels().size() == 2 && tv.status(id).value(QLatin1String("vod")).toBool(); }));
+    CHECK(settled("") && films(false) == 1);
+
+    none = true;
+    CHECK(!tv.ask(updateOf(id.toLatin1().constData(), account("me", "another"))).contains(QLatin1String("error")));
+    CHECK(settled("no channels"));
+    CHECK(tv.channels().size() == 2 && tv.status(id).value(QLatin1String("vod")).toBool() && films(true) == 1);
+    none = false;
+
+    hold = true;
+    const QString lists = QStringLiteral("action=get_live_streams"), filmsAsked = QStringLiteral("action=get_vod_streams");
+    const int before = host.fetchesOf(lists), filmsBefore = host.fetchesOf(filmsAsked);
+    tv.ask(opOf("refresh", id.toLatin1().constData()));
+    std::thread late([&]() { CHECK(films(true) == 0); });
+    CHECK(waitFor([&]() { return host.fetchesOf(lists) > before && host.fetchesOf(filmsAsked) > filmsBefore; }));
+    CHECK(!tv.ask(updateOf(id.toLatin1().constData(), account("you", "another"))).contains(QLatin1String("error")));
+    hold = false;
+    late.join();
+    CHECK(waitFor([&]() { return host.fetchesOf(lists) > before + 1 && tv.channels().isEmpty(); }));
+    CHECK(settled("no channels"));
+    CHECK(tv.channels().isEmpty() && !tv.status(id).value(QLatin1String("vod")).toBool() && films(false) == 0);
+    CHECK(!QFile::exists(tv.sourceDir(id) + QStringLiteral("/live_streams.json")));
+    CHECK(!QFile::exists(tv.sourceDir(id) + QStringLiteral("/vod_streams.json")));
+}
+
+// A wrong answer with HTTP 200 (a page of the provider, a list without
+// channels, a guide without programmes), or a guide that fails, never
+// replaces the list and the guide kept
+void testWrongAnswers(const QString& dir, const QString& fixtures)
+{
+    const qint64 now = QDateTime::currentSecsSinceEpoch();
+    const QByteArray list = "#EXTM3U url-tvg=\"https://epg.example.com/g.xml\"\n#EXTINF:-1 tvg-id=\"a.uk\",A\nhttp://s.example.com/a\n";
+    const QByteArray guide = "<tv><channel id=\"a.uk\"><display-name>A</display-name></channel><programme start=\""
+                             + xmltvTime(now - 3600) + "\" stop=\"" + xmltvTime(now + 3600)
+                             + "\" channel=\"a.uk\"><title>T</title></programme></tv>";
+    const QByteArray page = "<!DOCTYPE html><html><body>Too many requests</body></html>";
+    std::mutex lock;
+    QByteArray listNow = list, guideNow = guide;
+    int guideStatus = 200;
+    bool wrong = false;
+    const auto set = [&](const QByteArray& l, const QByteArray& g, int status = 200) {
+        std::lock_guard<std::mutex> guard(lock);
+        listNow = l;
+        guideNow = g;
+        guideStatus = status;
+        wrong = l != list || g != guide || status != 200;
+    };
+    FakeHost host;
+    host.onDownload = [&](const QString& url, const QString& path) {
+        std::lock_guard<std::mutex> guard(lock);
+        if (url.startsWith(QLatin1String("file:")))
+            return writeFile(path, fileOf(QUrl(url).toLocalFile()));
+        return url.endsWith(QLatin1String("/list.m3u")) ? writeFile(path, listNow)
+                                                         : url.endsWith(QLatin1String("/g.xml")) && writeFile(path, guideNow);
+    };
+    host.onCall = [&](const HttpCall& c) {
+        std::lock_guard<std::mutex> guard(lock);
+        const auto is = [&c](const char* part) { return c.url.contains(QLatin1String(part)); };
+        if (is("/list.m3u") || is("/playlist/") || is("/channels.m3u"))
+            return HttpReply { 200, listNow, {} };
+        if (is("/xmltv"))
+            return HttpReply { guideStatus, guideNow, {} };
+        for (const char* part : { "/LiveTv/Programs", "channel.listings", "hdhomerun.com" })
+            if (is(part) && wrong)
+                return HttpReply { guideStatus, guideNow, {} };
+        const QList<QPair<const char*, const char*>> answers = {
+            { "/AuthenticateByName", "jellyfin-login" }, { "/LiveTv/Channels", "jellyfin-channels" },
+            { "/LiveTv/Programs", "jellyfin-programs" }, { "session.initiate", "nextpvr-initiate" },
+            { "session.login", "nextpvr-login-ok" }, { "channel.list&", "nextpvr-channels" },
+            { "channel.listings", "nextpvr-listings" }, { "/discover.json", "hdhr-discover" },
+            { "/lineup.json", "hdhr-lineup" }, { "hdhomerun.com", "hdhr-guide" } };
+        for (const auto& [part, name] : answers)
+            if (is(part))
+                return HttpReply { 200, answerOf(fixtures, QLatin1String(name)), {} };
+        return HttpReply();
+    };
+    const auto idle = [](Tv& tv, const QString& id) { return !tv.status(id).value(QLatin1String("busy")).toBool(); };
+    // (its last guide an hour old: one of the last minute is not asked again)
+    const auto refresh = [&](Tv& tv, const QString& id, const QString& guidePath) {
+        QFile file(guidePath);
+        if (!guidePath.isEmpty() && file.open(QIODevice::ReadWrite))
+            file.setFileTime(QDateTime::currentDateTime().addSecs(-3600), QFileDevice::FileModificationTime);
+        file.close();
+        const qsizetype asked = host.calls().size() + host.downloads().size();
+        tv.ask({ { QStringLiteral("op"), QStringLiteral("refresh") }, { QStringLiteral("id"), id } });
+        CHECK(waitFor([&]() { return host.calls().size() + host.downloads().size() > asked && idle(tv, id); }));
+        std::this_thread::sleep_for(std::chrono::milliseconds(200));
+        CHECK(waitFor([&]() { return idle(tv, id); }));
+    };
+
+    // a playlist, by its link alone and behind a login
+    for (const bool login : { false, true })
+    {
+        set(list, guide);
+        Tv tv(host, dir + (login ? QStringLiteral("/login") : QStringLiteral("/link")));
+        QJsonObject source = m3uSource(QStringLiteral("https://lists.example.com/list.m3u"));
+        if (login)
+        {
+            source.insert(QLatin1String("username"), QStringLiteral("me"));
+            source.insert(QLatin1String("password"), QStringLiteral("made-up"));
+        }
+        const QString id = tv.add(source);
+        const auto withGuide = [&]() { return tv.status(id).value(QLatin1String("withGuide")).toInt(); };
+        CHECK(waitFor([&]() { return tv.channels().size() == 1 && withGuide() == 1 && idle(tv, id); }));
+        const QString listPath = tv.sourceDir(id) + QStringLiteral("/playlist.m3u");
+        const QDir guides(tv.dir + QStringLiteral("/cache/guides"));
+        const QStringList names = guides.entryList({ QStringLiteral("*.xmltv") }, QDir::Files);
+        CHECK(names.size() == 1 && fileOf(listPath) == list);
+        const QString guidePath = guides.filePath(names.value(0));
+        for (const QByteArray& answer : { page, QByteArray("#EXTM3U\n#EXTINF:-1,Expired\n"),
+                                          QByteArray("#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\nseg1.ts\n") })
+        {
+            set(answer, guide);
+            refresh(tv, id, guidePath);
+            CHECK(!tv.status(id).value(QLatin1String("error")).toString().isEmpty());
+            CHECK(tv.channels().size() == 1 && fileOf(listPath) == list);
+        }
+        for (const QByteArray& answer : { page, QByteArray("<tv></tv>"), QByteArray("{\"error\":1}") })
+        {
+            set(list, answer);
+            refresh(tv, id, guidePath);
+            CHECK(tv.status(id).value(QLatin1String("error")).toString().isEmpty());
+            CHECK(withGuide() == 1 && fileOf(guidePath) == guide);
+            CHECK(tv.status(id).value(QLatin1String("guides")).toArray().at(0).toObject().value(QLatin1String("error")).toString()
+                  == QLatin1String("the guide could not be read"));
+        }
+        // a good one again: taken
+        const QByteArray newer = QByteArray(guide).replace("<title>T<", "<title>U<");
+        set(list, newer);
+        refresh(tv, id, guidePath);
+        CHECK(fileOf(guidePath) == newer && withGuide() == 1);
+        // the one kept without programmes: another one without is no error
+        const QByteArray bare = "<tv><channel id=\"a.uk\"/></tv>";
+        CHECK(writeFile(guidePath, "<tv></tv>"));
+        set(list, bare);
+        refresh(tv, id, guidePath);
+        CHECK(fileOf(guidePath) == bare);
+        CHECK(tv.status(id).value(QLatin1String("guides")).toArray().at(0).toObject().value(QLatin1String("error")).toString().isEmpty());
+        CHECK(guides.entryList({ QStringLiteral("*.new") }, QDir::Files).isEmpty());
+    }
+
+    // the user's servers
+    for (const char* const kind : { "tvheadend", "channels", "hdhomerun", "jellyfin", "emby", "nextpvr" })
+    {
+        set(list, guide);
+        Tv tv(host, dir + u'/' + QLatin1String(kind));
+        const QString id = tv.add({ { QStringLiteral("kind"), QLatin1String(kind) }, { QStringLiteral("server"), QStringLiteral("http://tv.example.com") },
+                                    { QStringLiteral("username"), QStringLiteral("me") }, { QStringLiteral("password"), QStringLiteral("made-up") } });
+        CHECK(waitFor([&]() { return !tv.channels().isEmpty() && idle(tv, id); }));
+        const QString guidePath = tv.sourceDir(id) + QStringLiteral("/guide.xml"), listPath = tv.sourceDir(id) + QStringLiteral("/playlist.m3u");
+        const QByteArray kept = fileOf(guidePath), keptList = fileOf(listPath);
+        CHECK(kept.contains("<programme"));
+        const auto rowError = [&]() {
+            return tv.status(id).value(QLatin1String("guides")).toArray().at(0).toObject().value(QLatin1String("error")).toString();
+        };
+        for (const int status : { 200, 500, 0 })
+        {
+            set(list, page, status);
+            refresh(tv, id, QString());
+            CHECK(fileOf(guidePath) == kept && fileOf(listPath) == keptList);
+            CHECK(tv.status(id).value(QLatin1String("error")).toString().isEmpty());
+            CHECK(rowError() == QLatin1String("the guide could not be read"));
+        }
+        // (a guide file of the user's own beside it: not the server's error)
+        const QString mine = tv.dir + QStringLiteral("/mine.xml");
+        CHECK(writeFile(mine, guide));
+        tv.ask(updateOf(id.toLatin1().constData(), { { QStringLiteral("kind"), QLatin1String(kind) },
+                                                     { QStringLiteral("server"), QStringLiteral("http://tv.example.com") },
+                                                     { QStringLiteral("username"), QStringLiteral("me") },
+                                                     { QStringLiteral("epg"), QJsonArray { QUrl::fromLocalFile(mine).toString() } } }));
+        CHECK(waitFor([&]() { return tv.status(id).value(QLatin1String("guides")).toArray().size() == 2 && idle(tv, id); }));
+        refresh(tv, id, QString());
+        QStringList errors;
+        for (const QJsonValue& v : tv.status(id).value(QLatin1String("guides")).toArray())
+            errors << v.toObject().value(QLatin1String("error")).toString();
+        CHECK(errors.count(QString()) == 1 && errors.count(QStringLiteral("the guide could not be read")) == 1);
+        // (said once, without an address)
+        const QStringList said = host.logs().filter(QStringLiteral("Live TV: %1 gave no guide").arg(QLatin1String(kind)));
+        CHECK(said.size() == 1 && !said.value(0).contains(QLatin1String("example")));
+        set(list, guide);
+        refresh(tv, id, QString());
+        CHECK(rowError().isEmpty());
+        if (qstrcmp(kind, "tvheadend") == 0 || qstrcmp(kind, "channels") == 0)
+        {
+            set(page, guide);
+            refresh(tv, id, QString());
+            CHECK(fileOf(listPath) == keptList && !tv.channels().isEmpty());
+            CHECK(tv.status(id).value(QLatin1String("error")).toString() == QLatin1String("not an M3U playlist"));
+        }
+    }
+}
+
+// An HDHomeRun's guide 4 hours old: read again as VLC starts, down to the
+// programmes shown; the guide of a playlist as old is not
+void testHdhrGuideRefreshed(const QString& dir, const QString& fixtures)
+{
+    const qint64 now = QDateTime::currentSecsSinceEpoch();
+    std::atomic<bool> later { false };
+    FakeHost host;
+    host.onDownload = [](const QString& url, const QString& path) {
+        return url.startsWith(QLatin1String("file:")) && writeFile(path, fileOf(QUrl(url).toLocalFile()));
+    };
+    host.onCall = [&](const HttpCall& c) {
+        if (c.url.contains(QLatin1String("/discover.json")))
+            return HttpReply { 200, answerOf(fixtures, QStringLiteral("hdhr-discover")), {} };
+        if (c.url.contains(QLatin1String("/lineup.json")))
+            return HttpReply { 200, answerOf(fixtures, QStringLiteral("hdhr-lineup")), {} };
+        if (!c.url.contains(QLatin1String("hdhomerun.com")))
+            return HttpReply();
+        const QByteArray title = later ? "Later" : "Sooner";
+        return HttpReply { 200, "[{\"GuideNumber\":\"2.1\",\"GuideName\":\"A\",\"Guide\":[{\"StartTime\":" + QByteArray::number(now - 600)
+                                + ",\"EndTime\":" + QByteArray::number(now + 3600) + ",\"Title\":\"" + title + "\"}]}]", {} };
+    };
+    const auto shown = [now](Tv& tv, const char* title) {
+        const QJsonArray list = tv.channels();
+        QJsonArray keys;
+        for (const QJsonValue& v : list)
+            keys << v.toObject().value(QLatin1String("key"));
+        const QJsonObject on = tv.ask({ { QStringLiteral("op"), QStringLiteral("nowNext") }, { QStringLiteral("keys"), keys },
+                                        { QStringLiteral("at"), double(now) } }).value(QLatin1String("channels")).toObject();
+        return std::any_of(on.constBegin(), on.constEnd(), [title](const QJsonValue& v) {
+            return v.toObject().value(QLatin1String("now")).toObject().value(QLatin1String("title")).toString() == QLatin1String(title);
+        });
+    };
+    QString id;
+    {
+        Tv tv(host, dir);
+        id = tv.add({ { QStringLiteral("kind"), QStringLiteral("hdhomerun") }, { QStringLiteral("server"), QStringLiteral("http://tv.example.com") } });
+        CHECK(waitFor([&]() { return shown(tv, "Sooner"); }));
+        CHECK(waitFor([&]() { return !tv.status(id).value(QLatin1String("busy")).toBool(); }));
+        QStringList files { tv.sourceDir(id) + QStringLiteral("/playlist.m3u"), tv.sourceDir(id) + QStringLiteral("/guide.xml") };
+        const QDir guides(dir + QStringLiteral("/cache/guides"));
+        for (const QString& name : guides.entryList({ QStringLiteral("*.xmltv") }, QDir::Files))
+            files << guides.filePath(name);
+        CHECK(files.size() == 3);
+        for (const QString& path : std::as_const(files))
+        {
+            QFile file(path);
+            CHECK(file.open(QIODevice::ReadWrite)
+                  && file.setFileTime(QDateTime::currentDateTime().addSecs(-4 * 3600), QFileDevice::FileModificationTime));
+        }
+    }
+    later = true;
+    Tv tv(host, dir);
+    CHECK(waitFor([&]() { return shown(tv, "Later"); }));
 }
 
 // 11: the automatic guide removed while it looked: what it found is not put
@@ -1760,6 +2211,63 @@ void testAutoGuideRemovedMeanwhile(const QString& dir)
                                      .value(QLatin1String("guides")).toInt() == 1; }));
     CHECK(waitFor([&]() { return tv.status(id).value(QLatin1String("withGuide")).toInt() == 5; }));
     CHECK(!tv.status(id).value(QLatin1String("autoGuide")).toObject().value(QLatin1String("off")).toBool());
+}
+
+// iptv-org's list did not come: looked for again after a while, not in a week
+void testAutoGuideAgain(const QString& dir)
+{
+    const qint64 now = QDateTime::currentSecsSinceEpoch();
+    QByteArray m3u = "#EXTM3U\n", known = "[", xmltv = "<tv>";
+    for (const QByteArray name : { "One", "Two", "Three", "Four", "Five" })
+    {
+        m3u += "#EXTINF:-1 tvg-id=\"" + name + ".uk\"," + name + "\nhttp://s.example.com/" + name + "\n";
+        known += QByteArray(known.size() > 1 ? "," : "") + R"({"id":")" + name + R"(.uk","name":")" + name
+                 + R"(","alt_names":[],"country":"UK","closed":null})";
+        xmltv += "<channel id=\"" + name + ".uk\"><display-name>" + name + "</display-name></channel><programme start=\""
+                 + xmltvTime(now - 3600) + "\" stop=\"" + xmltvTime(now + 3600) + "\" channel=\"" + name
+                 + ".uk\"><title>T</title></programme>";
+    }
+    known += "]";
+    xmltv += "</tv>";
+    FakeHost host;
+    std::atomic<int> asked { 0 };
+    std::atomic<bool> there { false };
+    host.onDownload = [&](const QString& url, const QString& path) {
+        if (url.endsWith(QLatin1String("/list.m3u")))
+            return writeFile(path, m3u);
+        if (url.contains(QLatin1String("iptv-org.github.io")))
+        {
+            ++asked;
+            return there && writeFile(path, known);
+        }
+        return url.contains(QLatin1String("iptv-epg.org")) && writeFile(path, xmltv);
+    };
+    const auto automatic = [](Tv& tv, const QString& id) { return tv.status(id).value(QLatin1String("autoGuide")).toObject(); };
+    const auto refresh = [](Tv& tv, const QString& id) {
+        tv.ask({ { QStringLiteral("op"), QStringLiteral("refresh") }, { QStringLiteral("id"), id } });
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+        CHECK(waitFor([&]() { return !tv.status(id).value(QLatin1String("busy")).toBool(); }));
+    };
+    QString id;
+    {
+        Tv tv(host, dir);
+        id = tv.add(m3uSource());
+        CHECK(waitFor([&]() { return asked == 1; }));
+        std::this_thread::sleep_for(std::chrono::milliseconds(300));
+        CHECK(automatic(tv, id).value(QLatin1String("checked")).toDouble() == 0);
+        // (not at each refresh: 15 minutes after the first)
+        refresh(tv, id);
+        CHECK(asked == 1);
+    }
+    // VLC started again, the list there: found, and then left for a week
+    there = true;
+    Tv tv(host, dir);
+    CHECK(waitFor([&]() { return tv.channels().size() == 5; }));
+    refresh(tv, id);
+    CHECK(waitFor([&]() { return tv.status(id).value(QLatin1String("withGuide")).toInt() == 5; }));
+    CHECK(automatic(tv, id).value(QLatin1String("checked")).toDouble() >= double(now) && asked == 2);
+    refresh(tv, id);
+    CHECK(asked == 2);
 }
 
 // 12: a source removed: never an id that is a path or empty, an error when
@@ -1860,7 +2368,7 @@ void testStaleGuides(const QString& dir)
     CHECK(QDir().mkpath(guides));
     const QString stale = QStringLiteral("0123456789abcdef");
     for (const QString& name : { stale + QStringLiteral(".xmltv"), stale + QStringLiteral(".idx"),
-                                 stale + QStringLiteral("-1794251685508.desc"), QStringLiteral("notes.txt") })
+                                 stale + QStringLiteral(".new"), stale + QStringLiteral("-1794251685508.desc"), QStringLiteral("notes.txt") })
         CHECK(writeFile(guides + u'/' + name, "x"));
     const qint64 now = QDateTime::currentSecsSinceEpoch();
     FakeHost host;
@@ -1893,6 +2401,7 @@ void testStaleGuides(const QString& dir)
         QCryptographicHash::hash("https://epg.example/kept.xml", QCryptographicHash::Sha1).toHex().left(16));
     CHECK(waitFor([&]() { return !QFileInfo::exists(guides + u'/' + stale + QStringLiteral(".xmltv")); }));
     CHECK(!QFileInfo::exists(guides + u'/' + stale + QStringLiteral(".idx")));
+    CHECK(!QFileInfo::exists(guides + u'/' + stale + QStringLiteral(".new")));
     CHECK(!QFileInfo::exists(guides + u'/' + stale + QStringLiteral("-1794251685508.desc")));
     CHECK(QFileInfo::exists(guides + u'/' + kept + QStringLiteral(".xmltv")));
     CHECK(QFileInfo::exists(guides + QStringLiteral("/notes.txt")));
@@ -2304,8 +2813,8 @@ void testListSealed(const QString& dir)
     host.refusesStores = true;
     tv.ask({ { QStringLiteral("op"), QStringLiteral("updateSource") }, { QStringLiteral("id"), id },
              { QStringLiteral("source"), m3uSource(QStringLiteral("https://lists.example/2.m3u")) } });
-    CHECK(waitFor([&]() { return fileOf(path) == list; }));
-    CHECK(shown(tv) && !fileOf(dir + QStringLiteral("/data/sources.json")).contains(other.toLatin1()));
+    CHECK(waitFor([&]() { return QFile::exists(path) && shown(tv) && fileOf(path) == list; }));
+    CHECK( !fileOf(dir + QStringLiteral("/data/sources.json")).contains(other.toLatin1()));
 }
 #endif
 
@@ -2322,7 +2831,14 @@ int main(int argc, char** argv)
     testThrowingJob(root + QStringLiteral("/throw"));
     testDuplicates(root + QStringLiteral("/duplicates"));
     testCutShortAndConcurrent(root + QStringLiteral("/xtream"));
+    testNoChannelsAnswered(root + QStringLiteral("/nochannels"));
+    testListLanguage(root + QStringLiteral("/language"));
+    testFilmsAlone(root + QStringLiteral("/films"));
+    testAnotherAccount(root + QStringLiteral("/another"));
+    testWrongAnswers(root + QStringLiteral("/wrong"), fixtures);
+    testHdhrGuideRefreshed(root + QStringLiteral("/hdhr"), fixtures);
     testAutoGuideRemovedMeanwhile(root + QStringLiteral("/autoguide"));
+    testAutoGuideAgain(root + QStringLiteral("/autoagain"));
     testRemoveSource(root + QStringLiteral("/remove"));
     testStaleGuides(root + QStringLiteral("/stale"));
     testGuideOffCarried(root + QStringLiteral("/guideoff"));

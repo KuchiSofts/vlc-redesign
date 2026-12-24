@@ -49,7 +49,6 @@ protected:
     QAbstractListModel* m_model = nullptr;
 };
 
-class QQuickImageResponse;
 
 // NOTE: This class is a helper to populate and maintain a QMenu from an QAbstractListModel.
 class ListMenuHelper : public QObject
@@ -95,8 +94,6 @@ private:
     QList<QAction *> m_actions;
 
     QAction * m_before = nullptr;
-
-    std::unique_ptr<QQuickImageResponse> m_iconLoader;
 };
 
 /**

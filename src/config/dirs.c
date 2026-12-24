@@ -30,6 +30,9 @@
 
 static const char *userdir_to_env[] =
 {
+#ifdef __unix__ /* (bin/profile.c) */
+    [VLC_CONFIG_DIR] = "VLC_CONFIG_PATH",
+#endif
     [VLC_USERDATA_DIR] = "VLC_USERDATA_PATH",
 };
 

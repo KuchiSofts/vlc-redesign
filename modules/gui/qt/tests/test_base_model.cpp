@@ -24,11 +24,13 @@
 #include "../util/base_model.hpp"
 #include "../util/base_model_p.hpp"
 #include "../util/locallistcacheloader.hpp"
+#include "../medialibrary/mlplaylistrows.hpp"
 
 #include <algorithm>
 #include <deque>
 #include <functional>
 #include <memory>
+#include <tuple>
 #include <vector>
 
 #include <QCoreApplication>
@@ -164,6 +166,8 @@ struct ManualBackend
     };
 
     std::vector<ItemPtr> items;
+    //rows counted by the source that it can't load
+    size_t missing = 0;
     std::deque<Task> pending;
     //every request issued since the last call to clearHistory
     std::vector<Request> history;
@@ -219,7 +223,7 @@ struct ManualBackend
         switch (task.req.type)
         {
         case Type::Count:
-            task.countCb(task.req.id, items.size());
+            task.countCb(task.req.id, items.size() + missing);
             break;
         case Type::Load:
         {
@@ -230,7 +234,7 @@ struct ManualBackend
         case Type::CountAndLoad:
         {
             auto data = slice(task.req.offset, task.req.limit);
-            task.countAndLoadCb(task.req.id, items.size(), data);
+            task.countAndLoadCb(task.req.id, items.size() + missing, data);
             break;
         }
         }
@@ -308,6 +312,9 @@ public:
 
     //insert an item in the cache as a medialibrary event would do
     void insertInCache(int id, int position);
+
+    //move items in the cache
+    void moveInCache(int first, int last, int to);
 };
 
 class ManualModelPrivate : public BaseModelPrivateT<ItemPtr>
@@ -362,6 +369,12 @@ void ManualModel::insertInCache(int id, int position)
 {
     Q_D(ManualModel);
     d->m_cache->insertItem(std::make_shared<Item>(id), position);
+}
+
+void ManualModel::moveInCache(int first, int last, int to)
+{
+    Q_D(ManualModel);
+    d->m_cache->moveRange(first, last, to);
 }
 
 using Ranges = QList<std::pair<int, int>>;
@@ -768,6 +781,101 @@ private slots:
         for (const ManualBackend::Request& req : m.backend().history)
             QVERIFY2(req.offset >= 50,
                      qPrintable(QString("requested %1 items at offset %2").arg(req.limit).arg(req.offset)));
+    }
+
+    //rows chosen in a playlist that changed since: the same media, or nothing
+    void testPlaylistRowsOf()
+    {
+        using Rows = std::vector<int>;
+        //nothing changed: the row chosen, of a media there twice too
+        QCOMPARE(playlistRowsOf({7, 8, 7}, {{2, 7, 2}}), Rows({2}));
+        QCOMPARE(playlistRowsOf({7, 8, 9}, {{2, 9, 1}, {0, 7, 1}}), Rows({0, 2}));
+        //a row inserted before, or removed
+        QCOMPARE(playlistRowsOf({1, 7, 8}, {{1, 8, 1}}), Rows({2}));
+        QCOMPARE(playlistRowsOf({8, 9}, {{1, 8, 1}}), Rows({0}));
+        //gone
+        QCOMPARE(playlistRowsOf({7, 9}, {{1, 8, 1}}), Rows());
+        QCOMPARE(playlistRowsOf({}, {{1, 8, 1}}), Rows());
+        //gone, its other copy stays, moved or at the row chosen
+        QCOMPARE(playlistRowsOf({8, 7}, {{0, 7, 2}}), Rows());
+        QCOMPARE(playlistRowsOf({7, 8}, {{0, 7, 2}}), Rows());
+        //moved, there twice: ambiguous, unless both were chosen
+        QCOMPARE(playlistRowsOf({1, 7, 8, 7}, {{0, 7, 2}}), Rows());
+        QCOMPARE(playlistRowsOf({1, 7, 8, 7}, {{0, 7, 2}, {2, 7, 2}}), Rows({1, 3}));
+        //one still in place, the other moved
+        QCOMPARE(playlistRowsOf({7, 1, 8, 7}, {{0, 7, 2}, {2, 7, 2}}), Rows({0, 3}));
+        //not all rows were loaded: only a row still in place
+        QCOMPARE(playlistRowsOf({7, 8, 9}, {{1, 8, 0}, {0, 9, 0}}), Rows({1}));
+    }
+
+    //a move from or to rows not loaded reloads the model
+    void testMovePastLoadedData()
+    {
+        ManualModel m;
+        QVERIFY(initModel(m, 50, 20, 0));
+        QCOMPARE(m.getLoadedCount(), 20u);
+
+        QSignalSpy movedSpy(&m, &QAbstractItemModel::rowsMoved);
+        m.moveInCache(0, 0, 20);
+        QCOMPARE(movedSpy.count(), 1);
+        QCOMPARE(idAt(m, 19), QVariant(0));
+
+        for (const auto& [first, last, to] : {std::tuple{0, 1, 40}, {30, 31, 0}, {18, 21, 0}})
+        {
+            m.backend().clearHistory();
+            m.moveInCache(first, last, to);
+            QCOMPARE(m.backend().history.size(), 1u);
+            QVERIFY(m.backend().runAll());
+            QCOMPARE(m.getCount(), 50u);
+            QCOMPARE(idAt(m, 0), QVariant(0));
+        }
+        QCOMPARE(movedSpy.count(), 1);
+    }
+
+    //rows removed from the source before they are loaded must leave the model,
+    //and must not be fetched in a loop
+    void testUnloadedRowsRemoved()
+    {
+        ManualModel m;
+        QVERIFY(initModel(m, 50, 20, 0));
+        QCOMPARE(m.getLoadedCount(), 20u);
+
+        m.backend().setItems(0);
+        for (int i = 0; i < 20; ++i)
+            m.backend().items.push_back(std::make_shared<Item>(i));
+        idAt(m, 45);
+        QVERIFY(m.backend().runAll());
+        QCOMPARE(m.getCount(), 20u);
+
+        //the source becomes empty
+        m.backend().setItems(50);
+        m.invalidateCache();
+        QVERIFY(m.backend().runAll());
+        QCOMPARE(m.getCount(), 50u);
+        m.backend().setItems(0);
+        idAt(m, 45);
+        QVERIFY(m.backend().runAll());
+        QCOMPARE(m.getCount(), 0u);
+        idAt(m, 0);
+        QVERIFY(m.backend().pending.empty());
+    }
+
+    //a source that counts more rows than it can load must not be asked in a loop
+    void testCountStaysWrong()
+    {
+        ManualModel m;
+        m.backend().missing = 30;
+        QVERIFY(initModel(m, 20, 20, 0));
+        idAt(m, 45);
+        QVERIFY(m.backend().runAll());
+        QCOMPARE(m.getCount(), 50u);
+
+        //nor when nothing can be loaded
+        ManualModel empty;
+        empty.backend().missing = 30;
+        QVERIFY(initModel(empty, 0, 20, 0));
+        idAt(empty, 25);
+        QVERIFY(empty.backend().runAll());
     }
 
     //the view may change the limit while it is notified of an offset change

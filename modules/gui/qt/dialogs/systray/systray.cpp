@@ -30,6 +30,7 @@
 
 #include "menus/redesign_menu_style.hpp"
 #include "util/redesign_version.hpp"
+#include "util/imagehelper.hpp"
 using namespace vlc::playlist;
 
 VLCSystray::VLCSystray(MainCtx* ctx, QObject* parent)
@@ -124,8 +125,20 @@ void VLCSystray::handleClick(
     {
     case QSystemTrayIcon::Trigger:
     case QSystemTrayIcon::DoubleClick:
-        toggleUpdateMenu();
+    {
+#ifndef Q_OS_MACOS // (there a click opens the menu)
+        /* A double click comes as Trigger then DoubleClick, or as two
+         * Triggers (StatusNotifierItem): it ends with the window shown */
+        const bool again = m_lastClick.isValid()
+                           && !m_lastClick.hasExpired( QApplication::doubleClickInterval() );
+        m_lastClick.start();
+        if( again || reason == QSystemTrayIcon::DoubleClick )
+            showUpdateMenu();
+        else
+            toggleUpdateMenu();
+#endif
         break;
+    }
     case QSystemTrayIcon::MiddleClick:
         if (PlaylistController* const playlistController = m_intf->p_mainPlaylistController)
             playlistController->togglePlayPause();
@@ -169,7 +182,7 @@ void VLCSystray::updateTooltipName( const QString& name )
                 // If there is artwork, use it but only when it is (almost) square:
                 const QString& fileName = art.toLocalFile();
                 const QImageReader imageReader(fileName);
-                if (Q_LIKELY(imageReader.canRead()))
+                if (Q_LIKELY(ImageHelper::isRaster(imageReader)))
                 {
                     const QSize& size = imageReader.size(); // this does not read the whole image
                     if (Q_LIKELY(!size.isEmpty()))

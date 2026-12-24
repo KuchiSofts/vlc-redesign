@@ -76,6 +76,8 @@ MainViewLoader {
     // FIXME: remove this
     property var _currentView: currentItem
 
+    property int _deleteRequest: 0
+
     //---------------------------------------------------------------------------------------------
     // Signals
     //---------------------------------------------------------------------------------------------
@@ -173,13 +175,15 @@ MainViewLoader {
 
     function _dropAction(drop, index) {
         const item = drop.source
+        // (read now: the rows may move while the dragged data is awaited)
+        const playlistId = (index === undefined) ? undefined : root.model.getItemId(index)
         if (Helpers.isValidInstanceOf(item, Widgets.DragItem)) {
             drop.accepted = true
             return item.getSelectedInputItem().then(inputItems => {
                 if (index === undefined)
                     DialogsProvider.playlistsDialog(inputItems, (root.model as MLPlaylistListModel).playlistType)
                 else
-                    root.model.append(root.model.getItemId(index), inputItems)
+                    root.model.append(playlistId, inputItems)
             })
         } else if (drop.hasUrls) {
             drop.accepted = true
@@ -189,37 +193,54 @@ MainViewLoader {
             if (index === undefined)
                 DialogsProvider.playlistsDialog(urlList, (root.model as MLPlaylistListModel).playlistType)
             else
-                root.model.append(root.model.getItemId(index), urlList)
+                root.model.append(playlistId, urlList)
         } else {
             drop.accepted = false
         }
         return Promise.resolve()
     }
 
+    function renameSelectedPlaylist() {
+        const index = root.selectionModel.selectedIndexes[0]
+        root.model.showDialogRename(root.model.getItemId(index.row),
+                                    root.model.data(index, MLPlaylistListModel.PLAYLIST_NAME) ?? "")
+    }
+
     function deleteSelectedPlaylists() {
         console.assert(root.model)
         console.assert(root.selectionModel)
-        if (root.selectionModel.hasSelection) {
-            const items = []
-            for (const i of root.selectionModel.selectedIndexes) {
-                items.push(root.model.data(i, MLPlaylistListModel.PLAYLIST_ID))
-            }
-            console.assert(items.length > 0)
+        if (!root.selectionModel.hasSelection) {
+            console.warn(root, ": Nothing to delete")
+            return
+        }
+
+        const model = root.model
+        const request = ++_deleteRequest
+        // (the playlists shown, and the ids of the rows not loaded)
+        model.getData(root.selectionModel.selectedIndexes, (dataList) => {
+            // asked once for a key pressed again meanwhile
+            if (request !== root._deleteRequest)
+                return
+            // (a row that failed to load has no id. The rows not loaded are
+            // taken only when all of them are selected, as by Ctrl+A; what
+            // remains is a playlist added in that same second)
+            const items = dataList.filter(data => !!data.id && !data.uncertain)
+                                  .map(data => data.id)
+            if (items.length === 0)
+                return
             // asked even with the error dialogs turned off: nothing undoes it
             if (DialogsProvider.questionDialog(qsTr("Do you really want to delete the selected playlist?",
                                                     "Do you really want to delete the selected playlists?",
                                                     items.length),
                                                qsTr("Delete playlist", "Delete playlists", items.length), true,
-                                               qsTr("Delete"), qsTr("Cancel"))) {
-                root.model.deletePlaylists(items)
+                                               qsTr("Delete"), qsTr("Cancel")) && model
+                    && model.deletePlaylists(items)) {
                 // a deleted playlist goes from the sidebar too
                 for (const id of items)
                     if (sidebarPins.isPinnedPlaylist(String(id)))
                         sidebarPins.unpin(sidebarPins._pinKey({ kind: "playlist", id: String(id) }))
             }
-        } else {
-            console.warn(root, ": Nothing to delete")
-        }
+        })
     }
 
     //---------------------------------------------------------------------------------------------

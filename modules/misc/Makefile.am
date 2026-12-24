@@ -134,6 +134,7 @@ libmedialibrary_plugin_la_SOURCES = \
 	misc/medialibrary/Thumbnailer.cpp \
 	misc/medialibrary/medialibrary.h \
 	misc/medialibrary/cover_track.h \
+	misc/medialibrary/playlist_rows.h \
 	misc/medialibrary/LazyPreparser.h \
 	misc/medialibrary/fs/device.h \
 	misc/medialibrary/fs/device.cpp \
@@ -173,6 +174,8 @@ libiptv_plugin_la_CPPFLAGS = $(AM_CPPFLAGS) -I$(builddir)/misc/iptv
 libiptv_plugin_la_CXXFLAGS = $(AM_CXXFLAGS) $(IPTV_QT_CFLAGS) -fPIC
 # ($(LIBDL): dladdr, dlopen, keeping the plug-in loaded, on a glibc before 2.34)
 libiptv_plugin_la_LIBADD = $(IPTV_QT_LIBS) $(LIBZ) $(LIBDL)
+# (a list in a code page: misc/iptv/playlist.cpp)
+libiptv_plugin_la_LIBADD += $(LTLIBICONV)
 # (a provider's list, kept sealed: misc/iptv/seal.hpp)
 if HAVE_GCRYPT
 libiptv_plugin_la_CXXFLAGS += $(GCRYPT_CFLAGS)

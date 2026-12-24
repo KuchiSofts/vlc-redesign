@@ -471,6 +471,10 @@ void ControlbarProfileModel::requestNewProfile()
 
 void ControlbarProfileModel::requestProfileAction(int index, const QString& action)
 {
+    // (Customize Player closed: Cancel goes back to the profile of now, not to
+    // the one it is opened for)
+    if (!m_editing)
+        save(false);
     if (index >= 0 && index != m_selectedProfile && !setSelectedProfile(index))
         return;
     m_profileAction = action;

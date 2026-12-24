@@ -1316,11 +1316,6 @@ static QPixmap *loadPixmapFromData( char *data, int size )
 {
     if( !data || size <= 0 )
         return NULL;
-    QPixmap *pixmap = new QPixmap();
-    if( !pixmap->loadFromData( (const uchar*) data, (uint) size ) )
-    {
-        delete pixmap;
-        return NULL;
-    }
-    return pixmap;
+    const QPixmap pixmap = ImageHelper::loadRaster( QByteArray( data, size ) );
+    return pixmap.isNull() ? NULL : new QPixmap( pixmap );
 }

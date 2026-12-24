@@ -26,6 +26,7 @@ Controls.Popup {
             + VLCStyle.dp(1, VLCStyle.scale) + VLCStyle.dp(60, VLCStyle.scale)
             + ((switchError || profileModel.lastError) ? VLCStyle.dp(56, VLCStyle.scale) : 0)
     padding: 0
+    focus: true
     closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutside
 
     background: Rectangle {
@@ -69,6 +70,8 @@ Controls.Popup {
                 background: Rectangle {
                     radius: VLCStyle.dp(6, VLCStyle.scale)
                     color: parent.hovered || parent.activeProfile ? VLCStyle.redesign.color("#252525", "#9c9c9b") : "transparent"
+                    border.width: parent.visualFocus ? 1 : 0
+                    border.color: VLCStyle.redesign.focusColor
                 }
                 contentItem: Row {
                     spacing: VLCStyle.dp(12, VLCStyle.scale)
@@ -220,6 +223,8 @@ Controls.Popup {
             background: Rectangle {
                 radius: VLCStyle.dp(6, VLCStyle.scale)
                 color: parent.hovered ? VLCStyle.redesign.color("#252525", "#9c9c9b") : "transparent"
+                border.width: parent.visualFocus ? 1 : 0
+                border.color: VLCStyle.redesign.focusColor
             }
             contentItem: Row {
                 spacing: VLCStyle.dp(12, VLCStyle.scale)

@@ -164,6 +164,7 @@ class MainCtx : public QObject, public QMLSingleton<MainCtx>
     Q_PROPERTY(bool paletteTinted READ paletteTinted NOTIFY paletteChanged FINAL)
     // the logo's color in the custom theme (invalid: none given)
     Q_PROPERTY(QColor paletteLogo READ paletteLogo NOTIFY paletteChanged FINAL)
+    Q_PROPERTY(QString paletteLogoTile READ paletteLogoTile NOTIFY paletteChanged FINAL)
     // the custom theme's rules for the elements of the interface, in the
     // scheme shown: [{ selector, properties: { name: value } }] (ThemeStyler),
     // and its glass switch
@@ -457,6 +458,8 @@ public:
     bool paletteGlass() const { return m_paletteScheme.glass; }
     bool paletteTinted() const { return !m_paletteTint.isNeutral() || !m_paletteScheme.isEmpty(); }
     QColor paletteLogo() const { return paletteDark() ? m_paletteScheme.dark.logo : m_paletteScheme.light.logo; }
+    // what is behind it (RedesignPalette::iconTile)
+    QString paletteLogoTile() const { return RedesignPalette::iconTile(m_paletteScheme); }
     // changes with every palette shown (the native dialogs key on it)
     unsigned paletteRevision() const { return m_paletteRevision; }
     // a color as the palette shown draws it in the dark or the light scheme
@@ -905,7 +908,7 @@ protected:
     // the logo's color in the theme saved, in the app's icon and the
     // system's ones (asked: the user chose it now)
     void updateLogoIcon(const QString &choice, const QString &theme, bool asked);
-    QColor m_logoIconColor;
+    QString m_logoIconLook;
     bool m_paletteRulesOff = false;
     bool m_paletteRulesPreview = false;
     bool m_paletteGuardArmed = false;

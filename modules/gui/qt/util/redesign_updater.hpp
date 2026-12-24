@@ -200,6 +200,11 @@ private:
     bool m_verifyingStaged = false;
     // the small update failed in this session: the installer instead
     bool m_deltaFailed = false;
+    // the version whose small update the helper could not put in place, in a
+    // session before (findStagedUpdate): the installer for it; and whether
+    // its stage was dropped at this start
+    QString m_failedVersion;
+    bool m_stageDropped = false;
     // macOS: the update could not be prepared in place on this Mac in this
     // session (a step of the helper refused or did not answer, #117): the
     // release page's download instead

@@ -747,6 +747,7 @@ static void on_player_stopping_current_media(vlc_player_t *player, input_item_t 
     }
     if( reason != VLC_PLAYER_MEDIA_STOPPING_EOS )
         var_TriggerCallback( VLC_OBJECT( vlc_object_instance( that->p_intf ) ), "renderer-stop" );
+    that->callAsync([that] () { emit that->q_func()->mediaStopping(); });
 }
 
 static void on_player_state_changed(vlc_player_t *player, enum vlc_player_state state, void *data)

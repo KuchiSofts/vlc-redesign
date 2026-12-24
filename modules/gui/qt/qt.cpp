@@ -1324,6 +1324,10 @@ static void *Thread( void *obj )
             configDir.chop( 4 ); /* the "\vlc" dir is added again by QSettings */
         QSettings::setPath( QSettings::IniFormat, QSettings::UserScope, configDir );
     }
+#elif !defined(__APPLE__)
+    // beside vlcrc, in the folder of the core (settingsFolder())
+    QSettings::setPath( QSettings::NativeFormat, QSettings::UserScope,
+                        QFileInfo( QDir::cleanPath( QVLCUserDir( VLC_CONFIG_DIR ) ) ).path() );
 #endif
 
     p_intf->mainSettings = new QSettings(
@@ -1332,7 +1336,7 @@ static void *Thread( void *obj )
 #else
             QSettings::NativeFormat,
 #endif
-            QSettings::UserScope, "vlc", "vlc-qt-interface" );
+            QSettings::UserScope, settingsFolder(), "vlc-qt-interface" );
 #ifndef _WIN32
     // (what is typed in it, a subtitle service's account too, is this user's
     // alone, not the computer's other users')
@@ -1682,7 +1686,9 @@ static void *Thread( void *obj )
     // screen's scale (no seasonal cone: one icon on every platform)
     app.setWindowIcon( QIcon::fromTheme( "vlc", QIcon( ":/logo/vlc.svg" ) ) );
 
-    app.setDesktopFileName( PACKAGE );
+    // (the .desktop file of the packages; an X11 desktop matches the window
+    // by its StartupWMClass, "vlc": extras/juxtopposed/linux-packages.sh)
+    app.setDesktopFileName( QStringLiteral(VLC_REDESIGN_FLATPAK_ID) );
 
     DialogErrorModel::createInstance( p_intf );
     VLCDialogModel::createInstance( p_intf );
@@ -1922,54 +1928,59 @@ static void *Thread( void *obj )
                     settle( sub );
             }
         };
-        QList<QPointer<QMenu>> menus;
-        const auto addMenu = [&]( const QString &title, void (*fill)( qt_intf_t *, QMenu * ) ) {
-            QMenu *menu = macMenuBar->addMenu( title );
-            fill( p_intf, menu );
-            menus.append( menu );
-            return menu;
+        QMenuBar *const bar = macMenuBar.get();
+        const auto deleteMenus = [bar]() {
+            qDeleteAll( bar->findChildren<QMenu *>( Qt::FindDirectChildrenOnly ) );
         };
-        QMenu *media = addMenu( qtr( "&Media" ), &VLCMenuBar::FileMenu );
-        for( QAction *action : media->actions() )
-            if( action->text() == qtr( "&Quit" ) )
-                action->setMenuRole( QAction::QuitRole );
-        addMenu( qtr( "P&layback" ), []( qt_intf_t *intf, QMenu *menu ) { VLCMenuBar::NavigMenu( intf, menu ); } );
-        addMenu( qtr( "&Audio" ), []( qt_intf_t *, QMenu *menu ) { VLCMenuBar::AudioMenu( menu ); } );
-        addMenu( qtr( "&Video" ), []( qt_intf_t *, QMenu *menu ) { VLCMenuBar::VideoMenu( menu ); } );
-        addMenu( qtr( "Subti&tle" ), []( qt_intf_t *, QMenu *menu ) { VLCMenuBar::SubtitleMenu( menu ); } );
-        addMenu( qtr( "Tool&s" ), &VLCMenuBar::ToolsMenu );
-        QMenu *view = addMenu( qtr( "V&iew" ), &VLCMenuBar::ViewMenu );
-        /* (its checks follow the window: made again each time it opens) */
-        QObject::connect( view, &QMenu::aboutToShow, view, [p_intf, view]() {
-            if( !p_intf->p_mi )
-                return;
-            VLCMenuBar::ViewMenu( p_intf, view );
-            settle( view );
-        } );
-        QMenu *help = addMenu( qtr( "&Help" ), &VLCMenuBar::HelpMenu );
-        /* the ⋯ menu's forms: a Mac user looks for them up here (#84). The
-         * one object of the interface: it is MainUI's, not a child of a
-         * window, where it was looked for and never found (both items did
-         * nothing: #100 to #102) */
-        help->addSeparator();
-        help->addAction( qtr( "Suggest an idea" ), []() {
-            if( RedesignFeedback *f = RedesignFeedback::instance() )
-                QDesktopServices::openUrl( QUrl( f->ideaUrl() ) );
-        } );
-        help->addAction( qtr( "Report a problem" ), [p_intf]() {
-            RedesignFeedback *f = RedesignFeedback::instance();
-            /* (the launch test clicks the item and looks for this line,
-             * ci/macos-smoke.sh) */
-            msg_Dbg( p_intf, "macOS: Help menu: Report a problem%s", f ? "" : " (no interface yet)" );
-            if( f )
-                f->openReport();
-        } );
-        for( QMenu *menu : menus )
-            settle( menu );
-        QObject::connect( p_intf->p_mi, &MainCtx::interfaceUnloading, macMenuBar.get(), [menus]() {
-            for( const QPointer<QMenu> &menu : menus )
-                delete menu.data();
-        } );
+        /* (made again in another language of the interface) */
+        const auto makeMenus = [p_intf, bar, deleteMenus]() {
+            deleteMenus();
+            const auto addMenu = [p_intf, bar]( const QString &title, void (*fill)( qt_intf_t *, QMenu * ) ) {
+                QMenu *menu = bar->addMenu( title );
+                fill( p_intf, menu );
+                return menu;
+            };
+            QMenu *media = addMenu( qtr( "&Media" ), &VLCMenuBar::FileMenu );
+            for( QAction *action : media->actions() )
+                if( action->text() == qtr( "&Quit" ) )
+                    action->setMenuRole( QAction::QuitRole );
+            addMenu( qtr( "P&layback" ), []( qt_intf_t *intf, QMenu *menu ) { VLCMenuBar::NavigMenu( intf, menu ); } );
+            addMenu( qtr( "&Audio" ), []( qt_intf_t *, QMenu *menu ) { VLCMenuBar::AudioMenu( menu ); } );
+            addMenu( qtr( "&Video" ), []( qt_intf_t *, QMenu *menu ) { VLCMenuBar::VideoMenu( menu ); } );
+            addMenu( qtr( "Subti&tle" ), []( qt_intf_t *, QMenu *menu ) { VLCMenuBar::SubtitleMenu( menu ); } );
+            addMenu( qtr( "Tool&s" ), &VLCMenuBar::ToolsMenu );
+            QMenu *view = addMenu( qtr( "V&iew" ), &VLCMenuBar::ViewMenu );
+            /* (its checks follow the window: made again each time it opens) */
+            QObject::connect( view, &QMenu::aboutToShow, view, [p_intf, view]() {
+                if( !p_intf->p_mi )
+                    return;
+                VLCMenuBar::ViewMenu( p_intf, view );
+                settle( view );
+            } );
+            QMenu *help = addMenu( qtr( "&Help" ), &VLCMenuBar::HelpMenu );
+            /* the ⋯ menu's forms: a Mac user looks for them up here (#84). The
+             * one object of the interface: it is MainUI's, not a child of a
+             * window, where it was looked for and never found (both items did
+             * nothing: #100 to #102) */
+            help->addSeparator();
+            help->addAction( qtr( "Suggest an idea" ), []() {
+                if( RedesignFeedback *f = RedesignFeedback::instance() )
+                    QDesktopServices::openUrl( QUrl( f->ideaUrl() ) );
+            } );
+            help->addAction( qtr( "Report a problem" ), [p_intf]() {
+                RedesignFeedback *f = RedesignFeedback::instance();
+                /* (the launch test clicks the item and looks for this line,
+                 * ci/macos-smoke.sh) */
+                msg_Dbg( p_intf, "macOS: Help menu: Report a problem%s", f ? "" : " (no interface yet)" );
+                if( f )
+                    f->openReport();
+            } );
+            for( QMenu *menu : bar->findChildren<QMenu *>( Qt::FindDirectChildrenOnly ) )
+                settle( menu );
+        };
+        makeMenus();
+        QObject::connect( p_intf->p_mi, &MainCtx::interfaceLanguageChanged, bar, makeMenus );
+        QObject::connect( p_intf->p_mi, &MainCtx::interfaceUnloading, bar, deleteMenus );
     }
 #endif
 

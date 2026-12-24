@@ -93,10 +93,11 @@ public:
     Q_INVOKABLE static QUrl folderOf(const QUrl& media);
 
     // The media of a row in the library (an invalid id when it does not know
-    // it), and what the file menu changes there
+    // it), and what the file menu changes there (by the media: the rows may
+    // move while the menu is open)
     Q_INVOKABLE MLItemId mediaId(int row) const;
-    Q_INVOKABLE void setPlayed(int row, bool played);
-    Q_INVOKABLE void setFavorite(int row, bool favorite);
+    Q_INVOKABLE void setPlayed(const MLItemId& media, bool played);
+    Q_INVOKABLE void setFavorite(const MLItemId& media, bool favorite);
 
 public slots:
     void reload();

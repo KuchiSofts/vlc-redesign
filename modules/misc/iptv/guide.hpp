@@ -94,11 +94,16 @@ Guide parseXmltvFile(const QString& path, const GuideFilter& filter);
 QString guideKey(const QString& idOrName);
 
 // Reads an XMLTV guide; a gzip-compressed one (.xml.gz) is read inflated.
-// A text of more than 8 MB without a '<' (what the reader would hold whole)
-// is an error, and filter.cancel stops it at once. Runs for seconds on a
+// A text of more than 8 MB (what the reader would hold whole) and elements
+// nested deeper than any guide's are errors, and filter.cancel stops it at once. Runs for seconds on a
 // large guide: call it on a worker thread.
 Guide parseXmltv(QIODevice& device, const GuideFilter& filter);
 Guide parseXmltv(const QByteArray& data, const GuideFilter& filter);
+
+// Whether an XMLTV guide (gzip-compressed or not) has a programme: an error
+// page, another file or an empty guide has none
+bool hasProgrammes(const QString& path, const std::atomic<bool>* cancel);
+bool hasProgrammes(const QByteArray& data, const std::atomic<bool>* cancel);
 
 // Whether the data is gzip-compressed, and inflates it (empty on an
 // error). limit protects against a decompression bomb.

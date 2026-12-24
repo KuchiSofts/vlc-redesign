@@ -17,9 +17,11 @@
  *****************************************************************************/
 
 #include <QImage>
+#include <QImageReader>
 #include <QColor>
 
 #include "imageluminanceextractor.hpp"
+#include "util/imagehelper.hpp"
 
 ImageLuminanceExtractor::ImageLuminanceExtractor(QObject *parent) : QObject(parent) {}
 
@@ -99,7 +101,10 @@ int ImageLuminanceExtractor::LuminanceCalculator::execute()
     else if (!m_source.isLocalFile())
         return Status::FAILED;
 
-    const QImage image = QImage(path).scaled(128, 128, Qt::KeepAspectRatio);
+    QImageReader reader(path);
+    if (!ImageHelper::isRaster(reader))
+        return Status::FAILED;
+    const QImage image = reader.read().scaled(128, 128, Qt::KeepAspectRatio);
     if (image.isNull())
         return Status::FAILED;
 

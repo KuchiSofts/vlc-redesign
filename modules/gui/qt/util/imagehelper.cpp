@@ -30,6 +30,7 @@
 #include <QScreen>
 #include <QBuffer>
 #include <QImageIOHandler>
+#include <QImageReader>
 #include <QPluginLoader>
 #include <QFile>
 #include <QThread>
@@ -89,13 +90,42 @@ QImage ImageHelper::loadSvgToImage(const QString &path, const QSize &size)
     return image;
 }
 
-QIcon ImageHelper::loadLogoIcon(const QColor &color)
+// (a tile: "rrggbb-r76")
+QSize ImageHelper::logoSizeOnTile(const QSize &whole, const QString &tile)
+{
+    if (tile.size() != 10)
+        return whole;
+    // (whole pixels on every side: half a one would blur it)
+    const double margin = (100 - tile.mid(8).toInt()) / 200.;
+    return whole - 2 * QSize(qRound(whole.width() * margin), qRound(whole.height() * margin));
+}
+
+QImage ImageHelper::logoOnTile(const QImage &logo, const QSize &whole, const QString &tile)
+{
+    if (tile.size() != 10 || logo.isNull())
+        return logo;
+    QImage image(whole, QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::transparent);
+    QPainter painter(&image);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(QColor(QLatin1Char('#') + tile.left(6)));
+    const double radius = whole.width() * (tile.at(7) == QLatin1Char('c') ? .5 : tile.at(7) == QLatin1Char('r') ? .22 : 0);
+    painter.drawRoundedRect(QRectF(QPointF(0, 0), QSizeF(whole)), radius, radius);
+    painter.drawImage((whole.width() - logo.width()) / 2, (whole.height() - logo.height()) / 2, logo);
+    painter.end();
+    return image;
+}
+
+QIcon ImageHelper::loadLogoIcon(const QString &look)
 {
     QIcon icon;
+    // ("rrggbb" or "rrggbb-rrggbb-r76")
+    const QString tile = look.mid(7);
     QFile file(QStringLiteral(":/logo/vlc.svg"));
     if (!file.open(QFile::ReadOnly))
         return icon;
-    const QByteArray svg = file.readAll().replace("#D37918", color.name(QColor::HexRgb).toLatin1());
+    const QByteArray svg = file.readAll().replace("#D37918", (QLatin1Char('#') + look.left(6)).toLatin1());
     for (const int side : {16, 20, 24, 32, 40, 48, 64, 128, 256})
     {
         const auto svgHandler = QScopedPointer<QImageIOHandler>(createSvgImageIOHandler());
@@ -104,12 +134,35 @@ QIcon ImageHelper::loadLogoIcon(const QColor &color)
         if (!svgHandler || !buffer.open(QBuffer::ReadOnly))
             break;
         svgHandler->setDevice(&buffer);
-        svgHandler->setOption(QImageIOHandler::ScaledSize, QSize(side, side));
+        svgHandler->setOption(QImageIOHandler::ScaledSize, logoSizeOnTile(QSize(side, side), tile));
         QImage image;
-        if (svgHandler->canRead() && svgHandler->read(&image))
-            icon.addPixmap(QPixmap::fromImage(image));
+        if (!svgHandler->canRead() || !svgHandler->read(&image))
+            continue;
+        icon.addPixmap(QPixmap::fromImage(logoOnTile(image, QSize(side, side), tile)));
     }
     return icon;
+}
+
+bool ImageHelper::isRaster(const QImageReader &reader)
+{
+    static const QList<QByteArray> formats = { "png", "jpg", "jpeg", "webp", "gif", "bmp", "ico",
+                                               "avif", "heic", "heif", "tif", "tiff" };
+    return reader.fileName().startsWith(QLatin1String(":/")) || formats.contains(reader.format().toLower());
+}
+
+QPixmap ImageHelper::loadRaster(const QString &path)
+{
+    QImageReader reader(path);
+    return isRaster(reader) ? QPixmap::fromImageReader(&reader) : QPixmap();
+}
+
+QPixmap ImageHelper::loadRaster(const QByteArray &data)
+{
+    QBuffer buffer;
+    buffer.setData(data);
+    buffer.open(QBuffer::ReadOnly);
+    QImageReader reader(&buffer);
+    return isRaster(reader) ? QPixmap::fromImageReader(&reader) : QPixmap();
 }
 
 QImageIOHandler *ImageHelper::createSvgImageIOHandler()

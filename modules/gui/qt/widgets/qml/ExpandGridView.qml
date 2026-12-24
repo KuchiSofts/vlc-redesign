@@ -1008,6 +1008,9 @@ FocusScope {
             gesturePolicy: TapHandler.ReleaseWithinBounds
 
             onTapped: (eventPoint, button) => {
+                if (_pressOnItem)
+                    return
+
                 initialAction()
 
                 if (button === Qt.RightButton) {
@@ -1015,14 +1018,28 @@ FocusScope {
                 }
             }
 
-            Component.onCompleted: {
-                canceled.connect(this, initialAction)
+            onCanceled: {
+                if (!_pressOnItem)
+                    initialAction()
+            }
+
+            // A right press on an item comes here too (a button takes the
+            // left one only): the selection and the menu are the item's.
+            // Looked up at the press: the point is empty once canceled
+            property bool _pressOnItem: false
+            property int _pressModifiers: Qt.NoModifier
+            onPressedChanged: {
+                if (!pressed)
+                    return
+                _pressModifiers = point.modifiers
+                const pos = parent.mapToItem(flickable.contentItem, point.pressPosition)
+                _pressOnItem = root._idChildrenList.includes(flickable.contentItem.childAt(pos.x, pos.y))
             }
 
             function initialAction() {
                 Helpers.enforceFocus(flickable, Qt.MouseFocusReason)
 
-                if (!(point.modifiers & (Qt.ShiftModifier | Qt.ControlModifier))) {
+                if (!(_pressModifiers & (Qt.ShiftModifier | Qt.ControlModifier))) {
                     if (root.selectionModel)
                         root.selectionModel.clearSelection()
                 }

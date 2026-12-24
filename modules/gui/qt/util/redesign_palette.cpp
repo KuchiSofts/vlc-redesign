@@ -813,6 +813,32 @@ Theme parse(const QString &text, QList<Issue> *issues)
                 continue;
             }
             const QString name = property.mid(2);
+            // (the app has one icon: what is behind the logo is of no scheme)
+            if (name.startsWith(QLatin1String("logo-")) && !scheme.isEmpty())
+            {
+                issue(line, Issue::UnknownProperty, property);
+                continue;
+            }
+            if (name == QLatin1String("logo-shape"))
+            {
+                const QString shape = value.toLower();
+                if (QStringList{ QStringLiteral("none"), QStringLiteral("circle"), QStringLiteral("rounded"),
+                                 QStringLiteral("square") }.contains(shape))
+                    theme.tile.shape = shape;
+                else
+                    issue(line, Issue::Syntax, value.left(40));
+                continue;
+            }
+            if (name == QLatin1String("logo-size"))
+            {
+                bool number;
+                const int size = (value.endsWith(QLatin1Char('%')) ? value.chopped(1) : value).toInt(&number);
+                if (number && size >= minLogoSize && size <= maxLogoSize)
+                    theme.tile.size = size;
+                else
+                    issue(line, Issue::Syntax, value.left(40));
+                continue;
+            }
             const QColor color = parseColor(value);
             if (!color.isValid())
             {
@@ -827,6 +853,11 @@ Theme parse(const QString &text, QList<Issue> *issues)
                     theme.dark.accent = color;
                 if (light)
                     theme.light.accent = color;
+                continue;
+            }
+            if (name == QLatin1String("logo-background"))
+            {
+                theme.tile.background = color;
                 continue;
             }
             if (name == QLatin1String("logo"))
@@ -1090,6 +1121,30 @@ QString withElementProperty(const QString &text, const QString &selector, const 
         insert += QLatin1Char('\n');
     source.insert(last, insert);
     return source;
+}
+
+QString iconTile(const Theme &theme)
+{
+    const IconTile &tile = theme.tile;
+    if (tile.background.alpha() == 0 || !tile.background.isValid() || tile.shape == QLatin1String("none"))
+        return QString();
+    const QChar shape = tile.shape.isEmpty() ? QLatin1Char('r') : tile.shape.at(0);
+    return QStringLiteral("%1-%2%3").arg(tile.background.name(QColor::HexRgb).mid(1), QString(shape),
+                                         QString::number(tile.size));
+}
+
+QString iconLook(const Theme &theme)
+{
+    // (one icon for both schemes: the dark one's logo, the design's own)
+    QColor logo = theme.dark.logo.isValid() ? theme.dark.logo : theme.light.logo;
+    const QColor design(0xD3, 0x79, 0x18);
+    const QString tile = iconTile(theme);
+    if (!logo.isValid())
+        logo = design;
+    if (tile.isEmpty() && logo.rgb() == design.rgb())
+        return QString();
+    const QString color = logo.name(QColor::HexRgb).mid(1);
+    return tile.isEmpty() ? color : color + QLatin1Char('-') + tile;
 }
 
 QString withProperty(const QString &text, const QString &property, const QString &value, const QString &scheme)

@@ -221,6 +221,9 @@ struct GuideData
 // last, then 30, 60... up to the period (never a sign-in every minute).
 // refreshHours 0: never.
 qint64 retryDelaySecs(int failures, int refreshHours);
+// The refresh period of a kind of source: an HDHomeRun's guide covers only
+// the next hours, it is read again at least every 3
+int refreshHoursOf(const QString& kind, int refreshHours);
 bool refreshDue(qint64 now, qint64 playlistUpdated, qint64 lastAttempt, int failures, int refreshHours);
 
 // The programmes of a list (sorted by start) on between from and to: the
@@ -273,6 +276,11 @@ private:
         // its last refresh, and the ones that failed since one worked
         qint64 lastAttempt = 0;
         int failures = 0;
+        // the same of its automatic guide (iptv-org's list did not come)
+        qint64 guideAttempt = 0;
+        int guideFailures = 0;
+        // its server did not give its guide the last time: the one kept stays
+        QString guideError;
     };
     struct ChannelEntry
     {
@@ -320,7 +328,7 @@ private:
     void startup();
     void schedule();
     void refreshSources(const QStringList& ids, bool guides, bool force = false);
-    bool loadPlaylist(const SourceConfig& cfg, bool download, SourceState& state);
+    bool loadPlaylist(const SourceConfig& cfg, bool download, SourceState& state, bool force = false);
     // a server of the user: its channels and guide written as the source's
     // playlist.m3u and guide.xml (false and why when it can't be asked)
     bool downloadServer(const SourceConfig& cfg, SourceState& state);
@@ -379,6 +387,9 @@ private:
     // options of the interface
     int m_guideDays = 7;
     int m_refreshHours = 24;
+    // the interface's (on Windows this module has a Qt of its own, whose
+    // default is the system's)
+    QLocale m_language;
     QSet<QString> m_languages;
     bool m_started = false;
     qint64 m_catalogChecked = 0;
@@ -387,6 +398,9 @@ private:
     std::condition_variable m_secretsWait;
     // the keystore's calls, one at a time (never with m_lock held)
     std::mutex m_secretLock;
+    // the lists of films and series written, or the folder of a source
+    // edited to another account removed (before m_lock, never with it held)
+    std::mutex m_libraryLock;
 
     std::mutex m_jobLock;
     std::condition_variable m_jobWait;

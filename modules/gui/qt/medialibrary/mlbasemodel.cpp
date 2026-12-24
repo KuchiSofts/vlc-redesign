@@ -131,7 +131,8 @@ public:
         }
     }
 
-    QJSValue itemToJSValue(const MLItem* item) const {
+    // without: names of roles left out
+    QJSValue itemToJSValue(const MLItem* item, const QList<QByteArray>& without = {}) const {
         Q_Q(const MLBaseModel);
         if (!item)
             return QJSValue::NullValue;
@@ -140,7 +141,8 @@ public:
         const QHash<int, QByteArray> roles = q->roleNames();
         if (item) // item may fail to load
             for (int role: roles.keys())
-                dataDict[roles[role]] = q->itemRoleData(item, role);
+                if (!without.contains(roles[role]))
+                    dataDict[roles[role]] = q->itemRoleData(item, role);
         auto jsEngine = qjsEngine(q);
         return jsEngine->toScriptValue(dataDict);
     }
@@ -211,7 +213,50 @@ quint64 MLBaseModel::loadItems(const QVector<int> &indexes, MLBaseModel::ItemCal
     if (!m_itemLoader)
         m_itemLoader = createMLLoader();
 
-    return m_itemLoader->loadItemsTask(d->m_offset, indexes, cb);
+    QVector<int> missing = indexes;
+    bool anyMissing = false;
+    for (int &row : missing)
+    {
+        if (itemCache(row))
+            row = -1;
+        else if (row >= 0)
+            anyMissing = true;
+    }
+
+    // The database may hold other items at the rows not loaded than the ones
+    // selected (a change not shown yet). With all of these rows asked for, and
+    // without the items shown at the others, only an item added in that same
+    // second can be taken for a selected one.
+    bool certain = true;
+    QSet<MLItemId> shown;
+    if (anyMissing)
+    {
+        const QSet<int> asked(indexes.begin(), indexes.end());
+        // (a playlist can hold a media twice)
+        const bool duplicates = m_parent.type == VLC_ML_PARENT_PLAYLIST;
+        const int count = rowCount();
+        for (int row = 0; row < count; ++row)
+        {
+            if (const MLItem *item = itemCache(row))
+            {
+                if (!duplicates || !asked.contains(row))
+                    shown.insert(item->getId());
+            }
+            else if (!asked.contains(row))
+                certain = false;
+        }
+    }
+
+    return m_itemLoader->loadItemsTask(d->m_offset, missing,
+        [shown, certain, cb](quint64 id, std::vector<std::unique_ptr<MLItem>> &items)
+        {
+            for (auto &item : items)
+            {
+                if (item && shown.contains(item->getId()))
+                    item.reset();
+            }
+            cb(id, items, certain);
+        });
 }
 
 void MLBaseModel::getData(const QModelIndexList &indexes, QJSValue callback)
@@ -232,28 +277,58 @@ void MLBaseModel::getDataFlat(const QVector<int> &indexes, QJSValue callback)
     if (!callback.isCallable()) // invalid argument
         return;
 
+    if (!qjsEngine(this))
+        return;
+
     std::shared_ptr<quint64> requestId = std::make_shared<quint64>();
 
-    ItemCallback cb = [this, indxSize = indexes.size(), callback, requestId]
-    (quint64 id, std::vector<std::unique_ptr<MLItem>> &items) mutable
+    const auto toJSValue = [this, indxSize = indexes.size()](const MLItem *item, int i)
+    {
+        // Costly for a large selection (the file's permissions are read, a
+        // missing thumbnail is made): deleting the file is offered for one
+        // item only, and a drag shows the covers of its first items only
+        // (DragItem._maxCovers)
+        constexpr int maxCovers = 10;
+        QList<QByteArray> without;
+        if (indxSize > 1)
+            without << QByteArrayLiteral("isDeletableFile");
+        if (i >= maxCovers)
+            without << QByteArrayLiteral("small_cover") << QByteArrayLiteral("thumbnail") << QByteArrayLiteral("cover");
+        return d_func()->itemToJSValue(item, without);
+    };
+
+    // the items shown, as they are now: they may be gone when the others are read
+    std::vector<QJSValue> shown(indexes.size());
+    for (int i = 0; i < indexes.size(); ++i)
+    {
+        if (const MLItem *item = itemCache(indexes[i]))
+            shown[i] = toJSValue(item, i);
+    }
+
+    ItemCallback cb = [this, shown, toJSValue, callback, requestId]
+    (quint64 id, std::vector<std::unique_ptr<MLItem>> &items, bool certain) mutable
     {
         auto jsEngine = qjsEngine(this);
          if (!jsEngine || *requestId != id)
             return;
 
-        assert((int)items.size() == indxSize);
+        assert(items.size() == shown.size());
 
-        const QHash<int, QByteArray> roles = roleNames();
+        const int indxSize = static_cast<int>(shown.size());
         auto jsArray = jsEngine->newArray(indxSize);
 
         for (int i = 0; i < indxSize; ++i)
         {
             const auto &item = items[i];
 
-            QJSValue jsitem;
-            if (item) // item may fail to load
-                jsitem = d_func()->itemToJSValue(item.get());
-            else
+            QJSValue jsitem = shown[i];
+            if (item)
+            {
+                jsitem = toJSValue(item.get(), i);
+                if (!certain)
+                    jsitem.setProperty(QStringLiteral("uncertain"), true);
+            }
+            else if (jsitem.isUndefined()) // item may fail to load
                 jsitem = jsEngine->newObject();
 
 
@@ -342,15 +417,25 @@ void MLBaseModel::addAndPlay(const QModelIndexList &list, const QStringList &opt
     QVector<int> indx;
     std::transform(list.begin(), list.end(), std::back_inserter(indx), std::mem_fn(&QModelIndex::row));
 
-    ItemCallback play = [this, options](quint64, std::vector<std::unique_ptr<MLItem>> &items)
+    // the items shown, then the rows not loaded
+    QVariantList shown;
+    for (const int row : std::as_const(indx))
+    {
+        const MLItem *item = itemCache(row);
+        shown.push_back(item ? QVariant::fromValue(item->getId()) : QVariant {});
+    }
+
+    ItemCallback play = [this, options, shown](quint64, std::vector<std::unique_ptr<MLItem>> &items, bool)
     {
         if (!m_mediaLib)
             return;
 
-        QVariantList ids;
-        std::transform(items.begin(), items.end()
-                       , std::back_inserter(ids)
-                       , [](const std::unique_ptr<MLItem> &item) { return item ? QVariant::fromValue(item->getId()) : QVariant {}; });
+        QVariantList ids = shown;
+        for (size_t i = 0; i < items.size(); ++i)
+        {
+            if (items[i])
+                ids[i] = QVariant::fromValue(items[i]->getId());
+        }
 
         m_mediaLib->addAndPlay(ids, options);
     };
@@ -541,7 +626,7 @@ MLItem *MLBaseModel::itemCache(int signedidx) const
     Q_D(const MLBaseModel);
     unsigned int idx = static_cast<unsigned int>(signedidx);
 
-    if (!d->m_cache)
+    if (!d->m_cache || signedidx < 0)
         return nullptr;
 
     const std::unique_ptr<MLItem> *item = d->m_cache->get(idx);
@@ -566,6 +651,22 @@ MLItem *MLBaseModel::findInCache(const MLItemId& id, int *index) const
     }, index);
 
     return item ? item->get() : nullptr;
+}
+
+void MLBaseModel::updateLoadedItems(const QSet<MLItemId>& ids, int role, const std::function<void (MLItem*)>& update)
+{
+    for (int row = 0; row < rowCount(); ++row)
+    {
+        MLItem *item = itemCache(row);
+        // (the rows are loaded in order)
+        if (!item)
+            break;
+        if (!ids.contains(item->getId()))
+            continue;
+
+        update(item);
+        emit dataChanged(index(row), index(row), { role });
+    }
 }
 
 void MLBaseModel::updateItemInCache(const MLItemId&)
@@ -713,7 +814,7 @@ size_t MLListCacheLoader::countAndLoadTask(size_t offset, size_t limit,
         });
 }
 
-quint64 MLListCacheLoader::loadItemsTask(size_t offset, const QVector<int> &indexes, MLBaseModel::ItemCallback cb)
+quint64 MLListCacheLoader::loadItemsTask(size_t offset, const QVector<int> &indexes, LoadItemsCallback cb)
 {
     struct Ctx
     {

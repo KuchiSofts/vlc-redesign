@@ -20,7 +20,9 @@
  *
  * It waits for VLC to end, moves every staged file over the old one (the
  * old ones go to <app>\.update\backup), deletes the files listed in
- * removed.txt. Any failure puts every file back as it was. Then it records
+ * removed.txt. Any failure puts every file back as it was and is noted
+ * (failed.txt: the version), so that VLC takes the installer for it instead
+ * of the same small update again. Then it records
  * the new version for Windows' list of apps (an installed copy), opens VLC
  * again, where it was, and refreshes the plugin cache in the background.
  * What it did is written to <app>\.update\update.log.
@@ -415,6 +417,21 @@ static void restore_mark(wchar_t *path)
     join(path, work, L"restore.txt");
 }
 
+/* This update can't be put in place: its version, for VLC's next start
+ * (RedesignUpdater::findStagedUpdate). Not for one that only waits for VLC to
+ * close, nor for one cut off by a power cut */
+static void note_failure(const wchar_t *version)
+{
+    wchar_t path[MAX_PATH];
+    if (!*version || !join(path, work, L"failed.txt"))
+        return;
+    FILE *f = _wfopen(path, L"w");
+    if (!f)
+        return;
+    fwprintf(f, L"%ls", version);
+    fclose(f);
+}
+
 /* everything back as it was: the new files back to the staged update (so
  * the next try has all of them), the old ones in place. False if an old
  * one stays in the backup. */
@@ -769,6 +786,7 @@ int wmain(int argc, wchar_t **argv)
             logf_(L"the update has more than %d files: not applied", MAX_FILES);
         else
             logf_(L"the update has a path that is too long: not applied");
+        note_failure(version);
         HANDLE vlc = again ? relaunch(resume, time) : NULL;
         if (vlc)
             CloseHandle(vlc);
@@ -794,8 +812,8 @@ int wmain(int argc, wchar_t **argv)
         if (!safe_rel(files[i]))
             files_safe = FALSE;
     if (!files_safe || !stage_whole(files, count)) {
-        /* (VLC downloads it again) */
         logf_(L"the staged update is not whole: not applied");
+        note_failure(version);
         remove_tree(staged);
         join(list, work, L"removed.txt");
         DeleteFileW(list);
@@ -816,7 +834,8 @@ int wmain(int argc, wchar_t **argv)
      * (its core moved aside before the new one was in place) */
     journal = _wfopen(journal_file, L"w, ccs=UTF-8");
     if (!journal) {
-        logf_(L"cannot write %ls: the update waits for the next time", journal_file);
+        logf_(L"cannot write %ls: not applied", journal_file);
+        note_failure(version);
         HANDLE vlc = again ? relaunch(resume, time) : NULL;
         if (vlc)
             CloseHandle(vlc);
@@ -855,6 +874,7 @@ int wmain(int argc, wchar_t **argv)
             ok = FALSE;
     }
     if (!ok) {
+        note_failure(version);
         if (roll_back()) {
             journal_end();
             logf_(L"the update failed: VLC Redesign is as it was");
@@ -869,6 +889,8 @@ int wmain(int argc, wchar_t **argv)
      * a whole update, never undone) */
     journal_end();
     logf_(L"%d files updated, %d removed", count, gone);
+    join(list, work, L"failed.txt");
+    DeleteFileW(list);
 
     record_version(version);
     remove_tree(backup);

@@ -328,6 +328,11 @@ QVariantMap ThemeEditorController::values(const QString &text, bool dark) const
         map.insert(QStringLiteral("accent"), hexOf(scheme.accent));
     if (scheme.logo.isValid())
         map.insert(QStringLiteral("logo"), hexOf(scheme.logo));
+    if (theme.tile.background.isValid())
+        map.insert(QStringLiteral("logo-background"), hexOf(theme.tile.background));
+    if (!theme.tile.shape.isEmpty())
+        map.insert(QStringLiteral("logo-shape"), theme.tile.shape);
+    map.insert(QStringLiteral("logo-size"), theme.tile.size);
     return map;
 }
 

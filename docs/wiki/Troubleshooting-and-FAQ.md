@@ -16,11 +16,9 @@ page: [Casting: when a TV does not play](Casting-Troubleshooting). A question no
 **Windows 10 version 1809 or later, or Windows 11, 64-bit.** The interface is built on Qt 6.8, which needs them; the
 installer refuses an older Windows, and a portable copy on one says so when it starts.
 
-There is no build for Windows XP, Vista, 7, 8 or 8.1, nor for 32-bit Windows. There is no native build for Windows
-on ARM yet: the x64 installer accepts Windows 11 on ARM, where Windows runs it under emulation (slower, and not tested
-on real ARM hardware). Linux, macOS and the other systems are not available yet (see [Platforms](Platforms); the status
-of each is in [`platforms.yml`](https://github.com/KuchiSofts/vlc-redesign/blob/main/platforms.yml)). For those, use the official
-[VLC](https://www.videolan.org/vlc/).
+There is no build for Windows XP, Vista, 7, 8 or 8.1, nor for 32-bit Windows: for those, use the official
+[VLC](https://www.videolan.org/vlc/). Windows 11 on ARM has a build of its own. Linux, macOS, Android and Samsung TVs are
+on the [Platforms](Platforms) page.
 
 ## "Windows protected your PC" (SmartScreen)
 
@@ -62,13 +60,20 @@ A new copy whose `portable` folder is empty starts with the settings of the copy
 [Install and update](Install-and-Update#the-portable-zip)). An empty file named `standalone` in a copy's `portable`
 folder keeps it apart. VLC Redesign never reads or changes the settings of an official VLC (`%APPDATA%\vlc`).
 
+**On Linux** the settings are in `~/.config/vlc-redesign` (`vlcrc`, `vlc-qt-interface.conf`), the library and the
+extensions in `~/.local/share/vlc-redesign`, the caches in `~/.cache/vlc-redesign`. The first start copies the settings
+and the library of `~/.config/vlc` and `~/.local/share/vlc`, once, and never changes them
+([more](Install-and-Update#linux)). In the Flatpak they are under `~/.var/app/org.kuchisofts.VLCRedesign`.
+
 ## Reset the settings
 
 - **⋯ → Settings → General → Advanced Options → Reset all settings** (*Reset*): every VLC option and every
   interface setting goes back to its default. The language goes back to English.
 - **Reset all shortcuts** (*Settings → Controls*) resets the keyboard shortcuts alone.
 - To start from nothing: close VLC Redesign, then empty its `portable` folder **and** put an empty file named
-  `standalone` in it. Without that file, an empty profile takes the settings of your other copy again.
+  `standalone` in it. Without that file, an empty profile takes the settings of your other copy again. On Linux,
+  empty `~/.config/vlc-redesign` and `~/.local/share/vlc-redesign` but keep the two folders: without them, the ones
+  of `vlc` are copied again.
 
 Uninstalling removes the settings with the program (see [Install and update](Install-and-Update#uninstalling)).
 
@@ -101,6 +106,10 @@ VLC Redesign decodes video on the graphics card when it can (*Hardware-accelerat
   the HDR panel go back to the usual output, from the next media (see [The player](The-Player#hdr)).
 - **A slow PC**: [Settings: Performance](Settings-Performance) has the options that keep playback smooth (skipping
   the H.264 loop filter, dropping late frames, the decoder threads).
+- **Linux with Hyprland: black in full screen, only the controls show.** Hyprland before 0.57 leaves out a video that
+  lies under the window's own surface. Update Hyprland to 0.57 or later. On an older one, this rule in
+  `~/.config/hypr/hyprland.lua` brings the picture back (found by @mufleh754, #404):
+  `hl.window_rule({ match = { class = "^vlc$" }, opacity = "1 1 0.999" })`
 - VLC Redesign also runs without a graphics card (it was checked in Windows Sandbox), decoding on the processor.
 
 ## Other questions

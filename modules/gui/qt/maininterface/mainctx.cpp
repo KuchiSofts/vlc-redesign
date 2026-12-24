@@ -2922,16 +2922,15 @@ void MainCtx::restorePalette()
 // Windows' own icons of VLC Redesign (the files it opens, its shortcuts, its
 // taskbar pin): the helper beside vlc.exe changes them, and keeps the color
 // for Setup (extras/juxtopposed/updater/logo-icons.c)
-static void updateSystemLogoIcons(const QColor &color, bool asked)
+static void updateSystemLogoIcons(const QString &wanted, bool asked)
 {
     const QString dir = QDir::toNativeSeparators(QCoreApplication::applicationDirPath());
-    wchar_t kept[16] = L"";
+    wchar_t kept[32] = L"";
     DWORD size = sizeof(kept);
     if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\VLC Redesign\\Logo", qUtf16Printable(dir), RRF_RT_REG_SZ,
                      nullptr, kept, &size) != ERROR_SUCCESS)
         kept[0] = 0;
-    const QString wanted = color.isValid() ? color.name(QColor::HexRgb).mid(1) : QString();
-    // (only a color that changed: never an administrator prompt for a theme
+    // (only a look that changed: never an administrator prompt for a theme
     // that leaves the logo as it is, nor again after a declined one)
     if (wanted == QString::fromWCharArray(kept))
         return;
@@ -2946,24 +2945,17 @@ static void updateSystemLogoIcons(const QColor &color, bool asked)
 
 void MainCtx::updateLogoIcon(const QString &choice, const QString &theme, bool asked)
 {
-    QColor color;
-    if (choice == RedesignPalette::customChoice())
-    {
-        // (one icon for both schemes: the dark one's, the design's own)
-        const RedesignPalette::Theme parsed = RedesignPalette::parse(theme);
-        color = parsed.dark.logo.isValid() ? parsed.dark.logo : parsed.light.logo;
-        if (color.rgb() == 0xFFD37918)
-            color = QColor();
-    }
+    const QString look = choice == RedesignPalette::customChoice()
+        ? RedesignPalette::iconLook(RedesignPalette::parse(theme)) : QString();
 #if defined(_WIN32) && !defined(VLC_WINSTORE_APP)
-    updateSystemLogoIcons(color, asked);
+    updateSystemLogoIcons(look, asked);
 #else
     Q_UNUSED(asked);
 #endif
-    if (color == m_logoIconColor)
+    if (look == m_logoIconLook)
         return;
-    m_logoIconColor = color;
-    QApplication::setWindowIcon(color.isValid() ? ImageHelper::loadLogoIcon(color)
+    m_logoIconLook = look;
+    QApplication::setWindowIcon(!look.isEmpty() ? ImageHelper::loadLogoIcon(look)
         : QIcon::fromTheme(QStringLiteral("vlc"), QIcon(QStringLiteral(":/logo/vlc.svg"))));
     emit logoIconChanged();
 }

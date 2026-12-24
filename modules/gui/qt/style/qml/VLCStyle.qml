@@ -103,6 +103,7 @@ QtObject {
         readonly property var accentChoices: ["#d37918", "#e15033", "#c49d24", "#18a235", "#18aad3", "#185dd4", "#8e41ff", "#f051b5", "#afafaf"]
         // (a theme can give the logo a color: --logo, issue #397)
         readonly property color logoColor: highContrast || !MainCtx.paletteLogo.valid ? "#D37918" : MainCtx.paletteLogo
+        readonly property string logoTile: highContrast ? "" : MainCtx.paletteLogoTile
         // The accent chosen (redesign/accent): one of accentChoices, or
         // "system" (Follow the Windows accent color, Settings): the color of the
         // system as MainCtx.systemAccent gives it, made as readable as the

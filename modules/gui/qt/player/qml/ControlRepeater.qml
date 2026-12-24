@@ -23,6 +23,7 @@ import QtQuick.Controls.Basic as Controls
 import VLC.MainInterface
 import VLC.PlayerControls
 import VLC.Style
+import VLC.Util
 import VLC.Widgets as Widgets
 import VLC.PlayerControls as PC
 
@@ -516,7 +517,7 @@ Repeater {
             item.visible = Qt.binding(function() { return loader.visible })
 
             if (item.requestLockUnlockAutoHide)
-                item.requestLockUnlockAutoHide.connect(repeater.requestLockUnlockAutoHide)
+                Helpers.relayLocks(item, repeater.requestLockUnlockAutoHide)
 
             if (item.menuOpened)
                 item.menuOpened.connect(repeater.menuOpened)

@@ -37,6 +37,7 @@
 
 #include "util/listcacheloader.hpp"
 #include <QQmlEngine>
+#include <QSet>
 
 // Fordward declarations
 class MediaLib;
@@ -68,6 +69,11 @@ public:
 
     Q_INVOKABLE void sortByColumn(QByteArray criteria, Qt::SortOrder order);
 
+    // The items of the rows, in the order asked: the one shown for a row
+    // loaded, whatever the database holds there now; the others are read from
+    // it. Those have "uncertain" set unless every row not loaded is asked for:
+    // they may be items not selected, never delete by them. A row that can't be
+    // read gives an empty object.
     Q_INVOKABLE void getData(const QModelIndexList &indexes, QJSValue callback);
     // FIXME: Qt does not pick the right method overload: (reinvestigate Qt 6)
     //        Ideally it should be named the same.
@@ -131,6 +137,10 @@ protected:
 
     MLItem *findInCache(const MLItemId& id, int *index) const;
 
+    // NOTE: For a change to be visible right away: the items of these ids among
+    //       the rows loaded are changed, in one pass, and their role notified.
+    void updateLoadedItems(const QSet<MLItemId>& ids, int role, const std::function<void (MLItem*)>& update);
+
     //update and notify changes on an item if this item is in the cache
     void updateItemInCache(const MLItemId& id);
 
@@ -155,8 +165,11 @@ private:
     static void onVlcMlEvent( void* data, const vlc_ml_event_t* event );
 
     using ItemCallback = std::function<void (quint64 requestID
-                                            , std::vector<std::unique_ptr<MLItem>> &items)>;
+                                            , std::vector<std::unique_ptr<MLItem>> &items
+                                            , bool certain)>;
 
+    // The items of the rows not loaded (the others are left null: the caller
+    // takes the ones shown). certain: they are of the rows asked for (see getData)
     quint64 loadItems(const QVector<int> &index, ItemCallback cb);
 
 
@@ -219,7 +232,8 @@ public:
 
 
     //ML specific operations
-    quint64 loadItemsTask(size_t offset, const QVector<int> &indexes, MLBaseModel::ItemCallback cb);
+    using LoadItemsCallback = std::function<void (quint64 requestID, std::vector<std::unique_ptr<MLItem>> &items)>;
+    quint64 loadItemsTask(size_t offset, const QVector<int> &indexes, LoadItemsCallback cb);
     size_t loadItemByIdTask(MLItemId itemId, std::function<void (size_t, ItemType&&)> cb) const;
 
 protected:

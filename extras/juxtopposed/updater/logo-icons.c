@@ -13,13 +13,17 @@
  * A theme can give the logo a color (--logo, issue #397). The files VLC
  * Redesign opens, its shortcuts and its taskbar pin show it too:
  *
- *   vlc-redesign-update.exe --icons [<rrggbb>|default [--ask]]
- *       for this user. Without a color: the last one again (Setup, which
+ *   vlc-redesign-update.exe --icons [<look>|default [--ask]]
+ *       <look>: rrggbb, the logo's color; or rrggbb-rrggbb-<shape><size>,
+ *       on a background of the second color, a circle (c), a rounded square
+ *       (r) or a square (s), the logo 40 to 85 percent of it. The window's
+ *       icon is drawn alike (ImageHelper::loadLogoIcon).
+ *       for this user. Without a look: the last one again (Setup, which
  *       writes the shortcuts and the file types anew). Exit code 10: done,
  *       but shortcuts of all users are left, which need an administrator
  *       (--ask: Windows asks for one)
- *   vlc-redesign-update.exe --icons-shared [<rrggbb>|default]
- *       those shortcuts, as an administrator. It takes a color and nothing
+ *   vlc-redesign-update.exe --icons-shared [<look>|default]
+ *       those shortcuts, as an administrator. It takes a look and nothing
  *       else: no file or path of the user is read with those rights
  *
  * The icon is <app>\vlc.ico in the color, each size as the designer's (only
@@ -45,10 +49,12 @@
 #include <knownfolders.h>
 #include <shobjidl.h>
 #include <wincodec.h>
+#include <math.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
+#include <wctype.h>
 
 #include "logo-icons.h"
 
@@ -58,6 +64,7 @@
 #define UNINSTALL_KEY \
     L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{8F3C2A61-5B7E-4D9A-9C1E-6A2F0B4D7E15}_is1"
 #define PROGID L"VLCRedesign"
+#define LOOK_LENGTH 17 /* rrggbb-rrggbb-r64 */
 #define MAX_ICO (8 * 1024 * 1024)
 
 static wchar_t app[LONG_PATH], exe[LONG_PATH], icons[LONG_PATH];
@@ -93,6 +100,83 @@ static void tint(uint8_t *bgra, size_t pixels, COLORREF color)
             bgra[0] = GetBValue(color);
             bgra[1] = GetGValue(color);
             bgra[2] = GetRValue(color);
+        }
+}
+
+/* A look, checked: nothing else reaches a file's name or the registry */
+typedef struct { COLORREF logo, back; wchar_t shape; unsigned size; } look_t;
+
+static BOOL read_color(const wchar_t *text, COLORREF *color)
+{
+    if (wcsspn(text, L"0123456789abcdef") < 6)
+        return FALSE;
+    wchar_t digits[7] = { 0 };
+    memcpy(digits, text, 6 * sizeof(wchar_t));
+    const unsigned long rgb = wcstoul(digits, NULL, 16);
+    *color = RGB(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255);
+    return TRUE;
+}
+
+static BOOL read_look(const wchar_t *text, look_t *look)
+{
+    const size_t n = wcslen(text);
+    memset(look, 0, sizeof(*look));
+    if ((n != 6 && n != LOOK_LENGTH) || !read_color(text, &look->logo))
+        return FALSE;
+    if (n == 6)
+        return TRUE;
+    look->shape = text[14];
+    if (text[6] != L'-' || text[13] != L'-' || !read_color(text + 7, &look->back)
+        || (look->shape != L'c' && look->shape != L'r' && look->shape != L's')
+        || !iswdigit(text[15]) || !iswdigit(text[16]))
+        return FALSE;
+    look->size = (text[15] - L'0') * 10 + text[16] - L'0';
+    return look->size >= 40 && look->size <= 85;
+}
+
+/* How much of a pixel the background covers, 0 to 1 (8 x 8 points of it) */
+static double covered(const look_t *look, uint32_t w, uint32_t x, uint32_t y)
+{
+    const double half = w / 2., radius = look->shape == L'c' ? half : look->shape == L'r' ? w * .22 : 0;
+    unsigned in = 0;
+    for (unsigned i = 0; i < 64; ++i) {
+        double dx = fabs(x + (i % 8 + .5) / 8 - half) - (half - radius);
+        double dy = fabs(y + (i / 8 + .5) / 8 - half) - (half - radius);
+        if (dx < 0) dx = 0;
+        if (dy < 0) dy = 0;
+        in += dx * dx + dy * dy <= radius * radius;
+    }
+    return in / 64.;
+}
+
+/* The logo's opacity in the box at x, y (of a side of step), in its largest
+ * drawing: the mean over the box */
+static double logo_at(const uint8_t *big, uint32_t side, double x, double y, double step)
+{
+    double sum = 0;
+    const double right = x + step, top = y + step;
+    for (int j = (int)floor(y); j < top; ++j)
+        for (int i = (int)floor(x); i < right; ++i) {
+            if (i < 0 || j < 0 || i >= (int)side || j >= (int)side)
+                continue;
+            const double wide = fmin(right, i + 1) - fmax(x, i), high = fmin(top, j + 1) - fmax(y, j);
+            sum += wide * high * big[((size_t)j * side + i) * 4 + 3];
+        }
+    return sum / (step * step * 255);
+}
+
+/* One size of the icon: the background, the logo in its middle */
+static void draw(uint8_t *bgra, uint32_t w, const uint8_t *big, uint32_t side, const look_t *look)
+{
+    const double step = side * 100. / (w * look->size), from = (side - w * step) / 2;
+    const uint8_t back[3] = { GetBValue(look->back), GetGValue(look->back), GetRValue(look->back) };
+    const uint8_t logo[3] = { GetBValue(look->logo), GetGValue(look->logo), GetRValue(look->logo) };
+    for (uint32_t y = 0; y < w; ++y)
+        for (uint32_t x = 0; x < w; ++x, bgra += 4) {
+            const double a = logo_at(big, side, from + x * step, from + y * step, step);
+            for (int k = 0; k < 3; ++k)
+                bgra[k] = (uint8_t)(back[k] + (logo[k] - back[k]) * a + .5);
+            bgra[3] = (uint8_t)(covered(look, w, x, y) * 255 + .5);
         }
 }
 
@@ -177,11 +261,13 @@ static BOOL write_all(const wchar_t *path, const uint8_t *data, uint32_t size)
     return FALSE;
 }
 
-/* <app>\vlc.ico in the color */
-static BOOL make_ico(const wchar_t *from, const wchar_t *to, COLORREF color)
+/* <app>\vlc.ico in the look */
+static BOOL make_ico(const wchar_t *from, const wchar_t *to, const look_t *look)
 {
     uint32_t size = 0, end = 0, room = 0;
     uint8_t *in = read_all(from, &size), *out = NULL;
+    const uint8_t *big = NULL;
+    uint32_t side = 0;
     BOOL ok = FALSE;
     if (!in)
         return FALSE;
@@ -218,10 +304,32 @@ static BOOL make_ico(const wchar_t *from, const wchar_t *to, COLORREF color)
         if (rd32(dib) != 40 || (dib[14] | dib[15] << 8) != 32 || !w || w > 256 || h != w
             || bytes < 40 + w * h * 4)
             goto end;
-        tint(dib + 40, (size_t)w * h, color);
+        if (look->shape) {
+            if (w > side) {
+                side = w;
+                big = dib + 40;
+            }
+        } else
+            tint(dib + 40, (size_t)w * h, look->logo);
         wr32(entry + 8, bytes);
         wr32(entry + 12, end);
         end += bytes;
+    }
+    if (look->shape) {
+        /* (each size from the largest drawing: a copy, as it is drawn over) */
+        uint8_t *copy = malloc((size_t)side * side * 4);
+        if (!copy)
+            goto end;
+        memcpy(copy, big, (size_t)side * side * 4);
+        for (unsigned i = 0; i < count; ++i) {
+            const uint8_t *entry = out + 6 + 16 * i;
+            uint8_t *dib = out + rd32(entry + 12);
+            const uint32_t w = rd32(dib + 4), drawn = 40 + w * w * 4;
+            draw(dib + 40, w, copy, side, look);
+            /* (the old mask hides what was empty) */
+            memset(dib + drawn, 0, rd32(entry + 8) - drawn);
+        }
+        free(copy);
     }
     ok = write_all(to, out, end);
 end:
@@ -262,7 +370,8 @@ static BOOL is_logo_in(const wchar_t *text, const wchar_t *folder)
 {
     const size_t n = wcslen(folder);
     text += *text == L'"';
-    return n && !_wcsnicmp(text, folder, n) && !_wcsnicmp(text + n, L"\\logo-", 6);
+    return n && !_wcsnicmp(text, folder, n)
+           && (!_wcsnicmp(text + n, L"\\logo-", 6) || !_wcsnicmp(text + n, L"\\tile-", 6));
 }
 
 static BOOL is_our_icon(const wchar_t *text)
@@ -459,23 +568,27 @@ static void remove_unused(HKEY root, const wchar_t *folder)
 {
     wchar_t path[LONG_PATH];
     WIN32_FIND_DATAW found;
-    if (!put(path, folder, L"\\logo-*.ico", L""))
+    if (!put(path, folder, L"\\*.ico", L""))
         return;
     HANDLE find = FindFirstFileW(path, &found);
     if (find == INVALID_HANDLE_VALUE)
         return;
     do {
+        if (_wcsnicmp(found.cFileName, L"logo-", 5) && _wcsnicmp(found.cFileName, L"tile-", 5))
+            continue;
         BOOL used = FALSE;
         HKEY key;
         if (RegOpenKeyExW(root, STATE_KEY, 0, KEY_READ, &key) == ERROR_SUCCESS) {
-            wchar_t name[LONG_PATH], color[16];
+            wchar_t name[LONG_PATH], color[LOOK_LENGTH + 1];
             for (DWORD i = 0; !used; ++i) {
                 DWORD n = LONG_PATH, size = sizeof(color), type;
                 const LSTATUS s = RegEnumValueW(key, i, name, &n, NULL, &type, (BYTE *)color, &size);
                 if (s == ERROR_NO_MORE_ITEMS)
                     break;
-                if (s == ERROR_SUCCESS && type == REG_SZ && size == 7 * sizeof(wchar_t))
-                    used = !_wcsnicmp(found.cFileName + 5, color, 6);
+                if (s == ERROR_SUCCESS && type == REG_SZ && size >= 7 * sizeof(wchar_t)
+                    && !color[size / sizeof(wchar_t) - 1])
+                    used = !_wcsnicmp(found.cFileName + 5, color, wcslen(color))
+                           && !_wcsicmp(found.cFileName + 5 + wcslen(color), L".ico");
             }
             RegCloseKey(key);
         }
@@ -520,7 +633,8 @@ int logo_icons(BOOL shared, const wchar_t *color, BOOL ask)
         color = kept;
     }
     const BOOL plain = !wcscmp(color, L"default");
-    if (!plain && (wcslen(color) != 6 || wcsspn(color, L"0123456789abcdef") != 6))
+    look_t look;
+    if (!plain && !read_look(color, &look))
         return 2;
 
     if (FAILED(CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE)))
@@ -531,7 +645,7 @@ int logo_icons(BOOL shared, const wchar_t *color, BOOL ask)
         WaitForSingleObject(turn, 30000);
 
     int result = 0;
-    wchar_t *local = NULL, name[32] = L"\\logo-";
+    wchar_t *local = NULL, name[48] = L"\\logo-";
     if (SUCCEEDED(SHGetKnownFolderPath(&FOLDERID_LocalAppData, 0, NULL, &local))) {
         wchar_t parent[LONG_PATH];
         if (put(parent, local, L"\\VLC Redesign", L"") && put(icons, parent, L"\\Icons", L"")
@@ -542,10 +656,13 @@ int logo_icons(BOOL shared, const wchar_t *color, BOOL ask)
     }
     CoTaskMemFree(local);
     if (!plain) {
+        /* (a name of its own: 0.9.18, in a copy beside this one, deletes every
+         * logo-*.ico whose state it cannot read) */
+        if (look.shape)
+            wcscpy(name, L"\\tile-");
         wcscat(wcscat(name, color), L".ico");
-        const unsigned long rgb = wcstoul(color, NULL, 16);
         if ((!shared && !*icons) || !put(ico, shared ? app : icons, name, L"")
-            || !make_ico(source, ico, RGB(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255)))
+            || !make_ico(source, ico, &look))
             result = 1;
     }
     if (!result) {

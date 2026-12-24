@@ -23,6 +23,7 @@
 #include "extensions.hpp"
 #include "extensions_manager.hpp" // for isUnloading()
 #include "util/redesign_widget_theme.hpp"
+#include "util/imagehelper.hpp"
 
 #include <vlc_dialog.h>
 #include <vlc_extensions.h>
@@ -203,7 +204,7 @@ QWidget* ExtensionDialog::CreateWidget( extension_widget_t *p_widget )
         case EXTENSION_WIDGET_IMAGE:
         {
             auto label = new QLabel( this );
-            label->setPixmap( QPixmap( qfu( p_widget->psz_text ) ) );
+            label->setPixmap( ImageHelper::loadRaster( QString( qfu( p_widget->psz_text ) ) ) );
             if( p_widget->i_width > 0 )
                 label->setMaximumWidth( p_widget->i_width );
             if( p_widget->i_height > 0 )
@@ -555,7 +556,7 @@ QWidget* ExtensionDialog::UpdateWidget( extension_widget_t *p_widget )
         case EXTENSION_WIDGET_IMAGE:
         {
             auto label = static_cast< QLabel* >( p_widget->p_sys_intf );
-            label->setPixmap( QPixmap( qfu( p_widget->psz_text ) ) );
+            label->setPixmap( ImageHelper::loadRaster( QString( qfu( p_widget->psz_text ) ) ) );
             return label;
         }
         case EXTENSION_WIDGET_HTML:

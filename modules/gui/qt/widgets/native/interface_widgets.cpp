@@ -33,6 +33,7 @@
 #include "player/player_controller.hpp"  /* Speed control */
 #include "maininterface/mainctx.hpp" /* Interface integration */
 #include "dialogs/mediainfo/info_panels.hpp"
+#include "util/imagehelper.hpp"
 
 #include <QApplication>
 #include <QAction>
@@ -114,8 +115,8 @@ void CoverArtLabel::changeEvent( QEvent *event )
 
 void CoverArtLabel::showArtUpdate( const QString& url )
 {
-    QPixmap pix;
-    if( !url.isEmpty() && pix.load( url ) )
+    QPixmap pix = url.isEmpty() ? QPixmap() : ImageHelper::loadRaster( url );
+    if( !pix.isNull() )
     {
         pix = pix.scaled( minimumWidth(), minimumHeight(),
                           Qt::KeepAspectRatioByExpanding,

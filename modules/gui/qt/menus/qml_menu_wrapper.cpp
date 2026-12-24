@@ -872,13 +872,11 @@ void PlaylistListContextMenu::popup(const QModelIndexList & selected, QPoint pos
         return;
 
     QVariantList ids;
-    QList<QPersistentModelIndex> indexes;
     bool allFavorite = !selected.isEmpty();
 
     for (const QModelIndex & modelIndex : selected)
     {
         ids.push_back(m_model->data(modelIndex, MLPlaylistListModel::PLAYLIST_ID));
-        indexes.push_back(modelIndex);
         allFavorite = allFavorite
                       && m_model->data(modelIndex, MLPlaylistListModel::PLAYLIST_IS_FAVORITE).toBool();
     }
@@ -903,12 +901,8 @@ void PlaylistListContextMenu::popup(const QModelIndexList & selected, QPoint pos
     });
 
     connect(addAction("favorite", allFavorite ? qtr("Remove from Favorites") : qtr("Favorite")),
-            &QAction::triggered, this, [this, indexes, allFavorite]() {
-        for (const QPersistentModelIndex & index : indexes)
-        {
-            if (index.isValid())
-                m_model->setFavorite(index, !allFavorite);
-        }
+            &QAction::triggered, this, [this, ids, allFavorite]() {
+        m_model->setFavorite(ids, !allFavorite);
     });
 
     connect(addAction("shuffle", qtr("Shuffle")), &QAction::triggered, [ml, ids]() {
@@ -935,11 +929,10 @@ void PlaylistListContextMenu::popup(const QModelIndexList & selected, QPoint pos
             emit requestTracksDialog(id, true);
         });
 
-        const QPersistentModelIndex index = selected.first();
+        const QString name = m_model->data(selected.first(), MLPlaylistListModel::PLAYLIST_NAME).toString();
 
-        connect(addAction("edit", qtr("Rename")), &QAction::triggered, this, [this, index]() {
-            if (index.isValid())
-                m_model->showDialogRename(index);
+        connect(addAction("edit", qtr("Rename")), &QAction::triggered, this, [this, id, name]() {
+            m_model->showDialogRename(id.value<MLItemId>(), name);
         });
     }
 
@@ -966,6 +959,8 @@ void PlaylistMediaContextMenu::popup(const QModelIndexList & selected, QPoint po
 
     for (const QModelIndex& modelIndex : selected)
         ids.push_back(m_model->data(modelIndex, MLPlaylistModel::MEDIA_ID));
+
+    const QList<int> copies = m_model->copiesShown(selected);
 
     auto menu =newMenu();
 
@@ -1013,8 +1008,8 @@ void PlaylistMediaContextMenu::popup(const QModelIndexList & selected, QPoint po
 
     action->setIcon(RedesignMenuStyle::menuIcon(":/menu/remove.svg"));
 
-    connect(action, &QAction::triggered, [this, selected]() {
-        m_model->remove(selected);
+    connect(action, &QAction::triggered, [this, selected, ids, copies]() {
+        m_model->remove(selected, ids, copies);
     });
 
     menu->popup(pos);
@@ -1382,9 +1377,6 @@ void NavigationBarContextMenu::popup(int index, const QPoint& pos, bool setFirst
     assert(m_ctx);
     assert(m_model);
 
-    QMenu *menu = newMenu();
-    assert(menu);
-
     const auto modelIndex = m_model->index(index, 0);
     assert(modelIndex.isValid());
 
@@ -1395,6 +1387,9 @@ void NavigationBarContextMenu::popup(int index, const QPoint& pos, bool setFirst
         emit pageRequested(m_model->data(modelIndex, NavigationModel::URI).toStringList());
         return;
     }
+
+    QMenu *menu = newMenu();
+    assert(menu);
 
     populateMenuForChildren(menu, children, setFirstActionAsActive);
 

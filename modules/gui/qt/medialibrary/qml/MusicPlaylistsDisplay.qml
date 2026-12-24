@@ -107,8 +107,7 @@ Widgets.PageLoader {
                                 text: qsTr("Rename")
                                 iconName: "edit"
                                 enabled: playlistView.selectionModel.selectedIndexes.length === 1
-                                onTriggered: playlistView.model.showDialogRename(
-                                                 playlistView.selectionModel.selectedIndexes[0])
+                                onTriggered: playlistView.renameSelectedPlaylist()
                             }
                             Widgets.RedesignMenuItem {
                                 objectName: "musicDeletePlaylistButton"

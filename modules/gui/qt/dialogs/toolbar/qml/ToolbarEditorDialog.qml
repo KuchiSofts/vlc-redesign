@@ -141,15 +141,27 @@ Controls.Popup {
         saved = false
         MainCtx.holdGlobalShortcuts(root, true)
         // Retain the current profile as the rollback point for Cancel/Escape.
-        MainCtx.controlbarProfileModel.save(false)
+        // (opened for another profile: that was kept before it was chosen)
+        const action = MainCtx.controlbarProfileModel.takeProfileAction()
+        if (!action)
+            MainCtx.controlbarProfileModel.save(false)
         MainCtx.controlbarProfileModel.editing = true
         closeButton.forceActiveFocus(Qt.PopupFocusReason)
         // "New profile", or Rename, Clone, Delete of a profile, opened the
         // editor: the name or the confirmation first
-        root.profileAction(MainCtx.controlbarProfileModel.takeProfileAction())
+        root.profileAction(action)
         history.reset()
     }
     onVisibleChanged: if (!visible && opened) close()
+    // VLC quits with the editor open: as Cancel (it is destroyed unclosed; the
+    // profile it was opened for left its settings in use)
+    Connections {
+        target: MainCtx
+        function onInterfaceUnloading() {
+            if (root.opened && !root.saved)
+                MainCtx.controlbarProfileModel.reload()
+        }
+    }
     onClosed: {
         // before the shortcuts come back: the prompts give them back too
         namePrompt.close()

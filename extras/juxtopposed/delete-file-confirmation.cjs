@@ -47,6 +47,62 @@ function confirmDeletion(answers, trashFailed) {
     return calls
 }
 
+test("Favorite and Mark as Watched act on the ids of the items the menu opened for", () => {
+    const source = name => menu.match(new RegExp(`^    function ${name}\\([\\s\\S]*?^    }`, "m"))[0]
+    const calls = []
+    const context = {
+        console,
+        root: { idDataRole: "id" },
+        model: {
+            setItemPlayed: (ids, played) => calls.push(["played", [...ids], played]),
+            setMediaIsFavorite: (ids, favorite) => calls.push(["favorite", [...ids], favorite])
+        }
+    }
+    const run = runInNewContext(["_mlIDList", "_setPlayed", "_setFavorite"].map(source).join("\n")
+        + "; ({ _setPlayed, _setFavorite })", context)
+    run._setPlayed([{ id: 7 }, { id: 900 }], true)
+    run._setFavorite([{ id: 7 }, { id: 900 }], false)
+    assert.deepEqual(calls, [["played", [7, 900], true], ["favorite", [7, 900], false]])
+})
+
+test("deleting playlists asks once and takes the ones not loaded too", () => {
+    const list = readFileSync("modules/gui/qt/medialibrary/qml/PlaylistMediaList.qml", "utf8")
+    const source = list.match(/^    function deleteSelectedPlaylists\([\s\S]*?^    }/m)[0]
+    const answers = []
+    const deleted = []
+    let asked = 0
+    const root = {
+        _deleteRequest: 0,
+        selectionModel: { hasSelection: true, selectedIndexes: [{ row: 0 }, { row: 1 }, { row: 500 }] },
+        model: {
+            getData: (indexes, callback) => answers.push(callback),
+            deletePlaylists: ids => { deleted.push([...ids]); return true }
+        }
+    }
+    // (in QML the function sees the properties of the page by their name)
+    const deletePlaylists = runInNewContext(`with (root) (${source})`, {
+        console,
+        root,
+        qsTr: text => text,
+        DialogsProvider: { questionDialog: () => { ++asked; return true } },
+        sidebarPins: { isPinnedPlaylist: () => false }
+    })
+    deletePlaylists()
+    deletePlaylists()
+    for (const answer of answers)
+        answer([{ id: 1 }, {}, { id: 501 }])
+    assert.equal(asked, 1)
+    assert.deepEqual(deleted, [[1, 501]])
+
+    // a row not loaded may be a playlist not selected: it is not deleted
+    deletePlaylists()
+    answers.pop()([{ id: 2 }, { id: 502, uncertain: true }])
+    assert.deepEqual(deleted, [[1, 501], [2]])
+    deletePlaylists()
+    answers.pop()([{ id: 502, uncertain: true }])
+    assert.equal(asked, 2)
+})
+
 test("a library refresh during the trash prompt keeps the original media and path", () => {
     assert.deepEqual(confirmDeletion([true], false), [trash])
 })

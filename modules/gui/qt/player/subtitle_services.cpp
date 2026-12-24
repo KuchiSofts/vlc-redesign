@@ -953,10 +953,11 @@ double popularity(qint64 downloads)
 QString keywords(const Query &query)
 {
     if (query.series && query.season >= 0 && query.episode >= 0)
-        return QStringLiteral("%1 S%2E%3").arg(query.title).arg(query.season, 2, 10, QLatin1Char('0'))
-                                          .arg(query.episode, 2, 10, QLatin1Char('0'));
+        // (the title last put in: it may have a "%2" of its own)
+        return query.title + QStringLiteral(" S%1E%2").arg(query.season, 2, 10, QLatin1Char('0'))
+                                                      .arg(query.episode, 2, 10, QLatin1Char('0'));
     if (!query.series && query.year > 0)
-        return QStringLiteral("%1 %2").arg(query.title).arg(query.year);
+        return query.title + QLatin1Char(' ') + QString::number(query.year);
     return query.title;
 }
 
@@ -1824,6 +1825,24 @@ QByteArray inflateWhole(const QByteArray &data, int windowBits, qsizetype limit)
 #endif
 
 } // namespace
+
+double archiveEntryScore(const QString &name, const QString &entry, const QString &video, bool utf8,
+                         qsizetype size, int season, int episode)
+{
+    const QString own = QFileInfo(name).completeBaseName();
+    if (!releaseOfEpisode(own, season, episode))
+        return -1.;
+    double score = utf8 ? 0.5 : 0.;
+    // (of no season there is, only a name without an episode is taken)
+    if (season >= 0 && episode >= 0 && !releaseOfEpisode(own, 1000, 1000))
+        score += 100.;
+    if (!video.isEmpty() && entry == video)
+        score += 20.;
+    for (const QString &word : video.split(QLatin1Char(' '), Qt::SkipEmptyParts))
+        if (word.size() > 1 && entry.contains(word))
+            score += 1.;
+    return score + std::log10(double(size) + 1.) * 0.05;
+}
 
 bool isSubtitleName(const QString &name)
 {

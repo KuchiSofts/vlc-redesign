@@ -149,12 +149,16 @@ T.AbstractButton {
             Layout.fillHeight: true
             Layout.preferredWidth: height
 
-            source: {
+            readonly property url targetSource: {
                 if (!paintOnly && Player.artwork && Player.artwork.toString())
                     return VLCAccessImage.uri(Player.artwork)
                 else
                     return VLCStyle.noArtAlbumCover
             }
+            // (by this handler only, which runs as it starts too: the
+            // fallback below replaces the source, and a binding on it was
+            // gone with the first cover that failed)
+            onTargetSourceChanged: source = targetSource
 
             sourceSize.height: root.height * MainCtx.effectiveDevicePixelRatio(Window.window)
 
@@ -173,7 +177,7 @@ T.AbstractButton {
                                                 .arg(progressIndicator.text)
 
             onStatusChanged: {
-                if (source !== VLCStyle.noArtAlbumCover && status === Image.Error)
+                if (status === Image.Error)
                     source = VLCStyle.noArtAlbumCover
             }
 

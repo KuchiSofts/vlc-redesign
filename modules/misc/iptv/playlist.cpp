@@ -8,12 +8,21 @@
  *****************************************************************************/
 #include "playlist.hpp"
 
+#include <QHash>
+#include <QLocale>
 #include <QRegularExpression>
 #include <QSet>
+#include <QTimeZone>
 #include <QUrl>
 #include <QUrlQuery>
 
 #include <cmath>
+#include <cstring>
+#ifdef _WIN32
+# include <windows.h>
+#else
+# include <iconv.h>
+#endif
 
 namespace iptv {
 
@@ -210,6 +219,98 @@ QString fillTemplate(QString tpl, const QDateTime& start, int duration, const QD
 
 }
 
+namespace {
+
+// The Windows code page of the lists in this language that aren't in UTF-8
+// (the pages of subtitle_providers.cpp)
+unsigned codePageOf(const QLocale& language)
+{
+    static const QHash<QString, unsigned> pages = {
+        { "he", 1255 }, { "yi", 1255 },
+        { "ar", 1256 }, { "fa", 1256 }, { "ur", 1256 }, { "ckb", 1256 },
+        { "ru", 1251 }, { "uk", 1251 }, { "bg", 1251 }, { "be", 1251 }, { "mk", 1251 },
+        { "sr", 1251 }, { "kk", 1251 }, { "ky", 1251 }, { "tg", 1251 }, { "mn", 1251 },
+        { "el", 1253 }, { "tr", 1254 }, { "az", 1254 },
+        { "cs", 1250 }, { "sk", 1250 }, { "pl", 1250 }, { "hu", 1250 }, { "ro", 1250 },
+        { "hr", 1250 }, { "sl", 1250 }, { "bs", 1250 }, { "sq", 1250 },
+        { "lt", 1257 }, { "lv", 1257 }, { "et", 1257 }, { "vi", 1258 }, { "th", 874 },
+        { "ja", 932 }, { "zh", 936 }, { "ko", 949 },
+    };
+    const QString locale = language.name();
+    if (locale == QLatin1String("zh_TW") || locale == QLatin1String("zh_HK"))
+        return 950;
+    return pages.value(locale.section(u'_', 0, 0), 1252);
+}
+
+QString decodePage(const QByteArray& data, unsigned page)
+{
+#ifdef _WIN32
+    const int length = MultiByteToWideChar(page, 0, data.constData(), int(data.size()), nullptr, 0);
+    if (length > 0)
+    {
+        QString text(length, Qt::Uninitialized);
+        MultiByteToWideChar(page, 0, data.constData(), int(data.size()), reinterpret_cast<wchar_t*>(text.data()), length);
+        return text;
+    }
+#else
+    const iconv_t cd = iconv_open("UTF-8", ("CP" + QByteArray::number(page)).constData());
+    if (cd != iconv_t(-1))
+    {
+        QByteArray out(data.size() * 4 + 16, Qt::Uninitialized);
+        char* src = const_cast<char*>(data.constData());
+        char* dst = out.data();
+        size_t srcLeft = size_t(data.size()), dstLeft = size_t(out.size());
+        while (iconv(cd, &src, &srcLeft, &dst, &dstLeft) == size_t(-1) && srcLeft > 0 && dstLeft >= 3)
+        {
+            // (a byte the page does not have)
+            ++src;
+            --srcLeft;
+            memcpy(dst, "\xEF\xBF\xBD", 3);
+            dst += 3;
+            dstLeft -= 3;
+        }
+        // (the last letter: glibc holds it back for the marks that may follow)
+        iconv(cd, nullptr, nullptr, &dst, &dstLeft);
+        iconv_close(cd);
+        return QString::fromUtf8(out.constData(), out.size() - qsizetype(dstLeft));
+    }
+#endif
+    return QString::fromLatin1(data);
+}
+
+// The text of a list: UTF-8, and a line that is not in the code page of the
+// interface's language (a list may be put together from several)
+QString decodeList(const QByteArray& data, const QLocale& language)
+{
+    const QString text = QString::fromUtf8(data);
+    if (!text.contains(QChar::ReplacementCharacter))
+        return text;
+    const unsigned page = codePageOf(language);
+    QString out;
+    out.reserve(text.size());
+    qsizetype at = 0;
+    while (at < data.size())
+    {
+        const qsizetype end = data.indexOf('\n', at);
+        const qsizetype next = end < 0 ? data.size() : end + 1;
+        const QByteArray line = data.mid(at, next - at);
+        const QString utf8 = QString::fromUtf8(line);
+        // (more letters broken than read: a UTF-8 name cut in the middle of
+        // its last letter stays one)
+        qsizetype broken = 0, letters = 0;
+        for (const QChar c : utf8)
+        {
+            broken += c == QChar::ReplacementCharacter ? 1 : 0;
+            letters += c.unicode() >= 0x80 ? 1 : 0;
+        }
+        out += !line.isValidUtf8() && broken * 2 > letters ? decodePage(line, page) : utf8;
+        at = next;
+    }
+    return out;
+}
+
+}
+
 bool isChannelList(const QByteArray& data)
 {
     const QByteArray head = data.left(64 * 1024);
@@ -219,10 +320,10 @@ bool isChannelList(const QByteArray& data)
     return head.contains("#EXTINF");
 }
 
-Playlist parseM3u(const QByteArray& data, const QString& base)
+Playlist parseM3u(const QByteArray& data, const QString& base, const QLocale& language)
 {
     Playlist out;
-    QString text = QString::fromUtf8(data);
+    QString text = decodeList(data, language);
     if (text.startsWith(QChar(0xFEFF)))
         text.remove(0, 1);
     if (!text.trimmed().startsWith(QLatin1String("#EXTM3U"), Qt::CaseInsensitive)
@@ -388,7 +489,7 @@ QString catchupUrl(const Channel& channel, const QDateTime& start, int durationS
             if (name == QLatin1String("index"))
                 name = QStringLiteral("archive");
             path = path.left(slash + 1)
-                   + QStringLiteral("%1-%2-%3.m3u8").arg(name).arg(utc).arg(durationSecs);
+                   + QStringLiteral("%1-%2-%3.m3u8").arg(name, QString::number(utc), QString::number(durationSecs));
         }
         else
             return QString();
@@ -406,11 +507,15 @@ QString catchupUrl(const Channel& channel, const QDateTime& start, int durationS
         const QString user = parts.at(parts.size() - 3);
         const QString pass = parts.at(parts.size() - 2);
         // in the provider's local time: Xtream panels take the server's zone
-        const QDateTime local = start.toUTC().addSecs(channel.timeOffsetSecs);
+        // (at the programme's start: the hour may have changed since)
+        // (an empty name would be this computer's zone)
+        const QTimeZone zone = channel.timeZone.isEmpty() ? QTimeZone() : QTimeZone(channel.timeZone);
+        const QDateTime local = start.toUTC().addSecs(zone.isValid() ? zone.offsetFromUtc(start) : channel.timeOffsetSecs);
+        // (all at once: one after the other, the minutes went into the "%2B" of a password;
+        // counted in qint64: near INT_MAX they overflowed)
         url.setPath(QStringLiteral("/timeshift/%1/%2/%3/%4/%5.ts")
-                        .arg(user, pass)
-                        .arg((qint64(durationSecs) + 59) / 60)   // (in qint64: near INT_MAX it overflowed)
-                        .arg(local.toString("yyyy-MM-dd:HH-mm"), id),
+                        .arg(user, pass, QString::number((qint64(durationSecs) + 59) / 60),
+                             local.toString("yyyy-MM-dd:HH-mm"), id),
                     QUrl::TolerantMode);
         url.setQuery(QString());
         return url.toString();

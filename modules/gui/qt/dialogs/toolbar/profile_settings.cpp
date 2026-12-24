@@ -50,7 +50,7 @@ const QSet<QString> globalKeys {
     "extraintf", "control", "file-logging", "one-instance",
     "one-instance-when-started-from-file",
     "metadata-network-access", "save-recentplay", "qt:redesign/recentplay-filter",
-    "qt-privacy-ask", "media-library-enabled"
+    "qt-privacy-ask", "redesign-update-check", "media-library-enabled"
 };
 
 const QStringList audioOptions {

@@ -39,7 +39,7 @@ Widgets.ComboBoxExt {
     currentIndex: -1
     // the ratio in use (the box stayed empty: no index is ever current)
     displayText: Player.aspectRatio.currentText || qsTr("Default")
-    onCurrentIndexChanged: model.toggleIndex(currentIndex)
+    onActivated: (index) => Player.aspectRatio.toggleIndex(index)
     Accessible.name: qsTr("Aspect ratio")
 
     Connections {

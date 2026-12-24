@@ -34,7 +34,9 @@
 #include <chrono>
 #include <cmath>
 #include <exception>
+#include <filesystem>
 #include <set>
+#include <system_error>
 #include <tuple>
 
 namespace iptv {
@@ -62,6 +64,13 @@ QString withoutLogin(const QString& server)
     const qsizetype path = s.indexOf(u'/', host);
     const qsizetype at = QStringView(s).left(path < 0 ? s.size() : path).lastIndexOf(u'@');
     return at < host ? s : s.remove(host, at + 1 - host);
+}
+
+// Whose lists a source has: a playlist's address, or an account's server and
+// user name (another password is the same account still)
+QStringList accountOf(const SourceConfig& s)
+{
+    return { s.kind, s.kind == QLatin1String("m3u") ? s.url : withoutLogin(xtream::normalizeServer(s.server)), s.username };
 }
 
 // Why nothing is done of what needs the secrets of a source
@@ -248,6 +257,13 @@ bool isJson(const QByteArray& data)
     QJsonParseError error;
     const QJsonDocument doc = QJsonDocument::fromJson(data, &error);
     return error.error == QJsonParseError::NoError && !doc.isNull();
+}
+
+// A list that says it has nothing (not an error, nor an answer cut short)
+bool isEmptyList(const QByteArray& data)
+{
+    const QJsonDocument doc = QJsonDocument::fromJson(data);
+    return doc.isArray() && doc.array().isEmpty();
 }
 
 // Seconds of a request or of the settings (a double of JSON): within the
@@ -577,6 +593,22 @@ qint64 retryDelaySecs(int failures, int refreshHours)
     // 15 minutes, doubled at each failure, up to the period
     const qint64 delay = qint64(15 * 60) << qMin(failures - 1, 20);
     return qMin(delay, period);
+}
+
+// Whether a guide that came takes the place of the one kept: with programmes,
+// or when the one kept has none either (nothing is lost)
+static bool takesPlace(bool programmes, const QString& kept, const std::atomic<bool>* quit)
+{
+    if (!QFileInfo::exists(kept))
+        return true;
+    const bool takes = programmes || !hasProgrammes(kept, quit);
+    // (VLC quitting: a file half read has none)
+    return takes && !*quit;
+}
+
+int refreshHoursOf(const QString& kind, int refreshHours)
+{
+    return kind == QLatin1String("hdhomerun") ? qMin(refreshHours, 3) : refreshHours;
 }
 
 bool refreshDue(qint64 now, qint64 playlistUpdated, qint64 lastAttempt, int failures, int refreshHours)
@@ -1316,7 +1348,7 @@ void Service::schedule()
 {
     if (m_quit)
         return;
-    QStringList due;
+    QStringList due, guideDue;
     {
         std::lock_guard<std::mutex> guard(m_lock);
         if (!m_started)
@@ -1328,12 +1360,19 @@ void Service::schedule()
         {
             const SourceState state = m_state.value(s.id);
             if (s.enabled && !state.busy
-                && refreshDue(now, state.playlistUpdated, state.lastAttempt, state.failures, m_refreshHours))
+                && refreshDue(now, state.playlistUpdated, state.lastAttempt, state.failures,
+                              refreshHoursOf(s.kind, m_refreshHours)))
                 due << s.id;
+            else if (s.enabled && !state.busy && m_refreshHours > 0 && state.guideFailures > 0
+                     && now - state.guideAttempt >= retryDelaySecs(state.guideFailures, 24))
+                guideDue << s.id;
         }
     }
     if (!due.isEmpty())
         refreshSources(due, true);
+    for (const QString& id : std::as_const(guideDue))
+        if (!m_quit)
+            findGuide(id, true);
     // the catalog's newer copy: not in the first minutes (VLC may be quit
     // at once; a start downloads enough), else once a day
     if (std::chrono::steady_clock::now() - m_startedAt >= std::chrono::minutes(10))
@@ -1412,7 +1451,7 @@ void Service::refreshSources(const QStringList& ids, bool guides, bool force)
         }
         progress(id, QStringLiteral("playlist"), 0, 0);
         SourceState fresh = state;
-        if (!loadPlaylist(cfg, true, fresh))
+        if (!loadPlaylist(cfg, true, fresh, force))
         {
             const QString error = fresh.error;
             // offline, or the provider is down: the last channels stay
@@ -1431,7 +1470,7 @@ void Service::refreshSources(const QStringList& ids, bool guides, bool force)
             fresh.busy = guides;
             fresh.stage = guides ? QStringLiteral("guide") : QString();
             m_state.insert(id, fresh);
-            refreshHours = m_refreshHours;
+            refreshHours = refreshHoursOf(cfg.kind, m_refreshHours);
         }
         // (its host only in the log: the rest of a link is often a token)
         if (fresh.failures > 0)
@@ -1462,7 +1501,7 @@ void Service::refreshSources(const QStringList& ids, bool guides, bool force)
                 findGuide(id, true);
 }
 
-bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& state)
+bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& state, bool force)
 {
     const QString dir = sourceDir(cfg.id);
     QDir().mkpath(dir);
@@ -1496,9 +1535,12 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
                     state.error = error;
                 else if (!isJson(streams))
                     state.error = QStringLiteral("the list of channels could not be read");
+                // (an empty list, an error of the panel: no channels either)
+                else if (xtream::parseLiveStreams(streams, account, {}, parsed).isEmpty())
+                    state.error = QStringLiteral("no channels");
                 else
                 {
-                    if (isJson(categories))
+                    if (!xtream::parseCategories(categories).isEmpty())
                         writeAll(categoriesPath, categories);
                     writeAll(streamsPath, streams);
                     state.error.clear();
@@ -1508,34 +1550,55 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
                     xtream::apiUrl(account, QStringLiteral("get_vod_categories")).toString(QUrl::FullyEncoded), &error);
                 const QByteArray seriesCategories = m_host.fetch(
                     xtream::apiUrl(account, QStringLiteral("get_series_categories")).toString(QUrl::FullyEncoded), &error);
-                if (isJson(vodCategories) && isJson(seriesCategories))
-                    writeAll(dir + QStringLiteral("/library.json"),
-                             QJsonDocument(QJsonObject {
-                                 { QStringLiteral("vod"), !xtream::parseCategories(vodCategories).isEmpty() },
-                                 { QStringLiteral("series"), !xtream::parseCategories(seriesCategories).isEmpty() } })
-                                 .toJson(QJsonDocument::Compact));
+                // (as for the channels: an empty answer takes nothing away,
+                // unless the user asked and the list itself is empty too)
+                const QString libraryPath = dir + QStringLiteral("/library.json");
+                const QJsonObject had = QJsonDocument::fromJson(readAll(libraryPath)).object();
+                const auto has = [&](const QString& key, const QByteArray& categories, const QString& listAction) {
+                    if (!xtream::parseCategories(categories).isEmpty())
+                        return true;
+                    return had.value(key).toBool()
+                           && !(force && isEmptyList(categories)
+                                && isEmptyList(m_host.fetch(xtream::apiUrl(account, listAction).toString(QUrl::FullyEncoded),
+                                                            &error, 512 << 20)));
+                };
+                const QString vod = QStringLiteral("vod"), series = QStringLiteral("series");
+                writeAll(libraryPath, QJsonDocument(QJsonObject {
+                                          { vod, has(vod, vodCategories, QStringLiteral("get_vod_streams")) },
+                                          { series, has(series, seriesCategories, QStringLiteral("get_series")) } })
+                                          .toJson(QJsonDocument::Compact));
             }
         }
         const QByteArray kept = readKept(cfg.kind, accountPath);
-        const QByteArray streams = readAll(streamsPath);
-        if (streams.isEmpty())
-        {
-            if (state.error.isEmpty())
-                state.error = QStringLiteral("no channels yet");
-            return false;
-        }
         const xtream::AccountInfo info = xtream::parseAccountInfo(kept);
         const QJsonObject library = QJsonDocument::fromJson(readAll(dir + QStringLiteral("/library.json"))).object();
         state.hasVod = library.value(QLatin1String("vod")).toBool();
         state.hasSeries = library.value(QLatin1String("series")).toBool();
         state.expires = info.expires;
+        const QByteArray streams = readAll(streamsPath);
         state.channels = xtream::parseLiveStreams(streams, account, xtream::parseCategories(readAll(categoriesPath)), info);
         // the guide of the account
         QUrl guide(xtream::normalizeServer(cfg.server) + QStringLiteral("/xmltv.php"));
         guide.setQuery(xtream::apiUrl(account).query(QUrl::FullyEncoded), QUrl::TolerantMode);
         state.headerGuides = isUnread(cfg) ? QStringList() : QStringList { guide.toString(QUrl::FullyEncoded) };
+        if (state.channels.isEmpty())
+        {
+            // (an account of films or series alone: no failure, asked again
+            // a refresh period after its last answer)
+            if ((state.hasVod || state.hasSeries)
+                && (state.error.isEmpty() || state.error == QLatin1String("no channels")))
+            {
+                state.error.clear();
+                state.playlistUpdated = QFileInfo(accountPath).lastModified().toSecsSinceEpoch();
+                return true;
+            }
+            // (an empty list kept by an older version: a failure, asked again later and later)
+            if (state.error.isEmpty())
+                state.error = streams.isEmpty() ? QStringLiteral("no channels yet") : QStringLiteral("no channels");
+            return false;
+        }
         state.playlistUpdated = QFileInfo(streamsPath).lastModified().toSecsSinceEpoch();
-        return !state.channels.isEmpty();
+        return true;
     }
 
     if (isGuideOnly(cfg.kind))
@@ -1566,6 +1629,23 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
         return kept;
     };
     QString base = asUrl(cfg.url);
+    QLocale language;
+    {
+        std::lock_guard<std::mutex> guard(m_lock);
+        language = m_language;
+    }
+    Playlist list;
+    // (read before it is written: an error page or a list without channels
+    // never replaces the list kept)
+    const auto keepList = [&](const QByteArray& answer) {
+        if (isChannelList(answer))
+            list = parseM3u(answer, base, language);
+        else
+            list.error = QStringLiteral("this link is a single stream, not a list of channels");
+        if (list.error.isEmpty() && !writeAll(path, toKeep(answer)))
+            list = Playlist { {}, {}, QStringLiteral("cannot be saved") };
+        state.error = list.error;
+    };
     if (isServerKind(cfg.kind))
     {
         // asked by its API, written here (its playlist.m3u and guide.xml)
@@ -1586,8 +1666,8 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
         const HttpReply reply = m_host.call(call);
         state.refused = reply.status == 401 || reply.status == 403;
         // (an answer cut short, its time out or too large, is not kept)
-        if (reply.status == 200 && reply.error.isEmpty() && !reply.body.isEmpty() && writeAll(path, toKeep(reply.body)))
-            state.error.clear();
+        if (reply.status == 200 && reply.error.isEmpty() && !reply.body.isEmpty())
+            keepList(reply.body);
         else
             state.error = state.refused ? QStringLiteral("sign-in refused")
                         : reply.status == 200 && !reply.error.isEmpty() ? reply.error
@@ -1596,14 +1676,14 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
     else if (download)
     {
         // (in memory: a file of it in clear could be read back once deleted)
-        const QByteArray list = m_host.fetch(asUrl(cfg.url), &error, kPlaylistMaxBytes, kIdleSecs,
-                                             [this, &cfg](qint64 received, qint64 total) {
-                                                 progress(cfg.id, QStringLiteral("playlist"), received, total);
-                                             });
-        if (list.isEmpty())
+        const QByteArray answer = m_host.fetch(asUrl(cfg.url), &error, kPlaylistMaxBytes, kIdleSecs,
+                                               [this, &cfg](qint64 received, qint64 total) {
+                                                   progress(cfg.id, QStringLiteral("playlist"), received, total);
+                                               });
+        if (answer.isEmpty())
             state.error = error.isEmpty() ? QStringLiteral("empty answer") : error;
         else
-            state.error = writeAll(path, toKeep(list)) ? QString() : QStringLiteral("cannot be saved");
+            keepList(answer);
     }
     QByteArray data = isServerKind(cfg.kind) ? readKept(cfg.kind, path) : readList(cfg.seal, path);
     // (put into its channels' addresses here: the file is without the password)
@@ -1620,7 +1700,8 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
         state.error = QStringLiteral("this link is a single stream, not a list of channels");
         return false;
     }
-    Playlist list = parseM3u(data, base);
+    if (list.channels.isEmpty())
+        list = parseM3u(data, base, language);
     // (up to 0.9.15 the list was kept there too, as the logo of a channel without one)
     QFile::remove(m_cacheDir + QStringLiteral("/logos/") + hashOf(QUrl(base).resolved(QUrl()).toString()));
     if (!list.error.isEmpty())
@@ -1692,10 +1773,10 @@ void Service::loadGuides(bool download, const QStringList& onlySources, bool for
 {
     // what to read: the guides of every source, and the keys of every
     // channel (a guide of one source may hold channels of another)
-    struct Wanted { QString url; QString sourceId; };
+    struct Wanted { QString url; QString sourceId; int refreshHours; QString error; };
     QVector<Wanted> wanted;
     GuideFilter filter;
-    int days, refreshHours;
+    int days;
     {
         std::lock_guard<std::mutex> guard(m_lock);
         for (const SourceConfig& s : std::as_const(m_sources))
@@ -1706,13 +1787,17 @@ void Service::loadGuides(bool download, const QStringList& onlySources, bool for
             const QStringList urls = guidesOf(s, state.headerGuides, false);
             for (const QString& url : urls)
                 if (std::none_of(wanted.cbegin(), wanted.cend(), [&](const Wanted& w) { return w.url == url; }))
-                    wanted.append({ url, s.id });
+                    // (the guide of the server itself, not one the user added)
+                {
+                    const bool own = url == QUrl::fromLocalFile(sourceDir(s.id) + QStringLiteral("/guide.xml")).toString(QUrl::FullyEncoded);
+                    wanted.append({ url, s.id, own ? refreshHoursOf(s.kind, m_refreshHours) : m_refreshHours,
+                                    own ? state.guideError : QString() });
+                }
             for (const Channel& c : state.channels)
                 for (const QString& k : keysOf(s, c).keys)
                     filter.keys.insert(k);
         }
         days = m_guideDays;
-        refreshHours = m_refreshHours;
         filter.languages = m_languages;
     }
     if (filter.keys.isEmpty())
@@ -1735,20 +1820,41 @@ void Service::loadGuides(bool download, const QStringList& onlySources, bool for
         const bool mine = onlySources.isEmpty() || onlySources.contains(w.sourceId);
         // (asked for by the user: downloaded again whatever its age, but
         // for the one of the last minute: Update pressed twice)
-        if (download && mine && (age < 0 || refreshHours <= 0 || age > qint64(refreshHours) * 3600 - 600
+        if (download && mine && (age < 0 || w.refreshHours <= 0 || age > qint64(w.refreshHours) * 3600 - 600
                                  || (force && age > 60)))
         {
             progress(w.sourceId, QStringLiteral("guide"), 0, 0);
-            if (!m_host.download(asUrl(w.url), path, &error, kGuideMaxBytes, kIdleSecs,
-                                 [this, &w](qint64 received, qint64 total) {
-                                     progress(w.sourceId, QStringLiteral("guide"), received, total);
-                                 }))
+            // (beside the one kept, which it replaces when it has programmes:
+            // an error page of the server is no guide)
+            const QString fresh = base + QStringLiteral(".new");
+            bool done = m_host.download(asUrl(w.url), fresh, &error, kGuideMaxBytes, kIdleSecs,
+                                        [this, &w](qint64 received, qint64 total) {
+                                            progress(w.sourceId, QStringLiteral("guide"), received, total);
+                                        });
+            if (done && !takesPlace(age < 0 || hasProgrammes(fresh, &m_quit), path, &m_quit))
+            {
+                done = false;
+                error = QStringLiteral("the guide could not be read");
+            }
+            // (in one step: never a moment without a guide)
+            std::error_code failed;
+            if (done)
+                std::filesystem::rename(QFileInfo(fresh).filesystemFilePath(), QFileInfo(path).filesystemFilePath(), failed);
+            if (failed)
+            {
+                done = false;
+                error = QStringLiteral("cannot be saved");
+            }
+            if (!done)
+            {
+                QFile::remove(fresh);
                 m_host.log(QStringLiteral("a guide of %1 could not be downloaded: %2").arg(hostOf(w.url), error));
+            }
         }
         auto data = std::make_shared<GuideData>();
         data->url = w.url;
         data->sourceId = w.sourceId;
-        data->error = error;
+        data->error = error.isEmpty() ? w.error : error;
         if (!QFileInfo::exists(path))
         {
             // nothing yet: kept for the status, with its error
@@ -1942,7 +2048,7 @@ void Service::loadGuides(bool download, const QStringList& onlySources, bool for
     {
         const QString base = name.section(u'.', 0, 0).section(u'-', 0, 0);
         const bool guideFile = name.endsWith(QLatin1String(".xmltv")) || name.endsWith(QLatin1String(".idx"))
-                            || name.endsWith(QLatin1String(".desc"));
+                            || name.endsWith(QLatin1String(".desc")) || name.endsWith(QLatin1String(".new"));
         if (guideFile && base.size() == 16 && !known.contains(base))
         {
             m_host.debug(QStringLiteral("a guide no source has anymore: %1 removed").arg(name));
@@ -2138,11 +2244,14 @@ void Service::findGuide(const QString& id, bool automatic)
         // (a server of the user has its own guide)
         if (!s || !s->enabled || isServerKind(s->kind))
             return;
-        if (automatic && (s->autoGuideOff || nowSecs() - s->autoChecked < 7 * 86400))
+        const SourceState state = m_state.value(id);
+        if (automatic && (s->autoGuideOff || nowSecs() - s->autoChecked < 7 * 86400
+                          || (state.guideFailures > 0
+                              && nowSecs() - state.guideAttempt < retryDelaySecs(state.guideFailures, 24))))
             return;
         cfg = *s;
-        channels = m_state.value(id).channels;
-        headerGuides = m_state.value(id).headerGuides;
+        channels = state.channels;
+        headerGuides = state.headerGuides;
         for (const ChannelEntry& c : std::as_const(m_channels))
             if (c.sourceId == id && c.guide)
                 covered.insert(identityOf(c.channel));
@@ -2213,7 +2322,13 @@ void Service::findGuide(const QString& id, bool automatic)
             for (const QString& url : std::as_const(guides))
                 if (!s->autoEpg.contains(url))
                     s->autoEpg << url;
-            s->autoChecked = nowSecs();
+            // (iptv-org's list did not come: not looked, again soon and not
+            // in a week)
+            SourceState& state = m_state[id];
+            state.guideAttempt = nowSecs();
+            state.guideFailures = known.isEmpty() ? state.guideFailures + 1 : 0;
+            if (!known.isEmpty())
+                s->autoChecked = state.guideAttempt;
             s->autoGuideOff = false;
             saveConfig();
         }
@@ -2408,6 +2523,17 @@ bool Service::downloadServer(const SourceConfig& cfg, SourceState& state)
         return false;
     };
 
+    // the guide that came put in place of the one kept, or why not (on its
+    // row, and once in the log)
+    const auto keepGuide = [&](bool programmes, const QByteArray& xmltv) {
+        const bool takes = takesPlace(programmes, guidePath, &m_quit);
+        if (takes && !xmltv.isEmpty())
+            writeAll(guidePath, xmltv);
+        if (!takes && !m_quit && state.guideError.isEmpty())
+            m_host.log(QStringLiteral("Live TV: %1 gave no guide, the one before stays").arg(cfg.kind));
+        state.guideError = takes ? QString() : QStringLiteral("the guide could not be read");
+    };
+
     // Tvheadend and Channels DVR: their own M3U and XMLTV
     if (cfg.kind == QLatin1String("tvheadend") || cfg.kind == QLatin1String("channels"))
     {
@@ -2426,18 +2552,23 @@ bool Service::downloadServer(const SourceConfig& cfg, SourceState& state)
         }
         if (playlist.status != 200 || playlist.body.isEmpty())
             return refusedBy(playlist);
+        // (nor an error page, a list without channels)
+        state.error = parseM3u(playlist.body).error;
+        if (!state.error.isEmpty())
+            return false;
         call.url = (tvh ? servers::tvheadendGuideUrl(base) : servers::channelsGuideUrl(base)).toString(QUrl::FullyEncoded);
         call.timeoutMs = 120000;
         call.maxBytes = 512 << 20;
         const HttpReply guide = m_host.call(call);
-        if (guide.status == 200 && guide.error.isEmpty() && !guide.body.isEmpty())
-            writeAll(guidePath, guide.body);
+        const bool came = guide.status == 200 && guide.error.isEmpty();
+        keepGuide(came && hasProgrammes(guide.body, &m_quit), came ? guide.body : QByteArray());
         m_host.debug(QStringLiteral("%1: its playlist and guide in %2 ms").arg(cfg.kind).arg(took.elapsed()));
         return writeAll(playlistPath, m3uNamingGuide(playlist.body, guideUrl));
     }
 
     QVector<servers::Channel> channels;
     QVector<servers::Programme> programmes;
+    bool guideCut = false;
     if (cfg.kind == QLatin1String("hdhomerun"))
     {
         const HttpReply discover = m_host.call(jsonCall(base + QStringLiteral("/discover.json")));
@@ -2511,10 +2642,12 @@ bool Service::downloadServer(const SourceConfig& cfg, SourceState& state)
             return refusedBy(list);
         channels = servers::parseNextPvrChannels(list.body, base);
         // their listings, a channel at a time (at most 300)
-        for (int i = 0; i < channels.size() && i < 300 && !m_quit; ++i)
+        for (int i = 0; i < channels.size() && i < 300 && !guideCut; ++i)
         {
             const HttpReply listings = m_host.call(jsonCall(
                 servers::nextPvrListingsUrl(base, sid, channels[i].id, from, to).toString(QUrl::FullyEncoded)));
+            // (the server gone meanwhile, VLC quitting)
+            guideCut = listings.status == 0 || m_quit;
             if (listings.status == 200)
                 programmes += servers::parseNextPvrListings(listings.body, channels[i].id);
         }
@@ -2531,7 +2664,8 @@ bool Service::downloadServer(const SourceConfig& cfg, SourceState& state)
     }
     m_host.debug(QStringLiteral("%1: %2 channels and %3 programmes in %4 ms")
                      .arg(cfg.kind).arg(channels.size()).arg(programmes.size()).arg(took.elapsed()));
-    writeAll(guidePath, servers::xmltvOf(channels, programmes));
+    // (a guide that did not come, or not whole, leaves the one kept)
+    keepGuide(!programmes.isEmpty() && !guideCut, servers::xmltvOf(channels, programmes));
     return writeAll(playlistPath, servers::m3uOf(channels, guideUrl));
 }
 
@@ -2717,7 +2851,13 @@ bool Service::downloadSchedulesDirect(const SourceConfig& cfg, SourceState& stat
         p.stop = a.start + a.duration;
         programmes.append(p);
     }
-    if (!writeAll(dir + QStringLiteral("/guide.xml"), servers::xmltvOf(stations, programmes)))
+    const QString guidePath = dir + QStringLiteral("/guide.xml");
+    if (!takesPlace(!programmes.isEmpty(), guidePath, &m_quit))
+    {
+        state.error = QStringLiteral("the guide could not be read");
+        return false;
+    }
+    if (!writeAll(guidePath, servers::xmltvOf(stations, programmes)))
     {
         state.error = QStringLiteral("the guide could not be written");
         return false;
@@ -2928,6 +3068,8 @@ QJsonObject Service::request(const QJsonObject& r)
             reread = m_started && (days != m_guideDays || languages != m_languages);
             m_guideDays = days;
             m_languages = languages;
+            if (r.contains(QLatin1String("language")))
+                m_language = QLocale(r.value(QLatin1String("language")).toString());
             m_refreshHours = qMax(0, r.value(QLatin1String("refreshHours")).toInt(m_refreshHours));
         }
         if (reread)
@@ -3059,7 +3201,7 @@ QJsonObject Service::request(const QJsonObject& r)
         QString id;
         // (what the keystore has already is not asked of it again, and one
         // that refuses takes nothing it holds into the file: storeSecrets)
-        bool store = true, typed = true, dismissed = false;
+        bool store = true, typed = true, dismissed = false, another = false;
         {
             std::unique_lock<std::mutex> guard(m_lock);
             if (op == QLatin1String("updateSource"))
@@ -3130,6 +3272,9 @@ QJsonObject Service::request(const QJsonObject& r)
                 s.guideIds = old->guideIds;
                 typed = !old->inKeystore || old->secrets != Host::Secrets::Read || s.url != old->url
                         || s.password != old->password || s.key != old->key;
+                another = accountOf(s) != accountOf(*old);
+                if (another)
+                    s.autoChecked = 0; // its guide is looked for with the first refresh
                 store = typed || old->inFile || old->olderFile || secretsOf(s) != secretsOf(*old);
                 *old = s;
             }
@@ -3141,6 +3286,21 @@ QJsonObject Service::request(const QJsonObject& r)
             }
             id = s.id;
             saveConfig();
+        }
+        // another account: what was kept of the one before is not its own.
+        // Now, and on the worker after a refresh of the one before in
+        // progress, which would write it again
+        const auto forget = [this, id]() {
+            std::lock_guard<std::mutex> libraryGuard(m_libraryLock);
+            QDir(sourceDir(id)).removeRecursively();
+            std::lock_guard<std::mutex> guard(m_lock);
+            m_state.remove(id);
+            m_sessions.remove(id);
+        };
+        if (another)
+        {
+            forget();
+            post(forget);
         }
         // its secrets alone to the keystore, out of the lock
         if (store)
@@ -3684,11 +3844,20 @@ QJsonObject Service::vod(const QJsonObject& r)
             xtream::apiUrl(account, series ? QStringLiteral("get_series")
                                            : QStringLiteral("get_vod_streams")).toString(QUrl::FullyEncoded), &error,
             512 << 20);
-        // (kept only when it reads: one cut short would be the films shown
-        // for a day)
-        if (!list.isEmpty() && isJson(list))
+        // (kept only when it has some: one cut short, empty or an error of
+        // the panel would be the films shown for a day)
+        const bool some = !(series ? xtream::parseSeries(list, {}) : xtream::parseVodStreams(list, account, {})).isEmpty();
+        std::lock_guard<std::mutex> libraryGuard(m_libraryLock);
         {
-            if (isJson(categories))
+            // (edited to another account meanwhile: these are not its own)
+            std::lock_guard<std::mutex> guard(m_lock);
+            const SourceConfig* s = findSource(cfg.id);
+            if (!s || accountOf(*s) != accountOf(cfg))
+                return QJsonObject { { QStringLiteral("error"), QStringLiteral("no such account") } };
+        }
+        if (some)
+        {
+            if (!xtream::parseCategories(categories).isEmpty())
                 writeAll(categoriesPath, categories);
             writeAll(listPath, list);
         }

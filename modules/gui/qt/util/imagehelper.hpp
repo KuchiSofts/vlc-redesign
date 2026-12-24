@@ -38,11 +38,25 @@ public:
      * image when it cannot */
     static QImage loadSvgToImage(const QString& path, const QSize& size);
 
-    /* the app's icon with the logo in this color, at the sizes the system
-     * asks for */
-    static QIcon loadLogoIcon(const QColor& color);
+    /* the app's icon in this look (RedesignPalette::iconLook), at the sizes
+     * the system asks for */
+    static QIcon loadLogoIcon(const QString& look);
+
+    /* what is behind the logo in the app's icon (RedesignPalette::iconTile),
+     * drawn as extras/juxtopposed/updater/logo-icons.c does: the size of the
+     * logo on it, and the logo drawn at that size on it (any thread) */
+    static QSize logoSizeOnTile(const QSize& whole, const QString& tile);
+    static QImage logoOnTile(const QImage& logo, const QSize& whole, const QString& tile);
 
     static class QImageIOHandler* createSvgImageIOHandler();
+
+    /* whether the picture is made of pixels, told by what it holds and not by
+     * its name: the only ones read when they come from outside (a cover, a
+     * logo, an add-on's icon). A resource of the app (":/") always is fine */
+    static bool isRaster(const class QImageReader& reader);
+    /* such a picture, a null one when it is another kind */
+    static QPixmap loadRaster(const QString& path);
+    static QPixmap loadRaster(const QByteArray& data);
 };
 
 #endif // IMAGEHELPER_HPP

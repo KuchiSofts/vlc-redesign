@@ -144,6 +144,8 @@ Thank you to everyone who tested, reported and translated:
     ([#397](https://github.com/KuchiSofts/vlc-redesign/issues/397)).
   - [@cipricus](https://github.com/cipricus): a switch in Settings for the classic menu bar
     ([#399](https://github.com/KuchiSofts/vlc-redesign/issues/399)).
+  - [@mufleh754](https://github.com/mufleh754): what turns the picture black on Hyprland, and the way round it
+    ([#404](https://github.com/KuchiSofts/vlc-redesign/issues/404)).
   - [@fredinGit](https://github.com/fredinGit): a time scale on the seek bar
     ([#371](https://github.com/KuchiSofts/vlc-redesign/issues/371)).
   - [@Y-Harsha-Vardhan](https://github.com/Y-Harsha-Vardhan): catch-up addresses of Live TV playlists

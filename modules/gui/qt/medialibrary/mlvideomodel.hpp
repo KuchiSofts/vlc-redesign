@@ -52,7 +52,7 @@ public:
 
 public: // Interface
     // NOTE: This function is useful when we want to apply a change before the database event.
-    Q_INVOKABLE void setItemPlayed(const QModelIndex & index, bool played);
+    Q_INVOKABLE void setItemPlayed(const QVariantList & ids, bool played);
 
 protected:
     QHash<int, QByteArray> roleNames() const override;

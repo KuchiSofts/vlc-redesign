@@ -821,6 +821,10 @@ ListView {
             }
         }
 
+        // Read at the press: the point is empty once canceled
+        property int _pressModifiers: Qt.NoModifier
+        onPressedChanged: if (pressed) _pressModifiers = point.modifiers
+
         Component.onCompleted: {
             canceled.connect(this, initialAction)
         }
@@ -830,7 +834,7 @@ ListView {
                 root.currentItem.focus = false // Grab the focus from delegate
             root.forceActiveFocus(Qt.MouseFocusReason) // Re-focus the list
 
-            if (!(point.modifiers & (Qt.ShiftModifier | Qt.ControlModifier))) {
+            if (!(_pressModifiers & (Qt.ShiftModifier | Qt.ControlModifier))) {
                 if (selectionModel)
                     selectionModel.clearSelection()
             }

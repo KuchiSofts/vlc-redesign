@@ -40,6 +40,8 @@ jobs:
         with:
           sparse-checkout: |
             extras/juxtopposed/signing
+            extras/juxtopposed/updater
+            share/icons
             modules/gui/qt/util
             bin
             include
@@ -66,6 +68,14 @@ jobs:
           gcc -municode -O1 -static -Iinclude extras/juxtopposed/winvlc-profile.c -o winvlc-profile.exe -lole32
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./winvlc-profile.exe
+          exit $LASTEXITCODE
+
+      - name: The looks of the app's icon
+        shell: pwsh
+        run: |
+          gcc -municode -O1 -Wall -static extras/juxtopposed/updater/logo-icons-test.c -o logo-icons-test.exe -ladvapi32 -lshell32 -lole32 -luuid -lwindowscodecs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./logo-icons-test.exe share/icons/vlc.ico "$env:RUNNER_TEMP/logo.ico"
           exit $LASTEXITCODE
 
       # the signed checksums of the latest release must be good with the key

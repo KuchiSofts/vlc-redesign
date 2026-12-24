@@ -3254,7 +3254,7 @@ end;
 
 { A Setup was cut off, and nothing else (a small update, a copy from
   elsewhere) changed the program since: vlc.exe is of a version that the
-  file "whole" names }
+  file "whole" names, or it was being written then and has none }
 function AsideIsWhole(Aside: String): Boolean;
 var
   Lines: TArrayOfString;
@@ -3263,7 +3263,7 @@ begin
   Result := False;
   if DirExists(Aside + '\plugins') and LoadStringsFromFile(Aside + '\whole', Lines) then
     for I := 0 to GetArrayLength(Lines) - 1 do
-      Result := Result or ((Lines[I] <> '') and (Lines[I] = VlcVersion()));
+      Result := Result or (Lines[I] = VlcVersion()) or (VlcVersion() = '');
 end;
 
 { The version before, whole, out of the way: a Setup that stops in the middle

@@ -15,6 +15,12 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Added
+
+- **An icon of your own:** *Logo* in the theme editor has eight designs, and a background with its color, shape and size.
+  The window, the taskbar and the tray show it, and on Windows the shortcuts and the icons of your media files too. An
+  update keeps it.
+
 ### Changed
 
 - **Windows: a new install goes to `C:\Program Files\VLC Redesign`.** Windows asks for an administrator; refuse, and

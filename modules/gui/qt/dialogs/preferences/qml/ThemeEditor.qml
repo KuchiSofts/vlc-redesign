@@ -9,6 +9,7 @@ import QtQuick.Window
 import VLC.Dialogs
 import VLC.MainInterface
 import VLC.Style
+import VLC.Util
 import VLC.Widgets as Widgets
 
 // The theme editor (Settings > General > Appearance > Colors > Edit theme): a
@@ -404,6 +405,8 @@ Window {
             } else if (context.kind === "property") {
                 const properties = isRoot
                     ? ["accent", "logo"].concat(controller.roleNames()).map(role => ({ name: "--" + role, value: String(roleColor(role)) }))
+                        .concat([{ name: "--logo-background", value: "#191919" }, { name: "--logo-shape", value: "rounded" },
+                                 { name: "--logo-size", value: "76%" }])
                         .concat([{ name: "--glass", value: "on" }, { name: "--design-", value: "" }])
                     : (styler ? styler.propertiesOf(context.selector) : [])
                 list = properties.filter(entry => entry.name.toLowerCase().includes(word))
@@ -414,6 +417,8 @@ Window {
                 if (isRoot) {
                     if (context.property === "--glass") {
                         values = ["on", "off"]
+                    } else if (context.property === "--logo-shape") {
+                        values = logoShapes
                     } else if (context.property.startsWith("--")) {
                         // (the color the role has now)
                         const name = context.property.slice(2)
@@ -458,6 +463,10 @@ Window {
     // a role's color in the scheme edited (the accent, the logo: in both,
     // unless the theme gives the scheme edited one of its own)
     function setRole(role, value) {
+        if (role === "logo-background") {
+            setLogo(value, logoShape === "none" ? "rounded" : logoShape, logoSize)
+            return
+        }
         if (role !== "accent" && role !== "logo") {
             setText(controller.withProperty(text, role, value, scheme))
             return
@@ -468,6 +477,48 @@ Window {
                 : controller.withProperty(text, role, value, scheme))
     }
 
+    // the app's icon: what is behind the logo, for both schemes
+    readonly property var logoShapes: ["none", "circle", "rounded", "square"]
+    readonly property string logoShape: values["logo-background"] === undefined ? "none" : values["logo-shape"] ?? "rounded"
+    readonly property int logoSize: values["logo-size"] ?? 76
+    function setLogo(background, shape, size) {
+        let theme = controller.withProperty(text, "logo-background", background, "")
+        theme = controller.withProperty(theme, "logo-shape", shape, "")
+        setText(controller.withProperty(theme, "logo-size", size + "%", ""))
+    }
+    readonly property var logoDesigns: [
+        { logo: "#d37918", background: "#191919", shape: "none" },
+        { logo: "#d37918", background: "#191919", shape: "rounded" },
+        { logo: "#ffffff", background: "#d37918", shape: "rounded" },
+        { logo: "#d37918", background: "#ffffff", shape: "circle" },
+        { logo: "#ffffff", background: "#4f6bd8", shape: "rounded" },
+        { logo: "#ffffff", background: "#8a4fd0", shape: "circle" },
+        { logo: "#191919", background: "#f2c230", shape: "rounded" },
+        { logo: "#4fe0a0", background: "#10231a", shape: "circle" }
+    ]
+    // the icon as Windows and the window show it (ImageHelper::loadLogoIcon)
+    component AppIcon: Item {
+        id: appIcon
+        property color logo
+        property color background
+        property string shape
+        property int logoSize: 76
+        height: width
+        Rectangle {
+            anchors.fill: parent
+            visible: appIcon.shape !== "none"
+            color: Qt.rgba(appIcon.background.r, appIcon.background.g, appIcon.background.b, 1)
+            radius: appIcon.shape === "circle" ? width / 2 : appIcon.shape === "rounded" ? width * 0.22 : 0
+        }
+        Image {
+            anchors.centerIn: parent
+            width: appIcon.shape === "none" ? parent.width : parent.width * appIcon.logoSize / 100
+            height: width
+            sourceSize: Qt.size(width, height)
+            source: SVGColorImage.colorize("qrc:///redesign/logo.svg").any({ "#D37918": appIcon.logo }).uri()
+        }
+    }
+
     function roleColor(role) {
         const given = values[role]
         if (given !== undefined)
@@ -476,6 +527,8 @@ Window {
             return hexOf(VLCStyle.redesign.accent)
         if (role === "logo")
             return "#d37918"
+        if (role === "logo-background")
+            return "#191919"
         return hexOf(MainCtx.paletteSample("custom", text, controller.roleGrey(role, editingDark), editingDark))
     }
 
@@ -576,7 +629,8 @@ Window {
         "text-muted": qsTr("Muted text"),
         "text-disabled": qsTr("Disabled text"),
         "accent": qsTr("Accent color"),
-        "logo": qsTr("Logo")
+        "logo": qsTr("Logo"),
+        "logo-background": qsTr("Background")
     })
     // the contrast a text needs on the background (AA: 4.5 for text, 3 for
     // what is less read)
@@ -1580,6 +1634,141 @@ Window {
                             picker.role = "tint"
                             picker.openWith(root.startColors[0])
                         }
+                    }
+                }
+
+                // the app's icon: designs to start from, its colors, what is
+                // behind the logo, and how it looks at Windows' sizes
+                Text {
+                    width: parent.width
+                    text: qsTr("Logo")
+                    color: root.c("#8f8f8f")
+                    font.family: VLCStyle.redesign.fontFamily
+                    font.pixelSize: root.px(13)
+                    horizontalAlignment: Text.AlignLeft
+                }
+                Row {
+                    spacing: root.px(16)
+                    Repeater {
+                        model: [96, 48, 32, 16]
+                        delegate: AppIcon {
+                            required property int modelData
+                            anchors.bottom: parent?.bottom
+                            width: root.px(modelData)
+                            logo: root.roleColor("logo")
+                            background: root.roleColor("logo-background")
+                            shape: root.logoShape
+                            logoSize: root.logoSize
+                        }
+                    }
+                }
+                Flow {
+                    width: parent.width
+                    spacing: root.px(8)
+                    Repeater {
+                        model: root.logoDesigns
+                        delegate: AbstractButton {
+                            id: designChip
+                            required property var modelData
+                            required property int index
+                            width: root.px(42)
+                            height: root.px(42)
+                            Accessible.name: qsTr("Logo") + " " + (index + 1)
+                            onClicked: {
+                                root.setLogo(modelData.background, modelData.shape, 76)
+                                root.setRole("logo", modelData.logo)
+                            }
+                            background: Rectangle {
+                                radius: root.px(4)
+                                color: designChip.hovered ? root.c("#292929", "#9c9c9b") : root.c("#202020", "#ababaa")
+                                border.width: designChip.visualFocus ? root.px(2) : 1
+                                border.color: designChip.visualFocus ? VLCStyle.redesign.accent : root.c("#353535", "#8e8e8d")
+                            }
+                            contentItem: Item {
+                                AppIcon {
+                                    anchors.centerIn: parent
+                                    width: root.px(28)
+                                    logo: designChip.modelData.logo
+                                    background: designChip.modelData.background
+                                    shape: designChip.modelData.shape
+                                }
+                            }
+                        }
+                    }
+                }
+                Row {
+                    spacing: root.px(8)
+                    // the shape, drawn (none: a line through it)
+                    Repeater {
+                        model: root.logoShapes
+                        delegate: AbstractButton {
+                            id: shapeChip
+                            required property string modelData
+                            checkable: false
+                            width: root.px(34)
+                            height: root.px(34)
+                            readonly property bool current: root.logoShape === modelData
+                            Accessible.role: Accessible.RadioButton
+                            Accessible.checked: current
+                            Accessible.name: modelData === "none" ? qsTr("None") : qsTr("Background") + ": " + modelData
+                            onClicked: root.setLogo(root.roleColor("logo-background"), modelData, root.logoSize)
+                            background: Rectangle {
+                                radius: root.px(4)
+                                color: shapeChip.hovered ? root.c("#292929", "#9c9c9b") : root.c("#202020", "#ababaa")
+                                border.width: shapeChip.visualFocus || shapeChip.current ? root.px(2) : 1
+                                border.color: shapeChip.visualFocus || shapeChip.current
+                                              ? VLCStyle.redesign.accent : root.c("#353535", "#8e8e8d")
+                            }
+                            contentItem: Item {
+                                Rectangle {
+                                    anchors.centerIn: parent
+                                    width: root.px(18)
+                                    height: shapeChip.modelData === "none" ? root.px(2) : width
+                                    rotation: shapeChip.modelData === "none" ? -45 : 0
+                                    radius: shapeChip.modelData === "circle" ? width / 2
+                                            : shapeChip.modelData === "rounded" ? width * 0.22 : 0
+                                    color: root.c("#969696", "#3a3a3a")
+                                }
+                            }
+                        }
+                    }
+                    ActionButton {
+                        text: qsTr("Background")
+                        onClicked: {
+                            picker.role = "logo-background"
+                            picker.openWith(root.qtColor(root.roleColor("logo-background")))
+                        }
+                    }
+                }
+                Item {
+                    width: parent.width
+                    height: root.px(24)
+                    visible: root.logoShape !== "none"
+                    Text {
+                        id: logoSizeLabel
+                        anchors.left: parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Size")
+                        color: root.c("#eaeaea")
+                        font.family: VLCStyle.redesign.fontFamily
+                        font.pixelSize: root.px(13)
+                    }
+                    SettingsSlider {
+                        id: logoSizeSlider
+                        anchors.left: logoSizeLabel.right
+                        anchors.leftMargin: root.px(12)
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        from: 40
+                        to: 85
+                        stepSize: 1
+                        Accessible.name: logoSizeLabel.text
+                        Binding on value {
+                            value: root.logoSize
+                            when: !logoSizeSlider.pressed
+                            restoreMode: Binding.RestoreNone
+                        }
+                        onMoved: root.setLogo(root.roleColor("logo-background"), root.logoShape, Math.round(value))
                     }
                 }
 

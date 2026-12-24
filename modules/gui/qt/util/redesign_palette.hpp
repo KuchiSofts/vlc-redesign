@@ -89,10 +89,23 @@ struct ElementRule
     bool scoped = false;
 };
 
+// The app's icon: a background behind the logo (--logo-background, a color;
+// --logo-shape: none, circle, rounded or square; --logo-size: the logo in
+// it, in percent). One for both schemes.
+struct IconTile
+{
+    QColor background;
+    QString shape;
+    int size = 76;
+};
+constexpr int minLogoSize = 40;
+constexpr int maxLogoSize = 85;
+
 struct Theme
 {
     Scheme dark;
     Scheme light;
+    IconTile tile;
     // the element rules of each scheme (one outside an @media: in both)
     QList<ElementRule> darkElements;
     QList<ElementRule> lightElements;
@@ -100,7 +113,7 @@ struct Theme
     bool glass = false;
 
     // (its colors: the elements and the glass apart)
-    bool isEmpty() const { return dark.isEmpty() && light.isEmpty(); }
+    bool isEmpty() const { return dark.isEmpty() && light.isEmpty() && !tile.background.isValid(); }
     bool hasElements() const { return !darkElements.isEmpty() || !lightElements.isEmpty(); }
 };
 
@@ -132,6 +145,10 @@ QColor apply(const QColor &color, const Tint &tint);
 // own; a grey of the design between the roles given in between them;
 // anything else (and black and white unless named) as it is; alpha kept
 QColor apply(const QColor &color, const Scheme &scheme);
+
+// The app's icon of a theme as extras/juxtopposed/updater/logo-icons.c reads
+// it: "rrggbb", "rrggbb-rrggbb-r76", or nothing for the design's own
+QString iconLook(const Theme &theme);
 
 // A theme from its text: :root (both schemes), :root.dark / :root.light, or
 // @media (prefers-color-scheme: dark|light) { :root { } }; properties

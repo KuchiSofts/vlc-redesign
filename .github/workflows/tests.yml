@@ -67,6 +67,14 @@ jobs:
           ./winvlc-profile.exe
           exit $LASTEXITCODE
 
+      - name: The looks of the app's icon
+        shell: pwsh
+        run: |
+          gcc -municode -O1 -Wall -static extras/juxtopposed/updater/logo-icons-test.c -o logo-icons-test.exe -ladvapi32 -lshell32 -lole32 -luuid -lwindowscodecs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./logo-icons-test.exe share/icons/vlc.ico "$env:RUNNER_TEMP/logo.ico"
+          exit $LASTEXITCODE
+
       # the signed checksums of the latest release must be good with the key
       # the app carries, and a changed copy (one byte) must not
       - name: Check signatures

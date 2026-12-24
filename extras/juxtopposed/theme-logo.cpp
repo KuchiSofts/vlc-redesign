@@ -31,6 +31,23 @@ int main()
 
     CHECK(!parse(QStringLiteral(":root { --accent: #6366f1; }")).dark.logo.isValid());
 
+    // the app's icon: logo-icons.c reads this very text
+    const auto look = [](const char *properties) {
+        return iconLook(parse(QStringLiteral(":root { %1 }").arg(QLatin1String(properties))));
+    };
+    CHECK(look("") == QString());
+    CHECK(look("--logo: #d37918;") == QString());
+    CHECK(look("--logo: #6366f1;") == QLatin1String("6366f1"));
+    CHECK(look("--logo-background: #191919;") == QLatin1String("d37918-191919-r76"));
+    CHECK(look("--logo: #fff; --logo-background: #6366f1; --logo-shape: circle; --logo-size: 50%;")
+          == QLatin1String("ffffff-6366f1-c50"));
+    CHECK(look("--logo-background: #191919; --logo-shape: none;") == QString());
+    // (out of range or unknown: left out, and said)
+    QList<Issue> issues;
+    const Theme bad = parse(QStringLiteral(":root { --logo-background: #191919; --logo-size: 99%; --logo-shape: star; }"),
+                            &issues);
+    CHECK(iconLook(bad) == QLatin1String("d37918-191919-r76") && issues.size() == 2);
+
     if (!failures)
         std::puts("theme-logo: ok");
     return failures ? 1 : 0;

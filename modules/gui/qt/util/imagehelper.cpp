@@ -89,13 +89,18 @@ QImage ImageHelper::loadSvgToImage(const QString &path, const QSize &size)
     return image;
 }
 
-QIcon ImageHelper::loadLogoIcon(const QColor &color)
+QIcon ImageHelper::loadLogoIcon(const QString &look)
 {
     QIcon icon;
+    // ("rrggbb" or "rrggbb-rrggbb-r64", drawn as logo-icons.c does)
+    const QStringList parts = look.split(QLatin1Char('-'));
+    const bool tile = parts.size() == 3 && parts[2].size() == 3;
+    const QChar shape = tile ? parts[2].at(0) : QChar();
+    const double part = tile ? parts[2].mid(1).toInt() / 100. : 1.;
     QFile file(QStringLiteral(":/logo/vlc.svg"));
     if (!file.open(QFile::ReadOnly))
         return icon;
-    const QByteArray svg = file.readAll().replace("#D37918", color.name(QColor::HexRgb).toLatin1());
+    const QByteArray svg = file.readAll().replace("#D37918", QByteArray("#") + parts[0].toLatin1());
     for (const int side : {16, 20, 24, 32, 40, 48, 64, 128, 256})
     {
         const auto svgHandler = QScopedPointer<QImageIOHandler>(createSvgImageIOHandler());
@@ -104,10 +109,25 @@ QIcon ImageHelper::loadLogoIcon(const QColor &color)
         if (!svgHandler || !buffer.open(QBuffer::ReadOnly))
             break;
         svgHandler->setDevice(&buffer);
-        svgHandler->setOption(QImageIOHandler::ScaledSize, QSize(side, side));
+        svgHandler->setOption(QImageIOHandler::ScaledSize, QSize(qRound(side * part), qRound(side * part)));
         QImage image;
-        if (svgHandler->canRead() && svgHandler->read(&image))
-            icon.addPixmap(QPixmap::fromImage(image));
+        if (!svgHandler->canRead() || !svgHandler->read(&image))
+            continue;
+        if (tile)
+        {
+            QImage whole(side, side, QImage::Format_ARGB32_Premultiplied);
+            whole.fill(Qt::transparent);
+            QPainter painter(&whole);
+            painter.setRenderHint(QPainter::Antialiasing);
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(QColor(QLatin1Char('#') + parts[1]));
+            const double radius = shape == QLatin1Char('c') ? side / 2. : shape == QLatin1Char('r') ? side * .22 : 0;
+            painter.drawRoundedRect(QRectF(0, 0, side, side), radius, radius);
+            painter.drawImage(QPointF((side - image.width()) / 2., (side - image.height()) / 2.), image);
+            painter.end();
+            image = whole;
+        }
+        icon.addPixmap(QPixmap::fromImage(image));
     }
     return icon;
 }

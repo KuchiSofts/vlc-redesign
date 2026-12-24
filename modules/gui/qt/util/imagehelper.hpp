@@ -38,9 +38,9 @@ public:
      * image when it cannot */
     static QImage loadSvgToImage(const QString& path, const QSize& size);
 
-    /* the app's icon with the logo in this color, at the sizes the system
-     * asks for */
-    static QIcon loadLogoIcon(const QColor& color);
+    /* the app's icon in this look (RedesignPalette::iconLook), at the sizes
+     * the system asks for */
+    static QIcon loadLogoIcon(const QString& look);
 
     static class QImageIOHandler* createSvgImageIOHandler();
 };

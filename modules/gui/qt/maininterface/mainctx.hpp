@@ -905,7 +905,7 @@ protected:
     // the logo's color in the theme saved, in the app's icon and the
     // system's ones (asked: the user chose it now)
     void updateLogoIcon(const QString &choice, const QString &theme, bool asked);
-    QColor m_logoIconColor;
+    QString m_logoIconLook;
     bool m_paletteRulesOff = false;
     bool m_paletteRulesPreview = false;
     bool m_paletteGuardArmed = false;

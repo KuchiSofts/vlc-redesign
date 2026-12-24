@@ -145,7 +145,8 @@ QIcon ImageHelper::loadLogoIcon(const QString &look)
 
 bool ImageHelper::isRaster(const QImageReader &reader)
 {
-    static const QList<QByteArray> formats = { "png", "jpg", "jpeg", "webp", "gif", "bmp", "ico" };
+    static const QList<QByteArray> formats = { "png", "jpg", "jpeg", "webp", "gif", "bmp", "ico",
+                                               "avif", "heic", "heif", "tif", "tiff" };
     return reader.fileName().startsWith(QLatin1String(":/")) || formats.contains(reader.format().toLower());
 }
 

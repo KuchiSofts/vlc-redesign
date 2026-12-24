@@ -30,7 +30,10 @@
 #  define WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY 4
 # endif
 #elif defined(QT_HAS_LIBCURL)
+# include <cstdlib>
 # include <curl/curl.h>
+// (vlc_network.h, of libvlccore; said here for the test, which has its own)
+extern "C" char* vlc_getProxyUrl(const char* url);
 # if defined(__linux__) && !defined(__ANDROID__)
 #  include <unistd.h>
 #  include "../../../misc/ca_bundle.h"
@@ -670,6 +673,33 @@ const char* systemCaFile()
 #endif
 }
 
+// The proxy to an address, as the core finds it for streams: of VLC's
+// settings, else of the system. Empty: none, or the environment's, which
+// libcurl knows itself. It may hold a password: never to be logged.
+QByteArray proxyOf(const QUrl& url)
+{
+    // the server alone: on Linux it goes on the command line of a program,
+    // and an address may hold a login or a token
+    const QByteArray origin = url.toEncoded(QUrl::RemoveUserInfo | QUrl::RemovePath | QUrl::RemoveQuery
+                                            | QUrl::RemoveFragment);
+    const std::unique_ptr<char, decltype(&std::free)> found(vlc_getProxyUrl(origin.constData()), &std::free);
+    // (libproxy names them all, "http://a:80 direct://")
+    QByteArray proxy = QByteArray(found.get()).trimmed();
+    if (const qsizetype end = proxy.indexOf(' '); end >= 0)
+        proxy.truncate(end);
+    // the core knows http_proxy alone: the environment's own for HTTPS first
+    if (url.scheme() == QLatin1String("https") && proxy == qgetenv("http_proxy"))
+        for (const char* name : { "https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY" })
+            if (!qEnvironmentVariableIsEmpty(name))
+                return {};
+    if (proxy.startsWith("direct://"))
+        return {};
+    // (libcurl takes "socks" for SOCKS 4)
+    if (proxy.startsWith("socks://"))
+        proxy.replace(0, 5, "socks5h");
+    return proxy;
+}
+
 int curlProgress(void* opaque, curl_off_t dltotal, curl_off_t, curl_off_t, curl_off_t)
 {
     auto* t = static_cast<CurlTransfer*>(opaque);
@@ -723,6 +753,8 @@ HttpResponse performHop(const HttpRequest& request, RequestState& state, const Q
         curl_easy_setopt(curl, CURLOPT_PASSWORD, password.constData());
     }
     curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
+    if (const QByteArray proxy = proxyOf(url); !proxy.isEmpty())
+        curl_easy_setopt(curl, CURLOPT_PROXY, proxy.constData());
     if (const char* ca = systemCaFile()) {
         curl_easy_setopt(curl, CURLOPT_CAINFO, ca);
         // (an HTTPS proxy of the environment is checked against a file of

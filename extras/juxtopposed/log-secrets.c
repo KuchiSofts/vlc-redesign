@@ -77,6 +77,8 @@ static void Logins(void)
     Check(" (path: \\\\tester:made-up-pw@127.0.0.1:8093\\clip.wav)", " (path: \\\\*@127.0.0.1:8093\\clip.wav)");
     Check("Successfully opened smb://WORK\\tester:made-up-pw@nas/films/a.mkv",
           "Successfully opened smb://*@nas/films/a.mkv");
+    Check("proxy: http://tester:made-up-pw@proxy.example:3128", "proxy: http://*@proxy.example:3128");
+    Gone("proxy: tester:made-up-pw@proxy.example:3128", "made-up-pw");
     Check("try https://made-up-token@example.com/list.m3u", "try https://*@example.com/list.m3u");
     Check("path `made-up-token@example.com/list.m3u'", "path `*@example.com/list.m3u'");
     Check("proxy: http://tester:pw@[::1]:3128/ and ftp://a:b@h", "proxy: http://*@[::1]:3128/ and ftp://*@h");

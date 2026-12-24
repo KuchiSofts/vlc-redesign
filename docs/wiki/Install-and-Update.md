@@ -326,8 +326,8 @@ updates** in **⋯ → About VLC**. When one is out, a card offers it:
   Redesign where you were.
 - **Download** (a portable copy with no small update to take): opens the release page.
 
-Only HTTPS files from GitHub are used, downloads follow Windows' proxy settings, and each step gives up after
-30 seconds without data. Running a newer installer by hand works too: it closes a running VLC Redesign politely and
+Only HTTPS files from GitHub are used, downloads follow the system's proxy settings (on macOS and Linux the proxy of
+VLC's settings first), and each step gives up after 30 seconds without data. Running a newer installer by hand works too: it closes a running VLC Redesign politely and
 opens it again afterwards.
 
 | Your copy | How it updates |

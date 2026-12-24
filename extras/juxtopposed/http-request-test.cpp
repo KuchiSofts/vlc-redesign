@@ -43,6 +43,18 @@
 
 #ifdef _WIN32
 # include <windows.h>
+#else
+# include <cstdlib>
+# include <cstring>
+// libvlccore's, here: the proxy of the settings, and what it was asked for
+static QByteArray proxySetting, proxyAsked;
+extern "C" char *vlc_getProxyUrl(const char *url)
+{
+    if (proxySetting.isEmpty()) // (not written then: several threads ask)
+        return nullptr;
+    proxyAsked = url;
+    return strdup(proxySetting.constData());
+}
 #endif
 
 static int checks = 0;
@@ -344,6 +356,36 @@ static void testHeaders(const Servers &s)
     CHECK(r.status == 206 && r.header("Content-Range") == "bytes 134464-199999/200000" && r.body.size() == 65536
           && quint8(r.body.at(0)) == quint8((7 * 134464 + 3) & 255));
 }
+
+#ifndef _WIN32
+static void testProxy(const Servers &s)
+{
+    // The proxy of VLC's settings, with its password (the test server
+    // answers for any host); asked for by the server alone
+    HttpRequest request;
+    request.url = QUrl(QStringLiteral("http://nowhere.invalid:81/echo?token=SECRET"));
+    proxySetting = "http://me:pw@127.0.0.1:" + QByteArray::number(QUrl(s.url(s.first, "/")).port()) + " direct://";
+    HttpResponse r = httpRequestSync(request);
+    const QJsonObject seen = QJsonDocument::fromJson(r.body).object();
+    CHECK(r.status == 200 && seen["path"].toString() == QLatin1String("http://nowhere.invalid:81/echo?token=SECRET"));
+    CHECK(seen["headers"].toObject()["Proxy-Authorization"].toString() == QLatin1String("Basic bWU6cHc="));
+    CHECK(proxyAsked == "http://nowhere.invalid:81");
+    // one that doesn't answer: an error, without the password
+    proxySetting = "http://me:pw@127.0.0.1:1";
+    r = httpRequestSync(request);
+    CHECK(r.status == 0 && !r.error.isEmpty() && !r.error.contains(QLatin1String("pw")));
+    // HTTPS: the environment's own proxy, not its http_proxy
+    qputenv("http_proxy", proxySetting);
+    qputenv("https_proxy", "http://127.0.0.1:" + QByteArray::number(QUrl(s.url(s.first, "/")).port()));
+    request.url = QUrl(QStringLiteral("https://nowhere.invalid/echo"));
+    const QString refused = r.error;
+    r = httpRequestSync(request);
+    CHECK(!r.error.isEmpty() && r.error != refused);
+    qunsetenv("http_proxy");
+    qunsetenv("https_proxy");
+    proxySetting.clear();
+}
+#endif
 
 static void testBounds(const Servers &s)
 {
@@ -675,6 +717,9 @@ int main(int argc, char **argv)
         {
             testRedirects(servers);
             testHeaders(servers);
+#ifndef _WIN32
+            testProxy(servers);
+#endif
             testBounds(servers);
             testStress(servers);
         }

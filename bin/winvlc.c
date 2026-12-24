@@ -750,9 +750,11 @@ static DWORD AdoptProfile(const wchar_t *from, const wchar_t *was, const wchar_t
  * copy with a "standalone" file in its profile keeps to itself.
  * The copy installed for everyone takes over its own former profile first,
  * the one Setup set aside, for each user who started it (see MayAdopt).
- * TRUE when this copy has settings then. */
-static BOOL CarryOverSettings(void)
+ * TRUE when this copy has settings then. When it could not take them over:
+ * the error, and the folder they are in (else ""). */
+static BOOL CarryOverSettings(DWORD *error, wchar_t *kept)
 {
+    kept[0] = L'\0';
     wchar_t profile[MAX_PATH], path[MAX_PATH], app[MAX_PATH] = L"";
     if (!ProfileDir(profile, MAX_PATH) || ExistsIn(profile, L"standalone"))
         return FALSE;
@@ -787,18 +789,20 @@ static BOOL CarryOverSettings(void)
     {
         /* (one start at a time; one that waited finds it done) */
         HANDLE mutex = CreateMutexW(NULL, FALSE, L"VLC Redesign adopts a profile");
-        const DWORD wait = mutex != NULL ? WaitForSingleObject(mutex, 60000) : WAIT_FAILED;
+        const DWORD wait = mutex != NULL ? WaitForSingleObject(mutex, INFINITE) : WAIT_FAILED;
         if (wait == WAIT_OBJECT_0 || wait == WAIT_ABANDONED)
         {
             if (!HasSettings(profile) && !ExistsIn(profile, L"ml\\ml.db"))
             {
                 const BOOL may = RetiredProfile(last, from) && MayAdopt(app, from);
-                const DWORD error = AdoptProfile(may ? from : NULL, last, profile);
-                if (error == ERROR_SUCCESS)
+                *error = AdoptProfile(may ? from : NULL, last, profile);
+                if (*error == ERROR_SUCCESS)
                     RegDeleteValueW(key, last);
+                else if (may)
+                    CopyPath(kept, MAX_PATH, from);
                 /* (not the settings of another copy then: this one's come at
                  * a later start) */
-                retired = may || error != ERROR_FILE_NOT_FOUND;
+                retired = may || *error != ERROR_FILE_NOT_FOUND;
             }
             ReleaseMutex(mutex);
         }
@@ -938,10 +942,13 @@ int WINAPI WinMain( HINSTANCE hInstance, HINSTANCE hPrevInstance,
         return 0;
     }
     /* The installer too, when it set the profile of this copy aside: what a
-     * first start does with it. 1: this user has no settings after it */
+     * first start does with it, and that one tells an error. 1: this user has
+     * no settings after it */
     if (argc == 2 && wcscmp (wargv[1], L"--adopt-profile") == 0)
     {
-        const BOOL settings = CarryOverSettings ();
+        DWORD error;
+        wchar_t kept[MAX_PATH];
+        const BOOL settings = CarryOverSettings (&error, kept);
         LocalFree (wargv);
         return settings ? 0 : 1;
     }
@@ -1003,7 +1010,23 @@ int WINAPI WinMain( HINSTANCE hInstance, HINSTANCE hPrevInstance,
     _setmode( _fileno( stdin ), _O_BINARY ); /* Needed for pipes */
 
     /* (before the language: it is one of the settings) */
-    CarryOverSettings();
+    DWORD carry_error;
+    wchar_t kept[MAX_PATH];
+    CarryOverSettings(&carry_error, kept);
+    if (kept[0] != L'\0')
+    {
+        /* (in Windows' own words) */
+        wchar_t *message = NULL;
+        FormatMessageW(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+                       NULL, carry_error, 0, (wchar_t *)&message, 0, NULL);
+        char *heading = message != NULL ? FromWide(message) : NULL;
+        char *folder = FromWide(kept);
+        RedesignMessageBoxUtf8("VLC Redesign", heading != NULL ? heading : "", folder != NULL ? folder : "",
+                               _("Close"), NULL);
+        free(folder);
+        free(heading);
+        LocalFree(message);
+    }
 
     /* */
     if (!lang)

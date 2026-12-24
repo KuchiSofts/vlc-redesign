@@ -209,7 +209,8 @@ static void Protect(const wchar_t *name, const wchar_t *rights)
 }
 
 /* The first start of the copy in new\, the one of everyone, whose portable\
- * Setup set aside: the mark the user's own in %APPDATA% has then */
+ * Setup set aside: the mark the user's own in %APPDATA% has then, "" for
+ * none, NULL for none and an error told */
 static void Adopts(const char *what, const char *wanted, BOOL protected)
 {
     wchar_t self[MAX_PATH], copy[MAX_PATH], command[MAX_PATH + 16], path[MAX_PATH];
@@ -241,7 +242,7 @@ static void Adopts(const char *what, const char *wanted, BOOL protected)
     }
     Path(path, L"new\\portable-shared\\vlcrc");
     const BOOL kept = GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES;
-    const BOOL good = code == (wanted[0] == '\0') && strcmp(got, wanted) == 0 && kept;
+    const BOOL good = code == (wanted == NULL ? 4 : wanted[0] == '\0') && strcmp(got, wanted ? wanted : "") == 0 && kept;
     printf("%s: %s: \"%s\"%s, exit code %lu\n", good ? "ok" : "FAIL", what, got, kept ? "" : ", the one set aside is gone", code);
     failed += !good;
 }
@@ -310,7 +311,11 @@ int wmain(int argc, wchar_t **argv)
         if (RegOverridePredefKey(HKEY_CURRENT_USER, user) != ERROR_SUCCESS
          || RegOverridePredefKey(HKEY_LOCAL_MACHINE, machine) != ERROR_SUCCESS)
             return 3;
-        return CarryOverSettings() ? 0 : 1;
+        DWORD error;
+        wchar_t kept[MAX_PATH];
+        /* (4: what VLC tells, with an error and a folder) */
+        return CarryOverSettings(&error, kept) ? 0 : kept[0] == L'\0' ? 1
+             : error != ERROR_SUCCESS && ExistsIn(kept, L"vlcrc") ? 4 : 5;
     }
 
     wchar_t temp[MAX_PATH], folder[MAX_PATH], name[64];
@@ -477,7 +482,7 @@ int wmain(int argc, wchar_t **argv)
     open = CreateFileW(library, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
     if (open == INVALID_HANDLE_VALUE)
         return 2;
-    Adopts("a whole copy with a file that is held", "", FALSE);
+    Adopts("a whole copy with a file that is held", NULL, FALSE);
     Holds("its library", L"appdata\\VLC Redesign.ready\\ml\\ml.db", "ready");
     Holds("the profile's own", L"appdata\\VLC Redesign\\ml", NULL);
     Holds("chosen in Setup", L"appdata\\VLC Redesign\\language", "en");
@@ -535,7 +540,7 @@ int wmain(int argc, wchar_t **argv)
     open = CreateFileW(library, GENERIC_READ, 0, NULL, OPEN_EXISTING, 0, NULL);
     if (open == INVALID_HANDLE_VALUE)
         return 2;
-    Adopts("a file that is locked", "", FALSE);
+    Adopts("a file that is locked", NULL, FALSE);
     Holds("its library", L"appdata\\VLC Redesign\\ml\\ml.db", NULL);
     Holds("the part copied", L"appdata\\VLC Redesign.new", NULL);
     Noted("the same", TRUE);

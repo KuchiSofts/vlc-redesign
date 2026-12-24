@@ -164,6 +164,8 @@ struct ManualBackend
     };
 
     std::vector<ItemPtr> items;
+    //rows counted by the source that it can't load
+    size_t missing = 0;
     std::deque<Task> pending;
     //every request issued since the last call to clearHistory
     std::vector<Request> history;
@@ -219,7 +221,7 @@ struct ManualBackend
         switch (task.req.type)
         {
         case Type::Count:
-            task.countCb(task.req.id, items.size());
+            task.countCb(task.req.id, items.size() + missing);
             break;
         case Type::Load:
         {
@@ -230,7 +232,7 @@ struct ManualBackend
         case Type::CountAndLoad:
         {
             auto data = slice(task.req.offset, task.req.limit);
-            task.countAndLoadCb(task.req.id, items.size(), data);
+            task.countAndLoadCb(task.req.id, items.size() + missing, data);
             break;
         }
         }
@@ -768,6 +770,52 @@ private slots:
         for (const ManualBackend::Request& req : m.backend().history)
             QVERIFY2(req.offset >= 50,
                      qPrintable(QString("requested %1 items at offset %2").arg(req.limit).arg(req.offset)));
+    }
+
+    //rows removed from the source before they are loaded must leave the model,
+    //and must not be fetched in a loop
+    void testUnloadedRowsRemoved()
+    {
+        ManualModel m;
+        QVERIFY(initModel(m, 50, 20, 0));
+        QCOMPARE(m.getLoadedCount(), 20u);
+
+        m.backend().setItems(0);
+        for (int i = 0; i < 20; ++i)
+            m.backend().items.push_back(std::make_shared<Item>(i));
+        idAt(m, 45);
+        QVERIFY(m.backend().runAll());
+        QCOMPARE(m.getCount(), 20u);
+
+        //the source becomes empty
+        m.backend().setItems(50);
+        m.invalidateCache();
+        QVERIFY(m.backend().runAll());
+        QCOMPARE(m.getCount(), 50u);
+        m.backend().setItems(0);
+        idAt(m, 45);
+        QVERIFY(m.backend().runAll());
+        QCOMPARE(m.getCount(), 0u);
+        idAt(m, 0);
+        QVERIFY(m.backend().pending.empty());
+    }
+
+    //a source that counts more rows than it can load must not be asked in a loop
+    void testCountStaysWrong()
+    {
+        ManualModel m;
+        m.backend().missing = 30;
+        QVERIFY(initModel(m, 20, 20, 0));
+        idAt(m, 45);
+        QVERIFY(m.backend().runAll());
+        QCOMPARE(m.getCount(), 50u);
+
+        //nor when nothing can be loaded
+        ManualModel empty;
+        empty.backend().missing = 30;
+        QVERIFY(initModel(empty, 0, 20, 0));
+        idAt(empty, 25);
+        QVERIFY(empty.backend().runAll());
     }
 
     //the view may change the limit while it is notified of an offset change

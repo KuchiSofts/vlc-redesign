@@ -754,6 +754,15 @@ void ListCache<T>::asyncFetchMore()
             m_appendTask = 0;
             if (m_maxReferedIndex > m_cachedData->loadedCount)
             {
+                if (list.empty())
+                {
+                    //rows not loaded are gone from the source: count them again.
+                    //the missing rows are not referred anymore, so a count that
+                    //stays wrong doesn't fetch them in a loop
+                    m_maxReferedIndex = m_cachedData->loadedCount;
+                    invalidate();
+                    return;
+                }
                 asyncFetchMore();
             }
         });

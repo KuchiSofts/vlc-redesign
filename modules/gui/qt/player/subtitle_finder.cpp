@@ -523,13 +523,20 @@ void SubtitleFinder::selectAdded()
     }
 }
 
+// The track of a local file (the player is locked): added by the finder (its
+// URL), or by the media library (a file linked to the media: VLC's MRL, which
+// escapes more)
+static const struct vlc_player_track *trackOfFile(vlc_player_t *player, const QString &file)
+{
+    const struct vlc_player_track *track =
+        trackOf(player, mrlHash(QUrl::fromLocalFile(file).toString(QUrl::FullyEncoded)));
+    return track ? track : trackOf(player, mrlHash(fileMrl(file)));
+}
+
 bool SubtitleFinder::hasTrackOf(const QString &file) const
 {
-    // added by the finder (its URL), or by the media library (a file linked
-    // to the media: VLC's MRL, which escapes more)
     vlc_player_locker lock{ m_intf->p_player };
-    return trackOf(m_intf->p_player, mrlHash(QUrl::fromLocalFile(file).toString(QUrl::FullyEncoded)))
-        || trackOf(m_intf->p_player, mrlHash(fileMrl(file)));
+    return trackOfFile(m_intf->p_player, file) != nullptr;
 }
 
 bool SubtitleFinder::supported() const
@@ -1111,6 +1118,7 @@ void SubtitleFinder::ensureSecondary(const QString &primaryHash)
     const QString secondary = m_preferences->secondary();
     if (!m_preferences->showBoth() || secondary.isEmpty())
         return;
+    const QString file = folderSubtitle(secondary);
     vlc_player_t *player = m_intf->p_player;
     bool found = false;
     vlc_player_Lock(player);
@@ -1125,15 +1133,20 @@ void SubtitleFinder::ensureSecondary(const QString &primaryHash)
             selectAlongside(player, track, trackOf(player, primaryHash));
         }
     }
+    // the folder's file, listed already with no language ("Hebrew.srt")
+    if (const struct vlc_player_track *track = found || file.isEmpty() ? nullptr : trackOfFile(player, file))
+    {
+        found = true;
+        selectAlongside(player, track, trackOf(player, primaryHash));
+    }
     vlc_player_Unlock(player);
     if (found)
         return;
-    const QString file = folderSubtitle(secondary);
     // (not one on its way, added just before)
     const QString hash = mrlHash(QUrl::fromLocalFile(file).toString(QUrl::FullyEncoded));
     const bool added = std::any_of(m_added.cbegin(), m_added.cend(),
                                    [&hash](const AddedFile &other) { return other.hash == hash; });
-    if (!added && !file.isEmpty() && !hasTrackOf(file))
+    if (!added && !file.isEmpty())
     {
         attachFolderFile(file, true);
         return;

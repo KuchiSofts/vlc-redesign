@@ -2059,6 +2059,19 @@ void testWrongAnswers(const QString& dir, const QString& fixtures)
             CHECK(tv.status(id).value(QLatin1String("error")).toString().isEmpty());
             CHECK(rowError() == QLatin1String("the guide could not be read"));
         }
+        // (a guide file of the user's own beside it: not the server's error)
+        const QString mine = tv.dir + QStringLiteral("/mine.xml");
+        CHECK(writeFile(mine, guide));
+        tv.ask(updateOf(id.toLatin1().constData(), { { QStringLiteral("kind"), QLatin1String(kind) },
+                                                     { QStringLiteral("server"), QStringLiteral("http://tv.example.com") },
+                                                     { QStringLiteral("username"), QStringLiteral("me") },
+                                                     { QStringLiteral("epg"), QJsonArray { QUrl::fromLocalFile(mine).toString() } } }));
+        CHECK(waitFor([&]() { return tv.status(id).value(QLatin1String("guides")).toArray().size() == 2 && idle(tv, id); }));
+        refresh(tv, id, QString());
+        QStringList errors;
+        for (const QJsonValue& v : tv.status(id).value(QLatin1String("guides")).toArray())
+            errors << v.toObject().value(QLatin1String("error")).toString();
+        CHECK(errors.count(QString()) == 1 && errors.count(QStringLiteral("the guide could not be read")) == 1);
         // (said once, without an address)
         const QStringList said = host.logs().filter(QStringLiteral("Live TV: %1 gave no guide").arg(QLatin1String(kind)));
         CHECK(said.size() == 1 && !said.value(0).contains(QLatin1String("example")));

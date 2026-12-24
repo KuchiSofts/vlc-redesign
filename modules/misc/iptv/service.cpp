@@ -1789,7 +1789,7 @@ void Service::loadGuides(bool download, const QStringList& onlySources, bool for
                 if (std::none_of(wanted.cbegin(), wanted.cend(), [&](const Wanted& w) { return w.url == url; }))
                     // (the guide of the server itself, not one the user added)
                 {
-                    const bool own = QUrl(url).isLocalFile();
+                    const bool own = url == QUrl::fromLocalFile(sourceDir(s.id) + QStringLiteral("/guide.xml")).toString(QUrl::FullyEncoded);
                     wanted.append({ url, s.id, own ? refreshHoursOf(s.kind, m_refreshHours) : m_refreshHours,
                                     own ? state.guideError : QString() });
                 }

@@ -2186,6 +2186,8 @@ QByteArray subtitleOf(const QByteArray &download, const Result &result, const QS
         const QList<QPair<QString, QByteArray>> files = unzip(data);
         const QString video = simplified(QFileInfo(videoName).completeBaseName());
         double best = -1.;
+        int subtitles = 0;
+        QPair<QString, QByteArray> lone;
         data.clear();
         for (const auto &file : files)
         {
@@ -2196,6 +2198,8 @@ QByteArray subtitleOf(const QByteArray &download, const Result &result, const QS
             if (file.first.endsWith(QLatin1String(".txt"), Qt::CaseInsensitive)
                 && subtitlecues::parse(std::string(file.second.constData(), size_t(file.second.size()))).empty())
                 continue;
+            if (++subtitles == 1)
+                lone = file;
             const QString entry = simplified(QFileInfo(file.first).completeBaseName());
             const double score = archiveEntryScore(file.first, entry, video, validUtf8(file.second),
                                                    file.second.size(), season, episode);
@@ -2205,6 +2209,12 @@ QByteArray subtitleOf(const QByteArray &download, const Result &result, const QS
                 data = file.second;
                 name = file.first;
             }
+        }
+        // (the only one there: the one chosen, whatever number its name has)
+        if (subtitles == 1)
+        {
+            name = lone.first;
+            data = lone.second;
         }
         if (data.isEmpty())
         {

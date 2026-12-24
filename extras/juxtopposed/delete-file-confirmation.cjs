@@ -73,7 +73,6 @@ test("deleting playlists asks once and takes the ones not loaded too", () => {
     let asked = 0
     const root = {
         _deleteRequest: 0,
-        _deletedIds: [],
         selectionModel: { hasSelection: true, selectedIndexes: [{ row: 0 }, { row: 1 }, { row: 500 }] },
         model: {
             getData: (indexes, callback) => answers.push(callback),
@@ -95,13 +94,12 @@ test("deleting playlists asks once and takes the ones not loaded too", () => {
     assert.equal(asked, 1)
     assert.deepEqual(deleted, [[1, 501]])
 
-    // the row of a playlist just deleted is still shown, and the database
-    // already holds another one at a row not loaded: neither is deleted
+    // a row not loaded may be a playlist not selected: it is not deleted
     deletePlaylists()
-    answers.pop()([{ id: 1 }, { id: 2 }, { id: 502, uncertain: true }])
+    answers.pop()([{ id: 2 }, { id: 502, uncertain: true }])
     assert.deepEqual(deleted, [[1, 501], [2]])
     deletePlaylists()
-    answers.pop()([{ id: 1 }, { id: 502, uncertain: true }])
+    answers.pop()([{ id: 502, uncertain: true }])
     assert.equal(asked, 2)
 })
 

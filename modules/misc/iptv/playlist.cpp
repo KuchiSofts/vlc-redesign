@@ -12,6 +12,7 @@
 #include <QLocale>
 #include <QRegularExpression>
 #include <QSet>
+#include <QTimeZone>
 #include <QUrl>
 #include <QUrlQuery>
 
@@ -506,7 +507,10 @@ QString catchupUrl(const Channel& channel, const QDateTime& start, int durationS
         const QString user = parts.at(parts.size() - 3);
         const QString pass = parts.at(parts.size() - 2);
         // in the provider's local time: Xtream panels take the server's zone
-        const QDateTime local = start.toUTC().addSecs(channel.timeOffsetSecs);
+        // (at the programme's start: the hour may have changed since)
+        // (an empty name would be this computer's zone)
+        const QTimeZone zone = channel.timeZone.isEmpty() ? QTimeZone() : QTimeZone(channel.timeZone);
+        const QDateTime local = start.toUTC().addSecs(zone.isValid() ? zone.offsetFromUtc(start) : channel.timeOffsetSecs);
         // (all at once: one after the other, the minutes went into the "%2B" of a password;
         // counted in qint64: near INT_MAX they overflowed)
         url.setPath(QStringLiteral("/timeshift/%1/%2/%3/%4/%5.ts")

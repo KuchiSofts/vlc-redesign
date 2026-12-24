@@ -51,7 +51,9 @@ struct Channel
     CatchupMode catchup = CatchupMode::None;
     int catchupDays = 0;
     QString catchupSource;
-    // Xtream Codes: the server's offset from UTC, for its timeshift addresses
+    // Xtream Codes: the server's time zone, for its timeshift addresses
+    // ("Europe/London", empty when unknown), and its offset from UTC now
+    QByteArray timeZone;
     int timeOffsetSecs = 0;
     // options VLC needs for this stream (#EXTVLCOPT, http-user-agent...)
     QStringList options;

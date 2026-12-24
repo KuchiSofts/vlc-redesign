@@ -289,6 +289,26 @@ int main(int argc, char** argv)
         CHECK(catchupUrl(live[0], start, 3600, now)
               == "http://panel.example:8080/timeshift/me/p%40ss/60/2026-10-25:21-00/101.ts");
     }
+    // the archive across a change of the hour: the server's time zone at the
+    // programme's start; the offset of now without a zone, or with one its
+    // clock does not follow
+    {
+        const auto archive = [&](const QByteArray& zone, const QByteArray& clock) {
+            const AccountInfo at = parseAccountInfo(R"({"user_info":{"auth":1},"server_info":{"timezone":")" + zone
+                + R"(","timestamp_now":)" + QByteArray::number(utc(2026, 10, 25, 18, 0)) + R"(,"time_now":")" + clock + "\"}}");
+            const auto streams = parseLiveStreams(R"([{"stream_id":1,"name":"One","tv_archive":1,"tv_archive_duration":5}])",
+                                                  fromLink, categories, at);
+            const QDateTime before = QDateTime::fromSecsSinceEpoch(utc(2026, 10, 24, 18, 0), QTimeZone::utc());
+            return catchupUrl(streams.value(0), before, 3600, now).section(u'/', -2, -2)
+                   + ' ' + catchupUrl(streams.value(0), start, 3600, now).section(u'/', -2, -2);
+        };
+        CHECK(archive("Europe/London", "2026-10-25 18:00:00") == "2026-10-24:19-00 2026-10-25:18-00");
+        CHECK(archive("Europe/Berlin", "2026-10-25 19:00:02") == "2026-10-24:20-00 2026-10-25:19-00");
+        CHECK(archive("", "2026-10-25 19:00:00") == "2026-10-24:19-00 2026-10-25:19-00");
+        CHECK(archive("No/Where", "2026-10-25 19:00:00") == "2026-10-24:19-00 2026-10-25:19-00");
+        CHECK(archive("Europe/London", "2026-10-25 21:00:00") == "2026-10-24:21-00 2026-10-25:21-00");
+        CHECK(archive("Europe/London", "") == "2026-10-24:19-00 2026-10-25:18-00");
+    }
     // a password with signs an address encodes: whole in the archive's address
     {
         const Account signs { "http://panel.example.com:8080", "me+1", "p+w/%1:9" };

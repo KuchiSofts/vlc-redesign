@@ -21,7 +21,7 @@ Several types of VLC Lua scripts can currently be coded:
 
 Lua scripts are tried in alphabetical order in the user's VLC config
 directory lua/{playlist,meta,intf}/ subdirectory on Windows and Mac OS X or
-in the user's local share directory (~/.local/share/vlc/lua/... on linux),
+in the user's local share directory (~/.local/share/vlc-redesign/lua/... on linux),
 then in the global VLC lua/{playlist,meta,intf}/ directory.
 
 

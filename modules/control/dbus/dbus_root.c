@@ -39,6 +39,7 @@
 
 #include "dbus_root.h"
 #include "dbus_common.h"
+#include "../../gui/qt/util/redesign_version.hpp"
 
 static const char ppsz_supported_uri_schemes[][9] = {
     "file", "http", "https", "rtsp", "ftp", "mtp", "smb",
@@ -75,7 +76,7 @@ static int
 MarshalIdentity( intf_thread_t *p_intf, DBusMessageIter *container )
 {
     VLC_UNUSED( p_intf );
-    const char *psz_id = _("VLC media player");
+    const char *psz_id = VLC_REDESIGN_NAME;
 
     if (!dbus_message_iter_append_basic( container, DBUS_TYPE_STRING, &psz_id ))
         return VLC_ENOMEM;
@@ -158,7 +159,7 @@ static int
 MarshalDesktopEntry( intf_thread_t *p_intf, DBusMessageIter *container )
 {
     VLC_UNUSED( p_intf );
-    const char* psz_ret = PACKAGE;
+    const char* psz_ret = VLC_REDESIGN_FLATPAK_ID; /* the name of its .desktop file */
 
     if (!dbus_message_iter_append_basic( container, DBUS_TYPE_STRING, &psz_ret ))
         return VLC_ENOMEM;

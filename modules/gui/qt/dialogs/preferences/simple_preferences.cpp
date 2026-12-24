@@ -199,8 +199,7 @@ static int getDefaultAudioVolume(const char *aout)
 #endif
 #ifdef __APPLE__
     if (!strcmp(aout, "auhal") && module_exists("auhal"))
-        return (config_GetFloat("auhal-volume") * 100.f + .5f)
-                 / AOUT_VOLUME_DEFAULT;
+        return lroundf(config_GetInt("auhal-volume") * 100.f / AOUT_VOLUME_DEFAULT);
 #endif
 
     if (!strcmp(aout, "jack"))
@@ -1305,8 +1304,8 @@ void SPrefsPanel::apply()
 #elif defined( Q_OS_MAC )
         VLC_UNUSED( f_gain );
         if( save_vol_aout( "auhal" ) )
-            config_PutFloat( "auhal-volume", i_volume / 100.f
-                    * AOUT_VOLUME_DEFAULT );
+            config_PutInt( "auhal-volume", lroundf( i_volume / 100.f
+                    * AOUT_VOLUME_DEFAULT ) );
 #elif defined( __OS2__ )
         if( save_vol_aout( "kai" ) )
             config_PutFloat( "kai-gain",  f_gain );

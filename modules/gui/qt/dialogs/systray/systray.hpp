@@ -19,6 +19,7 @@
 #ifndef SYSTRAY_HPP
 #define SYSTRAY_HPP
 
+#include <QElapsedTimer>
 #include <QWidget>
 #include <QSystemTrayIcon>
 
@@ -52,6 +53,9 @@ private:
     qt_intf_t* m_intf = nullptr;
 
     std::unique_ptr<QMenu> m_menu;
+#ifndef Q_OS_MACOS
+    QElapsedTimer m_lastClick;
+#endif
 };
 
 #endif // SYSTRAY_HPP

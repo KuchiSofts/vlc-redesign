@@ -20,7 +20,7 @@ if build_vlc and (host_system != 'darwin' or have_osx) and not have_win_store an
         vlc_deps += cc.find_library('dwmapi', required: true)
         vlc_deps += cc.find_library('gdi32', required: true)
     else
-        vlc_sources += ['vlc.c', 'override.c']
+        vlc_sources += ['vlc.c', 'override.c', 'profile.c']
         if have_dbus
             vlc_cargs += '-DHAVE_DBUS'
         endif

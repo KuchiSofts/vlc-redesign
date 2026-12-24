@@ -42,6 +42,8 @@
 static_assert(QT_VERSION >= QT_VERSION_CHECK(6, 12, 1), "With static Qt, the Qt version must be greater than or equal to what we provide in the contribs.");
 #endif
 
+#include <QDir>
+#include <QFileInfo>
 #include <QString>
 
 enum {
@@ -150,6 +152,18 @@ static inline QString QVLCUserDir( vlc_userdir_t type )
     QString res = qfu( dir );
     free( dir );
     return res;
+}
+
+/* The name of the folder of the interface's settings (the organization of
+ * QSettings), where QSettings::setPath() says (qt.cpp): on Linux the one of
+ * vlcrc, elsewhere as it always was */
+static inline QString settingsFolder()
+{
+#if defined(_WIN32) || defined(__APPLE__)
+    return QStringLiteral( "vlc" );
+#else
+    return QFileInfo( QDir::cleanPath( QVLCUserDir( VLC_CONFIG_DIR ) ) ).fileName();
+#endif
 }
 
 /* After this day of the year, the usual VLC cone is replaced by another cone

@@ -347,6 +347,12 @@ brings the KDE 6.8 runtime from Flathub. On those older systems it is untested.
 The .deb and the .rpm install VLC Redesign **next to the distribution's own `vlc`** and replace nothing of it: the
 program goes in `/opt/vlc-redesign`, the command is `vlc-redesign`, and the menu entry is *VLC Redesign*.
 
+Its settings and library are its own too, in `~/.config/vlc-redesign` and `~/.local/share/vlc-redesign` (up to 0.9.18
+they were in the distribution VLC's folders, `vlc` in the same places). The first start copies what is in those older
+folders, once, and leaves them as they are. If VLC Redesign is still open from before the update just then, or another
+VLC has the media library open, the older folders are used as they are, and copied at the first start without one.
+(The distribution's VLC 3 has no such library: it can stay open.) The Flatpak has folders of its own and keeps them.
+
 ### Which file
 
 | Your system | x86_64 (most PCs) | ARM64 |
@@ -408,7 +414,14 @@ version's files: apt and dnf replace the older version, and the new Flatpak is i
   `flatpak uninstall --user --unused` then removes the runtime, if no other app uses it.
 - **The AppImage or the folder:** delete it.
 
-The distribution's own `vlc` is not touched.
+The distribution's own `vlc` is not touched. Your settings and library stay for a later install; to remove them too,
+delete `~/.config/vlc-redesign`, `~/.local/share/vlc-redesign` and `~/.cache/vlc-redesign` (in the Flatpak they are
+under `~/.var/app/org.kuchisofts.VLCRedesign`).
+
+Up to 0.9.18 the settings and sign-ins were in `~/.config/vlc` and `~/.local/share/vlc`, and they are still there after
+the update. The distribution's VLC uses these two folders too, so don't delete them whole if you use it. VLC Redesign's
+own in them are `~/.config/vlc/vlc-qt-interface.conf` (the interface's settings, with the accounts of the subtitle
+services) and `~/.local/share/vlc/iptv/` (Live TV's sources and their sign-ins): delete these two to remove the sign-ins.
 
 ## macOS
 

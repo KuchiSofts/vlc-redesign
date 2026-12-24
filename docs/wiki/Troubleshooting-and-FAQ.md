@@ -62,13 +62,20 @@ A new copy whose `portable` folder is empty starts with the settings of the copy
 [Install and update](Install-and-Update#the-portable-zip)). An empty file named `standalone` in a copy's `portable`
 folder keeps it apart. VLC Redesign never reads or changes the settings of an official VLC (`%APPDATA%\vlc`).
 
+**On Linux** the settings are in `~/.config/vlc-redesign` (`vlcrc`, `vlc-qt-interface.conf`), the library and the
+extensions in `~/.local/share/vlc-redesign`, the caches in `~/.cache/vlc-redesign`. The first start copies the settings
+and the library of `~/.config/vlc` and `~/.local/share/vlc`, once, and never changes them
+([more](Install-and-Update#linux)). In the Flatpak they are under `~/.var/app/org.kuchisofts.VLCRedesign`.
+
 ## Reset the settings
 
 - **⋯ → Settings → General → Advanced Options → Reset all settings** (*Reset*): every VLC option and every
   interface setting goes back to its default. The language goes back to English.
 - **Reset all shortcuts** (*Settings → Controls*) resets the keyboard shortcuts alone.
 - To start from nothing: close VLC Redesign, then empty its `portable` folder **and** put an empty file named
-  `standalone` in it. Without that file, an empty profile takes the settings of your other copy again.
+  `standalone` in it. Without that file, an empty profile takes the settings of your other copy again. On Linux,
+  empty `~/.config/vlc-redesign` and `~/.local/share/vlc-redesign` but keep the two folders: without them, the ones
+  of `vlc` are copied again.
 
 Uninstalling removes the settings with the program (see [Install and update](Install-and-Update#uninstalling)).
 

@@ -367,6 +367,11 @@ struct MacIntegration::Private
         if (!dockMenu)
             return;
         playPause->setText(playing() ? qtr("Pause") : qtr("Play"));
+        // (the others too: the language may have changed)
+        stop->setText(qtr("Stop"));
+        previous->setText(qtr("Previous"));
+        next->setText(qtr("Next"));
+        mute->setText(qtr("Mute"));
         playPause->setEnabled(!playlist->isEmpty());
         stop->setEnabled(player->isStarted());
         previous->setEnabled(!playlist->isEmpty());
@@ -379,16 +384,16 @@ struct MacIntegration::Private
         dockMenu = std::make_unique<QMenu>();
         PlayerController *const p = player;
         PlaylistController *const l = playlist;
-        playPause = dockMenu->addAction(qtr("Play"));
+        playPause = dockMenu->addAction(QString());
         QObject::connect(playPause, &QAction::triggered, l, [l]() { l->togglePlayPause(); });
-        stop = dockMenu->addAction(qtr("Stop"));
+        stop = dockMenu->addAction(QString());
         QObject::connect(stop, &QAction::triggered, l, [l]() { l->stop(); });
-        previous = dockMenu->addAction(qtr("Previous"));
+        previous = dockMenu->addAction(QString());
         QObject::connect(previous, &QAction::triggered, l, [l]() { l->prev(); });
-        next = dockMenu->addAction(qtr("Next"));
+        next = dockMenu->addAction(QString());
         QObject::connect(next, &QAction::triggered, l, [l]() { l->next(); });
         dockMenu->addSeparator();
-        mute = dockMenu->addAction(qtr("Mute"));
+        mute = dockMenu->addAction(QString());
         mute->setCheckable(true);
         QObject::connect(mute, &QAction::triggered, p, [p]() { p->toggleMuted(); });
         updateDockMenu();
@@ -429,6 +434,8 @@ MacIntegration::MacIntegration(qt_intf_t *intf, QWindow *window)
     connect(player, &PlayerController::rateChanged, this, [p]() { p->updateTime(true); });
     connect(player, &PlayerController::timeChanged, this, [p]() { p->updateTime(false); });
     connect(player, &PlayerController::soundMuteChanged, this, [p]() { p->updateDockMenu(); });
+    if (intf->p_mi)
+        connect(intf->p_mi, &MainCtx::interfaceLanguageChanged, this, [p]() { p->updateDockMenu(); });
     connect(playlist, &PlaylistController::countChanged, this, [p]() { p->updateDockMenu(); });
     connect(playlist, &PlaylistController::hasNextChanged, this, [p]() { p->updateDockMenu(); });
     connect(playlist, &PlaylistController::hasPrevChanged, this, [p]() { p->updateDockMenu(); });

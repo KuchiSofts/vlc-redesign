@@ -12,10 +12,10 @@ export SMOKE_HOOK=/work/extras/juxtopposed/m1-controls.sh
 if [[ -d "$SMOKE_OUT" ]]; then
     mv "$SMOKE_OUT" "$SMOKE_OUT-$(date +%Y%m%d-%H%M%S)"
 fi
-mkdir -p "$SMOKE_PROFILE/config/vlc"
+mkdir -p "$SMOKE_PROFILE/config/vlc-redesign"
 # Choose the inspected Dark reference only for this test profile.
 printf '[MainWindow]\ncolor-scheme-index=2\nnavigation-panel-width=217\n' \
-    > "$SMOKE_PROFILE/config/vlc/vlc-qt-interface.conf"
+    > "$SMOKE_PROFILE/config/vlc-redesign/vlc-qt-interface.conf"
 dbus-run-session -- bash extras/juxtopposed/smoke.sh
 # Detect component creation failures that compilation alone does not reject.
 if grep -E '\.qml:.*(Invalid property assignment|is not a type|Cannot assign|Binding loop)' "$SMOKE_OUT/vlc.log"; then

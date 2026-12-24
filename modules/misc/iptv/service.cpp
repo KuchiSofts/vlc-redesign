@@ -579,6 +579,17 @@ qint64 retryDelaySecs(int failures, int refreshHours)
     return qMin(delay, period);
 }
 
+// Whether a guide that came takes the place of the one kept: with programmes,
+// or when the one kept has none either (nothing is lost)
+static bool takesPlace(bool programmes, const QString& kept, const std::atomic<bool>* quit)
+{
+    if (!QFileInfo::exists(kept))
+        return true;
+    const bool takes = programmes || !hasProgrammes(kept, quit);
+    // (VLC quitting: a file half read has none)
+    return takes && !*quit;
+}
+
 int refreshHoursOf(const QString& kind, int refreshHours)
 {
     return kind == QLatin1String("hdhomerun") ? qMin(refreshHours, 3) : refreshHours;
@@ -1785,7 +1796,7 @@ void Service::loadGuides(bool download, const QStringList& onlySources, bool for
                                         [this, &w](qint64 received, qint64 total) {
                                             progress(w.sourceId, QStringLiteral("guide"), received, total);
                                         });
-            if (done && age >= 0 && !hasProgrammes(fresh, &m_quit))
+            if (done && !takesPlace(age < 0 || hasProgrammes(fresh, &m_quit), path, &m_quit))
             {
                 done = false;
                 error = QStringLiteral("the guide could not be read");
@@ -2500,7 +2511,7 @@ bool Service::downloadServer(const SourceConfig& cfg, SourceState& state)
         call.maxBytes = 512 << 20;
         const HttpReply guide = m_host.call(call);
         if (guide.status == 200 && guide.error.isEmpty() && !guide.body.isEmpty()
-            && (!QFileInfo::exists(guidePath) || hasProgrammes(guide.body, &m_quit)))
+            && takesPlace(hasProgrammes(guide.body, &m_quit), guidePath, &m_quit))
             writeAll(guidePath, guide.body);
         m_host.debug(QStringLiteral("%1: its playlist and guide in %2 ms").arg(cfg.kind).arg(took.elapsed()));
         return writeAll(playlistPath, m3uNamingGuide(playlist.body, guideUrl));
@@ -2605,7 +2616,7 @@ bool Service::downloadServer(const SourceConfig& cfg, SourceState& state)
     m_host.debug(QStringLiteral("%1: %2 channels and %3 programmes in %4 ms")
                      .arg(cfg.kind).arg(channels.size()).arg(programmes.size()).arg(took.elapsed()));
     // (a guide that did not come, or not whole, leaves the one kept)
-    if (!QFileInfo::exists(guidePath) || (!programmes.isEmpty() && !guideCut))
+    if (takesPlace(!programmes.isEmpty() && !guideCut, guidePath, &m_quit))
         writeAll(guidePath, servers::xmltvOf(channels, programmes));
     return writeAll(playlistPath, servers::m3uOf(channels, guideUrl));
 }
@@ -2793,7 +2804,7 @@ bool Service::downloadSchedulesDirect(const SourceConfig& cfg, SourceState& stat
         programmes.append(p);
     }
     const QString guidePath = dir + QStringLiteral("/guide.xml");
-    if (programmes.isEmpty() && QFileInfo::exists(guidePath))
+    if (!takesPlace(!programmes.isEmpty(), guidePath, &m_quit))
     {
         state.error = QStringLiteral("the guide could not be read");
         return false;

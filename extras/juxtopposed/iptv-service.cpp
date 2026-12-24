@@ -1902,6 +1902,13 @@ void testWrongAnswers(const QString& dir, const QString& fixtures)
         set(list, newer);
         refresh(tv, id, guidePath);
         CHECK(fileOf(guidePath) == newer && withGuide() == 1);
+        // the one kept without programmes: another one without is no error
+        const QByteArray bare = "<tv><channel id=\"a.uk\"/></tv>";
+        CHECK(writeFile(guidePath, "<tv></tv>"));
+        set(list, bare);
+        refresh(tv, id, guidePath);
+        CHECK(fileOf(guidePath) == bare);
+        CHECK(tv.status(id).value(QLatin1String("guides")).toArray().at(0).toObject().value(QLatin1String("error")).toString().isEmpty());
         CHECK(guides.entryList({ QStringLiteral("*.new") }, QDir::Files).isEmpty());
     }
 

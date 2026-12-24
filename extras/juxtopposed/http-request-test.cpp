@@ -387,6 +387,32 @@ static void testProxy(const Servers &s)
     CHECK(r.error == QLatin1String("Timed out") && proxyAsks == 2);
     proxyTakesMs = 0;
     request.deadlineMs = HttpRequest().deadlineMs;
+    // this computer and the local networks: never through it (nor through
+    // the environment's), and the core is not asked; the next ones over are
+    // no such network
+    const int asks = proxyAsks;
+    const QByteArray through = proxySetting;
+    qputenv("http_proxy", "http://127.0.0.1:1");
+    request.url = QUrl(s.url(s.first, "/echo"));
+    r = httpRequestSync(request);
+    CHECK(r.status == 200 && !QJsonDocument::fromJson(r.body).object()["path"].toString().startsWith(QLatin1String("http")));
+    qputenv("http_proxy", through.left(through.indexOf(' ')));
+    request.timeoutMs = 300;
+    for (const char *host : { "localhost", "tv.localhost", "127.9.9.9", "10.255.255.1", "172.16.0.9", "172.31.255.9",
+                              "192.168.255.9", "169.254.9.9", "[::1]", "[fd00::9]", "[fe80::9]", "[::ffff:10.255.255.1]" })
+    {
+        request.url = QUrl(QStringLiteral("http://%1:9/echo").arg(QLatin1String(host)));
+        CHECK(httpRequestSync(request).status == 0);
+    }
+    CHECK(proxyAsks == asks);
+    for (const char *host : { "172.15.0.9", "172.32.0.9", "11.0.0.9", "192.169.0.9", "[2001:db8::9]", "10.example",
+                              "localhost.example" })
+    {
+        request.url = QUrl(QStringLiteral("http://%1:9/echo").arg(QLatin1String(host)));
+        CHECK(httpRequestSync(request).status == 200);
+    }
+    request.timeoutMs = HttpRequest().timeoutMs;
+    qunsetenv("http_proxy");
     // one that doesn't answer: an error, without the password
     request.url = QUrl(QStringLiteral("http://refused.invalid/echo"));
     proxySetting = "http://me:pw@127.0.0.1:1";

@@ -30,6 +30,7 @@
 #  define WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY 4
 # endif
 #elif defined(QT_HAS_LIBCURL)
+# include <arpa/inet.h>
 # include <cstdlib>
 # include <curl/curl.h>
 // (vlc_network.h and vlc_configuration.h, of libvlccore; said here for the
@@ -704,6 +705,34 @@ QByteArray findProxy(const QUrl& url)
     return proxy;
 }
 
+// This computer and the networks of the house or the office: a server there
+// (a TV server, say) is reached without a proxy. By the address as written:
+// a name that leads to one is not looked up.
+bool isLocalHost(const QUrl& url)
+{
+    const QString host = url.host().section(QLatin1Char('%'), 0, 0); // (no scope)
+    if (host == QLatin1String("localhost") || host.endsWith(QLatin1String(".localhost")))
+        return true;
+    const QByteArray text = host.toLatin1();
+    unsigned char ip[16];
+    const unsigned char* v4 = ip;
+    if (inet_pton(AF_INET6, text.constData(), ip) == 1)
+    {
+        static const unsigned char loopback[16] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 };
+        static const unsigned char mapped[12] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff };
+        if (std::equal(loopback, loopback + 16, ip) || (ip[0] & 0xfe) == 0xfc
+            || (ip[0] == 0xfe && (ip[1] & 0xc0) == 0x80))
+            return true;
+        if (!std::equal(mapped, mapped + 12, ip))
+            return false;
+        v4 = ip + 12;
+    }
+    else if (inet_pton(AF_INET, text.constData(), ip) != 1)
+        return false;
+    return v4[0] == 127 || v4[0] == 10 || (v4[0] == 172 && (v4[1] & 0xf0) == 16)
+        || (v4[0] == 192 && v4[1] == 168) || (v4[0] == 169 && v4[1] == 254);
+}
+
 // The same, remembered for a minute: on Linux each question is a program run
 QByteArray proxyOf(const QUrl& url)
 {
@@ -758,7 +787,8 @@ HttpResponse performHop(const HttpRequest& request, RequestState& state, const Q
         return response;
     }
 
-    const QByteArray proxy = proxyOf(url);
+    const bool local = isLocalHost(url);
+    const QByteArray proxy = local ? QByteArray() : proxyOf(url);
     // (that may have taken seconds)
     if (state.cancelled || deadline.hasExpired())
     {
@@ -787,8 +817,9 @@ HttpResponse performHop(const HttpRequest& request, RequestState& state, const Q
         curl_easy_setopt(curl, CURLOPT_PASSWORD, password.constData());
     }
     curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
-    if (!proxy.isEmpty())
-        curl_easy_setopt(curl, CURLOPT_PROXY, proxy.constData());
+    // (an empty one: not the environment's either)
+    if (local || !proxy.isEmpty())
+        curl_easy_setopt(curl, CURLOPT_PROXY, local ? "" : proxy.constData());
     if (const char* ca = systemCaFile()) {
         curl_easy_setopt(curl, CURLOPT_CAINFO, ca);
         // (an HTTPS proxy of the environment is checked against a file of

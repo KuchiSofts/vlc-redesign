@@ -214,30 +214,41 @@ quint64 MLBaseModel::loadItems(const QVector<int> &indexes, MLBaseModel::ItemCal
         m_itemLoader = createMLLoader();
 
     QVector<int> missing = indexes;
-    QSet<MLItemId> shown;
-    int anchorRow = -1;
+    bool anyMissing = false;
     for (int &row : missing)
     {
-        if (const MLItem *item = itemCache(row))
-        {
-            shown.insert(item->getId());
+        if (itemCache(row))
             row = -1;
-        }
-        else if (row >= 0 && (anchorRow < 0 || row < anchorRow))
-            anchorRow = row;
+        else if (row >= 0)
+            anyMissing = true;
     }
-    // the last row loaded (they are loaded in order)
-    while (anchorRow >= 0 && !itemCache(anchorRow))
-        --anchorRow;
-    const MLItemId anchorId = anchorRow >= 0 ? itemCache(anchorRow)->getId() : MLItemId();
 
-    // (a playlist can hold a media twice)
-    if (m_parent.type == VLC_ML_PARENT_PLAYLIST)
-        shown.clear();
+    // The database may hold other items at the rows not loaded than the ones
+    // selected (a change not shown yet). With all of these rows asked for, and
+    // without the items shown at the others, only an item added in that same
+    // second can be taken for a selected one.
+    bool certain = true;
+    QSet<MLItemId> shown;
+    if (anyMissing)
+    {
+        const QSet<int> asked(indexes.begin(), indexes.end());
+        // (a playlist can hold a media twice)
+        const bool duplicates = m_parent.type == VLC_ML_PARENT_PLAYLIST;
+        const int count = rowCount();
+        for (int row = 0; row < count; ++row)
+        {
+            if (const MLItem *item = itemCache(row))
+            {
+                if (!duplicates || !asked.contains(row))
+                    shown.insert(item->getId());
+            }
+            else if (!asked.contains(row))
+                certain = false;
+        }
+    }
 
-    const ssize_t count = d->m_cache ? d->m_cache->maximumCount() : COUNT_UNINITIALIZED;
-    return m_itemLoader->loadItemsTask(d->m_offset, missing, count, anchorRow, anchorId,
-        [shown, cb](quint64 id, std::vector<std::unique_ptr<MLItem>> &items, bool certain)
+    return m_itemLoader->loadItemsTask(d->m_offset, missing,
+        [shown, certain, cb](quint64 id, std::vector<std::unique_ptr<MLItem>> &items)
         {
             for (auto &item : items)
             {
@@ -803,18 +814,16 @@ size_t MLListCacheLoader::countAndLoadTask(size_t offset, size_t limit,
         });
 }
 
-quint64 MLListCacheLoader::loadItemsTask(size_t offset, const QVector<int> &indexes, ssize_t expectedCount,
-                                         int anchorRow, MLItemId anchorId, MLBaseModel::ItemCallback cb)
+quint64 MLListCacheLoader::loadItemsTask(size_t offset, const QVector<int> &indexes, LoadItemsCallback cb)
 {
     struct Ctx
     {
         std::vector<std::unique_ptr<MLItem>> items;
-        bool certain = true;
     };
 
     return m_medialib->runOnMLThread<Ctx>(this,
         //ML thread
-        [offset, op = m_op, indexes, expectedCount, anchorRow, anchorId](vlc_medialibrary_t* ml, Ctx& ctx)
+        [offset, op = m_op, indexes](vlc_medialibrary_t* ml, Ctx& ctx)
         {
             if (indexes.isEmpty())
                 return;
@@ -866,24 +875,10 @@ quint64 MLListCacheLoader::loadItemsTask(size_t offset, const QVector<int> &inde
                     }
                 }
             }
-
-            // (after the items: a change made meanwhile is seen too)
-            if (anchorRow >= 0)
-            {
-                queryParam.i_offset = offset + static_cast<size_t>(anchorRow);
-                queryParam.i_nbResults = 1;
-                const auto anchor = op->load(ml, &queryParam);
-                ctx.certain = !anchor.empty() && anchor.front()->getId() == anchorId;
-            }
-            if (ctx.certain && expectedCount >= 0)
-            {
-                const vlc_ml_query_params_t countParam = op->getQueryParams();
-                ctx.certain = op->count(ml, &countParam) == static_cast<size_t>(expectedCount);
-            }
         },
         // UI thread
         [cb](quint64 id, Ctx &ctx) {
-            cb(id, ctx.items, ctx.certain);
+            cb(id, ctx.items);
         });
 }
 

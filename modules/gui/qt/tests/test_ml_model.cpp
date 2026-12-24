@@ -24,6 +24,7 @@
 #include "vlc_stub_modules.hpp"
 
 #include <memory>
+#include <numeric>
 #include <vector>
 
 #include <QCoreApplication>
@@ -62,6 +63,13 @@ public:
     void appendToDatabase(int64_t id)
     {
         m_items.emplace_back(id, VLC_ML_PARENT_UNKNOWN);
+    }
+
+    void prependToDatabase(std::initializer_list<int64_t> ids)
+    {
+        size_t position = 0;
+        for (const int64_t id : ids)
+            m_items.emplace(m_items.begin() + position++, id, VLC_ML_PARENT_UNKNOWN);
     }
 
     // the database only: its event comes later
@@ -261,7 +269,8 @@ private slots:
             return answer.property(QStringLiteral("text")).toString().remove(QStringLiteral("UNKNOWN - "));
         };
 
-        QCOMPARE(ask({250, 1, 0}), QStringLiteral("251,2,1"));
+        // never certain with some of the rows not loaded only
+        QCOMPARE(ask({250, 1, 0}), QStringLiteral("251?,2,1"));
 
         m_model->removeFromDatabase(0);
         QCOMPARE(m_model->getCount(), 300u);
@@ -272,6 +281,25 @@ private slots:
         // as many rows, but not the ones shown
         m_model->appendToDatabase(301);
         QCOMPARE(ask({250, 1}), QStringLiteral("252?,2"));
+
+        // all the rows not loaded are: what the database holds past the rows shown
+        QVector<int> rows(200);
+        std::iota(rows.begin(), rows.end(), 100);
+        QStringList ids;
+        for (int id = 102; id <= 301; ++id)
+            ids << QString::number(id);
+        QCOMPARE(ask(rows), ids.join(','));
+        rows.prepend(5);
+        QCOMPARE(ask(rows), QStringLiteral("6,") + ids.join(','));
+
+        // an item shown at a row not asked for came to a row not loaded
+        m_model->prependToDatabase({1000, 1001, 1002});
+        ids.clear();
+        ids << QStringLiteral("none") << QStringLiteral("none");
+        for (int id = 101; id <= 298; ++id)
+            ids << QString::number(id);
+        rows.removeFirst();
+        QCOMPARE(ask(rows), ids.join(','));
     }
 
     // each loaded row of the ids changed and notified once, the others left

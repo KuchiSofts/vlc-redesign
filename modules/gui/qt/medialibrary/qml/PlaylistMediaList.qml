@@ -221,8 +221,9 @@ MainViewLoader {
             // asked once for a key pressed again meanwhile
             if (request !== root._deleteRequest)
                 return
-            // (a row that failed to load has no id, an uncertain one may
-            // be a playlist not selected)
+            // (a row that failed to load has no id. The rows not loaded are
+            // taken only when all of them are selected, as by Ctrl+A; what
+            // remains is a playlist added in that same second)
             const items = dataList.filter(data => !!data.id && !data.uncertain)
                                   .map(data => data.id)
             if (items.length === 0)

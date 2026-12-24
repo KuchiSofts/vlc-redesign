@@ -71,9 +71,9 @@ public:
 
     // The items of the rows, in the order asked: the one shown for a row
     // loaded, whatever the database holds there now; the others are read from
-    // it. Those have "uncertain" set when its rows are not the ones shown (a
-    // change not shown yet): never delete by them. A row that can't be read
-    // gives an empty object.
+    // it. Those have "uncertain" set unless every row not loaded is asked for:
+    // they may be items not selected, never delete by them. A row that can't be
+    // read gives an empty object.
     Q_INVOKABLE void getData(const QModelIndexList &indexes, QJSValue callback);
     // FIXME: Qt does not pick the right method overload: (reinvestigate Qt 6)
     //        Ideally it should be named the same.
@@ -169,7 +169,7 @@ private:
                                             , bool certain)>;
 
     // The items of the rows not loaded (the others are left null: the caller
-    // takes the ones shown). certain: the rows of the database are the ones shown
+    // takes the ones shown). certain: they are of the rows asked for (see getData)
     quint64 loadItems(const QVector<int> &index, ItemCallback cb);
 
 
@@ -232,10 +232,8 @@ public:
 
 
     //ML specific operations
-    // expectedCount: the rows the model knows (-1: unknown); anchorRow: a row
-    // shown (-1: none) and its id, to tell whether the rows moved
-    quint64 loadItemsTask(size_t offset, const QVector<int> &indexes, ssize_t expectedCount,
-                          int anchorRow, MLItemId anchorId, MLBaseModel::ItemCallback cb);
+    using LoadItemsCallback = std::function<void (quint64 requestID, std::vector<std::unique_ptr<MLItem>> &items)>;
+    quint64 loadItemsTask(size_t offset, const QVector<int> &indexes, LoadItemsCallback cb);
     size_t loadItemByIdTask(MLItemId itemId, std::function<void (size_t, ItemType&&)> cb) const;
 
 protected:

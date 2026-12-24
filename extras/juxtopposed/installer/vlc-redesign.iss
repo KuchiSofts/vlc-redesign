@@ -4766,6 +4766,37 @@ begin
     CloseHandle(Mutex);
 end;
 
+procedure RemoveOwnShortcut(FileName, Dir: String);
+var
+  Shell, Link: Variant;
+begin
+  if not FileExists(FileName) then
+    Exit;
+  try
+    Shell := CreateOleObject('WScript.Shell');
+    Link := Shell.CreateShortcut(FileName);
+    if CompareText(ExtractFileDir(Link.TargetPath), Dir) = 0 then
+      DeleteFile(FileName);
+  except
+    Log('Cannot read ' + FileName + ': ' + GetExceptionMessage);
+  end;
+end;
+
+{ This user's own copy is the one of everyone now, in the same folder: once in
+  the list of apps and once in the Start menu, not twice }
+procedure RemoveOwnEntry();
+var
+  Dir: String;
+begin
+  Dir := InstalledDir(HKCU);
+  if (Dir = '') or (CompareText(Dir, InstalledDir(HKLM)) <> 0) then
+    Exit;
+  RemoveOwnShortcut(ExpandConstant('{userprograms}\{#AppName}.lnk'), Dir);
+  RemoveOwnShortcut(ExpandConstant('{userdesktop}\{#AppName}.lnk'), Dir);
+  Log('This user''s own entry of ' + Dir + ' removed: ' +
+      BoolText(RegDeleteKeyIncludingSubkeys(HKCU, UNINSTALL_KEY)));
+end;
+
 { Setup again for everyone, waited for: Windows asks for the administrator.
   False when it didn't start: the rights were refused (its exit code is that
   of a wizard cancelled, so it says so with a mutex). Not done: nothing
@@ -4801,6 +4832,7 @@ begin
   Log(Format('Setup for everyone (the copy there: "%s"): started %s, ended with %d', [Shared, BoolText(Result), Code]));
   if (Code <> 0) and IsUpdate() and (Shared <> '') then
     Exec(AddBackslash(Shared) + 'vlc.exe', RelaunchArgs(''), Shared, SW_SHOWNORMAL, ewNoWait, Ignored);
+  RemoveOwnEntry();
 end;
 
 { (not 'runas': Setup asks for the rights itself then, and still knows the
@@ -5349,37 +5381,6 @@ begin
   DeleteFile(Probe);
 end;
 
-procedure RemoveOwnShortcut(FileName, Dir: String);
-var
-  Shell, Link: Variant;
-begin
-  if not FileExists(FileName) then
-    Exit;
-  try
-    Shell := CreateOleObject('WScript.Shell');
-    Link := Shell.CreateShortcut(FileName);
-    if CompareText(ExtractFileDir(Link.TargetPath), Dir) = 0 then
-      DeleteFile(FileName);
-  except
-    Log('Cannot read ' + FileName + ': ' + GetExceptionMessage);
-  end;
-end;
-
-{ This user's own copy is the one of everyone now, in the same folder: once in
-  the list of apps and once in the Start menu, not twice }
-procedure RemoveOwnEntry();
-var
-  Dir: String;
-begin
-  Dir := InstalledDir(HKCU);
-  if (Dir = '') or (CompareText(Dir, InstalledDir(HKLM)) <> 0) then
-    Exit;
-  RemoveOwnShortcut(ExpandConstant('{userprograms}\{#AppName}.lnk'), Dir);
-  RemoveOwnShortcut(ExpandConstant('{userdesktop}\{#AppName}.lnk'), Dir);
-  Log('This user''s own entry of ' + Dir + ' removed: ' +
-      BoolText(RegDeleteKeyIncludingSubkeys(HKCU, UNINSTALL_KEY)));
-end;
-
 { Setup starts for this user only. True when it has to be for everyone: a new
   install, or an update of the copy installed for everyone (the app up to
   0.9.18 didn't say so: that copy stayed as it was and got a second one
@@ -5426,7 +5427,6 @@ begin
   begin
     { (a new install without an administrator goes on, for this user) }
     Result := not SetupForEveryone(Shared) and (Shared = '');
-    RemoveOwnEntry();
     ForEveryone := False;
   end;
   Installs := Result;

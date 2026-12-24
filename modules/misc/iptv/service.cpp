@@ -579,6 +579,11 @@ qint64 retryDelaySecs(int failures, int refreshHours)
     return qMin(delay, period);
 }
 
+int refreshHoursOf(const QString& kind, int refreshHours)
+{
+    return kind == QLatin1String("hdhomerun") ? qMin(refreshHours, 3) : refreshHours;
+}
+
 bool refreshDue(qint64 now, qint64 playlistUpdated, qint64 lastAttempt, int failures, int refreshHours)
 {
     const qint64 delay = retryDelaySecs(failures, refreshHours);
@@ -1328,7 +1333,8 @@ void Service::schedule()
         {
             const SourceState state = m_state.value(s.id);
             if (s.enabled && !state.busy
-                && refreshDue(now, state.playlistUpdated, state.lastAttempt, state.failures, m_refreshHours))
+                && refreshDue(now, state.playlistUpdated, state.lastAttempt, state.failures,
+                              refreshHoursOf(s.kind, m_refreshHours)))
                 due << s.id;
             else if (s.enabled && !state.busy && m_refreshHours > 0 && state.guideFailures > 0
                      && now - state.guideAttempt >= retryDelaySecs(state.guideFailures, 24))
@@ -1437,7 +1443,7 @@ void Service::refreshSources(const QStringList& ids, bool guides, bool force)
             fresh.busy = guides;
             fresh.stage = guides ? QStringLiteral("guide") : QString();
             m_state.insert(id, fresh);
-            refreshHours = m_refreshHours;
+            refreshHours = refreshHoursOf(cfg.kind, m_refreshHours);
         }
         // (its host only in the log: the rest of a link is often a token)
         if (fresh.failures > 0)
@@ -1717,10 +1723,10 @@ void Service::loadGuides(bool download, const QStringList& onlySources, bool for
 {
     // what to read: the guides of every source, and the keys of every
     // channel (a guide of one source may hold channels of another)
-    struct Wanted { QString url; QString sourceId; };
+    struct Wanted { QString url; QString sourceId; int refreshHours; };
     QVector<Wanted> wanted;
     GuideFilter filter;
-    int days, refreshHours;
+    int days;
     {
         std::lock_guard<std::mutex> guard(m_lock);
         for (const SourceConfig& s : std::as_const(m_sources))
@@ -1731,13 +1737,14 @@ void Service::loadGuides(bool download, const QStringList& onlySources, bool for
             const QStringList urls = guidesOf(s, state.headerGuides, false);
             for (const QString& url : urls)
                 if (std::none_of(wanted.cbegin(), wanted.cend(), [&](const Wanted& w) { return w.url == url; }))
-                    wanted.append({ url, s.id });
+                    // (the guide of the server itself, not one the user added)
+                    wanted.append({ url, s.id, QUrl(url).isLocalFile() ? refreshHoursOf(s.kind, m_refreshHours)
+                                                                       : m_refreshHours });
             for (const Channel& c : state.channels)
                 for (const QString& k : keysOf(s, c).keys)
                     filter.keys.insert(k);
         }
         days = m_guideDays;
-        refreshHours = m_refreshHours;
         filter.languages = m_languages;
     }
     if (filter.keys.isEmpty())
@@ -1760,7 +1767,7 @@ void Service::loadGuides(bool download, const QStringList& onlySources, bool for
         const bool mine = onlySources.isEmpty() || onlySources.contains(w.sourceId);
         // (asked for by the user: downloaded again whatever its age, but
         // for the one of the last minute: Update pressed twice)
-        if (download && mine && (age < 0 || refreshHours <= 0 || age > qint64(refreshHours) * 3600 - 600
+        if (download && mine && (age < 0 || w.refreshHours <= 0 || age > qint64(w.refreshHours) * 3600 - 600
                                  || (force && age > 60)))
         {
             progress(w.sourceId, QStringLiteral("guide"), 0, 0);

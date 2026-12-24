@@ -1585,6 +1585,10 @@ void testBackOff()
     // "Never" refreshed by itself
     CHECK(!refreshDue(now, 0, 0, 0, 0));
     CHECK(!refreshDue(now, 0, 0, 5, 0));
+    // an HDHomeRun: its guide of some hours, every 3 (never stays never)
+    using iptv::refreshHoursOf;
+    CHECK(refreshHoursOf(QStringLiteral("hdhomerun"), 24) == 3 && refreshHoursOf(QStringLiteral("hdhomerun"), 1) == 1);
+    CHECK(refreshHoursOf(QStringLiteral("hdhomerun"), 0) == 0 && refreshHoursOf(QStringLiteral("m3u"), 24) == 24);
     // the checks of one day of a source always refused: a sign-in a minute
     // was 1440; now at most 15, 30, 60... minutes apart
     int signIns = 0, failed = 0;
@@ -1878,6 +1882,61 @@ void testWrongAnswers(const QString& dir, const QString& fixtures)
             CHECK(tv.status(id).value(QLatin1String("error")).toString() == QLatin1String("not an M3U playlist"));
         }
     }
+}
+
+// An HDHomeRun's guide 4 hours old: read again as VLC starts, down to the
+// programmes shown; the guide of a playlist as old is not
+void testHdhrGuideRefreshed(const QString& dir, const QString& fixtures)
+{
+    const qint64 now = QDateTime::currentSecsSinceEpoch();
+    std::atomic<bool> later { false };
+    FakeHost host;
+    host.onDownload = [](const QString& url, const QString& path) {
+        return url.startsWith(QLatin1String("file:")) && writeFile(path, fileOf(QUrl(url).toLocalFile()));
+    };
+    host.onCall = [&](const HttpCall& c) {
+        if (c.url.contains(QLatin1String("/discover.json")))
+            return HttpReply { 200, answerOf(fixtures, QStringLiteral("hdhr-discover")), {} };
+        if (c.url.contains(QLatin1String("/lineup.json")))
+            return HttpReply { 200, answerOf(fixtures, QStringLiteral("hdhr-lineup")), {} };
+        if (!c.url.contains(QLatin1String("hdhomerun.com")))
+            return HttpReply();
+        const QByteArray title = later ? "Later" : "Sooner";
+        return HttpReply { 200, "[{\"GuideNumber\":\"2.1\",\"GuideName\":\"A\",\"Guide\":[{\"StartTime\":" + QByteArray::number(now - 600)
+                                + ",\"EndTime\":" + QByteArray::number(now + 3600) + ",\"Title\":\"" + title + "\"}]}]", {} };
+    };
+    const auto shown = [now](Tv& tv, const char* title) {
+        const QJsonArray list = tv.channels();
+        QJsonArray keys;
+        for (const QJsonValue& v : list)
+            keys << v.toObject().value(QLatin1String("key"));
+        const QJsonObject on = tv.ask({ { QStringLiteral("op"), QStringLiteral("nowNext") }, { QStringLiteral("keys"), keys },
+                                        { QStringLiteral("at"), double(now) } }).value(QLatin1String("channels")).toObject();
+        return std::any_of(on.constBegin(), on.constEnd(), [title](const QJsonValue& v) {
+            return v.toObject().value(QLatin1String("now")).toObject().value(QLatin1String("title")).toString() == QLatin1String(title);
+        });
+    };
+    QString id;
+    {
+        Tv tv(host, dir);
+        id = tv.add({ { QStringLiteral("kind"), QStringLiteral("hdhomerun") }, { QStringLiteral("server"), QStringLiteral("http://tv.example.com") } });
+        CHECK(waitFor([&]() { return shown(tv, "Sooner"); }));
+        CHECK(waitFor([&]() { return !tv.status(id).value(QLatin1String("busy")).toBool(); }));
+        QStringList files { tv.sourceDir(id) + QStringLiteral("/playlist.m3u"), tv.sourceDir(id) + QStringLiteral("/guide.xml") };
+        const QDir guides(dir + QStringLiteral("/cache/guides"));
+        for (const QString& name : guides.entryList({ QStringLiteral("*.xmltv") }, QDir::Files))
+            files << guides.filePath(name);
+        CHECK(files.size() == 3);
+        for (const QString& path : std::as_const(files))
+        {
+            QFile file(path);
+            CHECK(file.open(QIODevice::ReadWrite)
+                  && file.setFileTime(QDateTime::currentDateTime().addSecs(-4 * 3600), QFileDevice::FileModificationTime));
+        }
+    }
+    later = true;
+    Tv tv(host, dir);
+    CHECK(waitFor([&]() { return shown(tv, "Later"); }));
 }
 
 // 11: the automatic guide removed while it looked: what it found is not put
@@ -2569,6 +2628,7 @@ int main(int argc, char** argv)
     testCutShortAndConcurrent(root + QStringLiteral("/xtream"));
     testNoChannelsAnswered(root + QStringLiteral("/nochannels"));
     testWrongAnswers(root + QStringLiteral("/wrong"), fixtures);
+    testHdhrGuideRefreshed(root + QStringLiteral("/hdhr"), fixtures);
     testAutoGuideRemovedMeanwhile(root + QStringLiteral("/autoguide"));
     testAutoGuideAgain(root + QStringLiteral("/autoagain"));
     testRemoveSource(root + QStringLiteral("/remove"));

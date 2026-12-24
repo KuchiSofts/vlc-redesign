@@ -221,6 +221,9 @@ struct GuideData
 // last, then 30, 60... up to the period (never a sign-in every minute).
 // refreshHours 0: never.
 qint64 retryDelaySecs(int failures, int refreshHours);
+// The refresh period of a kind of source: an HDHomeRun's guide covers only
+// the next hours, it is read again at least every 3
+int refreshHoursOf(const QString& kind, int refreshHours);
 bool refreshDue(qint64 now, qint64 playlistUpdated, qint64 lastAttempt, int failures, int refreshHours);
 
 // The programmes of a list (sorted by start) on between from and to: the

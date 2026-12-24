@@ -1826,6 +1826,24 @@ QByteArray inflateWhole(const QByteArray &data, int windowBits, qsizetype limit)
 
 } // namespace
 
+double archiveEntryScore(const QString &name, const QString &entry, const QString &video, bool utf8,
+                         qsizetype size, int season, int episode)
+{
+    const QString own = QFileInfo(name).completeBaseName();
+    if (!releaseOfEpisode(own, season, episode))
+        return -1.;
+    double score = utf8 ? 0.5 : 0.;
+    // (of no season there is, only a name without an episode is taken)
+    if (season >= 0 && episode >= 0 && !releaseOfEpisode(own, 1000, 1000))
+        score += 100.;
+    if (!video.isEmpty() && entry == video)
+        score += 20.;
+    for (const QString &word : video.split(QLatin1Char(' '), Qt::SkipEmptyParts))
+        if (word.size() > 1 && entry.contains(word))
+            score += 1.;
+    return score + std::log10(double(size) + 1.) * 0.05;
+}
+
 bool isSubtitleName(const QString &name)
 {
     static const QSet<QString> extensions = { "srt", "ass", "ssa", "vtt", "sub", "smi", "txt" };

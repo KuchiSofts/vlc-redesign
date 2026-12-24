@@ -39,13 +39,14 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - *Reset all settings* shows the default theme at once, and a profile that can't be loaded leaves the one you had.
 - *Follow accent* and the Slate accent show the right color again.
 - Leaving VLC with *Customize Player* open counts as *Cancel*.
-- The keyboard focus shows on every control of the settings.
+- The keyboard focus shows on every control of the settings, and Tab no longer stops on the classic menu bar.
 
 **Library and playlists**
 
 - *Remove* and *Move* in a playlist never touch a video whose drive is unplugged.
 - *Delete* and *Remove* act on the items you chose, even when the list changes meanwhile.
 - *Favorite* and *Mark as Watched* act on every selected item, and no longer crash after Ctrl+A.
+- A right-click on one of several selected videos keeps them all selected.
 - Moving several songs far down a long playlist shows the right order and no longer crashes.
 - *Delete File From System* is there in Videos, Music and Downloads on Windows.
 
@@ -56,6 +57,15 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - The player bar shows covers again after one that failed to load.
 - Casting: no false "Subtitles off on the TV" between two videos.
 - The program button shows as soon as the channel has programs.
+
+**Live TV and online subtitles**
+
+- A wrong or empty answer of the provider never replaces the channels, films, series and guide you have.
+- A source edited to another account keeps nothing of the one before.
+- A playlist that is not in UTF-8 is read in the encoding of the interface's language.
+- The archive plays when the password has special signs, and starts on time across a change of the hour.
+- A home server that stops giving its guide is said on the guide's row.
+- From the archive of a season, the subtitles of the episode that plays.
 
 **Install and update**
 

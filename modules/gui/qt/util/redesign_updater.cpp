@@ -768,7 +768,9 @@ RedesignUpdater::RedesignUpdater(qt_intf_t *intf, QObject *parent)
             return;
         const QDateTime last = QDateTime::fromString(
             m_intf->mainSettings->value(keyLastCheck).toString(), Qt::ISODate);
-        if (!last.isValid() || last.secsTo(QDateTime::currentDateTimeUtc()) > 20 * 3600)
+        // (a last check in the future: the clock was wrong then)
+        const qint64 since = last.secsTo(QDateTime::currentDateTimeUtc());
+        if (!last.isValid() || since < 0 || since > 20 * 3600)
             check(false);
     });
     connect(qApp, &QCoreApplication::aboutToQuit, this, &RedesignUpdater::applyOnExit);

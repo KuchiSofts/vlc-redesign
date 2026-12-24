@@ -47,6 +47,24 @@ function confirmDeletion(answers, trashFailed) {
     return calls
 }
 
+test("Favorite and Mark as Watched act on the ids of the items the menu opened for", () => {
+    const source = name => menu.match(new RegExp(`^    function ${name}\\([\\s\\S]*?^    }`, "m"))[0]
+    const calls = []
+    const context = {
+        console,
+        root: { idDataRole: "id" },
+        model: {
+            setItemPlayed: (ids, played) => calls.push(["played", [...ids], played]),
+            setMediaIsFavorite: (ids, favorite) => calls.push(["favorite", [...ids], favorite])
+        }
+    }
+    const run = runInNewContext(["_mlIDList", "_setPlayed", "_setFavorite"].map(source).join("\n")
+        + "; ({ _setPlayed, _setFavorite })", context)
+    run._setPlayed([{ id: 7 }, { id: 900 }], true)
+    run._setFavorite([{ id: 7 }, { id: 900 }], false)
+    assert.deepEqual(calls, [["played", [7, 900], true], ["favorite", [7, 900], false]])
+})
+
 test("a library refresh during the trash prompt keeps the original media and path", () => {
     assert.deepEqual(confirmDeletion([true], false), [trash])
 })

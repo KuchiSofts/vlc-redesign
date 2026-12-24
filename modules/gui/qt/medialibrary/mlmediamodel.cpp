@@ -32,28 +32,45 @@ MLMediaModel::MLMediaModel(QObject *par)
 {
 }
 
-void MLMediaModel::setMediaIsFavorite(const QModelIndex &index, bool isFavorite)
+void MLMediaModel::setMediaIsFavorite(const QVariantList &ids, bool isFavorite)
 {
     assert(m_mediaLib != nullptr);
 
-    const auto media = static_cast<MLMedia *>(item(index.row()));
-    assert(media != nullptr);
+    const std::vector<int64_t> mediaIds = toMediaIds(ids);
 
     // on ML thread
-    m_mediaLib->runOnMLThread(this, [id = media->getId().id, isFavorite](vlc_medialibrary_t *ml)
+    m_mediaLib->runOnMLThread(this, [mediaIds, isFavorite](vlc_medialibrary_t *ml)
     {
-        vlc_ml_media_set_favorite(ml, id, isFavorite);
+        for (const int64_t id : mediaIds)
+            vlc_ml_media_set_favorite(ml, id, isFavorite);
     });
 
-    media->setIsFavorite(isFavorite);
+    // NOTE: We want the change to be visible right away (on the rows loaded).
+    for (const int64_t id : mediaIds)
+    {
+        int row = -1;
+        const auto media = static_cast<MLMedia *>(findInCache(MLItemId(id, VLC_ML_PARENT_UNKNOWN), &row));
+        if (!media)
+            continue;
 
-    emit dataChanged(index, index, { MEDIA_IS_FAVORITE });
+        media->setIsFavorite(isFavorite);
+
+        emit dataChanged(index(row), index(row), { MEDIA_IS_FAVORITE });
+    }
 }
 
-QUrl MLMediaModel::getParentURL(const QModelIndex &index) {
-    const auto media = static_cast<MLMedia *>(item(index.row()));
-    assert(media != nullptr);
-    return getParentURL(media);
+// The media of a selection: a group, an album... has an id of its own kind
+std::vector<int64_t> MLMediaModel::toMediaIds(const QVariantList &ids)
+{
+    std::vector<int64_t> mediaIds;
+    mediaIds.reserve(ids.size());
+    for (const QVariant &id : ids)
+    {
+        const auto itemId = id.value<MLItemId>();
+        if (itemId.isValid() && !itemId.hasParent())
+            mediaIds.push_back(itemId.id);
+    }
+    return mediaIds;
 }
 
 QUrl MLMediaModel::getParentURL(const MLMedia *media) const{

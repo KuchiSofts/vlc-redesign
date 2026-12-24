@@ -56,14 +56,15 @@ public:
     explicit MLMediaModel(QObject *par = nullptr);
     virtual ~MLMediaModel() = default;
 
-    Q_INVOKABLE void setMediaIsFavorite(const QModelIndex &index, bool isFavorite);
-    Q_INVOKABLE QUrl getParentURL(const QModelIndex &index);
+    Q_INVOKABLE void setMediaIsFavorite(const QVariantList &ids, bool isFavorite);
     Q_INVOKABLE QUrl getParentURL(const MLMedia *media) const;
     Q_INVOKABLE bool getPermissions(const MLMedia* media) const;
     Q_INVOKABLE void deleteFileFromSource(MLItemId id, const QString &expectedMrl,
                                           bool toTrash, QJSValue onTrashFailed);
 
 protected:
+    static std::vector<int64_t> toMediaIds(const QVariantList &ids);
+
     QHash<int, QByteArray> roleNames() const override;
     QVariant itemRoleData(const MLItem *item, int role) const override;
     void onVlcMlEvent(const MLEvent &event) override;

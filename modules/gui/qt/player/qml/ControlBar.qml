@@ -307,6 +307,14 @@ T.Pane {
                         _focusBackToSlider()
                 }
 
+                // the time typed is one of the media it was opened on: another
+                // media, or this one no longer seekable, closes the field
+                onEditableChanged: if (!editable) editing = false
+                Connections {
+                    target: Player
+                    function onInputChanged() { mediaTime.editing = false }
+                }
+
                 // reachable with the keyboard like the progress slider next to it
                 activeFocusOnTab: editable
                 Navigation.parentItem: root

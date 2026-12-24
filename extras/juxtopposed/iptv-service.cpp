@@ -1692,6 +1692,56 @@ void testCutShortAndConcurrent(const QString& dir)
         CHECK(secs == iptv::kIdleSecs);
 }
 
+// An account that answers no channels (an empty list, an error object) with
+// HTTP 200: the ones kept stay, and it is asked again later, not every minute
+void testNoChannelsAnswered(const QString& dir)
+{
+    FakeHost host;
+    std::mutex lock;
+    QByteArray streams = kStreams;
+    host.onFetch = [&](const QString& url) -> QByteArray {
+        std::lock_guard<std::mutex> guard(lock);
+        if (url.contains(QLatin1String("action=get_live_streams")))
+            return streams;
+        if (url.contains(QLatin1String("action=get_live_categories")))
+            return streams == kStreams ? kCategories : QByteArray("[]");
+        return url.contains(QLatin1String("action=")) ? QByteArray("[]") : kAccount;
+    };
+    QString id;
+    {
+        Tv tv(host, dir);
+        id = tv.add({ { QStringLiteral("kind"), QStringLiteral("xtream") },
+                      { QStringLiteral("server"), QStringLiteral("http://panel.example") },
+                      { QStringLiteral("username"), QStringLiteral("me") },
+                      { QStringLiteral("password"), QStringLiteral("secret") } });
+        CHECK(waitFor([&]() { return tv.channels().size() == 2; }));
+        for (const QByteArray& answer : { QByteArray("[]"), QByteArray("{}"), QByteArray(R"({"user_info":{"auth":0}})"),
+                                          QByteArray(R"({"error":"too many requests"})") })
+        {
+            CHECK(waitFor([&]() { return !tv.status(id).value(QLatin1String("busy")).toBool(); }));
+            {
+                std::lock_guard<std::mutex> guard(lock);
+                streams = answer;
+            }
+            const int before = host.fetchesOf(QStringLiteral("action=get_series_categories"));
+            tv.ask({ { QStringLiteral("op"), QStringLiteral("refresh") }, { QStringLiteral("id"), id } });
+            CHECK(waitFor([&]() { return host.fetchesOf(QStringLiteral("action=get_series_categories")) > before
+                                         && !tv.status(id).value(QLatin1String("busy")).toBool(); }));
+            CHECK(tv.status(id).value(QLatin1String("error")).toString() == QLatin1String("no channels"));
+            CHECK(tv.channels().size() == 2);
+            CHECK(fileOf(tv.sourceDir(id) + QStringLiteral("/live_streams.json")) == kStreams);
+            CHECK(fileOf(tv.sourceDir(id) + QStringLiteral("/live_categories.json")) == kCategories);
+        }
+        // (a failure: the next one by itself is 15 minutes later, then 30...)
+        CHECK(host.logs().join(u' ').contains(QLatin1String("again in 15 min")));
+        CHECK(host.logs().join(u' ').contains(QLatin1String("again in 30 min")));
+    }
+    // an empty list an older version kept: said, a failure too
+    CHECK(writeFile(dir + QStringLiteral("/cache/sources/") + id + QStringLiteral("/live_streams.json"), "[]"));
+    Tv tv(host, dir);
+    CHECK(waitFor([&]() { return tv.status(id).value(QLatin1String("error")).toString() == QLatin1String("no channels"); }));
+}
+
 // 11: the automatic guide removed while it looked: what it found is not put
 // back (nor its guide downloaded)
 void testAutoGuideRemovedMeanwhile(const QString& dir)
@@ -2322,6 +2372,7 @@ int main(int argc, char** argv)
     testThrowingJob(root + QStringLiteral("/throw"));
     testDuplicates(root + QStringLiteral("/duplicates"));
     testCutShortAndConcurrent(root + QStringLiteral("/xtream"));
+    testNoChannelsAnswered(root + QStringLiteral("/nochannels"));
     testAutoGuideRemovedMeanwhile(root + QStringLiteral("/autoguide"));
     testRemoveSource(root + QStringLiteral("/remove"));
     testStaleGuides(root + QStringLiteral("/stale"));

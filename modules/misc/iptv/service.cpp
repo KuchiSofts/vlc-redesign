@@ -1496,9 +1496,12 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
                     state.error = error;
                 else if (!isJson(streams))
                     state.error = QStringLiteral("the list of channels could not be read");
+                // (an empty list, an error of the panel: no channels either)
+                else if (xtream::parseLiveStreams(streams, account, {}, parsed).isEmpty())
+                    state.error = QStringLiteral("no channels");
                 else
                 {
-                    if (isJson(categories))
+                    if (!xtream::parseCategories(categories).isEmpty())
                         writeAll(categoriesPath, categories);
                     writeAll(streamsPath, streams);
                     state.error.clear();
@@ -1535,6 +1538,9 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
         guide.setQuery(xtream::apiUrl(account).query(QUrl::FullyEncoded), QUrl::TolerantMode);
         state.headerGuides = isUnread(cfg) ? QStringList() : QStringList { guide.toString(QUrl::FullyEncoded) };
         state.playlistUpdated = QFileInfo(streamsPath).lastModified().toSecsSinceEpoch();
+        // (an empty list kept by an older version: a failure, asked again later and later)
+        if (state.channels.isEmpty() && state.error.isEmpty())
+            state.error = QStringLiteral("no channels");
         return !state.channels.isEmpty();
     }
 

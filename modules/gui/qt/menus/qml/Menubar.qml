@@ -183,6 +183,8 @@ Item {
                     width: 0
                     height: 0
 
+                    focusPolicy: Qt.NoFocus
+
                     onClicked: root._openMenu(hiddenButton, modelData)
                     Accessible.onPressAction: root._openMenu(hiddenButton, modelData)
 
@@ -228,6 +230,9 @@ Item {
         font.pixelSize: VLCStyle.fontSize_normal
 
         padding: 0
+
+        // reached with Alt and its letter: no stop of the Tab key without a sign
+        focusPolicy: Qt.NoFocus
 
         implicitWidth: contentItem.implicitWidth + leftPadding + rightPadding
         implicitHeight: contentItem.implicitHeight + VLCStyle.margin_xxxsmall * 2

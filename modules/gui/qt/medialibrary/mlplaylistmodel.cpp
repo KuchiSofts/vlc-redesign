@@ -106,6 +106,16 @@
 }
 
 
+// Whether a step of the transaction can be shown in the cache: its first rows
+// (count) are loaded. If not, no later step is either: the list is loaded once
+// again at the end, a list loaded meanwhile may hold some steps already.
+bool MLPlaylistModel::rowsInCache(int count)
+{
+    if (static_cast<unsigned>(count) > getLoadedCount())
+        m_cacheResetDuringTransaction = true;
+    return !m_cacheResetDuringTransaction;
+}
+
 void MLPlaylistModel::moveImpl(int64_t playlistId, HighLowRanges&& ranges)
 {
     struct Ctx {
@@ -128,7 +138,7 @@ void MLPlaylistModel::moveImpl(int64_t playlistId, HighLowRanges&& ranges)
         },
         //UI thread
         [this, playlistId, high, low, r = std::move(ranges)](quint64, Ctx& ctx) mutable {
-            if (!m_cacheResetDuringTransaction)
+            if (rowsInCache(std::max(high + 1, r.lowTo)))
                 moveRangeInCache(low, high, r.lowTo);
             r.lowTo = ctx.newTo;
             --r.lowRangeIt;
@@ -149,7 +159,7 @@ void MLPlaylistModel::moveImpl(int64_t playlistId, HighLowRanges&& ranges)
         },
         //UI thread
         [this, playlistId, low, high, r = std::move(ranges)](quint64, Ctx& ctx) mutable {
-            if (!m_cacheResetDuringTransaction)
+            if (rowsInCache(std::max(high + 1, r.highTo)))
                 moveRangeInCache(low, high, r.highTo);
             r.highTo = ctx.newTo;
             ++r.highRangeIt;

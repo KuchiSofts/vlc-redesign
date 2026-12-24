@@ -98,6 +98,8 @@ private: // Functions
 
     void moveImpl(int64_t playlistId, HighLowRanges&& ranges);
 
+    bool rowsInCache(int count);
+
     void endTransaction();
 
     void setTransactionPending(bool);

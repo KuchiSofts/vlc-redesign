@@ -16,6 +16,10 @@
 #define PACKAGE_NAME "vlc"
 #define PACKAGE_VERSION "0"
 #define _(text) (text)
+/* (the administrators of a test: a group this user may not be in) */
+#include <windows.h>
+static WELL_KNOWN_SID_TYPE administrators = WinBuiltinAdministratorsSid;
+#define WinBuiltinAdministratorsSid administrators
 /* (the start of VLC itself: not called, so not linked) */
 #define WinMain static __attribute__((unused)) ProgramMain
 #include "../../bin/winvlc.c"
@@ -300,6 +304,8 @@ int wmain(int argc, wchar_t **argv)
     Keys();
     if (argc > 1 && wcscmp(argv[1], L"start") == 0)
     {
+        if (_wgetenv(L"NOT_AN_ADMINISTRATOR") != NULL)
+            administrators = WinBuiltinGuestsSid;
         /* for this process alone */
         if (RegOverridePredefKey(HKEY_CURRENT_USER, user) != ERROR_SUCCESS
          || RegOverridePredefKey(HKEY_LOCAL_MACHINE, machine) != ERROR_SUCCESS)
@@ -426,6 +432,11 @@ int wmain(int argc, wchar_t **argv)
     SetAside();
     NoteOf(L"new\\portable");
     Adopts("Program Files, a profile no other user can write to (no UAC)", MARK "aside", TRUE);
+    SetAside();
+    NoteOf(L"new\\portable");
+    SetEnvironmentVariableW(L"NOT_AN_ADMINISTRATOR", L"1");
+    Adopts("the same, for a user who is no administrator", "", TRUE);
+    SetEnvironmentVariableW(L"NOT_AN_ADMINISTRATOR", NULL);
     static const struct { const char *what; const wchar_t *name, *rights; } open_to_all[] = {
         { "Program Files, a profile every user can write to (0.3.1)", L"new\\portable-shared", EVERYONE },
         { "the same, writable and not deletable", L"new\\portable-shared", L"D:P(A;;FA;;;BA)(A;;0x1201bf;;;BU)(A;;0x1200a9;;;WD)" },

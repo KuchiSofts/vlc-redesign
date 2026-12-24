@@ -550,18 +550,39 @@ static BOOL OnlyOurs(HANDLE others, const wchar_t *path, BOOL folder, int depth)
     return ours;
 }
 
+/* An administrator, also one whose rights UAC holds back */
+static BOOL IsAdministrator(void)
+{
+    BYTE sid[SECURITY_MAX_SID_SIZE];
+    DWORD size = sizeof(sid);
+    HANDLE token;
+    if (!CreateWellKnownSid(WinBuiltinAdministratorsSid, NULL, sid, &size)
+     || !OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token))
+        return FALSE;
+    BOOL found = FALSE;
+    size = 0;
+    GetTokenInformation(token, TokenGroups, NULL, 0, &size);
+    TOKEN_GROUPS *groups = size > 0 ? malloc(size) : NULL;
+    if (groups != NULL && GetTokenInformation(token, TokenGroups, groups, size, &size))
+        for (DWORD i = 0; i < groups->GroupCount && !found; i++)
+            found = EqualSid(groups->Groups[i].Sid, sid);
+    free(groups);
+    CloseHandle(token);
+    return found;
+}
+
 /* Whether the profile set aside may be this user's. Where they can change the
  * program itself, any profile in it is no worse. In a folder that only an
  * administrator can change: not one that every user of the PC could write to,
  * as Setup up to 0.3.1 made it; but the one of an administrator without UAC,
- * whose VLC wrote it there. (Its folder was renamed: its rights are the same.) */
+ * whose VLC wrote it there, for an administrator alone. (Its folder was renamed: its rights are the same.) */
 static BOOL MayAdopt(const wchar_t *app, const wchar_t *retired)
 {
     ACCESS_MASK rights;
     HANDLE self = OrdinaryUser(FALSE), others = OrdinaryUser(TRUE);
     const BOOL may = (RightsOf(self, app, &rights)
                       && (rights & (FILE_GENERIC_WRITE | DELETE)) == (FILE_GENERIC_WRITE | DELETE))
-                  || OnlyOurs(others, retired, TRUE, 0);
+                  || (IsAdministrator() && OnlyOurs(others, retired, TRUE, 0));
     if (self != NULL)
         CloseHandle(self);
     if (others != NULL)

@@ -4811,9 +4811,13 @@ begin
   RemoveOwnShortcut(ExpandConstant('{userdesktop}\{#AppName}.lnk'), Dir);
   Log('This user''s own entry of ' + Dir + ' removed: ' +
       BoolText(RegDeleteKeyIncludingSubkeys(HKCU, UNINSTALL_KEY)));
-  OwnTypes := True;
-  UnregisterFileTypes();
-  OwnTypes := False;
+  { (only when everyone has them already) }
+  if RegKeyExists(HKLM, CAPABILITIES) then
+  begin
+    OwnTypes := True;
+    UnregisterFileTypes();
+    OwnTypes := False;
+  end;
   { (a theme's color of the icons was with the types; Setup for everyone does
     it itself) }
   if not IsAdminInstallMode then
@@ -5587,8 +5591,9 @@ begin
   Key := 'Software\Classes\' + Ext;
   if RegQueryStringValue(TypesRoot(), Key, '', Cur) and (Cur = ProgId) then
   begin
-    if RegQueryStringValue(TypesRoot(), Key, BACKUP_VALUE, Old) and (Old <> '') then
-      RegWriteStringValue(TypesRoot(), Key, '', Old)
+    { (not to the user's own: it would hide the type everyone has now) }
+    if not OwnTypes and RegQueryStringValue(HKA, Key, BACKUP_VALUE, Old) and (Old <> '') then
+      RegWriteStringValue(HKA, Key, '', Old)
     else
       RegDeleteValue(TypesRoot(), Key, '');
   end;
@@ -5655,8 +5660,9 @@ begin
     RegWriteStringValue(HKA, 'Software\Classes\VLCRedesign.Media\shell\open\command', '',
                         '"' + AppExe() + '" --started-from-file "%1"');
   end
-  else
-    RegDeleteKeyIncludingSubkeys(TypesRoot(), 'Software\Classes\VLCRedesign.Media');
+  { (the user's own stays: it names this folder, and everyone's has none) }
+  else if not OwnTypes then
+    RegDeleteKeyIncludingSubkeys(HKA, 'Software\Classes\VLCRedesign.Media');
 end;
 
 procedure RegisterFileTypes();

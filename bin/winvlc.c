@@ -170,17 +170,19 @@ static BOOL LastProfile(HKEY key, const wchar_t *self, wchar_t *path, size_t siz
 /* Copies a profile into an empty one, never over a file there; the lock
  * files of a VLC that runs from it, and the caches (the podcasts the library
  * keeps, up to 1 GB: it downloads them again) stay behind, and the library
- * when it is not asked for */
-static void CopyProfile(const wchar_t *from, const wchar_t *to, BOOL library, int depth)
+ * when it is not asked for. FALSE when a file could not be copied (not for
+ * what is never copied: links, a path too long for VLC) */
+static BOOL CopyProfile(const wchar_t *from, const wchar_t *to, BOOL library, int depth)
 {
     wchar_t pattern[MAX_PATH];
     if (depth > 8 || !JoinPath(pattern, MAX_PATH, from, L"*"))
-        return;
+        return TRUE;
+    BOOL whole = TRUE;
     WIN32_FIND_DATAW data;
     HANDLE find = FindFirstFileExW(pattern, FindExInfoBasic, &data, FindExSearchNameMatch,
                                    NULL, FIND_FIRST_EX_LARGE_FETCH);
     if (find == INVALID_HANDLE_VALUE)
-        return;
+        return FALSE;
     do
     {
         if (wcscmp(data.cFileName, L".") == 0 || wcscmp(data.cFileName, L"..") == 0
@@ -196,15 +198,60 @@ static void CopyProfile(const wchar_t *from, const wchar_t *to, BOOL library, in
              || (!library && depth == 0 && _wcsicmp(data.cFileName, L"ml") == 0))
                 continue;
             CreateDirectoryW(target, NULL);
-            CopyProfile(source, target, library, depth + 1);
+            whole = CopyProfile(source, target, library, depth + 1) && whole;
             continue;
         }
         const size_t len = wcslen(data.cFileName);
         if (len >= 5 && _wcsicmp(data.cFileName + len - 5, L".lock") == 0)
             continue;
-        CopyFileW(source, target, TRUE);
+        if (!CopyFileW(source, target, TRUE) && GetLastError() != ERROR_FILE_EXISTS)
+            whole = FALSE;
+    } while (FindNextFileW(find, &data));
+    whole = GetLastError() == ERROR_NO_MORE_FILES && whole;
+    FindClose(find);
+    return whole;
+}
+
+/* Moves what is in a folder into another, never over a file there (that one
+ * stays, and the one moved goes), or deletes it (to: NULL). FALSE when
+ * something is left. */
+static BOOL MoveTree(const wchar_t *from, const wchar_t *to)
+{
+    wchar_t pattern[MAX_PATH];
+    WIN32_FIND_DATAW data;
+    if (!JoinPath(pattern, MAX_PATH, from, L"*"))
+        return FALSE;
+    HANDLE find = FindFirstFileW(pattern, &data);
+    if (find == INVALID_HANDLE_VALUE)
+        return GetFileAttributesW(from) == INVALID_FILE_ATTRIBUTES;
+    BOOL done = TRUE;
+    do
+    {
+        wchar_t source[MAX_PATH], target[MAX_PATH];
+        if (wcscmp(data.cFileName, L".") == 0 || wcscmp(data.cFileName, L"..") == 0)
+            continue;
+        if (!JoinPath(source, MAX_PATH, from, data.cFileName)
+         || (to != NULL && !JoinPath(target, MAX_PATH, to, data.cFileName)))
+        {
+            done = FALSE;
+            continue;
+        }
+        if (to != NULL && MoveFileW(source, target))
+            continue;
+        if (to != NULL && GetFileAttributesW(target) == INVALID_FILE_ATTRIBUTES)
+            done = FALSE;
+        else if (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+            /* (of a link, the link alone) */
+            done = ((data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)
+                    ? RemoveDirectoryW(source) : MoveTree(source, to != NULL ? target : NULL)) && done;
+        else
+        {
+            SetFileAttributesW(source, FILE_ATTRIBUTE_NORMAL);
+            done = DeleteFileW(source) && done;
+        }
     } while (FindNextFileW(find, &data));
     FindClose(find);
+    return done && RemoveDirectoryW(from);
 }
 
 /* The library of a profile is open (SQLite shares its files with other
@@ -561,6 +608,45 @@ static void NoteProfile(HKEY key, const wchar_t *profile)
     RegSetValueExW(key, profile, 0, REG_QWORD, (const BYTE *)&time, sizeof(time));
 }
 
+/* Copies a profile set aside into the user's own, all of it or nothing: into
+ * "VLC Redesign.new" beside it, named "VLC Redesign.ready" once whole, and
+ * from there in place, which a later start finishes if this one is cut off.
+ * was: its folder when it was written. */
+static BOOL AdoptProfile(const wchar_t *from, const wchar_t *was, const wchar_t *profile)
+{
+    wchar_t part[MAX_PATH], ready[MAX_PATH];
+    if (wcslen(profile) + sizeof(".ready") > MAX_PATH)
+        return FALSE;
+    swprintf(part, MAX_PATH, L"%ls.new", profile);
+    swprintf(ready, MAX_PATH, L"%ls.ready", profile);
+    BOOL whole = FALSE;
+    if (GetFileAttributesW(ready) != INVALID_FILE_ATTRIBUTES)
+        whole = TRUE;
+    else if (MoveTree(part, NULL) && from != NULL && CreateDirectoryW(part, NULL))
+    {
+        /* (an antivirus or an indexer may hold a file for a moment) */
+        for (int i = 0; i < 8 && !whole; i++)
+        {
+            if (i > 0)
+                Sleep(250);
+            whole = !LibraryInUse(from) && CopyProfile(from, part, TRUE, 0);
+        }
+        Repoint(part, L"vlcrc", was, profile, NULL);
+        Repoint(part, L"vlc\\vlc-qt-interface.ini", was, profile, "RecoveryFilePath=");
+        whole = whole && MoveFileW(part, ready);
+        if (!whole)
+            MoveTree(part, NULL);
+    }
+    for (int i = 0; whole && i < 8; i++)
+    {
+        if (i > 0)
+            Sleep(250);
+        if (MoveTree(ready, profile))
+            return TRUE;
+    }
+    return FALSE;
+}
+
 /* An update keeps the settings. Each portable copy is noted with the time it
  * last started (HKCU\Software\VLC Redesign\Profiles), and one that starts
  * with an empty profile (a new version unpacked into a new folder, an install
@@ -599,22 +685,34 @@ static BOOL CarryOverSettings(void)
                         NULL, &key, NULL) != ERROR_SUCCESS)
         return FALSE;
     PruneProfiles(key);
-    /* where the settings are, and where they were when they were written */
     wchar_t from[MAX_PATH], last[MAX_PATH];
-    const BOOL empty = !HasSettings(profile) && !ExistsIn(profile, L"ml\\ml.db");
-    const BOOL retired = empty && app[0] != L'\0' && JoinPath(last, MAX_PATH, app, L"portable")
-                      && RegQueryValueExW(key, last, NULL, NULL, NULL, NULL) == ERROR_SUCCESS
-                      && RetiredProfile(last, from) && MayAdopt(app, from);
-    if (retired || (empty && LastProfile(key, profile, last, MAX_PATH) && CopyPath(from, MAX_PATH, last)))
+    BOOL retired = FALSE;
+    if (app[0] != L'\0' && JoinPath(last, MAX_PATH, app, L"portable")
+     && RegQueryValueExW(key, last, NULL, NULL, NULL, NULL) == ERROR_SUCCESS)
+    {
+        /* (one start at a time; one that waited finds it done) */
+        HANDLE mutex = CreateMutexW(NULL, FALSE, L"VLC Redesign adopts a profile");
+        const DWORD wait = mutex != NULL ? WaitForSingleObject(mutex, 60000) : WAIT_FAILED;
+        if (wait == WAIT_OBJECT_0 || wait == WAIT_ABANDONED)
+        {
+            retired = !HasSettings(profile) && !ExistsIn(profile, L"ml\\ml.db")
+                   && RetiredProfile(last, from) && MayAdopt(app, from);
+            if (AdoptProfile(retired ? from : NULL, last, profile))
+                RegDeleteValueW(key, last);
+            ReleaseMutex(mutex);
+        }
+        if (mutex != NULL)
+            CloseHandle(mutex);
+    }
+    if (!retired && !HasSettings(profile) && !ExistsIn(profile, L"ml\\ml.db")
+     && LastProfile(key, profile, last, MAX_PATH))
     {
         /* its VLC still runs: a copy of a library being written could be torn
          * (SQLite keeps it in ml.db and ml.db-wal), so this copy makes its
          * own. Everything else now: at its next start it has settings */
-        CopyProfile(from, profile, !LibraryInUse(from), 0);
+        CopyProfile(last, profile, !LibraryInUse(last), 0);
         Repoint(profile, L"vlcrc", last, profile, NULL);
         Repoint(profile, L"vlc\\vlc-qt-interface.ini", last, profile, "RecoveryFilePath=");
-        if (retired)
-            RegDeleteValueW(key, last);
     }
     NoteProfile(key, profile);
     RegCloseKey(key);

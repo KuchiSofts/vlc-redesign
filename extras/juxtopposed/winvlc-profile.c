@@ -268,6 +268,24 @@ static void Noted(const char *what, BOOL wanted)
     failed += got != wanted;
 }
 
+/* What a file says; NULL: there is no such file or folder */
+static void Holds(const char *what, const wchar_t *name, const char *wanted)
+{
+    wchar_t path[MAX_PATH];
+    char got[64] = "";
+    Path(path, name);
+    const BOOL there = GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES;
+    FILE *file = _wfopen(path, L"rb");
+    if (file != NULL)
+    {
+        got[fread(got, 1, sizeof(got) - 1, file)] = '\0';
+        fclose(file);
+    }
+    const BOOL good = wanted == NULL ? !there : there && strcmp(got, wanted) == 0;
+    printf("%s: %s: %s\n", good ? "ok" : "FAIL", what, there ? got : "not there");
+    failed += !good;
+}
+
 static void Keys(void)
 {
     if (RegCreateKeyExW(HKEY_CURRENT_USER, TEST_KEY L"\\user", 0, NULL, 0, KEY_ALL_ACCESS, NULL,
@@ -422,6 +440,50 @@ int wmain(int argc, wchar_t **argv)
         Adopts(open_to_all[i].what, "", TRUE);
         Protect(open_to_all[i].name, EVERYONE);
     }
+    /* cut off while it copied: from the start again */
+    SetAside();
+    NoteOf(L"new\\portable");
+    Put(L"appdata\\VLC Redesign.new\\vlcrc", MARK "half\n");
+    Put(L"appdata\\VLC Redesign.new\\ml\\ml.db", "half");
+    Adopts("a copy cut off", MARK "aside", FALSE);
+    Holds("its library", L"appdata\\VLC Redesign\\ml\\ml.db", "library");
+    Holds("what was cut off", L"appdata\\VLC Redesign.new", NULL);
+    Noted("the same", FALSE);
+    /* all over again: nothing changes */
+    NoteOf(L"new\\portable");
+    Put(L"appdata\\VLC Redesign\\vlcrc", MARK "since\n");
+    Adopts("a rerun, after a change", MARK "since", FALSE);
+
+    /* cut off while it moved: the rest, and nothing over what is there */
+    SetAside();
+    NoteOf(L"new\\portable");
+    Put(L"appdata\\VLC Redesign\\ml\\ml.db", "moved");
+    Put(L"appdata\\VLC Redesign\\language", "en");
+    Put(L"appdata\\VLC Redesign.ready\\vlcrc", MARK "whole\n");
+    Put(L"appdata\\VLC Redesign.ready\\language", "he");
+    Put(L"appdata\\VLC Redesign.ready\\ml\\thumb.jpg", "thumb");
+    Adopts("a move cut off", MARK "whole", FALSE);
+    Holds("moved before", L"appdata\\VLC Redesign\\ml\\ml.db", "moved");
+    Holds("moved now", L"appdata\\VLC Redesign\\ml\\thumb.jpg", "thumb");
+    Holds("chosen in Setup", L"appdata\\VLC Redesign\\language", "en");
+    Holds("what was cut off", L"appdata\\VLC Redesign.ready", NULL);
+    Noted("the same", FALSE);
+
+    /* a file that can't be read: nothing, and all of it once it can */
+    SetAside();
+    NoteOf(L"new\\portable");
+    Path(library, L"new\\portable-shared\\language");
+    open = CreateFileW(library, GENERIC_READ, 0, NULL, OPEN_EXISTING, 0, NULL);
+    if (open == INVALID_HANDLE_VALUE)
+        return 2;
+    Adopts("a file that is locked", "", FALSE);
+    Holds("its library", L"appdata\\VLC Redesign\\ml\\ml.db", NULL);
+    Holds("the part copied", L"appdata\\VLC Redesign.new", NULL);
+    Noted("the same", TRUE);
+    CloseHandle(open);
+    Adopts("the same, not locked any more", MARK "aside", FALSE);
+    Holds("the file that was locked", L"appdata\\VLC Redesign\\language", "he");
+
     SetAside();
     NoteOf(L"new\\portable");
     Put(L"appdata\\VLC Redesign\\vlcrc", MARK "there\n");

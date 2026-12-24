@@ -34,6 +34,45 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Windows: no second copy after an update:** *Update now* in a copy installed for everyone put a new copy beside it,
   for one user. The update now goes into the folder of the copy that asked.
 
+**Settings and themes**
+
+- *Reset* keeps your theme, and a profile that can't be loaded leaves the one you had.
+- *Follow accent* and the Slate accent show the right color again.
+- Leaving VLC with *Customize Player* open counts as *Cancel*.
+- The keyboard focus shows on every control of the settings.
+
+**Library and playlists**
+
+- *Remove* and *Move* in a playlist never touch a video whose drive is unplugged.
+- *Delete* and *Remove* act on the items you chose, even when the list changes meanwhile.
+- *Favorite* and *Mark as Watched* act on every selected item, and no longer crash after Ctrl+A.
+- Moving several songs far down a long playlist shows the right order and no longer crashes.
+- *Delete File From System* is there in Videos, Music and Downloads on Windows.
+
+**Player and subtitles**
+
+- The player bars hide again when a panel was open as the next video started.
+- Both subtitle languages show when they come from the video's `Subs` folder, also when it is played again.
+- The player bar shows covers again after one that failed to load.
+- Casting: no false "Subtitles off on the TV" between two videos.
+- The program button shows as soon as the channel has programs.
+
+**Install and update**
+
+- *Install for everyone*: your settings and library come along, and the old ones are never deleted.
+- Setup stopped in the middle puts the version before back.
+- *Update now* always updates the copy you are using, even one you moved.
+- A small update that can't be put in place gives way to the full installer.
+- Updates are checked again after the computer's clock was wrong.
+
+**Linux and macOS**
+
+- Linux: settings and library of its own, apart from the distribution's VLC. Yours are copied at the first start.
+- Linux: the dock and the desktop's media controls show the app's own name and icon.
+- macOS: the menus change language at once, and a click on the menu bar icon no longer hides the window.
+- macOS: the startup volume chosen in Settings is kept, and an update that fails opens VLC again.
+- Updates, subtitles and Live TV go through your proxy; servers on your own network don't.
+
 ### Technical
 
 - `vlc.exe` and the core take the portable folder of a copy installed for everyone only when it holds settings

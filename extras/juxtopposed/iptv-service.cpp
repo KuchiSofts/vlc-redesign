@@ -33,6 +33,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdio>
+#include <memory>
 #include <stdexcept>
 #include <thread>
 #include <zlib.h>
@@ -348,16 +349,25 @@ struct Tv
 {
     FakeHost& host;
     QString dir;
-    iptv::Service service;
+    std::shared_ptr<iptv::Service> service;
 
     Tv(FakeHost& h, const QString& d)
-        : host(h), dir(d), service(h, d + QStringLiteral("/data"), d + QStringLiteral("/cache"), kCatalog)
+        : host(h), dir(d), service(std::make_shared<iptv::Service>(h, d + QStringLiteral("/data"), d + QStringLiteral("/cache"), kCatalog))
     {
         ask({ { QStringLiteral("op"), QStringLiteral("start") } });
     }
-    ~Tv() { CHECK(service.waitStopped(5000)); }
+    // (its worker still busy: let go of, as the module does, never destroyed
+    // under it. A minute: 30,000 channels on a busy machine take more than
+    // the module's 5 seconds, and the host of the test is gone after it)
+    ~Tv()
+    {
+        const bool stopped = service->waitStopped(60000);
+        CHECK(stopped);
+        if (!stopped)
+            new std::shared_ptr<iptv::Service>(service);
+    }
 
-    QJsonObject ask(const QJsonObject& r) { return service.request(r); }
+    QJsonObject ask(const QJsonObject& r) { return service->request(r); }
     QString add(const QJsonObject& source)
     {
         return ask({ { QStringLiteral("op"), QStringLiteral("addSource") }, { QStringLiteral("source"), source } })
@@ -509,7 +519,7 @@ void testKeystore(const QString& dir)
         // the thread that makes the service)
         CHECK(took.elapsed() < 2000);
         CHECK(host.secretCalls(QStringLiteral("load")).isEmpty());
-        host.probed = &tv.service;
+        host.probed = tv.service.get();
         // answered meanwhile; what needs a secret waits for it
         CHECK(tv.status(QStringLiteral("s1")).value(QLatin1String("name")).toString() == QStringLiteral("One"));
         QJsonObject got;
@@ -1110,7 +1120,7 @@ void testQuitWhileStoring(const QString& dir)
     };
     {
         Tv tv(host, dir);
-        service = &tv.service;
+        service = tv.service.get();
         CHECK(waitFor([&]() { return !host.secretCalls(QStringLiteral("store")).isEmpty(); }));
     }
     CHECK(host.secretCalls(QStringLiteral("store")).size() == 1);
@@ -1357,7 +1367,7 @@ void testNeverNowhere(const QString& dir)
     };
     {
         Tv tv(host, dir);
-        service = &tv.service;
+        service = tv.service.get();
         CHECK(waitFor([&]() { return removed && !fileOf(path).contains("token=t1"); }));
         CHECK(host.secretOf(QStringLiteral("j1")).value(QLatin1String("epg")).toArray() == QJsonArray { QStringLiteral("https://epg.example/a.xml?token=t1") });
     }

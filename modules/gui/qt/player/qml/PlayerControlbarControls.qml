@@ -149,4 +149,23 @@ QtObject {
 
         return entry
     }
+
+    // The locks a control takes on the bars (requestLockUnlockAutoHide), given
+    // on through relay(lock). A control destroyed with its panel open (the bar
+    // made again for the next media) never says that the panel closed: the
+    // locks it still holds end with it. An unlock without its lock goes no
+    // further: it would end the lock of another control.
+    function relayLocks(control, relay) {
+        let held = 0
+        control.requestLockUnlockAutoHide.connect(control, (lock) => {
+            if (!lock && held === 0)
+                return
+            held += lock ? 1 : -1
+            relay(lock)
+        })
+        control.Component.destruction.connect(control, () => {
+            for (; held > 0; --held)
+                relay(false)
+        })
+    }
 }

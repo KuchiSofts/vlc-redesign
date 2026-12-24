@@ -516,7 +516,7 @@ Repeater {
             item.visible = Qt.binding(function() { return loader.visible })
 
             if (item.requestLockUnlockAutoHide)
-                item.requestLockUnlockAutoHide.connect(repeater.requestLockUnlockAutoHide)
+                PlayerControlbarControls.relayLocks(item, repeater.requestLockUnlockAutoHide)
 
             if (item.menuOpened)
                 item.menuOpened.connect(repeater.menuOpened)

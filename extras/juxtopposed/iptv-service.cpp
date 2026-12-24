@@ -1624,11 +1624,13 @@ const QByteArray kFilms = R"([{"stream_id":7,"name":"Film","category_id":"5"}])"
 void testCutShortAndConcurrent(const QString& dir)
 {
     FakeHost host;
-    std::atomic<bool> cutShort { false };
+    std::atomic<bool> cutShort { false }, none { false };
     std::atomic<int> delayMs { 0 };
     host.onFetch = [&](const QString& url) -> QByteArray {
         if (delayMs > 0)
             std::this_thread::sleep_for(std::chrono::milliseconds(delayMs));
+        if (none && url.contains(QLatin1String("action=get_vod")))
+            return url.contains(QLatin1String("streams")) ? "[]" : R"({"error":"too many requests"})";
         auto truncated = [](const QByteArray& json) { return json.left(json.size() / 2); };
         if (url.contains(QLatin1String("action=get_live_streams")))
             return cutShort ? truncated(kStreams) : kStreams;
@@ -1660,6 +1662,17 @@ void testCutShortAndConcurrent(const QString& dir)
     };
     CHECK(films(false).size() == 1);
     CHECK(films(false).at(0).toObject().value(QLatin1String("category")).toString() == QStringLiteral("Films"));
+
+    // no films in the answer: the ones kept stay, and their place
+    none = true;
+    CHECK(films(true).size() == 1);
+    CHECK(films(true).at(0).toObject().value(QLatin1String("category")).toString() == QStringLiteral("Films"));
+    const int asked = host.fetchesOf(QStringLiteral("action=get_series_categories"));
+    tv.ask({ { QStringLiteral("op"), QStringLiteral("refresh") }, { QStringLiteral("id"), id } });
+    CHECK(waitFor([&]() { return host.fetchesOf(QStringLiteral("action=get_series_categories")) > asked
+                                 && !tv.status(id).value(QLatin1String("busy")).toBool(); }));
+    CHECK(tv.status(id).value(QLatin1String("vod")).toBool());
+    none = false;
 
     // the connection lost in the middle of the answers: what was kept stays
     cutShort = true;

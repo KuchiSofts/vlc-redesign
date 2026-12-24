@@ -1536,12 +1536,16 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
                     xtream::apiUrl(account, QStringLiteral("get_vod_categories")).toString(QUrl::FullyEncoded), &error);
                 const QByteArray seriesCategories = m_host.fetch(
                     xtream::apiUrl(account, QStringLiteral("get_series_categories")).toString(QUrl::FullyEncoded), &error);
-                if (isJson(vodCategories) && isJson(seriesCategories))
-                    writeAll(dir + QStringLiteral("/library.json"),
-                             QJsonDocument(QJsonObject {
-                                 { QStringLiteral("vod"), !xtream::parseCategories(vodCategories).isEmpty() },
-                                 { QStringLiteral("series"), !xtream::parseCategories(seriesCategories).isEmpty() } })
-                                 .toJson(QJsonDocument::Compact));
+                // (as for the channels: an empty answer takes nothing away)
+                const QString libraryPath = dir + QStringLiteral("/library.json");
+                const QJsonObject had = QJsonDocument::fromJson(readAll(libraryPath)).object();
+                writeAll(libraryPath,
+                         QJsonDocument(QJsonObject {
+                             { QStringLiteral("vod"), had.value(QLatin1String("vod")).toBool()
+                                                          || !xtream::parseCategories(vodCategories).isEmpty() },
+                             { QStringLiteral("series"), had.value(QLatin1String("series")).toBool()
+                                                             || !xtream::parseCategories(seriesCategories).isEmpty() } })
+                             .toJson(QJsonDocument::Compact));
             }
         }
         const QByteArray kept = readKept(cfg.kind, accountPath);
@@ -3801,11 +3805,11 @@ QJsonObject Service::vod(const QJsonObject& r)
             xtream::apiUrl(account, series ? QStringLiteral("get_series")
                                            : QStringLiteral("get_vod_streams")).toString(QUrl::FullyEncoded), &error,
             512 << 20);
-        // (kept only when it reads: one cut short would be the films shown
-        // for a day)
-        if (!list.isEmpty() && isJson(list))
+        // (kept only when it has some: one cut short, empty or an error of
+        // the panel would be the films shown for a day)
+        if (!(series ? xtream::parseSeries(list, {}) : xtream::parseVodStreams(list, account, {})).isEmpty())
         {
-            if (isJson(categories))
+            if (!xtream::parseCategories(categories).isEmpty())
                 writeAll(categoriesPath, categories);
             writeAll(listPath, list);
         }

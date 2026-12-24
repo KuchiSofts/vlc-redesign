@@ -4797,6 +4797,16 @@ begin
       BoolText(RegDeleteKeyIncludingSubkeys(HKCU, UNINSTALL_KEY)));
 end;
 
+{ With UAC off Windows asks no one for an administrator: Setup for everyone
+  would start without the rights, say so, and wait for an OK }
+function NobodyToAsk(): Boolean;
+var
+  Lua: Cardinal;
+begin
+  Result := not IsAdmin and RegQueryDWordValue(HKLM, 'SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System',
+                                               'EnableLUA', Lua) and (Lua = 0);
+end;
+
 { Setup again for everyone, waited for: Windows asks for the administrator.
   False when it didn't start: the rights were refused (its exit code is that
   of a wizard cancelled, so it says so with a mutex). Not done: nothing
@@ -4820,7 +4830,7 @@ begin
   Info.Show := SW_SHOWNORMAL;
   Result := False;
   Code := 1;
-  if ShellExecuteEx(Info) and (Info.Process <> 0) then
+  if not NobodyToAsk() and ShellExecuteEx(Info) and (Info.Process <> 0) then
   begin
     while WaitForSingleObject(Info.Process, 200) = WAIT_TIMEOUT do
       Result := Result or SetupStarted();
@@ -4839,6 +4849,11 @@ end;
   user who started it) }
 procedure ForEveryoneClick(Sender: TObject);
 begin
+  if NobodyToAsk() then
+  begin
+    MsgBox(SetupMessage(msgAdminPrivilegesRequired), mbError, MB_OK);
+    Exit;
+  end;
   WizardForm.Hide();
   Relaunching := SetupForEveryone('');
   { (shown first: Inno doesn't close a hidden wizard, and this Setup would

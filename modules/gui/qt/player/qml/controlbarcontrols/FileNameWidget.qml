@@ -6,11 +6,14 @@
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *****************************************************************************/
+import VLC.MainInterface
 import VLC.Player
 
 // Figma 2160:8732: the title of the top bar moved into the bar, a text
 MetadataText {
     value: {
+        if (MainCtx.titleLocation && Player.location !== "")
+            return Player.location
         if (Player.name)
             return Player.name
         const mrl = Player.url.toString().split(/[?#]/)[0]

@@ -9334,13 +9334,10 @@ msgstr ""
 msgid "set the options for qml debugger"
 msgstr "设置 QML 调试器的选项"
 
-#: modules/gui/qt/qt.cpp:232
-msgid ""
-"set the options for qml debugger (see http://doc.qt.io/qt-5/qtquick-"
-"debugging.html#starting-applications)"
-msgstr ""
-"设置 QML 调试器的选项 (参见 http://doc.qt.io/qt-5/qtquick-"
-"debugging.html#starting-applications)"
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:450
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:65
+msgid "Show the location of the file instead of its title"
+msgstr "显示文件位置而不是标题"
 
 #: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
 msgid "Radio"

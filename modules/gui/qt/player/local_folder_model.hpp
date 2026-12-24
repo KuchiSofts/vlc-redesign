@@ -60,8 +60,11 @@ public:
         // artist", as the design names songs)
         TitleRole,
         ArtistRole,
-        // a song, by its suffix (the last role: the numbers of the others stay)
+        // a song, by its suffix (after the others: their numbers stay)
         IsAudioRole,
+        // the last change and the size of a file, as the system's language writes them
+        ModifiedRole,
+        SizeRole,
     };
     Q_ENUM(Roles)
 
@@ -122,6 +125,7 @@ private:
         // a song, by its suffix: played, it is not a media watched
         bool isAudio = false;
         qint64 modified;
+        qint64 size = 0;
         double progress = 0.;
         unsigned playCount = 0;
         int64_t mlId = 0;

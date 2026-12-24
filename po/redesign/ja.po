@@ -9498,13 +9498,10 @@ msgstr ""
 msgid "set the options for qml debugger"
 msgstr "QMLデバッガーのオプションを設定"
 
-#: modules/gui/qt/qt.cpp:232
-msgid ""
-"set the options for qml debugger (see http://doc.qt.io/qt-5/qtquick-"
-"debugging.html#starting-applications)"
-msgstr ""
-"QMLデバッガーのオプションを設定します (http://doc.qt.io/qt-5/qtquick-"
-"debugging.html#starting-applications を参照)"
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:450
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:65
+msgid "Show the location of the file instead of its title"
+msgstr "タイトルの代わりにファイルの場所を表示"
 
 #: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
 msgid "Radio"

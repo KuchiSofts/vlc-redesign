@@ -650,7 +650,7 @@ FocusScope {
         opacity: topBarVisibility.fadeOpacity
 
         focus: true
-        title: Player.title
+        title: MainCtx.titleLocation && Player.location !== "" ? Player.location : Player.title
         barIdentifier: controlBar.identifier
 
         pinControls: MainCtx.pinVideoControls

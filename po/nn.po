@@ -31421,13 +31421,10 @@ msgstr ""
 msgid "set the options for qml debugger"
 msgstr "set vala for QML-feilsøkjaren"
 
-#: modules/gui/qt/qt.cpp:232
-msgid ""
-"set the options for qml debugger (see http://doc.qt.io/qt-5/qtquick-"
-"debugging.html#starting-applications)"
-msgstr ""
-"set vala for QML-feilsøkjaren (sjå http://doc.qt.io/qt-5/qtquick-"
-"debugging.html#starting-applications)"
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:450
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:65
+msgid "Show the location of the file instead of its title"
+msgstr "Vis plasseringa til fila i staden for tittelen"
 
 #: modules/gui/qt/qt.cpp:234
 msgid "Number of days between two update checks"

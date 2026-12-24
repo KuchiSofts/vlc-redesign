@@ -12,7 +12,13 @@ this repository and the Android app's) and every discussion.
 
 Exit 0 when every check passes, 1 otherwise. The pre-push hook runs it for
 every push to the public repository and make-release.ps1 before packaging;
-docs/RELEASE-CHECKLIST.md lists what a person does around it."""
+docs/RELEASE-CHECKLIST.md lists what a person does around it.
+
+A release goes out only when nothing users asked for is left (--release): each
+open issue is in the changelog of the version, nobody waits for an answer in a
+discussion, no idea of a discussion is still planned (the 📋, 🔨 and 🟡 lines of
+the roadmap), and no pull request of a contributor is open. The one way out is
+waiting.txt beside this file: what only its author can answer."""
 import json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -277,6 +283,60 @@ else:
                 todo.append('Reply on #%d (what was fixed, in %s, how to update) and close it' % (n, release))
         if not who.startswith('app/') and (mentioned(n, body_of_target) or i['state'] == 'CLOSED'):
             check(('@' + who) in credits, 'Credit for @%s (#%d)' % (who, n), 'add them to CREDITS.md')
+
+# waiting.txt: "<repository> <number> <date of the last message read> <why>";
+# a message written after that date counts again
+waiting = {}
+for line in read('extras/juxtopposed/release/waiting.txt').splitlines():
+    if line.strip() and not line.startswith('#'):
+        repo, n, seen, why = line.split(None, 3)
+        waiting[(repo, int(n))] = seen
+
+
+def handled(repo, n, last):
+    return waiting.get((repo, n), '') >= last
+
+
+if release:
+    name = REPO.split('/')[0]
+    threads = ('query($r:String!){repository(owner:"%s",name:$r){'
+               'issues(first:100,states:OPEN){totalCount nodes{number title createdAt author{login} '
+               'comments(last:50){nodes{createdAt author{login}}}}} '
+               'pullRequests(first:100,states:OPEN){totalCount nodes{number title author{login}}} '
+               'discussions(first:100,states:OPEN){totalCount nodes{number title createdAt author{login} '
+               'comments(last:50){nodes{createdAt author{login} '
+               'replies(last:50){nodes{createdAt author{login}}}}}}}}}') % name
+    planned = [l for l in re.split(r'\n(?=\s*- )', read('ROADMAP.md')) if re.match(r'\s*- (📋|🔨|🟡)', l)]
+    for repo in ('vlc-redesign', 'vlc-redesign-android'):
+        answer = gh('api', 'graphql', '-f', 'query=' + threads, '-F', 'r=' + repo)
+        if answer is None:
+            check(False, 'Nothing left open: %s' % repo, 'GitHub not reachable (gh) or --offline: unchecked')
+            continue
+        r = json.loads(answer)['data']['repository']
+        for kind in ('issues', 'pullRequests', 'discussions'):
+            check(r[kind]['totalCount'] <= 100, 'Every one read: %s %s' % (repo, kind), 'more than 100: read the next page')
+        by = lambda x: (x['author'] or {}).get('login', '')
+        mark = '' if repo == 'vlc-redesign' else 'android'
+        for i in r['issues']['nodes']:
+            last = max([i['createdAt']] + [c['createdAt'] for c in i['comments']['nodes'] if by(c) != name])
+            check(re.search(r'%s#%d\b' % (mark, i['number']), body_of_target) or handled(repo, i['number'], last),
+                  'Done before the release: %s #%d' % (repo, i['number']),
+                  '"%s": fix it (changelog of %s), or waiting.txt when only its author can go on' % (i['title'], target))
+        for i in r['pullRequests']['nodes']:
+            check(by(i) == name, 'Done before the release: %s pull request #%d' % (repo, i['number']),
+                  '"%s" of %s: merge or close it' % (i['title'], by(i)))
+        for d in r['discussions']['nodes']:
+            said = [d] + [m for c in d['comments']['nodes'] for m in [c] + c['replies']['nodes']]
+            newest = max(said, key=lambda m: m['createdAt'])
+            # (a message under an old comment too: by its date, not its place)
+            last = max([m['createdAt'] for m in said if by(m) != name] or [''])
+            check(by(newest) == name or handled(repo, d['number'], last),
+                  'Answered before the release: %s discussion #%d' % (repo, d['number']),
+                  '"%s": %s wrote last (%s)' % (d['title'], by(newest), newest['createdAt']))
+            left = [l for l in planned if re.search(r'(?<!\w)%s#%d\b' % (mark, d['number']), l)]
+            check(not left or handled(repo, d['number'], last),
+                  'Built before the release: %s discussion #%d' % (repo, d['number']),
+                  'still planned in ROADMAP.md: %s' % (left[0].strip()[:90] if left else ''))
 
 # the Android app's issues: accounted for like this repository's
 android_issues = gh('issue', 'list', '-R', REPO + '-android', '--state', 'open', '--limit', '200',

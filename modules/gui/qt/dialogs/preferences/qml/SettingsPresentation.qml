@@ -61,6 +61,8 @@ readonly property var items: ({
         "qt-titlebar": [qsTr("Window"), qsTr("Show window decorations"), "", null, { info: true }],
         "qt-menubar": [qsTr("Window"), qsTr("Show the menu bar"), "", null, { info: true }],
         "qt-name-in-title": [qsTr("Window"), qsTr("Show the file name in the title bar"), "", null, { info: true }],
+        // not in the design (#406)
+        "redesign/title-location": [qsTr("Window"), qsTr("Show the location of the file instead of its title"), "", null, { info: false }],
         "qt-fullscreen-screennumber": [qsTr("Window"), qsTr("Open fullscreen on"), "", null, { info: true }],
         // not in the design (discussion #285)
         "redesign/video-drag-window": [qsTr("Window"), qsTr("Move the window by dragging the video"), "", null,

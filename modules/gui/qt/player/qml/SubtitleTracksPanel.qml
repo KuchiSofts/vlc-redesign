@@ -310,6 +310,15 @@ ColumnLayout {
                      && SubtitleFinder.state !== SubtitleFinder.Searching
             onClicked: SubtitleFinder.search()
         }
+        // the downloaded subtitle shown, kept where the user says (#399)
+        HeaderButton {
+            objectName: "saveSubtitleButton"
+            readonly property string path: root._localTracks.find(t => t.checked && t.source.kind === "online")?.source.path ?? ""
+            visible: path !== ""
+            iconName: "save"
+            description: qsTr("Save File")
+            onClicked: SubtitleFinder.saveCopy(path)
+        }
         HeaderButton {
             objectName: "associateSubtitleButton"
             visible: root._fileFeatures

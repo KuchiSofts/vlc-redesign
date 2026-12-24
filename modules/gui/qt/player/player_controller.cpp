@@ -3280,6 +3280,12 @@ PRIMITIVETYPE_GETTER(QString, getAlbum, m_album)
 PRIMITIVETYPE_GETTER(QUrl, getArtwork, m_artwork)
 PRIMITIVETYPE_GETTER(QUrl, getUrl, m_url)
 
+QString PlayerController::getLocation() const
+{
+    Q_D(const PlayerController);
+    return d->m_url.isLocalFile() ? QDir::toNativeSeparators(d->m_url.toLocalFile()) : QString();
+}
+
 TimedText PlayerController::getCurrentLyric() const
 {
     Q_D(const PlayerController);

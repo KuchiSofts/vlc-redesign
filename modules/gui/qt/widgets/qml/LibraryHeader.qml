@@ -28,6 +28,7 @@ T.ToolBar {
 
     signal crumbClicked(int index)
     property Component headerAction: null
+    property bool hasDetailsMode: false
     property SortMenu sortMenu: null
     required property SearchCtx search
     required property SortCtx sort
@@ -183,6 +184,29 @@ T.ToolBar {
     Component {
         id: groupingSeparator
         Widgets.RedesignMenuSeparator { }
+    }
+
+    Component {
+        id: detailsOption
+        Widgets.RedesignOptionItem {
+            text: qsTr("Details")
+            iconSource: "qrc:///redesign/icons/list/default.svg"
+            checked: !MainCtx.gridView && MainCtx.folderDetails
+            onTriggered: {
+                MainCtx.folderDetails = true
+                MainCtx.gridView = false
+            }
+        }
+    }
+
+    Component {
+        id: sizeOption
+        Widgets.RedesignOptionItem {
+            property int size
+            text: [qsTr("Small"), qsTr("Medium"), qsTr("Large")][size]
+            checked: MainCtx.gridSize === size
+            onTriggered: MainCtx.gridSize = size
+        }
     }
 
     Component {
@@ -518,6 +542,24 @@ T.ToolBar {
                     id: viewOptions
                     menuWidth: VLCStyle.dp(265, VLCStyle.scale)
 
+                    // The size of the cards in the grid, the details of a
+                    // folder in the list (discussion #300): made with the
+                    // menu, a hidden row would still take the arrow keys
+                    property var _added // (as _groupingItems)
+                    onAboutToShow: {
+                        for (const item of (_added ?? []))
+                            removeItem(item)
+                        const items = root.hasDetailsMode ? [detailsOption.createObject(root)] : []
+                        if (MainCtx.gridView) {
+                            items.push(groupingSeparator.createObject(root))
+                            for (let i = 0; i < 3; ++i)
+                                items.push(sizeOption.createObject(root, { size: i }))
+                        }
+                        for (const item of items)
+                            addItem(item)
+                        _added = items
+                    }
+
                     Widgets.RedesignOptionItem {
                         text: qsTr("Grid View")
                         iconSource: "qrc:///redesign/icons/grid/default.svg"
@@ -527,8 +569,12 @@ T.ToolBar {
                     Widgets.RedesignOptionItem {
                         text: qsTr("List View")
                         iconSource: "qrc:///redesign/icons/list/default.svg"
-                        checked: !MainCtx.gridView
-                        onTriggered: MainCtx.gridView = false
+                        checked: !MainCtx.gridView && !(root.hasDetailsMode && MainCtx.folderDetails)
+                        onTriggered: {
+                            if (root.hasDetailsMode)
+                                MainCtx.folderDetails = false
+                            MainCtx.gridView = false
+                        }
                     }
                 }
             }

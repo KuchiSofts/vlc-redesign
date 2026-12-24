@@ -234,7 +234,8 @@ written to the log.
 
 **What is sent:** the video's title, its IMDb id, its file name and a fingerprint of the file (its size and its
 first and last 64 KB), nothing else. **The cache** keeps the subtitles of the last 500 media and drops those not
-used for 60 days.
+used for 60 days. To keep a downloaded one, show it and press **Save File** at the top of the menu: the folder of the
+video and the video's own name are offered, so that VLC and other players find it there.
 
 ### When the title found is wrong
 

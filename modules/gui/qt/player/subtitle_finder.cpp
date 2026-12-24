@@ -20,6 +20,7 @@
 #include <QFileInfo>
 #include <QHash>
 #include <QRegularExpression>
+#include <QSaveFile>
 #include <QSet>
 #include <QSettings>
 #include <QThread>
@@ -36,6 +37,7 @@
 #include <vlc_player.h>
 #include <vlc_url.h>
 
+#include "dialogs/dialogs_provider.hpp"
 #include "maininterface/mainctx.hpp"
 #include "player/input_models.hpp"
 #include "player/player_controller.hpp"
@@ -271,7 +273,32 @@ QVariantMap SubtitleFinder::externalSource(const char *trackId)
     if (it == sources().constEnd())
         return {};
     return { { QStringLiteral("kind"), it->kind }, { QStringLiteral("name"), it->name },
-             { QStringLiteral("provider"), it->provider }, { QStringLiteral("folder"), it->folder } };
+             { QStringLiteral("provider"), it->provider }, { QStringLiteral("folder"), it->folder },
+             { QStringLiteral("path"), it->path } };
+}
+
+void SubtitleFinder::saveCopy(const QString &path)
+{
+    const QFileInfo from(path);
+    const QUrl media = m_player->getUrl();
+    // (a link has no folder of its own: the last one of the dialogs)
+    QUrl start = m_intf->p_mi->getDialogFilePath();
+    if (media.isLocalFile())
+    {
+        const QFileInfo video(media.toLocalFile());
+        start = QUrl::fromLocalFile(video.absolutePath() + QLatin1Char('/') + video.completeBaseName()
+                                    + QLatin1Char('.') + from.suffix());
+    }
+    const QString to = DialogsProvider::getSaveFileName(nullptr, qtr("Save File"), start,
+                                                        QStringLiteral("*.") + from.suffix());
+    if (to.isEmpty() || QFileInfo(to) == from)
+        return;
+    // (a file there is replaced only once the copy is whole)
+    QFile source(path);
+    QSaveFile copy(to);
+    if (!source.open(QIODevice::ReadOnly) || !copy.open(QIODevice::WriteOnly)
+        || copy.write(source.readAll()) != source.size() || !copy.commit())
+        emit downloadFailed(qtr("The subtitle couldn't be saved."));
 }
 
 QString SubtitleFinder::externalPath(const char *trackId)

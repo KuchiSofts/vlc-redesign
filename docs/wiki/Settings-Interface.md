@@ -32,6 +32,7 @@ To come back from a skin, start VLC once with `--intf=qt` (for example from a sh
 | **Show window decorations** | Toggle. Default: off on Windows (on elsewhere). | On: the system's title bar and frame. Off: no system title bar; the window buttons are drawn in the interface (client-side decoration), as in the design. | `qt-titlebar` |
 | **Show the menu bar** | Toggle. Default: off. | The classic menus (Media, Playback, Video, Audio, Subtitle, Tools, View, Help) in a bar at the top of the window; *View* has the extensions, VLsub among them. <kbd>F10</kbd> does the same. New in 0.9.18. | `qt-menubar` |
 | **Show the file name in the title bar** | Toggle. Default: on. | Shows the name of the playing song or video in the window title (and the taskbar). | `qt-name-in-title` |
+| **Show the location of the file instead of its title** | Toggle. Default: off. | The top bar shows where the file playing is (`D:\Films\Film.mkv`). What is not a file (a link, a Live TV channel) keeps its title: an address can hold a login. New in 0.9.19. | `redesign/title-location` (interface setting) |
 | **Open fullscreen on** | Dropdown: *Current screen*, then *Screen 1 (name)*, *Screen 2 (name)*… Default: *Current screen*. | The monitor used for fullscreen video. *Current screen* uses the screen the window is on. A screen that is no longer connected stays listed as *Screen N*. | `qt-fullscreen-screennumber` (−1, 0, 1…) |
 
 ## Playback Controls

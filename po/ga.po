@@ -31537,13 +31537,10 @@ msgstr ""
 msgid "set the options for qml debugger"
 msgstr "socraigh na roghanna don dífhabhtóir qml"
 
-#: modules/gui/qt/qt.cpp:232
-msgid ""
-"set the options for qml debugger (see http://doc.qt.io/qt-5/qtquick-"
-"debugging.html#starting-applications)"
-msgstr ""
-"socraigh na roghanna don dífhabhtóir qml (féach http://doc.qt.io/qt-5/"
-"qtquick-debugging.html#starting-applications)"
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:450
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:65
+msgid "Show the location of the file instead of its title"
+msgstr "Taispeáin suíomh an chomhaid in ionad a theidil"
 
 #: modules/gui/qt/qt.cpp:234
 msgid "Number of days between two update checks"

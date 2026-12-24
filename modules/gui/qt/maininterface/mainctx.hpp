@@ -148,6 +148,10 @@ class MainCtx : public QObject, public QMLSingleton<MainCtx>
     Q_PROPERTY(bool mediaLibraryAvailable READ hasMediaLibrary CONSTANT FINAL)
     Q_PROPERTY(MediaLib* mediaLibrary READ getMediaLibrary CONSTANT FINAL)
     Q_PROPERTY(bool gridView READ hasGridView WRITE setGridView NOTIFY gridViewChanged FINAL)
+    // the cards of the grids: 0 small, 1 as designed, 2 large; the files of a
+    // folder one a row, with their dates and sizes (discussion #300)
+    Q_PROPERTY(int gridSize MEMBER m_gridSize NOTIFY gridSizeChanged FINAL)
+    Q_PROPERTY(bool folderDetails MEMBER m_folderDetails NOTIFY folderDetailsChanged FINAL)
     Q_PROPERTY(bool hasGridListMode MEMBER m_hasGridListMode NOTIFY hasGridListModeChanged FINAL)
     Q_PROPERTY(Grouping grouping READ grouping WRITE setGrouping NOTIFY groupingChanged FINAL)
     Q_PROPERTY(ColorSchemeModel* colorScheme READ getColorScheme CONSTANT FINAL)
@@ -241,6 +245,8 @@ class MainCtx : public QObject, public QMLSingleton<MainCtx>
     // "Move the window by dragging the video" of the settings (discussion
     // #285; off unless turned on)
     Q_PROPERTY(bool videoDragWindow READ videoDragWindow NOTIFY videoDragWindowChanged FINAL)
+    // "Show the location of the file instead of its title" (#406)
+    Q_PROPERTY(bool titleLocation READ titleLocation NOTIFY titleLocationChanged FINAL)
     // "Change the volume with a pinch" of the settings (discussion #297; off
     // unless turned on)
     Q_PROPERTY(bool volumePinch READ volumePinch NOTIFY volumePinchChanged FINAL)
@@ -544,6 +550,7 @@ public:
     int videoFrame() const { return m_videoFrame; }
     bool videoFrameAutoHide() const { return m_videoFrameAutoHide; }
     bool videoDragWindow() const { return m_videoDragWindow; }
+    bool titleLocation() const { return m_titleLocation; }
     bool volumePinch() const { return m_volumePinch; }
     // (discussion #297) a volume control has the pointer over it, or no
     // longer: VolumeWidget.qml says so while the option is on
@@ -894,6 +901,8 @@ protected:
     bool                 b_hasMedialibrary = false;
     MediaLib*            m_medialib = nullptr;
     bool                 m_gridView = false;
+    int                  m_gridSize = 1;
+    bool                 m_folderDetails = false;
     bool                 m_hasGridListMode = false;
     Grouping             m_grouping = GROUPING_NONE;
     ColorSchemeModel*    m_colorScheme = nullptr;
@@ -1000,6 +1009,7 @@ protected:
     int m_videoFrame = 1;
     bool m_videoFrameAutoHide = false;
     bool m_videoDragWindow = false;
+    bool m_titleLocation = false;
     bool m_volumePinch = false;
     QList<QPointer<QObject>> m_volumePinchControls;
     int m_volumeMeterPosition = 0;
@@ -1134,6 +1144,8 @@ signals:
     void hasEmbededVideoChanged(bool);
     void showRemainingTimeChanged(bool);
     void gridViewChanged( bool );
+    void gridSizeChanged( int );
+    void folderDetailsChanged( bool );
     void hasGridListModeChanged( bool );
     void groupingChanged( Grouping );
     void albumSectionsChanged( bool );
@@ -1208,6 +1220,7 @@ signals:
     void mouseActionsChanged();
     void videoFrameChanged();
     void videoDragWindowChanged();
+    void titleLocationChanged();
     void volumePinchChanged();
     void volumeMeterPositionChanged();
     void volumeSliderActiveChanged();

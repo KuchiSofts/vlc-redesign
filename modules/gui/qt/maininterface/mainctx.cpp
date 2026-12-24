@@ -744,6 +744,8 @@ MainCtx::~MainCtx()
     settings->setValue( "artist-albums-width", QString::number( m_artistAlbumsWidth ) );
 
     settings->setValue( "grid-view", m_gridView );
+    settings->setValue( "grid-size", m_gridSize );
+    settings->setValue( "folder-details", m_folderDetails );
     settings->setValue( "grouping", m_grouping );
 
     settings->setValue( "color-scheme-index", m_colorScheme->currentIndex() );
@@ -1094,6 +1096,14 @@ void MainCtx::loadPrefs(const bool callSignals)
         if( callSignals )
             emit videoDragWindowChanged();
     }
+    /* "Show the location of the file instead of its title" (#406) */
+    const bool titleLocation = getSettings()->value( "redesign/title-location", false ).toBool();
+    if( titleLocation != m_titleLocation )
+    {
+        m_titleLocation = titleLocation;
+        if( callSignals )
+            emit titleLocationChanged();
+    }
     /* "Change the volume with a pinch" of the settings (discussion #297) */
     const bool volumePinch = getSettings()->value( "redesign/volume-pinch", false ).toBool();
     if( volumePinch != m_volumePinch )
@@ -1229,6 +1239,8 @@ void MainCtx::loadFromSettingsImpl(const bool callSignals)
     loadFromSettings(m_artistAlbumsWidth, "MainWindow/artist-albums-width", 120, this,  &MainCtx::artistAlbumsWidthChanged);
 
     loadFromSettings(m_gridView, "MainWindow/grid-view", true, this, &MainCtx::gridViewChanged);
+    loadFromSettings(m_gridSize, "MainWindow/grid-size", 1, this, &MainCtx::gridSizeChanged);
+    loadFromSettings(m_folderDetails, "MainWindow/folder-details", false, this, &MainCtx::folderDetailsChanged);
 
     loadFromSettings(m_grouping, "MainWindow/grouping", GROUPING_NONE, this, &MainCtx::groupingChanged);
 

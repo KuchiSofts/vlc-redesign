@@ -263,6 +263,7 @@ QVector<LocalFolderModel::Entry> LocalFolderModel::listFolder(const QString& pat
         entry.isFolder = isFolder;
         entry.isAudio = !isFolder && audioSuffixes().contains(info.suffix().toLower());
         entry.modified = info.lastModified().toMSecsSinceEpoch();
+        entry.size = info.size();
         entries.push_back(std::move(entry));
     }
     return entries;
@@ -546,6 +547,10 @@ QVariant LocalFolderModel::data(const QModelIndex& index, int role) const
         return entry.title;
     case ArtistRole:
         return entry.artist;
+    case ModifiedRole:
+        return QLocale().toString(QDateTime::fromMSecsSinceEpoch(entry.modified), QLocale::ShortFormat);
+    case SizeRole:
+        return entry.isFolder ? QString() : QLocale().formattedDataSize(entry.size, 1);
     default:
         return {};
     }
@@ -604,5 +609,7 @@ QHash<int, QByteArray> LocalFolderModel::roleNames() const
         { MrlRole, "mrl" },
         { TitleRole, "title" },
         { ArtistRole, "main_artist" },
+        { ModifiedRole, "modified" },
+        { SizeRole, "size" },
     };
 }

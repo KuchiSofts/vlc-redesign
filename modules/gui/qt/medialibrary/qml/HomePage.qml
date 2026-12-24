@@ -76,7 +76,7 @@ Widgets.PageExt {
     function _rowHeight(view, cardHeight, cardWidth, ratio) {
         if (!MainCtx.gridView)
             return view.currentItem?.contentHeight ?? view.implicitHeight
-        const grown = Math.max(0, (view.currentItem?.cellWidth ?? cardWidth) - cardWidth)
+        const grown = (view.currentItem?.cellWidth ?? cardWidth) - cardWidth
         return _cardsTop + cardHeight + Math.round(grown * ratio) + _sectionEnd
     }
 
@@ -459,7 +459,7 @@ Widgets.PageExt {
                 readonly property real contentRightMargin: continueWatchingRow.contentRightMargin
                 // (as large as the cards of the music rows, which grow to
                 // end their row at the page's margin: 200 in the design)
-                readonly property real baseCardSize: VLCStyle.dp(200, VLCStyle.scale)
+                readonly property real baseCardSize: VLCStyle.dp(200, VLCStyle.scale) * VLCStyle.redesign.gridScale
                 // (the design's size at the design's own page width, as the rows)
                 // (fewer folders than the row holds keep the design's size:
                 // four grown cards beside an empty third of the row filled nothing)

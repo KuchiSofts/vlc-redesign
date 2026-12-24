@@ -151,7 +151,8 @@ Home, Videos, Music's pages, Network, Playlists, Recent and the folders share on
   Ascending*, *Disc Number Ascending*, *URI Ascending*...; an order without a name of the design (the duration)
   shows an arrow up or down. The library starts on **Title A-Z**; Home's sections keep the newest first. An order
   you pick stays.
-- **List/Grid**: *Grid View* or *List View*.
+- **List/Grid**: *Grid View* or *List View*. In the grid, *Small*, *Medium* or *Large* cards; in a folder, *Details*:
+  one file a row, with its date and size. The choice is remembered.
 - **Search**: looks through the page as you type. <kbd>/</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd> opens it; the **×**
   at its end empties it. *No results* when nothing matches.
 - **⋯** (more): *Open media* — *File…*, *Folder…*, *Disc…*, *Network stream…*, *Capture device…*, *Convert…*,

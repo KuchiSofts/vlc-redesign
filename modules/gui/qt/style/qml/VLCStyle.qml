@@ -288,6 +288,8 @@ QtObject {
         // too; the growth comes in with the distance from that width, over
         // 200: no jump of the cards one pixel beside it.
         readonly property real cardMaxGrowth: 1.35
+        // the size of the cards chosen in "View Options" (discussion #300)
+        readonly property real gridScale: [0.7, 1, 1.5][MainCtx.gridSize] ?? 1
         function cardWidth(base, filled, pageWidth) {
             const grown = Math.max(base, Math.min(filled, Math.round(base * cardMaxGrowth)))
             const away = Math.abs(pageWidth - vlc_style.dp(1660, vlc_style.scale))

@@ -2230,7 +2230,7 @@ void testStaleGuides(const QString& dir)
     CHECK(QDir().mkpath(guides));
     const QString stale = QStringLiteral("0123456789abcdef");
     for (const QString& name : { stale + QStringLiteral(".xmltv"), stale + QStringLiteral(".idx"),
-                                 stale + QStringLiteral("-1794251685508.desc"), QStringLiteral("notes.txt") })
+                                 stale + QStringLiteral(".new"), stale + QStringLiteral("-1794251685508.desc"), QStringLiteral("notes.txt") })
         CHECK(writeFile(guides + u'/' + name, "x"));
     const qint64 now = QDateTime::currentSecsSinceEpoch();
     FakeHost host;
@@ -2263,6 +2263,7 @@ void testStaleGuides(const QString& dir)
         QCryptographicHash::hash("https://epg.example/kept.xml", QCryptographicHash::Sha1).toHex().left(16));
     CHECK(waitFor([&]() { return !QFileInfo::exists(guides + u'/' + stale + QStringLiteral(".xmltv")); }));
     CHECK(!QFileInfo::exists(guides + u'/' + stale + QStringLiteral(".idx")));
+    CHECK(!QFileInfo::exists(guides + u'/' + stale + QStringLiteral(".new")));
     CHECK(!QFileInfo::exists(guides + u'/' + stale + QStringLiteral("-1794251685508.desc")));
     CHECK(QFileInfo::exists(guides + u'/' + kept + QStringLiteral(".xmltv")));
     CHECK(QFileInfo::exists(guides + QStringLiteral("/notes.txt")));

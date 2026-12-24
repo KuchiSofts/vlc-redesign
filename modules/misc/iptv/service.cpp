@@ -34,7 +34,9 @@
 #include <chrono>
 #include <cmath>
 #include <exception>
+#include <filesystem>
 #include <set>
+#include <system_error>
 #include <tuple>
 
 namespace iptv {
@@ -1804,7 +1806,11 @@ void Service::loadGuides(bool download, const QStringList& onlySources, bool for
                 done = false;
                 error = QStringLiteral("the guide could not be read");
             }
-            if (done && ((age >= 0 && !QFile::remove(path)) || !QFile::rename(fresh, path)))
+            // (in one step: never a moment without a guide)
+            std::error_code failed;
+            if (done)
+                std::filesystem::rename(QFileInfo(fresh).filesystemFilePath(), QFileInfo(path).filesystemFilePath(), failed);
+            if (failed)
             {
                 done = false;
                 error = QStringLiteral("cannot be saved");
@@ -2012,7 +2018,7 @@ void Service::loadGuides(bool download, const QStringList& onlySources, bool for
     {
         const QString base = name.section(u'.', 0, 0).section(u'-', 0, 0);
         const bool guideFile = name.endsWith(QLatin1String(".xmltv")) || name.endsWith(QLatin1String(".idx"))
-                            || name.endsWith(QLatin1String(".desc"));
+                            || name.endsWith(QLatin1String(".desc")) || name.endsWith(QLatin1String(".new"));
         if (guideFile && base.size() == 16 && !known.contains(base))
         {
             m_host.debug(QStringLiteral("a guide no source has anymore: %1 removed").arg(name));

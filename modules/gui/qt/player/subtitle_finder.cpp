@@ -290,7 +290,7 @@ void SubtitleFinder::saveCopy(const QString &path)
                                     + QLatin1Char('.') + from.suffix());
     }
     QString to = DialogsProvider::getSaveFileName(nullptr, qtr("Save File"), start,
-                                                        QStringLiteral("*.") + from.suffix());
+                                                  QStringLiteral("*.") + from.suffix());
     if (to.isEmpty())
         return;
     // (a name typed without its end: the dialog asked about another file, so

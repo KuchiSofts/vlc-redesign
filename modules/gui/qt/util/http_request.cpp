@@ -32,8 +32,10 @@
 #elif defined(QT_HAS_LIBCURL)
 # include <cstdlib>
 # include <curl/curl.h>
-// (vlc_network.h, of libvlccore; said here for the test, which has its own)
+// (vlc_network.h and vlc_configuration.h, of libvlccore; said here for the
+// test, which has its own)
 extern "C" char* vlc_getProxyUrl(const char* url);
+extern "C" char* config_GetPsz(const char* name);
 # if defined(__linux__) && !defined(__ANDROID__)
 #  include <unistd.h>
 #  include "../../../misc/ca_bundle.h"
@@ -687,11 +689,13 @@ QByteArray proxyOf(const QUrl& url)
     QByteArray proxy = QByteArray(found.get()).trimmed();
     if (const qsizetype end = proxy.indexOf(' '); end >= 0)
         proxy.truncate(end);
-    // the core knows http_proxy alone: the environment's own for HTTPS first
-    if (url.scheme() == QLatin1String("https") && proxy == qgetenv("http_proxy"))
-        for (const char* name : { "https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY" })
-            if (!qEnvironmentVariableIsEmpty(name))
-                return {};
+#ifndef __APPLE__
+    // the core knows http_proxy alone, also for HTTPS: libcurl reads the
+    // environment by the scheme, unless VLC's settings name that same proxy
+    const std::unique_ptr<char, decltype(&std::free)> own(config_GetPsz("http-proxy"), &std::free);
+    if (url.scheme() == QLatin1String("https") && proxy == qgetenv("http_proxy") && (!own || !*own))
+        return {};
+#endif
     if (proxy.startsWith("direct://"))
         return {};
     // (libcurl takes "socks" for SOCKS 4)

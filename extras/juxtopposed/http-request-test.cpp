@@ -46,8 +46,13 @@
 #else
 # include <cstdlib>
 # include <cstring>
-// libvlccore's, here: the proxy of the settings, and what it was asked for
-static QByteArray proxySetting, proxyAsked;
+// libvlccore's, here: the proxy it finds, what it was asked for, and the
+// proxy of VLC's settings
+static QByteArray proxySetting, proxyAsked, ownSetting;
+extern "C" char *config_GetPsz(const char *)
+{
+    return ownSetting.isEmpty() ? nullptr : strdup(ownSetting.constData());
+}
 extern "C" char *vlc_getProxyUrl(const char *url)
 {
     if (proxySetting.isEmpty()) // (not written then: several threads ask)
@@ -381,8 +386,17 @@ static void testProxy(const Servers &s)
     const QString refused = r.error;
     r = httpRequestSync(request);
     CHECK(!r.error.isEmpty() && r.error != refused);
-    qunsetenv("http_proxy");
+    // with http_proxy alone, no proxy (there is no such host then), unless
+    // VLC's settings name it
     qunsetenv("https_proxy");
+    request.url = QUrl(QStringLiteral("https://alone.invalid/echo"));
+    r = httpRequestSync(request);
+    CHECK(r.error.contains(QLatin1String("resolve host")));
+    ownSetting = proxySetting;
+    r = httpRequestSync(request);
+    CHECK(r.error == refused);
+    ownSetting.clear();
+    qunsetenv("http_proxy");
     proxySetting.clear();
 }
 #endif

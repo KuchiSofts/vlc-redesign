@@ -1572,6 +1572,18 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
         return kept;
     };
     QString base = asUrl(cfg.url);
+    Playlist list;
+    // (read before it is written: an error page or a list without channels
+    // never replaces the list kept)
+    const auto keepList = [&](const QByteArray& answer) {
+        if (isChannelList(answer))
+            list = parseM3u(answer, base);
+        else
+            list.error = QStringLiteral("this link is a single stream, not a list of channels");
+        if (list.error.isEmpty() && !writeAll(path, toKeep(answer)))
+            list = Playlist { {}, {}, QStringLiteral("cannot be saved") };
+        state.error = list.error;
+    };
     if (isServerKind(cfg.kind))
     {
         // asked by its API, written here (its playlist.m3u and guide.xml)
@@ -1592,8 +1604,8 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
         const HttpReply reply = m_host.call(call);
         state.refused = reply.status == 401 || reply.status == 403;
         // (an answer cut short, its time out or too large, is not kept)
-        if (reply.status == 200 && reply.error.isEmpty() && !reply.body.isEmpty() && writeAll(path, toKeep(reply.body)))
-            state.error.clear();
+        if (reply.status == 200 && reply.error.isEmpty() && !reply.body.isEmpty())
+            keepList(reply.body);
         else
             state.error = state.refused ? QStringLiteral("sign-in refused")
                         : reply.status == 200 && !reply.error.isEmpty() ? reply.error
@@ -1602,14 +1614,14 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
     else if (download)
     {
         // (in memory: a file of it in clear could be read back once deleted)
-        const QByteArray list = m_host.fetch(asUrl(cfg.url), &error, kPlaylistMaxBytes, kIdleSecs,
-                                             [this, &cfg](qint64 received, qint64 total) {
-                                                 progress(cfg.id, QStringLiteral("playlist"), received, total);
-                                             });
-        if (list.isEmpty())
+        const QByteArray answer = m_host.fetch(asUrl(cfg.url), &error, kPlaylistMaxBytes, kIdleSecs,
+                                               [this, &cfg](qint64 received, qint64 total) {
+                                                   progress(cfg.id, QStringLiteral("playlist"), received, total);
+                                               });
+        if (answer.isEmpty())
             state.error = error.isEmpty() ? QStringLiteral("empty answer") : error;
         else
-            state.error = writeAll(path, toKeep(list)) ? QString() : QStringLiteral("cannot be saved");
+            keepList(answer);
     }
     QByteArray data = isServerKind(cfg.kind) ? readKept(cfg.kind, path) : readList(cfg.seal, path);
     // (put into its channels' addresses here: the file is without the password)
@@ -1626,7 +1638,8 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
         state.error = QStringLiteral("this link is a single stream, not a list of channels");
         return false;
     }
-    Playlist list = parseM3u(data, base);
+    if (list.channels.isEmpty())
+        list = parseM3u(data, base);
     // (up to 0.9.15 the list was kept there too, as the logo of a channel without one)
     QFile::remove(m_cacheDir + QStringLiteral("/logos/") + hashOf(QUrl(base).resolved(QUrl()).toString()));
     if (!list.error.isEmpty())
@@ -1745,11 +1758,28 @@ void Service::loadGuides(bool download, const QStringList& onlySources, bool for
                                  || (force && age > 60)))
         {
             progress(w.sourceId, QStringLiteral("guide"), 0, 0);
-            if (!m_host.download(asUrl(w.url), path, &error, kGuideMaxBytes, kIdleSecs,
-                                 [this, &w](qint64 received, qint64 total) {
-                                     progress(w.sourceId, QStringLiteral("guide"), received, total);
-                                 }))
+            // (beside the one kept, which it replaces when it has programmes:
+            // an error page of the server is no guide)
+            const QString fresh = base + QStringLiteral(".new");
+            bool done = m_host.download(asUrl(w.url), fresh, &error, kGuideMaxBytes, kIdleSecs,
+                                        [this, &w](qint64 received, qint64 total) {
+                                            progress(w.sourceId, QStringLiteral("guide"), received, total);
+                                        });
+            if (done && age >= 0 && !hasProgrammes(fresh, &m_quit))
+            {
+                done = false;
+                error = QStringLiteral("the guide could not be read");
+            }
+            if (done && ((age >= 0 && !QFile::remove(path)) || !QFile::rename(fresh, path)))
+            {
+                done = false;
+                error = QStringLiteral("cannot be saved");
+            }
+            if (!done)
+            {
+                QFile::remove(fresh);
                 m_host.log(QStringLiteral("a guide of %1 could not be downloaded: %2").arg(hostOf(w.url), error));
+            }
         }
         auto data = std::make_shared<GuideData>();
         data->url = w.url;
@@ -2432,11 +2462,16 @@ bool Service::downloadServer(const SourceConfig& cfg, SourceState& state)
         }
         if (playlist.status != 200 || playlist.body.isEmpty())
             return refusedBy(playlist);
+        // (nor an error page, a list without channels)
+        state.error = parseM3u(playlist.body).error;
+        if (!state.error.isEmpty())
+            return false;
         call.url = (tvh ? servers::tvheadendGuideUrl(base) : servers::channelsGuideUrl(base)).toString(QUrl::FullyEncoded);
         call.timeoutMs = 120000;
         call.maxBytes = 512 << 20;
         const HttpReply guide = m_host.call(call);
-        if (guide.status == 200 && guide.error.isEmpty() && !guide.body.isEmpty())
+        if (guide.status == 200 && guide.error.isEmpty() && !guide.body.isEmpty()
+            && (!QFileInfo::exists(guidePath) || hasProgrammes(guide.body, &m_quit)))
             writeAll(guidePath, guide.body);
         m_host.debug(QStringLiteral("%1: its playlist and guide in %2 ms").arg(cfg.kind).arg(took.elapsed()));
         return writeAll(playlistPath, m3uNamingGuide(playlist.body, guideUrl));
@@ -2444,6 +2479,7 @@ bool Service::downloadServer(const SourceConfig& cfg, SourceState& state)
 
     QVector<servers::Channel> channels;
     QVector<servers::Programme> programmes;
+    bool guideCut = false;
     if (cfg.kind == QLatin1String("hdhomerun"))
     {
         const HttpReply discover = m_host.call(jsonCall(base + QStringLiteral("/discover.json")));
@@ -2517,10 +2553,12 @@ bool Service::downloadServer(const SourceConfig& cfg, SourceState& state)
             return refusedBy(list);
         channels = servers::parseNextPvrChannels(list.body, base);
         // their listings, a channel at a time (at most 300)
-        for (int i = 0; i < channels.size() && i < 300 && !m_quit; ++i)
+        for (int i = 0; i < channels.size() && i < 300 && !guideCut; ++i)
         {
             const HttpReply listings = m_host.call(jsonCall(
                 servers::nextPvrListingsUrl(base, sid, channels[i].id, from, to).toString(QUrl::FullyEncoded)));
+            // (the server gone meanwhile, VLC quitting)
+            guideCut = listings.status == 0 || m_quit;
             if (listings.status == 200)
                 programmes += servers::parseNextPvrListings(listings.body, channels[i].id);
         }
@@ -2537,7 +2575,9 @@ bool Service::downloadServer(const SourceConfig& cfg, SourceState& state)
     }
     m_host.debug(QStringLiteral("%1: %2 channels and %3 programmes in %4 ms")
                      .arg(cfg.kind).arg(channels.size()).arg(programmes.size()).arg(took.elapsed()));
-    writeAll(guidePath, servers::xmltvOf(channels, programmes));
+    // (a guide that did not come, or not whole, leaves the one kept)
+    if (!QFileInfo::exists(guidePath) || (!programmes.isEmpty() && !guideCut))
+        writeAll(guidePath, servers::xmltvOf(channels, programmes));
     return writeAll(playlistPath, servers::m3uOf(channels, guideUrl));
 }
 
@@ -2723,7 +2763,13 @@ bool Service::downloadSchedulesDirect(const SourceConfig& cfg, SourceState& stat
         p.stop = a.start + a.duration;
         programmes.append(p);
     }
-    if (!writeAll(dir + QStringLiteral("/guide.xml"), servers::xmltvOf(stations, programmes)))
+    const QString guidePath = dir + QStringLiteral("/guide.xml");
+    if (programmes.isEmpty() && QFileInfo::exists(guidePath))
+    {
+        state.error = QStringLiteral("the guide could not be read");
+        return false;
+    }
+    if (!writeAll(guidePath, servers::xmltvOf(stations, programmes)))
     {
         state.error = QStringLiteral("the guide could not be written");
         return false;

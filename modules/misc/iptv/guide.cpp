@@ -343,6 +343,9 @@ private:
     bool m_tooLong = false;
 };
 
+// 8 MB at most in one token: a text the reader would hold whole
+constexpr qint64 kLongestToken = 8 << 20;
+
 // The XML reader of a guide, its reading functions those of Qt: the guard
 // told of each token, and an error past the depth of any guide (tv,
 // programme, credits, actor, image) or in a text without end cut in pieces
@@ -419,8 +422,7 @@ private:
 Guide parseXmltv(QIODevice& device, const GuideFilter& filter)
 {
     Guide guide;
-    // (8 MB at most in one token: a text the reader would hold whole)
-    XmlGuard guarded(&device, filter.cancel, 8 << 20);
+    XmlGuard guarded(&device, filter.cancel, kLongestToken);
     guarded.open(QIODevice::ReadOnly | QIODevice::Unbuffered);
     GuideReader xml(&guarded);
     int sinceCheck = 0;
@@ -624,6 +626,45 @@ Guide parseXmltv(const QByteArray& data, const GuideFilter& filter)
         return parseXmltv(inflated, filter);
     }
     return parseXmltv(buffer, filter);
+}
+
+namespace {
+
+bool programmesInXml(QIODevice& source, const std::atomic<bool>* cancel)
+{
+    XmlGuard guarded(&source, cancel, kLongestToken);
+    guarded.open(QIODevice::ReadOnly | QIODevice::Unbuffered);
+    GuideReader xml(&guarded);
+    while (!xml.atEnd())
+        if (xml.readNext() == QXmlStreamReader::StartElement && xml.name() == u"programme")
+            return true;
+    return false;
+}
+
+bool programmesIn(QIODevice& source, const std::atomic<bool>* cancel)
+{
+    if (isGzip(source.peek(2) + QByteArray(1, '\0')))
+    {
+        GunzipDevice inflated(&source);
+        inflated.open(QIODevice::ReadOnly);
+        return programmesInXml(inflated, cancel);
+    }
+    return programmesInXml(source, cancel);
+}
+
+}
+
+bool hasProgrammes(const QString& path, const std::atomic<bool>* cancel)
+{
+    QFile file(path);
+    return file.open(QIODevice::ReadOnly) && programmesIn(file, cancel);
+}
+
+bool hasProgrammes(const QByteArray& data, const std::atomic<bool>* cancel)
+{
+    QBuffer buffer;
+    buffer.setData(data);
+    return buffer.open(QIODevice::ReadOnly) && programmesIn(buffer, cancel);
 }
 
 int programmeAt(const QVector<Programme>& list, qint64 t)

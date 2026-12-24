@@ -100,6 +100,11 @@ QString guideKey(const QString& idOrName);
 Guide parseXmltv(QIODevice& device, const GuideFilter& filter);
 Guide parseXmltv(const QByteArray& data, const GuideFilter& filter);
 
+// Whether an XMLTV guide (gzip-compressed or not) has a programme: an error
+// page, another file or an empty guide has none
+bool hasProgrammes(const QString& path, const std::atomic<bool>* cancel);
+bool hasProgrammes(const QByteArray& data, const std::atomic<bool>* cancel);
+
 // Whether the data is gzip-compressed, and inflates it (empty on an
 // error). limit protects against a decompression bomb.
 bool isGzip(const QByteArray& data);

@@ -1747,6 +1747,55 @@ void testNoChannelsAnswered(const QString& dir)
     CHECK(waitFor([&]() { return tv.status(id).value(QLatin1String("error")).toString() == QLatin1String("no channels"); }));
 }
 
+// An account of films alone: its films are there, and it is no failure; one
+// with channels that answers none of them still says so
+void testFilmsAlone(const QString& dir)
+{
+    FakeHost host;
+    std::atomic<bool> live { false };
+    host.onFetch = [&](const QString& url) -> QByteArray {
+        if (url.contains(QLatin1String("action=get_live_streams")) && live)
+            return kStreams;
+        if (url.contains(QLatin1String("action=get_vod_categories")))
+            return R"([{"category_id":"5","category_name":"Films"}])";
+        return url.contains(QLatin1String("action=")) ? QByteArray("[]") : kAccount;
+    };
+    QString id;
+    const auto right = [&](Tv& tv, int channels, const char* error) {
+        CHECK(waitFor([&]() { return tv.status(id).value(QLatin1String("vod")).toBool()
+                                     && !tv.status(id).value(QLatin1String("busy")).toBool(); }));
+        const QJsonObject s = tv.status(id);
+        CHECK(s.value(QLatin1String("error")).toString() == QLatin1String(error));
+        CHECK(!s.value(QLatin1String("series")).toBool() && s.value(QLatin1String("updated")).toDouble() > 0);
+        CHECK(tv.channels().size() == channels);
+    };
+    const auto refresh = [&](Tv& tv) {
+        const int before = host.fetchesOf(QStringLiteral("action=get_series_categories"));
+        tv.ask({ { QStringLiteral("op"), QStringLiteral("refresh") }, { QStringLiteral("id"), id } });
+        CHECK(waitFor([&]() { return host.fetchesOf(QStringLiteral("action=get_series_categories")) > before; }));
+        std::this_thread::sleep_for(std::chrono::milliseconds(200));
+    };
+    {
+        Tv tv(host, dir);
+        id = tv.add({ { QStringLiteral("kind"), QStringLiteral("xtream") },
+                      { QStringLiteral("server"), QStringLiteral("http://panel.example.com") },
+                      { QStringLiteral("username"), QStringLiteral("me") },
+                      { QStringLiteral("password"), QStringLiteral("made-up") } });
+        right(tv, 0, "");
+        refresh(tv);
+        right(tv, 0, "");
+        CHECK(host.logs().filter(QStringLiteral("could not be refreshed")).isEmpty());
+    }
+    Tv tv(host, dir);
+    right(tv, 0, "");
+    live = true;
+    refresh(tv);
+    right(tv, 2, "");
+    live = false;
+    refresh(tv);
+    right(tv, 2, "no channels");
+}
+
 // A wrong answer with HTTP 200 (a page of the provider, a list without
 // channels, a guide without programmes), or a guide that fails, never
 // replaces the list and the guide kept
@@ -2627,6 +2676,7 @@ int main(int argc, char** argv)
     testDuplicates(root + QStringLiteral("/duplicates"));
     testCutShortAndConcurrent(root + QStringLiteral("/xtream"));
     testNoChannelsAnswered(root + QStringLiteral("/nochannels"));
+    testFilmsAlone(root + QStringLiteral("/films"));
     testWrongAnswers(root + QStringLiteral("/wrong"), fixtures);
     testHdhrGuideRefreshed(root + QStringLiteral("/hdhr"), fixtures);
     testAutoGuideRemovedMeanwhile(root + QStringLiteral("/autoguide"));

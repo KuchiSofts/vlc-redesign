@@ -1532,28 +1532,35 @@ bool Service::loadPlaylist(const SourceConfig& cfg, bool download, SourceState& 
             }
         }
         const QByteArray kept = readKept(cfg.kind, accountPath);
-        const QByteArray streams = readAll(streamsPath);
-        if (streams.isEmpty())
-        {
-            if (state.error.isEmpty())
-                state.error = QStringLiteral("no channels yet");
-            return false;
-        }
         const xtream::AccountInfo info = xtream::parseAccountInfo(kept);
         const QJsonObject library = QJsonDocument::fromJson(readAll(dir + QStringLiteral("/library.json"))).object();
         state.hasVod = library.value(QLatin1String("vod")).toBool();
         state.hasSeries = library.value(QLatin1String("series")).toBool();
         state.expires = info.expires;
+        const QByteArray streams = readAll(streamsPath);
         state.channels = xtream::parseLiveStreams(streams, account, xtream::parseCategories(readAll(categoriesPath)), info);
         // the guide of the account
         QUrl guide(xtream::normalizeServer(cfg.server) + QStringLiteral("/xmltv.php"));
         guide.setQuery(xtream::apiUrl(account).query(QUrl::FullyEncoded), QUrl::TolerantMode);
         state.headerGuides = isUnread(cfg) ? QStringList() : QStringList { guide.toString(QUrl::FullyEncoded) };
+        if (state.channels.isEmpty())
+        {
+            // (an account of films or series alone: no failure, asked again
+            // a refresh period after its last answer)
+            if ((state.hasVod || state.hasSeries)
+                && (state.error.isEmpty() || state.error == QLatin1String("no channels")))
+            {
+                state.error.clear();
+                state.playlistUpdated = QFileInfo(accountPath).lastModified().toSecsSinceEpoch();
+                return true;
+            }
+            // (an empty list kept by an older version: a failure, asked again later and later)
+            if (state.error.isEmpty())
+                state.error = streams.isEmpty() ? QStringLiteral("no channels yet") : QStringLiteral("no channels");
+            return false;
+        }
         state.playlistUpdated = QFileInfo(streamsPath).lastModified().toSecsSinceEpoch();
-        // (an empty list kept by an older version: a failure, asked again later and later)
-        if (state.channels.isEmpty() && state.error.isEmpty())
-            state.error = QStringLiteral("no channels");
-        return !state.channels.isEmpty();
+        return true;
     }
 
     if (isGuideOnly(cfg.kind))

@@ -131,7 +131,8 @@ public:
         }
     }
 
-    QJSValue itemToJSValue(const MLItem* item) const {
+    // without: names of roles left out
+    QJSValue itemToJSValue(const MLItem* item, const QList<QByteArray>& without = {}) const {
         Q_Q(const MLBaseModel);
         if (!item)
             return QJSValue::NullValue;
@@ -140,7 +141,8 @@ public:
         const QHash<int, QByteArray> roles = q->roleNames();
         if (item) // item may fail to load
             for (int role: roles.keys())
-                dataDict[roles[role]] = q->itemRoleData(item, role);
+                if (!without.contains(roles[role]))
+                    dataDict[roles[role]] = q->itemRoleData(item, role);
         auto jsEngine = qjsEngine(q);
         return jsEngine->toScriptValue(dataDict);
     }
@@ -246,13 +248,25 @@ void MLBaseModel::getDataFlat(const QVector<int> &indexes, QJSValue callback)
         const QHash<int, QByteArray> roles = roleNames();
         auto jsArray = jsEngine->newArray(indxSize);
 
+        // Costly for a large selection (the file's permissions are read, a
+        // missing thumbnail is made): deleting the file is offered for one
+        // item only, and a drag shows the covers of its first items only
+        // (DragItem._maxCovers)
+        constexpr int maxCovers = 10;
+        QList<QByteArray> without;
+        if (indxSize > 1)
+            without << QByteArrayLiteral("isDeletableFile");
+
         for (int i = 0; i < indxSize; ++i)
         {
             const auto &item = items[i];
 
+            if (i == maxCovers)
+                without << QByteArrayLiteral("small_cover") << QByteArrayLiteral("thumbnail") << QByteArrayLiteral("cover");
+
             QJSValue jsitem;
             if (item) // item may fail to load
-                jsitem = d_func()->itemToJSValue(item.get());
+                jsitem = d_func()->itemToJSValue(item.get(), without);
             else
                 jsitem = jsEngine->newObject();
 

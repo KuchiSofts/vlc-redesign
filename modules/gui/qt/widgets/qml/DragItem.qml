@@ -107,6 +107,7 @@ Item {
     //---------------------------------------------------------------------------------------------
     // Private
 
+    // (MLBaseModel::getDataFlat gives the covers of as many items)
     readonly property int _maxCovers: 10
 
     readonly property int _indexesSize: !!indexes ? indexes.length : 0

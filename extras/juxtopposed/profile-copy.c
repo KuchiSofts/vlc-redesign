@@ -104,9 +104,17 @@ static bool UsesOld(void)
 
 int main(int argc, char *argv[])
 {
-    (void) argv;
-    if (argc > 1) /* StartApp() */
+    if (argc > 1) /* StartApp(), or one of several starts */
     {
+        if (argc == 4)
+        {
+            const int out = atoi(argv[2]), in = atoi(argv[3]);
+            char byte;
+            bool ok = write(out, "r", 1) == 1 && read(in, &byte, 1) == 0;
+            AdoptProfile();
+            if (!ok || write(out, UsesOld() ? "o" : "n", 1) != 1)
+                return 1;
+        }
         pause();
         return 0;
     }
@@ -132,6 +140,7 @@ int main(int argc, char *argv[])
     CHECK(!IsThisApp("/usr/bin/vlc") && !IsThisApp("/usr/bin/vlc (deleted)"));
     CHECK(!IsThisApp("/snap/vlc/1/usr/bin/vlc") && !IsThisApp("/app/bin/vlc"));
     CHECK(!IsThisApp("/opt/vlc-redesign/libexec/vlc/vlc-preparser") && !IsThisApp("/usr/bin/bash"));
+    CHECK(!IsThisApp("/home/user/vlc.AppImage") && !IsThisApp("/home/user/vlc.appimage (deleted)"));
     CHECK(!AppRuns());
 
     /* the first start */
@@ -214,18 +223,39 @@ int main(int argc, char *argv[])
     CHECK(Is("cmp -s .local/share/vlc/ml/ml.db " DATA "ml/ml.db"));
     CHECK(OldUnchanged());
 
-    /* several starts at once: one copy, whole, for all of them */
+    /* several starts at once: all of them use the old folders, and a later
+     * one, alone, copies them */
     Reset();
+    int answers[2], go[2];
+    char byte;
+    if (pipe(answers) != 0 || pipe(go) != 0)
+        return 1;
+    fcntl(answers[0], F_SETFD, FD_CLOEXEC);
+    fcntl(go[1], F_SETFD, FD_CLOEXEC);
+    pid_t starts[8];
     for (int i = 0; i < 8; i++)
-        if (fork() == 0)
+        if ((starts[i] = fork()) == 0)
         {
-            AdoptProfile();
-            _exit(getenv("VLC_USERDATA_PATH") != NULL
-                  || !Is("cmp -s .local/share/vlc/ml/ml.db " DATA "ml/ml.db"));
+            char out[12], in[12];
+            snprintf(out, sizeof (out), "%d", answers[1]);
+            snprintf(in, sizeof (in), "%d", go[0]);
+            execl("app/bin/vlc", "vlc", "start", out, in, (char *)NULL);
+            _exit(1);
         }
-    for (int i = 0, status; i < 8; i++)
-        CHECK(wait(&status) > 0 && status == 0);
+    close(answers[1]);
+    for (int i = 0; i < 8; i++)
+        CHECK(read(answers[0], &byte, 1) == 1 && byte == 'r');
+    close(go[1]); /* all of them run: now */
+    for (int i = 0; i < 8; i++)
+        CHECK(read(answers[0], &byte, 1) == 1 && byte == 'o');
+    for (int i = 0; i < 8; i++)
+        CHECK(kill(starts[i], SIGKILL) == 0 && waitpid(starts[i], NULL, 0) == starts[i]);
+    close(answers[0]);
+    close(go[0]);
     CHECK(NothingLeft());
+    AdoptProfile();
+    CHECK(getenv("VLC_CONFIG_PATH") == NULL && getenv("VLC_USERDATA_PATH") == NULL);
+    CHECK(Is("test -f .config/vlc-redesign/vlcrc && cmp -s .local/share/vlc/ml/ml.db " DATA "ml/ml.db"));
     CHECK(OldUnchanged());
 
     /* a folder the user chose, and a user with no VLC before */

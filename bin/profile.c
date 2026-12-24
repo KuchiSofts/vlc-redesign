@@ -20,6 +20,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/file.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -242,13 +243,20 @@ static void FindFolder(struct profile *p, const char *xdg_name, const char *xdg_
 
 /* Whether a program (/proc/PID/exe) may be this app: a "vlc" that is not the
  * distribution's, nor one of a Snap or a Flatpak, whose profile is elsewhere.
- * Its file may be gone: "/opt/vlc-redesign/bin/vlc (deleted)" after an update */
+ * Its file may be gone: "/opt/vlc-redesign/bin/vlc (deleted)" after an update.
+ * A vlc.AppImage is only what mounts the app, the one of this start too: the
+ * app itself is the bin/vlc in it */
 static bool IsThisApp(const char *exe)
 {
     static const char *const others[] = { "/usr/bin/", "/usr/local/bin/", "/snap/", "/app/" };
     for (size_t i = 0; i < sizeof (others) / sizeof (others[0]); i++)
         if (!strncmp(exe, others[i], strlen(others[i])))
             return false;
+    size_t len = strlen(exe);
+    if (len > 10 && !strcmp(exe + len - 10, " (deleted)"))
+        len -= 10;
+    if (len > 9 && !strncasecmp(exe + len - 9, ".AppImage", 9))
+        return false;
     const char *name = strrchr(exe, '/');
     return name != NULL && !strncmp(name, "/vlc", 4) && (name[4] == '\0' || strchr(" .;", name[4]));
 }
@@ -297,8 +305,10 @@ void AdoptProfile(void)
     if (dirs[0].from == -1 && dirs[1].from == -1)
         return;
 
-    /* Several files opened at once start several VLC: one looks and copies,
-     * the others wait for it */
+    /* Several files opened at once start several VLC. One at a time looks and
+     * copies: a start that comes during a copy waits for it and uses it. Those
+     * that see each other all use the old folders, and a later start, alone,
+     * copies them. */
     struct stat st;
     for (int i = 0; i < 2; i++)
         if (dirs[i].from != -1)

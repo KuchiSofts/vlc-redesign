@@ -409,11 +409,12 @@ Column {
             }
 
             // "Rescan plugins" ends Smooth Playback in the design (not on
-            // macOS: the cache is in the signed app, made with it)
+            // macOS: the cache is in the signed app, made with it; the row of
+            // the process priority is not on Linux)
             Loader {
                 width: parent.width
                 active: parent.visible && root.category === "performance" && root.search.length === 0
-                        && root.filterMode !== "advanced" && model.key === "redesign/process-priority"
+                        && root.filterMode !== "advanced" && model.key === (Qt.platform.os === "windows" ? "redesign/process-priority" : "drop-late-frames")
                         && Qt.platform.os !== "osx" && Qt.platform.os !== "macos"
                 sourceComponent: SettingsActionRow {
                     width: root.width

@@ -273,6 +273,9 @@ private:
         // its last refresh, and the ones that failed since one worked
         qint64 lastAttempt = 0;
         int failures = 0;
+        // the same of its automatic guide (iptv-org's list did not come)
+        qint64 guideAttempt = 0;
+        int guideFailures = 0;
     };
     struct ChannelEntry
     {

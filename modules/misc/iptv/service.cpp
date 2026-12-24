@@ -1316,7 +1316,7 @@ void Service::schedule()
 {
     if (m_quit)
         return;
-    QStringList due;
+    QStringList due, guideDue;
     {
         std::lock_guard<std::mutex> guard(m_lock);
         if (!m_started)
@@ -1330,10 +1330,16 @@ void Service::schedule()
             if (s.enabled && !state.busy
                 && refreshDue(now, state.playlistUpdated, state.lastAttempt, state.failures, m_refreshHours))
                 due << s.id;
+            else if (s.enabled && !state.busy && m_refreshHours > 0 && state.guideFailures > 0
+                     && now - state.guideAttempt >= retryDelaySecs(state.guideFailures, 24))
+                guideDue << s.id;
         }
     }
     if (!due.isEmpty())
         refreshSources(due, true);
+    for (const QString& id : std::as_const(guideDue))
+        if (!m_quit)
+            findGuide(id, true);
     // the catalog's newer copy: not in the first minutes (VLC may be quit
     // at once; a start downloads enough), else once a day
     if (std::chrono::steady_clock::now() - m_startedAt >= std::chrono::minutes(10))
@@ -2174,11 +2180,14 @@ void Service::findGuide(const QString& id, bool automatic)
         // (a server of the user has its own guide)
         if (!s || !s->enabled || isServerKind(s->kind))
             return;
-        if (automatic && (s->autoGuideOff || nowSecs() - s->autoChecked < 7 * 86400))
+        const SourceState state = m_state.value(id);
+        if (automatic && (s->autoGuideOff || nowSecs() - s->autoChecked < 7 * 86400
+                          || (state.guideFailures > 0
+                              && nowSecs() - state.guideAttempt < retryDelaySecs(state.guideFailures, 24))))
             return;
         cfg = *s;
-        channels = m_state.value(id).channels;
-        headerGuides = m_state.value(id).headerGuides;
+        channels = state.channels;
+        headerGuides = state.headerGuides;
         for (const ChannelEntry& c : std::as_const(m_channels))
             if (c.sourceId == id && c.guide)
                 covered.insert(identityOf(c.channel));
@@ -2249,7 +2258,13 @@ void Service::findGuide(const QString& id, bool automatic)
             for (const QString& url : std::as_const(guides))
                 if (!s->autoEpg.contains(url))
                     s->autoEpg << url;
-            s->autoChecked = nowSecs();
+            // (iptv-org's list did not come: not looked, again soon and not
+            // in a week)
+            SourceState& state = m_state[id];
+            state.guideAttempt = nowSecs();
+            state.guideFailures = known.isEmpty() ? state.guideFailures + 1 : 0;
+            if (!known.isEmpty())
+                s->autoChecked = state.guideAttempt;
             s->autoGuideOff = false;
             saveConfig();
         }

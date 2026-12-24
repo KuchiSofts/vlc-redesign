@@ -1950,6 +1950,63 @@ void testAutoGuideRemovedMeanwhile(const QString& dir)
     CHECK(!tv.status(id).value(QLatin1String("autoGuide")).toObject().value(QLatin1String("off")).toBool());
 }
 
+// iptv-org's list did not come: looked for again after a while, not in a week
+void testAutoGuideAgain(const QString& dir)
+{
+    const qint64 now = QDateTime::currentSecsSinceEpoch();
+    QByteArray m3u = "#EXTM3U\n", known = "[", xmltv = "<tv>";
+    for (const QByteArray name : { "One", "Two", "Three", "Four", "Five" })
+    {
+        m3u += "#EXTINF:-1 tvg-id=\"" + name + ".uk\"," + name + "\nhttp://s.example.com/" + name + "\n";
+        known += QByteArray(known.size() > 1 ? "," : "") + R"({"id":")" + name + R"(.uk","name":")" + name
+                 + R"(","alt_names":[],"country":"UK","closed":null})";
+        xmltv += "<channel id=\"" + name + ".uk\"><display-name>" + name + "</display-name></channel><programme start=\""
+                 + xmltvTime(now - 3600) + "\" stop=\"" + xmltvTime(now + 3600) + "\" channel=\"" + name
+                 + ".uk\"><title>T</title></programme>";
+    }
+    known += "]";
+    xmltv += "</tv>";
+    FakeHost host;
+    std::atomic<int> asked { 0 };
+    std::atomic<bool> there { false };
+    host.onDownload = [&](const QString& url, const QString& path) {
+        if (url.endsWith(QLatin1String("/list.m3u")))
+            return writeFile(path, m3u);
+        if (url.contains(QLatin1String("iptv-org.github.io")))
+        {
+            ++asked;
+            return there && writeFile(path, known);
+        }
+        return url.contains(QLatin1String("iptv-epg.org")) && writeFile(path, xmltv);
+    };
+    const auto automatic = [](Tv& tv, const QString& id) { return tv.status(id).value(QLatin1String("autoGuide")).toObject(); };
+    const auto refresh = [](Tv& tv, const QString& id) {
+        tv.ask({ { QStringLiteral("op"), QStringLiteral("refresh") }, { QStringLiteral("id"), id } });
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+        CHECK(waitFor([&]() { return !tv.status(id).value(QLatin1String("busy")).toBool(); }));
+    };
+    QString id;
+    {
+        Tv tv(host, dir);
+        id = tv.add(m3uSource());
+        CHECK(waitFor([&]() { return asked == 1; }));
+        std::this_thread::sleep_for(std::chrono::milliseconds(300));
+        CHECK(automatic(tv, id).value(QLatin1String("checked")).toDouble() == 0);
+        // (not at each refresh: 15 minutes after the first)
+        refresh(tv, id);
+        CHECK(asked == 1);
+    }
+    // VLC started again, the list there: found, and then left for a week
+    there = true;
+    Tv tv(host, dir);
+    CHECK(waitFor([&]() { return tv.channels().size() == 5; }));
+    refresh(tv, id);
+    CHECK(waitFor([&]() { return tv.status(id).value(QLatin1String("withGuide")).toInt() == 5; }));
+    CHECK(automatic(tv, id).value(QLatin1String("checked")).toDouble() >= double(now) && asked == 2);
+    refresh(tv, id);
+    CHECK(asked == 2);
+}
+
 // 12: a source removed: never an id that is a path or empty, an error when
 // there is none, its folder removed on the worker
 void testRemoveSource(const QString& dir)
@@ -2513,6 +2570,7 @@ int main(int argc, char** argv)
     testNoChannelsAnswered(root + QStringLiteral("/nochannels"));
     testWrongAnswers(root + QStringLiteral("/wrong"), fixtures);
     testAutoGuideRemovedMeanwhile(root + QStringLiteral("/autoguide"));
+    testAutoGuideAgain(root + QStringLiteral("/autoagain"));
     testRemoveSource(root + QStringLiteral("/remove"));
     testStaleGuides(root + QStringLiteral("/stale"));
     testGuideOffCarried(root + QStringLiteral("/guideoff"));

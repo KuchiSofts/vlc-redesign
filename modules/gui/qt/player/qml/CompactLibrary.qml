@@ -1469,7 +1469,7 @@ FocusScope {
                         // the artwork of a feed or a station (not the icons
                         // of the sources)
                         const artwork = String(model.artwork ?? "")
-                        return /^qrc:/.test(artwork) ? "" : artwork
+                        return /^qrc:/.test(artwork) ? "" : VLCAccessImage.uri(artwork)
                     }
                     // the icons of the design (Figma "playlist", "folder")
                     case "videos":

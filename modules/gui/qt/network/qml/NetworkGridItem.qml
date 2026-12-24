@@ -50,7 +50,7 @@ Widgets.GridItem {
 
     image: {
         if (model.artwork && model.artwork.toString() !== "") {
-            return model.artwork
+            return VLCAccessImage.uri(model.artwork)
         }
         return ""
     }

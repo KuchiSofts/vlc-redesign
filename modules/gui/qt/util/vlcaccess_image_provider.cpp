@@ -26,6 +26,7 @@
 #include "vlcaccess_image_provider.hpp"
 
 #include "util/asynctask.hpp"
+#include "util/imagehelper.hpp"
 #include "qt.hpp"
 
 #include <QImageReader>
@@ -63,6 +64,12 @@ public:
     {
         QImageReader reader;
         reader.setDevice(device.get());
+        // (a QFile: a resource of the app)
+        if (!qobject_cast<QFile*>(device.get()) && !ImageHelper::isRaster(reader))
+        {
+            errorStr = QStringLiteral("not a picture");
+            return {};
+        }
         const QSize sourceSize = reader.size();
 
         if (requestedSize.isValid())

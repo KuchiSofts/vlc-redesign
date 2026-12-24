@@ -30,6 +30,7 @@
 
 #include "menus/redesign_menu_style.hpp"
 #include "util/redesign_version.hpp"
+#include "util/imagehelper.hpp"
 using namespace vlc::playlist;
 
 VLCSystray::VLCSystray(MainCtx* ctx, QObject* parent)
@@ -169,7 +170,7 @@ void VLCSystray::updateTooltipName( const QString& name )
                 // If there is artwork, use it but only when it is (almost) square:
                 const QString& fileName = art.toLocalFile();
                 const QImageReader imageReader(fileName);
-                if (Q_LIKELY(imageReader.canRead()))
+                if (Q_LIKELY(ImageHelper::isRaster(imageReader)))
                 {
                     const QSize& size = imageReader.size(); // this does not read the whole image
                     if (Q_LIKELY(!size.isEmpty()))

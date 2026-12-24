@@ -17,6 +17,7 @@
  *****************************************************************************/
 
 #include "effects_image_provider.hpp"
+#include "util/imagehelper.hpp"
 
 #include <QPainter>
 #include <QUrl>
@@ -336,6 +337,7 @@ public:
         const QFileInfo file(path);
         if (!file.isFile() || file.size() <= 0 || file.size() > maxFileBytes) return {};
         QImageReader reader(path);
+        if (!ImageHelper::isRaster(reader)) return {};
         reader.setAutoTransform(true);
         const QSize dimensions = reader.size();
         if (!dimensions.isValid() || dimensions.width() > 8192 || dimensions.height() > 8192 ||

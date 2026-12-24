@@ -20,6 +20,7 @@
 #endif
 
 #include "thumbnail_image_provider.hpp"
+#include "util/imagehelper.hpp"
 
 #include <vlc_common.h>
 #include <vlc_image.h>
@@ -630,6 +631,12 @@ private:
             return {};
         }
         QImageReader reader(path);
+        if (!ImageHelper::isRaster(reader))
+        {
+            failure = QStringLiteral("Cannot read the artwork %1 of %2: %3")
+                          .arg(path, mrl, QStringLiteral("not a picture"));
+            return {};
+        }
         reader.setAutoTransform(true);
         const QSize size = reader.size();
         if (size.isValid() && (requestedSize.width() > 0 || requestedSize.height() > 0))

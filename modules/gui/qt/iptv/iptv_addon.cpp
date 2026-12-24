@@ -38,6 +38,7 @@
 #include "playlist/media.hpp"
 #include "playlist/playlist_controller.hpp"
 #include "playlist/playlist_item.hpp"
+#include "util/imagehelper.hpp"
 
 #include <algorithm>
 #include <mutex>
@@ -1506,12 +1507,15 @@ QQuickImageResponse* IptvLogoProvider::requestImageResponse(const QString& id, c
         if (!path.isEmpty())
         {
             QImageReader reader(path);
-            reader.setAutoTransform(true);
-            const QSize size = reader.size();
-            // the size shown, the logo's proportions kept
-            if (requestedSize.isValid() && size.isValid())
-                reader.setScaledSize(size.scaled(requestedSize, Qt::KeepAspectRatio));
-            image = reader.read();
+            if (ImageHelper::isRaster(reader))
+            {
+                reader.setAutoTransform(true);
+                const QSize size = reader.size();
+                // the size shown, the logo's proportions kept
+                if (requestedSize.isValid() && size.isValid())
+                    reader.setScaledSize(size.scaled(requestedSize, Qt::KeepAspectRatio));
+                image = reader.read();
+            }
         }
         // A channel without a logo (or one that can't be fetched) is no
         // error: an empty pixel, and TvLogo shows the initials (an error

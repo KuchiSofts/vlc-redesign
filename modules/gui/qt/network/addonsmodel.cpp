@@ -19,6 +19,7 @@
 #include "addonsmodel.hpp"
 
 #include "util/locallistbasemodel.hpp"
+#include "util/imagehelper.hpp"
 
 #include "medialibrary/mlhelper.hpp"
 
@@ -92,11 +93,7 @@ public:
                 QString absoluteFilePath =  dir.absoluteFilePath(filename);
 
                 if ( !QFileInfo::exists( absoluteFilePath )) {
-                    QPixmap pixmap;
-                    pixmap.loadFromData( QByteArray::fromBase64( QByteArray( addon->psz_image_data ) ),
-                                        0,
-                                        Qt::AutoColor
-                                        );
+                    const QPixmap pixmap = ImageHelper::loadRaster( QByteArray::fromBase64( QByteArray( addon->psz_image_data ) ) );
                     pixmap.save(absoluteFilePath);
                 }
                 artworkUrl = QUrl::fromLocalFile( absoluteFilePath );

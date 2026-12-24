@@ -125,8 +125,14 @@ QtObject {
         return { parentId: MainCtx.mediaLibrary.deserializeMlItemIdFromString(String(pin.id)), title: pin.title }
     }
 
+    // the pin of a folder: the local paths compared, one URL may end with a
+    // slash or be encoded differently
+    function pinOfFolder(url) {
+        const path = (link) => Helpers.localPathFromUrl(String(link)).replace(/[\/\\]+$/, "")
+        return pins.find(p => p.pin.kind === "folder" && path(p.pin.url) === path(url))
+    }
     function isPinnedFolder(url) {
-        return pins.some(p => p.pin.kind === "folder" && p.pin.url === String(url))
+        return !!pinOfFolder(url)
     }
     function isPinnedPlaylist(id) {
         return pins.some(p => p.pin.kind === "playlist" && String(p.pin.id) === String(id))

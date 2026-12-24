@@ -160,8 +160,9 @@ Widgets.PageExt {
           icon: "pin",
           action: (dataList) => {
               const url = String(root._folderOf(dataList))
-              if (sidebarPins.isPinnedFolder(url))
-                  sidebarPins.unpin(sidebarPins._pinKey({ kind: "folder", url: url }))
+              const pin = sidebarPins.pinOfFolder(url)
+              if (pin)
+                  sidebarPins.unpin(pin.key)
               else
                   sidebarPins.pinFolder(url)
           } },

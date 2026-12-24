@@ -2830,8 +2830,8 @@ var
   { The width of the toggles' label, 33 in the design (see make-art.py) }
   ToggleLabel: Integer;
   TimerId: Longword;
-  { The folder was that of the copy installed for everyone before this Setup }
-  SharedBefore, ProfileDone: Boolean;
+  { FinishProfile did its work }
+  ProfileDone: Boolean;
   { This Setup installs (it is not one that starts another); the version
     before is set aside; the files are in place }
   Installs, IsAside, Installed: Boolean;
@@ -5528,65 +5528,37 @@ begin
   DeleteKeyIfEmpty('Software\{#AppName}');
 end;
 
-{ An earlier install for everyone made portable\ there, writable by every
-  user and so every user's profile (see [Dirs]). It is set aside, never a
-  profile again; any user may have changed what it holds, so it is copied
-  into no one's profile. The uninstaller removes it. }
-procedure RetireSharedProfile();
+{ An install for everyone keeps each user's settings in %APPDATA%: portable\
+  there would be every user's profile. One comes from an earlier version (0.9.18
+  used the empty one its setup left, where users can write), or was the profile
+  of the copy that was this user's own until now. It is set aside, never a
+  profile again and never deleted (another user of the PC may need it):
+  portable-shared, then portable-shared-2... vlc.exe, as the user who started
+  Setup, copies the last one into the user's own when that has no settings; it
+  does the same at the first start of any other user (CarryOverSettings). }
+procedure RetireProfile();
 var
-  Shared, Aside: String;
-begin
-  Shared := ExpandConstant('{app}\portable');
-  Aside := ExpandConstant('{app}\portable-shared');
-  if not DirExists(Shared) then
-    Exit;
-  { (empty: what the setup of 0.9.18 left, not a profile to keep) }
-  if RemoveDir(Shared) then
-    Exit;
-  if DirExists(Aside) then
-    DelTree(Aside, True, True, True);
-  if RenameFile(Shared, Aside) then
-    Log('Shared profile ' + Shared + ' set aside as ' + Aside)
-  else
-    Log('Shared profile ' + Shared + ' could not be set aside');
-end;
-
-{ A copy that was this user's own (portable, or installed for this user) is
-  the one of everyone now: its portable\ would be every user's profile. It is
-  set aside, and vlc.exe, as the user who started Setup, copies it into the
-  user's own in %APPDATA% when that has no settings (AdoptProfile). Copied
-  whole, the uninstaller removes it (portable-shared); otherwise it is left
-  there for good. }
-procedure KeepOwnProfile();
-var
-  Name: String;
+  Old, Aside: String;
   I, Code: Integer;
 begin
-  if not DirExists(ExpandConstant('{app}\portable')) then
+  Old := ExpandConstant('{app}\portable');
+  if not DirExists(Old) then
     Exit;
-  Name := 'portable-own';
-  I := 1;
-  while DirExists(ExpandConstant('{app}\') + Name) do
+  { (after the last one: vlc.exe goes by the number) }
+  I := 99;
+  while (I > 1) and not DirExists(Old + '-shared-' + IntToStr(I)) do
+    I := I - 1;
+  Aside := Old + '-shared';
+  if (I > 1) or DirExists(Aside) then
+    Aside := Aside + '-' + IntToStr(I + 1);
+  if not RenameRetry(Old, Aside) then
   begin
-    I := I + 1;
-    Name := 'portable-own-' + IntToStr(I);
+    Log('The profile ' + Old + ' could not be set aside');
+    Exit;
   end;
-  I := 0;
-  while not RenameFile(ExpandConstant('{app}\portable'), ExpandConstant('{app}\') + Name) do
-  begin
-    I := I + 1;
-    if I = 20 then
-    begin
-      Log('The profile of this copy could not be set aside');
-      Exit;
-    end;
-    Sleep(250);
-  end;
-  if not ExecAsOriginalUser(AppExe(), '--adopt-profile ' + Name, '', SW_HIDE, ewWaitUntilTerminated, Code) then
+  if not ExecAsOriginalUser(AppExe(), '--adopt-profile', '', SW_HIDE, ewWaitUntilTerminated, Code) then
     Code := -1;
-  Log(Format('The profile of this copy, set aside as %s, copied to the user''s own: %d', [Name, Code]));
-  if Code = 0 then
-    RenameFile(ExpandConstant('{app}\') + Name, ExpandConstant('{app}\portable-shared'));
+  Log(Format('The profile %s set aside as %s, offered to the user: %d', [Old, Aside, Code]));
 end;
 
 { The answers, into the profile of the user who started Setup, by that user
@@ -5634,8 +5606,8 @@ begin
   SaveLanguage();
   SaveChoices();
   GiveAnswersToUser();
-  if IsAdminInstallMode and Registers() and not SharedBefore then
-    KeepOwnProfile();
+  if IsAdminInstallMode and Registers() then
+    RetireProfile();
 end;
 
 function ReopensNow(): Boolean;
@@ -5646,18 +5618,8 @@ end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 var
-  Before: String;
   Code: Integer;
 begin
-  if (CurStep = ssInstall) and IsAdminInstallMode and Registers() then
-  begin
-    { (the registry has the copy from before this Setup until the files are
-      in place) }
-    SharedBefore := RegQueryStringValue(HKLM, UNINSTALL_KEY, 'Inno Setup: App Path', Before)
-                    and (CompareText(RemoveBackslashUnlessRoot(Before), ExpandConstant('{app}')) = 0);
-    if SharedBefore then
-      RetireSharedProfile();
-  end;
   if CurStep = ssPostInstall then
   begin
     FinishProfile();
@@ -5716,14 +5678,15 @@ begin
   begin
     { The program goes with its settings, library and history (an update
       keeps them: it installs over the program, never uninstalls it). For
-      everyone, a portable\ is only one that could not be set aside: the
-      settings of the user who had this copy before (KeepOwnProfile) }
+      everyone, a portable\ is one that could not be set aside, and like
+      those that were (RetireProfile) it stays: it may be the only copy of
+      some user's settings }
     if DirExists(ExpandConstant('{app}\portable')) and not IsAdminInstallMode then
       DelTree(ExpandConstant('{app}\portable'), True, True, True);
-    if DirExists(ExpandConstant('{app}\portable-shared')) then
-      DelTree(ExpandConstant('{app}\portable-shared'), True, True, True);
-    { no copy starts with these settings any more }
-    RegDeleteValue(HKCU, PROFILES, ExpandConstant('{app}\portable'));
+    { no copy starts with these settings any more (one set aside may be taken
+      over still, by an install in the same folder) }
+    if not DirExists(ExpandConstant('{app}\portable-shared')) then
+      RegDeleteValue(HKCU, PROFILES, ExpandConstant('{app}\portable'));
     RegDeleteKeyIfEmpty(HKCU, PROFILES);
     RegDeleteKeyIfEmpty(HKCU, 'Software\{#AppName}');
     RemoveDir(ExpandConstant('{app}'));

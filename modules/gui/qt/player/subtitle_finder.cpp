@@ -685,10 +685,12 @@ void SubtitleFinder::onStarted()
         if (rememberedLanguage != primary && local.contains(primary))
             preferPrimaryFile(primary);
         // (played again, the only one in the default language is the folder's
-        // file added the first time: VLC does not show it by itself)
+        // file added the first time: VLC does not show it by itself, unless
+        // it brought back the track chosen for this video, which stays)
         const QString primaryFile = folderSubtitle(primary);
         const bool primaryListed = remembered.isEmpty() && local.count(primary) == 1
-            && !primaryFile.isEmpty() && hasTrackOf(primaryFile);
+            && !primaryFile.isEmpty() && hasTrackOf(primaryFile)
+            && !(var_InheritBool(m_intf, "restore-playback-states") && trackSaved());
         // (one in another language chosen for this media, listed: it stays)
         const bool otherChosen = !remembered.isEmpty() && hasTrackOf(remembered[0])
             && !(showBoth && rememberedLanguage == secondary);
@@ -1092,15 +1094,13 @@ void SubtitleFinder::autoPick()
     ensureSecondary();
 }
 
-// VLC shows the first subtitle file beside a video when it has no language
-// to prefer (a computer in English gives it none: SubtitlePreferences), so a
-// folder with "Film.ar.srt" and "Film.en.srt" showed Arabic. When the file it
-// shows is not in the preferred language and another file of the video is,
-// that one is shown instead. Nothing changes when no subtitle is shown (an
-// English film keeps none), when the one shown is the media's own track, or
-// when the media library brought back a track the user chose for this video.
-void SubtitleFinder::preferPrimaryFile(const QString &primary)
+// The media library holds a subtitle track chosen for this video (VLC brings
+// it back with restore-playback-states only)
+bool SubtitleFinder::trackSaved() const
 {
+    vlc_medialibrary_t *ml = vlc_ml_instance_get(m_intf);
+    if (!ml)
+        return false;
     vlc_player_t *player = m_intf->p_player;
     QByteArray mrl;
     vlc_player_Lock(player);
@@ -1111,25 +1111,32 @@ void SubtitleFinder::preferPrimaryFile(const QString &primary)
         free(uri);
     }
     vlc_player_Unlock(player);
-    if (mrl.isEmpty())
-        return;
-    if (vlc_medialibrary_t *ml = vlc_ml_instance_get(m_intf))
+    vlc_ml_media_t *media = mrl.isEmpty() ? nullptr : vlc_ml_get_media_by_mrl(ml, mrl.constData());
+    if (!media)
+        return false;
+    bool saved = false;
+    vlc_ml_playback_states_all states{};
+    if (vlc_ml_media_get_all_playback_pref(ml, media->i_id, &states) == VLC_SUCCESS)
     {
-        bool chosenBefore = false;
-        if (vlc_ml_media_t *media = vlc_ml_get_media_by_mrl(ml, mrl.constData()))
-        {
-            vlc_ml_playback_states_all states{};
-            if (vlc_ml_media_get_all_playback_pref(ml, media->i_id, &states) == VLC_SUCCESS)
-            {
-                chosenBefore = states.current_subtitle_track && *states.current_subtitle_track;
-                vlc_ml_playback_states_all_release(&states);
-            }
-            vlc_ml_release(media);
-        }
-        if (chosenBefore)
-            return;
+        saved = states.current_subtitle_track && *states.current_subtitle_track;
+        vlc_ml_playback_states_all_release(&states);
     }
+    vlc_ml_release(media);
+    return saved;
+}
 
+// VLC shows the first subtitle file beside a video when it has no language
+// to prefer (a computer in English gives it none: SubtitlePreferences), so a
+// folder with "Film.ar.srt" and "Film.en.srt" showed Arabic. When the file it
+// shows is not in the preferred language and another file of the video is,
+// that one is shown instead. Nothing changes when no subtitle is shown (an
+// English film keeps none), when the one shown is the media's own track, or
+// when the media library brought back a track the user chose for this video.
+void SubtitleFinder::preferPrimaryFile(const QString &primary)
+{
+    if (trackSaved())
+        return;
+    vlc_player_t *player = m_intf->p_player;
     const auto fromFile = [](const struct vlc_player_track *track) {
         const char *id = vlc_es_id_GetStrId(track->es_id);
         return id && strlen(id) > 33 && id[32] == '/';

@@ -171,6 +171,7 @@ private:
     // the secondary language shown too (SubtitlePreferences::showBoth)
     // (primaryHash: the file whose track was selected just now)
     void ensureSecondary(const QString &primaryHash = {});
+    bool trackSaved() const;
     void preferPrimaryFile(const QString &primary);
     // the best one of the language the user picks most (learned), unless
     // the video has it (local) or one is loaded

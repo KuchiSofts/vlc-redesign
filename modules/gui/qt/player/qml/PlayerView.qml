@@ -1214,6 +1214,9 @@ FocusScope {
         property string text: ""
         // the subtitles last seen ("\u0001": none yet, since the cast began)
         property string _seen: "\u0001"
+        // a media that ends unselects its tracks and removes them: nobody
+        // turned the subtitles off (until the next media lists its own)
+        property bool _ending: false
         function refresh() {
             const model = Player.subtitleTracks
             const names = []
@@ -1223,7 +1226,7 @@ FocusScope {
                     names.push(model.data(index, Qt.DisplayRole))
             }
             const now = names.join(" + ")
-            if (Player.rendererManager.useRenderer && _seen !== "\u0001" && now !== _seen) {
+            if (Player.rendererManager.useRenderer && !_ending && _seen !== "\u0001" && now !== _seen) {
                 text = now.length ? qsTr("Subtitles on the TV: %1").arg(now) : qsTr("Subtitles off on the TV")
                 castNoteTimer.restart()
             }
@@ -1233,8 +1236,12 @@ FocusScope {
             target: Player.subtitleTracks
             function onDataChanged() { castSubtitleNote.refresh() }
             function onModelReset() { castSubtitleNote.refresh() }
-            function onRowsInserted() { castSubtitleNote.refresh() }
+            function onRowsInserted() { castSubtitleNote._ending = false; castSubtitleNote.refresh() }
             function onRowsRemoved() { castSubtitleNote.refresh() }
+        }
+        Connections {
+            target: Player
+            function onMediaStopping() { castSubtitleNote._ending = true }
         }
         Connections {
             target: Player.rendererManager

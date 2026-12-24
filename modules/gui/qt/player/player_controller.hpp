@@ -477,6 +477,8 @@ signals:
     //playback
     void playingStateChanged( PlayingState state );
     void inputChanged( bool hasInput );
+    // the current media ends or is stopped: its tracks go next
+    void mediaStopping();
     void nameChanged( const QString& );
     void bufferingChanged( float );
     void rateChanged( float );

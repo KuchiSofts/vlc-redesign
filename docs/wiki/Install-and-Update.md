@@ -135,8 +135,8 @@ minute.*
 
 | Row | What it does | New install |
 |---|---|---|
-| **Install to** + **Browse** | The folder. Default: `%LOCALAPPDATA%\Programs\VLC Redesign` (*For you only, without administrator rights.*). An update shows *Updates the copy in this folder.* | |
-| **Install for everyone** | A link under the folder: Setup starts again with administrator rights (`/ALLUSERS`) to install in `C:\Program Files\VLC Redesign` (*For everyone on this PC.*). | |
+| **Install to** + **Browse** | The folder. Default: `C:\Program Files\VLC Redesign`: Windows asks for an administrator when Setup starts. Refuse, and Setup goes on for you only, in `%LOCALAPPDATA%\Programs\VLC Redesign`. An update shows *Updates the copy in this folder.* | |
+| **Install for everyone** | A link under the folder, when Setup installs for you only: Setup starts again with administrator rights (`/ALLUSERS`) to install in `C:\Program Files\VLC Redesign` (*For everyone on this PC.*). | |
 | **Open videos with VLC Redesign** | Makes it the player of the video types VLC plays (64 types: MP4, MKV, AVI, WebM, MOV, TS...), wherever you have not chosen another app yourself. | ON |
 | **Open music with VLC Redesign** | The same for music (51 types: MP3, FLAC, M4A, Opus, WAV...). | ON |
 | **Open playlists with VLC Redesign** | The same for playlists (14 types: M3U, M3U8, PLS, XSPF, CUE...). | ON |
@@ -214,20 +214,20 @@ and the uninstaller run in the language of the install.
 
 ### Per user or for everyone
 
-| | For you (default) | For everyone |
+| | For everyone (default) | For you |
 |---|---|---|
-| Folder | `%LOCALAPPDATA%\Programs\VLC Redesign` | `C:\Program Files\VLC Redesign` |
-| Administrator rights | No | Yes (asked when you click *Install for everyone*) |
-| Settings | In the `portable` folder of the install | Each user's own, in `%APPDATA%\VLC Redesign` |
-| File types | For your Windows account | For every account |
-| Updates | Small updates | The installer (it needs the rights) |
+| Folder | `C:\Program Files\VLC Redesign` | `%LOCALAPPDATA%\Programs\VLC Redesign` |
+| Administrator rights | Yes (asked when Setup starts) | No (refuse them, or start Setup with `/CURRENTUSER`) |
+| Settings | Each user's own, in `%APPDATA%\VLC Redesign` | In the `portable` folder of the install |
+| File types | For every account | For your Windows account |
+| Updates | The installer, into the same folder (it needs the rights) | Small updates |
 
-An update keeps the mode of the install.
+An update keeps the mode of the install, its folder and your settings.
 
 ### Silent install
 
 The standard switches of Inno Setup work (`/SILENT`, `/VERYSILENT`, `/SUPPRESSMSGBOXES`, `/DIR="..."`, `/ALLUSERS`,
-`/LOG="..."`). A silent install asks nothing: a new copy starts in English, with both privacy features on; a copy
+`/CURRENTUSER`, `/LOG="..."`). Without `/ALLUSERS` a silent install is for you only. A silent install asks nothing: a new copy starts in English, with both privacy features on; a copy
 that already has settings keeps them. These switches change that:
 
 | Switch | What it does |

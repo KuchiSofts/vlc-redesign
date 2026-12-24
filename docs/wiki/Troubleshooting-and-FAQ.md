@@ -48,8 +48,8 @@ everyone:
 
 | Copy | Folder |
 |---|---|
-| Installed for you (default) | `%LOCALAPPDATA%\Programs\VLC Redesign\portable` |
-| Installed for everyone | `%APPDATA%\VLC Redesign` |
+| Installed for you | `%LOCALAPPDATA%\Programs\VLC Redesign\portable` |
+| Installed for everyone (default) | `%APPDATA%\VLC Redesign` |
 | Portable zip | the `portable` folder of the unzipped copy |
 
 In it: `vlcrc` (VLC's settings), `vlc-qt-interface.ini` (the interface's own settings: theme, accent, profiles,

@@ -45,6 +45,7 @@
 
 #include "../lib/libvlc_internal.h"
 #include "winvlc_message.h"
+#include "../src/win32/profile.h"
 
 #ifdef HAVE_BREAKPAD
 void CheckCrashDump( const wchar_t* crashdump_path );
@@ -112,10 +113,9 @@ static BOOL PortableProfile(wchar_t *path, DWORD size)
     if (last == NULL)
         return FALSE;
     *last = L'\0';
-    if (!JoinPath(path, size, path, L"portable"))
-        return FALSE;
-    const DWORD attributes = GetFileAttributesW(path);
-    return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY);
+    wchar_t app[MAX_PATH];
+    return CopyPath(app, MAX_PATH, path) && JoinPath(path, size, app, L"portable")
+        && IsPortableProfile(app, path);
 }
 
 static BOOL ExistsIn(const wchar_t *folder, const wchar_t *name)
@@ -131,25 +131,6 @@ static BOOL HasSettings(const wchar_t *profile)
 }
 
 #define PROFILES_KEY L"Software\\VLC Redesign\\Profiles"
-/* (the AppId of the installer, extras/juxtopposed/installer/vlc-redesign.iss) */
-#define UNINSTALL_KEY L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\" \
-                      L"{8F3C2A61-5B7E-4D9A-9C1E-6A2F0B4D7E15}_is1"
-
-/* The folder of the copy installed for all users (HKLM), whose users each
- * keep their own profile in %APPDATA% (the installer makes no portable
- * folder there) */
-static BOOL InstalledForEveryone(const wchar_t *folder)
-{
-    wchar_t installed[MAX_PATH];
-    DWORD installed_size = sizeof(installed);
-    if (RegGetValueW(HKEY_LOCAL_MACHINE, UNINSTALL_KEY, L"InstallLocation", RRF_RT_REG_SZ, NULL,
-                     installed, &installed_size) != ERROR_SUCCESS)
-        return FALSE;
-    size_t len = wcslen(installed);
-    while (len > 3 && installed[len - 1] == L'\\')
-        installed[--len] = L'\0';
-    return _wcsicmp(installed, folder) == 0;
-}
 
 /* The portable folder that Setup up to 0.3.1 made for everyone: any user of
  * the PC can write to it */

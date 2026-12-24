@@ -78,6 +78,16 @@ static void Note(const wchar_t *folder, ULONGLONG time)
         exit(2);
 }
 
+/* The same for a profile whose folder was set aside since */
+static void NoteOf(const wchar_t *name)
+{
+    wchar_t profile[MAX_PATH];
+    const ULONGLONG time = 5;
+    Path(profile, name);
+    if (RegSetKeyValueW(user, PROFILES_KEY, profile, REG_QWORD, &time, sizeof(time)) != ERROR_SUCCESS)
+        exit(2);
+}
+
 static void Installed(HKEY where, const wchar_t *folder)
 {
     wchar_t path[MAX_PATH];
@@ -170,6 +180,52 @@ static void Profile(const char *what, BOOL wanted)
     failed += got != wanted;
 }
 
+/* Setup made new\\, this user's copy, the one of everyone and set its profile
+ * aside: the exit code of --adopt-profile, and the mark the user's own in
+ * %APPDATA% has then */
+static void Adopts(const char *what, BOOL whole, const char *wanted)
+{
+    wchar_t self[MAX_PATH], copy[MAX_PATH], command[MAX_PATH + 16], path[MAX_PATH];
+    char got[64] = "";
+    Path(copy, L"new\\vlc.exe");
+    GetModuleFileNameW(NULL, self, MAX_PATH);
+    if (!CopyFileW(self, copy, FALSE))
+        exit(2);
+    swprintf(command, MAX_PATH + 16, L"\"%ls\" adopt", copy);
+    STARTUPINFOW info = { .cb = sizeof(info) };
+    PROCESS_INFORMATION process;
+    DWORD code = 99;
+    if (!CreateProcessW(copy, command, NULL, NULL, FALSE, 0, NULL, NULL, &info, &process))
+        exit(2);
+    WaitForSingleObject(process.hProcess, 20000);
+    GetExitCodeProcess(process.hProcess, &code);
+    CloseHandle(process.hThread);
+    CloseHandle(process.hProcess);
+    Path(path, L"appdata\\VLC Redesign\\vlcrc");
+    FILE *file = _wfopen(path, L"rb");
+    if (file != NULL)
+    {
+        if (fgets(got, sizeof(got), file) == NULL)
+            got[0] = '\0';
+        got[strcspn(got, "\r\n")] = '\0';
+        fclose(file);
+    }
+    const BOOL good = (code == 0) == whole && code != 99 && strcmp(got, wanted) == 0;
+    printf("%s: %s: \"%s\", exit code %lu\n", good ? "ok" : "FAIL", what, got, code);
+    failed += !good;
+}
+
+/* new\\ as Setup leaves it before it asks for the profile */
+static void SetAside(void)
+{
+    Fresh();
+    Put(L"new\\portable-own\\vlcrc", MARK "own\n");
+    Put(L"new\\portable-own\\ml\\ml.db", "library");
+    Put(L"new\\portable-own\\language", "he");
+    Installed(machine, L"new");
+    Put(L"appdata\\made", "");
+}
+
 static void Keys(void)
 {
     if (RegCreateKeyExW(HKEY_CURRENT_USER, TEST_KEY L"\\user", 0, NULL, 0, KEY_ALL_ACCESS, NULL,
@@ -182,12 +238,14 @@ static void Keys(void)
 int wmain(int argc, wchar_t **argv)
 {
     Keys();
-    if (argc > 1 && wcscmp(argv[1], L"start") == 0)
+    if (argc > 1 && (wcscmp(argv[1], L"start") == 0 || wcscmp(argv[1], L"adopt") == 0))
     {
         /* for this process alone */
         if (RegOverridePredefKey(HKEY_CURRENT_USER, user) != ERROR_SUCCESS
          || RegOverridePredefKey(HKEY_LOCAL_MACHINE, machine) != ERROR_SUCCESS)
             return 3;
+        if (wcscmp(argv[1], L"adopt") == 0)
+            return AdoptProfile(L"portable-own");
         CarryOverSettings();
         return 0;
     }
@@ -258,6 +316,30 @@ int wmain(int argc, wchar_t **argv)
     Put(L"new\\portable\\vlcrc", MARK "own\n");
     Put(L"new\\portable\\lua\\intf\\luaintf.lua", "");
     Starts("a copy with settings of its own", "own");
+
+    /* (for the processes started here) */
+    wchar_t appdata[MAX_PATH];
+    Path(appdata, L"appdata");
+    SetEnvironmentVariableW(L"APPDATA", appdata);
+
+    SetAside();
+    Adopts("the settings of a copy this user never started", FALSE, "");
+    NoteOf(L"new\\portable");
+    Put(L"appdata\\VLC Redesign\\language", "en");
+    Adopts("this user's copy, now the one of everyone", TRUE, MARK "own");
+    SetAside();
+    NoteOf(L"new\\portable");
+    Put(L"appdata\\VLC Redesign\\vlcrc", MARK "there\n");
+    Adopts("the same, with settings in %APPDATA% already", FALSE, MARK "there");
+    SetAside();
+    NoteOf(L"new\\portable");
+    Put(L"appdata\\VLC Redesign\\ml\\thumb.jpg", "");
+    Put(L"new\\portable-own\\ml\\thumb.jpg", "another");
+    Adopts("the same, with a file in the way: not the whole of it", FALSE, MARK "own");
+    Fresh();
+    Put(L"new\\portable-own\\vlcrc", MARK "own\n");
+    NoteOf(L"new\\portable");
+    Adopts("a copy that is not the one of everyone", FALSE, "");
 
     Remove(root);
     RegCloseKey(user);

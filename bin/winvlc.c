@@ -169,40 +169,51 @@ static BOOL LastProfile(HKEY key, const wchar_t *self, wchar_t *path, size_t siz
 
 /* Copies a profile into an empty one, never over a file there; the lock
  * files of a VLC that runs from it, and the caches (the podcasts the library
- * keeps, up to 1 GB: it downloads them again) stay behind */
-static void CopyProfile(const wchar_t *from, const wchar_t *to, int depth)
+ * keeps, up to 1 GB: it downloads them again) stay behind. FALSE when
+ * anything else did (the answers Setup wrote there first aside) */
+static BOOL CopyProfile(const wchar_t *from, const wchar_t *to, int depth)
 {
     wchar_t pattern[MAX_PATH];
     if (depth > 8 || !JoinPath(pattern, MAX_PATH, from, L"*"))
-        return;
+        return FALSE;
     WIN32_FIND_DATAW data;
     HANDLE find = FindFirstFileExW(pattern, FindExInfoBasic, &data, FindExSearchNameMatch,
                                    NULL, FIND_FIRST_EX_LARGE_FETCH);
     if (find == INVALID_HANDLE_VALUE)
-        return;
+        return FALSE;
+    BOOL whole = TRUE;
     do
     {
-        if (wcscmp(data.cFileName, L".") == 0 || wcscmp(data.cFileName, L"..") == 0
-         || (data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT))
+        if (wcscmp(data.cFileName, L".") == 0 || wcscmp(data.cFileName, L"..") == 0)
             continue;
         wchar_t source[MAX_PATH], target[MAX_PATH];
-        if (!JoinPath(source, MAX_PATH, from, data.cFileName)
+        if ((data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)
+         || !JoinPath(source, MAX_PATH, from, data.cFileName)
          || !JoinPath(target, MAX_PATH, to, data.cFileName))
+        {
+            whole = FALSE;
             continue;
+        }
         if (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
         {
             if (_wcsicmp(data.cFileName, L"cache") == 0)
                 continue;
             CreateDirectoryW(target, NULL);
-            CopyProfile(source, target, depth + 1);
+            whole = CopyProfile(source, target, depth + 1) && whole;
             continue;
         }
         const size_t len = wcslen(data.cFileName);
         if (len >= 5 && _wcsicmp(data.cFileName + len - 5, L".lock") == 0)
             continue;
-        CopyFileW(source, target, TRUE);
+        if (!CopyFileW(source, target, TRUE)
+         && (depth > 0 || GetLastError() != ERROR_FILE_EXISTS
+          || (_wcsicmp(data.cFileName, L"language") != 0
+           && _wcsicmp(data.cFileName, L"setup-choices.ini") != 0)))
+            whole = FALSE;
     } while (FindNextFileW(find, &data));
+    whole = GetLastError() == ERROR_NO_MORE_FILES && whole;
     FindClose(find);
+    return whole;
 }
 
 /* The library of a profile is open (SQLite shares its files with other
@@ -437,6 +448,15 @@ static void PruneProfiles(HKEY key)
     free(gone);
 }
 
+/* The copy with this profile starts now */
+static void NoteProfile(HKEY key, const wchar_t *profile)
+{
+    FILETIME now;
+    GetSystemTimeAsFileTime(&now);
+    const ULONGLONG time = ((ULONGLONG)now.dwHighDateTime << 32) | now.dwLowDateTime;
+    RegSetValueExW(key, profile, 0, REG_QWORD, (const BYTE *)&time, sizeof(time));
+}
+
 /* An update keeps the settings. Each portable copy is noted with the time it
  * last started (HKCU\Software\VLC Redesign\Profiles), and one that starts
  * with an empty profile (a new version unpacked into a new folder, an install
@@ -481,11 +501,44 @@ static void CarryOverSettings(void)
         Repoint(profile, L"vlcrc", last, profile, NULL);
         Repoint(profile, L"vlc\\vlc-qt-interface.ini", last, profile, "RecoveryFilePath=");
     }
-    FILETIME now;
-    GetSystemTimeAsFileTime(&now);
-    const ULONGLONG time = ((ULONGLONG)now.dwHighDateTime << 32) | now.dwLowDateTime;
-    RegSetValueExW(key, profile, 0, REG_QWORD, (const BYTE *)&time, sizeof(time));
+    NoteProfile(key, profile);
     RegCloseKey(key);
+}
+
+/* Setup made this copy, this user's until now, the one of everyone, and set
+ * its profile aside in a folder next to it (vlc-redesign.iss,
+ * KeepOwnProfile): copied into the user's own in %APPDATA%, when that has no
+ * settings. Only one this user started, as any other (see LastProfile).
+ * Returns 0 once all of it is there: Setup keeps the folder otherwise. */
+static int AdoptProfile(const wchar_t *name)
+{
+    wchar_t path[MAX_PATH], app[MAX_PATH], from[MAX_PATH], old[MAX_PATH], profile[MAX_PATH];
+    const DWORD read = GetModuleFileNameW(NULL, path, MAX_PATH);
+    wchar_t *last = (read != 0 && read != MAX_PATH) ? wcsrchr(path, L'\\') : NULL;
+    if (last == NULL || wcspbrk(name, L"\\/:") != NULL)
+        return 1;
+    *last = L'\0';
+    const DWORD len = GetLongPathNameW(path, app, MAX_PATH);
+    if (len == 0 || len >= MAX_PATH || !InstalledForEveryone(path)
+     || !JoinPath(from, MAX_PATH, app, name) || !JoinPath(old, MAX_PATH, app, L"portable")
+     || PortableProfile(path, MAX_PATH) || !ProfileDir(profile, MAX_PATH)
+     || HasSettings(profile) || ExistsIn(profile, L"ml\\ml.db"))
+        return 1;
+    HKEY key;
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, PROFILES_KEY, 0, KEY_QUERY_VALUE | KEY_SET_VALUE, &key) != ERROR_SUCCESS)
+        return 1;
+    int ret = 1;
+    if (RegQueryValueExW(key, old, NULL, NULL, NULL, NULL) == ERROR_SUCCESS)
+    {
+        if (CopyProfile(from, profile, 0))
+            ret = 0;
+        Repoint(profile, L"vlcrc", old, profile, NULL);
+        Repoint(profile, L"vlc\\vlc-qt-interface.ini", old, profile, "RecoveryFilePath=");
+        NoteProfile(key, profile);
+        RegDeleteValueW(key, old);
+    }
+    RegCloseKey(key);
+    return ret;
 }
 
 /* The interface language is kept in the profile (portable\language: an ISO
@@ -604,6 +657,12 @@ int WINAPI WinMain( HINSTANCE hInstance, HINSTANCE hPrevInstance,
     {
         LocalFree (wargv);
         return 0;
+    }
+    if (argc == 3 && wcscmp (wargv[1], L"--adopt-profile") == 0)
+    {
+        const int ret = AdoptProfile (wargv[2]);
+        LocalFree (wargv);
+        return ret;
     }
 
     char *argv[argc + 3];

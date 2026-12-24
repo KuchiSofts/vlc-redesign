@@ -222,6 +222,10 @@ and the uninstaller run in the language of the install.
 | File types | For every account | For your Windows account |
 | Updates | The installer, into the same folder (it needs the rights) | Small updates |
 
+**Install for everyone** into the folder of a copy that was yours (installed for you, or portable) moves your settings
+and library to `%APPDATA%\VLC Redesign`, unless you have settings there already. The old ones stay in that folder, as
+`portable-own`, when they were not copied, and the uninstaller leaves them there.
+
 An update keeps the mode of the install, its folder and your settings. **Update now** updates the copy it was clicked
 in (from 0.9.19 on):
 

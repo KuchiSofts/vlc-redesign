@@ -2683,7 +2683,7 @@ Filename: "{app}\vlc-cache-gen.exe"; Parameters: """{app}\plugins"""; Flags: now
 ; Reopen VLC as it was (update or running instance); otherwise the last
 ; page's "Open VLC Redesign now" does (CurStepChanged). As the user who
 ; started Setup, never as an administrator (an install for everyone)
-Filename: "{app}\vlc.exe"; Parameters: "{code:RelaunchArgs}"; Flags: nowait runasoriginaluser; Check: ShouldRelaunch
+Filename: "{app}\vlc.exe"; Parameters: "{code:RelaunchArgs}"; Flags: nowait runasoriginaluser; Check: ReopensNow
 
 [Code]
 const
@@ -2826,6 +2826,8 @@ var
   { The width of the toggles' label, 33 in the design (see make-art.py) }
   ToggleLabel: Integer;
   TimerId: Longword;
+  { The folder was that of the copy installed for everyone before this Setup }
+  SharedBefore, ProfileDone: Boolean;
   { This Setup starts another one, for everyone }
   ForEveryone: Boolean;
   WasRunning: Boolean;
@@ -5368,6 +5370,44 @@ begin
     Log('Shared profile ' + Shared + ' could not be set aside');
 end;
 
+{ A copy that was this user's own (portable, or installed for this user) is
+  the one of everyone now: its portable\ would be every user's profile. It is
+  set aside, and vlc.exe, as the user who started Setup, copies it into the
+  user's own in %APPDATA% when that has no settings (AdoptProfile). Copied
+  whole, the uninstaller removes it (portable-shared); otherwise it is left
+  there for good. }
+procedure KeepOwnProfile();
+var
+  Name: String;
+  I, Code: Integer;
+begin
+  if not DirExists(ExpandConstant('{app}\portable')) then
+    Exit;
+  Name := 'portable-own';
+  I := 1;
+  while DirExists(ExpandConstant('{app}\') + Name) do
+  begin
+    I := I + 1;
+    Name := 'portable-own-' + IntToStr(I);
+  end;
+  I := 0;
+  while not RenameFile(ExpandConstant('{app}\portable'), ExpandConstant('{app}\') + Name) do
+  begin
+    I := I + 1;
+    if I = 20 then
+    begin
+      Log('The profile of this copy could not be set aside');
+      Exit;
+    end;
+    Sleep(250);
+  end;
+  if not ExecAsOriginalUser(AppExe(), '--adopt-profile ' + Name, '', SW_HIDE, ewWaitUntilTerminated, Code) then
+    Code := -1;
+  Log(Format('The profile of this copy, set aside as %s, copied to the user''s own: %d', [Name, Code]));
+  if Code = 0 then
+    RenameFile(ExpandConstant('{app}\') + Name, ExpandConstant('{app}\portable-shared'));
+end;
+
 { The answers, into the profile of the user who started Setup, by that user
   (never by the administrator: it is a folder the user controls). Settings
   that are there already stay as they are. Every line is one of ours: a
@@ -5398,21 +5438,47 @@ begin
   Log(Format('The answers given to the user who started Setup: %d', [Code]));
 end;
 
+{ The profile as the app is to find it. Once: before VLC opens again ([Run]
+  comes before ssPostInstall), or after the installation }
+procedure FinishProfile();
+begin
+  if ProfileDone then
+    Exit;
+  ProfileDone := True;
+  { Empty, it still is the profile vlc.exe takes before the user's own in
+    %APPDATA%: the setup of 0.9.18 left one, and VLC started as if new }
+  if IsAdminInstallMode then
+    RemoveDir(ExpandConstant('{app}\portable'));
+  SaveLanguage();
+  SaveChoices();
+  GiveAnswersToUser();
+  if IsAdminInstallMode and Registers() and not SharedBefore then
+    KeepOwnProfile();
+end;
+
+function ReopensNow(): Boolean;
+begin
+  FinishProfile();
+  Result := ShouldRelaunch();
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 var
+  Before: String;
   Code: Integer;
 begin
   if (CurStep = ssInstall) and IsAdminInstallMode and Registers() then
-    RetireSharedProfile();
+  begin
+    { (the registry has the copy from before this Setup until the files are
+      in place) }
+    SharedBefore := RegQueryStringValue(HKLM, UNINSTALL_KEY, 'Inno Setup: App Path', Before)
+                    and (CompareText(RemoveBackslashUnlessRoot(Before), ExpandConstant('{app}')) = 0);
+    if SharedBefore then
+      RetireSharedProfile();
+  end;
   if CurStep = ssPostInstall then
   begin
-    { Empty, it still is the profile vlc.exe takes before the user's own in
-      %APPDATA%: the setup of 0.9.18 left one, and VLC started as if new }
-    if IsAdminInstallMode then
-      RemoveDir(ExpandConstant('{app}\portable'));
-    SaveLanguage();
-    SaveChoices();
-    GiveAnswersToUser();
+    FinishProfile();
     if Registers() then
     begin
       RegisterFileTypes();
@@ -5464,8 +5530,10 @@ begin
   if CurUninstallStep = usPostUninstall then
   begin
     { The program goes with its settings, library and history (an update
-      keeps them: it installs over the program, never uninstalls it) }
-    if DirExists(ExpandConstant('{app}\portable')) then
+      keeps them: it installs over the program, never uninstalls it). For
+      everyone, a portable\ is only one that could not be set aside: the
+      settings of the user who had this copy before (KeepOwnProfile) }
+    if DirExists(ExpandConstant('{app}\portable')) and not IsAdminInstallMode then
       DelTree(ExpandConstant('{app}\portable'), True, True, True);
     if DirExists(ExpandConstant('{app}\portable-shared')) then
       DelTree(ExpandConstant('{app}\portable-shared'), True, True, True);

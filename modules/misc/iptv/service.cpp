@@ -3273,6 +3273,8 @@ QJsonObject Service::request(const QJsonObject& r)
                 typed = !old->inKeystore || old->secrets != Host::Secrets::Read || s.url != old->url
                         || s.password != old->password || s.key != old->key;
                 another = accountOf(s) != accountOf(*old);
+                if (another)
+                    s.autoChecked = 0; // its guide is looked for with the first refresh
                 store = typed || old->inFile || old->olderFile || secretsOf(s) != secretsOf(*old);
                 *old = s;
             }

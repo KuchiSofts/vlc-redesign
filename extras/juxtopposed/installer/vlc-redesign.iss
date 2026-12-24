@@ -3861,9 +3861,16 @@ begin
     Result := 'en';
 end;
 
+{ (another administrator's account cannot see that the user has settings;
+  they stay as they are, so nothing is asked: GiveAnswersToUser) }
+function UserHasSettings(): Boolean;
+begin
+  Result := OtherAccount() and HasSwitch('HASSETTINGS');
+end;
+
 function ChoicesMade(): Boolean;
 begin
-  Result := FileExists(ProfileFile(CHOICES_FILE)) or
+  Result := UserHasSettings() or FileExists(ProfileFile(CHOICES_FILE)) or
             (CompareText(InterfaceValue('redesign', 'privacy-asked'), 'true') = 0);
 end;
 
@@ -3889,7 +3896,7 @@ end;
   the app's next start }
 function LayoutChosen(): Boolean;
 begin
-  Result := (InterfaceValue('redesign', 'right-to-left') <> '') or
+  Result := UserHasSettings() or (InterfaceValue('redesign', 'right-to-left') <> '') or
             (GetIniString('interface', 'right-to-left', '', ProfileFile(CHOICES_FILE)) <> '');
 end;
 
@@ -4427,7 +4434,11 @@ begin
   Result := '/ALLUSERS';
   { whose settings they are, when the administrator is someone else }
   if ExpandConstant('{param:USERDATA|}') = '' then
+  begin
     Result := Result + ' ' + AddQuotes('/USERDATA=' + ExpandConstant('{userappdata}'));
+    if FileExists(ExpandConstant('{userappdata}\{#AppName}\vlcrc')) then
+      Result := Result + ' /HASSETTINGS';
+  end;
   { with what this one was given (/UILANG=, /NOUPDATECHECK, /LOG=...), as
     Relaunch, but its mode and its language; a log of its own (this one's
     is still open) }
@@ -4501,13 +4512,12 @@ end;
 procedure ForEveryoneClick(Sender: TObject);
 begin
   WizardForm.Hide();
-  if SetupForEveryone('') then
-  begin
-    Relaunching := True;
+  Relaunching := SetupForEveryone('');
+  { (shown first: Inno doesn't close a hidden wizard, and this Setup would
+    never end) }
+  WizardForm.Show();
+  if Relaunching then
     WizardForm.Close();
-  end
-  else
-    WizardForm.Show();
 end;
 
 procedure CancelButtonClick(CurPageID: Integer; var Cancel, Confirm: Boolean);

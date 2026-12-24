@@ -1704,6 +1704,11 @@ QString RedesignUpdater::stageStep(const QByteArray &delta, const QString &dir, 
         if (!safeRelativePath(path) || size < 0 || size > largestFile)
             return qtr("The update is damaged.");
         const QString target = staged + QLatin1Char('/') + path;
+        // The Live TV add-on left out in Setup: the update has nothing to
+        // change there, and doesn't bring it back
+        if (path.compare(QLatin1String("plugins/misc/libiptv_plugin.dll"), Qt::CaseInsensitive) == 0
+            && !QFileInfo::exists(target) && !QFileInfo::exists(dir + QLatin1Char('/') + path))
+            continue;
         QByteArray data;
         // (the checksum of data, when its decoder already took it; whether the
         // decoder behind the first one was asked)

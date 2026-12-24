@@ -49,6 +49,7 @@
 // libvlccore's, here: the proxy it finds, what it was asked for, and the
 // proxy of VLC's settings
 static QByteArray proxySetting, proxyAsked, ownSetting;
+static int proxyAsks = 0, proxyTakesMs = 0;
 extern "C" char *config_GetPsz(const char *)
 {
     return ownSetting.isEmpty() ? nullptr : strdup(ownSetting.constData());
@@ -58,6 +59,8 @@ extern "C" char *vlc_getProxyUrl(const char *url)
     if (proxySetting.isEmpty()) // (not written then: several threads ask)
         return nullptr;
     proxyAsked = url;
+    ++proxyAsks;
+    std::this_thread::sleep_for(std::chrono::milliseconds(proxyTakesMs));
     return strdup(proxySetting.constData());
 }
 #endif
@@ -375,7 +378,17 @@ static void testProxy(const Servers &s)
     CHECK(r.status == 200 && seen["path"].toString() == QLatin1String("http://nowhere.invalid:81/echo?token=SECRET"));
     CHECK(seen["headers"].toObject()["Proxy-Authorization"].toString() == QLatin1String("Basic bWU6cHc="));
     CHECK(proxyAsked == "http://nowhere.invalid:81");
+    // the same server again: not asked again; a slow answer: the deadline
+    CHECK(httpRequestSync(request).status == 200 && proxyAsks == 1);
+    proxyTakesMs = 300;
+    request.url = QUrl(QStringLiteral("http://slow.invalid/echo"));
+    request.deadlineMs = 200;
+    r = httpRequestSync(request);
+    CHECK(r.error == QLatin1String("Timed out") && proxyAsks == 2);
+    proxyTakesMs = 0;
+    request.deadlineMs = HttpRequest().deadlineMs;
     // one that doesn't answer: an error, without the password
+    request.url = QUrl(QStringLiteral("http://refused.invalid/echo"));
     proxySetting = "http://me:pw@127.0.0.1:1";
     r = httpRequestSync(request);
     CHECK(r.status == 0 && !r.error.isEmpty() && !r.error.contains(QLatin1String("pw")));
@@ -393,6 +406,7 @@ static void testProxy(const Servers &s)
     r = httpRequestSync(request);
     CHECK(r.error.contains(QLatin1String("resolve host")));
     ownSetting = proxySetting;
+    request.url = QUrl(QStringLiteral("https://own.invalid/echo"));
     r = httpRequestSync(request);
     CHECK(r.error == refused);
     ownSetting.clear();

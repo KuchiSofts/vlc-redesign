@@ -22,6 +22,8 @@
 # include "config.h"
 #endif
 
+#include <poll.h>
+#include <signal.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -30,6 +32,8 @@
 #include <vlc_fs.h>
 #include <vlc_network.h>
 #include <vlc_spawn.h>
+#include <vlc_threads.h>
+#include <vlc_tick.h>
 #include <vlc_url.h>
 
 /* The proxy of VLC's settings ("http-proxy", with "http-proxy-pwd" when it
@@ -90,9 +94,19 @@ char *vlc_getProxyUrl(const char *url)
     {
         char buf[1024];
         size_t len = 0;
+        /* (it may look for a proxy script on a network that never answers) */
+        const vlc_tick_t deadline = vlc_tick_now() + VLC_TICK_FROM_SEC(5);
 
         do
         {
+             struct pollfd ufd = { .fd = fd[0], .events = POLLIN };
+             const vlc_tick_t left = deadline - vlc_tick_now();
+             if (left <= 0 || poll(&ufd, 1, MS_FROM_VLC_TICK(left) + 1) == 0)
+             {
+                 kill(pid, SIGKILL);
+                 len = 0;
+                 break;
+             }
              ssize_t val = read(fd[0], buf + len, sizeof (buf) - len);
              if (val <= 0)
                  break;

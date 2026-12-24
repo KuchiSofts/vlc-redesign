@@ -678,7 +678,7 @@ const char* systemCaFile()
 // The proxy to an address, as the core finds it for streams: of VLC's
 // settings, else of the system. Empty: none, or the environment's, which
 // libcurl knows itself. It may hold a password: never to be logged.
-QByteArray proxyOf(const QUrl& url)
+QByteArray findProxy(const QUrl& url)
 {
     // the server alone: on Linux it goes on the command line of a program,
     // and an address may hold a login or a token
@@ -701,6 +701,28 @@ QByteArray proxyOf(const QUrl& url)
     // (libcurl takes "socks" for SOCKS 4)
     if (proxy.startsWith("socks://"))
         proxy.replace(0, 5, "socks5h");
+    return proxy;
+}
+
+// The same, remembered for a minute: on Linux each question is a program run
+QByteArray proxyOf(const QUrl& url)
+{
+    struct Answer { QByteArray proxy; QDeadlineTimer until; };
+    // (never destroyed: at the end a stuck worker may still be here)
+    static auto& lock = *new std::mutex;
+    static auto& answers = *new QHash<QString, Answer>;
+
+    const QString key = QStringLiteral("%1://%2:%3").arg(url.scheme(), url.host()).arg(url.port());
+    {
+        std::lock_guard<std::mutex> guard(lock);
+        const auto found = answers.constFind(key);
+        if (found != answers.constEnd() && !found->until.hasExpired())
+            return found->proxy;
+    }
+    const QByteArray proxy = findProxy(url);
+    std::lock_guard<std::mutex> guard(lock);
+    answers.removeIf([](const auto& entry) { return entry.value().until.hasExpired(); });
+    answers.insert(key, { proxy, QDeadlineTimer(60 * 1000) });
     return proxy;
 }
 
@@ -736,6 +758,14 @@ HttpResponse performHop(const HttpRequest& request, RequestState& state, const Q
         return response;
     }
 
+    const QByteArray proxy = proxyOf(url);
+    // (that may have taken seconds)
+    if (state.cancelled || deadline.hasExpired())
+    {
+        response.error = state.cancelled ? cancelled : QStringLiteral("Timed out");
+        return response;
+    }
+
     CURL* curl = curl_easy_init();
     if (!curl)
     {
@@ -757,7 +787,7 @@ HttpResponse performHop(const HttpRequest& request, RequestState& state, const Q
         curl_easy_setopt(curl, CURLOPT_PASSWORD, password.constData());
     }
     curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
-    if (const QByteArray proxy = proxyOf(url); !proxy.isEmpty())
+    if (!proxy.isEmpty())
         curl_easy_setopt(curl, CURLOPT_PROXY, proxy.constData());
     if (const char* ca = systemCaFile()) {
         curl_easy_setopt(curl, CURLOPT_CAINFO, ca);

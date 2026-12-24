@@ -222,7 +222,14 @@ and the uninstaller run in the language of the install.
 | File types | For every account | For your Windows account |
 | Updates | The installer, into the same folder (it needs the rights) | Small updates |
 
-An update keeps the mode of the install, its folder and your settings.
+An update keeps the mode of the install, its folder and your settings. **Update now** updates the copy it was clicked
+in (from 0.9.19 on):
+
+- An installed copy whose folder you moved is updated where it is now, and Windows' list of apps, the Start menu and
+  the file types then lead to it.
+- A copy made of an installed one that is still there is updated in its own folder, and nothing else changes: the
+  list of apps, the Start menu and the file types stay those of the installed one. To remove such a copy, delete its
+  folder. Don't run the `unins000.exe` in it: that one removes the installed copy.
 
 ### Silent install
 

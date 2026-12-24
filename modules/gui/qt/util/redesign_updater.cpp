@@ -975,7 +975,8 @@ bool RedesignUpdater::isInstalledCopy() const
 {
 #ifdef _WIN32
     // The installer leaves its uninstaller next to vlc.exe
-    return QFileInfo::exists(appDir() + QStringLiteral("/unins000.exe"));
+    // (one moved to the root of a drive: Setup installs in a folder only)
+    return QFileInfo::exists(appDir() + QStringLiteral("/unins000.exe")) && !QDir(appDir()).isRoot();
 #elif defined(__linux__)
     // An AppImage the user can replace: the file and its folder writable
     // (the new one is written next to it, then renamed over it)
@@ -2444,13 +2445,28 @@ void RedesignUpdater::launchInstaller(const QString &path)
 #else
     QStringList args = { QStringLiteral("/SILENT"), QStringLiteral("/SUPPRESSMSGBOXES"),
                          QStringLiteral("/NORESTART"), QStringLiteral("/UPDATE") };
-    // This user's own copy (its folder in HKCU): said to Setup, which else
-    // updates the one installed for everyone when there are both
-    const QSettings own(QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\"
-                                       "{8F3C2A61-5B7E-4D9A-9C1E-6A2F0B4D7E15}_is1"), QSettings::NativeFormat);
-    const QString ownDir = own.value(QStringLiteral("InstallLocation")).toString();
-    if (!ownDir.isEmpty() && QFileInfo(ownDir) == QFileInfo(appDir()))
-        args << QStringLiteral("/CURRENTUSER");
+    // This copy is the one to update: its folder said to Setup, as Setup
+    // wrote it in the registry when it is an installed copy's (it compares the
+    // text: a short name or a link leads to the same folder), and that it is
+    // this user's own when it is (HKCU)
+    const auto installed = [this](const QString &root) {
+        const QSettings entry(root + QStringLiteral("\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\"
+                                                    "{8F3C2A61-5B7E-4D9A-9C1E-6A2F0B4D7E15}_is1"), QSettings::NativeFormat);
+        const QString dir = QDir::cleanPath(QDir::fromNativeSeparators(
+            entry.value(QStringLiteral("InstallLocation")).toString()));
+        return !dir.isEmpty() && QFileInfo(dir) == QFileInfo(appDir()) ? dir : QString();
+    };
+    QString dir = installed(QStringLiteral("HKEY_LOCAL_MACHINE"));
+    if (dir.isEmpty()) {
+        dir = installed(QStringLiteral("HKEY_CURRENT_USER"));
+        if (!dir.isEmpty())
+            args << QStringLiteral("/CURRENTUSER");
+        else
+            dir = appDir();
+    }
+    // (never one that ends in a backslash, which would take the quote after
+    // it: a drive's root alone does, and it is no installed copy)
+    args << QStringLiteral("/DIR=") + QDir::toNativeSeparators(dir);
     // Reopen on what was playing, where it was
     const auto [media, seconds] = mediaToReopen();
     if (!media.isEmpty())

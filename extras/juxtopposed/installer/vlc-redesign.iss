@@ -12,7 +12,9 @@
 ; Updates: a running VLC Redesign from the install folder is closed politely
 ; (then forced after 15 s) and opened again afterwards. The app's updater
 ; passes /UPDATE /RESUME=<media> /TIME=<seconds> so playback continues where
-; it was; a manual run reopens the media VLC was started with.
+; it was; a manual run reopens the media VLC was started with. From 0.9.19 on
+; it passes /DIR=<its folder> too: that copy is the one updated, wherever it
+; was moved to (IsForEveryone, Registers).
 ;
 ; File types: VLC Redesign is always offered in "Open with" and in Windows'
 ; Default apps for the types VLC plays. The Options page can also make it
@@ -122,6 +124,7 @@ ShowLanguageDialog=no
 LanguageDetectionMethod=none
 UsePreviousLanguage=yes
 UninstallDisplayName={#AppName}
+Uninstallable=Registers
 UninstallDisplayIcon={app}\vlc.exe
 ; /DArm64: the Windows on ARM64 package (make-release.ps1 -Arch aarch64),
 ; only for ARM64 Windows. The x64 one also installs there (emulated). Both
@@ -2666,8 +2669,8 @@ Type: files; Name: "{app}\*.ico"
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""VLC Redesign"" dir=in program=""{app}\vlc.exe"""; Flags: runhidden; Check: IsAdminInstallMode; RunOnceId: "RemoveFirewallRule"
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\vlc.exe"; Comment: "{cm:ShortcutComment}"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\vlc.exe"; Comment: "{cm:ShortcutComment}"; Check: WantDesktopIcon
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\vlc.exe"; Comment: "{cm:ShortcutComment}"; Check: Registers
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\vlc.exe"; Comment: "{cm:ShortcutComment}"; Check: WantDesktopIcon and Registers
 
 [Run]
 #ifdef Arm64
@@ -3033,6 +3036,40 @@ function IsUpdate(): Boolean;
 begin
   { (not param:UPDATE, which only finds /UPDATE=...) }
   Result := HasSwitch('UPDATE');
+end;
+
+{ The folder of the copy that asks for its update, '' when it doesn't say
+  (the app up to 0.9.18) }
+function AskingDir(): String;
+begin
+  Result := '';
+  if IsUpdate() then
+    Result := RemoveBackslashUnlessRoot(ExpandConstant('{param:DIR|}'));
+end;
+
+{ The folder of a copy Setup installed (HKLM: for everyone, HKCU: for this
+  user), '' when there is none }
+function InstalledDir(Root: Integer): String;
+begin
+  if not RegQueryStringValue(Root, UNINSTALL_KEY, 'Inno Setup: App Path', Result)
+     or not FileExists(AddBackslash(Result) + 'vlc.exe') then
+    Result := '';
+end;
+
+{ The copy asking for its update is the installed one }
+function AsksFrom(Root: Integer): Boolean;
+begin
+  Result := (AskingDir() <> '') and (CompareText(AskingDir(), InstalledDir(Root)) = 0);
+end;
+
+{ Whether this copy goes into Windows' list of apps, the Start menu and the
+  file types. Every install does, and a copy moved elsewhere (nothing is left
+  in the folder installed to). Not a second one, copied from the installed
+  one that is still there: it is updated where it is, and the list, with its
+  uninstaller, stays that of the installed one. }
+function Registers(): Boolean;
+begin
+  Result := (AskingDir() = '') or AsksFrom(HKA) or ((InstalledDir(HKLM) = '') and (InstalledDir(HKCU) = ''));
 end;
 
 function ShouldRelaunch(): Boolean;
@@ -4054,13 +4091,16 @@ begin
     Result := Trim(S);
 end;
 
-{ The language of the copy Setup installs over: the one installed (its
-  folder in the registry), or one left where a new install goes }
+{ The language of the copy Setup installs over: the one that asks for its
+  update, the one installed (its folder in the registry), or one left where
+  a new install goes }
 function ExistingLanguage(): String;
 var
   Dir: String;
 begin
-  if RegQueryStringValue(HKA, UNINSTALL_KEY, 'Inno Setup: App Path', Dir) and (Dir <> '') then
+  if AskingDir() <> '' then
+    Result := LanguageIn(AskingDir())
+  else if RegQueryStringValue(HKA, UNINSTALL_KEY, 'Inno Setup: App Path', Dir) and (Dir <> '') then
     Result := LanguageIn(Dir)
   else
     Result := LanguageIn(ExpandConstant('{autopf}\{#AppName}'));
@@ -4837,6 +4877,10 @@ begin
   Buttons[NavNext].Box.BringToFront();
 
   ShowStep(0, WizardForm.WelcomePage);
+  { (Setup notes what was chosen for the installed copy only) }
+  if (AskingDir() <> '') and not AsksFrom(HKA)
+     and not FileExists(AddBackslash(AskingDir()) + 'plugins\misc\libiptv_plugin.dll') then
+    WizardSelectComponents('!livetv');
   SyncButtons();
   TimerId := SetTimer(0, 0, 60, CreateCallback(@OnTimer));
 end;
@@ -4999,15 +5043,6 @@ end;
 
 { ---- For everyone, or for this user -------------------------------------- }
 
-{ The folder of a copy Setup installed (HKLM: for everyone, HKCU: for this
-  user), '' when there is none }
-function InstalledDir(Root: Integer): String;
-begin
-  if not RegQueryStringValue(Root, UNINSTALL_KEY, 'Inno Setup: App Path', Result)
-     or not FileExists(AddBackslash(Result) + 'vlc.exe') then
-    Result := '';
-end;
-
 function OlderThanThis(Dir: String): Boolean;
 var
   Installed, This: Int64;
@@ -5048,16 +5083,29 @@ begin
   Log(Format('Two copies, started last: everyone''s %s, this user''s %s', [SharedStart, OwnStart]));
 end;
 
+{ Whether this user can write in a folder that is there }
+function CanWrite(Dir: String): Boolean;
+var
+  Probe: String;
+begin
+  Probe := AddBackslash(Dir) + 'setup-write-test';
+  Result := SaveStringToFile(Probe, '', False);
+  DeleteFile(Probe);
+end;
+
 { Setup starts for this user only. True when it has to be for everyone: a new
   install, or an update of the copy installed for everyone (the app up to
   0.9.18 didn't say so: that copy stayed as it was and got a second one
-  beside it). }
+  beside it). The copy that says its folder is compared first; one that was
+  moved stays this user's, unless only an administrator can write there. }
 function IsForEveryone(Shared: String): Boolean;
 begin
   Result := False;
   if IsAdminInstallMode or HasSwitch('CURRENTUSER') then
     Exit;
-  if InstalledDir(HKCU) = '' then
+  if AskingDir() <> '' then
+    Result := AsksFrom(HKLM) or not (AsksFrom(HKCU) or CanWrite(AskingDir()))
+  else if InstalledDir(HKCU) = '' then
     { (a script's silent install without /ALLUSERS stays this user's) }
     Result := not WizardSilent or (IsUpdate() and (Shared <> ''))
   else
@@ -5072,6 +5120,8 @@ begin
     CreateMutex(STARTED_MUTEX);
   Shared := InstalledDir(HKLM);
   ForEveryone := IsForEveryone(Shared);
+  if AskingDir() <> '' then
+    Shared := AskingDir();
   try
     ExtractTemporaryFile('InterSetup-Regular.ttf');
     ExtractTemporaryFile('InterSetup-SemiBold.ttf');
@@ -5352,7 +5402,7 @@ procedure CurStepChanged(CurStep: TSetupStep);
 var
   Code: Integer;
 begin
-  if (CurStep = ssInstall) and IsAdminInstallMode then
+  if (CurStep = ssInstall) and IsAdminInstallMode and Registers() then
     RetireSharedProfile();
   if CurStep = ssPostInstall then
   begin
@@ -5363,9 +5413,12 @@ begin
     SaveLanguage();
     SaveChoices();
     GiveAnswersToUser();
-    RegisterFileTypes();
-    if not WantDesktopIcon() then
-      DeleteFile(ExpandConstant('{autodesktop}\{#AppName}.lnk'));
+    if Registers() then
+    begin
+      RegisterFileTypes();
+      if not WantDesktopIcon() then
+        DeleteFile(ExpandConstant('{autodesktop}\{#AppName}.lnk'));
+    end;
     { The shortcuts and the file types were written anew: again in the color
       a theme gave the logo (nothing to do without one) }
     if IsAdminInstallMode then

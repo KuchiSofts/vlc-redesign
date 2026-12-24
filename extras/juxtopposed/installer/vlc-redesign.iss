@@ -2882,6 +2882,8 @@ function WaitForSingleObject(Handle: HWND; Milliseconds: Longword): Longword;
   external 'WaitForSingleObject@kernel32.dll stdcall';
 function GetExitCodeProcess(Process: HWND; var ExitCode: Longword): Boolean;
   external 'GetExitCodeProcess@kernel32.dll stdcall';
+function OpenMutex(Access: Longword; Inherit: Boolean; Name: String): HWND;
+  external 'OpenMutexW@kernel32.dll stdcall';
 function CloseHandle(Handle: HWND): Boolean;
   external 'CloseHandle@kernel32.dll stdcall';
 function GetCurrentProcessId(): Longword;
@@ -4182,18 +4184,17 @@ begin
   Log('Language: answered ' + BoolText(Result));
 end;
 
-{ Setup again, with these parameters: Verb 'open', or 'runas' for
-  administrator rights. Through Windows: Exec and ShellExec refuse Setup's
+{ Setup again, with these parameters. Through Windows: Exec and ShellExec refuse Setup's
   own exe until the installation has started. False if it didn't start
-  (refused, or the rights not given). }
-function StartSetup(Wnd: HWND; Verb, Params: String): Boolean;
+  (refused). }
+function StartSetup(Params: String): Boolean;
 var
   Code: Integer;
 begin
-  Code := ShellExecute(Wnd, Verb, ExpandConstant('{srcexe}'), Params, ExtractFileDir(ExpandConstant('{srcexe}')),
+  Code := ShellExecute(0, 'open', ExpandConstant('{srcexe}'), Params, ExtractFileDir(ExpandConstant('{srcexe}')),
                        SW_SHOWNORMAL);
   Result := Code > 32;
-  Log(Format('Setup again (%s %s): %d', [Verb, Params, Code]));
+  Log(Format('Setup again (%s): %d', [Params, Code]));
 end;
 
 { Setup again in that language, with what this one was given, for the
@@ -4220,7 +4221,7 @@ begin
   end;
   Params := Params + '/LANG=' + Name;
   Log('Language: Setup again in ' + Name);
-  Result := StartSetup(0, 'open', Params);
+  Result := StartSetup(Params);
 end;
 
 { The language of Setup and of the app (see the top), at the start. False
@@ -4446,20 +4447,67 @@ begin
   end;
 end;
 
-procedure ForEveryoneClick(Sender: TObject);
+{ Setup for everyone runs. Another administrator's mutex may not be ours to
+  open: refused is there as well (CheckForMutexes says no then) }
+function SetupStarted(): Boolean;
 var
-  Params: String;
+  Mutex: HWND;
 begin
-  Params := ForEveryoneParams();
-  { in this language, if it was chosen or isn't English (otherwise as
-    Setup starts there) }
-  if (AppLanguage <> '') or (Lang <> 0) then
-    Params := Params + ' /LANG=' + ActiveLanguage;
-  if StartSetup(WizardForm.Handle, 'runas', Params) then
+  Mutex := OpenMutex($00100000 { SYNCHRONIZE }, False, STARTED_MUTEX);
+  Result := (Mutex <> 0) or (DLLGetLastError() = 5 { ERROR_ACCESS_DENIED });
+  if Mutex <> 0 then
+    CloseHandle(Mutex);
+end;
+
+{ Setup again for everyone, waited for: Windows asks for the administrator.
+  False when it didn't start: the rights were refused (its exit code is that
+  of a wizard cancelled, so it says so with a mutex). Not done: nothing
+  changed, and an update opens VLC again. }
+function SetupForEveryone(Shared: String): Boolean;
+var
+  Info: TShellExecuteInfo;
+  Code: Longword;
+  Ignored: Integer;
+begin
+  Info.Size := SizeOf(Info);
+  Info.Mask := $00000040; { SEE_MASK_NOCLOSEPROCESS }
+  Info.Verb := 'open';
+  Info.FileName := ExpandConstant('{srcexe}');
+  Info.Parameters := ForEveryoneParams();
+  { the language is settled here: Setup again in another one, from there,
+    would no longer know the user who started it }
+  if (AppLanguage <> '') or (Lang > 0) or not WizardSilent then
+    Info.Parameters := Info.Parameters + ' /LANG=' + ActiveLanguage;
+  Info.Directory := ExtractFileDir(Info.FileName);
+  Info.Show := SW_SHOWNORMAL;
+  Result := False;
+  Code := 1;
+  if ShellExecuteEx(Info) and (Info.Process <> 0) then
+  begin
+    while WaitForSingleObject(Info.Process, 200) = WAIT_TIMEOUT do
+      Result := Result or SetupStarted();
+    if not GetExitCodeProcess(Info.Process, Code) then
+      Code := 1;
+    CloseHandle(Info.Process);
+    Result := Result or (Code = 0);
+  end;
+  Log(Format('Setup for everyone (the copy there: "%s"): started %s, ended with %d', [Shared, BoolText(Result), Code]));
+  if (Code <> 0) and IsUpdate() and (Shared <> '') then
+    Exec(AddBackslash(Shared) + 'vlc.exe', RelaunchArgs(''), Shared, SW_SHOWNORMAL, ewNoWait, Ignored);
+end;
+
+{ (not 'runas': Setup asks for the rights itself then, and still knows the
+  user who started it) }
+procedure ForEveryoneClick(Sender: TObject);
+begin
+  WizardForm.Hide();
+  if SetupForEveryone('') then
   begin
     Relaunching := True;
     WizardForm.Close();
-  end;
+  end
+  else
+    WizardForm.Show();
 end;
 
 procedure CancelButtonClick(CurPageID: Integer; var Cancel, Confirm: Boolean);
@@ -5004,42 +5052,6 @@ begin
     Result := not WizardSilent or (IsUpdate() and (Shared <> ''))
   else
     Result := IsUpdate() and (Shared <> '') and SharedOneAsks(Shared, InstalledDir(HKCU));
-end;
-
-{ Setup again for everyone, waited for: Windows asks for the administrator.
-  False when it didn't start: the rights were refused (its exit code is that
-  of a wizard cancelled, so it says so with a mutex). Not done: nothing
-  changed, and an update opens VLC again. }
-function SetupForEveryone(Shared: String): Boolean;
-var
-  Info: TShellExecuteInfo;
-  Code: Longword;
-  Ignored: Integer;
-begin
-  Info.Size := SizeOf(Info);
-  Info.Mask := $00000040; { SEE_MASK_NOCLOSEPROCESS }
-  Info.Verb := 'open';
-  Info.FileName := ExpandConstant('{srcexe}');
-  Info.Parameters := ForEveryoneParams();
-  { the language is settled here: Setup again in another one, from there,
-    would no longer know the user who started it }
-  if (AppLanguage <> '') or (Lang > 0) or not WizardSilent then
-    Info.Parameters := Info.Parameters + ' /LANG=' + ActiveLanguage;
-  Info.Directory := ExtractFileDir(Info.FileName);
-  Info.Show := SW_SHOWNORMAL;
-  Result := False;
-  Code := 1;
-  if ShellExecuteEx(Info) and (Info.Process <> 0) then
-  begin
-    while WaitForSingleObject(Info.Process, 200) = WAIT_TIMEOUT do
-      Result := Result or CheckForMutexes(STARTED_MUTEX);
-    if not GetExitCodeProcess(Info.Process, Code) then
-      Code := 1;
-    CloseHandle(Info.Process);
-  end;
-  Log(Format('Setup for everyone (the copy there: "%s"): started %s, ended with %d', [Shared, BoolText(Result), Code]));
-  if (Code <> 0) and IsUpdate() and (Shared <> '') then
-    Exec(AddBackslash(Shared) + 'vlc.exe', RelaunchArgs(''), Shared, SW_SHOWNORMAL, ewNoWait, Ignored);
 end;
 
 function InitializeSetup(): Boolean;

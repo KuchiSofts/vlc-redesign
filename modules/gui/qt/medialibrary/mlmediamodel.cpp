@@ -73,37 +73,6 @@ std::vector<int64_t> MLMediaModel::toMediaIds(const QVariantList &ids)
     return mediaIds;
 }
 
-QUrl MLMediaModel::getParentURL(const MLMedia *media) const{
-    assert(media != nullptr);
-    return getParentURLFromURL(media->mrl());
-}
-
-bool MLMediaModel::getPermissions(const MLMedia* media) const
-{
-    QString mrl = media->mrl();
-
-    QUrl fileUrl(mrl);
-    QString localPath = fileUrl.toLocalFile();
-
-    if (localPath.isEmpty())
-        return false;
-
-    QFileDevice::Permissions filePermissions = QFile::permissions(localPath);
-
-    if (!(filePermissions & QFileDevice::WriteUser))
-        return false;
-
-    QUrl parentUrl = getParentURL(media);
-    QString parentPath = parentUrl.toLocalFile();
-
-    if (parentPath.isEmpty())
-        return false;
-
-    QFileDevice::Permissions folderPermissions = QFile::permissions(parentPath);
-
-    return folderPermissions & QFileDevice::WriteUser;
-}
-
 void MLMediaModel::deleteFileFromSource(MLItemId id, const QString &expectedMrl,
                                         bool toTrash, QJSValue onTrashFailed)
 {
@@ -220,7 +189,7 @@ QVariant MLMediaModel::itemRoleData(const MLItem *item, int role) const
     case MEDIA_LAST_PLAYED_DATE:
         return QVariant::fromValue( media->lastPlayedDate().toString( QLocale::system().dateFormat( QLocale::ShortFormat ) ) );
     case MEDIA_IS_DELETABLE_FILE:
-        return QVariant::fromValue(getPermissions(media));
+        return QVariant::fromValue(FileTrash::isDeletable(QUrl(media->mrl()).toLocalFile()));
     }
     return {};
 }

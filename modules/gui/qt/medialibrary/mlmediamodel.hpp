@@ -57,8 +57,6 @@ public:
     virtual ~MLMediaModel() = default;
 
     Q_INVOKABLE void setMediaIsFavorite(const QVariantList &ids, bool isFavorite);
-    Q_INVOKABLE QUrl getParentURL(const MLMedia *media) const;
-    Q_INVOKABLE bool getPermissions(const MLMedia* media) const;
     Q_INVOKABLE void deleteFileFromSource(MLItemId id, const QString &expectedMrl,
                                           bool toTrash, QJSValue onTrashFailed);
 

@@ -107,7 +107,11 @@ Widgets.IconToolButton {
         onClosed: {
             control.requestLockUnlockAutoHide(false)
 
-            Helpers.enforceFocus(control, control._popupFocusReason)
+            // (not Helpers.enforceFocus: it writes "focus", and the binding the bar
+            // put on it (ControlRepeater) was gone: a button hidden or disabled
+            // later still took the keyboard)
+            control.forceActiveFocus(control._popupFocusReason)
+            control.focusReason = control._popupFocusReason
 
             control.menuOpened(null)
         }

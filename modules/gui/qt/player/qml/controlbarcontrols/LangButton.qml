@@ -127,7 +127,11 @@ RedesignIconButton {
             onClosed: {
                 root._menuClosedAt = Date.now()
                 root.requestLockUnlockAutoHide(false)
-                Helpers.enforceFocus(root, root._popupFocusReason)
+                // (not Helpers.enforceFocus: it writes "focus", and the binding the bar
+                // put on it (ControlRepeater) was gone: a button hidden or disabled
+                // later still took the keyboard)
+                root.forceActiveFocus(root._popupFocusReason)
+                root.focusReason = root._popupFocusReason
                 root.menuOpened(null)
             }
         }

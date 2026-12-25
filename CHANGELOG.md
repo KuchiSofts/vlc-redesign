@@ -22,7 +22,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   again every hour while it stays open, so a copy left open for days gets it too.
 - **A copy in `C:\Program Files` takes small updates too**, from this version on: no installer. **Restart now** asks
   Windows for administrator rights once, the update helper takes in only the files that the signed release lists,
-  and VLC Redesign opens again. Answer No and it stays open with the update ready.
+  and VLC Redesign opens again. Answer No and it stays open with the update ready; **Skip** on that card gives the
+  version up. On an account that is not an administrator the card offers **Update now** first: nothing is
+  downloaded before you choose it, because **Restart now** then needs an administrator's password. A copy that was
+  installed for everyone in another folder, or VLC Redesign started as administrator, takes the installer as before.
 - **After an update VLC Redesign opens again where you were:** the page, the queue, what was playing and its place,
   paused or playing, the speed, the player or the library. The version that is replaced writes this down, so it
   works from the update after this one.
@@ -35,9 +38,24 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   (`vlc-redesign-<version>-files.txt`, `-winarm64-files.txt`), named in the signed `SHA256SUMS.txt`. Before it
   writes in a folder that only administrators can change, the update helper checks the signature with the key it
   carries, every file of the update and every file already in place against that list, and that the version is
-  newer. It writes nothing in the user's folder and never opens VLC with those rights.
+  newer. It writes nothing in the user's folder and never opens VLC with those rights, whatever it is told: a second
+  run with the user's own rights does. The update waits in `%LOCALAPPDATA%\VLC Redesign\update` (a folder of this
+  PC, with no link on the way to it), and one that has waited a week for its restart is looked for again, so a
+  newer version is not held back.
+- The update helper with rights that were asked for does one thing only: that update, for a copy under Program
+  Files. The interface asks the same rules (`redesign_update_rights.h`), so it never prepares an update the helper
+  would refuse.
+- The automatic check stops in the same session when its switch is turned off, a failed **Restart now** says why
+  also when the update was prepared by itself, and a long way of small updates that weighs more than the installer
+  is not downloaded by itself.
+- The release tools stop on a file name the update helper would not take from the list, and the check of a small
+  update compares every byte with the package, as the helper does.
+- After an update, *Start paused* gets the user's setting back also when the interface had to be made a second
+  time, and a place in the start page that cannot be put back is not kept for later (found by the review).
 - Tests: the helper against a good update and the bad ones (a changed file, a wrong signature, another release's
-  list, a version that is not newer, a file the list doesn't name, links), with a key of its own, in the Tests
+  list, a version that is not newer, a file the list doesn't name, a file one byte longer, links, a stage on a
+  share or behind a link, a text that is no version), against the list the release tool itself writes, with a key
+  of its own, in the Tests
   workflow; the installer test compares every installed file with the package byte for byte and measures the
   update window.
 - VideoLAN's master merged up to `10eb782ba4` (5 commits, read before the merge): the focus goes back to a player
@@ -46,9 +64,12 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - A player button that was hidden or disabled after its menu closed no longer takes the keyboard (found by the
   review of that merge).
 - VideoLAN's master merged up to `53e81c5d2d` (7 more commits, read before the merge): an empty page gives the
-  keyboard to its button and hides its picture when the window is too low for it, and a list or a small player is
-  no longer placed with a minimum above its maximum. In the mini player the new bounds are the card's: the video
-  inside it keeps its place.
+  keyboard to its button and hides its picture when the window is too low for it, and a list is no longer placed
+  with a minimum above its maximum. The video of the mini player keeps its place inside its card: VideoLAN's new
+  bounds for a small player are not used there.
+- An empty page's **Browse** button no longer takes the keyboard while it is hidden (a search that found nothing:
+  Enter opened the Network page), and the text of an empty page is wrapped to the view's width, not to the width
+  a shorter text left (both found by the review of that merge).
 - Version 0.9.20 started.
 
 ## [0.9.19] · 2026-12-25

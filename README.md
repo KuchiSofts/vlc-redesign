@@ -287,7 +287,9 @@ itself, with its progress on a card, and the card then offers **Restart now**. A
   every file is restored.
 - **A copy in `C:\Program Files`** takes small updates too, from 0.9.20 on. **Restart now** asks Windows for
   administrator rights once, and the update helper takes in only the files that the signed release lists. Answer
-  No, or close VLC Redesign instead, and nothing is changed: the card is there again at the next start.
+  No, or close VLC Redesign instead, and nothing is changed: the card is there again at the next start, with
+  **Skip** to give that version up. On an account that is not an administrator, the card offers **Update now**
+  first.
 - **The full installer** is used when no small update applies (more than fourteen releases behind, or a copy for
   all users that is 0.9.19 or older). It is downloaded, verified and run without prompts or a wizard: a small
   window shows its progress.

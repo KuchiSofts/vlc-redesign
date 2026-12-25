@@ -312,7 +312,7 @@ while it stays open, and a small update that this check finds is downloaded by i
 | *VLC Redesign 0.9.19 is available* · *You have 0.9.18.* | **What's new**, **Skip**, **Update now** with the size of the download (or **Download**) |
 | *Downloading VLC Redesign 0.9.19… 40%* · *Only what changed: keep watching, it's checked in the background.* | **×** (cancels) |
 | *Preparing VLC Redesign 0.9.19…* | |
-| *VLC Redesign 0.9.19 is ready* · *It takes a few seconds: restart now, or it's done when you close VLC Redesign.* (a copy installed for everyone: *VLC Redesign will close, update and open again where you were.*) | **Restart now**, **Later** |
+| *VLC Redesign 0.9.19 is ready* · *It takes a few seconds: restart now, or it's done when you close VLC Redesign.* (a copy installed for everyone: *VLC Redesign will close, update and open again where you were.*) | **Restart now**, **Later** (a copy installed for everyone: also **Skip**) |
 | *Couldn't update* and why | **Retry**, **Release page** |
 
 **Skip** hides that version from the daily check; a newer one, or **Check for updates** by hand, shows it again.
@@ -328,12 +328,18 @@ while it stays open, and a small update that this check finds is downloaded by i
   seconds and opens VLC Redesign again on what was playing, where it was; **Later** puts it in place when you close
   VLC Redesign. Your `portable` folder is never touched. From the update after 0.9.20 on, VLC Redesign also comes
   back on the page you were on, with the queue, paused or playing, at the same speed.
-- **A copy installed for everyone** (from 0.9.20 on): the small update is prepared in your own folder, and
+- **A copy installed for everyone** in `C:\Program Files` (from 0.9.20 on): the small update is prepared in your
+  own folder (`%LOCALAPPDATA%\VLC Redesign\update`), and
   **Restart now** asks Windows for administrator rights for the update helper, once. The helper trusts nothing in
   that folder: it checks the signature of `SHA256SUMS.txt` with the key it carries, takes a file in only when the
   release's list of files names it with that SHA-256, checks every other file of the program against the same
   list, and refuses a version that is not newer. Answer **No** and VLC Redesign stays open with the update ready.
   When you only close VLC Redesign, nothing is asked and nothing changes: the card is there at the next start.
+  **Skip** on that card gives the version up and removes what was prepared. An update that has waited a week is
+  looked for again, so a newer version is not held back. On an account that is not an administrator nothing is
+  downloaded by itself: the card offers **Update now** first, because **Restart now** then needs an
+  administrator's password. A copy installed for everyone in another folder, and VLC Redesign started as
+  administrator, take the installer.
 - **If anything goes wrong** (a file held by another program, for example), every file goes back as it was, and the
   next start offers the installer for that version instead (**Download** in a portable copy). If a file of VLC Redesign was changed since it was installed, the card says the
   small update can't be used: update with the installer (**Release page**).

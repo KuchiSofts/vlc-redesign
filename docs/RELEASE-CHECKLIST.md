@@ -110,7 +110,7 @@ Program Files, which the small update can't write, and a copy older than the sma
 
 | | Full release | Update release |
 |---|---|---|
-| Windows x64 / ARM64 | installer, portable zip, **one** small update (from the release before) | the same |
+| Windows x64 / ARM64 | installer, portable zip, **one** small update (from the release before), the list of the package's files (`-files.txt`) | the same |
 | Linux | AppImage (+ .zsync), .deb, .rpm, Flatpak, tar.xz | the same |
 | macOS | disk images, update zips | disk images, update zips (the app updates itself from the zip, from 0.8.1; from the disk image before) |
 | Android | APK | APK |
@@ -166,7 +166,7 @@ An update release:
    uncommitted changes or the tag names another commit.
 6. Push the branch to `main`, push the tag (the hook checks both).
 7. After the push (the check lists them):
-   - the GitHub release: setup, zip, the small update of each Windows architecture, `vlc-redesign-X.Y.Z-source.tar.gz`, `SHA256SUMS.txt`,
+   - the GitHub release: setup, zip, the small update and the list of files (`-files.txt`) of each Windows architecture, `vlc-redesign-X.Y.Z-source.tar.gz`, `SHA256SUMS.txt`,
      `SHA256SUMS.txt.sig`, the notes from `release/release-notes.py` (with their *Source code* section);
    - a reply on every issue the release fixes (what was wrong, what changed, the version, how to update), then close it;
    - an announcement in Discussions › Announcements;

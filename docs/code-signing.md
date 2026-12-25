@@ -242,7 +242,7 @@ expected as `NotTrusted`: it now takes `UnknownError` when the chain's one fault
    re-runs).
 4. The `release` job makes the release files and sends the installer: approve the second request.
 5. Download the artifact `vlc-redesign-<version>-release-signing-<commit>` from the run's page and unzip it: the zip,
-   the installer, the small updates and `SHA256SUMS.txt`.
+   the installer, the small updates, the lists of the packages' files (`-files.txt`) and `SHA256SUMS.txt`.
 6. Check them on this PC:
    ```powershell
    $d = '<the unzipped folder>'; $v = '<version>'
@@ -299,7 +299,9 @@ without a good `SHA256SUMS.txt.sig` is refused; the publisher check stays as wel
   differs from the last release by its signature, and `make-delta.py` puts it in the update: about 5 to 7 MB per
   small update instead of 0.3 to 1.4 MB (estimated from the 0.2.6 package, whose 254 binaries under 64 KB would go
   whole). Fix: let
-  `comparable()` in `make-delta.py` leave out the signature (the certificate table, its entry in the PE header and
-  the checksum), so that an unchanged binary keeps the copy in place, signed by an earlier release.
+  `make-delta.py` leave out the signature when it compares two binaries (the certificate table, its entry in the
+  PE header and the checksum), so that an unchanged binary keeps the copy in place, signed by an earlier release.
+  The update of a copy in `C:\Program Files` compares every file in place with the release's list of files, byte
+  for byte: that check and the list would have to leave the signature out the same way.
 - **SignPath may require more** later (SBOM files, only signed files inside signed packages): see its conditions.
 - macOS (decision 3) and the other platforms are not covered by this.

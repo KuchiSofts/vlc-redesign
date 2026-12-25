@@ -3438,7 +3438,12 @@ Windows 0.2.6 · Linux soon · macOS soon · Android soon · Samsung TV soon · 
   (the card shows its progress, then *Restart now*); the check runs again hourly while VLC stays open. 🟢 A copy in
   Program Files takes small updates: staged in the user's folder with the signed `SHA256SUMS.txt` and the
   release's `-files.txt`; *Restart now* starts the installed helper with `runas` (`--from`), which takes in only
-  what the list names, and an unelevated run (`--wait`) opens VLC again. Nothing at a plain quit. 🟢 VLC opens
+  what the list names, and an unelevated run (`--wait`) opens VLC again. Nothing at a plain quit. The rules of
+  both sides are one header (`redesign_update_rights.h`): with rights that were asked for the helper only takes
+  in, for a copy under Program Files, from a folder of this PC with no link on the way, and never opens VLC; the
+  stage is in Local AppData; *Skip* on the ready card drops it, and so does a week of waiting; an account that
+  needs an administrator's password is offered the update before anything is downloaded; VLC run as administrator
+  and a copy for everyone outside Program Files take the installer. 🟢 VLC opens
   again on the page, queue, place and state it was closed in. 🟢 An update through Setup shows no wizard.
   Run on the hidden desktop with a test build (a test key, a local release server): the automatic download, both
   kinds of copy, a failed download, a plain quit, a staged file changed after it was prepared.

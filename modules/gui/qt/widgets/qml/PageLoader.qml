@@ -135,7 +135,9 @@ StackViewExt {
         currentItem.Navigation.parentItem = root
         //pages like MainDisplay are not page PageLoader, so just check for the loadView function
         if (typeof currentItem.loadView === "function") {
-            currentItem.loadView(path.slice(1), properties, focusReason)
+            // (false: a page under this one that does not open)
+            if (currentItem.loadView(path.slice(1), properties, focusReason) === false)
+                return false
         } else {
             setCurrentItemFocus(focusReason)
         }
@@ -203,7 +205,8 @@ StackViewExt {
         }
 
         if (typeof currentItem.loadView === "function") {
-            currentItem.loadView(path.slice(1), properties, focusReason)
+            if (currentItem.loadView(path.slice(1), properties, focusReason) === false)
+                return false
         } else if (path.length > 1) {
             console.warn("unable to load subpath", path.slice(1))
             return false

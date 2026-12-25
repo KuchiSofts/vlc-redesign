@@ -146,10 +146,30 @@ FocusScope {
     function loadView(path, properties, focusReason) {
         const found = stackView.loadView(path, properties, focusReason)
         if (!found)
-            return
+            return false
 
         if (Player.hasVideoOutput && MainCtx.hasEmbededVideo)
             _showMiniPlayer = true
+        return true
+    }
+
+    // VLC opened again after its update: the page it was closed on, with the
+    // start page before it (the session of RedesignUpdater). False when there
+    // is none, or when the page does not open any more: the start page then
+    property bool _sessionPageOpening: false
+    function _openSessionPage() {
+        const page = RedesignUpdater.takeSessionPage()
+        if (!page.path || page.path.length === 0)
+            return false
+        _sessionPageOpening = true
+        History.push(page.path, page.properties ?? {})
+        const found = loadView(History.viewPath, History.viewProp, Qt.OtherFocusReason)
+        if (found)
+            contextSaver.restore(History.viewPath)
+        else
+            History.previous()
+        _sessionPageOpening = false
+        return found
     }
 
     // (#258) the page of Settings › General › Start page, as the sidebar opens it; Home when that page cannot
@@ -189,10 +209,13 @@ FocusScope {
                 MainPlaylistController.stop()
         }
 
+        let opened = false
         if (History.previousEmpty) {
             History.update(g_mainDisplay._startPage())
+            opened = g_mainDisplay._openSessionPage()
         }
-        loadCurrentHistoryView(Qt.OtherFocusReason)
+        if (!opened)
+            loadCurrentHistoryView(Qt.OtherFocusReason)
 
         // At the start, and when the view of the player closes (Stop, the
         // media ended), no item of the window had the keyboard: Space, Q and
@@ -363,7 +386,9 @@ FocusScope {
     Connections {
         target: History
         function onNavigate(focusReason) {
-            loadCurrentHistoryView(focusReason)
+            // (_openSessionPage loads its page itself)
+            if (!g_mainDisplay._sessionPageOpening)
+                loadCurrentHistoryView(focusReason)
         }
     }
 
@@ -1137,7 +1162,12 @@ FocusScope {
         target: Player
         function onHasVideoOutputChanged() {
             if (Player.hasVideoOutput && MainCtx.hasEmbededVideo) {
-                MainCtx.playerView = true
+                // (VLC opened again after its update, closed on the library
+                // with the video in its card: there again)
+                if (MainCtx.canShowVideoPIP && RedesignUpdater.takeLibraryStay())
+                    _showMiniPlayer = true
+                else
+                    MainCtx.playerView = true
             } else {
                 _showMiniPlayer = false;
             }

@@ -69,6 +69,7 @@
 #include "dialogs/firstrun/whats_new_text.hpp"
 #include "iptv/iptv_addon.hpp"
 #include "maininterface/mainctx.hpp"
+#include "medialibrary/mlqmltypes.hpp"
 #include "player/player_controller.hpp"
 #include "playlist/playlist_controller.hpp"
 #include "util/http_request.hpp"
@@ -753,6 +754,154 @@ void removeOldInstallers()
     }
     // (the folder too, once it is empty)
     QDir().rmdir(folder);
+}
+
+// Where VLC was when it closed for an update (the page of the library, the
+// queue and the media it was at, paused or not, the speed), for the start
+// after it: one file of the user's own in the settings folder. Read once and
+// removed at any start, and not used when it is older than this or not of
+// this format: a start of the user's own, later, is a start as any other
+const char sessionFile[] = "update-session.json";
+constexpr int sessionFormat = 1;
+constexpr qint64 sessionMaxAgeSecs = 15 * 60;
+constexpr qint64 sessionMaxBytes = 16 * 1024 * 1024;
+// (a queue longer than this is not kept: the media that plays, as before)
+constexpr size_t sessionQueueMax = 5000;
+
+QString sessionPath()
+{
+    char *dir = config_GetUserDir(VLC_CONFIG_DIR);
+    if (dir == nullptr)
+        return {};
+    const QString path = QDir(QString::fromUtf8(dir)).filePath(QLatin1String(sessionFile));
+    free(dir);
+    return path;
+}
+
+void removeSession()
+{
+    const QString path = sessionPath();
+    if (!path.isEmpty())
+        QFile::remove(path);
+}
+
+QJsonObject takeSession()
+{
+    const QString path = sessionPath();
+    if (path.isEmpty() || !QFileInfo::exists(path))
+        return {};
+    QByteArray data;
+    {
+        QFile file(path);
+        if (!isLink(QFileInfo(path)) && file.size() <= sessionMaxBytes && file.open(QIODevice::ReadOnly))
+            data = file.read(sessionMaxBytes);
+    }
+    QFile::remove(path);
+    const QJsonObject session = QJsonDocument::fromJson(data).object();
+    const qint64 age = QDateTime::currentSecsSinceEpoch() - qint64(session.value(QLatin1String("at")).toDouble());
+    if (session.value(QLatin1String("format")).toInt() != sessionFormat || age < -60 || age > sessionMaxAgeSecs)
+        return {};
+    return session;
+}
+
+// What a page is opened with: text, an address, a number, a switch, an id of
+// the library. Anything else (the folder of a device being browsed) cannot be
+// written down
+bool propertyToJson(const QVariant &value, QJsonValue &json)
+{
+    if (value.userType() == qMetaTypeId<MLItemId>()) {
+        const MLItemId id = value.value<MLItemId>();
+        json = QJsonObject { { QStringLiteral("ml-id"), QString::number(id.id) },
+                             { QStringLiteral("ml-type"), int(id.type) } };
+        return true;
+    }
+    switch (value.typeId()) {
+    case QMetaType::QString:
+        json = value.toString();
+        return true;
+    case QMetaType::QUrl:
+        json = QJsonObject { { QStringLiteral("url"), value.toUrl().toString(QUrl::FullyEncoded) } };
+        return true;
+    case QMetaType::Bool:
+        json = value.toBool();
+        return true;
+    case QMetaType::Int:
+    case QMetaType::UInt:
+    case QMetaType::LongLong:
+        json = value.toLongLong();
+        return true;
+    case QMetaType::Double:
+    case QMetaType::Float:
+        json = value.toDouble();
+        return true;
+    default:
+        return false;
+    }
+}
+
+// (invalid for what this version did not write)
+QVariant propertyFromJson(const QJsonValue &json)
+{
+    if (json.isString() || json.isBool() || json.isDouble())
+        return json.toVariant();
+    const QJsonObject object = json.toObject();
+    if (object.value(QLatin1String("url")).isString())
+        return QUrl(object.value(QLatin1String("url")).toString());
+    bool ok = false;
+    const qint64 id = object.value(QLatin1String("ml-id")).toString().toLongLong(&ok);
+    const int type = object.value(QLatin1String("ml-type")).toInt(-1);
+    if (ok && type >= VLC_ML_PARENT_UNKNOWN && type <= VLC_ML_PARENT_PLAYLIST)
+        return QVariant::fromValue(MLItemId(id, vlc_ml_parent_type(type)));
+    return {};
+}
+
+// The queue of a session, as it was; empty when any of it is not as written
+QVector<vlc::playlist::Media> sessionQueue(const QJsonObject &session)
+{
+    QVector<vlc::playlist::Media> queue;
+    const QJsonArray saved = session.value(QLatin1String("queue")).toArray();
+    if (size_t(saved.size()) > sessionQueueMax)
+        return queue;
+    const QString noHistory = QString::fromLatin1(kNoHistory);
+    for (const QJsonValue &value : saved) {
+        const QJsonObject entry = value.toObject();
+        const QString url = entry.value(QLatin1String("url")).toString();
+        if (url.isEmpty())
+            return {};
+        QStringList options;
+        for (const QJsonValue &option : entry.value(QLatin1String("options")).toArray())
+            options << option.toString();
+        const vlc::playlist::Media media(url, entry.value(QLatin1String("name")).toString(),
+                                         options.contains(noHistory) ? QStringList { noHistory } : QStringList());
+        // (the other options untrusted, as a list's own are: VLC takes its safe
+        // ones only, whoever wrote the file)
+        for (const QString &option : options)
+            if (media && option.startsWith(QLatin1Char(':')) && option != noHistory)
+                input_item_AddOption(media.raw(), qtu(option), 0);
+        queue.append(media);
+    }
+    return queue;
+}
+
+// The media that plays is alone in the queue (the one given at the start, or
+// the link added): the rest of the queue it was in, before and after it. It
+// stays the current one, also when the core has not started the queue yet
+// (it starts the first media when none is)
+void addQueueAround(vlc_playlist_t *playlist, const QVector<vlc::playlist::Media> &queue, int index)
+{
+    std::vector<input_item_t *> before, after;
+    for (int i = 0; i < queue.size(); ++i)
+        if (i != index)
+            (i < index ? before : after).push_back(queue.at(i).raw());
+    vlc::playlist::vlc_playlist_locker lock(playlist);
+    if (vlc_playlist_Count(playlist) != 1)
+        return;
+    if (vlc_playlist_GetCurrentIndex(playlist) < 0 && vlc_playlist_GoTo(playlist, 0) != VLC_SUCCESS)
+        return;
+    if (!after.empty())
+        vlc_playlist_Append(playlist, after.data(), after.size());
+    if (!before.empty())
+        vlc_playlist_Insert(playlist, 0, before.data(), before.size());
 }
 
 } // namespace
@@ -1969,9 +2118,19 @@ void RedesignUpdater::findStagedUpdate()
 std::pair<QString, int> RedesignUpdater::mediaToReopen()
 {
     m_intf->mainSettings->remove(keyReopen);
+    // (the rest of where VLC is. Never in the way of the update: what plays
+    // is said below as before, with or without it)
+    try {
+        saveSession();
+    } catch (...) {
+        removeSession();
+    }
     PlayerController *player = m_intf->p_mainPlayerController;
     const QUrl media = player ? player->getUrl() : QUrl();
     if (!media.isValid() || media.scheme().isEmpty())
+        return {};
+    // (stopped: it stays so. It played again from its start after the update)
+    if (player->getPlayingState() == PlayerController::PLAYING_STATE_STOPPED)
         return {};
     const QString address = media.toString(QUrl::FullyEncoded);
     const int seconds = player->getTime().toMilliseconds() / 1000;
@@ -1995,6 +2154,100 @@ std::pair<QString, int> RedesignUpdater::mediaToReopen()
     return { QString(), qMax(1, seconds) };
 }
 
+void RedesignUpdater::notePage(const QStringList &path, const QVariantMap &properties)
+{
+    m_pagePath = path;
+    m_pageProperties = properties;
+}
+
+QVariantMap RedesignUpdater::takeSessionPage()
+{
+    return std::exchange(m_sessionPage, {});
+}
+
+bool RedesignUpdater::takeLibraryStay()
+{
+    return std::exchange(m_libraryStay, false);
+}
+
+// The session, written as VLC closes for an update (see sessionFile)
+void RedesignUpdater::saveSession()
+{
+    const QString path = sessionPath();
+    if (path.isEmpty())
+        return;
+    QJsonObject session;
+    session.insert(QLatin1String("format"), sessionFormat);
+    session.insert(QLatin1String("at"), QDateTime::currentSecsSinceEpoch());
+
+    // the page of the library: the interface says it now
+    m_pagePath.clear();
+    m_pageProperties.clear();
+    emit pageAsked();
+    if (!m_pagePath.isEmpty()) {
+        QJsonObject properties;
+        bool whole = true;
+        for (auto it = m_pageProperties.cbegin(); it != m_pageProperties.cend() && whole; ++it) {
+            QJsonValue value;
+            whole = propertyToJson(it.value(), value);
+            properties.insert(it.key(), value);
+        }
+        // (opened with something that cannot be written down: its section)
+        session.insert(QLatin1String("page"), QJsonArray::fromStringList(whole ? m_pagePath : m_pagePath.mid(0, 1)));
+        if (whole && !properties.isEmpty())
+            session.insert(QLatin1String("properties"), properties);
+    }
+    if (m_intf->p_mi)
+        session.insert(QLatin1String("player-view"), m_intf->p_mi->isPlayerView());
+    if (PlayerController *player = m_intf->p_mainPlayerController) {
+        session.insert(QLatin1String("paused"),
+                       player->getPlayingState() == PlayerController::PLAYING_STATE_PAUSED);
+        session.insert(QLatin1String("rate"), double(player->getRate()));
+        session.insert(QLatin1String("video"), player->hasVideoOutput());
+    }
+
+    // the queue, and the media it is at
+    if (vlc_playlist_t *playlist = m_intf->p_playlist) {
+        QJsonArray queue;
+        vlc::playlist::vlc_playlist_locker lock(playlist);
+        const size_t count = vlc_playlist_Count(playlist);
+        if (count > 0 && count <= sessionQueueMax) {
+            for (size_t i = 0; i < count; ++i) {
+                input_item_t *item = vlc_playlist_item_GetMedia(vlc_playlist_Get(playlist, i));
+                QJsonObject entry;
+                char *text = input_item_GetURI(item);
+                entry.insert(QLatin1String("url"), QString::fromUtf8(text));
+                free(text);
+                text = input_item_GetName(item);
+                if (text != nullptr && *text != '\0')
+                    entry.insert(QLatin1String("name"), QString::fromUtf8(text));
+                free(text);
+                // its options with it: what stays out of the history and the
+                // library still does, and a channel that plays only with the
+                // user agent or the referrer of its list plays again
+                QJsonArray options;
+                {
+                    vlc_mutex_locker itemLock(&item->lock);
+                    for (int o = 0; o < item->i_options; ++o) {
+                        const QString option = QString::fromUtf8(item->ppsz_options[o]);
+                        options.append(option.startsWith(QLatin1Char(':')) ? option : QLatin1Char(':') + option);
+                    }
+                }
+                if (!options.isEmpty())
+                    entry.insert(QLatin1String("options"), options);
+                queue.append(entry);
+            }
+            session.insert(QLatin1String("queue"), queue);
+            session.insert(QLatin1String("index"), int(vlc_playlist_GetCurrentIndex(playlist)));
+        }
+    }
+
+    // (the user's own alone: an address of the queue may have a login in it)
+    if (!writeDurably(path, QJsonDocument(session).toJson(QJsonDocument::Compact),
+                      QFileDevice::ReadOwner | QFileDevice::WriteOwner))
+        removeSession();
+}
+
 // VLC opened again after an update, on what was playing: it goes on where
 // it was (not with :start-time, which makes the media a clip starting there)
 void RedesignUpdater::resumeAfterUpdate()
@@ -2005,8 +2258,92 @@ void RedesignUpdater::resumeAfterUpdate()
     const QStringList link = m_intf->mainSettings->value(keyReopen).toStringList();
     if (!link.isEmpty())
         m_intf->mainSettings->remove(keyReopen);
-    if (seconds <= 0 || !player)
+    // (gone at any start too. A version before 0.9.20 wrote none: what played
+    // comes back alone then, as it did)
+    const QJsonObject session = takeSession();
+    QVector<vlc::playlist::Media> queue;
+    int index = -1;
+    if (!session.isEmpty()) {
+        // the page of the library: the interface asks for it as it opens
+        QStringList page;
+        for (const QJsonValue &part : session.value(QLatin1String("page")).toArray())
+            page << part.toString();
+        if (!page.isEmpty() && page.size() <= 16 && !page.contains(QString())) {
+            QVariantMap properties;
+            const QJsonObject saved = session.value(QLatin1String("properties")).toObject();
+            for (auto it = saved.begin(); it != saved.end(); ++it) {
+                const QVariant value = propertyFromJson(it.value());
+                if (value.isValid())
+                    properties.insert(it.key(), value);
+            }
+            m_sessionPage = { { QStringLiteral("path"), page }, { QStringLiteral("properties"), properties } };
+        }
+        try {
+            queue = sessionQueue(session);
+        } catch (...) {
+            queue.clear();
+        }
+        index = session.value(QLatin1String("index")).toInt(-1);
+        if (index >= queue.size())
+            index = -1;
+    }
+    if (seconds <= 0 || !player) {
+        // Nothing played: the queue as it was, at the media it was at. Once
+        // the core has started its own (it plays a queue that has media)
+        if (!queue.isEmpty())
+            QTimer::singleShot(1500, this, [this, queue, index]() {
+                {
+                    vlc::playlist::vlc_playlist_locker lock(m_intf->p_playlist);
+                    if (vlc_playlist_Count(m_intf->p_playlist) != 0)
+                        return;
+                }
+                m_intf->p_mainPlaylistController->append(queue, false);
+                if (index >= 0)
+                    m_intf->p_mainPlaylistController->goTo(index, false);
+            });
         return;
+    }
+    if (!session.isEmpty()) {
+        // Paused, its speed and the view of the player, as they were. Paused
+        // is asked before the media starts (the core starts it once the
+        // interface is ready), and only for that one
+        const bool paused = session.value(QLatin1String("paused")).toBool();
+        const double rate = session.value(QLatin1String("rate")).toDouble(1.);
+        const bool playerView = session.value(QLatin1String("player-view")).toBool();
+        // (a video opens the player by itself: not when VLC was closed on the
+        // library, the video in its card. MainDisplay.qml takes it)
+        m_libraryStay = !playerView && session.value(QLatin1String("video")).toBool();
+        const auto startPaused = [this](bool on) {
+            vlc_player_locker lock { m_intf->p_player };
+            vlc_player_SetStartPaused(m_intf->p_player, on);
+        };
+        if (paused)
+            startPaused(true);
+        auto started = std::make_shared<QMetaObject::Connection>();
+        *started = connect(player, &PlayerController::playingStateChanged, this,
+                           [this, player, paused, rate, playerView, startPaused, started](PlayerController::PlayingState state) {
+            if (state != PlayerController::PLAYING_STATE_PLAYING && state != PlayerController::PLAYING_STATE_PAUSED)
+                return;
+            disconnect(*started);
+            if (paused)
+                startPaused(false);
+            if (rate >= 0.03 && rate <= 32. && !qFuzzyCompare(rate, 1.))
+                player->setRate(float(rate));
+            if (playerView && m_intf->p_mi)
+                m_intf->p_mi->setPlayerView(true);
+        });
+        QTimer::singleShot(30000, this, [this, paused, startPaused, started]() {
+            // (it never started)
+            if (disconnect(*started) && paused)
+                startPaused(false);
+            m_libraryStay = false;
+        });
+    }
+    // The rest of the queue it was in, around it (once the interface runs)
+    const auto around = [this, queue, index]() {
+        if (index >= 0 && queue.size() > 1)
+            addQueueAround(m_intf->p_playlist, queue, index);
+    };
     if (!link.isEmpty()) {
         const QString noHistory = QString::fromLatin1(kNoHistory);
         const vlc::playlist::Media media(link.first(), QString(),
@@ -2017,11 +2354,14 @@ void RedesignUpdater::resumeAfterUpdate()
             if (media && option.startsWith(QLatin1Char(':')) && option != noHistory)
                 input_item_AddOption(media.raw(), qtu(option), 0);
         // (once the interface runs: before, the video opened in a window of its own)
-        QTimer::singleShot(0, this, [this, media]() {
+        QTimer::singleShot(0, this, [this, media, around]() {
             m_intf->p_mainPlaylistController->append(QVector<vlc::playlist::Media> { media }, true);
+            around();
         });
         if (link.contains(QLatin1String("live")))
             return;
+    } else {
+        QTimer::singleShot(0, this, around);
     }
     auto done = std::make_shared<bool>(false);
     auto seek = [player, seconds, done]() {
@@ -2100,6 +2440,7 @@ bool RedesignUpdater::launchHelper(bool relaunch)
     else {
         msg_Warn(m_intf, "update to %s: the helper couldn't be started", qtu(m_latestVersion));
         m_intf->mainSettings->remove(keyReopen);
+        removeSession();
     }
     return m_helperStarted;
 }
@@ -2419,6 +2760,7 @@ void RedesignUpdater::launchInstaller(const QString &path)
     if (!QProcess::startDetached(QStringLiteral("/bin/sh"), args)) {
         // in place already: the next start is the new version
         m_intf->mainSettings->remove(keyReopen);
+        removeSession();
         setState(Failed, qtr("The installer couldn't be started."));
         return;
     }
@@ -2437,6 +2779,7 @@ void RedesignUpdater::launchInstaller(const QString &path)
     if (!QProcess::startDetached(QStringLiteral("/bin/sh"), args)) {
         removeTree(path);
         m_intf->mainSettings->remove(keyReopen);
+        removeSession();
         setState(Failed, qtr("The update couldn't be started. It will be tried again next time."));
         return;
     }
@@ -2477,6 +2820,7 @@ void RedesignUpdater::launchInstaller(const QString &path)
         args << QStringLiteral("/TIME=%1").arg(seconds);
     if (!QProcess::startDetached(path, args)) {
         m_intf->mainSettings->remove(keyReopen);
+        removeSession();
         setState(Failed, qtr("The installer couldn't be started."));
         return;
     }

@@ -12,7 +12,9 @@
 #include <QMap>
 #include <QObject>
 #include <QString>
+#include <QStringList>
 #include <QTimer>
+#include <QVariantMap>
 
 #include <functional>
 #include <memory>
@@ -118,6 +120,17 @@ public:
     Q_INVOKABLE bool automaticCheck() const;
     Q_INVOKABLE void setAutomaticCheck(bool on);
 
+    // VLC opens again after an update where it was (the session: one file of
+    // the user's in the settings folder, written as VLC closes for the update,
+    // read once and removed at the next start, not used when it is old).
+    // notePage: the page of the library shown, said by the interface when
+    // pageAsked() asks. takeSessionPage: the page to open at this start, once
+    // ("path", "properties"; empty when there is none). takeLibraryStay: VLC
+    // was closed on the library while its video played in the card, once
+    Q_INVOKABLE void notePage(const QStringList &path, const QVariantMap &properties);
+    Q_INVOKABLE QVariantMap takeSessionPage();
+    Q_INVOKABLE bool takeLibraryStay();
+
     // a < b, comparing "1.2.3" or "v1.2.3-beta.1" like semantic versions
     static bool versionLess(const QString &a, const QString &b);
 
@@ -152,6 +165,8 @@ public slots:
 signals:
     void stateChanged();
     void progressChanged();
+    // VLC closes for an update: the interface says its page (notePage)
+    void pageAsked();
 
 private:
     void scheduleStartupCheck();
@@ -184,6 +199,11 @@ private:
     void findStagedUpdate();
     void resumeAfterUpdate();
     std::pair<QString, int> mediaToReopen();
+    void saveSession();
+    QStringList m_pagePath;
+    QVariantMap m_pageProperties;
+    QVariantMap m_sessionPage;
+    bool m_libraryStay = false;
     bool isInstalledCopy() const;
     bool appFolderWritable() const;
     QString appDir() const;

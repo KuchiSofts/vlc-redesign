@@ -19,6 +19,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 - VideoLAN's master merged up to `cf15689f7b` (3 commits, read before the merge): the focus goes back to a player
   button as it came when its menu closes, and the speed slider follows Shift during a drag.
+- A player button that was hidden or disabled after its menu closed no longer takes the keyboard (found by the
+  review of that merge).
 - Version 0.9.20 started.
 
 ## [0.9.19] · 2026-12-25

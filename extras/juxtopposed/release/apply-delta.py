@@ -120,7 +120,10 @@ def compare_trees(folder, check):
         raise SystemExit(f'not the new release: {len(missing)} files missing {missing[:5]}, '
                          f'{len(extra)} left over {extra[:5]}')
     for rel in want:
-        if make_delta.comparable(open(have[rel], 'rb').read()) != make_delta.comparable(open(want[rel], 'rb').read()):
+        # (every byte, as the update helper checks a copy in Program Files
+        # against the release's list: a file that differs only in its time
+        # stamp is not the release's either)
+        if open(have[rel], 'rb').read() != open(want[rel], 'rb').read():
             raise SystemExit(f'{rel}: differs from the new release')
 
 

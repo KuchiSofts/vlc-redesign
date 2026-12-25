@@ -97,17 +97,6 @@ def normalized(data):
     return bytes(b)
 
 
-def comparable(data):
-    """What two builds of the same code share: the image without its time stamp and checksum."""
-    offsets = pe_offsets(data)
-    if not offsets:
-        return data
-    b = bytearray(data)
-    for o in offsets:
-        struct.pack_into('<I', b, o, 0)
-    return bytes(b)
-
-
 def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -250,8 +239,11 @@ def make_delta(package, new_files, old_version, old_files, version, out_path):
     for rel in sorted(new_files):
         data = open(new_files[rel], 'rb').read()
         old = old_files.get(rel)
-        if old is not None and comparable(old) == comparable(data):
-            continue                       # same code: the file in place stays
+        # (every byte the same: the update helper checks a copy in Program
+        # Files against the list of the package's files, so a file that
+        # differs in its time stamp alone gets its few bytes too)
+        if old is not None and old == data:
+            continue                       # the same file: the one in place stays
         entry = {'path': rel, 'size': len(data), 'sha256': sha256(data), 'offset': blobs.tell()}
         full = qcompress(data)
         if old is not None:
@@ -297,18 +289,36 @@ def deltas(package, version, dist, keep, platform="win64", since=None):
                    version, os.path.join(dist, f'vlc-redesign-{version}{infix}-delta-from-{old}.vrdelta'))
 
 
+def listable(rel):
+    """A name the update helper takes from the list (safe_rel and load_list of
+    vlc-redesign-update.c): one it refuses makes every update of a copy in
+    Program Files fail, with nothing said when the release is made"""
+    parts = rel.split('/')
+    return (rel.isascii() and rel.isprintable() and rel == rel.strip() and len(rel) < 200
+            and '..' not in rel and ':' not in rel
+            and '\\' not in rel and '~' not in rel
+            and all(p and p != '.' and p[-1] not in '. ' for p in parts)
+            and not parts[0].lower().startswith(('portable', '.update')))
+
+
 def files_list(package, version, dist, platform="win64"):
     infix = '' if platform == 'win64' else '-' + platform
-    lines = []
+    lines, seen = [], set()
     for rel, path in sorted(package_files(package).items()):
         with open(path, 'rb') as f:
             data = f.read()
-        # (the helper reads a line as text: no name it could not)
-        if '\n' in rel or '\r' in rel or rel != rel.strip():
+        if not listable(rel):
             sys.exit(f'A file name the list cannot carry: {rel!r}')
+        # (Windows has one file for Foo.dll and foo.dll)
+        if rel.lower() in seen:
+            sys.exit(f'Two files of the same name but for its case: {rel!r}')
+        seen.add(rel.lower())
         lines.append(f'{sha256(data)} {len(data)} {rel}\n')
     if not lines:
         sys.exit(f'No files in {package}')
+    # (the helper's limits: MAX_FILES, and the size it reads)
+    if len(lines) > 4096 or sum(len(l) for l in lines) > 4 * 1024 * 1024:
+        sys.exit(f'{len(lines)} files: more than the update helper reads (4096 files, 4 MB)')
     out_path = os.path.join(dist, f'vlc-redesign-{version}{infix}-files.txt')
     with open(out_path, 'w', encoding='utf-8', newline='\n') as out:
         out.writelines(lines)

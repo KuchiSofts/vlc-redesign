@@ -159,6 +159,8 @@ packages = {'win64': os.path.join(HOME, 'source', 'vlc-redesign-release'),
             'winarm64': os.path.join(HOME, 'source', 'vlc-redesign-release-arm64')}
 for platform, arch in (('win64', 'x86_64'), ('winarm64', 'aarch64')):
     if os.path.exists(os.path.join(dist, 'vlc-redesign-%s-%s-setup.exe' % (version, platform))) and \
+            os.path.exists(os.path.join(dist, 'vlc-redesign-%s%s-files.txt'
+                                        % (version, '' if platform == 'win64' else '-' + platform))) and \
             os.path.exists(os.path.join(work, platform, '.packaged-' + built[:10])):
         continue
     # (robocopy: 0-7 are successes; the folder's own portable\ stays)

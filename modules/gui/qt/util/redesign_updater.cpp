@@ -594,9 +594,12 @@ bool writeDurably(const QString &path, const QByteArray &data,
                   QFileDevice::Permissions permissions = QFileDevice::Permissions())
 {
     QSaveFile out(path);
-    if (!out.open(QIODevice::WriteOnly) || out.write(data) != data.size())
+    if (!out.open(QIODevice::WriteOnly))
         return false;
+    // (before the data: never readable by others, not for a moment)
     if (permissions != QFileDevice::Permissions() && !out.setPermissions(permissions))
+        return false;
+    if (out.write(data) != data.size())
         return false;
     return out.commit();
 }
@@ -2174,7 +2177,8 @@ bool RedesignUpdater::takeLibraryStay()
 void RedesignUpdater::saveSession()
 {
     const QString path = sessionPath();
-    if (path.isEmpty())
+    // (a link of that name is not ours: nothing is written through it)
+    if (path.isEmpty() || isLink(QFileInfo(path)))
         return;
     QJsonObject session;
     session.insert(QLatin1String("format"), sessionFormat);
@@ -2204,6 +2208,14 @@ void RedesignUpdater::saveSession()
                        player->getPlayingState() == PlayerController::PLAYING_STATE_PAUSED);
         session.insert(QLatin1String("rate"), double(player->getRate()));
         session.insert(QLatin1String("video"), player->hasVideoOutput());
+        // what plays, as mediaToReopen says it, and where to the millisecond
+        const QUrl media = player->getUrl();
+        if (media.isValid() && !media.scheme().isEmpty()
+            && player->getPlayingState() != PlayerController::PLAYING_STATE_STOPPED) {
+            session.insert(QLatin1String("playing"), true);
+            session.insert(QLatin1String("media"), media.toString(QUrl::FullyEncoded));
+            session.insert(QLatin1String("time-ms"), double(player->getTime().toMilliseconds()));
+        }
     }
 
     // the queue, and the media it is at
@@ -2287,31 +2299,72 @@ void RedesignUpdater::resumeAfterUpdate()
         if (index >= queue.size())
             index = -1;
     }
-    if (seconds <= 0 || !player) {
+    // What played, as the session knows it. In its first second no time is
+    // passed (none is 0): the media given at the start tells then
+    const QString sessionMedia = session.value(QLatin1String("media")).toString();
+    bool playing = seconds > 0;
+    if (!playing && !sessionMedia.isEmpty() && session.value(QLatin1String("playing")).toBool()) {
+        vlc::playlist::vlc_playlist_locker lock(m_intf->p_playlist);
+        if (vlc_playlist_Count(m_intf->p_playlist) == 1) {
+            char *uri = input_item_GetURI(vlc_playlist_item_GetMedia(vlc_playlist_Get(m_intf->p_playlist, 0)));
+            playing = uri != nullptr && QUrl(QString::fromUtf8(uri)).toString(QUrl::FullyEncoded) == sessionMedia;
+            free(uri);
+        }
+    }
+    if (!playing || !player) {
         // Nothing played: the queue as it was, at the media it was at. Once
-        // the core has started its own (it plays a queue that has media)
+        // the core has started its own (it plays a queue that has media):
+        // counted from the running interface, the core starts it by then
         if (!queue.isEmpty())
-            QTimer::singleShot(1500, this, [this, queue, index]() {
-                {
-                    vlc::playlist::vlc_playlist_locker lock(m_intf->p_playlist);
-                    if (vlc_playlist_Count(m_intf->p_playlist) != 0)
-                        return;
-                }
-                m_intf->p_mainPlaylistController->append(queue, false);
-                if (index >= 0)
-                    m_intf->p_mainPlaylistController->goTo(index, false);
+            QTimer::singleShot(0, this, [this, queue, index]() {
+                QTimer::singleShot(1500, this, [this, queue, index]() {
+                    {
+                        vlc::playlist::vlc_playlist_locker lock(m_intf->p_playlist);
+                        if (vlc_playlist_Count(m_intf->p_playlist) != 0)
+                            return;
+                    }
+                    try {
+                        m_intf->p_mainPlaylistController->append(queue, false);
+                        if (index >= 0)
+                            m_intf->p_mainPlaylistController->goTo(index, false);
+                    } catch (...) {
+                    }
+                });
             });
         return;
     }
+    // (what follows is for that media: not for the next one of the queue,
+    // when it does not open any more. Told by the other addresses of the
+    // queue: a link that became its stream on the way is still that media)
+    QSet<QString> others;
+    if (index >= 0) {
+        const auto address = [](const vlc::playlist::Media &media) {
+            char *uri = input_item_GetURI(media.raw());
+            const QString text = QUrl(QString::fromUtf8(uri)).toString(QUrl::FullyEncoded);
+            free(uri);
+            return text;
+        };
+        for (int i = 0; i < queue.size(); ++i)
+            if (i != index)
+                others.insert(address(queue[i]));
+        others.remove(address(queue[index]));
+    }
+    const auto same = [player, others]() {
+        return !others.contains(player->getUrl().toString(QUrl::FullyEncoded));
+    };
     if (!session.isEmpty()) {
         // Paused, its speed and the view of the player, as they were. Paused
         // is asked before the media starts (the core starts it once the
-        // interface is ready), and only for that one
+        // interface is ready), and only for that one: the setting of the
+        // user (Start paused) is back after it
         const bool paused = session.value(QLatin1String("paused")).toBool();
         const double rate = session.value(QLatin1String("rate")).toDouble(1.);
         const bool playerView = session.value(QLatin1String("player-view")).toBool();
-        // (a video opens the player by itself: not when VLC was closed on the
-        // library, the video in its card. MainDisplay.qml takes it)
+        // A media given at the start opens the player, and a video does so by
+        // itself: not when VLC was closed on the library (the video in its
+        // card: MainDisplay.qml takes that)
+        if (!playerView && m_intf->p_mi)
+            m_intf->p_mi->setPlayerView(false);
         m_libraryStay = !playerView && session.value(QLatin1String("video")).toBool();
         const auto startPaused = [this](bool on) {
             vlc_player_locker lock { m_intf->p_player };
@@ -2321,13 +2374,15 @@ void RedesignUpdater::resumeAfterUpdate()
             startPaused(true);
         auto started = std::make_shared<QMetaObject::Connection>();
         *started = connect(player, &PlayerController::playingStateChanged, this,
-                           [this, player, paused, rate, playerView, startPaused, started](PlayerController::PlayingState state) {
+                           [this, player, paused, rate, playerView, startPaused, started, same](PlayerController::PlayingState state) {
             if (state != PlayerController::PLAYING_STATE_PLAYING && state != PlayerController::PLAYING_STATE_PAUSED)
                 return;
             disconnect(*started);
             if (paused)
-                startPaused(false);
-            if (rate >= 0.03 && rate <= 32. && !qFuzzyCompare(rate, 1.))
+                startPaused(var_InheritBool(m_intf, "start-paused"));
+            if (!same())
+                return;
+            if (rate >= 0.03 && rate <= 32.)
                 player->setRate(float(rate));
             if (playerView && m_intf->p_mi)
                 m_intf->p_mi->setPlayerView(true);
@@ -2335,7 +2390,7 @@ void RedesignUpdater::resumeAfterUpdate()
         QTimer::singleShot(30000, this, [this, paused, startPaused, started]() {
             // (it never started)
             if (disconnect(*started) && paused)
-                startPaused(false);
+                startPaused(var_InheritBool(m_intf, "start-paused"));
             m_libraryStay = false;
         });
     }
@@ -2363,12 +2418,19 @@ void RedesignUpdater::resumeAfterUpdate()
     } else {
         QTimer::singleShot(0, this, around);
     }
+    // (the session knows the place to the millisecond; the command line, to
+    // the second)
+    vlc_tick_t at = VLC_TICK_FROM_SEC(seconds);
+    const double ms = session.value(QLatin1String("time-ms")).toDouble(-1.);
+    if (ms >= 0. && (seconds <= 0 || qAbs(ms / 1000. - double(seconds)) <= 1.5))
+        at = VLC_TICK_FROM_MS(int64_t(ms));
     auto done = std::make_shared<bool>(false);
-    auto seek = [player, seconds, done]() {
+    auto seek = [player, at, done, same]() {
         if (*done || !player->isSeekable())
             return;
         *done = true;
-        player->setTime(VLCTime(VLC_TICK_FROM_SEC(seconds)));
+        if (at > 0 && same())
+            player->setTime(VLCTime(at));
     };
     // the media may have started before the interface
     seek();

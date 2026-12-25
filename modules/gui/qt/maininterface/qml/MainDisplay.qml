@@ -153,23 +153,36 @@ FocusScope {
         return true
     }
 
-    // VLC opened again after its update: the page it was closed on, with the
-    // start page before it (the session of RedesignUpdater). False when there
-    // is none, or when the page does not open any more: the start page then
+    // VLC opened again after its update: the page it was closed on, over the
+    // start page just loaded (the session of RedesignUpdater). Nothing when
+    // there is none or when it is the start page; the start page again when
+    // the page does not open any more
     property bool _sessionPageOpening: false
     function _openSessionPage() {
         const page = RedesignUpdater.takeSessionPage()
         if (!page.path || page.path.length === 0)
-            return false
+            return
+        const properties = page.properties ?? {}
+        if (Object.keys(properties).length === 0 && page.path.join("/") === History.viewPath.join("/"))
+            return
+        let found = false
         _sessionPageOpening = true
-        History.push(page.path, page.properties ?? {})
-        const found = loadView(History.viewPath, History.viewProp, Qt.OtherFocusReason)
-        if (found)
-            contextSaver.restore(History.viewPath)
-        else
-            History.previous()
-        _sessionPageOpening = false
-        return found
+        try {
+            History.push(page.path, properties)
+            found = loadView(History.viewPath, History.viewProp, Qt.OtherFocusReason)
+            if (found)
+                contextSaver.restore(History.viewPath)
+        } catch (e) {
+            // (a property that no longer fits the page, in a newer version)
+            console.warn("the page VLC was closed on does not open:", e)
+            found = false
+        } finally {
+            if (!found)
+                History.previous()
+            _sessionPageOpening = false
+        }
+        if (!found)
+            loadCurrentHistoryView(Qt.OtherFocusReason)
     }
 
     // (#258) the page of Settings › General › Start page, as the sidebar opens it; Home when that page cannot
@@ -209,13 +222,12 @@ FocusScope {
                 MainPlaylistController.stop()
         }
 
-        let opened = false
-        if (History.previousEmpty) {
+        const first = History.previousEmpty
+        if (first)
             History.update(g_mainDisplay._startPage())
-            opened = g_mainDisplay._openSessionPage()
-        }
-        if (!opened)
-            loadCurrentHistoryView(Qt.OtherFocusReason)
+        loadCurrentHistoryView(Qt.OtherFocusReason)
+        if (first)
+            g_mainDisplay._openSessionPage()
 
         // At the start, and when the view of the player closes (Stop, the
         // media ended), no item of the window had the keyboard: Space, Q and

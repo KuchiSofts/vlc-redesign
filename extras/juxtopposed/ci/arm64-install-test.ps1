@@ -195,7 +195,7 @@ if ((Test-Path $aboutLog) -and (Select-String -Path $aboutLog -Pattern 'exceptio
 }
 
 # The update from the app ("Update now" of a copy installed for every user, as
-# the app up to 0.9.18 starts Setup: /SILENT, no folder, no mode): into the
+# the app up to 0.9.19 starts Setup: /SILENT, no folder, no mode): into the
 # same folder, no second copy for the user (what 0.9.18 and before did), and
 # nothing of the wizard on the screen, only the small update window (0.9.20),
 # without a frame and of the shape the design gives it (300 by 108).
@@ -254,7 +254,7 @@ if ($box) {
     $w, $h, $insideW, $insideH = $box -split ' ' | ForEach-Object { [int]$_ }
     if ($w -eq $insideW -and $h -eq $insideH -and [math]::Abs($h - $w * 0.36) -le 2) {
         Note "ok: the small update window showed, $w by $h, no frame"
-    } else { Fail "the small update window is $w by $h ($insideW by $insideH inside its frame), not 300 by 108 without one" }
+    } else { Fail "the small update window is $w by $h ($insideW by $insideH inside its frame): not the shape of 300 by 108, or it has a frame" }
 } else { Fail 'the update from the app showed no update window' }
 if (Test-Path $gone) { Note "ok: the update went into $InstallDir" }
 else { Fail "the update from the app did not go into $InstallDir" }

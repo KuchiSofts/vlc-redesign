@@ -236,6 +236,8 @@ private:
     QVariantMap m_pageProperties;
     QVariantMap m_sessionPage;
     bool m_libraryStay = false;
+    // Start paused holds the value the session asked for its first media
+    bool m_startPausedForced = false;
     bool isInstalledCopy() const;
     bool appFolderWritable() const;
     QString appDir() const;

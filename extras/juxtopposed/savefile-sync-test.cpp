@@ -108,10 +108,8 @@ int main()
         CHECK(syncedBeforeRename(notes(), from, own));
         QFile now(own);
         CHECK(now.open(QIODevice::ReadOnly) && now.readAll() == "{}");
-#ifndef _WIN32
         CHECK(!(QFile::permissions(own) & (QFileDevice::ReadGroup | QFileDevice::WriteGroup
                                            | QFileDevice::ReadOther | QFileDevice::WriteOther)));
-#endif
     }
     if (failures)
         std::fprintf(stderr, "the probe's notes:\n%s\n", qPrintable(notes().join(QLatin1Char('\n'))));

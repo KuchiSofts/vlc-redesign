@@ -175,6 +175,10 @@ FocusScope {
                 loadCurrentHistoryView(Qt.OtherFocusReason)
             } catch (e) {
                 console.warn("the place in the page VLC was closed on is not put back:", e)
+                // (out of the entry again: the page would be loaded with them
+                // at every return to it)
+                for (const key of keys)
+                    History.viewProp[key] = undefined
             }
             return
         }

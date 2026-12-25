@@ -1049,6 +1049,13 @@ void RedesignUpdater::setAutomaticCheck(bool on)
 
 RedesignUpdater::~RedesignUpdater()
 {
+    // The interface is made again while VLC runs on (another way of showing
+    // the video is tried): the value the session asked for the first media is
+    // not left in place of the user's setting
+    if (m_startPausedForced) {
+        vlc_player_locker lock { m_intf->p_player };
+        vlc_player_SetStartPaused(m_intf->p_player, var_InheritBool(m_intf, "start-paused"));
+    }
     // VLC is quitting: the interface (and this) can go before the event
     // loop ends, so aboutToQuit alone may come too late
     if (qApp && qApp->property("isDying").toBool())
@@ -2653,18 +2660,21 @@ void RedesignUpdater::resumeAfterUpdate()
         if (!playerView && m_intf->p_mi)
             m_intf->p_mi->setPlayerView(false);
         m_libraryStay = !playerView && session.value(QLatin1String("video")).toBool();
-        const auto startPaused = [this](bool on) {
+        // (forced: the session's value is in place, the user's own is yet
+        // to be given back; the destructor does it if this goes first)
+        const auto startPaused = [this](bool on, bool forced) {
             vlc_player_locker lock { m_intf->p_player };
             vlc_player_SetStartPaused(m_intf->p_player, on);
+            m_startPausedForced = forced;
         };
-        startPaused(paused);
+        startPaused(paused, true);
         auto started = std::make_shared<QMetaObject::Connection>();
         *started = connect(player, &PlayerController::playingStateChanged, this,
                            [this, player, rate, playerView, startPaused, started, same](PlayerController::PlayingState state) {
             if (state != PlayerController::PLAYING_STATE_PLAYING && state != PlayerController::PLAYING_STATE_PAUSED)
                 return;
             disconnect(*started);
-            startPaused(var_InheritBool(m_intf, "start-paused"));
+            startPaused(var_InheritBool(m_intf, "start-paused"), false);
             if (!same())
                 return;
             if (rate >= 0.03 && rate <= 32.)
@@ -2675,7 +2685,7 @@ void RedesignUpdater::resumeAfterUpdate()
         QTimer::singleShot(30000, this, [this, startPaused, started]() {
             // (it never started)
             if (disconnect(*started))
-                startPaused(var_InheritBool(m_intf, "start-paused"));
+                startPaused(var_InheritBool(m_intf, "start-paused"), false);
             m_libraryStay = false;
         });
     }

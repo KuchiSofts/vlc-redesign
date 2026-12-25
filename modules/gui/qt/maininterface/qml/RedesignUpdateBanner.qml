@@ -203,7 +203,7 @@ Rectangle {
             // (an update that closing VLC does not apply waits for "Restart
             // now": it can be given up, as before it was downloaded)
             Widgets.RedesignButton {
-                visible: !RedesignUpdater.appliesOnExit
+                visible: RedesignUpdater.readySkippable
                 text: qsTr("Skip")
                 onClicked: RedesignUpdater.skipThisVersion()
             }

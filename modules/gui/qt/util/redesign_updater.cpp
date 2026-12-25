@@ -20,6 +20,7 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QSaveFile>
+#include <QScopeGuard>
 #include <QLocale>
 #include <QSysInfo>
 #include <QFileInfo>
@@ -977,20 +978,26 @@ RedesignUpdater::RedesignUpdater(qt_intf_t *intf, QObject *parent)
         m_startupTimer.start(3600 * 1000);
         // (the switch of Settings, turned off since VLC started: nothing more
         // is asked, nothing downloaded)
-        if (!automaticCheck())
+        if (!automaticCheck()) {
+            heldStageStays(QString());
             return;
+        }
         const bool quiet = m_state == Idle || m_state == UpToDate || (m_state == Failed && !m_manual);
-        if (!quiet || m_verifyingStaged || m_aboutOpen)
+        if (!quiet || m_verifyingStaged || m_aboutOpen) {
+            // (an update held back at the start does not wait an hour for
+            // the About window to close)
+            if (!m_heldStage.isEmpty())
+                m_startupTimer.start(8000);
             return;
+        }
         const QDateTime last = QDateTime::fromString(
             m_intf->mainSettings->value(keyLastCheck).toString(), Qt::ISODate);
         // (a last check in the future: the clock was wrong then)
         const qint64 since = last.secsTo(QDateTime::currentDateTimeUtc());
-        if (m_stageDropped || !last.isValid() || since < 0 || since > 20 * 3600) {
-            // (a stage dropped at this start is asked about once)
-            m_stageDropped = false;
+        // (a stage dropped or held at this start: asked about until the
+        // releases answer, onRelease)
+        if (m_stageDropped || !last.isValid() || since < 0 || since > 20 * 3600)
             check(false);
-        }
     });
     connect(qApp, &QCoreApplication::aboutToQuit, this, &RedesignUpdater::applyOnExit);
     runInBackground(this, []() {
@@ -1028,8 +1035,12 @@ void RedesignUpdater::scheduleStartupCheck()
     if (automaticCheck() && httpRequestSupported()
         && !(m_intf->p_mi && m_intf->p_mi->onlineChoicesPending()))
         m_startupTimer.start(8000);
-    else
+    else {
         m_startupTimer.stop();
+        // (the releases won't be asked about an update held back at the
+        // start: it is offered as it is)
+        heldStageStays(QString());
+    }
 }
 
 bool RedesignUpdater::automaticCheck() const
@@ -1272,6 +1283,11 @@ bool RedesignUpdater::smallUpdate() const
              && !m_sumsUrl.isEmpty() && isInstalledCopy());
 }
 
+bool RedesignUpdater::readySkippable() const
+{
+    return m_state == Ready && !appliesOnExit() && !m_recovering;
+}
+
 bool RedesignUpdater::appliesOnExit() const
 {
 #ifdef _WIN32
@@ -1396,6 +1412,8 @@ void RedesignUpdater::check(bool manual)
     m_manual = manual;
     m_dismissed = false;
     if (!httpRequestSupported()) {
+        if (heldStageStays(QString()))
+            return;
         setState(Failed, qtr("This build cannot check for updates."));
         return;
     }
@@ -1417,6 +1435,9 @@ void RedesignUpdater::check(bool manual)
     releases.deadlineMs = 5 * 60 * 1000;
     httpRequestAsync(this, releases,
                      [this](const HttpResponse &response) {
+        // (a stage held back until this answer comes back as it is, unless
+        // the answer names another version: onRelease)
+        const auto held = qScopeGuard([this]() { heldStageStays(QString()); });
         // (an update staged before became Ready meanwhile: it stays so)
         if (m_state != Checking)
             return;
@@ -1480,6 +1501,7 @@ void RedesignUpdater::onRelease(int status, const QByteArray &body)
             // nothing of this system published yet
             msg_Dbg(m_intf, "update check: no release for this system among the newest");
             m_intf->mainSettings->setValue(keyLastCheck, QDateTime::currentDateTimeUtc().toString(Qt::ISODate));
+            m_stageDropped = false;
             setState(UpToDate);
             return;
         }
@@ -1494,6 +1516,7 @@ void RedesignUpdater::onRelease(int status, const QByteArray &body)
         return;
     }
     m_intf->mainSettings->setValue(keyLastCheck, QDateTime::currentDateTimeUtc().toString(Qt::ISODate));
+    m_stageDropped = false;
 
 #ifdef __linux__
     // The single-release response must pass the same filter as the list.
@@ -1510,6 +1533,9 @@ void RedesignUpdater::onRelease(int status, const QByteArray &body)
     m_latestVersion = tag.startsWith('v') ? tag.mid(1) : tag;
     m_releaseTitle = release.value(QLatin1String("name")).toString();
     m_summary = summarise(release.value(QLatin1String("body")).toString());
+    // (the update held back at the start is this version: offered as it is)
+    if (heldStageStays(m_latestVersion))
+        return;
 #ifdef __linux__
     if (format != Format::Other)
         m_releaseUrl = QStringLiteral(VLC_REDESIGN_REPO_URL "/releases/tag/") + tag;
@@ -1742,8 +1768,10 @@ void RedesignUpdater::openReleasePage()
 
 void RedesignUpdater::skipThisVersion()
 {
-    // (nor while Windows asks for the rights, or once the helper has them)
-    if (m_askingRights || m_helperStarted)
+    // (nor while Windows asks for the rights, or once the helper has them;
+    // nor an update that was cut off and waits to be undone: VLC may be half
+    // old, half new, and nothing of it is given up)
+    if (m_askingRights || m_helperStarted || (m_state == Ready && m_recovering))
         return;
     m_intf->mainSettings->setValue(keySkipped, m_latestVersion);
     // An update that waits for "Restart now" (a copy in Program Files, where
@@ -2292,6 +2320,7 @@ void RedesignUpdater::findStagedUpdate()
         msg_Warn(m_intf, "an update was cut off in the middle: it is undone when VLC quits");
         m_latestVersion = version.isEmpty() ? currentVersion() : version;
         m_state = Ready;
+        m_recovering = true;
         return;
     }
 #endif
@@ -2341,64 +2370,105 @@ void RedesignUpdater::findStagedUpdate()
 #ifdef _WIN32
     // One that waits for "Restart now" (closing VLC applies nothing to a copy
     // in Program Files) and has waited a week: a newer version may be out,
-    // and this one would hold it back. Dropped, and the releases looked at
-    // soon: the newest is prepared again.
-    if (takenIn() && !QFileInfo::exists(state + QStringLiteral("/applying.txt"))
+    // and this one, Ready, would keep the releases from being looked at.
+    // Held back until they are (heldStageStays): still the newest, or no
+    // answer, and it is offered as it is; another version, and it goes. Only
+    // where the releases are looked at by themselves, for a version this
+    // copy does not have yet, and not while old files wait in the backup.
+    // (At a start only: a VLC left open keeps the update it shows.)
+    if (takenIn() && automaticCheck() && !version.isEmpty() && versionLess(currentVersion(), version)
+        && !QFileInfo::exists(state + QStringLiteral("/applying.txt"))
+        && !QFileInfo::exists(state + QStringLiteral("/restore.txt"))
         && QFileInfo(ready).lastModified().daysTo(QDateTime::currentDateTime()) >= 7) {
-        msg_Dbg(m_intf, "the update to %s has waited a week for its restart: looked for again", qtu(version));
-        dropStage(work);
+        msg_Dbg(m_intf, "the update to %s has waited a week for its restart: the releases are looked at first",
+                qtu(version));
+        m_heldStage = version;
         m_stageDropped = true;
         return;
     }
 #endif
     if (!version.isEmpty() && versionLess(currentVersion(), version)) {
-#ifdef _WIN32
-        // Its programs checked again before it may be put in place (they
-        // were when it was staged; the folder may have changed since), on
-        // a worker thread: it is Ready once they are
-        // (the helper that takes an update in is the application's own file,
-        // checked when it is started)
-        const bool copied = !takenIn();
-        auto error = std::make_shared<QString>();
-        m_verifyingStaged = true;
-        runInBackground(this, [error, work, copied]() {
-            QThread::currentThread()->setPriority(QThread::LowPriority);
-            const QString helper = work + QStringLiteral("/vlc-redesign-update.exe");
-            if (isLink(QFileInfo(work)))
-                *error = QStringLiteral("update folder is a link");
-            else
-                *error = stagedPublisherMismatch(work + QStringLiteral("/staged"));
-            if (error->isEmpty() && copied && QFileInfo::exists(helper)) {
-                if (isLink(QFileInfo(helper)))
-                    *error = QStringLiteral("update helper is a link");
-                else
-                    *error = publisherMismatch(helper);
-            }
-        }, [this, error, work, version]() {
-            m_verifyingStaged = false;
-            if (!error->isEmpty()) {
-                msg_Warn(m_intf, "update to %s: a program staged isn't of this copy's publisher: not used",
-                         qtu(version));
-                QFile::remove(work + QStringLiteral("/ready.txt"));
-                QFile::remove(work + QStringLiteral("/vlc-redesign-update.exe"));
-                removeTree(work + QStringLiteral("/staged"));
-                return;
-            }
-            // (a download started meanwhile goes on: the installer then)
-            if (m_state == Downloading || m_state == Preparing)
-                return;
-            m_latestVersion = version;
-            setState(Ready);
-        });
-#else
-        // (small updates are Windows': nothing of another publisher to check)
-        m_latestVersion = version;
-        m_state = Ready;
-#endif
+        showStaged(work, version);
     } else {
         // applied already, or older than this version
         dropStage(work);
     }
+}
+
+// A staged update newer than this copy: the one "Restart now" puts in place
+// (Ready), once its programs are checked
+void RedesignUpdater::showStaged(const QString &work, const QString &version)
+{
+#ifdef _WIN32
+    // Its programs checked again before it may be put in place (they
+    // were when it was staged; the folder may have changed since), on
+    // a worker thread: it is Ready once they are
+    // (the helper that takes an update in is the application's own file,
+    // checked when it is started)
+    const bool copied = !takenIn();
+    auto error = std::make_shared<QString>();
+    m_verifyingStaged = true;
+    runInBackground(this, [error, work, copied]() {
+        QThread::currentThread()->setPriority(QThread::LowPriority);
+        const QString helper = work + QStringLiteral("/vlc-redesign-update.exe");
+        if (isLink(QFileInfo(work)))
+            *error = QStringLiteral("update folder is a link");
+        else
+            *error = stagedPublisherMismatch(work + QStringLiteral("/staged"));
+        if (error->isEmpty() && copied && QFileInfo::exists(helper)) {
+            if (isLink(QFileInfo(helper)))
+                *error = QStringLiteral("update helper is a link");
+            else
+                *error = publisherMismatch(helper);
+        }
+    }, [this, error, work, version]() {
+        m_verifyingStaged = false;
+        if (!error->isEmpty()) {
+            msg_Warn(m_intf, "update to %s: a program staged isn't of this copy's publisher: not used",
+                     qtu(version));
+            QFile::remove(work + QStringLiteral("/ready.txt"));
+            QFile::remove(work + QStringLiteral("/vlc-redesign-update.exe"));
+            removeTree(work + QStringLiteral("/staged"));
+            return;
+        }
+        // (a download started meanwhile goes on: the installer then)
+        if (m_state == Downloading || m_state == Preparing)
+            return;
+        m_latestVersion = version;
+        setState(Ready);
+    });
+#else
+    // (small updates are Windows': nothing of another publisher to check)
+    Q_UNUSED(work);
+    m_latestVersion = version;
+    m_state = Ready;
+#endif
+}
+
+// The stage held back at the start, a week old (findStagedUpdate), once the
+// releases were asked. newest: the version they name, empty when they gave
+// no answer. Another version: the stage goes, the newest is prepared as
+// usual (false). The same one, or no answer: it is offered again as it is,
+// with nothing downloaded (true: nothing else is to be done).
+bool RedesignUpdater::heldStageStays(const QString &newest)
+{
+    if (m_heldStage.isEmpty())
+        return false;
+    const QString held = m_heldStage;
+    m_heldStage.clear();
+    // (a download that began meanwhile writes its own stage, and an update
+    // that is ready is the one to keep)
+    if (m_state == Downloading || m_state == Preparing || m_state == Ready)
+        return false;
+    if (!newest.isEmpty() && newest != held) {
+        msg_Dbg(m_intf, "the update to %s waited a week for its restart, %s is the newest: dropped", qtu(held),
+                qtu(newest));
+        dropStage(workDir());
+        return false;
+    }
+    setState(Idle);
+    showStaged(workDir(), held);
+    return true;
 }
 
 // What plays, for the version that starts next: its address for the command
@@ -2879,9 +2949,10 @@ void RedesignUpdater::takeInAndRestart()
     asked->file = helper.toStdWString();
     asked->folder = dir.toStdWString();
     // (put together, not filled in: a folder may have a "%2" in its name)
-    asked->parameters = (QStringLiteral("--from \"") + work + QStringLiteral("\" --version ") + m_latestVersion
-                         + QStringLiteral(" --pid ") + QString::number(QCoreApplication::applicationPid()))
-                            .toStdWString();
+    const QString parameters = QStringLiteral("--from \"") + work + QStringLiteral("\" --version ")
+                               + m_latestVersion + QStringLiteral(" --pid ")
+                               + QString::number(QCoreApplication::applicationPid());
+    asked->parameters = parameters.toStdWString();
     if (const QWindow *window = QGuiApplication::focusWindow())
         asked->window = reinterpret_cast<HWND>(window->winId());
 #if !defined(NDEBUG) && defined(VLC_REDESIGN_UPDATE_TEST_SERVER)

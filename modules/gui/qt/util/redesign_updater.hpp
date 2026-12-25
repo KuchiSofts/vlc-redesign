@@ -62,6 +62,8 @@ class RedesignUpdater : public QObject
     // a ready update is also put in place when VLC only closes (not one
     // that needs an administrator's rights: asked for at "Restart now")
     Q_PROPERTY(bool appliesOnExit READ appliesOnExit NOTIFY stateChanged FINAL)
+    // such an update, ready, can be given up ("Skip" on its card)
+    Q_PROPERTY(bool readySkippable READ readySkippable NOTIFY stateChanged FINAL)
     // bytes to download, 0 when unknown
     Q_PROPERTY(qint64 updateSize READ updateSize NOTIFY stateChanged FINAL)
     // of the download, 0 to 1
@@ -108,6 +110,7 @@ public:
     bool canInstall() const;
     bool smallUpdate() const;
     bool appliesOnExit() const;
+    bool readySkippable() const;
     qint64 updateSize() const;
     double progress() const { return m_progress; }
     bool manual() const { return m_manual; }
@@ -259,6 +262,14 @@ private:
     // its stage was dropped at this start
     QString m_failedVersion;
     bool m_stageDropped = false;
+    // a stage of a copy in Program Files that waited a week for its restart:
+    // held back at the start until the releases were asked (heldStageStays)
+    QString m_heldStage;
+    bool heldStageStays(const QString &newest);
+    void showStaged(const QString &work, const QString &version);
+    // the update found at the start was cut off in the middle (the helper's
+    // journal): it waits to be undone
+    bool m_recovering = false;
     // macOS: the update could not be prepared in place on this Mac in this
     // session (a step of the helper refused or did not answer, #117): the
     // release page's download instead

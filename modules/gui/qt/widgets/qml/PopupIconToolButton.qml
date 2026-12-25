@@ -114,8 +114,10 @@ Widgets.IconToolButton {
                 control.forceActiveFocus(control._popupFocusReason)
                 control.focusReason = control._popupFocusReason
             } else {
-                // (it went away while its popup was open, the media changed:
-                // the bar gives the keyboard to a control beside it)
+                // (it went away while its popup was open, the media changed: its
+                // Loader (ControlRepeater.recoverFocus) passes the keyboard to a
+                // control beside it while the bar shows, with the reason kept here)
+                control.focusReason = control._popupFocusReason
                 control.parent?.forceActiveFocus(control._popupFocusReason)
             }
 

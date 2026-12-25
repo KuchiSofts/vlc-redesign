@@ -101,12 +101,14 @@ strip_package() {
 # The program that applies an update once VLC has quit (see
 # extras/juxtopposed/updater); no PE time stamp, so an update leaves it alone
 # when it didn't change. Its version resource is filled by VLC's
-# config.status, with the version of the other binaries.
+# config.status, with the version of the other binaries. It carries the
+# release key and its check, the ones the interface has (modules/gui/qt/util).
 build_updater() {
     (cd $builddir && ./config.status \
         --file=bin/vlc-redesign-update.rc:/src/extras/juxtopposed/updater/vlc-redesign-update.rc.in)
     $triplet-windres -i $builddir/bin/vlc-redesign-update.rc -o $builddir/bin/vlc-redesign-update-rc.o
     $triplet-gcc -O2 -municode -mwindows -static -Wl,--no-insert-timestamp \
+        -I /src/modules/gui/qt/util \
         -o /build/package/vlc-redesign-update.exe \
         /src/extras/juxtopposed/updater/vlc-redesign-update.c \
         /src/extras/juxtopposed/updater/logo-icons.c $builddir/bin/vlc-redesign-update-rc.o \

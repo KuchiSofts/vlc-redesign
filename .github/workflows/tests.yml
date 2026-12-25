@@ -78,6 +78,24 @@ jobs:
           ./logo-icons-test.exe share/icons/vlc.ico "$env:RUNNER_TEMP/logo.ico"
           exit $LASTEXITCODE
 
+      # the update helper takes into a copy in Program Files only what the
+      # release key signs (vlc-redesign-update.c, --from): a copy of it built
+      # with a key made here, against a good update and every bad one
+      - name: An update taken in from the user's folder
+        shell: pwsh
+        run: |
+          $t = "$env:RUNNER_TEMP\take-in"
+          python extras/juxtopposed/updater/take-in-test.py prepare $t
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          windres -i "$t\update.rc" -o "$t\update-rc.o"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          gcc -O2 -Wall -municode -mwindows -static -I $t -I modules/gui/qt/util -o "$t\vlc-redesign-update.exe" extras/juxtopposed/updater/vlc-redesign-update.c extras/juxtopposed/updater/logo-icons.c "$t\update-rc.o" -ladvapi32 -lshell32 -lole32 -luuid -lwindowscodecs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          gcc -O2 -municode -mwindows -static -o "$t\vlc.exe" "$t\vlc.c"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python extras/juxtopposed/updater/take-in-test.py run $t
+          exit $LASTEXITCODE
+
       # the signed checksums of the latest release must be good with the key
       # the app carries, and a changed copy (one byte) must not
       - name: Check signatures

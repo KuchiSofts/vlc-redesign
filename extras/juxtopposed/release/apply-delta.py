@@ -108,7 +108,7 @@ def main():
 
 def compare_trees(folder, check):
     """The whole folder, after the removals, against the new release: the same
-    files (whatever their case, as on Windows), each with the same code"""
+    files (whatever their case, as on Windows), each the same, byte for byte"""
     import importlib.util
     spec = importlib.util.spec_from_file_location('make_delta', os.path.join(os.path.dirname(__file__), 'make-delta.py'))
     make_delta = importlib.util.module_from_spec(spec)

@@ -2660,6 +2660,9 @@ Type: filesandordirs; Name: "{app}\.update"
 ; What small updates added since the install (the uninstaller only knows the
 ; files it installed), and their working folder; portable\ stays
 Type: filesandordirs; Name: "{app}\.update"
+; (a small update prepared for a copy in Program Files and never restarted
+; into: it waits in the folder of the account, here the one that uninstalls)
+Type: filesandordirs; Name: "{localappdata}\VLC Redesign\update"
 Type: filesandordirs; Name: "{app}\{#Aside}"
 Type: filesandordirs; Name: "{app}\plugins"
 Type: filesandordirs; Name: "{app}\lua"

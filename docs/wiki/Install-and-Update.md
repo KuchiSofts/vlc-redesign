@@ -305,7 +305,8 @@ VLC Redesign looks for a new release at most once a day, a few seconds after it 
 automatically**, [Settings: General](Settings-General#startup), on by default), and whenever you click **Check for
 updates** in **⋯ → About VLC**. When one is out, a card offers it. From 0.9.20 on it also looks again every hour
 while it stays open, and a small update that this check finds is downloaded by itself: the card starts at
-*Downloading*. A check by hand, or an update that needs the installer, starts at *is available*:
+*Downloading*. A check by hand, an update that needs the installer, or a copy in `C:\Program Files` on an account
+that is not an administrator, starts at *is available*:
 
 | Card | Buttons |
 |---|---|
@@ -319,7 +320,8 @@ while it stays open, and a small update that this check finds is downloaded by i
 
 ### What happens
 
-- **A small update** (every copy from 0.9.20 on; before that a copy installed for you, or a portable copy): only
+- **A small update** (a copy installed for you, a portable copy and, from 0.9.20 on, a copy in
+  `C:\Program Files`): only
   what changed, as binary patches. A release
   carries one small update, from the release before it; from 0.7.0 on, a copy that is several versions behind
   takes the ones between, one after the other, by itself, and restarts once (0.7.0 → 0.7.1 → 0.7.2). Each
@@ -335,15 +337,16 @@ while it stays open, and a small update that this check finds is downloaded by i
   release's list of files names it with that SHA-256, checks every other file of the program against the same
   list, and refuses a version that is not newer. Answer **No** and VLC Redesign stays open with the update ready.
   When you only close VLC Redesign, nothing is asked and nothing changes: the card is there at the next start.
-  **Skip** on that card gives the version up and removes what was prepared. An update that has waited a week is
-  looked for again, so a newer version is not held back. On an account that is not an administrator nothing is
-  downloaded by itself: the card offers **Update now** first, because **Restart now** then needs an
-  administrator's password. A copy installed for everyone in another folder, and VLC Redesign started as
-  administrator, take the installer.
+  **Skip** on that card gives the version up and removes what was prepared. Before an update that has waited a
+  week is offered again, the releases are looked at: a newer version takes its place. On an account that is not an
+  administrator nothing is downloaded by itself: the card offers **Update now** first, because **Restart now**
+  then needs an administrator's password. A copy installed for everyone in another folder that your account can't
+  write, and VLC Redesign started as administrator, take the installer.
 - **If anything goes wrong** (a file held by another program, for example), every file goes back as it was, and the
   next start offers the installer for that version instead (**Download** in a portable copy). If a file of VLC Redesign was changed since it was installed, the card says the
   small update can't be used: update with the installer (**Release page**).
-- **The installer** is used when no small update fits: a copy installed for everyone that is 0.9.19 or older, a
+- **The installer** is used when no small update fits: a copy installed for everyone that is 0.9.19 or older, or
+  outside `C:\Program Files` in a folder your account can't write; VLC Redesign started as administrator; a
   version with no way of
   small updates to the newest (more than fourteen releases behind; a copy of 0.6.8 or older, whose updater takes
   one small update only, when the newest release is 0.7.0 or later), or a way that weighs more than the installer.
@@ -359,7 +362,7 @@ opens it again afterwards.
 | Your copy | How it updates |
 |---|---|
 | Installed for you | Small update; the installer when too far behind |
-| Installed for everyone | Small update from 0.9.20 on (Windows asks for administrator rights at **Restart now**); the installer from 0.9.19 or older, or when too far behind |
+| Installed for everyone | In `C:\Program Files`: small update from 0.9.20 on (Windows asks for administrator rights at **Restart now**). The installer from 0.9.19 or older, in another folder your account can't write, or when too far behind |
 | Portable | Small update; otherwise download the new zip from the release page |
 
 ## Uninstalling

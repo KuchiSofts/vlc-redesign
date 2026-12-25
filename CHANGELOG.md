@@ -25,7 +25,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   and VLC Redesign opens again. Answer No and it stays open with the update ready; **Skip** on that card gives the
   version up. On an account that is not an administrator the card offers **Update now** first: nothing is
   downloaded before you choose it, because **Restart now** then needs an administrator's password. A copy that was
-  installed for everyone in another folder, or VLC Redesign started as administrator, takes the installer as before.
+  installed for everyone in another folder updates as before (in place where your account can write the folder,
+  with the installer where it can't), and VLC Redesign started as administrator now takes the installer.
 - **After an update VLC Redesign opens again where you were:** the page, the queue, what was playing and its place,
   paused or playing, the speed, the player or the library. The version that is replaced writes this down, so it
   works from the update after this one.
@@ -40,11 +41,13 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   carries, every file of the update and every file already in place against that list, and that the version is
   newer. It writes nothing in the user's folder and never opens VLC with those rights, whatever it is told: a second
   run with the user's own rights does. The update waits in `%LOCALAPPDATA%\VLC Redesign\update` (a folder of this
-  PC, with no link on the way to it), and one that has waited a week for its restart is looked for again, so a
-  newer version is not held back.
-- The update helper with rights that were asked for does one thing only: that update, for a copy under Program
-  Files. The interface asks the same rules (`redesign_update_rights.h`), so it never prepares an update the helper
-  would refuse.
+  PC, with no link on the way to it). Before one that has waited a week for its restart is offered again, the
+  releases are looked at: a newer version takes its place, the same one is offered as it is.
+- The update helper with rights that were asked for takes in only that update, for a copy under Program Files.
+  It opens the user's folder one name at a time, each as itself, so a link is never followed, and a run does one
+  job: taking in, waiting to open VLC Redesign again, or the plugin cache. The interface asks the same rules
+  (`redesign_update_rights.h`), so it never prepares an update the helper would refuse for the rights of the run
+  or the place of the copy.
 - The automatic check stops in the same session when its switch is turned off, a failed **Restart now** says why
   also when the update was prepared by itself, and a long way of small updates that weighs more than the installer
   is not downloaded by itself.

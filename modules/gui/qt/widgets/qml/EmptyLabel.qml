@@ -32,7 +32,9 @@ T.Pane {
     // what it holds, so by its own width a text that was short once would
     // stay as narrow when a longer one follows it.
     property real widthLimit: parent?.width ?? Number.MAX_VALUE
-    readonly property real textRoom: widthLimit - leftPadding - rightPadding
+    // (less the larger padding, whichever is in use: the padding follows
+    // "compact", which follows the height of the text)
+    readonly property real textRoom: widthLimit - 2 * VLCStyle.margin_normal
     property bool compact: heightLimit < Math.max(implicitBackgroundHeight + topInset + bottomInset,
                                                   (_placeholder ? icon.height : cover.height) + spacing
                                                   + column.implicitHeight

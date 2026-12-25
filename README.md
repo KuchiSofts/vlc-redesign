@@ -290,9 +290,9 @@ itself, with its progress on a card, and the card then offers **Restart now**. A
   No, or close VLC Redesign instead, and nothing is changed: the card is there again at the next start, with
   **Skip** to give that version up. On an account that is not an administrator, the card offers **Update now**
   first.
-- **The full installer** is used when no small update applies (more than fourteen releases behind, or a copy for
-  all users that is 0.9.19 or older). It is downloaded, verified and run without prompts or a wizard: a small
-  window shows its progress.
+- **The full installer** is used when no small update applies (more than fourteen releases behind, a copy for
+  all users that is 0.9.19 or older, or VLC Redesign started as administrator). It is downloaded, verified and run
+  without prompts or a wizard: a small window shows its progress.
 
 On Linux the AppImage, and on macOS the app (from 0.5.5), update themselves the same way with the release's full
 file, checked against the signed `SHA256SUMS.txt`; the other Linux packages update by installing the new package.

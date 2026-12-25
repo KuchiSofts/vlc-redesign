@@ -104,9 +104,10 @@ After the push to the public repository, before the release is published:
 
 The owner's rule (2026-11-07): every version is published, but only a **big** change, or one the apps can't take
 by themselves, is a **full release**. Everything else (fixes, improvements, translations) is an **update release**:
-the files the apps update from, the portable copies and the Windows installers (a copy installed for every user, in
-Program Files, which the small update can't write, and a copy older than the small updates update with them: owner,
-2026-11-07). Linux distribution packages are included in both types because they cannot update themselves.
+the files the apps update from, the portable copies and the Windows installers (a copy installed for every user
+that is 0.9.19 or older, or in a folder outside Program Files that its account can't write, and a copy older than
+the small updates update with them: owner, 2026-11-07; from 0.9.20 on a copy in Program Files takes the small
+update). Linux distribution packages are included in both types because they cannot update themselves.
 
 | | Full release | Update release |
 |---|---|---|

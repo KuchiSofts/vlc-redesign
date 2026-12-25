@@ -990,13 +990,9 @@ RedesignUpdater::RedesignUpdater(qt_intf_t *intf, QObject *parent)
                 m_startupTimer.start(8000);
             return;
         }
-        const QDateTime last = QDateTime::fromString(
-            m_intf->mainSettings->value(keyLastCheck).toString(), Qt::ISODate);
-        // (a last check in the future: the clock was wrong then)
-        const qint64 since = last.secsTo(QDateTime::currentDateTimeUtc());
         // (a stage dropped or held at this start: asked about until the
         // releases answer, onRelease)
-        if (m_stageDropped || !last.isValid() || since < 0 || since > 20 * 3600)
+        if (m_stageDropped || checkDue())
             check(false);
     });
     connect(qApp, &QCoreApplication::aboutToQuit, this, &RedesignUpdater::applyOnExit);
@@ -1030,6 +1026,16 @@ RedesignUpdater::RedesignUpdater(qt_intf_t *intf, QObject *parent)
 
 // A few seconds after the start, unless the user is yet to say whether VLC
 // may check (a new profile: the first-run setup asks)
+// The releases were not asked in the last 20 hours
+bool RedesignUpdater::checkDue() const
+{
+    const QDateTime last = QDateTime::fromString(
+        m_intf->mainSettings->value(keyLastCheck).toString(), Qt::ISODate);
+    // (a last check in the future: the clock was wrong then)
+    const qint64 since = last.secsTo(QDateTime::currentDateTimeUtc());
+    return !last.isValid() || since < 0 || since > 20 * 3600;
+}
+
 void RedesignUpdater::scheduleStartupCheck()
 {
     if (automaticCheck() && httpRequestSupported()
@@ -1411,6 +1417,8 @@ void RedesignUpdater::check(bool manual)
         return;
     m_manual = manual;
     m_dismissed = false;
+    // (not Ready any more: an update that was cut off is not what waits)
+    m_recovering = false;
     if (!httpRequestSupported()) {
         if (heldStageStays(QString()))
             return;
@@ -2373,10 +2381,12 @@ void RedesignUpdater::findStagedUpdate()
     // and this one, Ready, would keep the releases from being looked at.
     // Held back until they are (heldStageStays): still the newest, or no
     // answer, and it is offered as it is; another version, and it goes. Only
-    // where the releases are looked at by themselves, for a version this
-    // copy does not have yet, and not while old files wait in the backup.
-    // (At a start only: a VLC left open keeps the update it shows.)
-    if (takenIn() && automaticCheck() && !version.isEmpty() && versionLess(currentVersion(), version)
+    // where the releases are looked at by themselves and it is their time
+    // (once a day: a start in between shows the update at once), for a
+    // version this copy does not have yet, and not while old files wait in
+    // the backup. (At a start only: a VLC left open keeps what it shows.)
+    if (takenIn() && automaticCheck() && checkDue() && !version.isEmpty()
+        && versionLess(currentVersion(), version)
         && !QFileInfo::exists(state + QStringLiteral("/applying.txt"))
         && !QFileInfo::exists(state + QStringLiteral("/restore.txt"))
         && QFileInfo(ready).lastModified().daysTo(QDateTime::currentDateTime()) >= 7) {
@@ -2435,6 +2445,10 @@ void RedesignUpdater::showStaged(const QString &work, const QString &version)
         if (m_state == Downloading || m_state == Preparing)
             return;
         m_latestVersion = version;
+        // (held back at the start and shown after a check made in About,
+        // which was closed meanwhile: the card is to be seen, closing VLC
+        // applies nothing to a copy in Program Files)
+        m_dismissed = false;
         setState(Ready);
     });
 #else

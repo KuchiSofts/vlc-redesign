@@ -266,6 +266,7 @@ private:
     // held back at the start until the releases were asked (heldStageStays)
     QString m_heldStage;
     bool heldStageStays(const QString &newest);
+    bool checkDue() const;
     void showStaged(const QString &work, const QString &version);
     // the update found at the start was cut off in the middle (the helper's
     // journal): it waits to be undone

@@ -192,9 +192,10 @@ def run(folder):
     make_delta = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(make_delta)
     refused = ['portable/vlcrc', '.update/x', 'a/../b', 'a/./b', 'a/b.', 'a /b', 'a~1/b', 'C:/x', 'a\\b', '/a',
-               'a/', 'a//b', ' a', 'caf\u00e9.txt', 'x' * 200]
+               'a/', 'a//b', ' a', 'caf\u00e9.txt', 'x' * 151]
     check(c, 'the release tool refuses the names the program refuses',
-          all(make_delta.listable(r) for r in c.new) and not any(make_delta.listable(r) for r in refused))
+          all(make_delta.listable(r) for r in list(c.new) + ['x' * 150])
+          and not any(make_delta.listable(r) for r in refused))
     stage_before = sorted(os.listdir(os.path.join(c.stage, 'staged')))
     # (told to open VLC again, on a media: it never does)
     code = c.run(more=['--relaunch', '--resume', 'file:///C:/a%20b.mp4', '--time', '42'])

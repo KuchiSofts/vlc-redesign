@@ -3443,7 +3443,7 @@ Windows 0.2.6 · Linux soon · macOS soon · Android soon · Samsung TV soon · 
   only that update, for a copy under Program Files, from a folder of this PC whose names it opens one at a time
   (never through a link), and never opens VLC (a run does one job: `--from`, `--wait` and `--cache` are not taken
   together); the stage is in Local AppData; *Skip* on the ready card drops it; one that waited a week is held back
-  at the start until the releases answer, and goes only when a newer version is out; an account that needs an
+  at the start until the releases answer, and goes only when the releases name another version; an account that needs an
   administrator's password is offered the update before anything is downloaded; VLC run as administrator, and a
   copy for everyone outside Program Files that the account can't write, take the installer. 🟢 VLC opens
   again on the page, queue, place and state it was closed in. 🟢 An update through Setup shows no wizard.

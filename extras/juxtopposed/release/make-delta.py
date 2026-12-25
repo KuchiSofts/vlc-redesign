@@ -293,9 +293,8 @@ def listable(rel):
     """A name the update helper takes from the list (safe_rel and load_list of
     vlc-redesign-update.c): one it refuses makes every update of a copy in
     Program Files fail, with nothing said when the release is made.
-    150 characters: the helper joins the name to the user's stage
-    (<LocalAppData>\\VLC Redesign\\update\\staged\\, 51 characters and the
-    name of the profile folder) in a path of 259 at most"""
+    150 characters: the helper joins the name to the copy's own
+    .update\\staged\\ and .update\\backup\\ in a path of 259 at most"""
     parts = rel.split('/')
     return (rel.isascii() and rel.isprintable() and rel == rel.strip() and len(rel) <= 150
             and '..' not in rel and ':' not in rel

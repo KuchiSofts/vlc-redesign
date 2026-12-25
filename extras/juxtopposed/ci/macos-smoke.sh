@@ -510,7 +510,7 @@ set_appearance() {
 app_name=$(basename "$exe")
 for look in light dark; do
     set_appearance $look
-    start "main-$look" --extraintf=rc --rc-host=127.0.0.1:$port --aout=dummy
+    start "main-$look" --extraintf=rc --rc-host=127.0.0.1:$port --aout=dummy --qt-embedded-open
     sleep 8
     if kill -0 $pid 2>/dev/null; then
         osascript -e "tell application \"System Events\" to set frontmost of (first process whose unix id is $pid) to true" \
@@ -537,6 +537,18 @@ for look in light dark; do
                 osascript -e "tell application \"System Events\" to key code 53" > /dev/null 2>&1 || true
             else
                 note "note: Help › Report a problem not clicked (System Events: $(head -n 1 "$work/report.out"))"
+            fi
+            # Media › Open Disc with the file browser inside the window
+            # (--qt-embedded-open above): building that browser ended 0.9.18
+            # (discussion #381). Counted when System Events could click it.
+            if osascript -e "tell application \"System Events\" to tell (first process whose unix id is $pid) to click (first menu item of menu 1 of menu bar item \"Media\" of menu bar 1 whose name starts with \"Open Disc\")" \
+                    > "$work/disc.out" 2>&1; then
+                sleep 3
+                screencapture -x "$work/disc.png" 2>/dev/null && note "screenshot: disc.png"
+                if kill -0 $pid 2>/dev/null; then note "ok: Media › Open Disc with the file browser inside its window"
+                else fail "Media › Open Disc with the file browser inside its window ended the app"; fi
+            else
+                note "note: Media › Open Disc not clicked (System Events: $(head -n 1 "$work/disc.out"))"
             fi
         fi
         if [ $look = dark ]; then

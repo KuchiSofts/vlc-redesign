@@ -22,7 +22,8 @@ import QtQuick.Controls.Basic as Controls
 import VLC.Style
 
 Controls.Label {
-    font.pixelSize: VLCStyle.icon_medium
+    // Text labels such as "1x" lack the padding of the single-character icons.
+    font.pixelSize: text.length > 1 ? VLCStyle.icon_normal : VLCStyle.icon_medium
     font.family: VLCIcons.fontFamily
 
     verticalAlignment: Text.AlignVCenter

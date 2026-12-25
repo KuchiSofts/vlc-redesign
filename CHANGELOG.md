@@ -5,15 +5,21 @@ Changes of **VLC Redesign**, an unofficial VLC 4 build with the interface design
 For changes to VLC itself, see [NEWS](NEWS).
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each section groups changes by
-what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `2701b87b69` (2026-12-24; its audio channel series of 2026-12-19 is held back, see 0.9.13).
+what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `e9e73be411` (2026-12-25; its audio channel series of 2026-12-19 is held back, see 0.9.13).
 
-**Contents:** [Unreleased](#unreleased) · [0.9.18](#0918--2026-12-24) · [0.9.17](#0917--2026-12-23) · [0.9.16](#0916--2026-12-23) · [0.9.15](#0915--2026-12-21) · [0.9.14](#0914--2026-12-20) · [0.9.13](#0913--2026-12-19) · [0.9.12](#0912--2026-12-19) · [0.9.11](#0911--2026-12-18) · [0.9.10](#0910--2026-12-18) · [0.9.9](#099--2026-12-17) · [0.9.8](#098--2026-12-14) · [0.9.7](#097--2026-12-11) · [0.9.6](#096--2026-12-10) · [0.9.5](#095--2026-12-07) · [0.9.4](#094--2026-12-02) · [0.9.3](#093--2026-11-30) · [0.9.2](#092--2026-11-30) · [0.9.1](#091--2026-11-29) · [0.9.0](#090--2026-11-28) · [0.8.9](#089--2026-11-27) · [0.8.8](#088--2026-11-26) · [0.8.7](#087--2026-11-26) · [0.8.6](#086--2026-11-26) · [0.8.5](#085--2026-11-26) · [0.8.4](#084--2026-11-26) · [0.8.3](#083--2026-11-25) · [0.8.2](#082--2026-11-23) · [0.8.1](#081--2026-11-23) · [0.8.0](#080--2026-11-23) · [0.7.8](#078--2026-11-22) · [0.7.7](#077--2026-11-22) · [0.7.6](#076--2026-11-22) · [0.7.5](#075--2026-11-18) · [0.7.4](#074--2026-11-17) · [0.7.3](#073--2026-11-17) · [0.7.2](#072--2026-11-16) · [0.7.1](#071--2026-11-16) · [0.7.0](#070--2026-11-16) · [0.6.9](#069--2026-11-15) · [0.6.8](#068--2026-11-15) · [0.6.7](#067--2026-11-15) · [0.6.6](#066--2026-11-14) · [0.6.5](#065--2026-11-14) · [0.6.4](#064--2026-11-14) · [0.6.3](#063--2026-11-13) · [0.6.2](#062--2026-11-12) · [0.6.1](#061--2026-11-12) · [0.6.0](#060--2026-11-11) · [0.5.8](#058--2026-11-08) · [0.5.7](#057--2026-11-08) · [0.5.6](#056--2026-11-07) · [0.5.5](#055--2026-11-07) · [0.5.4](#054--2026-11-06) · [0.5.3](#053--2026-11-06) · [0.5.2](#052--2026-11-02) · [0.5.1](#051--2026-11-01) · [0.5.0](#050--2026-10-31) · [0.4.1](#041--2026-10-30) · [0.4.0](#040--2026-10-30) · [0.3.1](#031--2026-10-25) · [0.3.0](#030--2026-10-25) · [0.2.6](#026--2026-10-22) · [0.2.5](#025--2026-10-22) · [0.2.4](#024--2026-10-22) · [0.2.3](#023--2026-10-20) · [0.2.2](#022--2026-10-20) · [0.2.1](#021--2026-10-20) · [0.2.0](#020--2026-10-20) · [0.1.0](#010--2026-10-20) · [M3](#m3--dialogs-settings-and-playback-tools--2026-10-13) ·
+**Contents:** [Unreleased](#unreleased) · [0.9.19](#0919--2026-12-25) · [0.9.18](#0918--2026-12-24) · [0.9.17](#0917--2026-12-23) · [0.9.16](#0916--2026-12-23) · [0.9.15](#0915--2026-12-21) · [0.9.14](#0914--2026-12-20) · [0.9.13](#0913--2026-12-19) · [0.9.12](#0912--2026-12-19) · [0.9.11](#0911--2026-12-18) · [0.9.10](#0910--2026-12-18) · [0.9.9](#099--2026-12-17) · [0.9.8](#098--2026-12-14) · [0.9.7](#097--2026-12-11) · [0.9.6](#096--2026-12-10) · [0.9.5](#095--2026-12-07) · [0.9.4](#094--2026-12-02) · [0.9.3](#093--2026-11-30) · [0.9.2](#092--2026-11-30) · [0.9.1](#091--2026-11-29) · [0.9.0](#090--2026-11-28) · [0.8.9](#089--2026-11-27) · [0.8.8](#088--2026-11-26) · [0.8.7](#087--2026-11-26) · [0.8.6](#086--2026-11-26) · [0.8.5](#085--2026-11-26) · [0.8.4](#084--2026-11-26) · [0.8.3](#083--2026-11-25) · [0.8.2](#082--2026-11-23) · [0.8.1](#081--2026-11-23) · [0.8.0](#080--2026-11-23) · [0.7.8](#078--2026-11-22) · [0.7.7](#077--2026-11-22) · [0.7.6](#076--2026-11-22) · [0.7.5](#075--2026-11-18) · [0.7.4](#074--2026-11-17) · [0.7.3](#073--2026-11-17) · [0.7.2](#072--2026-11-16) · [0.7.1](#071--2026-11-16) · [0.7.0](#070--2026-11-16) · [0.6.9](#069--2026-11-15) · [0.6.8](#068--2026-11-15) · [0.6.7](#067--2026-11-15) · [0.6.6](#066--2026-11-14) · [0.6.5](#065--2026-11-14) · [0.6.4](#064--2026-11-14) · [0.6.3](#063--2026-11-13) · [0.6.2](#062--2026-11-12) · [0.6.1](#061--2026-11-12) · [0.6.0](#060--2026-11-11) · [0.5.8](#058--2026-11-08) · [0.5.7](#057--2026-11-08) · [0.5.6](#056--2026-11-07) · [0.5.5](#055--2026-11-07) · [0.5.4](#054--2026-11-06) · [0.5.3](#053--2026-11-06) · [0.5.2](#052--2026-11-02) · [0.5.1](#051--2026-11-01) · [0.5.0](#050--2026-10-31) · [0.4.1](#041--2026-10-30) · [0.4.0](#040--2026-10-30) · [0.3.1](#031--2026-10-25) · [0.3.0](#030--2026-10-25) · [0.2.6](#026--2026-10-22) · [0.2.5](#025--2026-10-22) · [0.2.4](#024--2026-10-22) · [0.2.3](#023--2026-10-20) · [0.2.2](#022--2026-10-20) · [0.2.1](#021--2026-10-20) · [0.2.0](#020--2026-10-20) · [0.1.0](#010--2026-10-20) · [M3](#m3--dialogs-settings-and-playback-tools--2026-10-13) ·
 [M2](#m2--library-playlists-and-subtitles--2026-10-13) · [M1](#m1--first-native-shell-and-player--2026-10-12) ·
 [M0](#m0--baseline-and-build--2026-10-12) · [Differences from upstream VLC](#differences-from-upstream-vlc)
 
 ---
 
 ## [Unreleased]
+
+## [0.9.19] · 2026-12-25
+
+A full release: the desktop apps, Android and the Samsung TV app. Every update keeps your settings and stays in the
+folder of the copy you use, the app can have an icon of your own, and a check of every part of the apps found and fixed
+many faults.
 
 ### Added
 
@@ -26,6 +32,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **An icon of your own:** *Logo* in the theme editor has eight designs, and a background with its color, shape and size.
   The window, the taskbar and the tray show it, and on Windows the shortcuts and the icons of your media files too. An
   update keeps it.
+- **Android: a list of the channels over the video:** a button on the channel's bar, *Channels* in the player's menu, or
+  the blue key of a remote ([discussion #381](https://github.com/KuchiSofts/vlc-redesign/discussions/381)).
 
 ### Changed
 
@@ -39,6 +47,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   in `%APPDATA%\VLC Redesign`, and this version uses them again.
 - **Windows: no second copy after an update:** *Update now* in a copy installed for everyone put a new copy beside it,
   for one user. The update now goes into the folder of the copy that asked.
+
+- **No more crash on the *Open* window:** with *Show the file browser inside the open dialog* on, *Open Disc*, *Open
+  Capture Device* and *Open Multiple Files* ended VLC Redesign on macOS and Windows. The report came from
+  [@aussaili-stack](https://github.com/aussaili-stack)
+  ([discussion #381](https://github.com/KuchiSofts/vlc-redesign/discussions/381)).
 
 **Settings and themes**
 
@@ -81,6 +94,20 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - A small update that can't be put in place gives way to the full installer.
 - Updates are checked again after the computer's clock was wrong.
 
+**Android**
+
+- The small window keeps playing after Back in the library, and the next video opens after you close it.
+- Subtitles are searched online by themselves only when you say so, and are added only to the video they are for.
+- The TV pages keep the language, contrast and font size you chose.
+- A library video shared to VLC opens again, and so does a very long link.
+- Back works in the player on Android 16, and a very long queue no longer closes the app.
+
+**Samsung TV**
+
+- A video paused by the Home key plays on from its place, and Home cards stay on the screen.
+- Back returns to the place a film, a series or a guide row was opened from.
+- A file from the computer plays from Continue Watching and Favorites, and goes on after a network error.
+
 **Linux and macOS**
 
 - Linux: settings and library of its own, apart from the distribution's VLC. Yours are copied at the first start.
@@ -88,6 +115,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - macOS: the menus change language at once, and a click on the menu bar icon no longer hides the window.
 - macOS: the startup volume chosen in Settings is kept, and an update that fails opens VLC again.
 - Updates, subtitles and Live TV go through your proxy; servers on your own network don't.
+
+**From VideoLAN**
+
+- Windows: system-wide shortcuts work with punctuation keys too.
 
 ### Documentation
 
@@ -102,6 +133,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - The install test on ARM64 Windows now also updates the copy as the app does.
 - VideoLAN's master merged up to `2701b87b69` (17 commits, read before the merge): hardware decoding on Linux copies
   10-bit video in the right format, and changes to VideoLAN's own Windows installer, which VLC Redesign does not use.
+- VideoLAN's master then merged up to `11b3fda80d` (3 commits, read before the merge): the shortcuts above, a smaller
+  speed label in *Customize Player*, and on macOS the color space of frames decoded in software.
+- VideoLAN's master merged once more, up to `e9e73be411` (7 commits, read before the merge): the video library
+  libplacebo 7.387.0 with glslang 16.7.0, and paths with quotes in the VLM window.
 - Version 0.9.19 started.
 
 ## [0.9.18] · 2026-12-24

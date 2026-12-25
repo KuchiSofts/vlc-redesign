@@ -11,7 +11,8 @@
 #      its end silently (--aout=dummy), no QML warning;
 #   4. screenshots (not counted, kept with the logs): the main window, then
 #      About (Shift+F1);
-#   5. the update from the app goes into that copy, never into a second one;
+#   5. the update from the app goes into that copy, never into a second one,
+#      with no wizard on the screen: only the small update window;
 #   6. the uninstaller removes the copy.
 # Steps 4 types real keys into the window: CI only (-Interactive is refused
 # when CI is not set), never on a PC someone uses.
@@ -181,9 +182,10 @@ if ((Test-Path $aboutLog) -and (Select-String -Path $aboutLog -Pattern 'exceptio
 }
 
 # The update from the app ("Update now" of a copy installed for every user, as
-# the app up to 0.9.19 starts Setup: /SILENT, no folder, no mode): into the
+# the app up to 0.9.18 starts Setup: /SILENT, no folder, no mode): into the
 # same folder, no second copy for the user (what 0.9.18 and before did), and
-# nothing of the wizard on the screen, only the small update window (0.9.20).
+# nothing of the wizard on the screen, only the small update window (0.9.20),
+# without a frame and of the shape the design gives it (300 by 108).
 # A file removed first shows that Setup really wrote there.
 Add-Type @'
 using System; using System.Text; using System.Runtime.InteropServices; using System.Collections.Generic;
@@ -192,6 +194,9 @@ public static class SetupWindows {
     [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+    [StructLayout(LayoutKind.Sequential)] struct RECT { public int L, T, R, B; }
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+    [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h, out RECT r);
     // the classes of the visible top-level windows
     public static List<string> Classes() {
         var r = new List<string>();
@@ -201,6 +206,19 @@ public static class SetupWindows {
         }, IntPtr.Zero);
         return r;
     }
+    // the visible Setup form: its width and height, then those of what is inside its frame; or nothing
+    public static string Box() {
+        string found = null;
+        EnumWindows((h, l) => {
+            var c = new StringBuilder(256);
+            RECT w, k;
+            if (IsWindowVisible(h) && GetClassName(h, c, 256) > 0 && c.ToString() == "TSetupForm"
+                && GetWindowRect(h, out w) && GetClientRect(h, out k))
+                found = (w.R - w.L) + " " + (w.B - w.T) + " " + (k.R - k.L) + " " + (k.B - k.T);
+            return true;
+        }, IntPtr.Zero);
+        return found;
+    }
 }
 '@
 $uninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{8F3C2A61-5B7E-4D9A-9C1E-6A2F0B4D7E15}_is1'
@@ -208,17 +226,23 @@ $gone = Join-Path $InstallDir 'THANKS.txt'
 Remove-Item $gone
 $p = Start-Process -FilePath $Setup -PassThru -ArgumentList '/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/UPDATE'
 $wizard = $false
-$box = $false
+$box = $null
 $until = (Get-Date).AddSeconds(300)
 while (-not $p.HasExited -and (Get-Date) -lt $until) {
     $classes = [SetupWindows]::Classes()
     if ($classes -contains 'TWizardForm') { $wizard = $true }
-    if ($classes -contains 'TSetupForm') { $box = $true }
+    $seen = [SetupWindows]::Box()
+    if ($seen) { $box = $seen }
     Start-Sleep -Milliseconds 200
 }
 if (-not $p.HasExited) { Fail 'the update from the app did not end within 300 s' }
 if ($wizard) { Fail 'the update from the app showed the Setup wizard' } else { Note 'ok: no Setup wizard during the update' }
-if ($box) { Note 'ok: the small update window showed' } else { Fail 'the update from the app showed no update window' }
+if ($box) {
+    $w, $h, $insideW, $insideH = $box -split ' ' | ForEach-Object { [int]$_ }
+    if ($w -eq $insideW -and $h -eq $insideH -and [math]::Abs($h - $w * 0.36) -le 2) {
+        Note "ok: the small update window showed, $w by $h, no frame"
+    } else { Fail "the small update window is $w by $h ($insideW by $insideH inside its frame), not 300 by 108 without one" }
+} else { Fail 'the update from the app showed no update window' }
 if (Test-Path $gone) { Note "ok: the update went into $InstallDir" }
 else { Fail "the update from the app did not go into $InstallDir" }
 Test-NoProfile 'update'

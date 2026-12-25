@@ -181,14 +181,44 @@ if ((Test-Path $aboutLog) -and (Select-String -Path $aboutLog -Pattern 'exceptio
 }
 
 # The update from the app ("Update now" of a copy installed for every user, as
-# launchInstaller starts Setup, without its mode): into the same folder, and no
-# second copy for the user (what 0.9.18 and before did). A file removed first
-# shows that Setup really wrote there.
+# the app up to 0.9.19 starts Setup: /SILENT, no folder, no mode): into the
+# same folder, no second copy for the user (what 0.9.18 and before did), and
+# nothing of the wizard on the screen, only the small update window (0.9.20).
+# A file removed first shows that Setup really wrote there.
+Add-Type @'
+using System; using System.Text; using System.Runtime.InteropServices; using System.Collections.Generic;
+public static class SetupWindows {
+    delegate bool EnumProc(IntPtr h, IntPtr l);
+    [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+    // the classes of the visible top-level windows
+    public static List<string> Classes() {
+        var r = new List<string>();
+        EnumWindows((h, l) => {
+            if (IsWindowVisible(h)) { var c = new StringBuilder(256); GetClassName(h, c, 256); r.Add(c.ToString()); }
+            return true;
+        }, IntPtr.Zero);
+        return r;
+    }
+}
+'@
 $uninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{8F3C2A61-5B7E-4D9A-9C1E-6A2F0B4D7E15}_is1'
 $gone = Join-Path $InstallDir 'THANKS.txt'
 Remove-Item $gone
 $p = Start-Process -FilePath $Setup -PassThru -ArgumentList '/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/UPDATE'
-if (-not $p.WaitForExit(300 * 1000)) { Fail 'the update from the app did not end within 300 s' }
+$wizard = $false
+$box = $false
+$until = (Get-Date).AddSeconds(300)
+while (-not $p.HasExited -and (Get-Date) -lt $until) {
+    $classes = [SetupWindows]::Classes()
+    if ($classes -contains 'TWizardForm') { $wizard = $true }
+    if ($classes -contains 'TSetupForm') { $box = $true }
+    Start-Sleep -Milliseconds 200
+}
+if (-not $p.HasExited) { Fail 'the update from the app did not end within 300 s' }
+if ($wizard) { Fail 'the update from the app showed the Setup wizard' } else { Note 'ok: no Setup wizard during the update' }
+if ($box) { Note 'ok: the small update window showed' } else { Fail 'the update from the app showed no update window' }
 if (Test-Path $gone) { Note "ok: the update went into $InstallDir" }
 else { Fail "the update from the app did not go into $InstallDir" }
 Test-NoProfile 'update'

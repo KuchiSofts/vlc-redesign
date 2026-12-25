@@ -2920,6 +2920,8 @@ function GetWindowThreadProcessId(Wnd: HWND; var ProcessId: Longword): Longword;
   external 'GetWindowThreadProcessId@user32.dll stdcall';
 function IsWindowVisible(Wnd: HWND): Boolean;
   external 'IsWindowVisible@user32.dll stdcall';
+procedure DisableProcessWindowsGhosting();
+  external 'DisableProcessWindowsGhosting@user32.dll stdcall';
 function DwmSetWindowAttribute(Wnd: HWND; Attribute: Longword; var Value: Longword; Size: Longword): Integer;
   external 'DwmSetWindowAttribute@dwmapi.dll stdcall delayload';
 { HWND also supplies the pointer-sized integer type in 32-bit and 64-bit Setup. }
@@ -5211,8 +5213,13 @@ procedure ShowUpdateBox();
 var
   Corners: Longword;
 begin
+  { (while Setup waits for VLC to close and to open, nothing takes the window's messages: without this
+    Windows would grey it out as not responding after 5 s under the pointer) }
+  DisableProcessWindowsGhosting();
   UpdateBox := CreateCustomForm(SX(300), SY(108), True, True);
   UpdateBox.BorderStyle := bsNone;
+  { (made with a frame and a title, their size stayed in the window: 316 by 147 at 100 %) }
+  UpdateBox.SetBounds(UpdateBox.Left, UpdateBox.Top, SX(300), SY(108));
   UpdateBox.Caption := '{#AppName}';
   UpdateBox.Color := CLR_BACK;
   NewImage(UpdateBox, False, 'mark', 24, 22, 28, 28);

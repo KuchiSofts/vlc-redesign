@@ -1415,8 +1415,10 @@ void RedesignUpdater::setAboutOpen(bool open)
 
 void RedesignUpdater::setState(State state, const QString &error)
 {
-    // (the list of the version in place could not be had, withOldList: the
-    // package is of no use in this session, the release page instead)
+    // (the list of the version in place can't be had, withOldList: the
+    // package is of no use in this session, the release page instead. A
+    // download with no answer says nothing of the release: the flag is
+    // taken down before it gets here, and Retry offers the package again.)
     if (state == Failed && m_oldListAsked)
         m_packageFailed = true;
     if (state != Downloading)
@@ -1954,6 +1956,8 @@ void RedesignUpdater::withChecksum(const QString &assetName, const QString &vers
         if (!response.error.isEmpty() || response.status != 200) {
             msg_Warn(m_intf, "update to %s: its checksums not downloaded: %s", qtu(version),
                      failureOf(response).constData());
+            if (!response.error.isEmpty() || response.status == 0)
+                m_oldListAsked = false; // (no answer: setState)
             setState(Failed, qtr("The update's checksum is missing; download it from the release page instead."));
             return;
         }
@@ -1971,6 +1975,7 @@ void RedesignUpdater::withChecksum(const QString &assetName, const QString &vers
             if (!signature.error.isEmpty() || signature.status == 0) {
                 msg_Warn(m_intf, "update to %s: the signature of its checksums not downloaded: %s", qtu(version),
                          failureOf(signature).constData());
+                m_oldListAsked = false; // (no answer: setState)
                 setState(Failed, qtr("The download failed. Check your connection and try again."));
                 return;
             }
@@ -2322,12 +2327,12 @@ void RedesignUpdater::withOldList(std::function<void(const QByteArray &)> next)
     }
     m_checkedSums.clear();
     m_checkedSignature.clear();
-    // (a release with no such list, or one that is gone: withChecksum ends
-    // in Failed without coming back here, and setState notes it)
+    // (a release with no such list, one that is gone, a list that is not
+    // the one its release signed: Failed, in withChecksum or below, and
+    // setState notes that the package is of no use)
     m_oldListAsked = true;
     withChecksum(name, current, sumsUrl, sigUrl,
                  [this, attempt, next, filesUrl, current, unknown](const QString &sha) {
-        m_oldListAsked = false;
         // (a list its release did not sign names nothing)
         const bool signedList = !m_checkedSums.isEmpty() && !m_checkedSignature.isEmpty();
         m_checkedSums.clear();
@@ -2345,6 +2350,8 @@ void RedesignUpdater::withOldList(std::function<void(const QByteArray &)> next)
             if (!response.error.isEmpty() || response.status != 200) {
                 msg_Warn(m_intf, "update: the list of the files of %s not downloaded: %s", qtu(current),
                          failureOf(response).constData());
+                if (!response.error.isEmpty() || response.status == 0)
+                    m_oldListAsked = false; // (no answer: setState)
                 setState(Failed, qtr("The download failed. Check your connection and try again."));
                 return;
             }
@@ -2352,6 +2359,7 @@ void RedesignUpdater::withOldList(std::function<void(const QByteArray &)> next)
                 setState(Failed, qtr("The update doesn't match its checksum, so it wasn't used."));
                 return;
             }
+            m_oldListAsked = false;
             next(response.body);
         });
     });
@@ -2443,19 +2451,28 @@ QString RedesignUpdater::stagePackage(const QByteArray &package, const QString &
     using SubtitleProviders::ZipDirectoryEntry;
     const QString staged = work + QStringLiteral("/staged");
     const QString damaged = qtr("The update is damaged.");
-    // The list of the version in place, whole, before anything is written:
-    // a line of it that can't be read would leave a file of the old version
-    // behind, or name one that is not to go
-    QStringList before;
-    for (const QByteArray &row : oldList.split('\n')) {
-        if (row.trimmed().isEmpty())
-            continue;
+    // Both lists whole, before anything is written: a line that can't be
+    // read would stop the update half staged, leave a file of the old
+    // version behind, or name one that is not to go
+    struct Listed
+    {
         QString sha256, path;
         qint64 size = 0;
-        if (!listedFile(row, sha256, size, path))
-            return damaged;
-        before.append(path);
-    }
+    };
+    const auto read = [](const QByteArray &rows, QList<Listed> &into) {
+        for (const QByteArray &row : rows.split('\n')) {
+            Listed file;
+            if (row.trimmed().isEmpty())
+                continue;
+            if (!listedFile(row, file.sha256, file.size, file.path))
+                return false;
+            into.append(file);
+        }
+        return true;
+    };
+    QList<Listed> files, before;
+    if (!read(list, files) || !read(oldList, before) || files.isEmpty())
+        return damaged;
     // The files of the archive by their names in the package ("<its
     // folder>/<path>"; Windows has one file for Foo and foo). All of them:
     // a directory that ends at the limit is not read as a package. (The
@@ -2476,13 +2493,9 @@ QString RedesignUpdater::stagePackage(const QByteArray &package, const QString &
     // carries it: a file of the archive the list doesn't name is not looked
     // at, and each one taken out is checked against the list
     QSet<QString> listed;
-    for (const QByteArray &row : list.split('\n')) {
-        if (row.trimmed().isEmpty())
-            continue;
-        QString sha256, path;
-        qint64 size = 0;
-        if (!listedFile(row, sha256, size, path))
-            return damaged;
+    for (const Listed &file : std::as_const(files)) {
+        const QString &sha256 = file.sha256, &path = file.path;
+        const qint64 size = file.size;
         listed.insert(path.toLower());
         const QString installed = dir + QLatin1Char('/') + path;
         // (the Live TV add-on left out: not brought back, as in stageStep)
@@ -2507,13 +2520,11 @@ QString RedesignUpdater::stagePackage(const QByteArray &package, const QString &
         if (!writeDurably(target, data))
             return qtr("The update can't be written in %1.").arg(QDir::toNativeSeparators(dir));
     }
-    if (listed.isEmpty())
-        return damaged;
     // What the version in place had and the new one has not: its own list
     // says what was the program's, nothing else of the folder is touched
-    for (const QString &path : std::as_const(before))
-        if (!listed.contains(path.toLower()))
-            removed.insert(path.toLower(), path);
+    for (const Listed &file : std::as_const(before))
+        if (!listed.contains(file.path.toLower()))
+            removed.insert(file.path.toLower(), file.path);
     return {};
 }
 

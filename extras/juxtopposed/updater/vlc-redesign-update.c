@@ -93,8 +93,10 @@ static BOOL too_many;
 static BOOL too_long;
 /* removed.txt is there and is not a list that can be read: not applied */
 static BOOL bad_removed;
-/* --from: the user's stage, opened name by name (open_name) */
+/* --from: the user's stage, opened name by name (open_name); not opened
+ * because there is none of that name, or because it is not a plain folder */
 static HANDLE stage_folder = INVALID_HANDLE_VALUE;
+static BOOL stage_absent;
 
 static void logf_(const wchar_t *fmt, ...)
 {
@@ -708,8 +710,13 @@ static int read_removed(const wchar_t *folder, wchar_t **out)
         }
         /* (a line longer than a path can be, or not text) */
         if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, bytes, -1, line, MAX_PATH) <= 0) {
-            logf_(L"a path of removed.txt is too long");
-            too_long = TRUE;
+            if (GetLastError() == ERROR_NO_UNICODE_TRANSLATION) {
+                logf_(L"removed.txt is not text: not applied");
+                bad_removed = TRUE;
+            } else {
+                logf_(L"a path of removed.txt is too long");
+                too_long = TRUE;
+            }
             break;
         }
         for (wchar_t *p = line; *p; ++p)
@@ -858,9 +865,10 @@ static HANDLE open_name(HANDLE folder, const wchar_t *name, size_t length, BOOL 
     /* FILE_OPEN (1): never created. Options: FILE_OPEN_REPARSE_POINT
      * (0x200000, a link is opened as the link), FILE_SYNCHRONOUS_IO_NONALERT
      * (0x20), and FILE_DIRECTORY_FILE (1), or FILE_NON_DIRECTORY_FILE (0x40)
-     * with FILE_SEQUENTIAL_ONLY (4). A file is shared as open_plain shares it. */
-    const NTSTATUS status = create(&handle,
-                                   is_folder ? FILE_TRAVERSE | FILE_READ_ATTRIBUTES | SYNCHRONIZE : FILE_GENERIC_READ,
+     * with FILE_SEQUENTIAL_ONLY (4). A file is shared as open_plain shares
+     * it; of a folder nothing is asked but its attributes, which no other
+     * program's hold on it and no list of rights without "traverse" refuses. */
+    const NTSTATUS status = create(&handle, is_folder ? FILE_READ_ATTRIBUTES | SYNCHRONIZE : FILE_GENERIC_READ,
                                    &object, &io, NULL, 0,
                                    is_folder ? FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE : FILE_SHARE_READ,
                                    1, 0x200000 | 0x20 | (is_folder ? 1 : 0x40 | 4), NULL, 0);
@@ -883,17 +891,19 @@ static HANDLE open_name(HANDLE folder, const wchar_t *name, size_t length, BOOL 
 
 /* The names of `path`, "\" between them, each opened as itself from the one
  * before; the last one a folder or a file, as asked. From `folder`, or with
- * none a whole path of a drive ("C:\..."), from the drive itself. */
+ * none a whole path of a drive ("C:\..."), from the drive itself: the PC's
+ * own letter (its name under \GLOBAL?? in Windows' own list), never one that
+ * only this run's session maps. */
 static HANDLE open_names(HANDLE folder, const wchar_t *path, BOOL is_folder, unsigned long long *size, BOOL *absent)
 {
     HANDLE at = folder;
     *absent = FALSE;
     if (!folder) {
-        wchar_t drive[] = L"\\??\\C:\\";
+        wchar_t drive[] = L"\\GLOBAL??\\C:\\";
         if (!path[0] || path[1] != L':' || path[2] != L'\\')
             return INVALID_HANDLE_VALUE;
-        drive[4] = path[0];
-        at = open_name(NULL, drive, 7, TRUE, NULL, absent);
+        drive[10] = path[0];
+        at = open_name(NULL, drive, 13, TRUE, NULL, absent);
         if (at == INVALID_HANDLE_VALUE)
             return at;
         path += 3;
@@ -1159,7 +1169,10 @@ static BOOL take_in(const wchar_t *version)
         return FALSE;
     }
     if (stage_folder == INVALID_HANDLE_VALUE) {
-        logf_(L"the update is not there any more: not applied");
+        if (stage_absent)
+            logf_(L"the update is not there any more: not applied");
+        else
+            logf_(L"the update's folder, or a name on the way to it, is not a plain folder: not applied");
         return FALSE;
     }
     /* (the stage's folder of files, a name of the stage that is held open;
@@ -1401,15 +1414,12 @@ int wmain(int argc, wchar_t **argv)
         && !((from || cache_only) && installed_for_everyone() && vlc_redesign_under_program_files(app)))
         return 5;
     if (from) {
-        /* The stage, each name on the way opened as itself (a link there:
-         * refused), and held from here on: what is read later is read from
-         * this folder, whatever is done to its path while this run waits.
-         * (None there: nothing is taken in, but a run that was cut off is
-         * still undone below.) */
-        BOOL absent = FALSE;
-        stage_folder = open_names(NULL, from, TRUE, NULL, &absent);
-        if (stage_folder == INVALID_HANDLE_VALUE && !absent)
-            return 2;
+        /* The stage, each name on the way opened as itself, and held from
+         * here on: what is read later is read from this folder, whatever is
+         * done to its path while this run waits. None there, or a link on
+         * the way: nothing of it is read and nothing is taken in (take_in
+         * says why), but a run that was cut off is still undone below. */
+        stage_folder = open_names(NULL, from, TRUE, NULL, &stage_absent);
     }
     if (wait_pid) {
         /* VLC gone, then the program that updates it; VLC again, as the user */

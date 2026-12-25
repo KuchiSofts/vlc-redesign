@@ -279,12 +279,15 @@ def run(folder):
     # (and a link on the way to it: "via" leads back to the folder the stage is in)
     subprocess.run(['cmd', '/c', 'mklink', '/J', os.path.join(root, c.name, 'via'), os.path.join(root, c.name)],
                    capture_output=True, check=True)
-    for stage in ('stage', '\\\\localhost\\nothing\\stage', '\\\\?\\' + c.stage,
-                  os.path.join(root, c.name, 'link'), os.path.join(root, c.name, 'via', 'stage')):
+    for stage in ('stage', '\\\\localhost\\nothing\\stage', '\\\\?\\' + c.stage):
         code = c.run(stage=stage)
         check(c, 'refused: %s (exit %d)' % (stage.replace(root, '...'), code), code == 2)
     check(c, 'the copy is as it was', c.files() == {**c.old, **c.extra}
           and not os.path.exists(os.path.join(c.app, '.update')))
+    # (a link: nothing of it is read, and the run goes on to undo one that was cut off)
+    for stage in (os.path.join(root, c.name, 'link'), os.path.join(root, c.name, 'via', 'stage')):
+        untouched(c, c.run(stage=stage))
+        check(c, 'it says the folder is not a plain one', 'is not a plain folder' in c.log())
 
     # the stage is gone when the program comes to it
     c = new('stage-gone')
@@ -327,8 +330,9 @@ def run(folder):
     code = c.run()
     check(c, 'applied (exit %d)' % code, code == 0)
     check(c, 'the copy is the release, the old plugin gone', c.files() == expected)
-    for name, data in (('removed-list-not-text', b'plugins/old/libold_plugin.dll\n\xff\n'),
-                       ('removed-list-with-0', b'plugins/old/libold_plugin.dll\n\0\n'), ('removed-list-folder', None)):
+    for name, data, says in (('removed-list-not-text', b'plugins/old/libold_plugin.dll\n\xff\n', 'is not text'),
+                             ('removed-list-with-0', b'plugins/old/libold_plugin.dll\n\0\n', "can't be read"),
+                             ('removed-list-folder', None, "can't be read")):
         c = new(name)
         c.publish()
         os.remove(os.path.join(c.stage, 'removed.txt'))
@@ -337,6 +341,8 @@ def run(folder):
         else:
             write(os.path.join(c.stage, 'removed.txt'), data)
         untouched(c, c.run())
+        check(c, 'it says why: removed.txt %s' % says,
+              'removed.txt ' + says in c.log() and 'more than' not in c.log() and 'too long' not in c.log())
 
     # the update replaces this program itself, while it runs from that file
     c = new('own-file')
@@ -358,6 +364,22 @@ def run(folder):
     check(c, 'refused (exit %d)' % code, code == 2)
     check(c, 'the copy is as it was, nothing written through the link',
           c.files() == {**c.old, **c.extra} and not os.listdir(os.path.join(root, c.name, 'elsewhere')))
+
+    # the stage is the folder that was opened: its path leads elsewhere while the program waits for VLC
+    c = new('stage-swapped')
+    c.publish()
+    other = subprocess.Popen(['ping', '-n', '6', '127.0.0.1'], stdout=subprocess.DEVNULL)
+    taking = subprocess.Popen([os.path.join(c.app, 'vlc-redesign-update.exe'), '--from', c.stage,
+                               '--version', c.version, '--pid', str(other.pid)])
+    time.sleep(1.5)
+    os.rename(c.stage, c.stage + '-real')
+    os.makedirs(os.path.join(root, c.name, 'empty'))
+    subprocess.run(['cmd', '/c', 'mklink', '/J', c.stage, os.path.join(root, c.name, 'empty')],
+                   capture_output=True, check=True)
+    check(c, 'the path was changed while the program still waited', other.poll() is None and taking.poll() is None)
+    code = taking.wait(timeout=120)
+    check(c, 'applied (exit %d)' % code, code == 0)
+    check(c, 'the copy is the release: what was read is the folder that was opened', c.files() == expected)
 
     # a folder of the stage that is a link, with the right files behind it
     c = new('stage-folder-link')

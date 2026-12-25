@@ -60,7 +60,16 @@ Widgets.IconToolButton {
 
     // Events
 
-    onClicked: popup.visible ? popup.close() : popup.open()
+    property int _popupFocusReason: Qt.OtherFocusReason
+
+    onClicked: {
+        if (popup.visible) {
+            popup.close()
+        } else {
+            _popupFocusReason = focusReason
+            popup.open()
+        }
+    }
 
     // Children
 
@@ -98,7 +107,17 @@ Widgets.IconToolButton {
         onClosed: {
             control.requestLockUnlockAutoHide(false)
 
-            control.forceActiveFocus()
+            // (not Helpers.enforceFocus: it writes "focus", and the binding the bar
+            // put on it (ControlRepeater) was gone: a button hidden or disabled
+            // later still took the keyboard)
+            if (control.enabled && control.visible) {
+                control.forceActiveFocus(control._popupFocusReason)
+                control.focusReason = control._popupFocusReason
+            } else {
+                // (it went away while its popup was open, the media changed:
+                // the bar gives the keyboard to a control beside it)
+                control.parent?.forceActiveFocus(control._popupFocusReason)
+            }
 
             control.menuOpened(null)
         }

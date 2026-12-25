@@ -76,6 +76,8 @@ RedesignIconButton {
 
     // Events
 
+    property int _popupFocusReason: Qt.OtherFocusReason
+
     onClicked: {
         // the menu is built the first time it opens
         menuLoader.active = true
@@ -92,6 +94,7 @@ RedesignIconButton {
         menu.x = Math.max(0, Math.min(root._parentItem.width - menu.width,
                                       position.x + root.width - menu.width))
         menu.y = Math.max(0, root._parentItem.positionSliderY - menu.height)
+        _popupFocusReason = focusReason
         menu.open()
     }
 
@@ -124,7 +127,17 @@ RedesignIconButton {
             onClosed: {
                 root._menuClosedAt = Date.now()
                 root.requestLockUnlockAutoHide(false)
-                root.forceActiveFocus()
+                // (not Helpers.enforceFocus: it writes "focus", and the binding the bar
+                // put on it (ControlRepeater) was gone: a button hidden or disabled
+                // later still took the keyboard)
+                if (root.enabled && root.visible) {
+                    root.forceActiveFocus(root._popupFocusReason)
+                    root.focusReason = root._popupFocusReason
+                } else {
+                    // (it went away while its menu was open, the media changed:
+                    // the bar gives the keyboard to a control beside it)
+                    root.parent?.forceActiveFocus(root._popupFocusReason)
+                }
                 root.menuOpened(null)
             }
         }

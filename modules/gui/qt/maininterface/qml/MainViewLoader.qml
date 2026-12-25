@@ -276,6 +276,13 @@ Loader {
         value: root.height
     }
 
+    // (the loader is as wide as the label: the room for its text is the view's)
+    Binding {
+        target: emptyLabelLoader.item as Widgets.EmptyLabel
+        property: "widthLimit"
+        value: root.width
+    }
+
     // Keep focus in the visible view when the loader is focused.
     Binding {
         target: emptyLabelLoader.item ? emptyLabelLoader : root.currentItem

@@ -43,8 +43,7 @@ EmptyLabel {
         anchors.horizontalCenter: parent.horizontalCenter
 
         // a longer hint (a translation) on more lines, within the view
-        // (the room is the pane's: the column it sits in is only as wide as what it holds)
-        width: root.availableWidth > 0 ? Math.min(implicitWidth, root.availableWidth) : implicitWidth
+        width: root.textRoom > 0 ? Math.min(implicitWidth, root.textRoom) : implicitWidth
         wrapMode: Text.Wrap
 
         horizontalAlignment: Text.AlignHCenter

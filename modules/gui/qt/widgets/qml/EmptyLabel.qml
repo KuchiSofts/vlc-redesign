@@ -28,6 +28,11 @@ T.Pane {
 
     // Properties
     property real heightLimit: parent?.height ?? Number.MAX_VALUE
+    // The room for a text: the view's width. This pane is only as wide as
+    // what it holds, so by its own width a text that was short once would
+    // stay as narrow when a longer one follows it.
+    property real widthLimit: parent?.width ?? Number.MAX_VALUE
+    readonly property real textRoom: widthLimit - leftPadding - rightPadding
     property bool compact: heightLimit < Math.max(implicitBackgroundHeight + topInset + bottomInset,
                                                   (_placeholder ? icon.height : cover.height) + spacing
                                                   + column.implicitHeight
@@ -124,8 +129,7 @@ T.Pane {
                 anchors.horizontalCenter: parent.horizontalCenter
 
                 // a longer text (a translation) on more lines, within the view
-                // (the room is the pane's: this column is only as wide as what it holds)
-                width: root.availableWidth > 0 ? Math.min(implicitWidth, root.availableWidth) : implicitWidth
+                width: root.textRoom > 0 ? Math.min(implicitWidth, root.textRoom) : implicitWidth
                 wrapMode: Text.Wrap
 
                 focus: false

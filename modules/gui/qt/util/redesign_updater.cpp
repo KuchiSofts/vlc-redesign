@@ -1024,8 +1024,6 @@ RedesignUpdater::RedesignUpdater(qt_intf_t *intf, QObject *parent)
     }
 }
 
-// A few seconds after the start, unless the user is yet to say whether VLC
-// may check (a new profile: the first-run setup asks)
 // The releases were not asked in the last 20 hours
 bool RedesignUpdater::checkDue() const
 {
@@ -1036,6 +1034,8 @@ bool RedesignUpdater::checkDue() const
     return !last.isValid() || since < 0 || since > 20 * 3600;
 }
 
+// A few seconds after the start, unless the user is yet to say whether VLC
+// may check (a new profile: the first-run setup asks)
 void RedesignUpdater::scheduleStartupCheck()
 {
     if (automaticCheck() && httpRequestSupported()

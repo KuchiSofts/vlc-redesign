@@ -42,7 +42,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   newer. It writes nothing in the user's folder and never opens VLC with those rights, whatever it is told: a second
   run with the user's own rights does. The update waits in `%LOCALAPPDATA%\VLC Redesign\update` (a folder of this
   PC, with no link on the way to it). Before one that has waited a week for its restart is offered again, the
-  releases are looked at: a newer version takes its place, the same one is offered as it is.
+  releases are looked at, once a day at most: another version takes its place, the same one is offered as it is.
 - The update helper with rights that were asked for takes in only that update, for a copy under Program Files.
   It opens the user's folder one name at a time, each as itself, so a link is never followed, and a run does one
   job: taking in, waiting to open VLC Redesign again, or the plugin cache. The interface asks the same rules

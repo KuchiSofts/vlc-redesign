@@ -338,7 +338,7 @@ that is not an administrator, starts at *is available*:
   list, and refuses a version that is not newer. Answer **No** and VLC Redesign stays open with the update ready.
   When you only close VLC Redesign, nothing is asked and nothing changes: the card is there at the next start.
   **Skip** on that card gives the version up and removes what was prepared. Before an update that has waited a
-  week is offered again, the releases are looked at: a newer version takes its place. On an account that is not an
+  week is offered again, the releases are looked at, once a day at most: another version takes its place. On an account that is not an
   administrator nothing is downloaded by itself: the card offers **Update now** first, because **Restart now**
   then needs an administrator's password. A copy installed for everyone in another folder that your account can't
   write, and VLC Redesign started as administrator, take the installer.

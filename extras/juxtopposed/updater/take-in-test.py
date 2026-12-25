@@ -286,8 +286,17 @@ def run(folder):
           and not os.path.exists(os.path.join(c.app, '.update')))
     # (a link: nothing of it is read, and the run goes on to undo one that was cut off)
     for stage in (os.path.join(root, c.name, 'link'), os.path.join(root, c.name, 'via', 'stage')):
+        shutil.rmtree(os.path.join(c.app, '.update'), ignore_errors=True)
         untouched(c, c.run(stage=stage))
         check(c, 'it says the folder is not a plain one', 'is not a plain folder' in c.log())
+    # (the run before was cut off after it added a file: undone, though the stage is a link now)
+    shutil.rmtree(os.path.join(c.app, '.update'), ignore_errors=True)
+    write(os.path.join(c.app, '.update', 'applying.txt'), b'0\tnew.dll\n')
+    write(os.path.join(c.app, 'new.dll'), b'a file the run that was cut off added')
+    code = c.run(stage=os.path.join(root, c.name, 'link'))
+    check(c, 'a cut-off run with a link for a stage: undone, nothing taken in (exit %d)' % code,
+          code == 1 and c.files() == {**c.old, **c.extra} and 'cut off in the middle: 1 files put back' in c.log()
+          and not os.path.exists(os.path.join(c.app, '.update', 'applying.txt')))
 
     # the stage is gone when the program comes to it
     c = new('stage-gone')
@@ -368,11 +377,23 @@ def run(folder):
     # the stage is the folder that was opened: its path leads elsewhere while the program waits for VLC
     c = new('stage-swapped')
     c.publish()
-    other = subprocess.Popen(['ping', '-n', '6', '127.0.0.1'], stdout=subprocess.DEVNULL)
+    other = subprocess.Popen(['ping', '-n', '15', '127.0.0.1'], stdout=subprocess.DEVNULL)
     taking = subprocess.Popen([os.path.join(c.app, 'vlc-redesign-update.exe'), '--from', c.stage,
                                '--version', c.version, '--pid', str(other.pid)])
-    time.sleep(1.5)
-    os.rename(c.stage, c.stage + '-real')
+    # (its first line in the log comes after the stage is opened, before it waits)
+    for _ in range(80):
+        if 'update to' in c.log():
+            break
+        time.sleep(0.1)
+    # (a virus scanner may still hold a file that was just written)
+    for left in range(30, -1, -1):
+        try:
+            os.rename(c.stage, c.stage + '-real')
+            break
+        except PermissionError:
+            if not left:
+                raise
+            time.sleep(0.1)
     os.makedirs(os.path.join(root, c.name, 'empty'))
     subprocess.run(['cmd', '/c', 'mklink', '/J', c.stage, os.path.join(root, c.name, 'empty')],
                    capture_output=True, check=True)

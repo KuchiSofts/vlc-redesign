@@ -136,7 +136,8 @@ Thank you to everyone who tested, reported and translated:
   - [@azeriboy23](https://github.com/azeriboy23): the services that had no way in from the library's Network page
     ([#309](https://github.com/KuchiSofts/vlc-redesign/issues/309)).
   - [@aussaili-stack](https://github.com/aussaili-stack): the video area of the Mac app that stayed white
-    ([#364](https://github.com/KuchiSofts/vlc-redesign/issues/364)), internet radio on Android
+    ([#364](https://github.com/KuchiSofts/vlc-redesign/issues/364)), internet radio on Android and the crash of the
+    *Open* window with the file browser inside it
     ([#381](https://github.com/KuchiSofts/vlc-redesign/discussions/381)).
   - [@thisisxhardik](https://github.com/thisisxhardik): each full-screen bar only at its own edge
     ([#388](https://github.com/KuchiSofts/vlc-redesign/discussions/388)).

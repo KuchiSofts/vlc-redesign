@@ -53,6 +53,7 @@
 # include <softpub.h>
 # include "util/redesign_update_key.h"
 # include "util/redesign_update_verify.h"
+# include "util/redesign_update_rights.h"
 #elif defined(__linux__)
 # include <cstdio>
 # include "util/redesign_linux_package.hpp"
@@ -508,20 +509,14 @@ QString publisherMismatch(const QString &path)
 }
 
 #ifdef _WIN32
-// The rights this copy runs with were asked for (the consent prompt, another
-// account's password), as the update helper tells it (asked_rights): its
-// plain update is then refused
+// The rights this copy runs with were asked for (Windows' question, another
+// account's name and password), by the rule the update helper has too
+// (redesign_update_rights.h). The helper does no update for such a run: the
+// installer then. (Asked once: the rights of a run don't change.)
 bool askedRights()
 {
-    HANDLE token = nullptr;
-    TOKEN_ELEVATION_TYPE type = TokenElevationTypeDefault;
-    DWORD size = 0;
-    if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token))
-        return false;
-    if (!GetTokenInformation(token, TokenElevationType, &type, sizeof(type), &size))
-        type = TokenElevationTypeDefault;
-    CloseHandle(token);
-    return type == TokenElevationTypeFull;
+    static const bool asked = vlc_redesign_asked_rights();
+    return asked;
 }
 
 // Setup installed this folder for everyone: by the text the registry has,
@@ -537,13 +532,27 @@ bool installedForEveryone(const QString &dir)
 }
 
 // Where a small update is staged for a copy the user can't write: the user's
-// own folder, on this PC only. The helper trusts nothing in it.
+// own folder, on this PC only (AppData\Local: megabytes of programs don't
+// belong in the profile a network carries from PC to PC). The helper trusts
+// nothing in it.
 QString userWorkDir()
 {
     char *dir = config_GetUserDir(VLC_CACHE_DIR);
-    const QString path = dir ? QDir(QString::fromUtf8(dir)).filePath(QStringLiteral("update")) : QString();
+    const QString profile = dir ? QDir::fromNativeSeparators(QString::fromUtf8(dir)) : QString();
     free(dir);
-    return path;
+    // (a portable profile keeps everything beside the program)
+    if (profile.startsWith(QCoreApplication::applicationDirPath() + QLatin1Char('/'), Qt::CaseInsensitive))
+        return QDir(profile).filePath(QStringLiteral("update"));
+    const QString local = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    return profile.isEmpty() || local.isEmpty() ? QString() : local + QStringLiteral("/VLC Redesign/update");
+}
+
+// What proves a stage in the user's folder, and its lists (stageFinish)
+void removeProof(const QString &work)
+{
+    for (const char *name : { "/SHA256SUMS.txt", "/SHA256SUMS.txt.sig", "/files.txt", "/manifest.txt",
+                              "/removed.txt" })
+        QFile::remove(work + QLatin1String(name));
 }
 #endif
 
@@ -966,6 +975,10 @@ RedesignUpdater::RedesignUpdater(qt_intf_t *intf, QObject *parent)
         // for days, one that started without a connection): the releases are
         // still asked once a day, or again after a check that got no answer
         m_startupTimer.start(3600 * 1000);
+        // (the switch of Settings, turned off since VLC started: nothing more
+        // is asked, nothing downloaded)
+        if (!automaticCheck())
+            return;
         const bool quiet = m_state == Idle || m_state == UpToDate || (m_state == Failed && !m_manual);
         if (!quiet || m_verifyingStaged || m_aboutOpen)
             return;
@@ -973,8 +986,11 @@ RedesignUpdater::RedesignUpdater(qt_intf_t *intf, QObject *parent)
             m_intf->mainSettings->value(keyLastCheck).toString(), Qt::ISODate);
         // (a last check in the future: the clock was wrong then)
         const qint64 since = last.secsTo(QDateTime::currentDateTimeUtc());
-        if (m_stageDropped || !last.isValid() || since < 0 || since > 20 * 3600)
+        if (m_stageDropped || !last.isValid() || since < 0 || since > 20 * 3600) {
+            // (a stage dropped at this start is asked about once)
+            m_stageDropped = false;
             check(false);
+        }
     });
     connect(qApp, &QCoreApplication::aboutToQuit, this, &RedesignUpdater::applyOnExit);
     runInBackground(this, []() {
@@ -1262,9 +1278,16 @@ bool RedesignUpdater::takenIn() const
 {
 #ifdef _WIN32
     if (m_takenIn < 0) {
-        m_takenIn = (!appFolderWritable() || askedRights()) && installedForEveryone(appDir())
+        // As the helper takes one in (vlc-redesign-update.c): for the copy
+        // Setup installed for everyone under Program Files, from a folder on
+        // a disk of this PC with no link on the way. Never a copy that runs
+        // with rights that were asked for: the helper would not open VLC
+        // again with them.
+        const QString work = QDir::toNativeSeparators(userWorkDir());
+        m_takenIn = !askedRights() && !appFolderWritable() && installedForEveryone(appDir())
+                    && vlc_redesign_under_program_files(qUtf16Printable(QDir::toNativeSeparators(appDir())))
                     && QFileInfo::exists(appDir() + QStringLiteral("/vlc-redesign-update.exe"))
-                    && !userWorkDir().isEmpty() ? 1 : 0;
+                    && !work.isEmpty() && vlc_redesign_local_folder(qUtf16Printable(work)) ? 1 : 0;
 #if !defined(NDEBUG) && defined(VLC_REDESIGN_UPDATE_TEST_SERVER)
         // for testing it on a copy the user can write, with the user's own
         // rights: only in a build made for it, never a release
@@ -1566,9 +1589,19 @@ void RedesignUpdater::onRelease(int status, const QByteArray &body)
     // A small update the automatic check found starts by itself (the switch
     // of Settings turns both off): downloaded and prepared in the
     // background, its progress in the banner, and the user is asked only to
-    // restart. Not the installer (a hundred MB), nor a version the user skipped.
-    if (m_state == Available && !m_manual && smallUpdate()
-        && m_latestVersion != m_intf->mainSettings->value(keySkipped).toString()) {
+    // restart. Not the installer (a hundred MB), nor a way of small updates
+    // that weighs more than it, nor a version the user skipped.
+    bool byItself = m_state == Available && !m_manual && smallUpdate()
+                    && (m_installerSize <= 0 || m_deltaSize <= m_installerSize)
+                    && m_latestVersion != m_intf->mainSettings->value(keySkipped).toString();
+#ifdef _WIN32
+    // (a copy in Program Files: when "Restart now" is a question the user
+    // answers alone. An account that needs an administrator's name and
+    // password for it is asked before anything is downloaded.)
+    if (takenIn() && !vlc_redesign_rights_one_click())
+        byItself = false;
+#endif
+    if (byItself) {
         m_unasked = true;
         startInstall();
     }
@@ -1702,7 +1735,18 @@ void RedesignUpdater::openReleasePage()
 
 void RedesignUpdater::skipThisVersion()
 {
+    // (nor while Windows asks for the rights, or once the helper has them)
+    if (m_askingRights || m_helperStarted)
+        return;
     m_intf->mainSettings->setValue(keySkipped, m_latestVersion);
+    // An update that waits for "Restart now" (a copy in Program Files, where
+    // closing VLC applies nothing): given up, its stage goes, and the
+    // releases are looked at as before
+    if (m_state == Ready && takenIn()) {
+        dropStage(workDir());
+        m_error.clear();
+        m_state = Idle;
+    }
     m_dismissed = true;
     emit stateChanged();
 }
@@ -1720,6 +1764,7 @@ void RedesignUpdater::dismiss()
             m_cancel();
         m_cancel = {};
         setProgress(0);
+        m_unasked = false;
         m_state = Available;
     }
     m_dismissed = true;
@@ -2157,55 +2202,67 @@ QString RedesignUpdater::stageFinish(const QString &dir, const QString &work, co
     return {};
 }
 
+// A stage is moved aside at once (a rename), then removed on a worker with
+// any other one moved aside before: an update prepared in this session
+// meanwhile writes a new "staged" of its own. (No stage named: the ones moved
+// aside before only.)
+void RedesignUpdater::removeStaleStage(const QString &work, const QString &stage)
+{
+    // (a file of the stage held open, an antivirus reading it: the
+    // rename fails. The stage is then removed where it is, as before,
+    // on the worker too: what is held stays for the next start)
+    QString held;
+    if (!stage.isEmpty()
+        && !QDir().rename(stage, stage + QStringLiteral(".old-")
+                                 + QString::number(QDateTime::currentMSecsSinceEpoch())))
+        held = stage;
+    runInBackground(this, [work, held]() {
+        QThread::currentThread()->setPriority(QThread::LowPriority);
+        // A link or a junction of that name is not a stage of ours: it
+        // goes as the link, never what it leads to, and so does a link
+        // inside a stage (removeTree)
+        const auto remove = [](const QFileInfo &entry) {
+            if (isLink(entry) || entry.isDir())
+                removeTree(entry.filePath());
+        };
+        const QFileInfoList old = QDir(work).entryInfoList({ QStringLiteral("staged.old-*") },
+                                                           QDir::Dirs | QDir::NoDotAndDotDot | QDir::Hidden);
+        for (const QFileInfo &entry : old)
+            remove(entry);
+        if (!held.isEmpty())
+            remove(QFileInfo(held));
+    });
+}
+
+// A stage that is not used any more goes whole. (The helper removes what
+// it was given in the application's folder; it writes nothing in the
+// user's, where the stage of an update it takes in is.)
+void RedesignUpdater::dropStage(const QString &work)
+{
+    QFile::remove(work + QStringLiteral("/ready.txt"));
+    removeStaleStage(work, work + QStringLiteral("/staged"));
+#ifdef _WIN32
+    if (takenIn())
+        removeProof(work);
+#endif
+}
+
 // An update staged by an earlier session (closed before it could be put in
 // place, or a file was held): it is applied when VLC closes this time
 void RedesignUpdater::findStagedUpdate()
 {
-    // A stage is moved aside at once (a rename), then removed on a worker
-    // with any other one moved aside before: an update prepared in this
-    // session meanwhile writes a new "staged" of its own
+#ifdef _WIN32
+    // A run with rights that were asked for leaves every stage as it is, for
+    // the next run of the user's own: it takes the installer (smallUpdate),
+    // and neither folder is one to write or delete in with such rights
+    if (askedRights())
+        return;
+#endif
     // (two folders when the helper takes the update in: the stage is in the
     // user's, what the helper writes is in the application's)
     const QString work = workDir();
     const QString state = appDir() + QStringLiteral("/.update");
-    const auto removeStaleStage = [this, work](const QString &stage) {
-        // (a file of the stage held open, an antivirus reading it: the
-        // rename fails. The stage is then removed where it is, as before,
-        // on the worker too: what is held stays for the next start)
-        QString held;
-        if (!stage.isEmpty()
-            && !QDir().rename(stage, stage + QStringLiteral(".old-")
-                                     + QString::number(QDateTime::currentMSecsSinceEpoch())))
-            held = stage;
-        runInBackground(this, [work, held]() {
-            QThread::currentThread()->setPriority(QThread::LowPriority);
-            // A link or a junction of that name is not a stage of ours: it
-            // goes as the link, never what it leads to, and so does a link
-            // inside a stage (removeTree)
-            const auto remove = [](const QFileInfo &entry) {
-                if (isLink(entry) || entry.isDir())
-                    removeTree(entry.filePath());
-            };
-            const QFileInfoList old = QDir(work).entryInfoList({ QStringLiteral("staged.old-*") },
-                                                               QDir::Dirs | QDir::NoDotAndDotDot | QDir::Hidden);
-            for (const QFileInfo &entry : old)
-                remove(entry);
-            if (!held.isEmpty())
-                remove(QFileInfo(held));
-        });
-    };
     QFile ready(work + QStringLiteral("/ready.txt"));
-    // A stage that is not used any more goes whole. (The helper removes what
-    // it was given in the application's folder; it writes nothing in the
-    // user's, where the stage of an update it takes in is.)
-    const auto dropStage = [this, work, &ready, removeStaleStage]() {
-        ready.remove();
-        removeStaleStage(work + QStringLiteral("/staged"));
-        if (takenIn())
-            for (const char *name : { "/SHA256SUMS.txt", "/SHA256SUMS.txt.sig", "/files.txt", "/manifest.txt",
-                                      "/removed.txt" })
-                QFile::remove(work + QLatin1String(name));
-    };
 #ifdef _WIN32
     // The helper's journal of a run cut off in the middle (a power cut,
     // Windows shutting down while it ran): VLC may be half old, half new,
@@ -2259,7 +2316,7 @@ void RedesignUpdater::findStagedUpdate()
         const QFileInfo staged(work + QStringLiteral("/staged"));
         // (and the ones a session quit before removing)
         const bool stale = staged.isDir() && staged.lastModified().secsTo(QDateTime::currentDateTime()) > 3600;
-        removeStaleStage(stale ? staged.filePath() : QString());
+        removeStaleStage(work, stale ? staged.filePath() : QString());
         return;
     }
     const QString version = QString::fromUtf8(ready.readAll()).trimmed();
@@ -2270,10 +2327,23 @@ void RedesignUpdater::findStagedUpdate()
     if (!version.isEmpty() && version == m_failedVersion
         && !QFileInfo::exists(state + QStringLiteral("/restore.txt"))) {
         msg_Warn(m_intf, "the small update to %s could not be put in place: not tried again", qtu(version));
-        dropStage();
+        dropStage(work);
         m_stageDropped = true;
         return;
     }
+#ifdef _WIN32
+    // One that waits for "Restart now" (closing VLC applies nothing to a copy
+    // in Program Files) and has waited a week: a newer version may be out,
+    // and this one would hold it back. Dropped, and the releases looked at
+    // soon: the newest is prepared again.
+    if (takenIn() && !QFileInfo::exists(state + QStringLiteral("/applying.txt"))
+        && QFileInfo(ready).lastModified().daysTo(QDateTime::currentDateTime()) >= 7) {
+        msg_Dbg(m_intf, "the update to %s has waited a week for its restart: looked for again", qtu(version));
+        dropStage(work);
+        m_stageDropped = true;
+        return;
+    }
+#endif
     if (!version.isEmpty() && versionLess(currentVersion(), version)) {
 #ifdef _WIN32
         // Its programs checked again before it may be put in place (they
@@ -2320,7 +2390,7 @@ void RedesignUpdater::findStagedUpdate()
 #endif
     } else {
         // applied already, or older than this version
-        dropStage();
+        dropStage(work);
     }
 }
 
@@ -2753,6 +2823,11 @@ void RedesignUpdater::restartNow()
     // (the line of an earlier press goes: the restart begins)
     if (!m_error.isEmpty())
         setState(Ready);
+    // the user asked for it: what stops it is shown, also for an update
+    // that was prepared by itself
+    m_manual = true;
+    m_dismissed = false;
+    emit stateChanged();
     if (takenIn()) {
         takeInAndRestart();
         return;
@@ -2793,8 +2868,10 @@ void RedesignUpdater::takeInAndRestart()
     auto asked = std::make_shared<Asked>();
     asked->file = helper.toStdWString();
     asked->folder = dir.toStdWString();
-    asked->parameters = QStringLiteral("--from \"%1\" --version %2 --pid %3")
-                            .arg(work, m_latestVersion).arg(QCoreApplication::applicationPid()).toStdWString();
+    // (put together, not filled in: a folder may have a "%2" in its name)
+    asked->parameters = (QStringLiteral("--from \"") + work + QStringLiteral("\" --version ") + m_latestVersion
+                         + QStringLiteral(" --pid ") + QString::number(QCoreApplication::applicationPid()))
+                            .toStdWString();
     if (const QWindow *window = QGuiApplication::focusWindow())
         asked->window = reinterpret_cast<HWND>(window->winId());
 #if !defined(NDEBUG) && defined(VLC_REDESIGN_UPDATE_TEST_SERVER)
@@ -2852,11 +2929,16 @@ void RedesignUpdater::takeInAndRestart()
         launcher.setArguments(args);
         launcher.setWorkingDirectory(dir);
         noStartFeedback(launcher);
-        if (launcher.startDetached())
+        if (launcher.startDetached()) {
             msg_Dbg(m_intf, "update to %s: taken in once VLC has quit, then VLC opens again", qtu(m_latestVersion));
-        else
+        } else {
             msg_Warn(m_intf, "update to %s: taken in once VLC has quit; VLC will not open again by itself",
                      qtu(m_latestVersion));
+            // (what was noted is for the start that follows the update, not
+            // for the one the user makes some day)
+            m_intf->mainSettings->remove(keyReopen);
+            removeSession();
+        }
         QTimer::singleShot(200, this, []() { THEDP->quit(); });
     });
 #endif

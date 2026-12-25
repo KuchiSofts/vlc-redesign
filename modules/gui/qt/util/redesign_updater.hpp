@@ -207,6 +207,9 @@ private:
     // (vlc-redesign-update.c, --from)
     bool takenIn() const;
     QString workDir() const;
+    // a stage that is not used any more: removed, on a worker
+    void removeStaleStage(const QString &work, const QString &stage);
+    void dropStage(const QString &work);
     void startInstall();
     void withProof(std::function<void()> next);
     void takeInAndRestart();

@@ -200,6 +200,14 @@ Rectangle {
             visible: root.state === RedesignUpdater.Ready
             spacing: VLCStyle.dp(8, VLCStyle.scale)
 
+            // (an update that closing VLC does not apply waits for "Restart
+            // now": it can be given up, as before it was downloaded)
+            Widgets.RedesignButton {
+                visible: !RedesignUpdater.appliesOnExit
+                text: qsTr("Skip")
+                onClicked: RedesignUpdater.skipThisVersion()
+            }
+
             Item { Layout.fillWidth: true }
 
             Widgets.RedesignButton {

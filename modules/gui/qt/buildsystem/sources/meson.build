@@ -337,6 +337,7 @@ qt_plugin_sources = files(
     '../../util/redesign_linux_package.hpp',
     '../../util/redesign_update_key.h',
     '../../util/redesign_update_verify.h',
+    '../../util/redesign_update_rights.h',
     '../../util/redesign_feedback.cpp',
     '../../util/redesign_feedback.hpp',
     '../../util/subtitle_preferences.cpp',

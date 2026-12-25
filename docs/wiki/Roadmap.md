@@ -10,24 +10,22 @@ Status: ✅ done · 🟡 waiting for the reporter · 🔨 in progress · 📋 to
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-24, 0.9.19 started; 0.9.18 published, an update release of the desktop apps: the color of the logo in a theme, on Windows also in the shortcuts and the icons of media files (#397), and a switch for the classic menu bar (#399); Android and the Samsung TV app stay at 0.9.17; 0.9.17 published, a full release: Radio, a page of its own in every app; 0.9.16 published, a full release with Android and the Samsung TV app: logins and tokens stay in the app; the Rust readers in every desktop package (Windows x64 and ARM64, macOS, Linux); VideoLAN's work up to 2026-12-22; 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-25, 0.9.19 published, a full release with Android and the Samsung TV app: updates keep the settings and the folder, an icon of your own, many fixes; 0.9.18 published, an update release of the desktop apps: the color of the logo in a theme, on Windows also in the shortcuts and the icons of media files (#397), and a switch for the classic menu bar (#399); Android and the Samsung TV app stay at 0.9.17; 0.9.17 published, a full release: Radio, a page of its own in every app; 0.9.16 published, a full release with Android and the Samsung TV app: logins and tokens stay in the app; the Rust readers in every desktop package (Windows x64 and ARM64, macOS, Linux); VideoLAN's work up to 2026-12-22; 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
-| **Windows x64** | ✅ released 0.9.18 | ██████████ 100 % | — fixes as the issues bring them |
-| **Windows on ARM64** | ✅ released 0.9.18 | ██████████ 100 % | a run by hand on a real ARM64 PC |
-| **Linux** (x86_64, ARM64) | ✅ released 0.9.18 | ██████████ 100 % | the Flatpak on Flathub |
-| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.18 | ██████████ 100 % | tests on a Mac by hand |
-| **Android** (phones) | ✅ released 0.9.17 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
-| **Android** (tablets) | ✅ released 0.9.17 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
-| **Android TV** | ✅ released 0.9.17 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
-| **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.17 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
+| **Windows x64** | ✅ released 0.9.19 | ██████████ 100 % | — fixes as the issues bring them |
+| **Windows on ARM64** | ✅ released 0.9.19 | ██████████ 100 % | a run by hand on a real ARM64 PC |
+| **Linux** (x86_64, ARM64) | ✅ released 0.9.19 | ██████████ 100 % | the Flatpak on Flathub |
+| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.19 | ██████████ 100 % | tests on a Mac by hand |
+| **Android** (phones) | ✅ released 0.9.19 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
+| **Android** (tablets) | ✅ released 0.9.19 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
+| **Android TV** | ✅ released 0.9.19 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
+| **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.19 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
 | **iPhone, iPad** | 💡 later | ░░░░░░░░░░ 0 % | after Android |
 
-## Next: 0.9.19 and after
+## Next: 0.9.20 and after
 
-- 🔨 0.9.19: updates of every kind of copy keep the settings and the library and stay in the same folder; an icon of
-  your own in the theme editor; the faults found in a check of the whole app (the changelog lists them)
 - ✅ Linux with Hyprland before 0.57: a black picture in full screen (#404) is Hyprland's, fixed there in 0.57;
   the way round it for older ones is in the guide
 - 📋 macOS: with *Play video inside main window* off, the video's own window opened behind the main one on
@@ -35,9 +33,6 @@ Updated as the work moves (last: 2026-12-24, 0.9.19 started; 0.9.18 published, a
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
 - 🟡 VideoLAN's new audio channels (11 commits of 2026-12-19) are held back until three faults found in them
   are fixed upstream: the sound stays as in 0.9.12
-- ✅ More views in the library: small and large cards, and the details of a folder (discussion #300)
-- ✅ The location of the file in the place of its title, an option, off (#406)
-- ✅ A button that saves a downloaded subtitle next to the video (#399)
 - 📋 Reading text out of the picture (OCR), a button for the play bar (discussion #387): asked whether it
   means the text of a paused picture or picture subtitles turned into text
 - 🟡 The readers of other people's data in Rust, one at a time, each compared with the C++ it replaces: the zip

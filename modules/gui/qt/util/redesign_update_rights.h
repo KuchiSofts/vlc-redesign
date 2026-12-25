@@ -133,19 +133,30 @@ static inline BOOL vlc_redesign_under_program_files(const wchar_t *folder)
     return FALSE;
 }
 
-/* A folder on a disk of this PC, named whole (X:\...), with no link on the
- * way to it as far as it exists: a share, or a link that leads to one, would
- * be asked for it in the name of the account that takes the update in. */
-static inline BOOL vlc_redesign_local_folder(const wchar_t *path)
+/* A folder named whole (X:\...) on a disk of this PC: never a share, which
+ * would be asked for it in the name of the account that takes the update in. */
+static inline BOOL vlc_redesign_local_path(const wchar_t *path)
 {
-    wchar_t part[MAX_PATH];
+    wchar_t drive[4];
     const size_t length = wcslen(path);
     if (length < 4 || length >= MAX_PATH || path[1] != L':' || path[2] != L'\\' || wcschr(path, L'/')
         || !((path[0] >= L'A' && path[0] <= L'Z') || (path[0] >= L'a' && path[0] <= L'z')))
         return FALSE;
-    wmemcpy(part, path, 3);
-    part[3] = 0;
-    if (GetDriveTypeW(part) != DRIVE_FIXED)
+    wmemcpy(drive, path, 3);
+    drive[3] = 0;
+    return GetDriveTypeW(drive) == DRIVE_FIXED;
+}
+
+/* Such a folder with no link on the way to it, as far as it exists: a link
+ * may lead to a share. The interface's rule, looked at by path. The helper,
+ * which may have an administrator's rights, asks nothing by path: it opens
+ * each name as itself (open_name of vlc-redesign-update.c), which refuses
+ * the same folders, and a link put there after this look too. */
+static inline BOOL vlc_redesign_local_folder(const wchar_t *path)
+{
+    wchar_t part[MAX_PATH];
+    const size_t length = wcslen(path);
+    if (!vlc_redesign_local_path(path))
         return FALSE;
     for (size_t i = 3; i <= length; ++i) {
         DWORD attributes;

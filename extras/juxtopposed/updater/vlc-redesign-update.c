@@ -1139,7 +1139,7 @@ out:
 
 /* The stage of the user's folder, taken in as the comment above says. False:
  * nothing of it is used. */
-static BOOL take_in(const wchar_t *from, const wchar_t *version)
+static BOOL take_in(const wchar_t *version)
 {
     unsigned target[4], own[4];
     int newer = 0, taken = 0;
@@ -1158,13 +1158,15 @@ static BOOL take_in(const wchar_t *from, const wchar_t *version)
         logf_(L"Windows' SHA-256 can't be used: not applied");
         return FALSE;
     }
-    /* (the user's stage and its folder of files, opened name by name; an
-     * update that only removes files has no such folder) */
-    stage_folder = open_names(NULL, from, TRUE, NULL, &absent);
-    HANDLE user_files = stage_folder == INVALID_HANDLE_VALUE
-                            ? stage_folder : open_names(stage_folder, L"staged", TRUE, NULL, &absent);
-    if (stage_folder == INVALID_HANDLE_VALUE || (user_files == INVALID_HANDLE_VALUE && !absent)) {
-        logf_(L"%ls is not a plain folder of this PC, or a name on the way to it is not: not applied", from);
+    if (stage_folder == INVALID_HANDLE_VALUE) {
+        logf_(L"the update is not there any more: not applied");
+        return FALSE;
+    }
+    /* (the stage's folder of files, a name of the stage that is held open;
+     * an update that only removes files has none) */
+    HANDLE user_files = open_names(stage_folder, L"staged", TRUE, NULL, &absent);
+    if (user_files == INVALID_HANDLE_VALUE && !absent) {
+        logf_(L"the files of the update are not in a plain folder: not applied");
         return FALSE;
     }
     if (!load_list(version))
@@ -1381,13 +1383,13 @@ int wmain(int argc, wchar_t **argv)
     if (from) {
         /* It never opens VLC again, whatever it is told: the run that waits
          * for it does, with the user's own rights. Its version is digits and
-         * dots before anything is written with it, and its stage a folder of
-         * this PC. */
+         * dots before anything is written with it, and its stage a folder
+         * named whole on a disk of this PC. */
         unsigned numbers[4];
         taking_in = TRUE;
         again = FALSE;
         resume = time = NULL;
-        if (!version_numbers(version, numbers) || !vlc_redesign_local_folder(from))
+        if (!version_numbers(version, numbers) || !vlc_redesign_local_path(from))
             return 2;
     }
     /* With rights that were asked for, one thing is done: the signed files of
@@ -1398,6 +1400,17 @@ int wmain(int argc, wchar_t **argv)
     if (vlc_redesign_asked_rights()
         && !((from || cache_only) && installed_for_everyone() && vlc_redesign_under_program_files(app)))
         return 5;
+    if (from) {
+        /* The stage, each name on the way opened as itself (a link there:
+         * refused), and held from here on: what is read later is read from
+         * this folder, whatever is done to its path while this run waits.
+         * (None there: nothing is taken in, but a run that was cut off is
+         * still undone below.) */
+        BOOL absent = FALSE;
+        stage_folder = open_names(NULL, from, TRUE, NULL, &absent);
+        if (stage_folder == INVALID_HANDLE_VALUE && !absent)
+            return 2;
+    }
     if (wait_pid) {
         /* VLC gone, then the program that updates it; VLC again, as the user */
         wait_process(pid);
@@ -1499,7 +1512,7 @@ int wmain(int argc, wchar_t **argv)
     }
 
     static wchar_t *files[MAX_FILES], *removed[MAX_FILES];
-    if (from && !take_in(from, version)) {
+    if (from && !take_in(version)) {
         /* (the installer for this version then, not the same stage again) */
         note_failure(version);
         remove_tree(staged);

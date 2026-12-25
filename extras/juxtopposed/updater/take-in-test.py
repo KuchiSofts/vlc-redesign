@@ -285,6 +285,10 @@ def run(folder):
     check(c, 'the copy is as it was', c.files() == {**c.old, **c.extra}
           and not os.path.exists(os.path.join(c.app, '.update')))
 
+    # the stage is gone when the program comes to it
+    c = new('stage-gone')
+    untouched(c, c.run())
+
     c = new('file-not-listed')
     c.publish()
     write(os.path.join(c.stage, 'staged', 'evil.dll'), b'evil')

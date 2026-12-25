@@ -25,6 +25,14 @@
       that must reach copies whose updater can't follow the way (before
       0.7.0): each one more is a file on the release page.
 
+  python make-delta.py files <package> <version> <dist> [--platform win64|winarm64]
+      Writes <dist>/vlc-redesign-<version>-files.txt (winarm64:
+      vlc-redesign-<version>-winarm64-files.txt): every file of the package,
+      one a line, "<sha256> <size> <path>". SHA256SUMS.txt names it, so the
+      release key signs it. The update helper takes a small update into a
+      copy in Program Files only when every file it leaves there is the one
+      this list names (extras/juxtopposed/updater/vlc-redesign-update.c).
+
 The .vrdelta format (all integers little-endian):
   "VRDELTA1", u32 header length, the header (UTF-8 JSON), then the data.
   Header: {"format": 1, "from", "to", "removed": [path...],
@@ -289,9 +297,32 @@ def deltas(package, version, dist, keep, platform="win64", since=None):
                    version, os.path.join(dist, f'vlc-redesign-{version}{infix}-delta-from-{old}.vrdelta'))
 
 
+def files_list(package, version, dist, platform="win64"):
+    infix = '' if platform == 'win64' else '-' + platform
+    lines = []
+    for rel, path in sorted(package_files(package).items()):
+        with open(path, 'rb') as f:
+            data = f.read()
+        # (the helper reads a line as text: no name it could not)
+        if '\n' in rel or '\r' in rel or rel != rel.strip():
+            sys.exit(f'A file name the list cannot carry: {rel!r}')
+        lines.append(f'{sha256(data)} {len(data)} {rel}\n')
+    if not lines:
+        sys.exit(f'No files in {package}')
+    out_path = os.path.join(dist, f'vlc-redesign-{version}{infix}-files.txt')
+    with open(out_path, 'w', encoding='utf-8', newline='\n') as out:
+        out.writelines(lines)
+    print(f'{os.path.basename(out_path)}: {len(lines)} files')
+
+
 if __name__ == '__main__':
     if len(sys.argv) >= 3 and sys.argv[1] == 'normalize':
         normalize(sys.argv[2])
+    elif len(sys.argv) >= 5 and sys.argv[1] == 'files':
+        platform = sys.argv[sys.argv.index('--platform') + 1] if '--platform' in sys.argv else 'win64'
+        if platform not in ('win64', 'winarm64'):
+            sys.exit(f'Unknown platform {platform} (win64 or winarm64)')
+        files_list(sys.argv[2], sys.argv[3], sys.argv[4], platform)
     elif len(sys.argv) >= 5 and sys.argv[1] == 'deltas':
         keep = int(sys.argv[sys.argv.index('--keep') + 1]) if '--keep' in sys.argv else 1
         platform = sys.argv[sys.argv.index('--platform') + 1] if '--platform' in sys.argv else 'win64'

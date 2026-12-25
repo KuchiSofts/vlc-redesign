@@ -11,9 +11,13 @@
 #                                            (signing/release-key.ps1)
 #   vlc-redesign-<version>-delta-from-<old>.vrdelta  small updates from the
 #                                            3 latest releases whose zip is in -Dist
+#   vlc-redesign-<version>-files.txt        every file of the package with its SHA-256:
+#                                            what the update helper checks a copy in
+#                                            Program Files against (make-delta.py files)
 # -Arch aarch64 makes the Windows on ARM64 files instead (same -Dist):
 #   vlc-redesign-<version>-winarm64.zip, vlc-redesign-<version>-winarm64-setup.exe,
-#   vlc-redesign-<version>-winarm64-delta-from-<old>.vrdelta
+#   vlc-redesign-<version>-winarm64-delta-from-<old>.vrdelta,
+#   vlc-redesign-<version>-winarm64-files.txt
 # from -Package ~\source\vlc-redesign-release-arm64 (volume vlc-winarm64-release).
 # SHA256SUMS.txt lists the files of both architectures of <version> that are
 # in -Dist: make the x64 and the ARM64 ones, then sign the last one written.
@@ -247,9 +251,11 @@ if ($info.ProductName -cne 'VLC Redesign' -or $info.ProductVersion -cne $Version
 }
 
 # The release files of one platform of this version in -Dist: zip, installer,
-# small updates (the x64 small updates have no platform in their name)
+# small updates and the list of the package's files (the x64 ones have no
+# platform in their name)
 function Get-ReleaseFiles([string]$p) {
-    @("vlc-redesign-$Version-$p.zip", "vlc-redesign-$Version-$p-setup.exe" |
+    @("vlc-redesign-$Version-$p.zip", "vlc-redesign-$Version-$p-setup.exe",
+      "vlc-redesign-$Version$($deltaInfix[$p])-files.txt" |
         Where-Object { Test-Path "$Dist\$_" }) +
     @(Get-ChildItem $Dist -Filter "vlc-redesign-$Version$($deltaInfix[$p])-delta-from-*.vrdelta" |
         ForEach-Object { $_.Name })
@@ -273,10 +279,16 @@ foreach ($d in $deltas) {
     if (-not $ok) { throw "The delta from $old doesn't give this release" }
 }
 
+# The list of the package's files: with it the update helper takes a small
+# update into a copy in Program Files (the files as the zip and the installer
+# carry them: after the time stamps are set and the binaries signed)
+& $python "$PSScriptRoot\release\make-delta.py" files $Package $Version $Dist --platform $platform
+if ($LASTEXITCODE) { throw "make-delta files failed ($LASTEXITCODE)" }
+
 # One SHA256SUMS.txt for the release: these files and those of the other
 # architecture of the same version already in -Dist
 $files = @(Get-ReleaseFiles 'win64') + @(Get-ReleaseFiles 'winarm64') + @($sourceName)
-foreach ($f in @("$name.zip", "$name-setup.exe")) {
+foreach ($f in @("$name.zip", "$name-setup.exe", "vlc-redesign-$Version$($deltaInfix[$platform])-files.txt")) {
     if ($f -notin $files) { throw "Missing $f in $Dist" }
 }
 $sums = foreach ($f in $files) {

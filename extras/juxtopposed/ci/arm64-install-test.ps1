@@ -86,6 +86,19 @@ if ($missing) {
 } else {
     Note "ok: the package's $($packaged.Count) files installed"
 }
+# (the same bytes too: the update helper takes a small update into a copy for
+# everyone only when every file it leaves there is the one the release's list
+# names, extras/juxtopposed/updater/vlc-redesign-update.c)
+$changed = @($packaged | Where-Object { $installed -contains $_ } | Where-Object {
+        (Get-FileHash -LiteralPath (Join-Path $Package $_) -Algorithm SHA256).Hash -ne
+        (Get-FileHash -LiteralPath (Join-Path $InstallDir $_) -Algorithm SHA256).Hash
+    })
+if ($changed) {
+    Fail "$($changed.Count) installed files are not the package's, byte for byte"
+    $changed | Select-Object -First 20 | ForEach-Object { Note "  $_" }
+} else {
+    Note "ok: every installed file is the package's, byte for byte"
+}
 if ($extra) { Note "note: installed and not in the package: $($extra -join ', ')" }
 if (Test-Path (Join-Path $InstallDir 'plugins\misc\libiptv_plugin.dll')) { Note 'ok: Live TV add-on installed' }
 else { Fail 'the Live TV add-on was not installed (component "livetv")' }

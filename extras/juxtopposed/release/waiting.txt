@@ -1,0 +1,7 @@
+# What waits for its author, read by release-check.py --release: the one reason
+# a release may go out with an open issue or an unfinished discussion.
+# <repository> <number> <the last message of a user that was read, UTC> <why>
+# A message written later makes the check fail again.
+vlc-redesign 404 2026-12-24T17:16:02Z Hyprland's own fault, fixed in its 0.57: asked to confirm after updating
+vlc-redesign 387 2026-12-22T06:45:35Z OCR: asked which text it should read, and in which language
+vlc-redesign 388 2026-12-23T17:20:34Z released in 0.9.17; the last message is a thank-you

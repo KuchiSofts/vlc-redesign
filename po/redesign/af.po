@@ -9562,13 +9562,10 @@ msgstr ""
 msgid "set the options for qml debugger"
 msgstr "stel die opsies vir die QML-ontfouter"
 
-#: modules/gui/qt/qt.cpp:232
-msgid ""
-"set the options for qml debugger (see http://doc.qt.io/qt-5/qtquick-"
-"debugging.html#starting-applications)"
-msgstr ""
-"stel die opsies vir die QML-ontfouter (sien http://doc.qt.io/qt-5/qtquick-"
-"debugging.html#starting-applications)"
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:450
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:65
+msgid "Show the location of the file instead of its title"
+msgstr "Wys die ligging van die lêer in plaas van sy titel"
 
 #: modules/gui/qt/maininterface/qml/SidebarItems.qml:42
 msgid "Radio"

@@ -12,6 +12,7 @@ T.Control {
     property url iconSource: ""
     property string value: ""
     property string placeholder: ""
+    property int elide: Text.ElideRight
     Theme.palette: VLCStyle.palette
     Theme.colorSet: Theme.ToolButton
     // Figma 2160:8732: as the folder of the top bar, 28 high, the icon (24)
@@ -39,7 +40,7 @@ T.Control {
             text: root.value.length ? root.value : root.placeholder
             width: Math.min(implicitWidth, VLCStyle.dp(240, VLCStyle.scale))
             height: root.availableHeight
-            elide: Text.ElideRight
+            elide: root.elide
             color: VLCStyle.redesign.color(VLCStyle.redesign.textMuted, "#2e2e2e")
             font.family: VLCStyle.redesign.fontFamily
             font.pixelSize: VLCStyle.dp(14, VLCStyle.scale)

@@ -75,8 +75,8 @@ Widgets.ExpandGridView {
     Util.GridSizeHelper {
         id: gridHelper
 
-        basePictureWidth: root.basePictureWidth
-        basePictureHeight: root.basePictureHeight
+        basePictureWidth: VLCStyle.redesign.gridBase(root.basePictureWidth, root._availableContentWidth)
+        basePictureHeight: Math.round(root.basePictureHeight * basePictureWidth / root.basePictureWidth)
 
         availableWidth: root._availableContentWidth
         fixedPictureWidth: root.fixedPictureWidth
@@ -84,7 +84,9 @@ Widgets.ExpandGridView {
         // (fewer cards than a row holds stay the design's size)
         itemCount: root._count
 
-        maxNbItemPerRow: basePictureWidth === basePictureHeight
+        // (smaller cards: as many as fit)
+        maxNbItemPerRow: VLCStyle.redesign.gridScale < 1 ? undefined
+                         : basePictureWidth === basePictureHeight
                          ? VLCStyle.gridView_maxNbItemPerRow_square
                          : VLCStyle.gridView_maxNbItemPerRow_wide
     }

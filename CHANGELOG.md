@@ -17,6 +17,12 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Added
 
+- **The file's location instead of its title:** a switch in Settings > Interface > Window, off at first
+  ([#406](https://github.com/KuchiSofts/vlc-redesign/issues/406)).
+- **Smaller and larger cards in the library:** Small, Medium and Large in the view menu, and *Details* for a folder: one
+  file a row, with its date and size ([discussion #300](https://github.com/KuchiSofts/vlc-redesign/discussions/300)).
+- **Save a downloaded subtitle:** a button in the subtitles menu, offered next to the video under its name
+  ([#399](https://github.com/KuchiSofts/vlc-redesign/issues/399)).
 - **An icon of your own:** *Logo* in the theme editor has eight designs, and a background with its color, shape and size.
   The window, the taskbar and the tray show it, and on Windows the shortcuts and the icons of your media files too. An
   update keeps it.

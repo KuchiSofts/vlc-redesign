@@ -32013,13 +32013,10 @@ msgstr ""
 msgid "set the options for qml debugger"
 msgstr "qml ಡೀಬಗರ್‌ಗಾಗಿ ಆಯ್ಕೆಗಳನ್ನು ಹೊಂದಿಸಿ"
 
-#: modules/gui/qt/qt.cpp:232
-msgid ""
-"set the options for qml debugger (see http://doc.qt.io/qt-5/qtquick-"
-"debugging.html#starting-applications)"
-msgstr ""
-"qml ಡೀಬಗರ್‌ಗಾಗಿ ಆಯ್ಕೆಗಳನ್ನು ಹೊಂದಿಸಿ (http://doc.qt.io/qt-5/qtquick-"
-"debugging.html#starting-applications ನೋಡಿ)"
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:450
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:65
+msgid "Show the location of the file instead of its title"
+msgstr "ಶೀರ್ಷಿಕೆಯ ಬದಲು ಕಡತದ ಸ್ಥಳವನ್ನು ತೋರಿಸಿ"
 
 #: modules/gui/qt/qt.cpp:234
 msgid "Number of days between two update checks"

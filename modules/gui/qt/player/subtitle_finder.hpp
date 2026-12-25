@@ -112,9 +112,12 @@ public:
     static QString externalTitle(const char *trackId);
     // Where it comes from: { kind: "file" (found next to the video), "added"
     // (opened by the user) or "online"; name: of the file, or the release;
-    // provider: the service it was found on; folder: where the file is };
+    // provider: the service it was found on; folder, path: where the file is };
     // empty for the tracks of the media itself and unknown files
     static QVariantMap externalSource(const char *trackId);
+    // "Save File" of the subtitles menu (#399): a copy of a downloaded
+    // subtitle where the user says, offered next to the video under its name
+    Q_INVOKABLE void saveCopy(const QString &path);
     // the local file of an external track (empty when it isn't known)
     static QString externalPath(const char *trackId);
     // a subtitle file added to the media (its MRL as VLC has it)

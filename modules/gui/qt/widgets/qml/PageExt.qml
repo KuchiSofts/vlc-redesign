@@ -42,6 +42,9 @@ T.Page {
     //indicates whether the subview support grid/list mode
     property bool hasGridListMode: _firstChild?.hasGridListMode ?? false
 
+    // the list of the page has a second form, one item a row with its details
+    property bool hasDetailsMode: false
+
     property bool isSearchable: _firstChild?.isSearchable ?? false
 
     property var sortModel: _firstChild?.sortModel ?? null
@@ -185,6 +188,7 @@ T.Page {
             itemCount: root.libraryItemCount
             crumbs: root.libraryCrumbs
             headerAction: root.headerAction
+            hasDetailsMode: root.hasDetailsMode
             onCrumbClicked: (index) => root.libraryCrumbClicked(index)
             sortMenu: root.sortMenu
             search: _searchCtx

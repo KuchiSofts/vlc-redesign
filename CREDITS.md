@@ -144,6 +144,10 @@ Thank you to everyone who tested, reported and translated:
     ([#397](https://github.com/KuchiSofts/vlc-redesign/issues/397)).
   - [@cipricus](https://github.com/cipricus): a switch in Settings for the classic menu bar
     ([#399](https://github.com/KuchiSofts/vlc-redesign/issues/399)).
+  - [@Levi-Stark-17](https://github.com/Levi-Stark-17): the location of the file in the place of its title
+    ([#406](https://github.com/KuchiSofts/vlc-redesign/issues/406)).
+  - [@B3ton](https://github.com/B3ton): more views in the library, sizes under 100%, a click that selects in folders
+    ([#300](https://github.com/KuchiSofts/vlc-redesign/discussions/300)).
   - [@mufleh754](https://github.com/mufleh754): what turns the picture black on Hyprland, and the way round it
     ([#404](https://github.com/KuchiSofts/vlc-redesign/issues/404)).
   - [@fredinGit](https://github.com/fredinGit): a time scale on the seek bar

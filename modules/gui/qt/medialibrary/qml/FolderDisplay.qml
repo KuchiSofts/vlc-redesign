@@ -97,6 +97,9 @@ Widgets.PageExt {
     hasGridListMode: true
 
     readonly property bool _listMode: !MainCtx.gridView
+    // one file a row, with its date and its size (discussion #300)
+    hasDetailsMode: true
+    readonly property bool _details: _listMode && MainCtx.folderDetails
     // (the library's folders: a page of the sidebar, its title as Videos' is)
     libraryCrumbs: _libraryRoots ? null : _crumbs
     onLibraryCrumbClicked: (index) => {
@@ -363,17 +366,21 @@ Widgets.PageExt {
         // rows of 217 (216.75) every 257 (256.75)
         readonly property real margin: VLCStyle.dp(20, VLCStyle.scale)
         // Figma 970:3792: rows of 406 x 32, 10 apart
-        readonly property real rowWidth: VLCStyle.dp(406, VLCStyle.scale)
+        readonly property real rowWidth: root._details ? Math.max(VLCStyle.dp(200, VLCStyle.scale), width - margin)
+                                                       : VLCStyle.dp(406, VLCStyle.scale)
+        // (a narrow page: the names first, then the dates)
+        readonly property bool detailsSize: root._details && rowWidth >= VLCStyle.dp(420, VLCStyle.scale)
+        readonly property bool detailsDate: root._details && rowWidth >= VLCStyle.dp(620, VLCStyle.scale)
         readonly property real rowGap: VLCStyle.dp(10, VLCStyle.scale)
         // (the design's card; the cards of a row grow to end it at the
         // page's margin, by a third at most, as the other grids do)
-        readonly property real baseCardWidth: VLCStyle.dp(316, VLCStyle.scale)
+        readonly property real baseCardWidth: VLCStyle.redesign.gridBase(VLCStyle.dp(316, VLCStyle.scale), width - margin)
         readonly property real cardWidth: Math.max(baseCardWidth,
             Math.min(Math.floor((width - margin + gap) / columns) - gap, Math.round(baseCardWidth * 1.35)))
         // 316 x 9 / 16: 177.75 as Figma lays the rows out (dp() would round)
         readonly property real pictureHeight: cardWidth * 9 / 16
         readonly property real gap: VLCStyle.dp(20, VLCStyle.scale)
-        readonly property int columns: root._listMode
+        readonly property int columns: root._details ? 1 : root._listMode
                                        ? Math.max(1, Math.floor((width - margin + rowGap) / (rowWidth + rowGap)))
                                        : Math.max(1, Math.floor((width - margin + gap) / (baseCardWidth + gap)))
 
@@ -483,6 +490,7 @@ Widgets.PageExt {
             padding: 0
             // (the card draws its own name: the one an assistive tool reads)
             Accessible.name: card.model?.name ?? ""
+            Accessible.description: root._details && card.model ? [card.model.modified, card.model.size].join(" ") : ""
             Accessible.selectable: root._selectOnClick
             Accessible.selected: card.selected
 
@@ -573,11 +581,39 @@ Widgets.PageExt {
                         }
                     }
 
+                    // the date and the size, in columns
+                    Row {
+                        id: rowDetails
+                        anchors.right: parent.right
+                        height: parent.height
+                        spacing: grid.gap
+
+                        Repeater {
+                            model: [grid.detailsDate ? card.model.modified : null, grid.detailsSize ? card.model.size : null]
+                            Text {
+                                required property var modelData
+                                required property int index
+                                visible: modelData !== null
+                                width: VLCStyle.dp(index === 0 ? 160 : 90, VLCStyle.scale)
+                                height: parent.height
+                                textFormat: Text.PlainText
+                                text: modelData ?? ""
+                                horizontalAlignment: Text.AlignRight
+                                verticalAlignment: Text.AlignVCenter
+                                elide: Text.ElideRight
+                                color: VLCStyle.redesign.color("#6B6B6B", "#6b6b6b")
+                                font.family: VLCStyle.redesign.fontFamily
+                                font.pixelSize: VLCStyle.dp(13, VLCStyle.scale)
+                            }
+                        }
+                    }
+
                     Text {
                         id: rowName
                         anchors.left: thumbnail.right
                         anchors.leftMargin: grid.rowGap
-                        anchors.right: parent.right
+                        anchors.right: rowDetails.left
+                        anchors.rightMargin: rowDetails.width > 0 ? grid.gap : 0
                         height: parent.height
                         textFormat: Text.PlainText
                         text: card.model.name

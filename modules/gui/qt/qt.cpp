@@ -265,7 +265,7 @@ static void ShowDialog   ( intf_thread_t *, int, int, intf_dialog_args_t * );
                             "two weeks." )
 
 #define QT_QML_DEBUG_TEXT N_( "set the options for qml debugger" )
-#define QT_QML_DEBUG_LONGTEXT N_( "set the options for qml debugger (see http://doc.qt.io/qt-5/qtquick-debugging.html#starting-applications)" )
+// (see http://doc.qt.io/qt-5/qtquick-debugging.html#starting-applications)
 
 #define UPDATER_DAYS_TEXT N_("Number of days between two update checks")
 
@@ -540,7 +540,7 @@ vlc_module_begin ()
 
 #ifdef QT_QML_DEBUG
     add_string( "qt-qmljsdebugger", NULL,
-                QT_QML_DEBUG_TEXT, QT_QML_DEBUG_LONGTEXT )
+                QT_QML_DEBUG_TEXT, nullptr )
 #endif
 
 #ifdef _WIN32

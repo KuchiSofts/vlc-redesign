@@ -31124,13 +31124,10 @@ msgstr ""
 msgid "set the options for qml debugger"
 msgstr "qml डीबगर के विकल्प सेट करें"
 
-#: modules/gui/qt/qt.cpp:232
-msgid ""
-"set the options for qml debugger (see http://doc.qt.io/qt-5/qtquick-"
-"debugging.html#starting-applications)"
-msgstr ""
-"qml डीबगर के विकल्प सेट करें (देखें http://doc.qt.io/qt-5/qtquick-"
-"debugging.html#starting-applications)"
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:450
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:65
+msgid "Show the location of the file instead of its title"
+msgstr "शीर्षक की जगह फ़ाइल का स्थान दिखाएँ"
 
 #: modules/gui/qt/qt.cpp:234
 msgid "Number of days between two update checks"

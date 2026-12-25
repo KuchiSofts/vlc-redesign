@@ -293,7 +293,8 @@ T.ToolBar {
             // what plays (or is paused); stopped, the app's name again (the
             // player keeps the last media's title after a stop)
             textFormat: Text.PlainText
-            text: (Player.isStarted && Player.title) || "VLC Media Player Redesign" // (a name: not translated)
+            readonly property bool _located: MainCtx.titleLocation && Player.isStarted && Player.location !== ""
+            text: _located ? Player.location : (Player.isStarted && Player.title) || "VLC Media Player Redesign" // (a name: not translated)
             color: VLCStyle.redesign.color(VLCStyle.redesign.textMuted, "#2e2e2e")
             font.family: VLCStyle.redesign.fontFamily
             font.pixelSize: VLCStyle.redesign.fontNormal
@@ -302,7 +303,7 @@ T.ToolBar {
             verticalAlignment: Text.AlignTop
             topPadding: VLCStyle.redesign.textBaseline(Math.round((height - Math.round(1.2109375 * font.pixelSize)) / 2),
                                                        font.pixelSize) - titleMetrics.ascent
-            elide: Text.ElideRight
+            elide: _located ? Text.ElideMiddle : Text.ElideRight
             Accessible.ignored: true
 
             // the whole title when it is cut

@@ -20,6 +20,7 @@
 #include <QFileInfo>
 #include <QHash>
 #include <QRegularExpression>
+#include <QSaveFile>
 #include <QSet>
 #include <QSettings>
 #include <QThread>
@@ -36,6 +37,7 @@
 #include <vlc_player.h>
 #include <vlc_url.h>
 
+#include "dialogs/dialogs_provider.hpp"
 #include "maininterface/mainctx.hpp"
 #include "player/input_models.hpp"
 #include "player/player_controller.hpp"
@@ -271,7 +273,44 @@ QVariantMap SubtitleFinder::externalSource(const char *trackId)
     if (it == sources().constEnd())
         return {};
     return { { QStringLiteral("kind"), it->kind }, { QStringLiteral("name"), it->name },
-             { QStringLiteral("provider"), it->provider }, { QStringLiteral("folder"), it->folder } };
+             { QStringLiteral("provider"), it->provider }, { QStringLiteral("folder"), it->folder },
+             { QStringLiteral("path"), it->path } };
+}
+
+void SubtitleFinder::saveCopy(const QString &path)
+{
+    const QFileInfo from(path);
+    const QUrl media = m_player->getUrl();
+    // (a link has no folder of its own: the last one of the dialogs)
+    QUrl start = m_intf->p_mi->getDialogFilePath();
+    if (media.isLocalFile())
+    {
+        const QFileInfo video(media.toLocalFile());
+        start = QUrl::fromLocalFile(video.absolutePath() + QLatin1Char('/') + video.completeBaseName()
+                                    + QLatin1Char('.') + from.suffix());
+    }
+    QString to = DialogsProvider::getSaveFileName(nullptr, qtr("Save File"), start,
+                                                  QStringLiteral("*.") + from.suffix());
+    if (to.isEmpty())
+        return;
+    // (a name typed without its end: the dialog asked about another file, so
+    // one that is there stays. In a Flatpak the name stays as typed: only the
+    // file chosen may be written, one beside it would be lost)
+    const bool endAdded = QFileInfo(to).suffix().compare(from.suffix(), Qt::CaseInsensitive) != 0
+                          && !QFile::exists(QStringLiteral("/.flatpak-info"));
+    if (endAdded)
+        to += QLatin1Char('.') + from.suffix();
+    if (QFileInfo(to) == from)
+        return;
+    // (a file there is replaced only once the copy is whole; a sandbox may
+    // allow the file chosen and no other beside it: written in place then)
+    QFile source(path);
+    QSaveFile copy(to);
+    copy.setDirectWriteFallback(true);
+    if ((endAdded && QFile::exists(to))
+        || !source.open(QIODevice::ReadOnly) || !copy.open(QIODevice::WriteOnly)
+        || copy.write(source.readAll()) != source.size() || !copy.commit())
+        emit downloadFailed(qtr("The subtitle couldn't be saved."));
 }
 
 QString SubtitleFinder::externalPath(const char *trackId)

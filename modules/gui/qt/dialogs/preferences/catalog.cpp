@@ -40,6 +40,8 @@ static const Option entries[] = {
     {"interface", "qt-titlebar"},
     // the classic menu bar, F10 (issue #399)
     {"interface", "qt-menubar"}, {"interface", "qt-name-in-title"},
+    // the path of the file in the place of its title (issue #406): an option, off
+    {"interface", "qt:redesign/title-location"},
     {"interface", "qt-fullscreen-screennumber"},
     // the window moved by a drag on the video (discussion #285): an option, off
     {"interface", "qt:redesign/video-drag-window"},

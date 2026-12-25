@@ -48,6 +48,7 @@ FocusScope{
     property int sideMargin: 0
 
     property string title
+    property int titleElide: Text.ElideRight
 
     property bool showCSD: false
     // the window's buttons (minimize, maximize, close), shown in fullscreen
@@ -501,6 +502,7 @@ FocusScope{
                                    : (root.showWindowButtons ? csdDecorations.x : root.width)
         visible: root._showCenterText && !root.resumeVisible && !root._titleInBar
         enabled: visible
+        elide: root.titleElide
         text: root.title || (Player.isStarted && Player.name.length ? Player.name : "VLC Media Player Redesign")
         Accessible.name: root.title || text
         Theme.palette: root.Theme.palette
@@ -545,6 +547,7 @@ FocusScope{
         // in line with the cone (on the right in a right to left bar)
         leftPadding: root._mirrored ? VLCStyle.margin_small : root._logoInset
         rightPadding: root._mirrored ? root._logoInset : VLCStyle.margin_small
+        elide: root.titleElide
         text: root.title
         Theme.palette: root.Theme.palette
     }

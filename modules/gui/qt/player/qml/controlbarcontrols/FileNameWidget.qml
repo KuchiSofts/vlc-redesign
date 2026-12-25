@@ -6,11 +6,21 @@
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *****************************************************************************/
+import QtQuick
+
+import VLC.MainInterface
 import VLC.Player
 
 // Figma 2160:8732: the title of the top bar moved into the bar, a text
 MetadataText {
+    id: root
+
+    readonly property bool _located: MainCtx.titleLocation && Player.location !== ""
+    // (the name, at the end, stays)
+    elide: _located ? Text.ElideMiddle : Text.ElideRight
     value: {
+        if (root._located)
+            return Player.location
         if (Player.name)
             return Player.name
         const mrl = Player.url.toString().split(/[?#]/)[0]

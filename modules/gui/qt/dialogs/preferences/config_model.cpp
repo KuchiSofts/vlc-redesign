@@ -447,6 +447,8 @@ const QtSettingOption qtSettingOptions[] = {
       N_("Drag the video with the left mouse button to move the window, as with its title bar. "
          "Clicks and double clicks on the video work as before. To drag inside the video itself "
          "(a 360-degree video), hold Shift. Not in fullscreen.") },
+    // (issue #406: off, the title of the file)
+    { "redesign/title-location", 'b', 0, 0, 0, N_("Show the location of the file instead of its title"), nullptr },
     // (discussion #300: off; the × of the queue's own window empties the
     // queue too. Its name says it all: no help text)
     { "redesign/queue-clear-on-close", 'b', 0, 0, 0, N_("Clear the play queue when its window is closed"), nullptr },

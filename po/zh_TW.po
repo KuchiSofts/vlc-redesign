@@ -31075,13 +31075,10 @@ msgstr "啟用軟體新版本的自動通知。每兩週執行一次。"
 msgid "set the options for qml debugger"
 msgstr "設定 qml 偵錯工具的選項"
 
-#: modules/gui/qt/qt.cpp:232
-msgid ""
-"set the options for qml debugger (see http://doc.qt.io/qt-5/qtquick-"
-"debugging.html#starting-applications)"
-msgstr ""
-"設定 qml 偵錯工具的選項 (請參閱 http://doc.qt.io/qt-5/qtquick-"
-"debugging.html#starting-applications)"
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:450
+#: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:65
+msgid "Show the location of the file instead of its title"
+msgstr "顯示檔案位置而非標題"
 
 #: modules/gui/qt/qt.cpp:234
 msgid "Number of days between two update checks"

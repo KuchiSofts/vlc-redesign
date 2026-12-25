@@ -141,7 +141,7 @@ Newest first. Every change is in the [changelog](CHANGELOG.md).
 - ✅ A button that saves a downloaded subtitle next to the video (#399)
 - ✅ Android: a list of the channels over the video (discussion #381)
 - ✅ The faults found in a check of every app (the changelog lists them)
-- ✅ VideoLAN's master merged up to `11b3fda80d` (2026-12-25)
+- ✅ VideoLAN's master merged up to `e9e73be411` (2026-12-25)
 
 ### 0.9.18 (2026-12-24)
 

@@ -744,6 +744,16 @@ QByteArray failureOf(const HttpResponse &response)
     return QByteArray("HTTP ") + QByteArray::number(response.status);
 }
 
+// The answer says nothing of what was asked for: none came, the server was
+// busy, or it was asked too often (GitHub's 403 with no requests left, as
+// in check). The same request may do later.
+static bool noAnswer(const HttpResponse &response)
+{
+    return !response.error.isEmpty() || response.status == 0 || response.status == 408
+           || response.status == 429 || response.status >= 500
+           || (response.status == 403 && response.header("x-ratelimit-remaining").trimmed() == "0");
+}
+
 // Where an installer (Windows) or a disk image (macOS) is saved before it is
 // run (downloadInstaller)
 QString installerFolder()
@@ -1879,6 +1889,7 @@ void RedesignUpdater::install()
 void RedesignUpdater::startInstall()
 {
     ++m_attempt;
+    m_oldListAsked = false;
     setProgress(0);
 #if defined(_WIN32) || defined(__APPLE__)
     // Other windows of this program are open (New Window): its files cannot
@@ -1956,8 +1967,11 @@ void RedesignUpdater::withChecksum(const QString &assetName, const QString &vers
         if (!response.error.isEmpty() || response.status != 200) {
             msg_Warn(m_intf, "update to %s: its checksums not downloaded: %s", qtu(version),
                      failureOf(response).constData());
-            if (!response.error.isEmpty() || response.status == 0)
-                m_oldListAsked = false; // (no answer: setState)
+            if (noAnswer(response)) {
+                m_oldListAsked = false; // (setState)
+                setState(Failed, qtr("The download failed. Check your connection and try again."));
+                return;
+            }
             setState(Failed, qtr("The update's checksum is missing; download it from the release page instead."));
             return;
         }
@@ -1972,10 +1986,10 @@ void RedesignUpdater::withChecksum(const QString &assetName, const QString &vers
                                      unsignedError](const HttpResponse &signature) {
             if (attempt != m_attempt)
                 return; // cancelled
-            if (!signature.error.isEmpty() || signature.status == 0) {
+            if (noAnswer(signature)) {
                 msg_Warn(m_intf, "update to %s: the signature of its checksums not downloaded: %s", qtu(version),
                          failureOf(signature).constData());
-                m_oldListAsked = false; // (no answer: setState)
+                m_oldListAsked = false; // (setState)
                 setState(Failed, qtr("The download failed. Check your connection and try again."));
                 return;
             }
@@ -2350,8 +2364,8 @@ void RedesignUpdater::withOldList(std::function<void(const QByteArray &)> next)
             if (!response.error.isEmpty() || response.status != 200) {
                 msg_Warn(m_intf, "update: the list of the files of %s not downloaded: %s", qtu(current),
                          failureOf(response).constData());
-                if (!response.error.isEmpty() || response.status == 0)
-                    m_oldListAsked = false; // (no answer: setState)
+                if (noAnswer(response))
+                    m_oldListAsked = false; // (setState)
                 setState(Failed, qtr("The download failed. Check your connection and try again."));
                 return;
             }

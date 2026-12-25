@@ -3456,9 +3456,10 @@ Windows 0.2.6 · Linux soon · macOS soon · Android soon · Samsung TV soon · 
   the list of the version in place says what to remove, the helper is unchanged. Measured on the released zips
   (0.9.19 against nine older versions): 497 of 769 files differ at every release, about 126 of 128.5 MB packed,
   since each binary carries the version; so the whole zip is downloaded (never by itself), and an installed copy
-  keeps Setup (71.6 MB). Both lists are read whole before anything is written (a line with a control character
-  or a backslash stops the update), a stage that failed is removed at once, and a version in place whose list
-  can't be had sends the session to the release page. Written 2026-12-25, not built or run yet.
+  keeps Setup (71.6 MB). Both lists are read whole before any file of the update is written (a line with a
+  control character or a backslash stops the update), a stage that failed is removed at once, and a version in
+  place whose list is missing, unsigned or not the signed one sends the session to the release page (no answer,
+  a busy server: Retry offers the package again). Written 2026-12-25, not built or run yet.
   Left: an installed copy more than fourteen releases behind still takes the installer (its small window); no
   service that would update without the one question (a standing administrator part is the owner's decision).
 - Channels: GitHub first; then winget, Flathub, F-Droid.

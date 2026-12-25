@@ -150,6 +150,10 @@ inline void FileOpenPanel::BuildOldPanel( const QUrl& directory )
     /* Make this QFileDialog a child of tempWidget from the ui. */
     dialogBox = new FileOpenBox( ui.tempWidget, NULL, directory, "" );
 
+    /* Before anything else: with the system's own file dialog (Windows, macOS,
+     * some Linux desktops) Qt makes no widgets, and layout() is null. */
+    dialogBox->setOption( QFileDialog::DontUseNativeDialog );
+
     dialogBox->setFileMode( QFileDialog::ExistingFiles );
     dialogBox->setAcceptMode( QFileDialog::AcceptOpen );
     dialogBox->restoreState(

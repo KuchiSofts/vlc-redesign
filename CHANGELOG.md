@@ -48,6 +48,11 @@ many faults.
 - **Windows: no second copy after an update:** *Update now* in a copy installed for everyone put a new copy beside it,
   for one user. The update now goes into the folder of the copy that asked.
 
+- **No more crash on the *Open* window:** with *Show the file browser inside the open dialog* on, *Open Disc*, *Open
+  Capture Device* and *Open Multiple Files* ended VLC Redesign on macOS and Windows. The report came from
+  [@aussaili-stack](https://github.com/aussaili-stack)
+  ([discussion #381](https://github.com/KuchiSofts/vlc-redesign/discussions/381)).
+
 **Settings and themes**
 
 - *Reset all settings* shows the default theme at once, and a profile that can't be loaded leaves the one you had.

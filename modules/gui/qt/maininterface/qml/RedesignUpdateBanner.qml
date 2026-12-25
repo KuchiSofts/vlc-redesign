@@ -162,7 +162,9 @@ Rectangle {
                     // (what kept "Restart now" from restarting: other windows are open)
                     return RedesignUpdater.errorText.length > 0
                            ? RedesignUpdater.errorText
-                           : qsTr("It takes a few seconds: restart now, or it's done when you close VLC Redesign.")
+                           : RedesignUpdater.appliesOnExit
+                             ? qsTr("It takes a few seconds: restart now, or it's done when you close VLC Redesign.")
+                             : qsTr("VLC Redesign will close, update and open again where you were.")
                 case RedesignUpdater.Failed:
                     return RedesignUpdater.errorText
                 default:

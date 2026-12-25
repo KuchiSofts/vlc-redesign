@@ -59,6 +59,9 @@ class RedesignUpdater : public QObject
     Q_PROPERTY(bool canInstall READ canInstall NOTIFY stateChanged FINAL)
     // the update is a small one, put in place without the installer
     Q_PROPERTY(bool smallUpdate READ smallUpdate NOTIFY stateChanged FINAL)
+    // a ready update is also put in place when VLC only closes (not one
+    // that needs an administrator's rights: asked for at "Restart now")
+    Q_PROPERTY(bool appliesOnExit READ appliesOnExit NOTIFY stateChanged FINAL)
     // bytes to download, 0 when unknown
     Q_PROPERTY(qint64 updateSize READ updateSize NOTIFY stateChanged FINAL)
     // of the download, 0 to 1
@@ -104,6 +107,7 @@ public:
     QString errorText() const { return m_error; }
     bool canInstall() const;
     bool smallUpdate() const;
+    bool appliesOnExit() const;
     qint64 updateSize() const;
     double progress() const { return m_progress; }
     bool manual() const { return m_manual; }

@@ -1249,6 +1249,15 @@ bool RedesignUpdater::smallUpdate() const
              && !m_sumsUrl.isEmpty() && isInstalledCopy());
 }
 
+bool RedesignUpdater::appliesOnExit() const
+{
+#ifdef _WIN32
+    return !takenIn() && !askedRights();
+#else
+    return true;
+#endif
+}
+
 bool RedesignUpdater::takenIn() const
 {
 #ifdef _WIN32
@@ -2186,6 +2195,17 @@ void RedesignUpdater::findStagedUpdate()
         });
     };
     QFile ready(work + QStringLiteral("/ready.txt"));
+    // A stage that is not used any more goes whole. (The helper removes what
+    // it was given in the application's folder; it writes nothing in the
+    // user's, where the stage of an update it takes in is.)
+    const auto dropStage = [this, work, &ready, removeStaleStage]() {
+        ready.remove();
+        removeStaleStage(work + QStringLiteral("/staged"));
+        if (takenIn())
+            for (const char *name : { "/SHA256SUMS.txt", "/SHA256SUMS.txt.sig", "/files.txt", "/manifest.txt",
+                                      "/removed.txt" })
+                QFile::remove(work + QLatin1String(name));
+    };
 #ifdef _WIN32
     // The helper's journal of a run cut off in the middle (a power cut,
     // Windows shutting down while it ran): VLC may be half old, half new,
@@ -2250,8 +2270,7 @@ void RedesignUpdater::findStagedUpdate()
     if (!version.isEmpty() && version == m_failedVersion
         && !QFileInfo::exists(state + QStringLiteral("/restore.txt"))) {
         msg_Warn(m_intf, "the small update to %s could not be put in place: not tried again", qtu(version));
-        ready.remove();
-        removeStaleStage(work + QStringLiteral("/staged"));
+        dropStage();
         m_stageDropped = true;
         return;
     }
@@ -2301,12 +2320,7 @@ void RedesignUpdater::findStagedUpdate()
 #endif
     } else {
         // applied already, or older than this version
-        ready.remove();
-        removeStaleStage(work + QStringLiteral("/staged"));
-        // (what the helper took it in with, in the user's folder)
-        for (const char *name : { "/SHA256SUMS.txt", "/SHA256SUMS.txt.sig", "/files.txt" })
-            if (takenIn())
-                QFile::remove(work + QLatin1String(name));
+        dropStage();
     }
 }
 

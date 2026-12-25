@@ -23,11 +23,17 @@ import VLC.Style
 import VLC.Util
 import VLC.Widgets as Widgets
 
-T.Control {
+T.Pane {
     id: root
 
     // Properties
-    padding: VLCStyle.margin_normal
+    property real heightLimit: parent?.height ?? Number.MAX_VALUE
+    property bool compact: heightLimit < Math.max(implicitBackgroundHeight + topInset + bottomInset,
+                                                  (_placeholder ? icon.height : cover.height) + spacing
+                                                  + column.implicitHeight
+                                                  + 2 * VLCStyle.margin_normal) + VLCStyle.margin_normal
+
+    padding: compact ? VLCStyle.margin_small : VLCStyle.margin_normal
 
     implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
                             implicitContentWidth + leftPadding + rightPadding)
@@ -62,13 +68,13 @@ T.Control {
     Theme.colorSet: Theme.View
 
     contentItem: Column {
-        id: column
-
         spacing: root.spacing
 
         // The redesign's empty state: the page's icon, large and bare (the
         // grey box with a small icon in it was the old placeholder).
         Image {
+            id: icon
+
             readonly property string _name: {
                 if (root.iconName !== "")
                     return root.iconName
@@ -77,11 +83,11 @@ T.Control {
                      : c.includes("videoCover") ? "video" : ""
             }
             anchors.horizontalCenter: parent.horizontalCenter
-            visible: root._placeholder
+            visible: root._placeholder && !root.compact
             width: VLCStyle.dp(64, VLCStyle.scale)
             height: width
             sourceSize: Qt.size(width, height)
-            source: visible ? SVGColorImage.colorize("qrc:///redesign/icons/" + (_name || "file") + "/default.svg")
+            source: root._placeholder ? SVGColorImage.colorize("qrc:///redesign/icons/" + (_name || "file") + "/default.svg")
                                            .any({ "#8F8F8F": VLCStyle.redesign.color("#6B6B6B") }).uri()
                             : ""
         }
@@ -89,7 +95,7 @@ T.Control {
         ScaledImage {
             id: cover
 
-            visible: !root._placeholder
+            visible: !root._placeholder && !root.compact
             anchors.horizontalCenter: parent.horizontalCenter
 
             width: VLCStyle.colWidth(1)
@@ -104,25 +110,32 @@ T.Control {
                     : root.cover
         }
 
-        T.Label {
-            id: label
-
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
+        Column {
+            id: column
 
             anchors.horizontalCenter: parent.horizontalCenter
+            spacing: root.spacing
 
-            // a longer text (a translation) on more lines, within the view
-            width: parent.width > 0 ? Math.min(implicitWidth, parent.width) : implicitWidth
-            wrapMode: Text.Wrap
+            T.Label {
+                id: label
 
-            focus: false
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                anchors.horizontalCenter: parent.horizontalCenter
 
-            color: VLCStyle.redesign.color("#C6C6C6", "#2e2e2e")
+                // a longer text (a translation) on more lines, within the view
+                // (the room is the pane's: this column is only as wide as what it holds)
+                width: root.availableWidth > 0 ? Math.min(implicitWidth, root.availableWidth) : implicitWidth
+                wrapMode: Text.Wrap
 
-            font.family: VLCStyle.redesign.fontFamily
-            font.pixelSize: VLCStyle.dp(20, VLCStyle.scale)
-            font.weight: Font.Normal
+                focus: false
+
+                color: VLCStyle.redesign.color("#C6C6C6", "#2e2e2e")
+
+                font.family: VLCStyle.redesign.fontFamily
+                font.pixelSize: VLCStyle.dp(20, VLCStyle.scale)
+                font.weight: Font.Normal
+            }
         }
     }
 }

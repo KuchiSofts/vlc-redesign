@@ -103,8 +103,23 @@ Loader {
     // the index to "go to" when the view is loaded
     property int initialIndex: -1
 
+    property int _lastFocusReason: Qt.OtherFocusReason
+
     // used in custom focus management for explicit "focusReason" transfer
-    property var setCurrentItemFocus: currentItem?.setCurrentItemFocus ?? setCurrentItemFocusDefault
+    function setCurrentItemFocus(reason) {
+        if (reason !== undefined)
+            _lastFocusReason = reason
+
+        const emptyItem = emptyLabelLoader.item
+        if (emptyItem) {
+            if (typeof emptyItem.setCurrentItemFocus === "function")
+                emptyItem.setCurrentItemFocus(_lastFocusReason)
+            else
+                Helpers.enforceFocus(emptyItem, _lastFocusReason)
+        } else {
+            setCurrentItemFocusDefault(_lastFocusReason)
+        }
+    }
 
     // NOTE: We have to use a Component here. When using a var the onCurrentComponentChanged event
     //       gets called multiple times even when the currentComponent stays the same.
@@ -210,11 +225,10 @@ Loader {
     }
 
     function _updateView() {
-        // NOTE: When the currentItem is null we default to the StackView focusReason.
         if (currentItem && currentItem.activeFocus)
-            _loadView(currentItem.focusReason)
+            _loadView(currentItem.focusReason ?? _lastFocusReason)
         else if (activeFocus)
-            _loadView(focusReason)
+            _loadView(_lastFocusReason)
         else
             _loadView()
     }
@@ -237,6 +251,8 @@ Loader {
     }
 
     Loader {
+        id: emptyLabelLoader
+
         anchors.centerIn: parent
 
         z: 1
@@ -246,12 +262,23 @@ Loader {
         active: (root.count === 0) && root.emptyLabel && (!root.isLoading || !root.loadingComponent)
 
         sourceComponent: emptyLabel
+
+        onLoaded: {
+            item.focus = true
+            if (root.activeFocus)
+                root.setCurrentItemFocus()
+        }
     }
 
-    // The encapsulating Loader is a focus scope. If it has active focus,
-    // is there any reason why its loaded item would not have focus?
     Binding {
-        target: root.currentItem
+        target: emptyLabelLoader.item as Widgets.EmptyLabel
+        property: "heightLimit"
+        value: root.height
+    }
+
+    // Keep focus in the visible view when the loader is focused.
+    Binding {
+        target: emptyLabelLoader.item ? emptyLabelLoader : root.currentItem
         when: root.activeFocus
         property: "focus"
         value: true

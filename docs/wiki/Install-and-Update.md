@@ -342,9 +342,15 @@ that is not an administrator, starts at *is available*:
   administrator nothing is downloaded by itself: the card offers **Update now** first, because **Restart now**
   then needs an administrator's password. A copy installed for everyone in another folder that your account can't
   write, and VLC Redesign started as administrator, take the installer.
+- **A portable copy with no way of small updates** (from 0.9.20 on; more than fourteen releases behind, or one of
+  its files was changed): **Update now** downloads the release's zip, checks it against the signed
+  `SHA256SUMS.txt`, and takes out of it only the files your copy doesn't hold yet, each checked against the
+  release's signed list of files. What the old version had and the new one has not is removed, as the list of the
+  old version's own release says; nothing else in the folder is touched. Then **Restart now**, as for a small
+  update. It is never downloaded by itself: the zip weighs over a hundred MB.
 - **If anything goes wrong** (a file held by another program, for example), every file goes back as it was, and the
   next start offers the installer for that version instead (**Download** in a portable copy). If a file of VLC Redesign was changed since it was installed, the card says the
-  small update can't be used: update with the installer (**Release page**).
+  small update can't be used: **Retry**, then **Update now**, takes the installer, or in a portable copy the zip.
 - **The installer** is used when no small update fits: a copy installed for everyone that is 0.9.19 or older, or
   outside `C:\Program Files` in a folder your account can't write; VLC Redesign started as administrator; a
   version with no way of

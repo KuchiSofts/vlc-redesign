@@ -268,11 +268,16 @@ struct ZipDirectoryEntry
                && method == other.method && localOk == other.localOk && dataOk == other.dataOk;
     }
 };
-// The first 1000 files of the directory, read by the Rust library
-// (redesign_bytes.h) where VLC is built with it (HAVE_REDESIGN_BYTES)
-QList<ZipDirectoryEntry> zipDirectory(const QByteArray &zip);
+// The first files of the directory (1000 of them, or capacity), read by the
+// Rust library (redesign_bytes.h) where VLC is built with it
+// (HAVE_REDESIGN_BYTES)
+QList<ZipDirectoryEntry> zipDirectory(const QByteArray &zip, int capacity = 1000);
 // The same in C++: what is used without the Rust library, and what the
 // tests compare it with
-QList<ZipDirectoryEntry> zipDirectoryReference(const QByteArray &zip);
+QList<ZipDirectoryEntry> zipDirectoryReference(const QByteArray &zip, int capacity = 1000);
+// One file of the archive, unpacked (stored or deflate): empty unless it is
+// whole, that is, has the size and the CRC-32 the archive gives it, and
+// that size is at most limit
+QByteArray zipEntryData(const QByteArray &zip, const ZipDirectoryEntry &entry, qsizetype limit);
 
 } // namespace SubtitleProviders

@@ -27,6 +27,9 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   downloaded before you choose it, because **Restart now** then needs an administrator's password. A copy that was
   installed for everyone in another folder updates as before (in place where your account can write the folder,
   with the installer where it can't), and VLC Redesign started as administrator now takes the installer.
+- **A portable copy that is far behind updates in the app too:** with no way of small updates (more than fourteen
+  releases behind, or a changed file) **Update now** takes the release's zip apart itself, instead of opening the
+  release page.
 - **After an update VLC Redesign opens again where you were:** the page, the queue, what was playing and its place,
   paused or playing, the speed, the player or the library. The version that is replaced writes this down, so it
   works from the update after this one.
@@ -51,6 +54,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - The automatic check stops in the same session when its switch is turned off, a failed **Restart now** says why
   also when the update was prepared by itself, and a long way of small updates that weighs more than the installer
   is not downloaded by itself.
+- The package way of an update stages what a way of small updates would: every file of the release's signed list
+  that the copy does not hold yet, taken out of the zip and checked against the list; the files the version in
+  place had and the new one has not are removed by that version's own signed list. The zip reader is the subtitle
+  downloads' (`zipEntryData`, a directory of up to 4096 files).
 - The release tools stop on a file name the update helper would not take from the list, and the check of a small
   update compares every byte with the package, as the helper does.
 - After an update, *Start paused* gets the user's setting back also when the interface had to be made a second

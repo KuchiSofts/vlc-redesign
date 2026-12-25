@@ -160,6 +160,15 @@ public:
                              const QString &from, const QString &to, QMap<QString, QString> &removed);
     static QString stageFinish(const QString &appDir, const QString &work, const QString &version,
                                const QMap<QString, QString> &removed, const QList<QByteArray> &proof);
+    // The same stage from the package of a release (its zip) instead of
+    // small updates: every file of `list` (the signed list of the release's
+    // files, "<sha256> <size> <path>" a line) that the application's folder
+    // doesn't hold already is taken out of the archive and checked against
+    // the list; the files of oldList (the list of the version in place) that
+    // the new one no longer has are kept in `removed`.
+    static QString stagePackage(const QByteArray &package, const QString &appDir, const QString &work,
+                                const QByteArray &list, const QByteArray &oldList,
+                                QMap<QString, QString> &removed);
 
 public slots:
     // manual: show "up to date" and errors too, ignore a skipped version
@@ -215,6 +224,16 @@ private:
     void dropStage(const QString &work);
     void startInstall();
     void withProof(std::function<void()> next);
+    // A copy unpacked from the zip, with no way of small updates: the
+    // release's package is downloaded and taken apart here (Windows)
+    bool wholePackage() const;
+    void withOldList(std::function<void(const QByteArray &)> next);
+    void downloadPackage(const QString &expectedSha256, const QByteArray &oldList);
+    QString m_packageUrl;
+    QString m_packageName;
+    qint64 m_packageSize = 0;
+    // it failed in this session: the release page instead
+    bool m_packageFailed = false;
     void takeInAndRestart();
     mutable int m_takenIn = -1;
     bool m_askingRights = false;

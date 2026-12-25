@@ -3451,8 +3451,14 @@ Windows 0.2.6 · Linux soon · macOS soon · Android soon · Samsung TV soon · 
   kinds of copy, a failed download, a plain quit, a staged file changed after it was prepared.
   NOT run: Windows' consent question itself and a real copy in Program Files (first at the owner's own update
   from 0.9.20 to 0.9.21), Windows on ARM64, the taken-in update of a build signed by SignPath.
-  Left: a copy more than fourteen releases behind still takes the installer; no service that would update
-  without the one question (a standing administrator part is the owner's decision).
+  🟡 A portable copy with no way of small updates (more than fourteen releases behind, or a changed file) takes
+  the release's zip apart in the app (`wholePackage`, `stagePackage`): the signed `-files.txt` says what to stage,
+  the list of the version in place says what to remove, the helper is unchanged. Measured on the released zips
+  (0.9.19 against nine older versions): 497 of 769 files differ at every release, about 126 of 128.5 MB packed,
+  since each binary carries the version; so the whole zip is downloaded (never by itself), and an installed copy
+  keeps Setup (71.6 MB). Written 2026-12-25, not built or run yet.
+  Left: an installed copy more than fourteen releases behind still takes the installer (its small window); no
+  service that would update without the one question (a standing administrator part is the owner's decision).
 - Channels: GitHub first; then winget, Flathub, F-Droid.
 - **Release notes come from the changelog**, built by the release script: a one-line summary and a hero image;
   up to five highlights, each with a screenshot or GIF (MP4 beside it); *Fixed / Changed / Added* with linked issues

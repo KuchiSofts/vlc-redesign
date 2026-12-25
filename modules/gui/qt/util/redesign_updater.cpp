@@ -24,12 +24,14 @@
 #include <QLocale>
 #include <QSysInfo>
 #include <QFileInfo>
+#include <QHash>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QPointer>
 #include <QProcess>
 #include <QRegularExpression>
+#include <QSet>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QStringList>
@@ -77,6 +79,7 @@
 #include "maininterface/mainctx.hpp"
 #include "medialibrary/mlqmltypes.hpp"
 #include "player/player_controller.hpp"
+#include "player/subtitle_services.hpp"
 #include "playlist/playlist_controller.hpp"
 #include "util/http_request.hpp"
 #include "util/redesign_delta.hpp"
@@ -104,6 +107,11 @@ const char releasesApi[] = "https://api.github.com/repos/" VLC_REDESIGN_REPO "/r
 [[maybe_unused]] const char releasesApiFar[] = "https://api.github.com/repos/" VLC_REDESIGN_REPO "/releases?per_page=60";
 // (a way through more releases than this is no small update anymore)
 [[maybe_unused]] constexpr int maxUpdateSteps = 14;
+// The package of a release, taken apart here for a copy that has neither a
+// way of small updates nor an installer (wholePackage): its size, and its
+// files (as many as the update helper puts in place)
+[[maybe_unused]] constexpr qint64 largestPackage = 512 * 1024 * 1024;
+constexpr int maxPackageFiles = 4096;
 const qint64 releasesMaxBytes = 8 * 1024 * 1024;
 const char latestReleasePage[] = VLC_REDESIGN_REPO_URL "/releases/latest";
 const char keyLastCheck[] = "redesign/update-last-check";
@@ -158,9 +166,11 @@ const char sumsSignatureName[] = "SHA256SUMS.txt.sig";
 #if defined(_WIN32) && (defined(_M_ARM64) || defined(__aarch64__))
 const char installerSuffix[] = "-winarm64-setup.exe";
 const char deltaInfix[] = "-winarm64";
+const char packageSuffix[] = "-winarm64.zip";
 #elif defined(_WIN32)
 const char installerSuffix[] = "-win64-setup.exe";
 const char deltaInfix[] = "";
+const char packageSuffix[] = "-win64.zip";
 #elif defined(__APPLE__)
 // macOS updates the application it runs from with the release's disk image
 // of this Mac's architecture (extras/juxtopposed/macos/vlc-redesign-update.sh
@@ -1294,6 +1304,23 @@ bool RedesignUpdater::readySkippable() const
     return m_state == Ready && !appliesOnExit() && !m_recovering;
 }
 
+bool RedesignUpdater::wholePackage() const
+{
+#ifdef _WIN32
+    // A copy unpacked from the zip has no installer: with no way of small
+    // updates (too many releases behind, or one of its files was changed)
+    // the release page was all it had. The package itself, then: downloaded
+    // and taken apart here, each file checked against the signed list of the
+    // release. (An installed copy keeps Setup, the smaller download; one the
+    // helper failed to update, or one started as administrator, the page.)
+    return !smallUpdate() && !m_packageFailed && m_latestVersion != m_failedVersion && !isInstalledCopy()
+           && !askedRights() && appFolderWritable() && m_packageSize > 0 && m_packageSize <= largestPackage
+           && !m_packageUrl.isEmpty() && !m_filesUrl.isEmpty() && !m_sumsUrl.isEmpty() && !m_sigUrl.isEmpty();
+#else
+    return false;
+#endif
+}
+
 bool RedesignUpdater::appliesOnExit() const
 {
 #ifdef _WIN32
@@ -1341,7 +1368,7 @@ QString RedesignUpdater::workDir() const
 
 bool RedesignUpdater::canInstall() const
 {
-    return smallUpdate()
+    return smallUpdate() || wholePackage()
            || (isInstalledCopy() && !m_inPlaceFailed && !m_installerUrl.isEmpty() && !m_sumsUrl.isEmpty());
 }
 
@@ -1349,6 +1376,8 @@ qint64 RedesignUpdater::updateSize() const
 {
     if (smallUpdate())
         return m_deltaSize;
+    if (wholePackage())
+        return m_packageSize;
     return canInstall() ? m_installerSize : 0;
 }
 
@@ -1555,6 +1584,9 @@ void RedesignUpdater::onRelease(int status, const QByteArray &body)
     m_sigUrl.clear();
     m_filesUrl.clear();
     m_filesName.clear();
+    m_packageUrl.clear();
+    m_packageName.clear();
+    m_packageSize = 0;
 #ifdef __APPLE__
     bool ownPackage = false;
     // (the zip of the application, taken before the disk image)
@@ -1578,6 +1610,13 @@ void RedesignUpdater::onRelease(int status, const QByteArray &body)
                                   .arg(m_latestVersion, QLatin1String(deltaInfix)), Qt::CaseInsensitive) == 0) {
             m_filesUrl = url;
             m_filesName = name;
+        }
+        else if (name.compare(QStringLiteral("vlc-redesign-%1%2")
+                                  .arg(m_latestVersion, QLatin1String(packageSuffix)), Qt::CaseInsensitive) == 0) {
+            // (the package itself: wholePackage)
+            m_packageUrl = url;
+            m_packageName = name;
+            m_packageSize = size;
         }
         else if (name.endsWith(QLatin1String(installerSuffix), Qt::CaseInsensitive)) {
             m_installerUrl = url;
@@ -1859,6 +1898,18 @@ void RedesignUpdater::startInstall()
             withProof(steps);
         else
             steps();
+    } else if (wholePackage()) {
+        // the signed list of the release's files, the list of the version in
+        // place (what the new one no longer has goes with the update), then
+        // the package
+        m_removed = std::make_shared<QMap<QString, QString>>();
+        m_proof.reset();
+        withProof([this]() {
+            withOldList([this](const QByteArray &oldList) {
+                withChecksum(m_packageName, m_latestVersion, m_sumsUrl, m_sigUrl,
+                             [this, oldList](const QString &sha) { downloadPackage(sha, oldList); });
+            });
+        });
     } else {
         withChecksum(m_installerName, m_latestVersion, m_sumsUrl, m_sigUrl,
                      [this](const QString &sha) { downloadInstaller(sha); });
@@ -2242,6 +2293,194 @@ QString RedesignUpdater::stageFinish(const QString &dir, const QString &work, co
     // ready.txt or a whole update
     if (version.isEmpty() || !writeDurably(work + QStringLiteral("/ready.txt"), version.toUtf8()))
         return qtr("The update can't be written in %1.").arg(QDir::toNativeSeparators(dir));
+    return {};
+}
+
+// The list of the files of the version in place, from its own release: the
+// new release's addresses with the version changed, its checksums signed as
+// the new one's are. Without it nothing says which files of the folder were
+// the program's, so nothing could be removed: the package is not used then.
+void RedesignUpdater::withOldList(std::function<void(const QByteArray &)> next)
+{
+    const quint64 attempt = m_attempt;
+    const QString current = currentVersion();
+    const auto ofCurrent = [this, &current](QString address) { return address.replace(m_latestVersion, current); };
+    const QString name = ofCurrent(m_filesName), filesUrl = ofCurrent(m_filesUrl);
+    const QString sumsUrl = ofCurrent(m_sumsUrl), sigUrl = ofCurrent(m_sigUrl);
+    const QString unknown = qtr("The update's checksum is missing; download it from the release page instead.");
+    if (current.isEmpty() || !trustedUrl(filesUrl) || !trustedUrl(sumsUrl) || !trustedUrl(sigUrl)) {
+        m_packageFailed = true;
+        setState(Failed, unknown);
+        return;
+    }
+    m_checkedSums.clear();
+    m_checkedSignature.clear();
+    withChecksum(name, current, sumsUrl, sigUrl,
+                 [this, attempt, next, filesUrl, current, unknown](const QString &sha) {
+        // (a list its release did not sign names nothing)
+        const bool signedList = !m_checkedSums.isEmpty() && !m_checkedSignature.isEmpty();
+        m_checkedSums.clear();
+        m_checkedSignature.clear();
+        if (!signedList) {
+            m_packageFailed = true;
+            setState(Failed, unknown);
+            return;
+        }
+        m_cancel = httpRequestAsync(this, githubRequest(filesUrl, 4 * 1024 * 1024, downloadStepMs),
+                                    [this, attempt, next, sha, current](const HttpResponse &response) {
+            if (attempt != m_attempt)
+                return; // cancelled
+            m_cancel = {};
+            if (!response.error.isEmpty() || response.status != 200) {
+                msg_Warn(m_intf, "update: the list of the files of %s not downloaded: %s", qtu(current),
+                         failureOf(response).constData());
+                setState(Failed, qtr("The download failed. Check your connection and try again."));
+                return;
+            }
+            if (sha256Hex(response.body) != sha) {
+                setState(Failed, qtr("The update doesn't match its checksum, so it wasn't used."));
+                return;
+            }
+            next(response.body);
+        });
+    });
+}
+
+// The package of the release, whole: checked against its checksum, then the
+// files this copy does not have yet are staged from it as a small update's
+// are (stagePackage), and the helper puts them in place the same way
+void RedesignUpdater::downloadPackage(const QString &expectedSha256, const QByteArray &oldList)
+{
+    const quint64 attempt = m_attempt;
+    HttpRequest request = githubRequest(m_packageUrl, m_packageSize + 4 * 1024 * 1024, downloadStepMs);
+    request.deadlineMs = downloadDeadlineMs;
+    request.progress = progressTo(this, m_packageSize, [this, attempt](double p) {
+        if (attempt == m_attempt)
+            setProgress(p);
+    });
+    m_cancel = httpRequestAsync(this, std::move(request),
+                                [this, attempt, expectedSha256, oldList](const HttpResponse &response) {
+        if (attempt != m_attempt)
+            return; // cancelled
+        m_cancel = {};
+        if (!response.error.isEmpty() || response.status != 200) {
+            msg_Warn(m_intf, "update: the package of %s not downloaded: %s", qtu(m_latestVersion),
+                     failureOf(response).constData());
+            setState(Failed, qtr("The download failed. Check your connection and try again."));
+            return;
+        }
+        setState(Preparing);
+        // (on a worker, as a small update is: downloadStep)
+        auto error = std::make_shared<QString>();
+        const QByteArray package = response.body;
+        const QByteArray list = m_proof ? m_proof->value(2) : QByteArray();
+        const QString dir = appDir();
+        const QString work = workDir();
+        const QString version = m_latestVersion;
+        const std::shared_ptr<QMap<QString, QString>> removed = m_removed;
+        runInBackground(this, [error, package, expectedSha256, list, oldList, dir, work, version, removed]() {
+            QThread::currentThread()->setPriority(QThread::LowPriority);
+            if (sha256Hex(package) != expectedSha256) {
+                *error = qtr("The update doesn't match its checksum, so it wasn't used.");
+                return;
+            }
+            *error = stageBegin(work);
+            if (error->isEmpty())
+                *error = stagePackage(package, dir, work, list, oldList, *removed);
+            if (error->isEmpty())
+                *error = stageFinish(dir, work, version, *removed, {});
+        }, [this, error]() {
+            if (!error->isEmpty()) {
+                // (the release page next time, not the same package)
+                m_packageFailed = true;
+                setState(Failed, *error);
+                return;
+            }
+            setState(Ready);
+        });
+    });
+}
+
+// One line of a list of a release's files ("<sha256> <size> <path>")
+static bool listedFile(const QByteArray &row, QString &sha256, qint64 &size, QString &path)
+{
+    const QString line = QString::fromUtf8(row);
+    const qsizetype first = line.indexOf(QLatin1Char(' '));
+    const qsizetype second = line.indexOf(QLatin1Char(' '), first + 1);
+    if (first != 64 || second < 0)
+        return false;
+    bool number = false;
+    sha256 = line.left(first);
+    size = line.mid(first + 1, second - first - 1).toLongLong(&number);
+    path = line.mid(second + 1);
+    return number && size >= 0 && size <= largestFile && safeRelativePath(path);
+}
+
+QString RedesignUpdater::stagePackage(const QByteArray &package, const QString &dir, const QString &work,
+                                      const QByteArray &list, const QByteArray &oldList,
+                                      QMap<QString, QString> &removed)
+{
+    using SubtitleProviders::ZipDirectoryEntry;
+    const QString staged = work + QStringLiteral("/staged");
+    const QString damaged = qtr("The update is damaged.");
+    // The files of the archive by their names in the package ("<its
+    // folder>/<path>"; Windows has one file for Foo and foo). All of them:
+    // a directory that ends at the limit is not read as a package.
+    const QList<ZipDirectoryEntry> entries = SubtitleProviders::zipDirectory(package, maxPackageFiles);
+    if (entries.isEmpty() || entries.size() >= maxPackageFiles)
+        return damaged;
+    QHash<QString, ZipDirectoryEntry> packed;
+    for (const ZipDirectoryEntry &entry : entries) {
+        const QString name = QString::fromUtf8(package.mid(entry.nameOffset, entry.nameLength));
+        const qsizetype slash = name.indexOf(QLatin1Char('/'));
+        if (slash > 0)
+            packed.insert(name.mid(slash + 1).toLower(), entry);
+    }
+    // The signed list says what the version is made of, the archive only
+    // carries it: a file of the archive the list doesn't name is not looked
+    // at, and each one taken out is checked against the list
+    QSet<QString> listed;
+    for (const QByteArray &row : list.split('\n')) {
+        if (row.trimmed().isEmpty())
+            continue;
+        QString sha256, path;
+        qint64 size = 0;
+        if (!listedFile(row, sha256, size, path))
+            return damaged;
+        listed.insert(path.toLower());
+        const QString installed = dir + QLatin1Char('/') + path;
+        // (the Live TV add-on left out: not brought back, as in stageStep)
+        if (path.compare(QLatin1String("plugins/misc/libiptv_plugin.dll"), Qt::CaseInsensitive) == 0
+            && !QFileInfo::exists(installed))
+            continue;
+        // (already the file of the new version: most of them, after a
+        // version or two)
+        QFile have(installed);
+        if (have.size() == size && have.open(QIODevice::ReadOnly) && sha256Hex(have.readAll()) == sha256)
+            continue;
+        have.close();
+        const auto entry = packed.constFind(path.toLower());
+        if (entry == packed.constEnd())
+            return damaged;
+        const QByteArray data = SubtitleProviders::zipEntryData(package, *entry, size);
+        if (data.size() != size || sha256Hex(data) != sha256)
+            return qtr("The update is damaged: a file doesn't match its checksum.");
+        const QString target = staged + QLatin1Char('/') + path;
+        QDir().mkpath(QFileInfo(target).absolutePath());
+        // (on the disk before ready.txt names the update complete)
+        if (!writeDurably(target, data))
+            return qtr("The update can't be written in %1.").arg(QDir::toNativeSeparators(dir));
+    }
+    if (listed.isEmpty())
+        return damaged;
+    // What the version in place had and the new one has not: its own list
+    // says what was the program's, nothing else of the folder is touched
+    for (const QByteArray &row : oldList.split('\n')) {
+        QString sha256, path;
+        qint64 size = 0;
+        if (listedFile(row, sha256, size, path) && !listed.contains(path.toLower()))
+            removed.insert(path.toLower(), path);
+    }
     return {};
 }
 

@@ -1318,6 +1318,21 @@ static void testArchives()
         const QByteArray longer = archive + QByteArray(65536, ' ');
         CHECK(zipDirectory(longer) == zipDirectoryReference(longer) && zipDirectory(longer).isEmpty());
     }
+    // One file of the archive by its entry of the directory, whatever its
+    // name (the package of an update is read so): whole and within the
+    // limit, or nothing. And the directory up to a capacity, the same from
+    // both readers.
+    {
+        const QList<ZipDirectoryEntry> two = zipDirectory(archive);
+        CHECK(two.size() == 2 && zipEntryData(archive, two[0], text.size()) == text
+              && zipEntryData(archive, two[1], ass.size()) == ass);
+        CHECK(zipEntryData(archive, two[0], text.size() - 1).isEmpty());
+        ZipDirectoryEntry wrong = two[0];
+        wrong.crc ^= 1;
+        CHECK(zipEntryData(archive, wrong, text.size()).isEmpty());
+        CHECK(zipDirectory(archive, 1).size() == 1 && zipDirectory(archive, 1) == zipDirectoryReference(archive, 1)
+              && zipDirectory(archive, 0).isEmpty() && zipDirectoryReference(archive, 0).isEmpty());
+    }
 #ifdef HAVE_REDESIGN_BYTES
     // the library's CRC-32 is zlib's
     for (const QByteArray &data : { QByteArray(), QByteArray("123456789"), text, zeros.left(1 << 20) })

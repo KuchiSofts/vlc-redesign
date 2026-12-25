@@ -290,6 +290,8 @@ itself, with its progress on a card, and the card then offers **Restart now**. A
   No, or close VLC Redesign instead, and nothing is changed: the card is there again at the next start, with
   **Skip** to give that version up. On an account that is not an administrator, the card offers **Update now**
   first.
+- **A portable copy** with no small update that applies (more than fourteen releases behind) downloads the
+  release's zip and takes from it the files it doesn't hold yet, each checked against the release's signed list.
 - **The full installer** is used when no small update applies (more than fourteen releases behind, a copy for
   all users that is 0.9.19 or older, or VLC Redesign started as administrator). It is downloaded, verified and run
   without prompts or a wizard: a small window shows its progress.

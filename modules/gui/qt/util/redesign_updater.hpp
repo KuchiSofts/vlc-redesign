@@ -144,11 +144,15 @@ public:
     // `removed` (lower-case path -> path); stageFinish writes removed.txt, the
     // helper that puts them in place, and the version in ready.txt (last).
     // Each returns an error, empty on success.
-    static QString stageBegin(const QString &appDir);
-    static QString stageStep(const QByteArray &delta, const QString &appDir, const QString &from,
-                             const QString &to, QMap<QString, QString> &removed);
-    static QString stageFinish(const QString &appDir, const QString &version,
-                               const QMap<QString, QString> &removed);
+    // work: the folder the stage is written in (<application>/.update, or
+    // the user's own when the helper takes the update in). proof: for that
+    // case, what the release key signs (the checksums, their signature, the
+    // list of the release's files); empty otherwise.
+    static QString stageBegin(const QString &work);
+    static QString stageStep(const QByteArray &delta, const QString &appDir, const QString &work,
+                             const QString &from, const QString &to, QMap<QString, QString> &removed);
+    static QString stageFinish(const QString &appDir, const QString &work, const QString &version,
+                               const QMap<QString, QString> &removed, const QList<QByteArray> &proof);
 
 public slots:
     // manual: show "up to date" and errors too, ignore a skipped version
@@ -193,6 +197,27 @@ private:
     void downloadInstaller(const QString &expectedSha256);
     void launchInstaller(const QString &path);
     bool launchHelper(bool relaunch);
+    // A copy the user can't write (Program Files): its small update is
+    // staged in the user's own folder (workDir), and the helper takes it in
+    // with an administrator's rights, asked for at "Restart now"
+    // (vlc-redesign-update.c, --from)
+    bool takenIn() const;
+    QString workDir() const;
+    void startInstall();
+    void withProof(std::function<void()> next);
+    void takeInAndRestart();
+    mutable int m_takenIn = -1;
+    bool m_askingRights = false;
+    // the update started by itself (the automatic check): a failure is not
+    // shown, it is offered as before
+    bool m_unasked = false;
+    // the list of the release's files (takenIn), and the signed checksums
+    // withChecksum checked last
+    QString m_filesUrl;
+    QString m_filesName;
+    QByteArray m_checkedSums;
+    QByteArray m_checkedSignature;
+    std::shared_ptr<QList<QByteArray>> m_proof;
     void applyOnExit();
     void waitForOtherWindows();
     bool m_waitingForWindows = false;

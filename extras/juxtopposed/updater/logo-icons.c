@@ -617,6 +617,12 @@ static int ask_shared(const wchar_t *color)
     return code ? LOGO_ICONS_NEED_ADMIN : 0;
 }
 
+static BOOL is_link(const wchar_t *path)
+{
+    const DWORD attributes = GetFileAttributesW(path);
+    return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_REPARSE_POINT);
+}
+
 int logo_icons(BOOL shared, const wchar_t *color, BOOL ask)
 {
     const HKEY root = shared ? HKEY_LOCAL_MACHINE : HKEY_CURRENT_USER;
@@ -653,6 +659,10 @@ int logo_icons(BOOL shared, const wchar_t *color, BOOL ask)
             CreateDirectoryW(parent, NULL);
             CreateDirectoryW(icons, NULL);
         }
+        /* (Setup may start this with more rights than the user's: nothing is
+         * written or deleted through a link put in the user's folder) */
+        if (is_link(parent) || is_link(icons))
+            *icons = 0;
     }
     CoTaskMemFree(local);
     if (!plain) {
@@ -694,9 +704,12 @@ int logo_icons(BOOL shared, const wchar_t *color, BOOL ask)
             }
         } else
             set_text(root, STATE_KEY, app, color);
-        remove_unused(root, shared ? app : icons);
-        if (!shared)
-            RemoveDirectoryW(icons); /* (when empty) */
+        /* (no folder of the user's: nothing of it to look at) */
+        if (shared || *icons) {
+            remove_unused(root, shared ? app : icons);
+            if (!shared)
+                RemoveDirectoryW(icons); /* (when empty) */
+        }
         SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, NULL, NULL);
     }
     if (turn) {

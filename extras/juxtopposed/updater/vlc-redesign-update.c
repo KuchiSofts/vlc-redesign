@@ -38,6 +38,10 @@
  *
  *   vlc-redesign-update.exe --wait <the first one> --pid <VLC>
  *                           [--resume <mrl>] [--time <s>]
+ *
+ * With rights that were asked for (redesign_update_rights.h) the only update
+ * it does is that one, for a copy under Program Files: none of the first
+ * kind, no --wait, and VLC is never opened.
  */
 
 #ifndef UNICODE
@@ -62,6 +66,8 @@
 /* (modules/gui/qt/util: the release key and its check, as the interface has them) */
 #include "redesign_update_key.h"
 #include "redesign_update_verify.h"
+/* (the rights of a run and the place of a copy, as the interface asks them) */
+#include "redesign_update_rights.h"
 
 #define MAX_FILES 4096
 #define APP_UNINSTALL_KEY \
@@ -69,6 +75,9 @@
 
 static wchar_t app[MAX_PATH], work[MAX_PATH], staged[MAX_PATH], backup[MAX_PATH];
 static FILE *logfile;
+/* --from: an update taken in, maybe with an administrator's rights. Nothing
+ * of the user's registry is touched then. */
+static BOOL taking_in;
 
 /* the files moved so far, to put back on failure (the new ones and the
  * removed ones) */
@@ -252,6 +261,9 @@ static void journal_end(void)
     wchar_t path[MAX_PATH];
     journal_path(path);
     DeleteFileW(path);
+    /* (an update taken in sets no entry) */
+    if (taking_in)
+        return;
     HKEY key;
     if (RegOpenKeyExW(HKEY_CURRENT_USER, runonce_key, 0, KEY_SET_VALUE, &key) == ERROR_SUCCESS) {
         RegDeleteValueW(key, runonce_name);
@@ -576,7 +588,8 @@ static void run_wait(const wchar_t *exe, const wchar_t *cmdline, DWORD ms, DWORD
 static void record_version(const wchar_t *version)
 {
     HKEY roots[2] = { HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE };
-    for (int i = 0; i < 2; ++i) {
+    /* (an update taken in is one of a copy for everyone) */
+    for (int i = taking_in ? 1 : 0; i < 2; ++i) {
         HKEY key;
         if (RegOpenKeyExW(roots[i], APP_UNINSTALL_KEY, 0, KEY_QUERY_VALUE | KEY_SET_VALUE | KEY_WOW64_64KEY,
                           &key) != ERROR_SUCCESS)
@@ -643,29 +656,44 @@ static HANDLE relaunch(const wchar_t *resume, const wchar_t *time)
     return pi.hProcess;
 }
 
+static unsigned char *read_small(const wchar_t *folder, const wchar_t *name, DWORD max, DWORD *size);
+
 /* the files the update deletes: one path relative to the app per line */
 static int read_removed(const wchar_t *folder, wchar_t **out)
 {
     wchar_t path[MAX_PATH];
-    if (!join(path, folder, L"removed.txt"))
+    if (!join(path, folder, L"removed.txt") || !exists(path))
         return 0;
-    FILE *f = _wfopen(path, L"rt, ccs=UTF-8");
-    if (!f)
+    /* (the folder may be the user's: the bytes of a real file, never what a
+     * link leads to nor a device, and no more than a whole list can weigh) */
+    DWORD size = 0;
+    char *text = (char *)read_small(folder, L"removed.txt", MAX_FILES * 3 * MAX_PATH, &size);
+    if (!text) {
+        logf_(L"removed.txt can't be read");
+        too_many = TRUE;
         return 0;
+    }
     int count = 0;
-    wchar_t line[MAX_PATH];
-    while (fgetws(line, MAX_PATH, f)) {
+    for (char *at = !strncmp(text, "\xEF\xBB\xBF", 3) ? text + 3 : text; at;) {
+        char *next = strchr(at, '\n');
+        if (next)
+            *next = 0;
+        at[strcspn(at, "\r")] = 0;
+        wchar_t line[MAX_PATH];
+        const char *bytes = at;
+        at = next ? next + 1 : NULL;
+        if (!*bytes)
+            continue;
         if (count >= MAX_FILES) {
             too_many = TRUE;
             break;
         }
-        /* a line cut by the buffer: its end would be read as a path */
-        if (!wcschr(line, L'\n') && !feof(f)) {
+        /* (a line longer than a path can be, or not text) */
+        if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, bytes, -1, line, MAX_PATH) <= 0) {
             logf_(L"a path of removed.txt is too long");
             too_long = TRUE;
             break;
         }
-        line[wcscspn(line, L"\r\n")] = 0;
         for (wchar_t *p = line; *p; ++p)
             if (*p == L'/')
                 *p = L'\\';
@@ -682,7 +710,7 @@ static int read_removed(const wchar_t *folder, wchar_t **out)
         if (parts_ok)
             out[count++] = _wcsdup(line);
     }
-    fclose(f);
+    free(text);
     return count;
 }
 
@@ -1065,22 +1093,6 @@ static BOOL own_folder(wchar_t *out)
     return TRUE;
 }
 
-/* The rights of this run were asked for: the consent prompt, or the password
- * of another account. (Not a session whose every program has them: Windows
- * without the prompt, the built-in Administrator.) */
-static BOOL asked_rights(void)
-{
-    HANDLE token;
-    TOKEN_ELEVATION_TYPE type = TokenElevationTypeDefault;
-    DWORD size = 0;
-    if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token))
-        return FALSE;
-    if (!GetTokenInformation(token, TokenElevationType, &type, sizeof type, &size))
-        type = TokenElevationTypeDefault;
-    CloseHandle(token);
-    return type == TokenElevationTypeFull;
-}
-
 /* Setup installed this folder for everyone (what only an administrator writes) */
 static BOOL installed_for_everyone(void)
 {
@@ -1216,12 +1228,25 @@ int wmain(int argc, wchar_t **argv)
         app[--n] = 0;
     if (!*app || wcschr(app, L'"'))
         return 2;
+    if (from) {
+        /* It never opens VLC again, whatever it is told: the run that waits
+         * for it does, with the user's own rights. Its version is digits and
+         * dots before anything is written with it, and its stage a folder of
+         * this PC. */
+        unsigned numbers[4];
+        taking_in = TRUE;
+        again = FALSE;
+        resume = time = NULL;
+        if (!version_numbers(version, numbers) || !vlc_redesign_local_folder(from))
+            return 2;
+    }
     /* With rights that were asked for, one thing is done: the signed files of
-     * a release are taken into the copy Setup installed for everyone (and
-     * VLC of that copy opened again, when VLC itself ran with them). The
-     * update below moves whatever its folder holds, and a folder the user
-     * can write holds what any program of theirs put there. */
-    if (asked_rights() && !((from || cache_only || wait_pid) && installed_for_everyone()))
+     * a release are taken into the copy Setup installed for everyone under
+     * Program Files (and its plugin cache made again). VLC is never opened
+     * by such a run. The update below moves whatever its folder holds, and a
+     * folder the user can write holds what any program of theirs put there. */
+    if (vlc_redesign_asked_rights()
+        && !((from || cache_only) && installed_for_everyone() && vlc_redesign_under_program_files(app)))
         return 5;
     if (wait_pid) {
         /* VLC gone, then the program that updates it; VLC again, as the user */
@@ -1338,6 +1363,8 @@ int wmain(int argc, wchar_t **argv)
         else
             logf_(L"the update has a path that is too long: not applied");
         note_failure(version);
+        if (from)
+            remove_tree(staged);
         HANDLE vlc = again ? relaunch(resume, time) : NULL;
         if (vlc)
             CloseHandle(vlc);

@@ -23,7 +23,7 @@ key of its own: a copy of the program built with it, never packaged.
 
 Needs openssl on the PATH (Git for Windows has one).
 """
-import hashlib, os, shutil, subprocess, sys, time
+import hashlib, importlib.util, os, shutil, subprocess, sys, time
 
 OLD, NEW = '0.9.20', '0.9.21'
 VLC_C = r'''#include <windows.h>
@@ -128,10 +128,10 @@ class Case:
         write(os.path.join(self.stage, 'SHA256SUMS.txt'), sums)
         write(os.path.join(self.stage, 'SHA256SUMS.txt.sig'), sign(self.key, sums))
 
-    def run(self, version=None):
+    def run(self, version=None, stage=None, more=()):
         exe = os.path.join(self.app, 'vlc-redesign-update.exe')
-        return subprocess.run([exe, '--from', self.stage, '--version', version or self.version, '--pid', '0'],
-                              timeout=120).returncode
+        return subprocess.run([exe, '--from', stage or self.stage, '--version', version or self.version,
+                               '--pid', '0', *more], timeout=120).returncode
 
     def files(self):
         found = {}
@@ -176,8 +176,28 @@ def run(folder):
 
     c = new('good')
     c.publish()
+    # the list the release tool writes is the one this test gives the program
+    tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'release', 'make-delta.py')
+    package, dist = (os.path.join(root, c.name, n) for n in ('package', 'dist'))
+    for rel, data in c.new.items():
+        write(os.path.join(package, rel), data)
+    os.makedirs(dist)
+    made = subprocess.run([sys.executable, tool, 'files', package, NEW, dist], capture_output=True)
+    listing = os.path.join(dist, 'vlc-redesign-%s-files.txt' % NEW)
+    check(c, "the release tool's list of these files is the same, byte for byte",
+          made.returncode == 0 and os.path.exists(listing)
+          and open(listing, 'rb').read() == open(os.path.join(c.stage, 'files.txt'), 'rb').read())
+    # and it stops on a name the program would not take from a list
+    spec = importlib.util.spec_from_file_location('make_delta', tool)
+    make_delta = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(make_delta)
+    refused = ['portable/vlcrc', '.update/x', 'a/../b', 'a/./b', 'a/b.', 'a /b', 'a~1/b', 'C:/x', 'a\\b', '/a',
+               'a/', 'a//b', ' a', 'caf\u00e9.txt', 'x' * 200]
+    check(c, 'the release tool refuses the names the program refuses',
+          all(make_delta.listable(r) for r in c.new) and not any(make_delta.listable(r) for r in refused))
     stage_before = sorted(os.listdir(os.path.join(c.stage, 'staged')))
-    code = c.run()
+    # (told to open VLC again, on a media: it never does)
+    code = c.run(more=['--relaunch', '--resume', 'file:///C:/a%20b.mp4', '--time', '42'])
     expected = {rel: d for rel, d in c.new.items() if 'iptv' not in rel}
     expected['unins000.exe'] = c.extra['unins000.exe']
     check(c, 'applied (exit %d)' % code, code == 0)
@@ -189,6 +209,11 @@ def run(folder):
     c = new('changed-file')
     c.publish()
     write(os.path.join(c.stage, 'staged', 'libvlc.dll'), b'bad core ' * 9000)   # (the size of the real one)
+    untouched(c, c.run())
+
+    c = new('longer-file')
+    c.publish()
+    write(os.path.join(c.stage, 'staged', 'libvlc.dll'), c.new['libvlc.dll'] + b'!')
     untouched(c, c.run())
 
     c = new('bad-signature')
@@ -213,8 +238,21 @@ def run(folder):
     c = new('not-a-version')
     c.publish()
     code = c.run('0.9.21 --app C:\\')
-    check(c, 'refused (exit %d)' % code, code == 1)
-    check(c, 'the copy is as it was', c.files() == {**c.old, **c.extra})
+    check(c, 'refused (exit %d)' % code, code == 2)
+    check(c, 'the copy is as it was, nothing written with that text',
+          c.files() == {**c.old, **c.extra} and not os.path.exists(os.path.join(c.app, '.update')))
+
+    # the stage is a folder of this PC, named whole, with no link on the way
+    c = new('stage-elsewhere')
+    c.publish()
+    subprocess.run(['cmd', '/c', 'mklink', '/J', os.path.join(root, c.name, 'link'), c.stage],
+                   capture_output=True, check=True)
+    for stage in ('stage', '\\\\localhost\\nothing\\stage', '\\\\?\\' + c.stage,
+                  os.path.join(root, c.name, 'link')):
+        code = c.run(stage=stage)
+        check(c, 'refused: %s (exit %d)' % (stage.replace(root, '...'), code), code == 2)
+    check(c, 'the copy is as it was', c.files() == {**c.old, **c.extra}
+          and not os.path.exists(os.path.join(c.app, '.update')))
 
     c = new('file-not-listed')
     c.publish()

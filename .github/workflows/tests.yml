@@ -41,6 +41,7 @@ jobs:
           sparse-checkout: |
             extras/juxtopposed/signing
             extras/juxtopposed/updater
+            extras/juxtopposed/release
             share/icons
             modules/gui/qt/util
             bin

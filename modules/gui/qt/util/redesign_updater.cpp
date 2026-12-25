@@ -1415,6 +1415,12 @@ void RedesignUpdater::setAboutOpen(bool open)
 
 void RedesignUpdater::setState(State state, const QString &error)
 {
+    // (the list of the version in place could not be had, withOldList: the
+    // package is of no use in this session, the release page instead)
+    if (state == Failed && m_oldListAsked)
+        m_packageFailed = true;
+    if (state != Downloading)
+        m_oldListAsked = false;
     if (state == Failed && m_unasked) {
         // It started by itself: offered as before it started. What went wrong
         // is shown when the user starts it.
@@ -1847,6 +1853,7 @@ void RedesignUpdater::dismiss()
         m_cancel = {};
         setProgress(0);
         m_unasked = false;
+        m_oldListAsked = false;
         m_state = Available;
     }
     m_dismissed = true;
@@ -2315,8 +2322,12 @@ void RedesignUpdater::withOldList(std::function<void(const QByteArray &)> next)
     }
     m_checkedSums.clear();
     m_checkedSignature.clear();
+    // (a release with no such list, or one that is gone: withChecksum ends
+    // in Failed without coming back here, and setState notes it)
+    m_oldListAsked = true;
     withChecksum(name, current, sumsUrl, sigUrl,
                  [this, attempt, next, filesUrl, current, unknown](const QString &sha) {
+        m_oldListAsked = false;
         // (a list its release did not sign names nothing)
         const bool signedList = !m_checkedSums.isEmpty() && !m_checkedSignature.isEmpty();
         m_checkedSums.clear();
@@ -2389,6 +2400,9 @@ void RedesignUpdater::downloadPackage(const QString &expectedSha256, const QByte
                 *error = stagePackage(package, dir, work, list, oldList, *removed);
             if (error->isEmpty())
                 *error = stageFinish(dir, work, version, *removed, {});
+            // (hundreds of megabytes, maybe on the disk that just ran full)
+            if (!error->isEmpty())
+                removeTree(work + QStringLiteral("/staged"));
         }, [this, error]() {
             if (!error->isEmpty()) {
                 // (the release page next time, not the same package)
@@ -2413,6 +2427,12 @@ static bool listedFile(const QByteArray &row, QString &sha256, qint64 &size, QSt
     sha256 = line.left(first);
     size = line.mid(first + 1, second - first - 1).toLongLong(&number);
     path = line.mid(second + 1);
+    // (as the release tool writes them: "/" between the names, a line ends
+    // at its "\n". A "\r" left at the end of a path would make every file
+    // of an old list one the new list does not have.)
+    for (const QChar c : std::as_const(path))
+        if (c.unicode() < 0x20 || c == QLatin1Char('\\'))
+            return false;
     return number && size >= 0 && size <= largestFile && safeRelativePath(path);
 }
 
@@ -2423,11 +2443,27 @@ QString RedesignUpdater::stagePackage(const QByteArray &package, const QString &
     using SubtitleProviders::ZipDirectoryEntry;
     const QString staged = work + QStringLiteral("/staged");
     const QString damaged = qtr("The update is damaged.");
+    // The list of the version in place, whole, before anything is written:
+    // a line of it that can't be read would leave a file of the old version
+    // behind, or name one that is not to go
+    QStringList before;
+    for (const QByteArray &row : oldList.split('\n')) {
+        if (row.trimmed().isEmpty())
+            continue;
+        QString sha256, path;
+        qint64 size = 0;
+        if (!listedFile(row, sha256, size, path))
+            return damaged;
+        before.append(path);
+    }
     // The files of the archive by their names in the package ("<its
     // folder>/<path>"; Windows has one file for Foo and foo). All of them:
-    // a directory that ends at the limit is not read as a package.
-    const QList<ZipDirectoryEntry> entries = SubtitleProviders::zipDirectory(package, maxPackageFiles);
-    if (entries.isEmpty() || entries.size() >= maxPackageFiles)
+    // a directory that ends at the limit is not read as a package. (The
+    // archive holds a few files the list does not, and may name its folders:
+    // room for them.)
+    const int room = 2 * maxPackageFiles;
+    const QList<ZipDirectoryEntry> entries = SubtitleProviders::zipDirectory(package, room);
+    if (entries.isEmpty() || entries.size() >= room)
         return damaged;
     QHash<QString, ZipDirectoryEntry> packed;
     for (const ZipDirectoryEntry &entry : entries) {
@@ -2475,12 +2511,9 @@ QString RedesignUpdater::stagePackage(const QByteArray &package, const QString &
         return damaged;
     // What the version in place had and the new one has not: its own list
     // says what was the program's, nothing else of the folder is touched
-    for (const QByteArray &row : oldList.split('\n')) {
-        QString sha256, path;
-        qint64 size = 0;
-        if (listedFile(row, sha256, size, path) && !listed.contains(path.toLower()))
+    for (const QString &path : std::as_const(before))
+        if (!listed.contains(path.toLower()))
             removed.insert(path.toLower(), path);
-    }
     return {};
 }
 

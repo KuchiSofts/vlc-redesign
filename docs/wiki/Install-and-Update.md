@@ -359,7 +359,8 @@ that is not an administrator, starts at *is available*:
   The card then says *VLC Redesign will close, update and open again where
   you were.* The installer is downloaded, checked against its checksum, and run without questions; it reopens VLC
   Redesign where you were. The installer of 0.9.20 or later shows no wizard then: a small window with its progress.
-- **Download** (a portable copy with no small update to take): opens the release page.
+- **Download** (a portable copy of 0.9.19 or older with no small update to take, or one whose zip couldn't be
+  used): opens the release page.
 
 Only HTTPS files from GitHub are used, downloads follow the system's proxy settings (on macOS and Linux the proxy of
 VLC's settings first), and each step gives up after 30 seconds without data. Running a newer installer by hand works too: it closes a running VLC Redesign politely and
@@ -369,7 +370,7 @@ opens it again afterwards.
 |---|---|
 | Installed for you | Small update; the installer when too far behind |
 | Installed for everyone | In `C:\Program Files`: small update from 0.9.20 on (Windows asks for administrator rights at **Restart now**). The installer from 0.9.19 or older, in another folder your account can't write, or when too far behind |
-| Portable | Small update; otherwise download the new zip from the release page |
+| Portable | Small update; otherwise the release's zip, taken apart in the app (from 0.9.20 on; before that, download the new zip from the release page) |
 
 ## Uninstalling
 

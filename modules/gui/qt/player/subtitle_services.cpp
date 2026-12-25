@@ -1940,7 +1940,10 @@ QList<ZipDirectoryEntry> zipDirectory(const QByteArray &zip, int capacity)
 
 QByteArray zipEntryData(const QByteArray &zip, const ZipDirectoryEntry &entry, qsizetype limit)
 {
-    if (!entry.localOk || !entry.dataOk || qsizetype(entry.unpacked) > limit)
+    // (an entry of zipDirectory says so itself with dataOk; one made by
+    // hand is held to the archive all the same)
+    if (!entry.localOk || !entry.dataOk || qsizetype(entry.unpacked) > limit || entry.dataOffset < 0
+        || qsizetype(entry.packed) > zip.size() || entry.dataOffset > zip.size() - qsizetype(entry.packed))
         return {};
     QByteArray content;
     if (entry.method == 0)

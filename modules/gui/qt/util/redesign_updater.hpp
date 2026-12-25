@@ -42,7 +42,8 @@ class QJsonArray;
 // thread. vlc-redesign-update.exe then puts them in place once VLC has
 // quit, either now (Restart) or when it closes, and opens VLC again where
 // it was. Otherwise an installed copy downloads and runs the installer, and
-// a portable one opens the release page. Linux replaces the AppImage it runs
+// a portable one takes the release's zip apart itself (the release page when
+// it can't, or before 0.9.20). Linux replaces the AppImage it runs
 // from; macOS replaces its application with the one of the release's disk
 // image (extras/juxtopposed/macos/vlc-redesign-update.sh), both checked
 // against the signed SHA256SUMS.txt and opened again where they were.
@@ -59,6 +60,9 @@ class RedesignUpdater : public QObject
     Q_PROPERTY(bool canInstall READ canInstall NOTIFY stateChanged FINAL)
     // the update is a small one, put in place without the installer
     Q_PROPERTY(bool smallUpdate READ smallUpdate NOTIFY stateChanged FINAL)
+    // the update is the release's package, taken apart here (a copy with no
+    // installer and no way of small updates)
+    Q_PROPERTY(bool wholePackage READ wholePackage NOTIFY stateChanged FINAL)
     // a ready update is also put in place when VLC only closes (not one
     // that needs an administrator's rights: asked for at "Restart now")
     Q_PROPERTY(bool appliesOnExit READ appliesOnExit NOTIFY stateChanged FINAL)
@@ -109,6 +113,7 @@ public:
     QString errorText() const { return m_error; }
     bool canInstall() const;
     bool smallUpdate() const;
+    bool wholePackage() const;
     bool appliesOnExit() const;
     bool readySkippable() const;
     qint64 updateSize() const;
@@ -225,8 +230,8 @@ private:
     void startInstall();
     void withProof(std::function<void()> next);
     // A copy unpacked from the zip, with no way of small updates: the
-    // release's package is downloaded and taken apart here (Windows)
-    bool wholePackage() const;
+    // release's package is downloaded and taken apart here (Windows,
+    // wholePackage)
     void withOldList(std::function<void(const QByteArray &)> next);
     void downloadPackage(const QString &expectedSha256, const QByteArray &oldList);
     QString m_packageUrl;
@@ -234,6 +239,8 @@ private:
     qint64 m_packageSize = 0;
     // it failed in this session: the release page instead
     bool m_packageFailed = false;
+    // the list of the version in place is being asked for (withOldList)
+    bool m_oldListAsked = false;
     void takeInAndRestart();
     mutable int m_takenIn = -1;
     bool m_askingRights = false;

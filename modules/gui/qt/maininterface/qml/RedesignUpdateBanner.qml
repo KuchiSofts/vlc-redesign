@@ -155,7 +155,10 @@ Rectangle {
                            : qsTr("You have %1.").arg(RedesignUpdater.currentVersion)
                 case RedesignUpdater.Downloading:
                 case RedesignUpdater.Preparing:
-                    return RedesignUpdater.smallUpdate
+                    // (the release's package, for a copy with no installer:
+                    // what is put in place is only what changed, and VLC
+                    // does not close by itself)
+                    return RedesignUpdater.smallUpdate || RedesignUpdater.wholePackage
                            ? qsTr("Only what changed: keep watching, it's checked in the background.")
                            : qsTr("VLC Redesign will close, update and open again where you were.")
                 case RedesignUpdater.Ready:

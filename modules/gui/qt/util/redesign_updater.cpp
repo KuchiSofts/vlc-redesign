@@ -2443,7 +2443,9 @@ void RedesignUpdater::launchInstaller(const QString &path)
     msg_Dbg(m_intf, "update to %s: the application is replaced once VLC quits, then opens again", qtu(m_latestVersion));
     QTimer::singleShot(300, this, []() { THEDP->quit(); });
 #else
-    QStringList args = { QStringLiteral("/SILENT"), QStringLiteral("/SUPPRESSMSGBOXES"),
+    // No wizard: Setup shows only a small window with its progress, until VLC
+    // is open again (vlc-redesign.iss, ShowUpdateBox)
+    QStringList args = { QStringLiteral("/VERYSILENT"), QStringLiteral("/SUPPRESSMSGBOXES"),
                          QStringLiteral("/NORESTART"), QStringLiteral("/UPDATE") };
     // This copy is the one to update: its folder said to Setup, as Setup
     // wrote it in the registry when it is an installed copy's (it compares the

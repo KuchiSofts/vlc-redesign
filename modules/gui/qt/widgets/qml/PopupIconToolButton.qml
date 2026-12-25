@@ -110,8 +110,14 @@ Widgets.IconToolButton {
             // (not Helpers.enforceFocus: it writes "focus", and the binding the bar
             // put on it (ControlRepeater) was gone: a button hidden or disabled
             // later still took the keyboard)
-            control.forceActiveFocus(control._popupFocusReason)
-            control.focusReason = control._popupFocusReason
+            if (control.enabled && control.visible) {
+                control.forceActiveFocus(control._popupFocusReason)
+                control.focusReason = control._popupFocusReason
+            } else {
+                // (it went away while its popup was open, the media changed:
+                // the bar gives the keyboard to a control beside it)
+                control.parent?.forceActiveFocus(control._popupFocusReason)
+            }
 
             control.menuOpened(null)
         }

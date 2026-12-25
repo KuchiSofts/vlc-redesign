@@ -130,8 +130,14 @@ RedesignIconButton {
                 // (not Helpers.enforceFocus: it writes "focus", and the binding the bar
                 // put on it (ControlRepeater) was gone: a button hidden or disabled
                 // later still took the keyboard)
-                root.forceActiveFocus(root._popupFocusReason)
-                root.focusReason = root._popupFocusReason
+                if (root.enabled && root.visible) {
+                    root.forceActiveFocus(root._popupFocusReason)
+                    root.focusReason = root._popupFocusReason
+                } else {
+                    // (it went away while its menu was open, the media changed:
+                    // the bar gives the keyboard to a control beside it)
+                    root.parent?.forceActiveFocus(root._popupFocusReason)
+                }
                 root.menuOpened(null)
             }
         }

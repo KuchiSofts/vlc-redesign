@@ -33,7 +33,8 @@ FFmpeg, Qt and others) are linked into them from VideoLAN's prebuilt builds of t
 installer is made with [Inno Setup](https://jrsoftware.org/isinfo.php).
 
 Not signed: the uninstaller that the installer writes (`unins000.exe`); the portable zip itself (a zip has no
-signature; the programs in it have one); the small updates (`.vrdelta`) and `SHA256SUMS.txt`, which are data that
+signature; the programs in it have one); the small updates (`.vrdelta`), the lists of the packages' files
+(`-files.txt`) and `SHA256SUMS.txt`, which are data that
 the updater checks by SHA-256 (`SHA256SUMS.txt` itself is signed with the project's own key, which the app requires
 for every update).
 

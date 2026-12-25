@@ -3426,14 +3426,26 @@ Windows 0.2.6 · Linux soon · macOS soon · Android soon · Samsung TV soon · 
 
 | Platform      | Files                                                                                         |
 |---------------|-----------------------------------------------------------------------------------------------|
-| Windows       | `vlc-redesign-X.Y.Z-win64-setup.exe`, `vlc-redesign-X.Y.Z-win64.zip`, `.vrdelta` small updates, `SHA256SUMS.txt`, `SHA256SUMS.txt.sig` |
-| Windows ARM64 | `vlc-redesign-X.Y.Z-winarm64-setup.exe`, `vlc-redesign-X.Y.Z-winarm64.zip`                    |
+| Windows       | `vlc-redesign-X.Y.Z-win64-setup.exe`, `vlc-redesign-X.Y.Z-win64.zip`, `.vrdelta` small updates, `vlc-redesign-X.Y.Z-files.txt`, `SHA256SUMS.txt`, `SHA256SUMS.txt.sig` |
+| Windows ARM64 | `vlc-redesign-X.Y.Z-winarm64-setup.exe`, `vlc-redesign-X.Y.Z-winarm64.zip`, `vlc-redesign-X.Y.Z-winarm64-files.txt` |
 | Linux         | `vlc-redesign-X.Y.Z-x86_64.AppImage` (+ `.zsync`), `vlc-redesign_X.Y.Z_amd64.deb`, `vlc-redesign-X.Y.Z-1.x86_64.rpm`, `vlc-redesign-X.Y.Z-linux-x86_64.tar.xz`, `SHA256SUMS-linux-x86_64.txt`; the same for `aarch64` (`arm64` .deb); Flathub |
 | macOS         | `vlc-redesign-X.Y.Z-macos-arm64.dmg`, `vlc-redesign-X.Y.Z-macos-x86_64.dmg`                   |
 | Android       | `vlc-redesign-X.Y.Z-android-arm64.apk` (and armv7, x86_64), `.aab`                            |
 | Samsung TV    | `vlc-redesign-tv-X.Y.Z.wgt`                                                                   |
 
 - Every release: checksums, signed binaries where possible, the source archive (GPL) and exact commit, licenses.
+- **Updates inside the app, 0.9.20 (2026-12-25).** 🟢 A small update the daily check finds downloads by itself
+  (the card shows its progress, then *Restart now*); the check runs again hourly while VLC stays open. 🟢 A copy in
+  Program Files takes small updates: staged in the user's folder with the signed `SHA256SUMS.txt` and the
+  release's `-files.txt`; *Restart now* starts the installed helper with `runas` (`--from`), which takes in only
+  what the list names, and an unelevated run (`--wait`) opens VLC again. Nothing at a plain quit. 🟢 VLC opens
+  again on the page, queue, place and state it was closed in. 🟢 An update through Setup shows no wizard.
+  Run on the hidden desktop with a test build (a test key, a local release server): the automatic download, both
+  kinds of copy, a failed download, a plain quit, a staged file changed after it was prepared.
+  NOT run: Windows' consent question itself and a real copy in Program Files (first at the owner's own update
+  from 0.9.20 to 0.9.21), Windows on ARM64, the taken-in update of a build signed by SignPath.
+  Left: a copy more than fourteen releases behind still takes the installer; no service that would update
+  without the one question (a standing administrator part is the owner's decision).
 - Channels: GitHub first; then winget, Flathub, F-Droid.
 - **Release notes come from the changelog**, built by the release script: a one-line summary and a hero image;
   up to five highlights, each with a screenshot or GIF (MP4 beside it); *Fixed / Changed / Added* with linked issues

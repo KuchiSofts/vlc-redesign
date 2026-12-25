@@ -26,7 +26,7 @@ No release is signed yet. The policy that users read is [CODE_SIGNING_POLICY.md]
 | Every `.exe` and `.dll` of the package (416 in 0.2.6: 5 programs, `libvlc.dll`, `libvlccore.dll`, 409 plugins) | Yes | Signing request 1, artifact configuration `package` |
 | `vlc-redesign-<version>-win64-setup.exe`          | Yes    | Signing request 2, artifact configuration `installer` |
 | `vlc-redesign-<version>-win64.zip`                | No (a zip has no signature) | Holds the signed binaries        |
-| `*.vrdelta` small updates, `SHA256SUMS.txt`       | No     | Data, made from the signed files and checked by SHA-256 |
+| `*.vrdelta` small updates, `*-files.txt`, `SHA256SUMS.txt` | No | Data, made from the signed files and checked by SHA-256 |
 | `SHA256SUMS.txt.sig`                              | It is a signature | By the project's release key, on the release PC (step 6 of [A signed release](#5-a-signed-release)) |
 | `unins000.exe`, written by the installer          | Not yet | See [Later](#later)                                  |
 

@@ -15,8 +15,31 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Changed
+
+- **Updates happen inside the app:** a small update that the daily check finds is downloaded and prepared by
+  itself while you watch, with its progress on the card, and you are only asked to restart. VLC Redesign also looks
+  again every hour while it stays open, so a copy left open for days gets it too.
+- **A copy in `C:\Program Files` takes small updates too**, from this version on: no installer. **Restart now** asks
+  Windows for administrator rights once, the update helper takes in only the files that the signed release lists,
+  and VLC Redesign opens again. Answer No and it stays open with the update ready.
+- **After an update VLC Redesign opens again where you were:** the page, the queue, what was playing and its place,
+  paused or playing, the speed, the player or the library. The version that is replaced writes this down, so it
+  works from the update after this one.
+- **The installer that an update runs shows no wizard:** a small window with the logo and a progress bar, until VLC
+  Redesign is open again. A copy in `C:\Program Files` of 0.9.19 or older still updates to this version with it.
+
 ### Technical
 
+- Each Windows release carries the list of its package's files with their SHA-256 and size
+  (`vlc-redesign-<version>-files.txt`, `-winarm64-files.txt`), named in the signed `SHA256SUMS.txt`. Before it
+  writes in a folder that only administrators can change, the update helper checks the signature with the key it
+  carries, every file of the update and every file already in place against that list, and that the version is
+  newer. It writes nothing in the user's folder and never opens VLC with those rights.
+- Tests: the helper against a good update and the bad ones (a changed file, a wrong signature, another release's
+  list, a version that is not newer, a file the list doesn't name, links), with a key of its own, in the Tests
+  workflow; the installer test compares every installed file with the package byte for byte and measures the
+  update window.
 - VideoLAN's master merged up to `10eb782ba4` (5 commits, read before the merge): the focus goes back to a player
   button as it came when its menu closes, the speed slider follows Shift during a drag, and a frame rate that does
   not fit is never given with a zero denominator (a crafted Ogg file made the reader divide by zero).

@@ -275,15 +275,22 @@ the [wiki](https://github.com/KuchiSofts/vlc-redesign/wiki/Install-and-Update#si
 <br>
 
 On Windows (x64 and ARM64), VLC Redesign checks this repository for a new release once a day
-(*Settings → General → Check for updates automatically*, or *⋯ → About → Check for updates*). When one is
-available, a card offers **Update now**:
+(*Settings → General → Check for updates automatically*, or *⋯ → About → Check for updates*), and looks again
+every hour while it stays open. From 0.9.20 on, a small update that this check finds is downloaded and prepared by
+itself, with its progress on a card, and the card then offers **Restart now**. A check you start by hand offers
+**Update now** first:
 
 - **A small update** (installed or portable copy) downloads only the files that changed, usually much smaller than the installer.
   Each file is checked against the release's `SHA256SUMS.txt`, whose signature by the project's release key is
-  verified first. **Restart now** applies it in about two seconds and reopens what was playing; **Later** applies it
-  when you close VLC Redesign. If anything fails, every file is restored.
-- **The full installer** is used when no small update applies (more than fourteen releases behind, or installed for
-  all users). It is downloaded, verified and run without prompts.
+  verified first. **Restart now** applies it in about two seconds and reopens VLC Redesign where you were (the page,
+  the queue, what was playing and its place); **Later** applies it when you close VLC Redesign. If anything fails,
+  every file is restored.
+- **A copy in `C:\Program Files`** takes small updates too, from 0.9.20 on. **Restart now** asks Windows for
+  administrator rights once, and the update helper takes in only the files that the signed release lists. Answer
+  No, or close VLC Redesign instead, and nothing is changed: the card is there again at the next start.
+- **The full installer** is used when no small update applies (more than fourteen releases behind, or a copy for
+  all users that is 0.9.19 or older). It is downloaded, verified and run without prompts or a wizard: a small
+  window shows its progress.
 
 On Linux the AppImage, and on macOS the app (from 0.5.5), update themselves the same way with the release's full
 file, checked against the signed `SHA256SUMS.txt`; the other Linux packages update by installing the new package.

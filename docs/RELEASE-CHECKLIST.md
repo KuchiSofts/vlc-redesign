@@ -93,7 +93,8 @@ After the push to the public repository, before the release is published:
    file of the package installed, Live TV installed, uninstalled), `main.png` and `about.png` (About with the
    *Windows ARM64* badge and the credit).
 7. **Windows ARM64 release files**: `make-release.ps1 -Arch aarch64` on the release PC (`-winarm64.zip`,
-   `-winarm64-setup.exe`, `-winarm64-delta-from-*.vrdelta`, one `SHA256SUMS.txt` for both architectures), then
+   `-winarm64-setup.exe`, `-winarm64-delta-from-*.vrdelta`, `-winarm64-files.txt`, one `SHA256SUMS.txt` for both
+   architectures), then
    `ci/pe-check.py <package> --arch arm64` on the package it used.
 8. The macOS job's `continue-on-error` is off in `build-macos.yml` since 0.9.10 (1 and 6 had passed; the one of
    its Tools step stays), so a failed macOS job fails its run; the plan, the roadmap and
@@ -123,7 +124,8 @@ the one that takes `--tv-zip` and moves `full:` in `platforms.yml`.
 
 **Few files, quick to make** (the owner's rule, 2026-11-16): a release page names, for each system, its installer or
 package and its portable copy, then the source, `SHA256SUMS.txt` and its signature, and **one** small update
-(`.vrdelta`) for each Windows architecture, from the release before it. Never one for every older version again
+(`.vrdelta`) for each Windows architecture, from the release before it, with the list of that package's files
+(`-files.txt`, from 0.9.20 on: the update of a copy in Program Files is checked against it). Never one for every older version again
 (0.6.9 had 18, half an hour of packaging): from 0.7.0 on the app finds its own way to the newest release through
 the ones between (0.7.0 → 0.7.1 → 0.7.2), each step checked against the signed `SHA256SUMS.txt` of its release.
 A copy of 0.6.8 or older (its updater takes one small update only) updates with the installer once. The notes are

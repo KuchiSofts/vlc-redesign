@@ -51,9 +51,14 @@ static inline BOOL vlc_redesign_other_account(HANDLE token)
         wcscpy(account, domain);
         wcscat(account, L"\\");
         wcscat(account, user);
+        /* (the same person too when the name is looked up as a SID this
+         * run holds as a group, not as its user: Windows may do so for a
+         * Microsoft account) */
+        BOOL held = FALSE;
         if (LookupAccountNameW(NULL, account, signed_in, &sid_size, found, &found_size, &use)
             && GetTokenInformation(token, TokenUser, &mine, sizeof(mine), &size))
-            other = !EqualSid(signed_in, mine.user.User.Sid);
+            other = !EqualSid(signed_in, mine.user.User.Sid)
+                    && !(CheckTokenMembership(NULL, signed_in, &held) && held);
     }
     if (release && user)
         release(user);

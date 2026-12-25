@@ -206,6 +206,34 @@ def run(folder):
     check(c, 'no failed.txt', not os.path.exists(os.path.join(c.app, '.update', 'failed.txt')))
     check(c, 'VLC is not opened by it', not os.path.exists(os.path.join(c.app, 'started.txt')))
 
+    # nothing is left to do (the files are the release's already): told to
+    # open VLC again, it still never does
+    c = new('nothing-left')
+    for rel, data in c.new.items():
+        if 'iptv' not in rel:
+            write(os.path.join(c.app, rel), data)
+    os.remove(os.path.join(c.app, 'plugins', 'old', 'libold_plugin.dll'))
+    c.staged, c.removed = {}, []
+    c.publish()
+    code = c.run(more=['--relaunch', '--resume', 'file:///C:/a%20b.mp4', '--time', '42'])
+    check(c, 'nothing to do (exit %d)' % code, code == 0)
+    check(c, 'the copy is the release', c.files() == expected)
+    check(c, 'VLC is not opened by it', not os.path.exists(os.path.join(c.app, 'started.txt')))
+
+    # one job a run: a run that takes in, or makes the cache, never waits and opens VLC
+    c = new('two-jobs')
+    c.publish()
+    code = c.run(more=['--wait', '1', '--resume', 'file:///C:/a%20b.mp4'])
+    check(c, '--from with --wait refused (exit %d)' % code, code == 2)
+    code = subprocess.run([os.path.join(c.app, 'vlc-redesign-update.exe'), '--cache', '--wait', '1', '--resume',
+                           'file:///C:/a%20b.mp4'], timeout=120).returncode
+    check(c, '--cache with --wait refused (exit %d)' % code, code == 2)
+    code = c.run(more=['--cache'])
+    check(c, '--from with --cache refused (exit %d)' % code, code == 2)
+    check(c, 'the copy is as it was, VLC not opened', c.files() == {**c.old, **c.extra}
+          and not os.path.exists(os.path.join(c.app, '.update'))
+          and not os.path.exists(os.path.join(c.app, 'started.txt')))
+
     c = new('changed-file')
     c.publish()
     write(os.path.join(c.stage, 'staged', 'libvlc.dll'), b'bad core ' * 9000)   # (the size of the real one)
@@ -247,8 +275,11 @@ def run(folder):
     c.publish()
     subprocess.run(['cmd', '/c', 'mklink', '/J', os.path.join(root, c.name, 'link'), c.stage],
                    capture_output=True, check=True)
+    # (and a link on the way to it: "via" leads back to the folder the stage is in)
+    subprocess.run(['cmd', '/c', 'mklink', '/J', os.path.join(root, c.name, 'via'), os.path.join(root, c.name)],
+                   capture_output=True, check=True)
     for stage in ('stage', '\\\\localhost\\nothing\\stage', '\\\\?\\' + c.stage,
-                  os.path.join(root, c.name, 'link')):
+                  os.path.join(root, c.name, 'link'), os.path.join(root, c.name, 'via', 'stage')):
         code = c.run(stage=stage)
         check(c, 'refused: %s (exit %d)' % (stage.replace(root, '...'), code), code == 2)
     check(c, 'the copy is as it was', c.files() == {**c.old, **c.extra}
@@ -283,6 +314,25 @@ def run(folder):
     check(c, 'nothing of the release, of Setup or outside the copy is removed',
           c.files() == expected and os.path.exists(os.path.join(root, c.name, 'outside.txt')))
 
+    # removed.txt as Windows' editors save it applies; one that is not text,
+    # holds a 0 or is no file refuses the update
+    c = new('removed-list-saved')
+    c.publish()
+    write(os.path.join(c.stage, 'removed.txt'), b'\xef\xbb\xbf' + '\r\n'.join(c.removed).encode() + b'\r\n')
+    code = c.run()
+    check(c, 'applied (exit %d)' % code, code == 0)
+    check(c, 'the copy is the release, the old plugin gone', c.files() == expected)
+    for name, data in (('removed-list-not-text', b'plugins/old/libold_plugin.dll\n\xff\n'),
+                       ('removed-list-with-0', b'plugins/old/libold_plugin.dll\n\0\n'), ('removed-list-folder', None)):
+        c = new(name)
+        c.publish()
+        os.remove(os.path.join(c.stage, 'removed.txt'))
+        if data is None:
+            os.makedirs(os.path.join(c.stage, 'removed.txt'))
+        else:
+            write(os.path.join(c.stage, 'removed.txt'), data)
+        untouched(c, c.run())
+
     # the update replaces this program itself, while it runs from that file
     c = new('own-file')
     c.new['vlc-redesign-update.exe'] = c.helper + b'\0' * 512
@@ -303,6 +353,14 @@ def run(folder):
     check(c, 'refused (exit %d)' % code, code == 2)
     check(c, 'the copy is as it was, nothing written through the link',
           c.files() == {**c.old, **c.extra} and not os.listdir(os.path.join(root, c.name, 'elsewhere')))
+
+    # a folder of the stage that is a link, with the right files behind it
+    c = new('stage-folder-link')
+    c.publish()
+    inside, behind = os.path.join(c.stage, 'staged', 'plugins'), os.path.join(root, c.name, 'behind')
+    shutil.move(inside, behind)
+    subprocess.run(['cmd', '/c', 'mklink', '/J', inside, behind], capture_output=True, check=True)
+    untouched(c, c.run())
 
     c = new('file-link')
     c.publish()

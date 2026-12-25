@@ -41,7 +41,8 @@
  *
  * With rights that were asked for (redesign_update_rights.h) the only update
  * it does is that one, for a copy under Program Files: none of the first
- * kind, no --wait, and VLC is never opened.
+ * kind, no --wait, and VLC is never opened. A run does one job: --from,
+ * --wait and --cache are never taken together, with any rights.
  */
 
 #ifndef UNICODE
@@ -54,6 +55,7 @@
 #include <windows.h>
 #include <shellapi.h>
 #include <tlhelp32.h>
+#include <winternl.h>
 #include <winver.h>
 #include <errno.h>
 #include <io.h>
@@ -89,6 +91,10 @@ static BOOL too_many;
 /* a path longer than MAX_PATH: never cut short (another file), the update
  * is not applied */
 static BOOL too_long;
+/* removed.txt is there and is not a list that can be read: not applied */
+static BOOL bad_removed;
+/* --from: the user's stage, opened name by name (open_name) */
+static HANDLE stage_folder = INVALID_HANDLE_VALUE;
 
 static void logf_(const wchar_t *fmt, ...)
 {
@@ -657,20 +663,32 @@ static HANDLE relaunch(const wchar_t *resume, const wchar_t *time)
 }
 
 static unsigned char *read_small(const wchar_t *folder, const wchar_t *name, DWORD max, DWORD *size);
+static unsigned char *read_staged(const wchar_t *name, DWORD max, DWORD *size, BOOL *absent);
 
-/* the files the update deletes: one path relative to the app per line */
+/* The files the update deletes: one path relative to the app per line.
+ * folder: this copy's working folder; NULL, the user's stage (--from). */
 static int read_removed(const wchar_t *folder, wchar_t **out)
 {
-    wchar_t path[MAX_PATH];
-    if (!join(path, folder, L"removed.txt") || !exists(path))
-        return 0;
-    /* (the folder may be the user's: the bytes of a real file, never what a
-     * link leads to nor a device, and no more than a whole list can weigh) */
+    /* (the bytes of a real file, never what a link leads to nor a device,
+     * and no more than a whole list can weigh) */
     DWORD size = 0;
-    char *text = (char *)read_small(folder, L"removed.txt", MAX_FILES * 3 * MAX_PATH, &size);
-    if (!text) {
-        logf_(L"removed.txt can't be read");
-        too_many = TRUE;
+    char *text;
+    if (folder) {
+        wchar_t path[MAX_PATH];
+        if (!join(path, folder, L"removed.txt") || !exists(path))
+            return 0;
+        text = (char *)read_small(folder, L"removed.txt", MAX_FILES * 3 * MAX_PATH, &size);
+    } else {
+        BOOL absent = FALSE;
+        text = (char *)read_staged(L"removed.txt", MAX_FILES * 3 * MAX_PATH, &size, &absent);
+        if (absent)
+            return 0;
+    }
+    /* (a 0 in it would end the list early, with nothing said) */
+    if (!text || memchr(text, 0, size)) {
+        logf_(L"removed.txt can't be read: not applied");
+        free(text);
+        bad_removed = TRUE;
         return 0;
     }
     int count = 0;
@@ -805,16 +823,103 @@ static HANDLE open_plain(const wchar_t *path, unsigned long long *size)
     return file;
 }
 
-/* The SHA-256 of a file of `size` bytes, no more of it read than that. With
- * `to`, the bytes that are checked are written there meanwhile, to a new file
- * no other program can open before it is closed. */
-static BOOL sha_of_file(const wchar_t *from, const wchar_t *to, unsigned long long size, unsigned char digest[32])
+/* --- The user's stage, read with rights that may be an administrator's ---
+ * Nothing of it is opened by its path. A name on the way can be made a link
+ * between a check and the opening, Windows follows it, and a link may lead
+ * to a share of another computer, which is then opened with the
+ * administrator's account. Each name is opened as itself from the handle of
+ * the folder before it, starting at the drive (NtCreateFile: Win32 has no
+ * call that opens a name inside an open folder). A link is never followed,
+ * whenever it is put there. */
+typedef NTSTATUS (NTAPI *nt_create_fn)(HANDLE *, ACCESS_MASK, OBJECT_ATTRIBUTES *, IO_STATUS_BLOCK *,
+                                       LARGE_INTEGER *, ULONG, ULONG, ULONG, ULONG, void *, ULONG);
+
+/* One name in `folder` (no folder: an NT path), opened as itself: a real
+ * folder, or a real file (*size: its bytes). INVALID_HANDLE_VALUE: there is
+ * none of that name (*absent), or it is a link, a device, or a folder where
+ * a file is meant. */
+static HANDLE open_name(HANDLE folder, const wchar_t *name, size_t length, BOOL is_folder,
+                        unsigned long long *size, BOOL *absent)
+{
+    typedef void (*any_fn)(void);
+    static nt_create_fn create;
+    if (!create)
+        create = (nt_create_fn)(any_fn)GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "NtCreateFile");
+    *absent = FALSE;
+    if (!create || !length || length > 255 || (folder && wmemchr(name, L'\\', length)))
+        return INVALID_HANDLE_VALUE;
+    UNICODE_STRING text;
+    text.Buffer = (wchar_t *)name;
+    text.Length = text.MaximumLength = (USHORT)(length * sizeof(wchar_t));
+    /* (0x40: OBJ_CASE_INSENSITIVE, as every Win32 name) */
+    OBJECT_ATTRIBUTES object = { sizeof(OBJECT_ATTRIBUTES), folder, &text, 0x40, NULL, NULL };
+    IO_STATUS_BLOCK io;
+    HANDLE handle = INVALID_HANDLE_VALUE;
+    /* FILE_OPEN (1): never created. Options: FILE_OPEN_REPARSE_POINT
+     * (0x200000, a link is opened as the link), FILE_SYNCHRONOUS_IO_NONALERT
+     * (0x20), and FILE_DIRECTORY_FILE (1), or FILE_NON_DIRECTORY_FILE (0x40)
+     * with FILE_SEQUENTIAL_ONLY (4). A file is shared as open_plain shares it. */
+    const NTSTATUS status = create(&handle,
+                                   is_folder ? FILE_TRAVERSE | FILE_READ_ATTRIBUTES | SYNCHRONIZE : FILE_GENERIC_READ,
+                                   &object, &io, NULL, 0,
+                                   is_folder ? FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE : FILE_SHARE_READ,
+                                   1, 0x200000 | 0x20 | (is_folder ? 1 : 0x40 | 4), NULL, 0);
+    if (status < 0) {
+        /* (STATUS_OBJECT_NAME_NOT_FOUND, STATUS_OBJECT_PATH_NOT_FOUND) */
+        *absent = status == (NTSTATUS)0xC0000034L || status == (NTSTATUS)0xC000003AL;
+        return INVALID_HANDLE_VALUE;
+    }
+    BY_HANDLE_FILE_INFORMATION info;
+    if (GetFileType(handle) != FILE_TYPE_DISK || !GetFileInformationByHandle(handle, &info)
+        || (info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)
+        || !(info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != !is_folder) {
+        CloseHandle(handle);
+        return INVALID_HANDLE_VALUE;
+    }
+    if (size)
+        *size = (((unsigned long long)info.nFileSizeHigh) << 32) | info.nFileSizeLow;
+    return handle;
+}
+
+/* The names of `path`, "\" between them, each opened as itself from the one
+ * before; the last one a folder or a file, as asked. From `folder`, or with
+ * none a whole path of a drive ("C:\..."), from the drive itself. */
+static HANDLE open_names(HANDLE folder, const wchar_t *path, BOOL is_folder, unsigned long long *size, BOOL *absent)
+{
+    HANDLE at = folder;
+    *absent = FALSE;
+    if (!folder) {
+        wchar_t drive[] = L"\\??\\C:\\";
+        if (!path[0] || path[1] != L':' || path[2] != L'\\')
+            return INVALID_HANDLE_VALUE;
+        drive[4] = path[0];
+        at = open_name(NULL, drive, 7, TRUE, NULL, absent);
+        if (at == INVALID_HANDLE_VALUE)
+            return at;
+        path += 3;
+    }
+    for (;;) {
+        const wchar_t *end = wcschr(path, L'\\');
+        const size_t length = end ? (size_t)(end - path) : wcslen(path);
+        HANDLE next = open_name(at, path, length, end || is_folder, end ? NULL : size, absent);
+        if (at != folder)
+            CloseHandle(at);
+        if (next == INVALID_HANDLE_VALUE || !end)
+            return next;
+        at = next;
+        path = end + 1;
+    }
+}
+
+/* The SHA-256 of an open file of `real` bytes that is to have `size`, no
+ * more of it read than that; the file is closed. With `to`, the bytes that
+ * are checked are written there meanwhile, to a new file no other program
+ * can open before it is closed. */
+static BOOL sha_of_open(HANDLE in, unsigned long long real, const wchar_t *to, unsigned long long size,
+                        unsigned char digest[32])
 {
     static unsigned char buffer[1 << 20];
-    unsigned long long real = 0, left = size;
-    HANDLE in = open_plain(from, &real);
-    if (in == INVALID_HANDLE_VALUE)
-        return FALSE;
+    unsigned long long left = size;
     HANDLE out = INVALID_HANDLE_VALUE;
     BCRYPT_HASH_HANDLE hash = NULL;
     BOOL ok = real == size && BCRYPT_SUCCESS(sha.create(sha.alg, &hash, NULL, 0, NULL, 0, 0));
@@ -843,17 +948,18 @@ static BOOL sha_of_file(const wchar_t *from, const wchar_t *to, unsigned long lo
     return ok;
 }
 
-/* A small file of the stage as bytes, with a 0 after them; NULL if it is not
- * a real file of `max` bytes at most */
-static unsigned char *read_small(const wchar_t *folder, const wchar_t *name, DWORD max, DWORD *size)
+/* The same of a file of this copy, by its path */
+static BOOL sha_of_file(const wchar_t *from, const wchar_t *to, unsigned long long size, unsigned char digest[32])
 {
-    wchar_t path[MAX_PATH];
     unsigned long long real = 0;
-    if (!join(path, folder, name))
-        return NULL;
-    HANDLE file = open_plain(path, &real);
-    if (file == INVALID_HANDLE_VALUE)
-        return NULL;
+    HANDLE in = open_plain(from, &real);
+    return in != INVALID_HANDLE_VALUE && sha_of_open(in, real, to, size, digest);
+}
+
+/* An open file of `real` bytes as bytes, with a 0 after them; NULL if it has
+ * more than `max`. The file is closed. */
+static unsigned char *read_whole(HANDLE file, unsigned long long real, DWORD max, DWORD *size)
+{
     unsigned char *data = real <= max ? malloc((size_t)real + 1) : NULL;
     DWORD got = 0;
     if (data && ReadFile(file, data, (DWORD)real, &got, NULL) && got == real) {
@@ -865,6 +971,26 @@ static unsigned char *read_small(const wchar_t *folder, const wchar_t *name, DWO
     }
     CloseHandle(file);
     return data;
+}
+
+/* A small file of this copy's working folder; NULL if it is not a real file
+ * of `max` bytes at most */
+static unsigned char *read_small(const wchar_t *folder, const wchar_t *name, DWORD max, DWORD *size)
+{
+    wchar_t path[MAX_PATH];
+    unsigned long long real = 0;
+    if (!join(path, folder, name))
+        return NULL;
+    HANDLE file = open_plain(path, &real);
+    return file == INVALID_HANDLE_VALUE ? NULL : read_whole(file, real, max, size);
+}
+
+/* The same of the user's stage (--from), its names opened as themselves */
+static unsigned char *read_staged(const wchar_t *name, DWORD max, DWORD *size, BOOL *absent)
+{
+    unsigned long long real = 0;
+    HANDLE file = open_names(stage_folder, name, FALSE, &real, absent);
+    return file == INVALID_HANDLE_VALUE ? NULL : read_whole(file, real, max, size);
 }
 
 static BOOL hex_digest(const char *text, unsigned char out[32])
@@ -925,12 +1051,14 @@ static BOOL own_version(unsigned v[4])
 }
 
 /* The list of the release's files, once the release key vouches for it */
-static BOOL load_list(const wchar_t *from, const wchar_t *version)
+static BOOL load_list(const wchar_t *version)
 {
     DWORD sums_size = 0, signature_size = 0, list_size = 0;
-    unsigned char *sums = read_small(from, L"SHA256SUMS.txt", 256 * 1024, &sums_size);
-    unsigned char *signature = read_small(from, L"SHA256SUMS.txt.sig", VLC_REDESIGN_SIGNATURE_SIZE, &signature_size);
-    unsigned char *list = read_small(from, L"files.txt", 4 * 1024 * 1024, &list_size);
+    BOOL absent = FALSE;
+    unsigned char *sums = read_staged(L"SHA256SUMS.txt", 256 * 1024, &sums_size, &absent);
+    unsigned char *signature = read_staged(L"SHA256SUMS.txt.sig", VLC_REDESIGN_SIGNATURE_SIZE, &signature_size,
+                                           &absent);
+    unsigned char *list = read_staged(L"files.txt", 4 * 1024 * 1024, &list_size, &absent);
     unsigned char named[32], digest[32];
     char name[96] = "vlc-redesign-";
     BOOL ok = FALSE, in_sums = FALSE;
@@ -1014,8 +1142,8 @@ out:
 static BOOL take_in(const wchar_t *from, const wchar_t *version)
 {
     unsigned target[4], own[4];
-    wchar_t user_stage[MAX_PATH];
     int newer = 0, taken = 0;
+    BOOL absent = FALSE;
     if (!version_numbers(version, target) || !own_version(own)) {
         logf_(L"\"%ls\" is not a version: not applied", version);
         return FALSE;
@@ -1030,7 +1158,16 @@ static BOOL take_in(const wchar_t *from, const wchar_t *version)
         logf_(L"Windows' SHA-256 can't be used: not applied");
         return FALSE;
     }
-    if (!load_list(from, version) || !join(user_stage, from, L"staged"))
+    /* (the user's stage and its folder of files, opened name by name; an
+     * update that only removes files has no such folder) */
+    stage_folder = open_names(NULL, from, TRUE, NULL, &absent);
+    HANDLE user_files = stage_folder == INVALID_HANDLE_VALUE
+                            ? stage_folder : open_names(stage_folder, L"staged", TRUE, NULL, &absent);
+    if (stage_folder == INVALID_HANDLE_VALUE || (user_files == INVALID_HANDLE_VALUE && !absent)) {
+        logf_(L"%ls is not a plain folder of this PC, or a name on the way to it is not: not applied", from);
+        return FALSE;
+    }
+    if (!load_list(version))
         return FALSE;
     remove_tree(staged);
     const DWORD attributes = CreateDirectoryW(staged, NULL) ? GetFileAttributesW(staged) : INVALID_FILE_ATTRIBUTES;
@@ -1039,14 +1176,20 @@ static BOOL take_in(const wchar_t *from, const wchar_t *version)
         return FALSE;
     }
     for (int i = 0; i < listed_count; ++i) {
-        wchar_t source[MAX_PATH], copy[MAX_PATH], placed[MAX_PATH];
+        wchar_t copy[MAX_PATH], placed[MAX_PATH];
         unsigned char digest[32];
-        if (!join(source, user_stage, listed[i].rel) || !join(copy, staged, listed[i].rel)
-            || !join(placed, app, listed[i].rel))
+        unsigned long long real = 0;
+        HANDLE source = INVALID_HANDLE_VALUE;
+        if (!join(copy, staged, listed[i].rel) || !join(placed, app, listed[i].rel))
             return FALSE;
-        if (exists(source)) {
+        absent = TRUE;
+        if (user_files != INVALID_HANDLE_VALUE)
+            source = open_names(user_files, listed[i].rel, FALSE, &real, &absent);
+        if (!absent) {
+            /* (there, and not a plain file under plain folders: refused too) */
             make_parents(copy);
-            if (!sha_of_file(source, copy, listed[i].size, digest) || memcmp(digest, listed[i].sha, 32)) {
+            if (source == INVALID_HANDLE_VALUE || !sha_of_open(source, real, copy, listed[i].size, digest)
+                || memcmp(digest, listed[i].sha, 32)) {
                 logf_(L"%ls of the update is not the file of the release: not applied", listed[i].rel);
                 return FALSE;
             }
@@ -1063,6 +1206,8 @@ static BOOL take_in(const wchar_t *from, const wchar_t *version)
             return FALSE;
         }
     }
+    if (user_files != INVALID_HANDLE_VALUE)
+        CloseHandle(user_files);
     logf_(L"%d files taken in; the %d others are in place as the release has them", taken, listed_count - taken);
     return TRUE;
 }
@@ -1220,6 +1365,11 @@ int wmain(int argc, wchar_t **argv)
         else if (!wcscmp(argv[i], L"--cache"))
             cache_only = TRUE;
     }
+    /* One job a run. A run that waits and opens VLC again takes nothing in
+     * and makes no cache: it would pass the rule of asked rights below as
+     * the run that takes in, and then open VLC with those rights. */
+    if ((from != NULL) + (cache_only != FALSE) + (wait_pid != 0) > 1)
+        return 2;
     /* (an update taken in: this program's own folder, never one it is told) */
     if ((from || cache_only || wait_pid) && !own_folder(app))
         return 2;
@@ -1356,11 +1506,11 @@ int wmain(int argc, wchar_t **argv)
         return 1;
     }
     int count = list_files(staged, L"", files, 0);
-    int gone = from ? keep_removable(removed, read_removed(from, removed)) : read_removed(work, removed);
-    if (too_many || too_long) {
+    int gone = from ? keep_removable(removed, read_removed(NULL, removed)) : read_removed(work, removed);
+    if (too_many || too_long || bad_removed) {
         if (too_many)
             logf_(L"the update has more than %d files: not applied", MAX_FILES);
-        else
+        else if (too_long)
             logf_(L"the update has a path that is too long: not applied");
         note_failure(version);
         if (from)

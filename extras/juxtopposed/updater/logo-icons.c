@@ -250,7 +250,9 @@ static BOOL write_all(const wchar_t *path, const uint8_t *data, uint32_t size)
     wchar_t part[LONG_PATH];
     if (!put(part, path, L".new", L""))
         return FALSE;
-    HANDLE f = CreateFileW(part, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL);
+    /* (a new file of that name: never written through a link left there) */
+    DeleteFileW(part);
+    HANDLE f = CreateFileW(part, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_FLAG_OPEN_REPARSE_POINT, NULL);
     if (f == INVALID_HANDLE_VALUE)
         return FALSE;
     DWORD done = 0;
@@ -653,14 +655,15 @@ int logo_icons(BOOL shared, const wchar_t *color, BOOL ask)
     int result = 0;
     wchar_t *local = NULL, name[48] = L"\\logo-";
     if (SUCCEEDED(SHGetKnownFolderPath(&FOLDERID_LocalAppData, 0, NULL, &local))) {
-        wchar_t parent[LONG_PATH];
+        wchar_t parent[LONG_PATH] = L"";
+        /* (Setup may start this with more rights than the user's: nothing is
+         * made, written or deleted through a link put in the user's folder) */
         if (put(parent, local, L"\\VLC Redesign", L"") && put(icons, parent, L"\\Icons", L"")
             && !shared && !plain) {
             CreateDirectoryW(parent, NULL);
-            CreateDirectoryW(icons, NULL);
+            if (!is_link(parent))
+                CreateDirectoryW(icons, NULL);
         }
-        /* (Setup may start this with more rights than the user's: nothing is
-         * written or deleted through a link put in the user's folder) */
         if (is_link(parent) || is_link(icons))
             *icons = 0;
     }

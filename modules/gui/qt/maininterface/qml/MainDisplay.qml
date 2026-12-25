@@ -163,8 +163,21 @@ FocusScope {
         if (!page.path || page.path.length === 0)
             return
         const properties = page.properties ?? {}
-        if (Object.keys(properties).length === 0 && page.path.join("/") === History.viewPath.join("/"))
+        if (page.path.join("/") === History.viewPath.join("/")) {
+            // (the start page itself: never a second entry of it; its place
+            // in the page, when it had one, goes into the entry there)
+            const keys = Object.keys(properties)
+            if (keys.length === 0)
+                return
+            try {
+                for (const key of keys)
+                    History.viewProp[key] = properties[key]
+                loadCurrentHistoryView(Qt.OtherFocusReason)
+            } catch (e) {
+                console.warn("the place in the page VLC was closed on is not put back:", e)
+            }
             return
+        }
         let found = false
         _sessionPageOpening = true
         try {

@@ -531,8 +531,10 @@ public:
     // the size of the video as its output last asked for it (empty: none yet)
     inline QSize videoSourceSize() const { return m_videoSourceSize; }
     void setVideoSourceSize(const QSize &size);
-    // one of the keys of "Picture in Picture" (Settings > Shortcuts)
-    bool isPipKey(int vlcKey) const;
+    // A key of "Picture in Picture" (Settings > Shortcuts): taken while
+    // there is a video to float or a small window to bring back, and acted
+    // on once for a key held down
+    bool takePipKey(int vlcKey, bool autoRepeat);
     inline bool isPlayerView() const {return m_mainInterfaceModes & MAININTERFACE_MODE_PLAYER; }
 
 

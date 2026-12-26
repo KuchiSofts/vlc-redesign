@@ -81,10 +81,12 @@ bool reachable(const QRect &geometry, const QRect &available);
 // when it has none).
 QRect pipGeometry(const QRect &available, const QSize &video);
 
-// `geometry` at the height that `video` gives its width, the bottom edge
-// kept (the small window sits at the bottom of the screen). `margin` is the
-// window's own on each side of what is seen of it (client side shadows).
-QRect withVideoHeight(QRect geometry, const QSize &video, int margin = 0);
+// `geometry` in the shape of `video`: its longer side kept (a tall video
+// after a wide one is as high as that one was wide, and the next wide one
+// gets its size back), its bottom right corner kept (the small window sits
+// in that corner of the screen). `margin` is the window's own on each side
+// of what is seen of it (client side shadows).
+QRect withVideoShape(QRect geometry, const QSize &video, int margin = 0);
 
 // Every window of the application other than the main one (the dialogs of
 // the interface, the detached play queue) is put inside its screen when it

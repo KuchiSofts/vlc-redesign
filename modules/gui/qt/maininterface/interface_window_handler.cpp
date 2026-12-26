@@ -390,6 +390,12 @@ InterfaceWindowHandler::InterfaceWindowHandler(qt_intf_t *_p_intf, MainCtx* main
              this, &InterfaceWindowHandler::setFloatingPip);
     connect( m_mainCtx, &MainCtx::videoSourceSizeChanged,
              this, &InterfaceWindowHandler::fitPipToVideo);
+    // the video ended in the small window: the window comes back
+    connect( m_mainCtx, &MainCtx::hasEmbededVideoChanged, this, [this](bool embed)
+    {
+        if (!embed && m_pip.active)
+            m_mainCtx->setFloatingPip(false);
+    });
 
     connect( m_mainCtx, &MainCtx::setInterfaceFullScreen,
              this, &InterfaceWindowHandler::setInterfaceFullScreen);
@@ -482,7 +488,9 @@ InterfaceWindowHandler::~InterfaceWindowHandler()
         // (closed as the small window of "Picture in Picture": the window before it)
         const QRect geometry = m_pip.active ? m_pip.geometry
                              : (zoomed && m_normalGeometry.isValid()) ? m_normalGeometry : m_window->geometry();
-        QVLCTools::saveWindowPosition(getSettings(), m_window, geometry.marginsAdded(m_extraBorders));
+        QVLCTools::saveWindowPosition(getSettings(), m_window, geometry.marginsAdded(m_extraBorders),
+                                      m_pip.active ? m_pip.maximized
+                                                   : bool(m_window->windowStates() & Qt::WindowMaximized));
     }
     assert(qApp);
     if (!qApp->property("isDying").toBool())
@@ -705,12 +713,10 @@ bool InterfaceWindowHandler::eventFilter(QObject*, QEvent* event)
         }
 
         // "Picture in Picture" of Settings > Shortcuts: from anywhere in the
-        // window, once for a key held down
+        // window
         if (m_mainCtx->getUseGlobalShortcuts() && !focusedItemTakesKeys()
-            && m_mainCtx->isPipKey(qtEventToVLCKey(keyEvent)))
+            && m_mainCtx->takePipKey(qtEventToVLCKey(keyEvent), keyEvent->isAutoRepeat()))
         {
-            if (!keyEvent->isAutoRepeat())
-                m_mainCtx->toggleFloatingPip();
             event->accept();
             return true;
         }
@@ -852,11 +858,6 @@ bool InterfaceWindowHandler::eventFilter(QObject*, QEvent* event)
 
 void InterfaceWindowHandler::onVideoEmbedChanged(bool embed)
 {
-    // the video ended in the small window of "Picture in Picture": the
-    // window comes back first
-    if (!embed && m_pip.active)
-        m_mainCtx->setFloatingPip(false);
-
     if (embed)
     {
         m_interfaceGeometry = m_window->geometry();
@@ -1037,7 +1038,7 @@ void InterfaceWindowHandler::setInterfaceAlwaysOnTop( bool on_top )
 
 // The place of the small window of "Picture in Picture": where it was left
 // the last time while that still is on the screen, else the corner at the
-// bottom on the right (ScreenFit::pipGeometry), at the height of this video
+// bottom on the right (ScreenFit::pipGeometry), in the shape of this video
 QRect InterfaceWindowHandler::pipGeometry() const
 {
     const QRect area = m_window->screen()->availableGeometry();
@@ -1047,17 +1048,17 @@ QRect InterfaceWindowHandler::pipGeometry() const
     const QRect place = ScreenFit::reachable(m_pipGeometry, area)
         ? m_pipGeometry
         : ScreenFit::pipGeometry(area, video).marginsAdded( QMargins(margin, margin, margin, margin) );
-    return ScreenFit::fitted( ScreenFit::withVideoHeight(place, video, margin), area, m_window->frameMargins() );
+    return ScreenFit::fitted( ScreenFit::withVideoShape(place, video, margin), area, m_window->frameMargins() );
 }
 
-// Another video in the small window: its height follows
+// Another video in the small window: its shape follows
 void InterfaceWindowHandler::fitPipToVideo()
 {
     if (!m_pip.placed || (m_window->windowStates() & (Qt::WindowMaximized | Qt::WindowFullScreen)))
         return;
     m_window->setGeometry( ScreenFit::fitted(
-        ScreenFit::withVideoHeight(m_window->geometry(), m_mainCtx->videoSourceSize(),
-                                   int(m_mainCtx->windowExtendedMargin())),
+        ScreenFit::withVideoShape(m_window->geometry(), m_mainCtx->videoSourceSize(),
+                                  int(m_mainCtx->windowExtendedMargin())),
         m_window->screen()->availableGeometry(), m_window->frameMargins() ) );
 }
 

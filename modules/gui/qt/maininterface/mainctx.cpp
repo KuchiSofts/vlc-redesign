@@ -1301,7 +1301,9 @@ void MainCtx::applyPlayOrder()
 
 void MainCtx::onInputChanged( bool hasInput )
 {
-    if( hasInput == false )
+    // (the small window of "Picture in Picture" is in front already, and
+    // leaves the keyboard to the application that is worked in)
+    if( hasInput == false || m_floatingPip )
         return;
     int autoRaise = var_InheritInteger( p_intf, "qt-auto-raise" );
     if ( autoRaise == MainCtx::RAISE_NEVER )
@@ -1319,7 +1321,7 @@ void MainCtx::onInputChanged( bool hasInput )
 void MainCtx::onVOutChanged( bool video )
 {
     int autoRaise = var_InheritInteger( p_intf, "qt-auto-raise" );
-    if ( video && ( autoRaise & MainCtx::RAISE_VIDEO ) )
+    if ( video && !m_floatingPip && ( autoRaise & MainCtx::RAISE_VIDEO ) )
         emit askRaise();
 }
 
@@ -2358,9 +2360,14 @@ static int interfaceZoomStep(qt_intf_t *intf, uint_fast32_t vlcKey)
     return 0;
 }
 
-bool MainCtx::isPipKey(int vlcKey) const
+bool MainCtx::takePipKey(int vlcKey, bool autoRepeat)
 {
-    return vlcKey != 0 && optionHasKey(p_intf, "qt-key-intf-pip", vlcKey);
+    if (vlcKey == 0 || !(m_floatingPip || hasEmbededVideo())
+        || !optionHasKey(p_intf, "qt-key-intf-pip", vlcKey))
+        return false;
+    if (!autoRepeat)
+        toggleFloatingPip();
+    return true;
 }
 
 bool MainCtx::wheelKeyAction(int vlcKey, const QPointF &scenePos, bool apply)
@@ -2448,11 +2455,8 @@ bool MainCtx::takeMouseKey(Qt::Key key, Qt::KeyboardModifiers modifiers)
     if (takeSizeKey(vlcKey, true))
         return true;
     // "Picture in Picture" on one of the mouse's side buttons
-    if (isPipKey(vlcKey))
-    {
-        toggleFloatingPip();
+    if (takePipKey(vlcKey, false))
         return true;
-    }
     if (!isVLCKeyBound(VLC_OBJECT(p_intf), vlcKey))
         return false;
     sendHotkey(key, modifiers);

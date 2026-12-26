@@ -162,13 +162,15 @@ QRect pipGeometry(const QRect &available, const QSize &video)
                  available.bottom() + 1 - gap - size.height(), size.width(), size.height());
 }
 
-QRect withVideoHeight(QRect geometry, const QSize &video, int margin)
+QRect withVideoShape(QRect geometry, const QSize &video, int margin)
 {
-    if (video.isEmpty() || geometry.width() <= 2 * margin)
+    const QSize seen = geometry.size() - QSize(2 * margin, 2 * margin);
+    if (video.isEmpty() || seen.isEmpty())
         return geometry;
-    const int height = qRound(double(geometry.width() - 2 * margin) * video.height() / video.width())
-                       + 2 * margin;
-    geometry.setTop(geometry.bottom() + 1 - height);
+    const int side = std::max(seen.width(), seen.height());
+    const QSize size = video.scaled(side, side, Qt::KeepAspectRatio) + QSize(2 * margin, 2 * margin);
+    geometry.setLeft(geometry.right() + 1 - size.width());
+    geometry.setTop(geometry.bottom() + 1 - size.height());
     return geometry;
 }
 

@@ -281,6 +281,8 @@ media of the queue.
 - The same key, or **Picture in Picture** in the right-click menu, brings the window back as it was: its place and
   size, maximized or fullscreen. A double-click goes fullscreen. When the video ends, the window comes back too.
 - The key can be changed in Settings › Shortcuts, under Interface. It works while VLC Redesign has the keyboard.
+- It works on the video that plays inside the main window (Settings › Interface › Window › *Play video inside
+  main window*, on by default).
 - On Linux under Wayland the window gets small, but Wayland decides where it goes and what stays above it.
 
 ### In the library

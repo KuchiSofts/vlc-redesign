@@ -214,13 +214,19 @@ int main()
     // a screen at the left of the main one, and one above it
     CHECK(inside(pipGeometry(left, {1280, 720}), left));
     CHECK(inside(pipGeometry(above, {1280, 720}), above));
-    // 4:3 after 16:9 in the same window: the width and the bottom edge kept
-    CHECK(withVideoHeight({1424, 746, 480, 270}, {640, 480}) == QRect(1424, 656, 480, 360));
+    // 4:3 after 16:9 in the same window: the width and the corner kept
+    CHECK(withVideoShape({1424, 746, 480, 270}, {640, 480}) == QRect(1424, 656, 480, 360));
     // (10 of shadow around what is seen of the window: the shape inside it)
-    CHECK(withVideoHeight({1414, 736, 500, 290}, {640, 480}, 10) == QRect(1414, 646, 500, 380));
+    CHECK(withVideoShape({1414, 736, 500, 290}, {640, 480}, 10) == QRect(1414, 646, 500, 380));
+    // a tall video after a wide one: as high as that one was wide, no higher,
+    // the corner kept; and the next wide one gets its size back
+    CHECK(withVideoShape({1424, 746, 480, 270}, {1080, 1920}) == QRect(1634, 536, 270, 480));
+    CHECK(withVideoShape({1634, 536, 270, 480}, {1920, 1080}) == QRect(1424, 746, 480, 270));
+    // the same shape: as it is
+    CHECK(withVideoShape({1424, 746, 480, 270}, {1280, 720}) == QRect(1424, 746, 480, 270));
     // no size of the video, or a window narrower than its margins: as it is
-    CHECK(withVideoHeight({10, 10, 480, 270}, {}) == QRect(10, 10, 480, 270));
-    CHECK(withVideoHeight({10, 10, 20, 270}, {16, 9}, 10) == QRect(10, 10, 20, 270));
+    CHECK(withVideoShape({10, 10, 480, 270}, {}) == QRect(10, 10, 480, 270));
+    CHECK(withVideoShape({10, 10, 20, 270}, {16, 9}, 10) == QRect(10, 10, 20, 270));
 
     // ---- a saved geometry ---------------------------------------------
     CHECK(reachable({100, 100, 1280, 720}, main));

@@ -2357,15 +2357,19 @@ void RedesignUpdater::withOldList(std::function<void(const QByteArray &)> next)
             return;
         }
         m_cancel = httpRequestAsync(this, githubRequest(filesUrl, 4 * 1024 * 1024, downloadStepMs),
-                                    [this, attempt, next, sha, current](const HttpResponse &response) {
+                                    [this, attempt, next, sha, current, unknown](const HttpResponse &response) {
             if (attempt != m_attempt)
                 return; // cancelled
             m_cancel = {};
             if (!response.error.isEmpty() || response.status != 200) {
                 msg_Warn(m_intf, "update: the list of the files of %s not downloaded: %s", qtu(current),
                          failureOf(response).constData());
-                if (noAnswer(response))
-                    m_oldListAsked = false; // (setState)
+                // (an answer that the list is not there: the release page, as setState notes)
+                if (!noAnswer(response)) {
+                    setState(Failed, unknown);
+                    return;
+                }
+                m_oldListAsked = false;
                 setState(Failed, qtr("The download failed. Check your connection and try again."));
                 return;
             }

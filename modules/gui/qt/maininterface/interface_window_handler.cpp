@@ -390,11 +390,18 @@ InterfaceWindowHandler::InterfaceWindowHandler(qt_intf_t *_p_intf, MainCtx* main
              this, &InterfaceWindowHandler::setFloatingPip);
     connect( m_mainCtx, &MainCtx::videoSourceSizeChanged,
              this, &InterfaceWindowHandler::fitPipToVideo);
-    // the video ended in the small window: the window comes back
+    // The video ended in the small window: the window comes back. Looked at
+    // again a moment later: another video track takes the video away and
+    // gives it back
     connect( m_mainCtx, &MainCtx::hasEmbededVideoChanged, this, [this](bool embed)
     {
-        if (!embed && m_pip.active)
-            m_mainCtx->setFloatingPip(false);
+        if (embed || !m_pip.active)
+            return;
+        QTimer::singleShot(500, this, [this]()
+        {
+            if (m_pip.active && !m_mainCtx->hasEmbededVideo())
+                m_mainCtx->setFloatingPip(false);
+        });
     });
 
     connect( m_mainCtx, &MainCtx::setInterfaceFullScreen,
@@ -1105,6 +1112,10 @@ void InterfaceWindowHandler::setFloatingPip( bool on )
 
     m_pip.active = false;
     WindowStateHolder::holdOnTop(m_window, WindowStateHolder::PIP, false);
+    // (the small window's place for the next time, read before the controls
+    // come back: they make a window that is too low for them higher)
+    if (m_pip.placed && !zoomed)
+        m_pipGeometry = m_window->geometry();
     m_mainCtx->setMinimalView(m_pip.minimal);
     // (asked back before the window had left its fullscreen: it never was
     // the small one, and has its place to go back to)
@@ -1113,8 +1124,6 @@ void InterfaceWindowHandler::setFloatingPip( bool on )
         // (the small window maximized by hand: a window again first)
         if (zoomed)
             m_window->showNormal();
-        else
-            m_pipGeometry = m_window->geometry();
         m_window->setGeometry(m_pip.geometry);
         m_normalGeometry = m_pip.geometry;
     }

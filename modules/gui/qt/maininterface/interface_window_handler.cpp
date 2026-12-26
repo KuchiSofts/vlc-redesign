@@ -43,6 +43,21 @@ static bool matchesHotkey(vlc_object_t *obj, const char *action, int vlcKey);
 #include <windows.h>
 #endif
 
+// Whether this application is the one worked in
+static bool applicationInFront()
+{
+#ifdef _WIN32
+    // (asked of Windows: a window that asks for the keyboard behind another
+    // application gets the focus of its own thread, and Qt says "active")
+    DWORD pid = 0;
+    if (const HWND front = GetForegroundWindow())
+        GetWindowThreadProcessId(front, &pid);
+    return pid == GetCurrentProcessId();
+#else
+    return QApplication::applicationState() == Qt::ApplicationActive;
+#endif
+}
+
 namespace {
 
 // The borders of the native window that Qt does not count in its frame: the
@@ -1117,7 +1132,7 @@ void InterfaceWindowHandler::setFloatingPip( bool on )
     // in front of them), and neither maximized nor in fullscreen, which
     // would take the keyboard from that application. (Kept above the others
     // by "Always on top": where that puts it.)
-    const bool away = QApplication::applicationState() != Qt::ApplicationActive;
+    const bool away = !applicationInFront();
     if (away && !above)
         m_window->lower();
     // (the small window's place for the next time, read before the controls

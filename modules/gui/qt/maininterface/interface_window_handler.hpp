@@ -123,6 +123,8 @@ protected:
     // "Picture in Picture": what the window was before, to get back to
     struct {
         bool active = false;
+        // (in its place: until then the window still leaves its fullscreen)
+        bool placed = false;
         QRect geometry;
         bool maximized = false, minimal = false;
         bool videoFullScreen = false, interfaceFullScreen = false;

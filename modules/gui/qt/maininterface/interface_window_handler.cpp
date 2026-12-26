@@ -1053,7 +1053,7 @@ QRect InterfaceWindowHandler::pipGeometry() const
 // Another video in the small window: its height follows
 void InterfaceWindowHandler::fitPipToVideo()
 {
-    if (!m_pip.active || (m_window->windowStates() & (Qt::WindowMaximized | Qt::WindowFullScreen)))
+    if (!m_pip.placed || (m_window->windowStates() & (Qt::WindowMaximized | Qt::WindowFullScreen)))
         return;
     m_window->setGeometry( ScreenFit::fitted(
         ScreenFit::withVideoHeight(m_window->geometry(), m_mainCtx->videoSourceSize(),
@@ -1080,6 +1080,7 @@ void InterfaceWindowHandler::placePip()
         return;
     }
     m_window->setGeometry( pipGeometry() );
+    m_pip.placed = true;
 }
 
 void InterfaceWindowHandler::setFloatingPip( bool on )
@@ -1089,6 +1090,7 @@ void InterfaceWindowHandler::setFloatingPip( bool on )
     if (on)
     {
         m_pip.active = true;
+        m_pip.placed = false;
         m_pip.geometry = (zoomed && m_normalGeometry.isValid()) ? m_normalGeometry : m_window->geometry();
         m_pip.maximized = states & Qt::WindowMaximized;
         m_pip.minimal = m_mainCtx->isMinimalView();
@@ -1102,15 +1104,21 @@ void InterfaceWindowHandler::setFloatingPip( bool on )
 
     m_pip.active = false;
     WindowStateHolder::holdOnTop(m_window, WindowStateHolder::PIP, false);
-    // (the small window maximized by hand: a window again, to take its place back)
-    if (zoomed)
-        m_window->showNormal();
-    else
-        m_pipGeometry = m_window->geometry();
     m_mainCtx->setMinimalView(m_pip.minimal);
-    m_window->setGeometry(m_pip.geometry);
-    m_normalGeometry = m_pip.geometry;
-    if (m_pip.maximized)
+    // (asked back before the window had left its fullscreen: it never was
+    // the small one, and has its place to go back to)
+    if (m_pip.placed)
+    {
+        // (the small window maximized by hand: a window again first)
+        if (zoomed)
+            m_window->showNormal();
+        else
+            m_pipGeometry = m_window->geometry();
+        m_window->setGeometry(m_pip.geometry);
+        m_normalGeometry = m_pip.geometry;
+    }
+    m_pip.placed = false;
+    if (m_pip.maximized && !(m_window->windowStates() & Qt::WindowFullScreen))
         setInterfaceMaximized();
     // (fullscreen again for a video that still plays)
     PlayerController *player = p_intf->p_mainPlayerController;

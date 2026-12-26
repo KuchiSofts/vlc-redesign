@@ -858,8 +858,10 @@ static HANDLE open_name(HANDLE folder, const wchar_t *name, size_t length, BOOL 
     UNICODE_STRING text;
     text.Buffer = (wchar_t *)name;
     text.Length = text.MaximumLength = (USHORT)(length * sizeof(wchar_t));
-    /* (0x40: OBJ_CASE_INSENSITIVE, as every Win32 name) */
-    OBJECT_ATTRIBUTES object = { sizeof(OBJECT_ATTRIBUTES), folder, &text, 0x40, NULL, NULL };
+    /* (0x40: OBJ_CASE_INSENSITIVE, as every Win32 name. By name: some headers
+     * write the padding of the 64-bit layout out as fields of their own.) */
+    OBJECT_ATTRIBUTES object = { .Length = sizeof(OBJECT_ATTRIBUTES), .RootDirectory = folder,
+                                 .ObjectName = &text, .Attributes = 0x40 };
     IO_STATUS_BLOCK io;
     HANDLE handle = INVALID_HANDLE_VALUE;
     /* FILE_OPEN (1): never created. Options: FILE_OPEN_REPARSE_POINT

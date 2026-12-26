@@ -298,7 +298,9 @@ Loader {
         target: root.currentItem
         when: {
             const view = root.currentItem
-            if (!view || !emptyLabelLoader.item)
+            // (not while the view holds the focus: Qt refuses to take the
+            // stop from the item that has it; the Binding above moves it on)
+            if (!view || !emptyLabelLoader.item || view.activeFocus)
                 return false
             return !((view instanceof Widgets.TableViewExt) ? view.preferredHeaderItem : view.headerItem)
         }

@@ -193,10 +193,11 @@ check(r.returncode == 1 and not writers, 'Keyboard: no QML writes MainCtx.useGlo
 # A QML singleton marked uncreatable gets no instance from Qt 6.12 on (the
 # Windows builds): what QML reads from it is undefined, with no build error
 # (About showed no version, 0.9.8 to 0.9.19). A merge of VideoLAN's master can
-# bring the pair back.
+# bring the pair back. (A comment in such a class that writes the second macro
+# with its bracket fails the check too.)
 r = subprocess.run(['git', '-C', ROOT, 'grep', '-l', 'QML_SINGLETON', '--', 'modules/gui/qt/*.hpp', 'modules/gui/qt/*.h'],
                    capture_output=True, text=True, encoding='utf-8')
-both = [path for path in r.stdout.split()
+both = [path for path in r.stdout.splitlines()
         if any('QML_SINGLETON' in body and 'QML_UNCREATABLE(' in body
                for body in re.split(r'(?m)^(?:class|struct)\s', read(path)))]
 check(r.returncode == 0 and not both, 'QML: no singleton is marked uncreatable',

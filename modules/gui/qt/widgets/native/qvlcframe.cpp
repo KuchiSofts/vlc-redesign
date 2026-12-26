@@ -36,7 +36,8 @@ void QVLCTools::saveWidgetPosition(QSettings *settings, QWidget *widget)
     settings->setValue("geometry", widget->saveGeometry());
 }
 
-void QVLCTools::saveWindowPosition(QSettings *settings, QWindow *window, const QRect &savedGeometry)
+void QVLCTools::saveWindowPosition(QSettings *settings, QWindow *window, const QRect &savedGeometry,
+                                   bool maximized)
 {
     QRect geometry = window->geometry();
     QPoint position = window->position();
@@ -61,7 +62,7 @@ void QVLCTools::saveWindowPosition(QSettings *settings, QWindow *window, const Q
         << window->screen()->geometry()
         << position
         << geometry
-        << quint8(window->windowStates() & Qt::WindowMaximized)
+        << quint8(maximized ? Qt::WindowMaximized : Qt::WindowNoState)
         << quint8(window->windowStates() & Qt::WindowFullScreen);
     settings->setValue("geometry", array);
 }

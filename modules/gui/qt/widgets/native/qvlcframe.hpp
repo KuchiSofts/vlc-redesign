@@ -65,8 +65,9 @@ class QVLCTools
 
        // geometry: the one to restore the window to, when it is not its own
        // (saved maximized, or with borders Qt does not count)
+       // maximized: whether it is to open maximized the next time
        static void saveWindowPosition(QSettings *settings, QWindow *window,
-                                      const QRect &geometry = QRect());
+                                      const QRect &geometry, bool maximized);
        static void restoreWindowPosition(QSettings *settings, QWindow *window,
                                           QSize defSize = QSize( 0, 0 ),
                                           QPoint defPos = QPoint( 0, 0 ) );

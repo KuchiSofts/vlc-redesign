@@ -410,6 +410,7 @@ static void ShowDialog   ( intf_thread_t *, int, int, intf_dialog_args_t * );
  * the video, where it sizes the subtitles (key-subtitle-text-scale-up/down) */
 #define INTF_ZOOM_IN_TEXT N_( "Zoom the interface in" )
 #define INTF_ZOOM_OUT_TEXT N_( "Zoom the interface out" )
+#define INTF_PIP_TEXT N_( "Picture in Picture" )
 
 static const int initial_prefs_view_list[] = { 0, 1, 2 };
 static const char *const initial_prefs_view_list_texts[] =
@@ -629,9 +630,11 @@ vlc_module_begin ()
 #ifdef __APPLE__
     add_string_inner( CONFIG_ITEM_KEY, "qt-key-intf-zoom-in", INTF_ZOOM_IN_TEXT, nullptr, "Command+Mouse Wheel Up" )
     add_string_inner( CONFIG_ITEM_KEY, "qt-key-intf-zoom-out", INTF_ZOOM_OUT_TEXT, nullptr, "Command+Mouse Wheel Down" )
+    add_string_inner( CONFIG_ITEM_KEY, "qt-key-intf-pip", INTF_PIP_TEXT, nullptr, "Command+Shift+p" )
 #else
     add_string_inner( CONFIG_ITEM_KEY, "qt-key-intf-zoom-in", INTF_ZOOM_IN_TEXT, nullptr, "Ctrl+Mouse Wheel Up" )
     add_string_inner( CONFIG_ITEM_KEY, "qt-key-intf-zoom-out", INTF_ZOOM_OUT_TEXT, nullptr, "Ctrl+Mouse Wheel Down" )
+    add_string_inner( CONFIG_ITEM_KEY, "qt-key-intf-pip", INTF_PIP_TEXT, nullptr, "Ctrl+Shift+p" )
 #endif
 
     cannot_unload_broken_library()

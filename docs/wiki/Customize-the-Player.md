@@ -65,7 +65,7 @@ The palette lists the 31 items of the design, in its order, then **Cast to TV**,
 | **Shuffle** | Random order for the queue. |
 | **Record** | Records what plays; in the accent colour while recording. |
 | **Snapshot** | Saves the current picture. |
-| **Picture in Picture** | The library, with the video in a small player over it. |
+| **Picture in Picture** | The video alone in a small window above your other apps (see [The player](The-Player#picture-in-picture)). |
 | **HDR** | The HDR output panel (Auto, Off, HDR10, HLG...). |
 | **Zoom** | A list of zoom levels of the video. |
 | **Right Sidebar** | Shows or hides the queue card. |

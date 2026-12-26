@@ -138,7 +138,10 @@ Row {
                 // while the button shows (a bar faded out in fullscreen, a set
                 // gone: no Close left there, invisible, at the top right)
                 onVisibleChanged: Qt.callLater(updateRect)
-                Component.onDestruction: releaseRect()
+                // (a call queued before the button went, as when the window is
+                // resized while its page closes: nothing is left to place)
+                property bool _gone: false
+                Component.onDestruction: { _gone = true; releaseRect() }
                 property rect _registered: Qt.rect(0, 0, 0, 0)
                 function releaseRect() {
                     const r = modelData ? modelData.rect : null
@@ -164,6 +167,8 @@ Row {
                     function onFullscreenHiddenChanged() { Qt.callLater(windowButton.updateRect) }
                 }
                 function updateRect() {
+                    if (_gone)
+                        return
                     if (!visible || width <= 0) {
                         releaseRect()
                         return

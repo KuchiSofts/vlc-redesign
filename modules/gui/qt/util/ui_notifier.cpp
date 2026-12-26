@@ -46,7 +46,8 @@ void UINotifier::setupNotifications()
 
     connect(m_ctx, &MainCtx::mainInterfaceModesChanged, this, [this]()
     {
-        if (m_ctx->isMinimalView())
+        // (not for the small window of "Picture in Picture": it says so itself)
+        if (m_ctx->isMinimalView() && !m_ctx->isFloatingPip())
             emit showNotification(MinimalView
                                   , qtr("Minimal View"));
     });

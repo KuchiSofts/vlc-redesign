@@ -181,7 +181,7 @@ artwork) are in [Settings: Library](Settings-Library).
 
 While something plays and the library shows, it stays at hand:
 
-- **A video** goes on in a small player over the library (picture in picture): drag it anywhere, click to pause,
+- **A video** goes on in a small player over the library: drag it anywhere, click to pause,
   double-click to go back to the player.
 - **The mini player card** shows the picture or the cover, a seek bar, the title and the controls. **Show queue**
   opens the queue on the card: drag a row by its handle to move it, **−** removes the selected row, **+** adds

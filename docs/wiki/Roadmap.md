@@ -29,15 +29,17 @@ Updated as the work moves (last: 2026-12-25, 0.9.20 started; 0.9.19 published, a
 - ✅ Updates inside the app (0.9.20): a small update downloads by itself with its progress on the card, a copy in
   Program Files takes small updates with one question from Windows and no installer, an update through the
   installer shows no wizard, and VLC opens again where you were
-- ✅ VideoLAN's master merged up to `d6f0f966c4` (2026-12-26)
+- ✅ VideoLAN's master merged up to `e30a9af71e` (2026-12-26)
 - ✅ Linux with Hyprland before 0.57: a black picture in full screen (#404) is Hyprland's, fixed there in 0.57;
   the way round it for older ones is in the guide
-- 🟡 Picture in Picture (#410, discussion #280): it is there today as a button of Customize Player (the video
-  in a small card while you browse the library) and as the Pop-Up player on Android; asked whether a small window
-  that floats over other apps is the one meant
+- ✅ Picture in Picture as a small window that floats above your other apps, with its own key (#410,
+  discussion #280): Ctrl+Shift+P or the button of Customize Player; the video in a small card over the library
+  and the Pop-Up player on Android stay as they are
 - 📋 macOS: with *Play video inside main window* off, the video's own window opened behind the main one on
   the test Macs (a clip given at the start): to check with a file opened later, and to bring it to the front
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)
+- 📋 Windows: files chosen in Explorer open in one go, in their order (VideoLAN's Explorer verbs, 3 commits of
+  2026-12-21, held back for a round with installer tests)
 - 🟡 VideoLAN's new audio channels (11 commits of 2026-12-19) are held back until three faults found in them
   are fixed upstream: the sound stays as in 0.9.12
 - 📋 Reading text out of the picture (OCR), a button for the play bar (discussion #387): asked whether it

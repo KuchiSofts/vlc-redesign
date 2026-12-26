@@ -159,6 +159,8 @@ packages = {'win64': os.path.join(HOME, 'source', 'vlc-redesign-release'),
             'winarm64': os.path.join(HOME, 'source', 'vlc-redesign-release-arm64')}
 for platform, arch in (('win64', 'x86_64'), ('winarm64', 'aarch64')):
     if os.path.exists(os.path.join(dist, 'vlc-redesign-%s-%s-setup.exe' % (version, platform))) and \
+            os.path.exists(os.path.join(dist, 'vlc-redesign-%s%s-files.txt'
+                                        % (version, '' if platform == 'win64' else '-' + platform))) and \
             os.path.exists(os.path.join(work, platform, '.packaged-' + built[:10])):
         continue
     # (robocopy: 0-7 are successes; the folder's own portable\ stays)
@@ -229,6 +231,10 @@ for n in deltas:
 if (len(deltas) != 2 or sorted(froms) != ['arm64', 'x64'] or len(froms['x64']) != 1 or len(froms['arm64']) != 1
         or froms['x64'] != froms['arm64']):
     sys.exit('A release has one small update for each Windows architecture, from the same version: %s' % deltas)
+# (the lists of the Windows packages' files: without one, a copy in Program Files takes the installer)
+for n in ('vlc-redesign-%s-files.txt' % version, 'vlc-redesign-%s-winarm64-files.txt' % version):
+    if n not in names:
+        sys.exit('%s is missing: make-release.ps1 writes it (make-delta.py files)' % n)
 sums = os.path.join(dist, 'SHA256SUMS.txt')
 with open(sums, 'w', encoding='ascii', newline='\n') as f:
     f.write(''.join('%s  %s\n' % (sha256(os.path.join(dist, n)), n) for n in names))

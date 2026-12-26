@@ -93,7 +93,8 @@ After the push to the public repository, before the release is published:
    file of the package installed, Live TV installed, uninstalled), `main.png` and `about.png` (About with the
    *Windows ARM64* badge and the credit).
 7. **Windows ARM64 release files**: `make-release.ps1 -Arch aarch64` on the release PC (`-winarm64.zip`,
-   `-winarm64-setup.exe`, `-winarm64-delta-from-*.vrdelta`, one `SHA256SUMS.txt` for both architectures), then
+   `-winarm64-setup.exe`, `-winarm64-delta-from-*.vrdelta`, `-winarm64-files.txt`, one `SHA256SUMS.txt` for both
+   architectures), then
    `ci/pe-check.py <package> --arch arm64` on the package it used.
 8. The macOS job's `continue-on-error` is off in `build-macos.yml` since 0.9.10 (1 and 6 had passed; the one of
    its Tools step stays), so a failed macOS job fails its run; the plan, the roadmap and
@@ -103,13 +104,14 @@ After the push to the public repository, before the release is published:
 
 The owner's rule (2026-11-07): every version is published, but only a **big** change, or one the apps can't take
 by themselves, is a **full release**. Everything else (fixes, improvements, translations) is an **update release**:
-the files the apps update from, the portable copies and the Windows installers (a copy installed for every user, in
-Program Files, which the small update can't write, and a copy older than the small updates update with them: owner,
-2026-11-07). Linux distribution packages are included in both types because they cannot update themselves.
+the files the apps update from, the portable copies and the Windows installers (a copy installed for every user
+that is 0.9.19 or older, or in a folder outside Program Files that its account can't write, and a copy older than
+the small updates update with them: owner, 2026-11-07; from 0.9.20 on a copy in Program Files takes the small
+update). Linux distribution packages are included in both types because they cannot update themselves.
 
 | | Full release | Update release |
 |---|---|---|
-| Windows x64 / ARM64 | installer, portable zip, **one** small update (from the release before) | the same |
+| Windows x64 / ARM64 | installer, portable zip, **one** small update (from the release before), the list of the package's files (`-files.txt`) | the same |
 | Linux | AppImage (+ .zsync), .deb, .rpm, Flatpak, tar.xz | the same |
 | macOS | disk images, update zips | disk images, update zips (the app updates itself from the zip, from 0.8.1; from the disk image before) |
 | Android | APK | APK |
@@ -123,7 +125,8 @@ the one that takes `--tv-zip` and moves `full:` in `platforms.yml`.
 
 **Few files, quick to make** (the owner's rule, 2026-11-16): a release page names, for each system, its installer or
 package and its portable copy, then the source, `SHA256SUMS.txt` and its signature, and **one** small update
-(`.vrdelta`) for each Windows architecture, from the release before it. Never one for every older version again
+(`.vrdelta`) for each Windows architecture, from the release before it, with the list of that package's files
+(`-files.txt`, from 0.9.20 on: the update of a copy in Program Files is checked against it). Never one for every older version again
 (0.6.9 had 18, half an hour of packaging): from 0.7.0 on the app finds its own way to the newest release through
 the ones between (0.7.0 → 0.7.1 → 0.7.2), each step checked against the signed `SHA256SUMS.txt` of its release.
 A copy of 0.6.8 or older (its updater takes one small update only) updates with the installer once. The notes are
@@ -164,7 +167,7 @@ An update release:
    uncommitted changes or the tag names another commit.
 6. Push the branch to `main`, push the tag (the hook checks both).
 7. After the push (the check lists them):
-   - the GitHub release: setup, zip, the small update of each Windows architecture, `vlc-redesign-X.Y.Z-source.tar.gz`, `SHA256SUMS.txt`,
+   - the GitHub release: setup, zip, the small update and the list of files (`-files.txt`) of each Windows architecture, `vlc-redesign-X.Y.Z-source.tar.gz`, `SHA256SUMS.txt`,
      `SHA256SUMS.txt.sig`, the notes from `release/release-notes.py` (with their *Source code* section);
    - a reply on every issue the release fixes (what was wrong, what changed, the version, how to update), then close it;
    - an announcement in Discussions › Announcements;

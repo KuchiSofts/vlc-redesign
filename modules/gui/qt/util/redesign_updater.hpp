@@ -12,7 +12,9 @@
 #include <QMap>
 #include <QObject>
 #include <QString>
+#include <QStringList>
 #include <QTimer>
+#include <QVariantMap>
 
 #include <functional>
 #include <memory>
@@ -40,7 +42,8 @@ class QJsonArray;
 // thread. vlc-redesign-update.exe then puts them in place once VLC has
 // quit, either now (Restart) or when it closes, and opens VLC again where
 // it was. Otherwise an installed copy downloads and runs the installer, and
-// a portable one opens the release page. Linux replaces the AppImage it runs
+// a portable one takes the release's zip apart itself (the release page when
+// it can't, or before 0.9.20). Linux replaces the AppImage it runs
 // from; macOS replaces its application with the one of the release's disk
 // image (extras/juxtopposed/macos/vlc-redesign-update.sh), both checked
 // against the signed SHA256SUMS.txt and opened again where they were.
@@ -57,6 +60,14 @@ class RedesignUpdater : public QObject
     Q_PROPERTY(bool canInstall READ canInstall NOTIFY stateChanged FINAL)
     // the update is a small one, put in place without the installer
     Q_PROPERTY(bool smallUpdate READ smallUpdate NOTIFY stateChanged FINAL)
+    // the update is the release's package, taken apart here (a copy with no
+    // installer and no way of small updates)
+    Q_PROPERTY(bool wholePackage READ wholePackage NOTIFY stateChanged FINAL)
+    // a ready update is also put in place when VLC only closes (not one
+    // that needs an administrator's rights: asked for at "Restart now")
+    Q_PROPERTY(bool appliesOnExit READ appliesOnExit NOTIFY stateChanged FINAL)
+    // such an update, ready, can be given up ("Skip" on its card)
+    Q_PROPERTY(bool readySkippable READ readySkippable NOTIFY stateChanged FINAL)
     // bytes to download, 0 when unknown
     Q_PROPERTY(qint64 updateSize READ updateSize NOTIFY stateChanged FINAL)
     // of the download, 0 to 1
@@ -102,6 +113,9 @@ public:
     QString errorText() const { return m_error; }
     bool canInstall() const;
     bool smallUpdate() const;
+    bool wholePackage() const;
+    bool appliesOnExit() const;
+    bool readySkippable() const;
     qint64 updateSize() const;
     double progress() const { return m_progress; }
     bool manual() const { return m_manual; }
@@ -118,6 +132,17 @@ public:
     Q_INVOKABLE bool automaticCheck() const;
     Q_INVOKABLE void setAutomaticCheck(bool on);
 
+    // VLC opens again after an update where it was (the session: one file of
+    // the user's in the settings folder, written as VLC closes for the update,
+    // read once and removed at the next start, not used when it is old).
+    // notePage: the page of the library shown, said by the interface when
+    // pageAsked() asks. takeSessionPage: the page to open at this start, once
+    // ("path", "properties"; empty when there is none). takeLibraryStay: VLC
+    // was closed on the library while its video played in the card, once
+    Q_INVOKABLE void notePage(const QStringList &path, const QVariantMap &properties);
+    Q_INVOKABLE QVariantMap takeSessionPage();
+    Q_INVOKABLE bool takeLibraryStay();
+
     // a < b, comparing "1.2.3" or "v1.2.3-beta.1" like semantic versions
     static bool versionLess(const QString &a, const QString &b);
 
@@ -131,11 +156,24 @@ public:
     // `removed` (lower-case path -> path); stageFinish writes removed.txt, the
     // helper that puts them in place, and the version in ready.txt (last).
     // Each returns an error, empty on success.
-    static QString stageBegin(const QString &appDir);
-    static QString stageStep(const QByteArray &delta, const QString &appDir, const QString &from,
-                             const QString &to, QMap<QString, QString> &removed);
-    static QString stageFinish(const QString &appDir, const QString &version,
-                               const QMap<QString, QString> &removed);
+    // work: the folder the stage is written in (<application>/.update, or
+    // the user's own when the helper takes the update in). proof: for that
+    // case, what the release key signs (the checksums, their signature, the
+    // list of the release's files); empty otherwise.
+    static QString stageBegin(const QString &work);
+    static QString stageStep(const QByteArray &delta, const QString &appDir, const QString &work,
+                             const QString &from, const QString &to, QMap<QString, QString> &removed);
+    static QString stageFinish(const QString &appDir, const QString &work, const QString &version,
+                               const QMap<QString, QString> &removed, const QList<QByteArray> &proof);
+    // The same stage from the package of a release (its zip) instead of
+    // small updates: every file of `list` (the signed list of the release's
+    // files, "<sha256> <size> <path>" a line) that the application's folder
+    // doesn't hold already is taken out of the archive and checked against
+    // the list; the files of oldList (the list of the version in place) that
+    // the new one no longer has are kept in `removed`.
+    static QString stagePackage(const QByteArray &package, const QString &appDir, const QString &work,
+                                const QByteArray &list, const QByteArray &oldList,
+                                QMap<QString, QString> &removed);
 
 public slots:
     // manual: show "up to date" and errors too, ignore a skipped version
@@ -152,6 +190,8 @@ public slots:
 signals:
     void stateChanged();
     void progressChanged();
+    // VLC closes for an update: the interface says its page (notePage)
+    void pageAsked();
 
 private:
     void scheduleStartupCheck();
@@ -178,12 +218,55 @@ private:
     void downloadInstaller(const QString &expectedSha256);
     void launchInstaller(const QString &path);
     bool launchHelper(bool relaunch);
+    // A copy the user can't write (Program Files): its small update is
+    // staged in the user's own folder (workDir), and the helper takes it in
+    // with an administrator's rights, asked for at "Restart now"
+    // (vlc-redesign-update.c, --from)
+    bool takenIn() const;
+    QString workDir() const;
+    // a stage that is not used any more: removed, on a worker
+    void removeStaleStage(const QString &work, const QString &stage);
+    void dropStage(const QString &work);
+    void startInstall();
+    void withProof(std::function<void()> next);
+    // A copy unpacked from the zip, with no way of small updates: the
+    // release's package is downloaded and taken apart here (Windows,
+    // wholePackage)
+    void withOldList(std::function<void(const QByteArray &)> next);
+    void downloadPackage(const QString &expectedSha256, const QByteArray &oldList);
+    QString m_packageUrl;
+    QString m_packageName;
+    qint64 m_packageSize = 0;
+    // it failed in this session: the release page instead
+    bool m_packageFailed = false;
+    // the list of the version in place is being asked for (withOldList)
+    bool m_oldListAsked = false;
+    void takeInAndRestart();
+    mutable int m_takenIn = -1;
+    bool m_askingRights = false;
+    // the update started by itself (the automatic check): a failure is not
+    // shown, it is offered as before
+    bool m_unasked = false;
+    // the list of the release's files (takenIn), and the signed checksums
+    // withChecksum checked last
+    QString m_filesUrl;
+    QString m_filesName;
+    QByteArray m_checkedSums;
+    QByteArray m_checkedSignature;
+    std::shared_ptr<QList<QByteArray>> m_proof;
     void applyOnExit();
     void waitForOtherWindows();
     bool m_waitingForWindows = false;
     void findStagedUpdate();
     void resumeAfterUpdate();
     std::pair<QString, int> mediaToReopen();
+    void saveSession();
+    QStringList m_pagePath;
+    QVariantMap m_pageProperties;
+    QVariantMap m_sessionPage;
+    bool m_libraryStay = false;
+    // Start paused holds the value the session asked for its first media
+    bool m_startPausedForced = false;
     bool isInstalledCopy() const;
     bool appFolderWritable() const;
     QString appDir() const;
@@ -205,6 +288,15 @@ private:
     // its stage was dropped at this start
     QString m_failedVersion;
     bool m_stageDropped = false;
+    // a stage of a copy in Program Files that waited a week for its restart:
+    // held back at the start until the releases were asked (heldStageStays)
+    QString m_heldStage;
+    bool heldStageStays(const QString &newest);
+    bool checkDue() const;
+    void showStaged(const QString &work, const QString &version);
+    // the update found at the start was cut off in the middle (the helper's
+    // journal): it waits to be undone
+    bool m_recovering = false;
     // macOS: the update could not be prepared in place on this Mac in this
     // session (a step of the helper refused or did not answer, #117): the
     // release page's download instead

@@ -486,6 +486,10 @@ MainViewLoader {
 
             cover: VLCStyle.noArtAlbumCover
             iconName: "playlist"
+
+            Navigation.parentItem: root
+            Keys.priority: Keys.AfterItem
+            Keys.onPressed: (event) => Navigation.defaultKeyAction(event)
         }
     }
 }

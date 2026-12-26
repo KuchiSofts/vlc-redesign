@@ -14,7 +14,11 @@
 ; passes /UPDATE /RESUME=<media> /TIME=<seconds> so playback continues where
 ; it was; a manual run reopens the media VLC was started with. From 0.9.19 on
 ; it passes /DIR=<its folder> too: that copy is the one updated, wherever it
-; was moved to (IsForEveryone, Registers).
+; was moved to (IsForEveryone, Registers). Such an update shows no wizard:
+; only a small window with the mark, the version and the progress, until VLC
+; is open again (ShowUpdateBox). The app asks for it with /VERYSILENT from
+; 0.9.20 on; the /SILENT of the versions before becomes /VERYSILENT in the
+; Setup that this one starts (QuietParam).
 ;
 ; File types: VLC Redesign is always offered in "Open with" and in Windows'
 ; Default apps for the types VLC plays. The Options page can also make it
@@ -2873,6 +2877,9 @@ var
 
   InnerTitle, InnerText: TLabel;
   Track, Fill: TBitmapImage;
+  { The window of an update from the app (ShowUpdateBox), nil otherwise }
+  UpdateBox: TSetupForm;
+  UpdateTrack, UpdateFill: TBitmapImage;
   StatusText, FileText: TLabel;
   FinishCard: TBitmapImage;
   FinishCardTitle, FinishCardText: TLabel;
@@ -2911,6 +2918,10 @@ function FindWindowEx(Parent, Previous, ClassName, WindowName: HWND): HWND;
   external 'FindWindowExW@user32.dll stdcall';
 function GetWindowThreadProcessId(Wnd: HWND; var ProcessId: Longword): Longword;
   external 'GetWindowThreadProcessId@user32.dll stdcall';
+function IsWindowVisible(Wnd: HWND): Boolean;
+  external 'IsWindowVisible@user32.dll stdcall';
+function DwmSetWindowAttribute(Wnd: HWND; Attribute: Longword; var Value: Longword; Size: Longword): Integer;
+  external 'DwmSetWindowAttribute@dwmapi.dll stdcall delayload';
 { HWND also supplies the pointer-sized integer type in 32-bit and 64-bit Setup. }
 function SendMessageTimeout(Wnd: HWND; Msg: Longword; WParam, LParam: HWND;
   Flags, Timeout: Longword; var Reply: HWND): HWND;
@@ -3050,6 +3061,21 @@ function IsUpdate(): Boolean;
 begin
   { (not param:UPDATE, which only finds /UPDATE=...) }
   Result := HasSwitch('UPDATE');
+end;
+
+{ An update from the app without the wizard (see the top) }
+function IsQuietUpdate(): Boolean;
+begin
+  Result := IsUpdate() and HasSwitch('VERYSILENT');
+end;
+
+{ A parameter of this Setup, for the Setup it starts: an update's /SILENT,
+  which shows the wizard, as /VERYSILENT }
+function QuietParam(P: String): String;
+begin
+  Result := P;
+  if IsUpdate() and ((CompareText(P, '/SILENT') = 0) or (CompareText(P, '-SILENT') = 0)) then
+    Result := '/VERYSILENT';
 end;
 
 { The folder of the copy that asks for its update, '' when it doesn't say
@@ -4502,6 +4528,26 @@ begin
   Log(Format('Setup again (%s): %d', [Params, Code]));
 end;
 
+{ What this Setup was given, for the same Setup again without its wizard
+  (QuietParam); a log of its own (this one's is still open) }
+function QuietParams(): String;
+var
+  P, F: String;
+  I: Integer;
+begin
+  Result := '';
+  for I := 1 to ParamCount do
+  begin
+    P := QuietParam(ParamStr(I));
+    if CompareText(Copy(P, 1, 5), '/LOG=') = 0 then
+    begin
+      F := Copy(P, 6, Length(P));
+      P := '/LOG=' + ChangeFileExt(F, '') + '-quiet' + ExtractFileExt(F);
+    end;
+    Result := Trim(Result + ' ' + AddQuotes(P));
+  end;
+end;
+
 { Setup again in that language, with what this one was given, for the
   wizard can't change its language once it runs; False if it didn't start.
   A log of this one (/LOG=, still open) gets one next to it. }
@@ -4742,7 +4788,7 @@ begin
     is still open) }
   for I := 1 to ParamCount do
   begin
-    P := ParamStr(I);
+    P := QuietParam(ParamStr(I));
     if (CompareText(Copy(P, 1, 6), '/LANG=') <> 0) and (CompareText(P, '/CURRENTUSER') <> 0) and
        (CompareText(P, '/ALLUSERS') <> 0) then
     begin
@@ -5156,6 +5202,100 @@ begin
     L.Left + L.Width + SX(6);
 end;
 
+{ ---- The window of an update from the app -------------------------------- }
+
+{ No wizard then (IsQuietUpdate): the mark, the name, the version and the
+  progress in a small window without a frame, from the start of Setup until
+  VLC is open again. No text of its own: nothing to translate. }
+procedure ShowUpdateBox();
+var
+  Corners: Longword;
+begin
+  { (while Setup waits for VLC to close and to open, nothing takes the window's messages. Windows does
+    not grey it out as not responding: Inno Setup turns that off for the whole of Setup at its start) }
+  UpdateBox := CreateCustomForm(SX(300), SY(108), True, True);
+  UpdateBox.BorderStyle := bsNone;
+  { (made with a frame and a title, their size stayed in the window: 316 by 147 at 100 %) }
+  UpdateBox.SetBounds(UpdateBox.Left, UpdateBox.Top, SX(300), SY(108));
+  UpdateBox.Caption := '{#AppName}';
+  UpdateBox.Color := CLR_BACK;
+  NewImage(UpdateBox, False, 'mark', 24, 22, 28, 28);
+  NewLabel(UpdateBox, False, 64, 20, 0, 14, True, CLR_TEXT, CLR_BACK, '{#AppName}');
+  NewLabel(UpdateBox, False, 64, 40, 0, 12, False, CLR_TEXT2, CLR_BACK, '{#AppVersion}');
+  UpdateTrack := NewImage(UpdateBox, False, 'track', 24, 78, 252, 6);
+  UpdateFill := TBitmapImage.Create(WizardForm);
+  UpdateFill.Parent := UpdateBox;
+  { the whole bar, shown up to the progress (as the wizard's, CreateInstalling) }
+  SetImage(UpdateFill, 'fill');
+  UpdateFill.Stretch := False;
+  UpdateFill.Center := False;
+  Place(UpdateFill, False, 24, 78, 252, 6);
+  UpdateFill.Width := 0;
+  { right to left: mirrored, as the wizard; in the middle of the screen }
+  UpdateBox.FlipAndCenterIfNeeded(False, nil, False);
+  try
+    { Windows 11: round corners, as its other windows (DWMWA_WINDOW_CORNER_PREFERENCE,
+      DWMWCP_ROUND); an older Windows says no }
+    Corners := 2;
+    DwmSetWindowAttribute(UpdateBox.Handle, 33, Corners, 4);
+  except
+  end;
+  UpdateBox.Show();
+  UpdateBox.Update();
+end;
+
+{ The progress of the files, in the window of an update }
+procedure UpdateBoxProgress(CurProgress, MaxProgress: Integer);
+var
+  W: Integer;
+begin
+  W := Integer(Int64(UpdateTrack.Width) * CurProgress div MaxProgress);
+  if W < 0 then W := 0;
+  if W > UpdateTrack.Width then W := UpdateTrack.Width;
+  UpdateFill.Width := W;
+  if IsRTL then
+    UpdateFill.Left := UpdateTrack.Left + UpdateTrack.Width - W;
+  UpdateBox.Update();
+end;
+
+{ The window of an update stays until VLC's own window is there: it opens
+  seconds after it starts the first time after an update (Windows checks the
+  new files), and nothing would be on the screen meanwhile. 20 s at most, 5 s
+  when VLC is not running at all. }
+procedure WaitForAppWindow();
+var
+  Pids: TProcessIds;
+  CmdLine: String;
+  Here: Boolean;
+  Wnd: HWND;
+  Owner: Longword;
+  I, N: Integer;
+begin
+  UpdateBoxProgress(1, 1);
+  for N := 1 to 40 do
+  begin
+    if FindRunning(Pids, CmdLine, Here) then
+    begin
+      Wnd := FindWindowEx(0, 0, 0, 0);
+      while Wnd <> 0 do
+      begin
+        if IsWindowVisible(Wnd) and (GetWindowThreadProcessId(Wnd, Owner) <> 0) then
+          for I := 0 to GetArrayLength(Pids) - 1 do
+            if Pids[I] = Owner then
+            begin
+              Log(Format('VLC''s window is there after %d ms', [N * 500]));
+              Exit;
+            end;
+        Wnd := FindWindowEx(0, Wnd, 0, 0);
+      end;
+    end
+    else if N > 10 then
+      Exit;
+    Sleep(500);
+    UpdateBox.Update();
+  end;
+end;
+
 procedure InitializeWizard();
 var
   Back: TArrayOfGraphic;
@@ -5214,6 +5354,8 @@ begin
     WizardSelectComponents('!livetv');
   SyncButtons();
   TimerId := SetTimer(0, 0, 60, CreateCallback(@OnTimer));
+  if IsQuietUpdate() then
+    ShowUpdateBox();
 end;
 
 { The text of a label wrapped in the width of the content (set again: an
@@ -5347,6 +5489,8 @@ var
 begin
   if MaxProgress <= 0 then
     Exit;
+  if UpdateBox <> nil then
+    UpdateBoxProgress(CurProgress, MaxProgress);
   { (whole numbers: "/" of two integers divides as "div" here) }
   W := Integer(Int64(Track.Width) * CurProgress div MaxProgress);
   if W < 0 then W := 0;
@@ -5472,6 +5616,12 @@ begin
     Result := not SetupForEveryone(Shared) and (Shared = '');
     ForEveryone := False;
   end;
+  { The app up to 0.9.19 asks for its update with /SILENT, which shows the
+    wizard: Setup again without it, and this one ends (the one for everyone
+    was started without it already, ForEveryoneParams). Not started: this
+    one goes on, with the wizard. }
+  if Result and IsUpdate() and WizardSilent and not IsQuietUpdate() then
+    Result := not StartSetup(QuietParams());
   Installs := Result;
 end;
 
@@ -5510,6 +5660,8 @@ begin
       { (stopped before the folder was known) }
       Log('Nothing put back: ' + GetExceptionMessage);
     end;
+  if UpdateBox <> nil then
+    UpdateBox.Hide();
   if TimerId <> 0 then
     KillTimer(0, TimerId);
   if FontsLoaded then
@@ -5852,7 +6004,9 @@ begin
     ExecAsOriginalUser(ExpandConstant('{app}\vlc-waveform.exe'), '', '', SW_HIDE, ewNoWait, Code);
   end
   else if (CurStep = ssDone) and (not WizardSilent) and (not ShouldRelaunch()) and Checked(T_LAUNCH) then
-    ExecAsOriginalUser(AppExe(), '', '', SW_SHOWNORMAL, ewNoWait, Code);
+    ExecAsOriginalUser(AppExe(), '', '', SW_SHOWNORMAL, ewNoWait, Code)
+  else if (CurStep = ssDone) and (UpdateBox <> nil) and ShouldRelaunch() then
+    WaitForAppWindow();
 end;
 
 { ---- Uninstall ----------------------------------------------------------- }

@@ -34,7 +34,8 @@ class AboutModel : public QObject
     Q_PROPERTY(QString version  READ getVersion  CONSTANT FINAL)
 
     QML_ELEMENT
-    QML_UNCREATABLE("AboutModel is meant to be a singleton.")
+    // (not QML_UNCREATABLE: from Qt 6.12 the engine makes no instance of a
+    // singleton marked so, and About showed no version)
     QML_SINGLETON
 
 public:

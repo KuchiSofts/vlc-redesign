@@ -25,6 +25,14 @@
       that must reach copies whose updater can't follow the way (before
       0.7.0): each one more is a file on the release page.
 
+  python make-delta.py files <package> <version> <dist> [--platform win64|winarm64]
+      Writes <dist>/vlc-redesign-<version>-files.txt (winarm64:
+      vlc-redesign-<version>-winarm64-files.txt): every file of the package,
+      one a line, "<sha256> <size> <path>". SHA256SUMS.txt names it, so the
+      release key signs it. The update helper takes a small update into a
+      copy in Program Files only when every file it leaves there is the one
+      this list names (extras/juxtopposed/updater/vlc-redesign-update.c).
+
 The .vrdelta format (all integers little-endian):
   "VRDELTA1", u32 header length, the header (UTF-8 JSON), then the data.
   Header: {"format": 1, "from", "to", "removed": [path...],
@@ -86,17 +94,6 @@ def normalized(data):
     struct.pack_into('<I', b, stamp, 0)
     struct.pack_into('<I', b, checksum, 0)
     struct.pack_into('<I', b, checksum, pe_checksum(b, checksum))
-    return bytes(b)
-
-
-def comparable(data):
-    """What two builds of the same code share: the image without its time stamp and checksum."""
-    offsets = pe_offsets(data)
-    if not offsets:
-        return data
-    b = bytearray(data)
-    for o in offsets:
-        struct.pack_into('<I', b, o, 0)
     return bytes(b)
 
 
@@ -242,8 +239,11 @@ def make_delta(package, new_files, old_version, old_files, version, out_path):
     for rel in sorted(new_files):
         data = open(new_files[rel], 'rb').read()
         old = old_files.get(rel)
-        if old is not None and comparable(old) == comparable(data):
-            continue                       # same code: the file in place stays
+        # (every byte the same: the update helper checks a copy in Program
+        # Files against the list of the package's files, so a file that
+        # differs in its time stamp alone gets its few bytes too)
+        if old is not None and old == data:
+            continue                       # the same file: the one in place stays
         entry = {'path': rel, 'size': len(data), 'sha256': sha256(data), 'offset': blobs.tell()}
         full = qcompress(data)
         if old is not None:
@@ -289,9 +289,52 @@ def deltas(package, version, dist, keep, platform="win64", since=None):
                    version, os.path.join(dist, f'vlc-redesign-{version}{infix}-delta-from-{old}.vrdelta'))
 
 
+def listable(rel):
+    """A name the update helper takes from the list (safe_rel and load_list of
+    vlc-redesign-update.c): one it refuses makes every update of a copy in
+    Program Files fail, with nothing said when the release is made.
+    150 characters: the helper joins the name to the copy's own
+    .update\\staged\\ and .update\\backup\\ in a path of 259 at most"""
+    parts = rel.split('/')
+    return (rel.isascii() and rel.isprintable() and rel == rel.strip() and len(rel) <= 150
+            and '..' not in rel and ':' not in rel
+            and '\\' not in rel and '~' not in rel
+            and all(p and p != '.' and p[-1] not in '. ' for p in parts)
+            and not parts[0].lower().startswith(('portable', '.update')))
+
+
+def files_list(package, version, dist, platform="win64"):
+    infix = '' if platform == 'win64' else '-' + platform
+    lines, seen = [], set()
+    for rel, path in sorted(package_files(package).items()):
+        with open(path, 'rb') as f:
+            data = f.read()
+        if not listable(rel):
+            sys.exit(f'A file name the list cannot carry: {rel!r}')
+        # (Windows has one file for Foo.dll and foo.dll)
+        if rel.lower() in seen:
+            sys.exit(f'Two files of the same name but for its case: {rel!r}')
+        seen.add(rel.lower())
+        lines.append(f'{sha256(data)} {len(data)} {rel}\n')
+    if not lines:
+        sys.exit(f'No files in {package}')
+    # (the helper's limits: MAX_FILES, and the size it reads)
+    if len(lines) > 4096 or sum(len(l) for l in lines) > 4 * 1024 * 1024:
+        sys.exit(f'{len(lines)} files: more than the update helper reads (4096 files, 4 MB)')
+    out_path = os.path.join(dist, f'vlc-redesign-{version}{infix}-files.txt')
+    with open(out_path, 'w', encoding='utf-8', newline='\n') as out:
+        out.writelines(lines)
+    print(f'{os.path.basename(out_path)}: {len(lines)} files')
+
+
 if __name__ == '__main__':
     if len(sys.argv) >= 3 and sys.argv[1] == 'normalize':
         normalize(sys.argv[2])
+    elif len(sys.argv) >= 5 and sys.argv[1] == 'files':
+        platform = sys.argv[sys.argv.index('--platform') + 1] if '--platform' in sys.argv else 'win64'
+        if platform not in ('win64', 'winarm64'):
+            sys.exit(f'Unknown platform {platform} (win64 or winarm64)')
+        files_list(sys.argv[2], sys.argv[3], sys.argv[4], platform)
     elif len(sys.argv) >= 5 and sys.argv[1] == 'deltas':
         keep = int(sys.argv[sys.argv.index('--keep') + 1]) if '--keep' in sys.argv else 1
         platform = sys.argv[sys.argv.index('--platform') + 1] if '--platform' in sys.argv else 'win64'

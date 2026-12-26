@@ -5,7 +5,7 @@ Changes of **VLC Redesign**, an unofficial VLC 4 build with the interface design
 For changes to VLC itself, see [NEWS](NEWS).
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each section groups changes by
-what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `10eb782ba4` (2026-12-25; its audio channel series of 2026-12-19 is held back, see 0.9.13).
+what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `d6f0f966c4` (2026-12-26; its audio channel series of 2026-12-19 is held back, see 0.9.13).
 
 **Contents:** [Unreleased](#unreleased) · [0.9.19](#0919--2026-12-25) · [0.9.18](#0918--2026-12-24) · [0.9.17](#0917--2026-12-23) · [0.9.16](#0916--2026-12-23) · [0.9.15](#0915--2026-12-21) · [0.9.14](#0914--2026-12-20) · [0.9.13](#0913--2026-12-19) · [0.9.12](#0912--2026-12-19) · [0.9.11](#0911--2026-12-18) · [0.9.10](#0910--2026-12-18) · [0.9.9](#099--2026-12-17) · [0.9.8](#098--2026-12-14) · [0.9.7](#097--2026-12-11) · [0.9.6](#096--2026-12-10) · [0.9.5](#095--2026-12-07) · [0.9.4](#094--2026-12-02) · [0.9.3](#093--2026-11-30) · [0.9.2](#092--2026-11-30) · [0.9.1](#091--2026-11-29) · [0.9.0](#090--2026-11-28) · [0.8.9](#089--2026-11-27) · [0.8.8](#088--2026-11-26) · [0.8.7](#087--2026-11-26) · [0.8.6](#086--2026-11-26) · [0.8.5](#085--2026-11-26) · [0.8.4](#084--2026-11-26) · [0.8.3](#083--2026-11-25) · [0.8.2](#082--2026-11-23) · [0.8.1](#081--2026-11-23) · [0.8.0](#080--2026-11-23) · [0.7.8](#078--2026-11-22) · [0.7.7](#077--2026-11-22) · [0.7.6](#076--2026-11-22) · [0.7.5](#075--2026-11-18) · [0.7.4](#074--2026-11-17) · [0.7.3](#073--2026-11-17) · [0.7.2](#072--2026-11-16) · [0.7.1](#071--2026-11-16) · [0.7.0](#070--2026-11-16) · [0.6.9](#069--2026-11-15) · [0.6.8](#068--2026-11-15) · [0.6.7](#067--2026-11-15) · [0.6.6](#066--2026-11-14) · [0.6.5](#065--2026-11-14) · [0.6.4](#064--2026-11-14) · [0.6.3](#063--2026-11-13) · [0.6.2](#062--2026-11-12) · [0.6.1](#061--2026-11-12) · [0.6.0](#060--2026-11-11) · [0.5.8](#058--2026-11-08) · [0.5.7](#057--2026-11-08) · [0.5.6](#056--2026-11-07) · [0.5.5](#055--2026-11-07) · [0.5.4](#054--2026-11-06) · [0.5.3](#053--2026-11-06) · [0.5.2](#052--2026-11-02) · [0.5.1](#051--2026-11-01) · [0.5.0](#050--2026-10-31) · [0.4.1](#041--2026-10-30) · [0.4.0](#040--2026-10-30) · [0.3.1](#031--2026-10-25) · [0.3.0](#030--2026-10-25) · [0.2.6](#026--2026-10-22) · [0.2.5](#025--2026-10-22) · [0.2.4](#024--2026-10-22) · [0.2.3](#023--2026-10-20) · [0.2.2](#022--2026-10-20) · [0.2.1](#021--2026-10-20) · [0.2.0](#020--2026-10-20) · [0.1.0](#010--2026-10-20) · [M3](#m3--dialogs-settings-and-playback-tools--2026-10-13) ·
 [M2](#m2--library-playlists-and-subtitles--2026-10-13) · [M1](#m1--first-native-shell-and-player--2026-10-12) ·
@@ -15,13 +15,79 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Changed
+
+- **Updates happen inside the app:** a small update that the daily check finds is downloaded and prepared by
+  itself while you watch, with its progress on the card, and you are only asked to restart. VLC Redesign also looks
+  again every hour while it stays open, so a copy left open for days gets it too.
+- **A copy in `C:\Program Files` takes small updates too**, from this version on: no installer. **Restart now** asks
+  Windows for administrator rights once, the update helper takes in only the files that the signed release lists,
+  and VLC Redesign opens again. Answer No and it stays open with the update ready; **Skip** on that card gives the
+  version up. On an account that is not an administrator the card offers **Update now** first: nothing is
+  downloaded before you choose it, because **Restart now** then needs an administrator's password. A copy that was
+  installed for everyone in another folder updates as before (in place where your account can write the folder,
+  with the installer where it can't), and VLC Redesign started as administrator now takes the installer.
+- **A portable copy that is far behind updates in the app too**, from this version on: with no way of small
+  updates (more than fourteen releases behind, or a changed file) **Update now** takes the release's zip apart
+  itself, instead of opening the release page.
+- **After an update VLC Redesign opens again where you were:** the page, the queue, what was playing and its place,
+  paused or playing, the speed, the player or the library. The version that is replaced writes this down, so it
+  works from the update after this one.
+- **The installer that an update runs shows no wizard:** a small window with the logo and a progress bar, until VLC
+  Redesign is open again. A copy in `C:\Program Files` of 0.9.19 or older still updates to this version with it.
+
+### Fixed
+
+- **About shows its version line again on Windows** ("Version … · based on VLC …"): it was empty since 0.9.8.
+- **Tab no longer stops on the empty list of an empty page:** after **Browse** it goes on to the next control.
+
 ### Technical
 
+- Each Windows release carries the list of its package's files with their SHA-256 and size
+  (`vlc-redesign-<version>-files.txt`, `-winarm64-files.txt`), named in the signed `SHA256SUMS.txt`. Before it
+  writes in a folder that only administrators can change, the update helper checks the signature with the key it
+  carries, every file of the update and every file already in place against that list, and that the version is
+  newer. It writes nothing in the user's folder and never opens VLC with those rights, whatever it is told: a second
+  run with the user's own rights does. The update waits in `%LOCALAPPDATA%\VLC Redesign\update` (a folder of this
+  PC, with no link on the way to it). Before one that has waited a week for its restart is offered again, the
+  releases are looked at, once a day at most: another version takes its place, the same one is offered as it is.
+- The update helper with rights that were asked for takes in only that update, for a copy under Program Files.
+  It opens the user's folder one name at a time, each as itself, so a link is never followed, and a run does one
+  job: taking in, waiting to open VLC Redesign again, or the plugin cache. The interface asks the same rules
+  (`redesign_update_rights.h`), so it never prepares an update the helper would refuse for the rights of the run
+  or the place of the copy.
+- The automatic check stops in the same session when its switch is turned off, a failed **Restart now** says why
+  also when the update was prepared by itself, and a long way of small updates that weighs more than the installer
+  is not downloaded by itself.
+- The package way of an update stages what a way of small updates would: every file of the release's signed list
+  that the copy does not hold yet, taken out of the zip and checked against the list; the files the version in
+  place had and the new one has not are removed by that version's own signed list. The zip reader is the subtitle
+  downloads' (`zipEntryData`, a list of up to 4096 files).
+- The release tools stop on a file name the update helper would not take from the list, and the check of a small
+  update compares every byte with the package, as the helper does.
+- After an update, *Start paused* gets the user's setting back also when the interface had to be made a second
+  time, and a place in the start page that cannot be put back is not kept for later (found by the review).
+- Tests: the helper against a good update and the bad ones (a changed file, a wrong signature, another release's
+  list, a version that is not newer, a file the list doesn't name, a file one byte longer, links, a stage on a
+  share or behind a link, a text that is no version), against the list the release tool itself writes, with a key
+  of its own, in the Tests
+  workflow; the installer test compares every installed file with the package byte for byte and measures the
+  update window.
 - VideoLAN's master merged up to `10eb782ba4` (5 commits, read before the merge): the focus goes back to a player
   button as it came when its menu closes, the speed slider follows Shift during a drag, and a frame rate that does
   not fit is never given with a zero denominator (a crafted Ogg file made the reader divide by zero).
 - A player button that was hidden or disabled after its menu closed no longer takes the keyboard (found by the
   review of that merge).
+- VideoLAN's master merged up to `d6f0f966c4` (9 more commits, read before the merge): an empty page gives the
+  keyboard to its button and hides its picture when the window is too low for it, and a list is no longer placed
+  with a minimum above its maximum. The video of the mini player keeps its place inside its card: VideoLAN's new
+  bounds for a small player are not used there. Closed captions carried in H.264 and HEVC video are passed on by
+  NVIDIA's decoder too, and the time type that the play queue's code looks up by name is registered.
+- An empty page's **Browse** button no longer takes the keyboard while it is hidden (a search that found nothing:
+  Enter opened the Network page), and the text of an empty page is wrapped to the view's width, not to the width
+  a shorter text left (both found by the review of that merge).
+- About's version line: Qt 6.12 (the Windows builds) makes no instance of a QML singleton marked uncreatable,
+  so `AboutModel` lost the mark; the release check refuses that pair from now on (found by the update tests).
 - Version 0.9.20 started.
 
 ## [0.9.19] · 2026-12-25

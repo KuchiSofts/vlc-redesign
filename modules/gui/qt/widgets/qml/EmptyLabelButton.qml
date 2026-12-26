@@ -38,6 +38,10 @@ EmptyLabel {
 
     // Functions
 
+    function setCurrentItemFocus(reason) {
+        Helpers.enforceFocus(button.enabled ? button : root, reason)
+    }
+
     function onNavigate(reason) {
         History.push(["network"], reason)
     }
@@ -58,7 +62,8 @@ EmptyLabel {
 
         _keyPressed = false
 
-        if (KeyHelper.matchOk(event))
+        // (a button that is hidden or disabled goes nowhere)
+        if (button.enabled && KeyHelper.matchOk(event))
             onNavigate(Qt.TabFocusReason)
 
         Navigation.defaultKeyReleaseAction(event)
@@ -75,6 +80,8 @@ EmptyLabel {
 
         // (a search that found nothing: browsing the network is no answer)
         visible: root.text !== qsTr("No results")
+        // (hidden, it would still take the keyboard and be pressed with Enter)
+        enabled: visible
 
         focus: true
 

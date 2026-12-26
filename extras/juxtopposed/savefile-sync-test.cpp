@@ -96,6 +96,21 @@ int main()
         CHECK(syncedBeforeRename(notes(), from, fresh));
         CHECK(QFile::permissions(fresh) & QFileDevice::ExeOwner);
     }
+    // a new file, its permissions set before its data (never readable by
+    // others, not for a moment: the session of an update)
+    {
+        const QString own = QDir(dir.path()).absoluteFilePath(QStringLiteral("update-session.json"));
+        const qsizetype from = notes().size();
+        QSaveFile save(own);
+        CHECK(save.open(QIODevice::WriteOnly));
+        CHECK(save.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner));
+        CHECK(save.write("{}") == 2 && save.commit());
+        CHECK(syncedBeforeRename(notes(), from, own));
+        QFile now(own);
+        CHECK(now.open(QIODevice::ReadOnly) && now.readAll() == "{}");
+        CHECK(!(QFile::permissions(own) & (QFileDevice::ReadGroup | QFileDevice::WriteGroup
+                                           | QFileDevice::ReadOther | QFileDevice::WriteOther)));
+    }
     if (failures)
         std::fprintf(stderr, "the probe's notes:\n%s\n", qPrintable(notes().join(QLatin1Char('\n'))));
     std::printf("QSaveFile: %d checks, %d failed (synced before its rename, permissions kept)\n", checks, failures);

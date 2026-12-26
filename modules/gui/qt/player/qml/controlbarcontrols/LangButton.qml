@@ -134,8 +134,10 @@ RedesignIconButton {
                     root.forceActiveFocus(root._popupFocusReason)
                     root.focusReason = root._popupFocusReason
                 } else {
-                    // (it went away while its menu was open, the media changed:
-                    // the bar gives the keyboard to a control beside it)
+                    // (it went away while its menu was open, the media changed: its
+                    // Loader (ControlRepeater.recoverFocus) passes the keyboard to a
+                    // control beside it while the bar shows, with the reason kept here)
+                    root.focusReason = root._popupFocusReason
                     root.parent?.forceActiveFocus(root._popupFocusReason)
                 }
                 root.menuOpened(null)

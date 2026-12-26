@@ -155,14 +155,19 @@ Rectangle {
                            : qsTr("You have %1.").arg(RedesignUpdater.currentVersion)
                 case RedesignUpdater.Downloading:
                 case RedesignUpdater.Preparing:
-                    return RedesignUpdater.smallUpdate
+                    // (the release's package, for a copy with no installer:
+                    // what is put in place is only what changed, and VLC
+                    // does not close by itself)
+                    return RedesignUpdater.smallUpdate || RedesignUpdater.wholePackage
                            ? qsTr("Only what changed: keep watching, it's checked in the background.")
                            : qsTr("VLC Redesign will close, update and open again where you were.")
                 case RedesignUpdater.Ready:
                     // (what kept "Restart now" from restarting: other windows are open)
                     return RedesignUpdater.errorText.length > 0
                            ? RedesignUpdater.errorText
-                           : qsTr("It takes a few seconds: restart now, or it's done when you close VLC Redesign.")
+                           : RedesignUpdater.appliesOnExit
+                             ? qsTr("It takes a few seconds: restart now, or it's done when you close VLC Redesign.")
+                             : qsTr("VLC Redesign will close, update and open again where you were.")
                 case RedesignUpdater.Failed:
                     return RedesignUpdater.errorText
                 default:
@@ -197,6 +202,14 @@ Rectangle {
             Layout.topMargin: VLCStyle.dp(6, VLCStyle.scale)
             visible: root.state === RedesignUpdater.Ready
             spacing: VLCStyle.dp(8, VLCStyle.scale)
+
+            // (an update that closing VLC does not apply waits for "Restart
+            // now": it can be given up, as before it was downloaded)
+            Widgets.RedesignButton {
+                visible: RedesignUpdater.readySkippable
+                text: qsTr("Skip")
+                onClicked: RedesignUpdater.skipThisVersion()
+            }
 
             Item { Layout.fillWidth: true }
 

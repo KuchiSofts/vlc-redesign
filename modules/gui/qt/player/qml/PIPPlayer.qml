@@ -44,10 +44,25 @@ T.Control {
         x: (root.x !== targetX) ? (targetX - root.x) : 0.0
         y: (root.y !== targetY) ? (targetY - root.y) : 0.0
 
-        readonly property real targetX: root.pixelAlignedForDPR ? Helpers.alignRound(root.x, root._alignNumber)
+        // If there is not enough space, the minimum may exceed the maximum: use the maximum then.
+        readonly property real alignedXMax: Helpers.alignDown(root.dragXMax, root._alignNumber)
+        readonly property real alignedXMin: Math.min(Helpers.alignUp(root.dragXMin, root._alignNumber), alignedXMax)
+        readonly property real alignedYMax: Helpers.alignDown(root.dragYMax, root._alignNumber)
+        readonly property real alignedYMin: Math.min(Helpers.alignUp(root.dragYMin, root._alignNumber), alignedYMax)
+
+        // The drag bounds are those of the item that is dragged: they hold this item's own
+        // place only when it is that item. Inside the mini player card (the card is dragged)
+        // its place is one in the card, and the bounds would push the video out of it.
+        readonly property bool bounded: root.dragTarget === root
+
+        readonly property real targetX: root.pixelAlignedForDPR ? (bounded ? Helpers.clamp(Helpers.alignRound(root.x, root._alignNumber),
+                                                                                           alignedXMin, alignedXMax)
+                                                                           : Helpers.alignRound(root.x, root._alignNumber))
                                                                 : (MainCtx.videoSurfaceCanHaveFractionalPosition ? root.x
                                                                                                                  : Math.round(root.x))
-        readonly property real targetY: root.pixelAlignedForDPR ? Helpers.alignRound(root.y, root._alignNumber)
+        readonly property real targetY: root.pixelAlignedForDPR ? (bounded ? Helpers.clamp(Helpers.alignRound(root.y, root._alignNumber),
+                                                                                           alignedYMin, alignedYMax)
+                                                                           : Helpers.alignRound(root.y, root._alignNumber))
                                                                 : (MainCtx.videoSurfaceCanHaveFractionalPosition ? root.y
                                                                                                                  : Math.round(root.y))
     }

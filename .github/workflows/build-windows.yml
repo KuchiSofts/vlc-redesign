@@ -649,7 +649,10 @@ jobs:
           $infix = if ($env:PLATFORM -eq 'winarm64') { '-winarm64' } else { '' }
           $deltas = @(Get-ChildItem dist -Filter "vlc-redesign-$env:VERSION$infix-delta-from-*.vrdelta")
           $deltas | Copy-Item -Destination release
-          $files = @("$name.zip", "$name-setup.exe") + @($deltas | ForEach-Object { $_.Name })
+          # (the list of the package's files, for the update of a copy in Program Files)
+          $list = "vlc-redesign-$env:VERSION$infix-files.txt"
+          Copy-Item "dist\$list" release
+          $files = @("$name.zip", "$name-setup.exe", $list) + @($deltas | ForEach-Object { $_.Name })
           $sums = foreach ($f in $files) {
             '{0}  {1}' -f (Get-FileHash "release\$f" -Algorithm SHA256).Hash.ToLower(), $f
           }

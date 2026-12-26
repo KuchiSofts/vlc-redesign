@@ -60,6 +60,7 @@ release mode) and makes in `-Dist`:
 | `SHA256SUMS.txt` | The SHA-256 of the files |
 | `SHA256SUMS.txt.sig` | Its signature by the project's release key (ECDSA P-256), which the app checks before any update from 0.4.0 on. Made with `extras\juxtopposed\signing\release-key.ps1`, whose key exists only on the release PC: without it, `make-release.ps1` stops (or leaves the signature out with `-NoSumsSignature`, and then the app installs none of these files) |
 | `vlc-redesign-<version>-delta-from-<old>.vrdelta` | [Small updates](Install-and-Update#small-updates) from the 3 latest releases whose zip is in `-Dist`; each is checked by applying it to the old release |
+| `vlc-redesign-<version>-files.txt` | The list of the package's files with their SHA-256 and size, named in `SHA256SUMS.txt`: the small update of a copy in `C:\Program Files` is checked against it |
 
 | Parameter | Default | What it does |
 |---|---|---|

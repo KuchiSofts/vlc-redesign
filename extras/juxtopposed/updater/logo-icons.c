@@ -250,7 +250,9 @@ static BOOL write_all(const wchar_t *path, const uint8_t *data, uint32_t size)
     wchar_t part[LONG_PATH];
     if (!put(part, path, L".new", L""))
         return FALSE;
-    HANDLE f = CreateFileW(part, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL);
+    /* (a new file of that name: never written through a link left there) */
+    DeleteFileW(part);
+    HANDLE f = CreateFileW(part, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_FLAG_OPEN_REPARSE_POINT, NULL);
     if (f == INVALID_HANDLE_VALUE)
         return FALSE;
     DWORD done = 0;
@@ -617,6 +619,12 @@ static int ask_shared(const wchar_t *color)
     return code ? LOGO_ICONS_NEED_ADMIN : 0;
 }
 
+static BOOL is_link(const wchar_t *path)
+{
+    const DWORD attributes = GetFileAttributesW(path);
+    return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_REPARSE_POINT);
+}
+
 int logo_icons(BOOL shared, const wchar_t *color, BOOL ask)
 {
     const HKEY root = shared ? HKEY_LOCAL_MACHINE : HKEY_CURRENT_USER;
@@ -647,12 +655,17 @@ int logo_icons(BOOL shared, const wchar_t *color, BOOL ask)
     int result = 0;
     wchar_t *local = NULL, name[48] = L"\\logo-";
     if (SUCCEEDED(SHGetKnownFolderPath(&FOLDERID_LocalAppData, 0, NULL, &local))) {
-        wchar_t parent[LONG_PATH];
+        wchar_t parent[LONG_PATH] = L"";
+        /* (Setup may start this with more rights than the user's: nothing is
+         * made, written or deleted through a link put in the user's folder) */
         if (put(parent, local, L"\\VLC Redesign", L"") && put(icons, parent, L"\\Icons", L"")
             && !shared && !plain) {
             CreateDirectoryW(parent, NULL);
-            CreateDirectoryW(icons, NULL);
+            if (!is_link(parent))
+                CreateDirectoryW(icons, NULL);
         }
+        if (is_link(parent) || is_link(icons))
+            *icons = 0;
     }
     CoTaskMemFree(local);
     if (!plain) {
@@ -694,9 +707,12 @@ int logo_icons(BOOL shared, const wchar_t *color, BOOL ask)
             }
         } else
             set_text(root, STATE_KEY, app, color);
-        remove_unused(root, shared ? app : icons);
-        if (!shared)
-            RemoveDirectoryW(icons); /* (when empty) */
+        /* (no folder of the user's: nothing of it to look at) */
+        if (shared || *icons) {
+            remove_unused(root, shared ? app : icons);
+            if (!shared)
+                RemoveDirectoryW(icons); /* (when empty) */
+        }
         SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, NULL, NULL);
     }
     if (turn) {

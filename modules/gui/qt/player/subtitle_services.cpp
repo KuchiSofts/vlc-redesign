@@ -1865,7 +1865,7 @@ QByteArray gunzip(const QByteArray &data, qsizetype limit)
 // the Rust library (redesign_bytes.h) where VLC is built with it, else by
 // zipDirectoryReference() below. The two give the same list for any bytes
 // (the unit and fuzz tests compare them).
-QList<ZipDirectoryEntry> zipDirectoryReference(const QByteArray &zip)
+QList<ZipDirectoryEntry> zipDirectoryReference(const QByteArray &zip, int capacity)
 {
     QList<ZipDirectoryEntry> entries;
     const auto u16 = [&zip](qsizetype at) { return qFromLittleEndian<quint16>(zip.constData() + at); };
@@ -1882,7 +1882,7 @@ QList<ZipDirectoryEntry> zipDirectoryReference(const QByteArray &zip)
         return entries;
     const quint16 count = u16(end + 10);
     qsizetype at = u32(end + 16);
-    for (quint16 n = 0; n < count && n < maxArchiveEntries && at + 46 <= zip.size()
+    for (quint16 n = 0; n < count && n < capacity && at + 46 <= zip.size()
                         && u32(at) == 0x02014b50; ++n)
     {
         ZipDirectoryEntry entry;
@@ -1909,11 +1909,11 @@ QList<ZipDirectoryEntry> zipDirectoryReference(const QByteArray &zip)
     return entries;
 }
 
-QList<ZipDirectoryEntry> zipDirectory(const QByteArray &zip)
+QList<ZipDirectoryEntry> zipDirectory(const QByteArray &zip, int capacity)
 {
 #ifdef HAVE_REDESIGN_BYTES
     QList<ZipDirectoryEntry> entries;
-    std::vector<rd_zip_entry> read(maxArchiveEntries);
+    std::vector<rd_zip_entry> read(size_t(std::max(capacity, 0)));
     const size_t count = rd_zip_entries(reinterpret_cast<const uint8_t *>(zip.constData()),
                                         size_t(zip.size()), read.data(), read.size());
     entries.reserve(qsizetype(count));
@@ -1934,8 +1934,44 @@ QList<ZipDirectoryEntry> zipDirectory(const QByteArray &zip)
     }
     return entries;
 #else
-    return zipDirectoryReference(zip);
+    return zipDirectoryReference(zip, capacity);
 #endif
+}
+
+QByteArray zipEntryData(const QByteArray &zip, const ZipDirectoryEntry &entry, qsizetype limit)
+{
+    // (an entry of zipDirectory says so itself with dataOk; one made by
+    // hand is held to the archive all the same)
+    if (!entry.localOk || !entry.dataOk || qsizetype(entry.unpacked) > limit || entry.dataOffset < 0
+        || qsizetype(entry.packed) > zip.size() || entry.dataOffset > zip.size() - qsizetype(entry.packed))
+        return {};
+    QByteArray content;
+    if (entry.method == 0)
+    {
+        // (stored: its two sizes are one)
+        if (entry.packed == entry.unpacked)
+            content = zip.mid(entry.dataOffset, entry.packed);
+    }
+#ifdef HAVE_ZLIB
+    else if (entry.method == 8)
+    {
+        // (read where it is: no copy of it)
+        const QByteArray raw = QByteArray::fromRawData(zip.constData() + entry.dataOffset,
+                                                       qsizetype(entry.packed));
+        content = inflateWhole(raw, -MAX_WBITS, qsizetype(entry.unpacked));
+    }
+#endif
+    // whole, or nothing: the size and the CRC-32 the archive gives it
+    // (a file cut short, or one whose sizes lie, is not used)
+#ifdef HAVE_REDESIGN_BYTES
+    const quint32 crc = rd_crc32(reinterpret_cast<const uint8_t *>(content.constData()),
+                                 size_t(content.size()));
+#else
+    const quint32 crc = crc32Of(content);
+#endif
+    if (content.size() != qsizetype(entry.unpacked) || crc != entry.crc)
+        content.clear();
+    return content;
 }
 
 QList<QPair<QString, QByteArray>> unzip(const QByteArray &zip)
@@ -1943,7 +1979,7 @@ QList<QPair<QString, QByteArray>> unzip(const QByteArray &zip)
     QList<QPair<QString, QByteArray>> files;
     qsizetype total = 0;
     int unpackedFiles = 0;
-    const QList<ZipDirectoryEntry> entries = zipDirectory(zip);
+    const QList<ZipDirectoryEntry> entries = zipDirectory(zip, maxArchiveEntries);
     for (const ZipDirectoryEntry &entry : entries)
     {
         const QString name = QString::fromUtf8(zip.mid(entry.nameOffset, entry.nameLength));
@@ -1965,33 +2001,9 @@ QList<QPair<QString, QByteArray>> unzip(const QByteArray &zip)
             continue;
         ++unpackedFiles;
         total += cost;
-        QByteArray content;
-        if (entry.method == 0)
-        {
-            // (stored: its two sizes are one)
-            if (entry.packed == entry.unpacked)
-                content = zip.mid(entry.dataOffset, entry.packed);
-        }
-#ifdef HAVE_ZLIB
-        else if (entry.method == 8)
-        {
-            // (read where it is: no copy of it)
-            const QByteArray raw = QByteArray::fromRawData(zip.constData() + entry.dataOffset,
-                                                           qsizetype(entry.packed));
-            content = inflateWhole(raw, -MAX_WBITS, qsizetype(entry.unpacked));
-        }
-#endif
-        // whole, or nothing: the size and the CRC-32 the archive gives it
-        // (a file cut short, or one whose sizes lie, is not a subtitle)
-#ifdef HAVE_REDESIGN_BYTES
-        const quint32 crc = rd_crc32(reinterpret_cast<const uint8_t *>(content.constData()),
-                                     size_t(content.size()));
-#else
-        const quint32 crc = crc32Of(content);
-#endif
-        if (content.size() != qsizetype(entry.unpacked) || crc != entry.crc)
-            content.clear();
-        files.append({ name, content });
+        // whole, or nothing (a file cut short, or one whose sizes lie, is
+        // not a subtitle)
+        files.append({ name, zipEntryData(zip, entry, maxArchiveFileBytes) });
     }
     return files;
 }

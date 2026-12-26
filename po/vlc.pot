@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: vlc 4.0.0-dev\n"
 "Report-Msgid-Bugs-To: vlc-devel@videolan.org\n"
-"POT-Creation-Date: 2026-12-25 12:22+0000\n"
+"POT-Creation-Date: 2026-12-26 05:06+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2739,7 +2739,7 @@ msgstr ""
 msgid "Favor speed over precision while seeking"
 msgstr ""
 
-#: src/libvlc-module.c:751 modules/gui/qt/player/qml/PlaybackSpeed.qml:218
+#: src/libvlc-module.c:751 modules/gui/qt/player/qml/PlaybackSpeed.qml:214
 #: modules/gui/qt/player/qml/TracksMenu.qml:348
 msgid "Playback speed"
 msgstr ""
@@ -9078,7 +9078,7 @@ msgid "0.20"
 msgstr ""
 
 #: modules/access/dtv/access.c:171
-#: modules/gui/qt/player/qml/PlaybackSpeed.qml:172
+#: modules/gui/qt/player/qml/PlaybackSpeed.qml:168
 msgid "0.25"
 msgstr ""
 
@@ -18049,7 +18049,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/sout/convert.cpp:82
 #: modules/gui/qt/iptv/qml/TvSourceDialog.qml:558
 #: modules/gui/qt/maininterface/navigationmodel.cpp:288
-#: modules/gui/qt/widgets/qml/EmptyLabelButton.qml:81
+#: modules/gui/qt/widgets/qml/EmptyLabelButton.qml:88
 msgid "Browse"
 msgstr ""
 
@@ -18097,7 +18097,7 @@ msgstr ""
 #: modules/gui/qt/medialibrary/qml/PlaylistMedia.qml:89
 #: modules/gui/qt/medialibrary/qml/VideoAll.qml:89
 #: modules/gui/qt/medialibrary/qml/VideoListDisplay.qml:102
-#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:325
+#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:327
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:80
 #: modules/gui/qt/playlist/playlist_controller_p.hpp:81
 #: modules/gui/qt/playlist/qml/QueueColumns.qml:83
@@ -18819,7 +18819,7 @@ msgstr ""
 #: modules/gui/macosx/windows/controlsbar/VLCMainVideoViewControlsBar.m:696
 #: modules/gui/macosx/windows/controlsbar/VLCPlaybackRatePopoverController.m:65
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:76
-#: modules/gui/qt/player/qml/PlaybackSpeed.qml:148
+#: modules/gui/qt/player/qml/PlaybackSpeed.qml:144
 #: modules/gui/qt/player/qml/TracksListPage.qml:57
 #: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:34
 msgid "Playback Speed"
@@ -19467,10 +19467,10 @@ msgstr ""
 #: modules/gui/qt/medialibrary/qml/PlaylistMediaList.qml:386
 #: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:130
 #: modules/gui/qt/medialibrary/qml/PlaylistPropertiesDialog.qml:111
-#: modules/gui/qt/network/qml/BrowseDeviceView.qml:252
-#: modules/gui/qt/network/qml/BrowseDeviceView.qml:278
-#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:281
-#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:307 modules/mux/avi.c:54
+#: modules/gui/qt/network/qml/BrowseDeviceView.qml:249
+#: modules/gui/qt/network/qml/BrowseDeviceView.qml:275
+#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:283
+#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:309 modules/mux/avi.c:54
 msgid "Name"
 msgstr ""
 
@@ -21141,7 +21141,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/sout/sout.cpp:95
 #: modules/gui/qt/iptv/qml/TvLibraryView.qml:215
 #: modules/gui/qt/iptv/qml/TvSourceDialog.qml:208
-#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:399
+#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:401
 #: modules/gui/qt/player/qml/controlbarcontrols/BackButton.qml:30
 msgid "Back"
 msgstr ""
@@ -21849,17 +21849,17 @@ msgid "What's new in %1"
 msgstr ""
 
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:346
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:210
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:223
 msgid "Restart now"
 msgstr ""
 
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:348
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:241
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:254
 msgid "Update now"
 msgstr ""
 
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:348
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:239
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:252
 #: modules/gui/qt/maininterface/qml/UpdatePane.qml:184
 #: modules/gui/qt/network/standardpathmodel.cpp:153
 msgid "Download"
@@ -22187,7 +22187,7 @@ msgid "No"
 msgstr ""
 
 #: modules/gui/qt/dialogs/dialogs_provider.cpp:560
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:231
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:244
 msgid "Retry"
 msgstr ""
 
@@ -23231,7 +23231,7 @@ msgid "Remove the folder"
 msgstr ""
 
 #: modules/gui/qt/dialogs/firstrun/qml/WhatsNewDialog.qml:36
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:231
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:244
 msgid "What's new"
 msgstr ""
 
@@ -25538,7 +25538,7 @@ msgid "Discard changes"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDropdown.qml:342
-#: modules/gui/qt/widgets/qml/EmptyLabelButton.qml:77
+#: modules/gui/qt/widgets/qml/EmptyLabelButton.qml:82
 #: modules/gui/qt/medialibrary/qml/HomePage.qml:256
 #: modules/gui/qt/medialibrary/qml/MediaView.qml:375
 #: modules/gui/qt/medialibrary/qml/MusicAlbums.qml:319
@@ -27851,7 +27851,7 @@ msgstr ""
 
 #: modules/gui/qt/iptv/qml/TvGuideView.qml:224
 #: modules/gui/qt/iptv/qml/TvPlayerOverlay.qml:534
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:204
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:217
 msgid "Later"
 msgstr ""
 
@@ -28485,7 +28485,7 @@ msgstr ""
 msgid "Main display"
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/MainDisplay.qml:823
+#: modules/gui/qt/maininterface/qml/MainDisplay.qml:877
 msgid "Resize the play queue"
 msgstr ""
 
@@ -28550,30 +28550,32 @@ msgstr ""
 msgid "You have %1."
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:159
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:162
 msgid "Only what changed: keep watching, it's checked in the background."
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:160
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:163
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:170
 msgid "VLC Redesign will close, update and open again where you were."
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:165
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:169
 msgid ""
 "It takes a few seconds: restart now, or it's done when you close VLC "
 "Redesign."
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:224
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:210
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:237
 #: modules/notify/osx_notifications.m:307
 msgid "Skip"
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:238
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:251
 msgid "Release page"
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:240
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:253
 msgid "Update now · %1"
 msgstr ""
 
@@ -28663,7 +28665,7 @@ msgstr ""
 msgid "Exit Fullscreen"
 msgstr ""
 
-#: modules/gui/qt/widgets/qml/EmptyLabel.qml:58
+#: modules/gui/qt/widgets/qml/EmptyLabel.qml:71
 msgid "Empty view"
 msgstr ""
 
@@ -28998,7 +29000,7 @@ msgstr ""
 #: modules/gui/qt/network/qml/BrowseDisplay.qml:110
 #: modules/gui/qt/network/qml/BrowseDisplay.qml:147
 #: modules/gui/qt/network/qml/BrowseHomeDisplay.qml:49
-#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:125
+#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:127
 msgid "Alphabetic"
 msgstr ""
 
@@ -29204,12 +29206,12 @@ msgid "Create a playlist with files or add media from the library"
 msgstr ""
 
 #: modules/gui/qt/medialibrary/qml/UrlListDisplay.qml:58
-#: modules/gui/qt/network/qml/BrowseDeviceView.qml:286
+#: modules/gui/qt/network/qml/BrowseDeviceView.qml:283
 #: modules/gui/qt/network/qml/BrowseDisplay.qml:111
 #: modules/gui/qt/network/qml/BrowseDisplay.qml:148
 #: modules/gui/qt/network/qml/BrowseHomeDisplay.qml:50
-#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:126
-#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:315
+#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:128
+#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:317
 msgid "Url"
 msgstr ""
 
@@ -30214,8 +30216,8 @@ msgstr ""
 msgid "Documents"
 msgstr ""
 
-#: modules/gui/qt/network/qml/BrowseDeviceView.qml:265
-#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:294
+#: modules/gui/qt/network/qml/BrowseDeviceView.qml:262
+#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:296
 #: modules/gui/qt/player/qml/AudioContent.qml:282
 #: modules/gui/qt/player/qml/controlbarcontrols/ArtworkInfoWidget.qml:170
 #: modules/gui/qt/playlist/qml/PlaylistDelegate.qml:186
@@ -30235,21 +30237,21 @@ msgstr ""
 msgid "Computer"
 msgstr ""
 
-#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:127
+#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:129
 #: modules/gui/qt/playlist/playlist_controller_p.hpp:91
 msgid "File size"
 msgstr ""
 
-#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:128
+#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:130
 #: modules/gui/qt/playlist/playlist_controller_p.hpp:92
 msgid "File modified"
 msgstr ""
 
-#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:168
+#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:170
 msgid "Unknown Share"
 msgstr ""
 
-#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:394
+#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:396
 msgid "Nothing to see here, go back."
 msgstr ""
 
@@ -30667,11 +30669,11 @@ msgstr ""
 msgid "2× speed"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlaybackSpeed.qml:184
+#: modules/gui/qt/player/qml/PlaybackSpeed.qml:180
 msgid "4.00"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlaybackSpeed.qml:255
+#: modules/gui/qt/player/qml/PlaybackSpeed.qml:261
 msgid "Presets:"
 msgstr ""
 
@@ -31091,27 +31093,27 @@ msgstr ""
 msgid "Add files to queue"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PIPPlayer.qml:70
+#: modules/gui/qt/player/qml/PIPPlayer.qml:85
 msgid "video content"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PIPPlayer.qml:202
+#: modules/gui/qt/player/qml/PIPPlayer.qml:217
 msgid "Previous item"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PIPPlayer.qml:222
+#: modules/gui/qt/player/qml/PIPPlayer.qml:237
 msgid "Play or pause"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PIPPlayer.qml:248
+#: modules/gui/qt/player/qml/PIPPlayer.qml:263
 msgid "Next item"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PIPPlayer.qml:265
+#: modules/gui/qt/player/qml/PIPPlayer.qml:280
 msgid "close video"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PIPPlayer.qml:288
+#: modules/gui/qt/player/qml/PIPPlayer.qml:303
 msgid "maximize player"
 msgstr ""
 
@@ -32052,132 +32054,146 @@ msgstr ""
 msgid "Don't restore"
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:495
+#: modules/gui/qt/util/redesign_updater.cpp:514
 msgid ""
 "The update isn't signed by the publisher of this copy (%1), so it wasn't "
 "used."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:888
+#: modules/gui/qt/util/redesign_updater.cpp:1151
 msgid "%1 (later)"
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:890
+#: modules/gui/qt/util/redesign_updater.cpp:1153
 msgid "%1 (soon)"
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1103
+#: modules/gui/qt/util/redesign_updater.cpp:1472
 msgid "This build cannot check for updates."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1130
+#: modules/gui/qt/util/redesign_updater.cpp:1502
 msgid "Couldn't reach GitHub. Check your connection and try again."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1143
+#: modules/gui/qt/util/redesign_updater.cpp:1515
 msgid "GitHub was asked too often from this network. Try again after %1."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1147
+#: modules/gui/qt/util/redesign_updater.cpp:1519
 msgid "GitHub was asked too often from this network. Try again later."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1197
+#: modules/gui/qt/util/redesign_updater.cpp:1570
 msgid "GitHub sent an unexpected answer (%1)."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1466
-#: modules/gui/qt/util/redesign_updater.cpp:2118
+#: modules/gui/qt/util/redesign_updater.cpp:1901
+#: modules/gui/qt/util/redesign_updater.cpp:3213
 msgid "Close the other VLC windows first, then update."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1492
+#: modules/gui/qt/util/redesign_updater.cpp:1946
 msgid ""
 "This update isn't signed by VLC Redesign, so it wasn't used. Download it "
 "from the release page instead."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1516
-#: modules/gui/qt/util/redesign_updater.cpp:1559
+#: modules/gui/qt/util/redesign_updater.cpp:1972
+#: modules/gui/qt/util/redesign_updater.cpp:1993
+#: modules/gui/qt/util/redesign_updater.cpp:2035
+#: modules/gui/qt/util/redesign_updater.cpp:2113
+#: modules/gui/qt/util/redesign_updater.cpp:2373
+#: modules/gui/qt/util/redesign_updater.cpp:2406
+msgid "The download failed. Check your connection and try again."
+msgstr ""
+
+#: modules/gui/qt/util/redesign_updater.cpp:1975
+#: modules/gui/qt/util/redesign_updater.cpp:2059
+#: modules/gui/qt/util/redesign_updater.cpp:2336
 msgid ""
 "The update's checksum is missing; download it from the release page instead."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1533
-#: modules/gui/qt/util/redesign_updater.cpp:1613
-msgid "The download failed. Check your connection and try again."
-msgstr ""
-
-#: modules/gui/qt/util/redesign_updater.cpp:1636
+#: modules/gui/qt/util/redesign_updater.cpp:2024
+#: modules/gui/qt/util/redesign_updater.cpp:2039
+#: modules/gui/qt/util/redesign_updater.cpp:2138
+#: modules/gui/qt/util/redesign_updater.cpp:2377
+#: modules/gui/qt/util/redesign_updater.cpp:2421
 msgid "The update doesn't match its checksum, so it wasn't used."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1674
-#: modules/gui/qt/util/redesign_updater.cpp:1696
-#: modules/gui/qt/util/redesign_updater.cpp:1765
-#: modules/gui/qt/util/redesign_updater.cpp:1788
-#: modules/gui/qt/util/redesign_updater.cpp:1809
-#: modules/gui/qt/util/redesign_updater.cpp:1811
-#: modules/gui/qt/util/redesign_updater.cpp:1816
-#: modules/gui/qt/util/redesign_updater.cpp:2353
+#: modules/gui/qt/util/redesign_updater.cpp:2175
+#: modules/gui/qt/util/redesign_updater.cpp:2197
+#: modules/gui/qt/util/redesign_updater.cpp:2266
+#: modules/gui/qt/util/redesign_updater.cpp:2288
+#: modules/gui/qt/util/redesign_updater.cpp:2309
+#: modules/gui/qt/util/redesign_updater.cpp:2316
+#: modules/gui/qt/util/redesign_updater.cpp:2321
+#: modules/gui/qt/util/redesign_updater.cpp:2539
+#: modules/gui/qt/util/redesign_updater.cpp:3563
 msgid "The update can't be written in %1."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1682
+#: modules/gui/qt/util/redesign_updater.cpp:2183
 msgid "The update isn't in a format this version knows."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1685
-#: modules/gui/qt/util/redesign_updater.cpp:1706
-#: modules/gui/qt/util/redesign_updater.cpp:1730
-#: modules/gui/qt/util/redesign_updater.cpp:1736
-#: modules/gui/qt/util/redesign_updater.cpp:1747
-#: modules/gui/qt/util/redesign_updater.cpp:2358
+#: modules/gui/qt/util/redesign_updater.cpp:2186
+#: modules/gui/qt/util/redesign_updater.cpp:2207
+#: modules/gui/qt/util/redesign_updater.cpp:2231
+#: modules/gui/qt/util/redesign_updater.cpp:2237
+#: modules/gui/qt/util/redesign_updater.cpp:2248
+#: modules/gui/qt/util/redesign_updater.cpp:2471
+#: modules/gui/qt/util/redesign_updater.cpp:3568
 msgid "The update is damaged."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1690
-#: modules/gui/qt/util/redesign_updater.cpp:2361
+#: modules/gui/qt/util/redesign_updater.cpp:2191
+#: modules/gui/qt/util/redesign_updater.cpp:3571
 msgid "The update isn't for this version."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1698
+#: modules/gui/qt/util/redesign_updater.cpp:2199
 msgid ""
 "A file of VLC Redesign was changed since it was installed, so the small "
 "update can't be used: update with the installer instead."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:1761
+#: modules/gui/qt/util/redesign_updater.cpp:2262
+#: modules/gui/qt/util/redesign_updater.cpp:2534
 msgid "The update is damaged: a file doesn't match its checksum."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:2127
-#: modules/gui/qt/util/redesign_updater.cpp:2440
+#: modules/gui/qt/util/redesign_updater.cpp:3231
+#: modules/gui/qt/util/redesign_updater.cpp:3253
+#: modules/gui/qt/util/redesign_updater.cpp:3307
+#: modules/gui/qt/util/redesign_updater.cpp:3652
 msgid "The update couldn't be started. It will be tried again next time."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:2194
+#: modules/gui/qt/util/redesign_updater.cpp:3404
 msgid "The download failed. Try again, or download it from the release page."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:2211
-#: modules/gui/qt/util/redesign_updater.cpp:2260
+#: modules/gui/qt/util/redesign_updater.cpp:3421
+#: modules/gui/qt/util/redesign_updater.cpp:3470
 msgid "The downloaded installer doesn't match its checksum, so it wasn't run."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:2223
-#: modules/gui/qt/util/redesign_updater.cpp:2239
+#: modules/gui/qt/util/redesign_updater.cpp:3433
+#: modules/gui/qt/util/redesign_updater.cpp:3449
 msgid "The installer couldn't be saved to %1."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:2283
-#: modules/gui/qt/util/redesign_updater.cpp:2306
-#: modules/gui/qt/util/redesign_updater.cpp:2422
-#: modules/gui/qt/util/redesign_updater.cpp:2478
+#: modules/gui/qt/util/redesign_updater.cpp:3493
+#: modules/gui/qt/util/redesign_updater.cpp:3516
+#: modules/gui/qt/util/redesign_updater.cpp:3633
+#: modules/gui/qt/util/redesign_updater.cpp:3693
 msgid "The installer couldn't be started."
 msgstr ""
 
-#: modules/gui/qt/util/redesign_updater.cpp:2368
+#: modules/gui/qt/util/redesign_updater.cpp:3578
 msgid ""
 "The update couldn't be prepared on this Mac. Download it from the release "
 "page."

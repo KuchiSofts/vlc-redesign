@@ -100,6 +100,15 @@ Item {
     // than on Windows, where they are the same)
     SetupDialogs { id: setupDialogs; anchors.fill: g_mainInterface; z: 20 }
 
+    Connections {
+        target: RedesignUpdater
+        // VLC closes for an update: the page of the library, for the start
+        // after it (here: the library itself is gone while the player shows)
+        function onPageAsked() {
+            RedesignUpdater.notePage(History.viewPath, History.viewPropValues())
+        }
+    }
+
     // The theme editor: a window of its own beside this one, made when first
     // asked for (Settings > Appearance > Colors > Edit theme), on the palette
     // shown; and its element picker, over the whole interface while it picks

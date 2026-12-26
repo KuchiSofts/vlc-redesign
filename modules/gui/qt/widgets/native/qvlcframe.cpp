@@ -155,7 +155,7 @@ static bool restoreWindowPositionImpl(QSettings *settings, QWindow *window, cons
         if (!reachable)
             geometry = ScreenFit::fitted(geometry, target->availableGeometry());
     }
-    if (maximized)
+    if (maximized || fullscreen)
         geometry = ScreenFit::normalOfMaximized(geometry, target->availableGeometry(), defSize);
     position += geometry.topLeft() - before.topLeft();
 

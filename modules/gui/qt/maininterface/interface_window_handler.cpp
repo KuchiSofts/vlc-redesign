@@ -97,6 +97,10 @@ bool shownNormal(const QWindow *window)
     if (!window->isVisible()
         || (window->windowStates() & (Qt::WindowMaximized | Qt::WindowFullScreen | Qt::WindowMinimized)))
         return false;
+    // (held in fullscreen, as a window restored in fullscreen is from its
+    // start: the state may follow a moment later)
+    if (window->property("__windowFullScreen").toUInt() != 0)
+        return false;
 #ifdef _WIN32
     // (Windows is asked too: the native window exists before its saved
     // state is restored, and Qt then calls a window that is shown maximized

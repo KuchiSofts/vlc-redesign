@@ -157,7 +157,11 @@ QRect normalOfMaximized(const QRect &saved, const QRect &available, const QSize 
     if (size.isEmpty() || !available.isValid()
         || saved.width() < available.width() || saved.height() < available.height())
         return saved;
-    QRect normal(QPoint(), size.boundedTo(available.size()));
+    // (`size` is the default of the screen the window was made on: a
+    // smaller screen gets its own)
+    const bool fits = size.width() <= available.width() * 9 / 10
+                      && size.height() <= available.height() * 9 / 10;
+    QRect normal(QPoint(), fits ? size : defaultWindowSize(available.size()));
     normal.moveCenter(available.center());
     return normal;
 }

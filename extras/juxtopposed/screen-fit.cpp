@@ -253,8 +253,15 @@ int main()
     const QRect qhdWork(0, 0, 2560, 1400);
     CHECK(normalOfMaximized({-8, 0, 2576, 1400}, qhdWork, {1280, 720}) == QRect(640, 340, 1280, 720));
     CHECK(normalOfMaximized(qhdWork, qhdWork, {1280, 720}) == QRect(640, 340, 1280, 720));
-    // (a default size larger than the screen: the screen)
-    CHECK(normalOfMaximized(qhdWork, qhdWork, {4000, 3000}) == qhdWork);
+    // a default size that takes the screen (the default of a larger screen,
+    // for a window saved on a smaller one): that screen's own default
+    CHECK(normalOfMaximized(qhdWork, qhdWork, {4000, 3000}).size() == defaultWindowSize(qhdWork.size()));
+    const QRect fullHdWork(2560, 0, 1920, 1040);
+    const QRect onSecond = normalOfMaximized({2552, 0, 1936, 1048}, fullHdWork, {2534, 1425});
+    CHECK(onSecond.size() == defaultWindowSize(fullHdWork.size()));
+    CHECK(inside(onSecond, fullHdWork) && onSecond.width() < fullHdWork.width());
+    // (just fits in nine tenths: kept as the size)
+    CHECK(normalOfMaximized(qhdWork, qhdWork, {2304, 1260}).size() == QSize(2304, 1260));
     // smaller on one side, or no default size: kept
     CHECK(normalOfMaximized({100, 100, 1280, 800}, qhdWork, {1280, 720}) == QRect(100, 100, 1280, 800));
     CHECK(normalOfMaximized({0, 0, 2560, 900}, qhdWork, {1280, 720}) == QRect(0, 0, 2560, 900));

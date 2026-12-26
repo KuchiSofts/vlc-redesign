@@ -290,4 +290,19 @@ Loader {
         property: "focus"
         value: true
     }
+
+    // An empty view under its empty page is no stop for Tab: the page's
+    // button is, and the view showed no focus and answered no key. (A view
+    // that shows a header of its page keeps the stop, for what the header holds.)
+    Binding {
+        target: root.currentItem
+        when: {
+            const view = root.currentItem
+            if (!view || !emptyLabelLoader.item)
+                return false
+            return !((view instanceof Widgets.TableViewExt) ? view.preferredHeaderItem : view.headerItem)
+        }
+        property: "activeFocusOnTab"
+        value: false
+    }
 }

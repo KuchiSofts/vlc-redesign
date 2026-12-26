@@ -190,6 +190,17 @@ writers = r.stdout.strip().splitlines()
 check(r.returncode == 1 and not writers, 'Keyboard: no QML writes MainCtx.useGlobalShortcuts',
       'use MainCtx.holdGlobalShortcuts(item, bool): ' + ', '.join(':'.join(w.split(':', 2)[:2]) for w in writers[:4])
       if writers else 'git grep failed: ' + r.stderr.strip()[:120])
+# A QML singleton marked uncreatable gets no instance from Qt 6.12 on (the
+# Windows builds): what QML reads from it is undefined, with no build error
+# (About showed no version, 0.9.8 to 0.9.19). A merge of VideoLAN's master can
+# bring the pair back.
+r = subprocess.run(['git', '-C', ROOT, 'grep', '-l', 'QML_SINGLETON', '--', 'modules/gui/qt/*.hpp', 'modules/gui/qt/*.h'],
+                   capture_output=True, text=True, encoding='utf-8')
+both = [path for path in r.stdout.split()
+        if any('QML_SINGLETON' in body and 'QML_UNCREATABLE(' in body
+               for body in re.split(r'(?m)^(?:class|struct)\s', read(path)))]
+check(r.returncode == 0 and not both, 'QML: no singleton is marked uncreatable',
+      'drop QML_UNCREATABLE: ' + ', '.join(both[:4]) if both else 'git grep failed: ' + r.stderr.strip()[:120])
 # the README's build badges show the builds of what is on main, its pushes:
 # a run started by hand (a test signing, a release waiting for its approval
 # in SignPath, one cancelled) must not turn a badge red

@@ -36,6 +36,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **The installer that an update runs shows no wizard:** a small window with the logo and a progress bar, until VLC
   Redesign is open again. A copy in `C:\Program Files` of 0.9.19 or older still updates to this version with it.
 
+### Fixed
+
+- **About shows its version line again on Windows** ("Version … · based on VLC …"): it was empty since 0.9.8.
+- **Tab no longer stops on the empty list of an empty page:** after **Browse** it goes on to the next control.
+
 ### Technical
 
 - Each Windows release carries the list of its package's files with their SHA-256 and size
@@ -80,9 +85,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - An empty page's **Browse** button no longer takes the keyboard while it is hidden (a search that found nothing:
   Enter opened the Network page), and the text of an empty page is wrapped to the view's width, not to the width
   a shorter text left (both found by the review of that merge).
-- **About shows its version line again on Windows** ("Version … · based on VLC …"): it was empty since the
-  Windows builds moved to Qt 6.12, which no longer makes an instance of a singleton marked uncreatable (found by
-  the update tests).
+- About's version line: Qt 6.12 (the Windows builds) makes no instance of a QML singleton marked uncreatable,
+  so `AboutModel` lost the mark; the release check refuses that pair from now on (found by the update tests).
 - Version 0.9.20 started.
 
 ## [0.9.19] · 2026-12-25

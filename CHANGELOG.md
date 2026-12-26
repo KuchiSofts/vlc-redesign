@@ -15,6 +15,13 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Added
+
+- **Picture in Picture floats above your other apps** (#410, discussion #280, asked for by @Levi-Stark-17 and
+  @charlieboi0): **Ctrl+Shift+P** (**⌘⇧P** on a Mac), or the **Picture in Picture** button of Customize Player,
+  makes the player a small window with no controls that stays on top while you do something else. The same key
+  brings the window back as it was. The key can be changed in Settings › Shortcuts.
+
 ### Changed
 
 - **Updates happen inside the app:** a small update that the daily check finds is downloaded and prepared by
@@ -43,6 +50,9 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Technical
 
+- Picture in Picture: the window keeps what it was (place, size, maximized, fullscreen, hidden controls) and takes
+  it back; its key is the interface's option `qt-key-intf-pip`; its place is `ScreenFit::pipGeometry`, with tests
+  in `extras/juxtopposed/screen-fit.cpp`. Under Wayland the system decides the window's place and what is above it.
 - Each Windows release carries the list of its package's files with their SHA-256 and size
   (`vlc-redesign-<version>-files.txt`, `-winarm64-files.txt`), named in the signed `SHA256SUMS.txt`. Before it
   writes in a folder that only administrators can change, the update helper checks the signature with the key it

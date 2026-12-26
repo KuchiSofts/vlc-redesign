@@ -69,7 +69,7 @@ controls: they show in a bar that has them, but the palette does not offer them.
 | **Shuffle** | yes | Plays the queue in random order. Lit while on. |
 | **Record** | yes | Records what plays to a file; in the accent colour while recording. Where recordings go: [Settings: Recording](Settings-Recording). |
 | **Snapshot** | yes | Saves the current picture as an image. Where and in which format: [Settings: Video](Settings-Video). |
-| **Picture in Picture** | yes | Goes to the library with the video in a small player over it (see [Picture in picture](#picture-in-picture)). |
+| **Picture in Picture** | yes | Makes the player a small window above your other apps (see [Picture in picture](#picture-in-picture)). |
 | **HDR** | yes | Opens the HDR output panel above it (see [HDR](#hdr)). |
 | **Zoom** | yes | A list of zoom levels for the video (*Choose a video zoom level*). Dimmed without a video: *Zoom is unavailable without video*. |
 | **Right Sidebar** | yes | Shows or hides the queue card, as *Play Queue* does. Lit while it shows. |
@@ -271,8 +271,22 @@ media of the queue.
 
 ## Picture in picture
 
-**Picture in Picture**, or any other way to the library while a video plays (**Go Home**, **Playlists**, the folder
-of the top bar), shows the library with the video in a small player over it:
+**Picture in Picture** makes the player a small window that stays above your other apps while a video plays. Press
+**Ctrl+Shift+P** (**⌘⇧P** on a Mac), or add the **Picture in Picture** button in
+[Customize Player](Customize-the-Player).
+
+- The window opens at the bottom right of the screen, a quarter of the screen wide and in the shape of the video.
+  Drag the video to move it and the edges to resize it. Until you close VLC Redesign it opens where you left it.
+- No controls show. The keys, the mouse wheel and the right-click menu work as in the player.
+- The same key, or **Picture in Picture** in the right-click menu, brings the window back as it was: its place and
+  size, maximized or fullscreen. A double-click goes fullscreen. When the video ends, the window comes back too.
+- The key can be changed in Settings › Shortcuts, under Interface. It works while VLC Redesign has the keyboard.
+- On Linux under Wayland the window gets small, but Wayland decides where it goes and what stays above it.
+
+### In the library
+
+Any way to the library while a video plays (**Go Home**, **Playlists**, the folder of the top bar) shows the
+library with the video in a small player over it:
 
 - Drag it anywhere in the window.
 - A click plays or pauses; a double-click goes back to the player.

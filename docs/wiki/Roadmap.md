@@ -32,9 +32,9 @@ Updated as the work moves (last: 2026-12-25, 0.9.20 started; 0.9.19 published, a
 - ✅ VideoLAN's master merged up to `d6f0f966c4` (2026-12-26)
 - ✅ Linux with Hyprland before 0.57: a black picture in full screen (#404) is Hyprland's, fixed there in 0.57;
   the way round it for older ones is in the guide
-- 🟡 Picture in Picture (#410, discussion #280): it is there today as a button of Customize Player (the video
-  in a small card while you browse the library) and as the Pop-Up player on Android; asked whether a small window
-  that floats over other apps is the one meant
+- ✅ Picture in Picture as a small window that floats above your other apps, with its own key (#410,
+  discussion #280): Ctrl+Shift+P or the button of Customize Player; the video in a small card over the library
+  and the Pop-Up player on Android stay as they are
 - 📋 macOS: with *Play video inside main window* off, the video's own window opened behind the main one on
   the test Macs (a clip given at the start): to check with a file opened later, and to bring it to the front
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)

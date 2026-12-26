@@ -1590,7 +1590,8 @@ static CMVideoCodecType CodecPrecheck(decoder_t *p_dec)
             return kCMVideoCodecType_H264;
 
         case VLC_CODEC_HEVC:
-            if (!deviceSupportsHardwareDecode(kCMVideoCodecType_HEVC))
+            if (var_InheritBool(p_dec, "videotoolbox-hw-decoder-only") &&
+                !deviceSupportsHardwareDecode(kCMVideoCodecType_HEVC))
             {
                 msg_Warn(p_dec, "device doesn't support HEVC");
                 return 0;

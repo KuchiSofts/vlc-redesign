@@ -3452,7 +3452,10 @@ Windows 0.2.6 · Linux soon · macOS soon · Android soon · Samsung TV soon · 
   second), a failed download, a plain quit and the next start, a staged file changed after it was prepared
   (refused, VLC opens again), *Skip* (no download when the releases are asked again), a stage a week old (still
   the newest, another version out, the check switched off, asked today already, the server down, About opened
-  before the check).
+  before the check). Seen on the same builds: the screens that the merge of VideoLAN's master touched (empty
+  pages in windows down to 320×360, a search with no result, the tracks menu of the player, the mini player
+  at 100 % and 150 %), About's version line, and the Tab order of an empty page (search, **Browse**, sidebar).
+  The installer script compiles with the built package, and the release's list tool takes its 770 files.
   NOT run: Windows' consent question itself and a real copy in Program Files (first at the owner's own update
   from 0.9.20 to 0.9.21), Windows on ARM64, the taken-in update of a build signed by SignPath.
   🟡 A portable copy with no way of small updates (more than fourteen releases behind, or a changed file) takes

@@ -296,6 +296,7 @@ InterfaceWindowHandler::InterfaceWindowHandler(qt_intf_t *_p_intf, MainCtx* main
             if (shownNormal(m_window))
             {
                 m_normalGeometry = m_window->geometry();
+                m_normalFramed = false;
                 m_extraBorders = extraBorders(m_window);
             }
         }, Qt::QueuedConnection);
@@ -537,11 +538,16 @@ InterfaceWindowHandler::~InterfaceWindowHandler()
         if (!zoomed && (m_window->isVisible() || m_extraBorders.isNull()))
             m_extraBorders = extraBorders(m_window);
         // (closed as the small window of "Picture in Picture": the window before it)
-        const QRect geometry = m_pip.active ? m_pip.geometry
-                             : (zoomed && m_normalGeometry.isValid()) ? m_normalGeometry : m_window->geometry();
-        QVLCTools::saveWindowPosition(getSettings(), m_window, geometry.marginsAdded(m_extraBorders),
-                                      m_pip.active ? m_pip.maximized
-                                                   : bool(m_window->windowStates() & Qt::WindowMaximized));
+        const bool kept = zoomed && m_normalGeometry.isValid();
+        const QRect geometry = m_pip.active ? m_pip.geometry : kept ? m_normalGeometry : m_window->geometry();
+        // (the rectangle given at the start has its borders already)
+        const bool framed = m_pip.active ? m_pip.framed : (kept && m_normalFramed);
+        const QRect saved = framed ? geometry : geometry.marginsAdded(m_extraBorders);
+        const bool maximized = m_pip.active ? m_pip.maximized
+                                            : bool(m_window->windowStates() & Qt::WindowMaximized);
+        msg_Dbg(p_intf, "window place saved: %d,%d %dx%d%s%s", saved.x(), saved.y(), saved.width(), saved.height(),
+                maximized ? ", maximized" : "", framed ? " (as given at the start)" : "");
+        QVLCTools::saveWindowPosition(getSettings(), m_window, saved, maximized);
     }
     assert(qApp);
     if (!qApp->property("isDying").toBool())
@@ -1144,6 +1150,7 @@ void InterfaceWindowHandler::setFloatingPip( bool on )
         m_pip.active = true;
         m_pip.placed = false;
         m_pip.geometry = (zoomed && m_normalGeometry.isValid()) ? m_normalGeometry : m_window->geometry();
+        m_pip.framed = zoomed && m_normalGeometry.isValid() && m_normalFramed;
         m_pip.maximized = states & Qt::WindowMaximized;
         m_pip.minimal = m_mainCtx->isMinimalView();
         m_pip.videoFullScreen = WindowStateHolder::holdsFullscreen(m_window, WindowStateHolder::VIDEO);
@@ -1175,11 +1182,20 @@ void InterfaceWindowHandler::setFloatingPip( bool on )
     // the small one, and has its place to go back to)
     if (m_pip.placed)
     {
+        // (the rectangle given at the start of a session spent maximized:
+        // the window's borders are known now, and go out of it)
+        if (m_pip.framed)
+            m_pip.geometry = m_pip.geometry.marginsRemoved(shownNormal(m_window) ? extraBorders(m_window)
+                                                                                 : m_extraBorders);
         // (the small window maximized by hand: a window again first)
         if (zoomed)
             m_window->showNormal();
+        msg_Dbg(p_intf, "Picture in Picture left: the window back at %d,%d %dx%d%s", m_pip.geometry.x(),
+                m_pip.geometry.y(), m_pip.geometry.width(), m_pip.geometry.height(),
+                m_pip.framed ? " (its borders taken out)" : "");
         m_window->setGeometry(m_pip.geometry);
         m_normalGeometry = m_pip.geometry;
+        m_normalFramed = false;
     }
     m_pip.placed = false;
     if (away)

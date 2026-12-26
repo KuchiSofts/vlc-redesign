@@ -131,6 +131,10 @@ protected:
     } m_pip;
     // where the small window was left the last time
     QRect m_pipGeometry;
+    // the video went: looked at again when this fires; and the mode being
+    // left because it did, not because somebody asked
+    QTimer m_pipEndTimer;
+    bool m_pipEnded = false;
     QRect pipGeometry() const;
     // one more window of the program: placed beside the first, its place not saved
     bool m_besideFirstWindow = false;

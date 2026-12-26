@@ -408,15 +408,23 @@ InterfaceWindowHandler::InterfaceWindowHandler(qt_intf_t *_p_intf, MainCtx* main
     // The video ended in the small window: the window comes back. Looked at
     // again a moment later: another video track takes the video away and
     // gives it back
+    // (counted from the last time the video went)
+    m_pipEndTimer.setSingleShot(true);
+    m_pipEndTimer.setInterval(500);
+    connect( &m_pipEndTimer, &QTimer::timeout, this, [this]()
+    {
+        if (!m_pip.active || m_mainCtx->hasEmbededVideo())
+            return;
+        m_pipEnded = true;
+        m_mainCtx->setFloatingPip(false);
+        m_pipEnded = false;
+    });
     connect( m_mainCtx, &MainCtx::hasEmbededVideoChanged, this, [this](bool embed)
     {
-        if (embed || !m_pip.active)
-            return;
-        QTimer::singleShot(500, this, [this]()
-        {
-            if (m_pip.active && !m_mainCtx->hasEmbededVideo())
-                m_mainCtx->setFloatingPip(false);
-        });
+        if (embed)
+            m_pipEndTimer.stop();
+        else if (m_pip.active)
+            m_pipEndTimer.start();
     });
 
     connect( m_mainCtx, &MainCtx::setInterfaceFullScreen,
@@ -1131,8 +1139,10 @@ void InterfaceWindowHandler::setFloatingPip( bool on )
     // comes back behind the other windows ("no longer above them" leaves it
     // in front of them), and neither maximized nor in fullscreen, which
     // would take the keyboard from that application. (Kept above the others
-    // by "Always on top": where that puts it.)
-    const bool away = !applicationInFront();
+    // by "Always on top": where that puts it.) Only when the video ended:
+    // asked for by a key, a menu, a global hotkey or a remote control, the
+    // window comes back as it was, wherever the request came from.
+    const bool away = m_pipEnded && !applicationInFront();
     if (away && !above)
         m_window->lower();
     // (the small window's place for the next time, read before the controls

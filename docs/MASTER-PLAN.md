@@ -3447,8 +3447,12 @@ Windows 0.2.6 · Linux soon · macOS soon · Android soon · Samsung TV soon · 
   administrator's password is offered the update before anything is downloaded; VLC run as administrator, and a
   copy for everyone outside Program Files that the account can't write, take the installer. 🟢 VLC opens
   again on the page, queue, place and state it was closed in. 🟢 An update through Setup shows no wizard.
-  Run on the hidden desktop with a test build (a test key, a local release server): the automatic download, both
-  kinds of copy, a failed download, a plain quit, a staged file changed after it was prepared.
+  Run on the hidden desktop with a test build (a test key, a local release server), 2026-12-26: the automatic
+  download with its progress, both kinds of copy through *Restart now* (the paused video comes back at its
+  second), a failed download, a plain quit and the next start, a staged file changed after it was prepared
+  (refused, VLC opens again), *Skip* (no download when the releases are asked again), a stage a week old (still
+  the newest, another version out, the check switched off, asked today already, the server down, About opened
+  before the check).
   NOT run: Windows' consent question itself and a real copy in Program Files (first at the owner's own update
   from 0.9.20 to 0.9.21), Windows on ARM64, the taken-in update of a build signed by SignPath.
   🟡 A portable copy with no way of small updates (more than fourteen releases behind, or a changed file) takes
@@ -3459,7 +3463,10 @@ Windows 0.2.6 · Linux soon · macOS soon · Android soon · Samsung TV soon · 
   keeps Setup (71.6 MB). Both lists are read whole before any file of the update is written (a line with a
   control character or a backslash stops the update), a stage that failed is removed at once, and a version in
   place whose list is missing, unsigned or not the signed one sends the session to the release page (no answer,
-  a busy server: Retry offers the package again). Written 2026-12-25, not built or run yet.
+  a busy server: Retry offers the package again). Run 2026-12-26 with a package written by the release
+  script's own calls: 2 files staged and 1 removed out of 770, every file of the copy equal to the release after
+  the restart; the checksums of the version in place missing (the release page after Retry) and the server busy
+  at that request (the package again after Retry).
   Left: an installed copy more than fourteen releases behind still takes the installer (its small window); no
   service that would update without the one question (a standing administrator part is the owner's decision).
 - Channels: GitHub first; then winget, Flathub, F-Droid.

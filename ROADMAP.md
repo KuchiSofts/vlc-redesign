@@ -37,7 +37,7 @@ Updated as the work moves (last: 2026-12-25, 0.9.20 started; 0.9.19 published, a
 - ✅ Updates inside the app (0.9.20): a small update downloads by itself with its progress on the card, a copy in
   Program Files takes small updates with one question from Windows and no installer, an update through the
   installer shows no wizard, and VLC opens again where you were
-- ✅ VideoLAN's master merged up to `d6f0f966c4` (2026-12-26)
+- ✅ VideoLAN's master merged up to `ab09308fc8` (2026-12-26)
 - ✅ Linux with Hyprland before 0.57: a black picture in full screen (#404) is Hyprland's, fixed there in 0.57;
   the way round it for older ones is in the guide
 - ✅ Picture in Picture as a small window that floats above your other apps, with its own key (#410,

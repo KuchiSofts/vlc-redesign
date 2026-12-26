@@ -80,6 +80,9 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - An empty page's **Browse** button no longer takes the keyboard while it is hidden (a search that found nothing:
   Enter opened the Network page), and the text of an empty page is wrapped to the view's width, not to the width
   a shorter text left (both found by the review of that merge).
+- **About shows its version line again on Windows** ("Version … · based on VLC …"): it was empty since the
+  Windows builds moved to Qt 6.12, which no longer makes an instance of a singleton marked uncreatable (found by
+  the update tests).
 - Version 0.9.20 started.
 
 ## [0.9.19] · 2026-12-25

@@ -75,6 +75,12 @@ QRect beside(const QRect &anchor, const QSize &size, const QRect &available,
 // hang over an edge, as a window the user moved there).
 bool reachable(const QRect &geometry, const QRect &available);
 
+// The geometry a window saved maximized comes back to: `saved`, unless it
+// is as large as the area a window may use (0.9.19 and older kept the
+// maximized size there when a copy was closed maximized twice in a row):
+// then `size` in the middle of `available`.
+QRect normalOfMaximized(const QRect &saved, const QRect &available, const QSize &size);
+
 // The small window of "Picture in Picture" (#410): at the bottom on the
 // right of `available`, 16 from its edges, a quarter of it wide (never under
 // 320 or over 640) and at most half as high, of the shape of `video` (16:9

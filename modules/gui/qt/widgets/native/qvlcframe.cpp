@@ -67,7 +67,7 @@ void QVLCTools::saveWindowPosition(QSettings *settings, QWindow *window, const Q
     settings->setValue("geometry", array);
 }
 
-static bool restoreWindowPositionImpl(QSettings *settings, QWindow *window)
+static bool restoreWindowPositionImpl(QSettings *settings, QWindow *window, const QSize &defSize)
 {
     //no standard way to do it, mimic what qt is doing internally
     auto raw = settings->value("geometry").toByteArray();
@@ -155,6 +155,8 @@ static bool restoreWindowPositionImpl(QSettings *settings, QWindow *window)
         if (!reachable)
             geometry = ScreenFit::fitted(geometry, target->availableGeometry());
     }
+    if (maximized)
+        geometry = ScreenFit::normalOfMaximized(geometry, target->availableGeometry(), defSize);
     position += geometry.topLeft() - before.topLeft();
 
     window->setScreen(target);
@@ -180,7 +182,7 @@ static bool restoreWindowPositionImpl(QSettings *settings, QWindow *window)
 
 void QVLCTools::restoreWindowPosition(QSettings *settings, QWindow *window, QSize defSize, QPoint defPos)
 {
-    bool ret = restoreWindowPositionImpl(settings, window);
+    bool ret = restoreWindowPositionImpl(settings, window, defSize);
     if (ret)
         return;
 

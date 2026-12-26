@@ -47,6 +47,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 - **About shows its version line again on Windows** ("Version … · based on VLC …"): it was empty since 0.9.8.
 - **Tab no longer stops on the empty list of an empty page:** after **Browse** it goes on to the next control.
+- **A window closed maximized keeps the size it had before** (Windows): closed maximized twice in a row, it came
+  back as large as the screen once it was no longer maximized. A size kept that way is put right at the next start.
 
 ### Technical
 
@@ -106,6 +108,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   a shorter text left (both found by the review of that merge).
 - About's version line: Qt 6.12 (the Windows builds) makes no instance of a QML singleton marked uncreatable,
   so `AboutModel` lost the mark; the release check refuses that pair from now on (found by the update tests).
+- The window's own size: the native window exists before its saved state is restored, and Qt called a window
+  shown maximized "normal" for a moment with the maximized size in place, which was kept as the size to come
+  back to. Windows is asked as well now (`IsZoomed`), and a saved size as large as the screen is replaced by
+  the default one (`ScreenFit::normalOfMaximized`, with tests). Found by the Picture in Picture tests.
 - Version 0.9.20 started.
 
 ## [0.9.19] · 2026-12-25

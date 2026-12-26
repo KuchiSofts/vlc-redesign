@@ -247,6 +247,20 @@ int main()
     CHECK(reachable({-2000, 200, 1280, 720}, left));
     CHECK(!reachable(QRect(), main) && !reachable({0, 0, 100, 100}, QRect()));
 
+    // ---- the geometry a window saved maximized comes back to ------------
+    // as large as the screen (kept by 0.9.19 and older, with or without the
+    // window's borders): the default size, in the middle
+    const QRect qhdWork(0, 0, 2560, 1400);
+    CHECK(normalOfMaximized({-8, 0, 2576, 1400}, qhdWork, {1280, 720}) == QRect(640, 340, 1280, 720));
+    CHECK(normalOfMaximized(qhdWork, qhdWork, {1280, 720}) == QRect(640, 340, 1280, 720));
+    // (a default size larger than the screen: the screen)
+    CHECK(normalOfMaximized(qhdWork, qhdWork, {4000, 3000}) == qhdWork);
+    // smaller on one side, or no default size: kept
+    CHECK(normalOfMaximized({100, 100, 1280, 800}, qhdWork, {1280, 720}) == QRect(100, 100, 1280, 800));
+    CHECK(normalOfMaximized({0, 0, 2560, 900}, qhdWork, {1280, 720}) == QRect(0, 0, 2560, 900));
+    CHECK(normalOfMaximized({0, 100, 900, 1400}, qhdWork, {1280, 720}) == QRect(0, 100, 900, 1400));
+    CHECK(normalOfMaximized(qhdWork, qhdWork, {}) == qhdWork);
+
     if (failures)
         return std::fprintf(stderr, "screen fit: %d of %d checks failed\n", failures, checks), 1;
     std::printf("screen fit: %d checks, 0 failed\n", checks);

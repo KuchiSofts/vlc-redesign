@@ -90,6 +90,29 @@ QMargins extraBorders(QWindow *window)
 #endif
 }
 
+// Whether the window is shown as itself: neither maximized, in fullscreen
+// nor minimized. Its geometry is then the one to come back to.
+bool shownNormal(const QWindow *window)
+{
+    if (!window->isVisible()
+        || (window->windowStates() & (Qt::WindowMaximized | Qt::WindowFullScreen | Qt::WindowMinimized)))
+        return false;
+#ifdef _WIN32
+    // (Windows is asked too: the native window exists before its saved
+    // state is restored, and Qt then calls a window that is shown maximized
+    // "normal" for a moment, with the maximized size already in place. That
+    // size was kept as the one to come back to: a copy closed maximized
+    // twice in a row came back as large as the screen.)
+    if (window->handle())
+    {
+        const HWND hwnd = reinterpret_cast<HWND>(window->winId());
+        if (IsZoomed(hwnd) || IsIconic(hwnd))
+            return false;
+    }
+#endif
+    return true;
+}
+
 }
 
 namespace
@@ -270,8 +293,7 @@ InterfaceWindowHandler::InterfaceWindowHandler(qt_intf_t *_p_intf, MainCtx* main
         // later: Windows sends the size of a maximize before the state
         QMetaObject::invokeMethod(this, [this]()
         {
-            if (m_window->isVisible()
-                && !(m_window->windowStates() & (Qt::WindowMaximized | Qt::WindowFullScreen | Qt::WindowMinimized)))
+            if (shownNormal(m_window))
             {
                 m_normalGeometry = m_window->geometry();
                 m_extraBorders = extraBorders(m_window);
@@ -289,8 +311,7 @@ InterfaceWindowHandler::InterfaceWindowHandler(qt_intf_t *_p_intf, MainCtx* main
     {
         QMetaObject::invokeMethod(this, [this]()
         {
-            if (m_window->isVisible()
-                && !(m_window->windowStates() & (Qt::WindowMaximized | Qt::WindowFullScreen | Qt::WindowMinimized)))
+            if (shownNormal(m_window))
                 m_extraBorders = extraBorders(m_window);
         }, Qt::QueuedConnection);
     };

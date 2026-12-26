@@ -152,6 +152,16 @@ bool reachable(const QRect &geometry, const QRect &available)
            && shown.width() >= std::min(120, geometry.width());
 }
 
+QRect normalOfMaximized(const QRect &saved, const QRect &available, const QSize &size)
+{
+    if (size.isEmpty() || !available.isValid()
+        || saved.width() < available.width() || saved.height() < available.height())
+        return saved;
+    QRect normal(QPoint(), size.boundedTo(available.size()));
+    normal.moveCenter(available.center());
+    return normal;
+}
+
 QRect pipGeometry(const QRect &available, const QSize &video)
 {
     const int gap = 16;

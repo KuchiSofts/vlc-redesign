@@ -1111,7 +1111,15 @@ void InterfaceWindowHandler::setFloatingPip( bool on )
     }
 
     m_pip.active = false;
-    WindowStateHolder::holdOnTop(m_window, WindowStateHolder::PIP, false);
+    const bool above = WindowStateHolder::holdOnTop(m_window, WindowStateHolder::PIP, false);
+    // The video ended while another application is worked in: the window
+    // comes back behind the other windows ("no longer above them" leaves it
+    // in front of them), and neither maximized nor in fullscreen, which
+    // would take the keyboard from that application. (Kept above the others
+    // by "Always on top": where that puts it.)
+    const bool away = QApplication::applicationState() != Qt::ApplicationActive;
+    if (away && !above)
+        m_window->lower();
     // (the small window's place for the next time, read before the controls
     // come back: they make a window that is too low for them higher)
     if (m_pip.placed && !zoomed)
@@ -1128,6 +1136,8 @@ void InterfaceWindowHandler::setFloatingPip( bool on )
         m_normalGeometry = m_pip.geometry;
     }
     m_pip.placed = false;
+    if (away)
+        return;
     if (m_pip.maximized && !(m_window->windowStates() & Qt::WindowFullScreen))
         setInterfaceMaximized();
     // (fullscreen again for a video that still plays)

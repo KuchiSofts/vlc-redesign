@@ -279,7 +279,8 @@ media of the queue.
   Drag the video to move it and the edges to resize it. Until you close VLC Redesign it opens where you left it.
 - No controls show. The keys, the mouse wheel and the right-click menu work as in the player.
 - The same key, or **Picture in Picture** in the right-click menu, brings the window back as it was: its place and
-  size, maximized or fullscreen. A double-click goes fullscreen. When the video ends, the window comes back too.
+  size, maximized or fullscreen. A double-click goes fullscreen. When the video ends, the window comes back too
+  (behind your other windows if you are in another app then, and neither maximized nor fullscreen).
 - The key can be changed in Settings › Shortcuts, under Interface. It works while VLC Redesign has the keyboard.
 - It works on the video that plays inside the main window (Settings › Interface › Window › *Play video inside
   main window*, on by default).

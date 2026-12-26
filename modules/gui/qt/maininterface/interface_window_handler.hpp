@@ -51,6 +51,11 @@ protected slots:
     virtual void setFullScreen( bool fs );
     virtual void setInterfaceFullScreen( bool fs );
     virtual void setInterfaceAlwaysOnTop( bool on_top );
+    // "Picture in Picture" (#410, discussion #280): the window small, above
+    // the other applications and without controls, then as it was
+    void setFloatingPip( bool on );
+    void placePip();
+    void fitPipToVideo();
     virtual void toggleWindowVisibility(bool requestActivate = false);
     virtual void setInterfaceVisible(bool, bool requestActivate = false);
     virtual void setInterfaceHiden();
@@ -115,6 +120,16 @@ protected:
     QRect m_interfaceGeometry;
     // the geometry out of maximized / full screen / minimized: saved instead
     QRect m_normalGeometry;
+    // "Picture in Picture": what the window was before, to get back to
+    struct {
+        bool active = false;
+        QRect geometry;
+        bool maximized = false, minimal = false;
+        bool videoFullScreen = false, interfaceFullScreen = false;
+    } m_pip;
+    // where the small window was left the last time
+    QRect m_pipGeometry;
+    QRect pipGeometry() const;
     // one more window of the program: placed beside the first, its place not saved
     bool m_besideFirstWindow = false;
     // the borders of the window Qt does not count (the resize borders of the

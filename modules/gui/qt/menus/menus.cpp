@@ -331,6 +331,13 @@ void VLCMenuBar::ViewMenu(qt_intf_t *p_intf, QMenu *menu)
     action->setChecked( mi->isInterfaceAlwaysOnTop() );
     connect( action, &QAction::triggered, mi, &MainCtx::setInterfaceAlwaysOnTop );
 
+    /* The video alone in a small window above the other applications */
+    action = menu->addAction( qtr( "Picture in Picture" ) );
+    action->setCheckable( true );
+    action->setChecked( mi->isFloatingPip() );
+    action->setEnabled( mi->isFloatingPip() || mi->hasEmbededVideo() );
+    connect( action, &QAction::triggered, mi, &MainCtx::setFloatingPip );
+
     menu->addSeparator();
 
     {
@@ -848,6 +855,15 @@ QMenu *RedesignPopupMenu( qt_intf_t *p_intf )
                            mi, &MainCtx::setMinimalView );
         action->setCheckable( true );
         action->setChecked( mi->isMinimalView() );
+        /* "Picture in Picture" while the window floats: the way back with
+         * the mouse (the menu of the design has no such row) */
+        if( mi->isFloatingPip() )
+        {
+            action = addEntry( menu, p_intf, "PiP", qtr( "Picture in Picture" ),
+                               hotkeyLabel( p_intf, "qt-key-intf-pip" ), mi, &MainCtx::setFloatingPip );
+            action->setCheckable( true );
+            action->setChecked( true );
+        }
         menu->addSeparator();
     }
 

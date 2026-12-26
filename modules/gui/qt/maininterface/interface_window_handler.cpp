@@ -386,6 +386,11 @@ InterfaceWindowHandler::InterfaceWindowHandler(qt_intf_t *_p_intf, MainCtx* main
     connect( m_mainCtx, &MainCtx::interfaceAlwaysOnTopChanged,
              this, &InterfaceWindowHandler::setInterfaceAlwaysOnTop);
 
+    connect( m_mainCtx, &MainCtx::floatingPipChanged,
+             this, &InterfaceWindowHandler::setFloatingPip);
+    connect( m_mainCtx, &MainCtx::videoSourceSizeChanged,
+             this, &InterfaceWindowHandler::fitPipToVideo);
+
     connect( m_mainCtx, &MainCtx::setInterfaceFullScreen,
              this, &InterfaceWindowHandler::setInterfaceFullScreen);
 
@@ -474,7 +479,9 @@ InterfaceWindowHandler::~InterfaceWindowHandler()
         const bool zoomed = m_window->windowStates() & (Qt::WindowMaximized | Qt::WindowFullScreen | Qt::WindowMinimized);
         if (!zoomed && (m_window->isVisible() || m_extraBorders.isNull()))
             m_extraBorders = extraBorders(m_window);
-        const QRect geometry = (zoomed && m_normalGeometry.isValid()) ? m_normalGeometry : m_window->geometry();
+        // (closed as the small window of "Picture in Picture": the window before it)
+        const QRect geometry = m_pip.active ? m_pip.geometry
+                             : (zoomed && m_normalGeometry.isValid()) ? m_normalGeometry : m_window->geometry();
         QVLCTools::saveWindowPosition(getSettings(), m_window, geometry.marginsAdded(m_extraBorders));
     }
     assert(qApp);
@@ -697,6 +704,17 @@ bool InterfaceWindowHandler::eventFilter(QObject*, QEvent* event)
             return true;
         }
 
+        // "Picture in Picture" of Settings > Shortcuts: from anywhere in the
+        // window, once for a key held down
+        if (m_mainCtx->getUseGlobalShortcuts() && !focusedItemTakesKeys()
+            && m_mainCtx->isPipKey(qtEventToVLCKey(keyEvent)))
+        {
+            if (!keyEvent->isAutoRepeat())
+                m_mainCtx->toggleFloatingPip();
+            event->accept();
+            return true;
+        }
+
         // The keys of the subtitles' size (Ctrl+0...) while the hotkeys
         // play the video: done by the interface, which shows the size (VLC's
         // hotkeys would change it unseen); the keys given to the interface's
@@ -834,6 +852,11 @@ bool InterfaceWindowHandler::eventFilter(QObject*, QEvent* event)
 
 void InterfaceWindowHandler::onVideoEmbedChanged(bool embed)
 {
+    // the video ended in the small window of "Picture in Picture": the
+    // window comes back first
+    if (!embed && m_pip.active)
+        m_mainCtx->setFloatingPip(false);
+
     if (embed)
     {
         m_interfaceGeometry = m_window->geometry();
@@ -897,6 +920,10 @@ void InterfaceWindowHandler::setInterfaceVisible(bool visible, bool _requestActi
 
 void InterfaceWindowHandler::setFullScreen( bool fs )
 {
+    // fullscreen asked of the small window of "Picture in Picture": of the
+    // window it was
+    if (fs && m_pip.active)
+        m_mainCtx->setFloatingPip(false);
     WindowStateHolder::holdFullscreen(m_window, WindowStateHolder::INTERFACE, fs);
 }
 
@@ -1006,6 +1033,91 @@ void InterfaceWindowHandler::requestActivate()
 void InterfaceWindowHandler::setInterfaceAlwaysOnTop( bool on_top )
 {
     WindowStateHolder::holdOnTop(m_window, WindowStateHolder::INTERFACE, on_top);
+}
+
+// The place of the small window of "Picture in Picture": where it was left
+// the last time while that still is on the screen, else the corner at the
+// bottom on the right (ScreenFit::pipGeometry), at the height of this video
+QRect InterfaceWindowHandler::pipGeometry() const
+{
+    const QRect area = m_window->screen()->availableGeometry();
+    // (the window's own around what is seen of it: client side shadows)
+    const int margin = int(m_mainCtx->windowExtendedMargin());
+    const QSize video = m_mainCtx->videoSourceSize();
+    const QRect place = ScreenFit::reachable(m_pipGeometry, area)
+        ? m_pipGeometry
+        : ScreenFit::pipGeometry(area, video).marginsAdded( QMargins(margin, margin, margin, margin) );
+    return ScreenFit::fitted( ScreenFit::withVideoHeight(place, video, margin), area, m_window->frameMargins() );
+}
+
+// Another video in the small window: its height follows
+void InterfaceWindowHandler::fitPipToVideo()
+{
+    if (!m_pip.active || (m_window->windowStates() & (Qt::WindowMaximized | Qt::WindowFullScreen)))
+        return;
+    m_window->setGeometry( ScreenFit::fitted(
+        ScreenFit::withVideoHeight(m_window->geometry(), m_mainCtx->videoSourceSize(),
+                                   int(m_mainCtx->windowExtendedMargin())),
+        m_window->screen()->availableGeometry(), m_window->frameMargins() ) );
+}
+
+// The small window takes its place once the window is neither fullscreen nor
+// maximized: leaving them can take the platform a moment
+void InterfaceWindowHandler::placePip()
+{
+    if (!m_pip.active)
+        return;
+    const Qt::WindowStates states = m_window->windowStates();
+    if (states & (Qt::WindowMaximized | Qt::WindowFullScreen))
+    {
+        // (connected first, and queued: some platforms change the state at once)
+        connect( m_window, &QWindow::windowStateChanged, this, &InterfaceWindowHandler::placePip,
+                 static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection) );
+        if (states & Qt::WindowFullScreen)
+            m_mainCtx->exitFullscreen();
+        else
+            m_window->showNormal();
+        return;
+    }
+    m_window->setGeometry( pipGeometry() );
+}
+
+void InterfaceWindowHandler::setFloatingPip( bool on )
+{
+    const Qt::WindowStates states = m_window->windowStates();
+    const bool zoomed = states & (Qt::WindowMaximized | Qt::WindowFullScreen);
+    if (on)
+    {
+        m_pip.active = true;
+        m_pip.geometry = (zoomed && m_normalGeometry.isValid()) ? m_normalGeometry : m_window->geometry();
+        m_pip.maximized = states & Qt::WindowMaximized;
+        m_pip.minimal = m_mainCtx->isMinimalView();
+        m_pip.videoFullScreen = WindowStateHolder::holdsFullscreen(m_window, WindowStateHolder::VIDEO);
+        m_pip.interfaceFullScreen = WindowStateHolder::holdsFullscreen(m_window, WindowStateHolder::INTERFACE);
+        m_mainCtx->setMinimalView(true);
+        WindowStateHolder::holdOnTop(m_window, WindowStateHolder::PIP, true);
+        placePip();
+        return;
+    }
+
+    m_pip.active = false;
+    WindowStateHolder::holdOnTop(m_window, WindowStateHolder::PIP, false);
+    // (the small window maximized by hand: a window again, to take its place back)
+    if (zoomed)
+        m_window->showNormal();
+    else
+        m_pipGeometry = m_window->geometry();
+    m_mainCtx->setMinimalView(m_pip.minimal);
+    m_window->setGeometry(m_pip.geometry);
+    m_normalGeometry = m_pip.geometry;
+    if (m_pip.maximized)
+        setInterfaceMaximized();
+    // (fullscreen again for a video that still plays)
+    PlayerController *player = p_intf->p_mainPlayerController;
+    if (m_pip.videoFullScreen && player && m_mainCtx->hasEmbededVideo())
+        player->setFullscreen(true);
+    if (m_pip.interfaceFullScreen)
+        setInterfaceFullScreen(true);
 }
 
 // Functions private

@@ -75,6 +75,17 @@ QRect beside(const QRect &anchor, const QSize &size, const QRect &available,
 // hang over an edge, as a window the user moved there).
 bool reachable(const QRect &geometry, const QRect &available);
 
+// The small window of "Picture in Picture" (#410): at the bottom on the
+// right of `available`, 16 from its edges, a quarter of it wide (never under
+// 320 or over 640) and at most half as high, of the shape of `video` (16:9
+// when it has none).
+QRect pipGeometry(const QRect &available, const QSize &video);
+
+// `geometry` at the height that `video` gives its width, the bottom edge
+// kept (the small window sits at the bottom of the screen). `margin` is the
+// window's own on each side of what is seen of it (client side shadows).
+QRect withVideoHeight(QRect geometry, const QSize &video, int margin = 0);
+
 // Every window of the application other than the main one (the dialogs of
 // the interface, the detached play queue) is put inside its screen when it
 // shows. `parent` owns the filter.

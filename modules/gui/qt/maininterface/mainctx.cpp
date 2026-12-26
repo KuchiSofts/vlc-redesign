@@ -1840,11 +1840,41 @@ void MainCtx::setbgCone(bool bgCone)
 
 void MainCtx::setMinimalView(bool enable)
 {
+    // the controls asked back in the small window of "Picture in Picture":
+    // the window comes back with them
+    if (m_floatingPip && !enable)
+        setFloatingPip(false);
+
     if (m_mainInterfaceModes.testFlag(MAININTERFACE_MODE_MINIMAL) == enable)
         return;
 
     m_mainInterfaceModes.setFlag(MAININTERFACE_MODE_MINIMAL, enable);
     emit mainInterfaceModesChanged(m_mainInterfaceModes);
+}
+
+void MainCtx::setFloatingPip(bool enable)
+{
+    // (a video in this window: nothing else is worth a small window)
+    if (m_floatingPip == enable || (enable && !hasEmbededVideo()))
+        return;
+
+    m_floatingPip = enable;
+    // the window does it (InterfaceWindowHandler::setFloatingPip)
+    emit floatingPipChanged(enable);
+}
+
+void MainCtx::toggleFloatingPip()
+{
+    setFloatingPip(!m_floatingPip);
+}
+
+void MainCtx::setVideoSourceSize(const QSize &size)
+{
+    if (m_videoSourceSize == size)
+        return;
+
+    m_videoSourceSize = size;
+    emit videoSourceSizeChanged();
 }
 
 void MainCtx::setPlayerView(bool enable)
@@ -2328,6 +2358,11 @@ static int interfaceZoomStep(qt_intf_t *intf, uint_fast32_t vlcKey)
     return 0;
 }
 
+bool MainCtx::isPipKey(int vlcKey) const
+{
+    return vlcKey != 0 && optionHasKey(p_intf, "qt-key-intf-pip", vlcKey);
+}
+
 bool MainCtx::wheelKeyAction(int vlcKey, const QPointF &scenePos, bool apply)
 {
     if (vlcKey == 0 || m_wheelCapture)
@@ -2412,6 +2447,12 @@ bool MainCtx::takeMouseKey(Qt::Key key, Qt::KeyboardModifiers modifiers)
     // interface, as with their keys (interface_window_handler.cpp)
     if (takeSizeKey(vlcKey, true))
         return true;
+    // "Picture in Picture" on one of the mouse's side buttons
+    if (isPipKey(vlcKey))
+    {
+        toggleFloatingPip();
+        return true;
+    }
     if (!isVLCKeyBound(VLC_OBJECT(p_intf), vlcKey))
         return false;
     sendHotkey(key, modifiers);

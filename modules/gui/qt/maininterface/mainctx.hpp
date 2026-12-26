@@ -114,6 +114,7 @@ public:
     enum Source {
         INTERFACE = 1,
         VIDEO = 2,
+        PIP = 4, // the small window of "Picture in Picture"
     };
 
     static bool holdFullscreen( QWindow* window, Source source, bool hold );
@@ -290,6 +291,9 @@ class MainCtx : public QObject, public QMLSingleton<MainCtx>
 
     // Expose Property Minimal View for Player View
     Q_PROPERTY(bool minimalView READ isMinimalView WRITE setMinimalView NOTIFY mainInterfaceModesChanged FINAL)
+    // "Picture in Picture" (#410, discussion #280): the video alone in a
+    // small window above the other applications, until asked back
+    Q_PROPERTY(bool floatingPip READ isFloatingPip WRITE setFloatingPip NOTIFY floatingPipChanged FINAL)
     Q_PROPERTY(bool playerView READ isPlayerView WRITE setPlayerView NOTIFY mainInterfaceModesChanged FINAL)
 
     // This Property only works if hasAcrylicSurface is set
@@ -523,6 +527,12 @@ public:
 
     inline bool isbgCone() const {return m_bgCone; }
     inline bool isMinimalView() const {return m_mainInterfaceModes & MAININTERFACE_MODE_MINIMAL; }
+    inline bool isFloatingPip() const { return m_floatingPip; }
+    // the size of the video as its output last asked for it (empty: none yet)
+    inline QSize videoSourceSize() const { return m_videoSourceSize; }
+    void setVideoSourceSize(const QSize &size);
+    // one of the keys of "Picture in Picture" (Settings > Shortcuts)
+    bool isPipKey(int vlcKey) const;
     inline bool isPlayerView() const {return m_mainInterfaceModes & MAININTERFACE_MODE_PLAYER; }
 
 
@@ -1040,6 +1050,8 @@ protected:
     // when it changes, not on every save of the settings (a UI hidden with
     // Ctrl+H stays hidden)
     bool m_minimalViewOption = false;
+    bool m_floatingPip = false;
+    QSize m_videoSourceSize;
     bool m_windowSuportExtendedFrame = false;
     unsigned m_windowExtendedMargin = 0;
 
@@ -1104,6 +1116,8 @@ public slots:
 
     void setMinimalView(bool);
     void setPlayerView(bool);
+    void setFloatingPip(bool);
+    void toggleFloatingPip();
 
     /// @a autoRepeat: the key is held down and this is one of its repeats
     void sendHotkey(Qt::Key key, Qt::KeyboardModifiers modifiers, bool autoRepeat = false );
@@ -1137,6 +1151,8 @@ signals:
     void askShow();
     void askBoss();
     void askRaise();
+    void floatingPipChanged(bool);
+    void videoSourceSizeChanged();
     void kc_pressed(); /* easter eggs */
 
     void playerPlaylistWidthChanged(double);

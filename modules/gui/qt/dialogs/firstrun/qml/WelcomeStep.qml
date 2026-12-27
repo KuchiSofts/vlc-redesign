@@ -12,6 +12,7 @@ import QtQuick.Templates as T
 
 import VLC.Style
 import VLC.Util
+import VLC.Widgets as Widgets
 
 Item {
     id: root
@@ -35,12 +36,13 @@ Item {
     readonly property real _rowShift: Math.max(0, description.y + description.height + 14 - 500)
 
     // Figma 1899:3055 on whole pixels (centring 1090 gives halves)
-    Image {
+    // (in the color the theme gives the logo: issue #397)
+    Widgets.BannerCone {
         width: 141
         height: 141
         x: Math.round((parent.width - width) / 2)
         y: 116
-        source: "qrc:///redesign/welcome.svg"
+        svg: "qrc:///redesign/welcome.svg"
         sourceSize: Qt.size(width, height)
         smooth: !VLCStyle.redesign.svgExact(width, height, Screen.devicePixelRatio)
         fillMode: Image.PreserveAspectFit

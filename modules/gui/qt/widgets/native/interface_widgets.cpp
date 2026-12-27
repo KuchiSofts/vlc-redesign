@@ -51,6 +51,9 @@ CoverArtLabel::CoverArtLabel( QWidget *parent, qt_intf_t *_p_i )
 {
     connect( THEMIM, QOverload<QString>::of(&PlayerController::artChanged),
              this, QOverload<const QString&>::of(&CoverArtLabel::showArtUpdate) );
+    // (the card of no cover shows the logo in the theme's color)
+    if( p_intf->p_mi )
+        connect( p_intf->p_mi, &MainCtx::logoIconChanged, this, QOverload<>::of(&CoverArtLabel::showArtUpdate) );
 
     setMinimumHeight( 128 );
     setMinimumWidth( 128 );
@@ -122,10 +125,11 @@ void CoverArtLabel::showArtUpdate( const QString& url )
                           Qt::KeepAspectRatioByExpanding,
                           Qt::SmoothTransformation );
     }
-    else if( palette().color( QPalette::Window ).lightness() < 128 )
+    else
     {
-        // the dark theme of the redesign: a card of the design (#222222)
-        // with the cone, not VLC's light square in the dark window
+        // a card of the design (#222222, light #9c9c9b) with the logo in the
+        // color the theme gives it, not VLC's old picture of a cone and a disc
+        const bool dark = palette().color( QPalette::Window ).lightness() < 128;
         const QSize size( minimumWidth(), minimumHeight() );
         const qreal ratio = devicePixelRatioF();
         pix = QPixmap( size * ratio );
@@ -134,16 +138,12 @@ void CoverArtLabel::showArtUpdate( const QString& url )
         QPainter painter( &pix );
         painter.setRenderHint( QPainter::Antialiasing );
         painter.setPen( Qt::NoPen );
-        painter.setBrush( QColor( 0x22, 0x22, 0x22 ) );
+        painter.setBrush( dark ? QColor( 0x22, 0x22, 0x22 ) : QColor( 0x9c, 0x9c, 0x9b ) );
         painter.drawRoundedRect( QRectF( QPointF( 0, 0 ), QSizeF( size ) ), 4, 4 );
         const QSize logo = size * 0.4;
-        QIcon( QStringLiteral( ":/redesign/logo.svg" ) )
+        MainCtx::logoIcon( p_intf )
             .paint( &painter, QRect( QPoint( ( size.width() - logo.width() ) / 2,
                                              ( size.height() - logo.height() ) / 2 ), logo ) );
-    }
-    else
-    {
-        pix = QPixmap( ":/placeholder/noart.png" );
     }
     setPixmap( pix );
 }

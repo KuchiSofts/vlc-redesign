@@ -3010,6 +3010,29 @@ static bool updateSystemLogoIcons(const QString &wanted, bool asked, bool again)
 }
 #endif
 
+QIcon MainCtx::logoIcon(const qt_intf_t *intf)
+{
+    return intf && intf->p_mi && !intf->p_mi->m_logoIconLook.isEmpty()
+        ? QApplication::windowIcon() : QIcon(QStringLiteral(":/logo/vlc.svg"));
+}
+
+#if defined(_WIN32) && !defined(VLC_WINSTORE_APP)
+// The video window of its own ("Play video inside main window" off) is made by
+// the core with the icon inside vlc.exe: the colored one is left where it
+// looks first (modules/video_output/win32/window.c, which takes a copy)
+static void shareLogoIcon(qt_intf_t *intf, const QString &look)
+{
+    vlc_object_t *root = VLC_OBJECT(vlc_object_instance(intf));
+    var_Create(root, "redesign-window-icon", VLC_VAR_ADDRESS);
+    const HICON old = static_cast<HICON>(var_GetAddress(root, "redesign-window-icon"));
+    const int side = GetSystemMetrics(SM_CXICON);
+    var_SetAddress(root, "redesign-window-icon", look.isEmpty() ? nullptr
+        : QApplication::windowIcon().pixmap(QSize(side, side), 1.0).toImage().toHICON());
+    if (old)
+        DestroyIcon(old);
+}
+#endif
+
 void MainCtx::updateLogoIcon(const QString &choice, const QString &theme, bool asked)
 {
     const QString look = choice == RedesignPalette::customChoice()
@@ -3027,6 +3050,9 @@ void MainCtx::updateLogoIcon(const QString &choice, const QString &theme, bool a
     m_logoIconLook = look;
     QApplication::setWindowIcon(!look.isEmpty() ? ImageHelper::loadLogoIcon(look)
         : QIcon::fromTheme(QStringLiteral("vlc"), QIcon(QStringLiteral(":/logo/vlc.svg"))));
+#if defined(_WIN32) && !defined(VLC_WINSTORE_APP)
+    shareLogoIcon(p_intf, look);
+#endif
     emit logoIconChanged();
 }
 

@@ -27,10 +27,14 @@ import VLC.Util
 Image {
     id: root
 
+    // the drawing of the logo (the large one of the Welcome and About pages
+    // is a file of its own)
+    property url svg: "qrc:///redesign/logo.svg"
+
     // the logo of the design, in the color of the theme and on its background
     readonly property url logoSource: !VLCStyle.redesign.logoTile && Qt.colorEqual(VLCStyle.redesign.logoColor, "#D37918")
-        ? "qrc:///redesign/logo.svg"
-        : SVGColorImage.colorize("qrc:///redesign/logo.svg").any({ "#D37918": VLCStyle.redesign.logoColor })
+        ? svg
+        : SVGColorImage.colorize(svg).any({ "#D37918": VLCStyle.redesign.logoColor })
                        .tile(VLCStyle.redesign.logoTile).uri()
 
     sourceSize: Qt.size(VLCStyle.icon_normal, VLCStyle.icon_normal)

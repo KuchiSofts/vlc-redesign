@@ -199,14 +199,15 @@ T.Popup {
                                                  - updateButton.implicitWidth >= _textWidth
                     columns: _wide ? 3 : 2
 
-                    Image {
+                    // (in the color the theme gives the logo: issue #397)
+                    Widgets.BannerCone {
                         Layout.row: 0
                         Layout.column: 0
                         Layout.rowSpan: header._wide ? 1 : 2
                         Layout.alignment: Qt.AlignTop
                         Layout.preferredWidth: VLCStyle.dp(64, VLCStyle.scale)
                         Layout.preferredHeight: VLCStyle.dp(64, VLCStyle.scale)
-                        source: "qrc:///redesign/welcome.svg"
+                        svg: "qrc:///redesign/welcome.svg"
                         sourceSize: Qt.size(width, height)
                         smooth: !VLCStyle.redesign.svgExact(width, height, Screen.devicePixelRatio)
                         fillMode: Image.PreserveAspectFit

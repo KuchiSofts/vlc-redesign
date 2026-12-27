@@ -812,12 +812,17 @@ static int Open(vlc_window_t *wnd)
 
     HINSTANCE hInstance = GetModuleHandle(NULL);
 
-    WCHAR app_path[MAX_PATH];
-    DWORD read = GetModuleFileNameW( NULL, app_path, ARRAY_SIZE(app_path) );
-    if (read != 0 && read != ARRAY_SIZE(app_path))
-        sys->vlc_icon = ExtractIconW( hInstance, app_path, 0 );
-    else
-        sys->vlc_icon = NULL;
+    /* the logo in the color of the theme, when the Qt interface left one
+     * (MainCtx::updateLogoIcon): else the icon inside vlc.exe */
+    HICON themed = var_InheritAddress( wnd, "redesign-window-icon" );
+    sys->vlc_icon = themed != NULL ? CopyIcon( themed ) : NULL;
+    if (sys->vlc_icon == NULL)
+    {
+        WCHAR app_path[MAX_PATH];
+        DWORD read = GetModuleFileNameW( NULL, app_path, ARRAY_SIZE(app_path) );
+        if (read != 0 && read != ARRAY_SIZE(app_path))
+            sys->vlc_icon = ExtractIconW( hInstance, app_path, 0 );
+    }
 
     sys->button_pressed = 0;
     sys->is_cursor_hidden = false;

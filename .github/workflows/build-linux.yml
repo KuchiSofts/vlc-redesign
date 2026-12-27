@@ -276,6 +276,29 @@ jobs:
           grep -F 'tool tip test:' play-gui.log || echo 'the tool tip test: no line (the clip ended first, or the interface had no window)'
           ! grep -E '\.qml:[0-9]+|QML|qml:' play-gui.log | grep -v 'debug:'
 
+      # Issue #364: the models of the Videos page belong to the QML engine
+      # alone and were deleted after the media library they unregister through
+      # (a crash at quit, reported on a Mac). The library says so in the log
+      # when one is left. The start page is a setting of the interface, put in
+      # the file the run above wrote; the picture shows which page had opened.
+      - name: .deb interface, quit with the Videos page open
+        run: |
+          sudo apt-get install -y --no-install-recommends scrot
+          Xvfb :98 -screen 0 1280x800x24 -nolisten tcp &
+          sleep 2
+          conf=$HOME/.config/vlc-redesign/vlc-qt-interface.conf
+          grep -q '^\[redesign\]$' "$conf"
+          sed -i -e '/^start-page=/d' -e 's/^\[redesign\]$/[redesign]\nstart-page=1/' "$conf"
+          DISPLAY=:98 QT_QPA_PLATFORM=xcb vlc-redesign --aout dummy --no-qt-privacy-ask -vv 2> quit-videos.log &
+          vp=$!
+          sleep 15
+          DISPLAY=:98 scrot quit-videos.png || echo 'no picture of the screen'
+          # (the signal VLC sends itself when it is told to quit)
+          kill -TERM $vp
+          wait $vp
+          ! grep -F 'listeners of the media library outlive it' quit-videos.log
+          ! grep -E '\.qml:[0-9]+|QML|qml:' quit-videos.log | grep -v 'debug:'
+
       - name: AppImage version and playback
         run: |
           chmod +x packages/vlc-redesign-*-${{ matrix.arch }}.AppImage
@@ -366,6 +389,8 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: linux-test-logs-${{ matrix.arch }}-${{ github.sha }}
-          path: '*.log'
+          path: |
+            *.log
+            *.png
           retention-days: 7
           if-no-files-found: ignore

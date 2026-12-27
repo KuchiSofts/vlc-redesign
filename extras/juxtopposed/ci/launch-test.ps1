@@ -309,8 +309,10 @@ if (Test-Path $ini) {
             # (the page and its models, after the window)
             Start-Sleep 8
             # (what was on the screen then, for a person to look at: the exit
-            # code alone does not say which page had opened)
-            if ($run -eq 'videos') {
+            # code alone does not say which page had opened. Never on a
+            # person's PC: the picture is of the whole screen)
+            if ($run -eq 'videos' -and (Test-ThrowawayMachine)) {
+                $picture = $null; $graphics = $null
                 try {
                     Add-Type -AssemblyName System.Windows.Forms, System.Drawing
                     $screen = [Windows.Forms.Screen]::PrimaryScreen.Bounds
@@ -318,9 +320,11 @@ if (Test-Path $ini) {
                     $graphics = [Drawing.Graphics]::FromImage($picture)
                     $graphics.CopyFromScreen($screen.Location, [Drawing.Point]::Empty, $screen.Size)
                     $picture.Save((Join-Path $work 'videos.png'), [Drawing.Imaging.ImageFormat]::Png)
-                    $graphics.Dispose(); $picture.Dispose()
                 } catch {
                     Note "note: no picture of the screen with the Videos page ($($_.Exception.Message))"
+                } finally {
+                    if ($graphics) { $graphics.Dispose() }
+                    if ($picture) { $picture.Dispose() }
                 }
             }
             try {

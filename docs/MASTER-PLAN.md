@@ -61,10 +61,12 @@ What is being worked on, updated as it changes (2026-12-27):
   registry entry, for everyone or for one user, or an uninstaller beside it), unless they run on a
   runner or `VLC_REDESIGN_TEST_INSTALLED=1` says the machine is made to be thrown away; tried on a
   made-up installed folder (ended, nothing written) and on an unpacked copy (29 lines, 0 failures).
-  The Videos-page step keeps a picture of the screen (`videos.png`, with the run's logs), since an exit
-  code does not say which page had opened; on the Mac runs of #416 both pictures show the Videos page.
-  Linux had no such step: its test job now quits the installed .deb with the Videos page open too.
-  Read from CI and no more than that: Linux ran on X11 (Xvfb) only, nothing on Wayland.
+  On a runner the Videos-page step keeps a picture of the screen (`videos.png`, with the run's logs),
+  since an exit code does not say which page had opened; on the Mac runs of #416 both pictures show the
+  Videos page. Linux had no such step: one is added to its test job (the installed .deb, the Videos page
+  as the start page, the signal VLC sends itself to quit, exit code 0, no model left, a picture); tried
+  by hand on the AppImage of #416 in a container, where the picture shows the Videos page.
+  Read from CI and no more than that: Linux runs on X11 (Xvfb) only, nothing on Wayland.
   Judged and built: #415, the start page as a pinned folder or playlist (a small extension of the existing list
   with the existing pins, no new text to translate, a pin that was removed falls back to Home; the setting is a
   text now, a page's number or the pin's key, and the Settings model lists the pins so its own check takes them;
@@ -81,6 +83,20 @@ What is being worked on, updated as it changes (2026-12-27):
   an icon of one's own); the start page; card sizes and the folders' Details view; updates inside the Android
   app; pinned folders and playlists on the Samsung TV; different defaults for options the apps share. Next: a
   table per feature in `platforms.yml` that `release-check.py` reads, then the gaps in that order.
+  Counted on 2026-12-28: the desktop's 550 features and options (259 features, 291 options of Settings)
+  were looked for in the code of each app, one row each with the line that shows it (the tables are kept
+  with the tests, not here). Android phone and tablet: of the features 85 are there, 96 in part, 49
+  missing and 26 belong to a desktop system (the tray, Setup, the taskbar); of the options 96 are the
+  same, 61 are there with other choices or another default, 106 are missing and 28 are not for the
+  device. Android TV: 79, 91, 55 and 31, then 91, 51, 118 and 31 (casting is hidden there on purpose).
+  Samsung TV: 97 there, 29 with other choices, 95 in part, 97 missing, 221 that the TV's own player or a
+  TV cannot have (no audio or video filters, no second window, no pointer) and 11 not settled. The other
+  way round, Android has 88 options the desktop lacks. Another default is not a gap: an app keeps the
+  habit of its platform (Continue where you left off is Always on Android and Ask on the desktop, the
+  long skip 20 s and 300 s). A row is read again by hand before anything is built on it. Order of work:
+  faults first (on the Samsung TV a switch for subtitle marks on the seek bar that nothing reads, a
+  Chapters tab that nothing fills, Live TV options that are read but have no row), then casting to DLNA
+  TVs on Android, the start page, themes, and the options Settings lacks, page by page.
 
 - 🟡 **Safety pass before 0.9.5** (2026-12-07): the new code of this version read again for what a
   shared theme, a playlist's server or a damaged download could do. Changed: the questions VLC asks and

@@ -5,7 +5,8 @@
 # (a profile, the plugin cache) and, where the copy is installed for everyone,
 # into its user's own settings (src/win32/profile.h). That is fine on a
 # runner and on a machine made to be thrown away, never on a person's PC.
-# Dot-sourced by launch-test.ps1, arm64-smoke.ps1 and arm64-install-test.ps1.
+# Dot-sourced by launch-test.ps1 and arm64-smoke.ps1 (arm64-install-test.ps1
+# runs on CI only and calls those).
 
 # (the AppId of the installer: extras/juxtopposed/installer/vlc-redesign.iss)
 $installedCopyKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{8F3C2A61-5B7E-4D9A-9C1E-6A2F0B4D7E15}_is1'

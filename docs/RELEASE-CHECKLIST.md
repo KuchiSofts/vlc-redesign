@@ -32,6 +32,7 @@ python extras/juxtopposed/release/release-check.py --release 0.4.0  # the releas
 | Translations | `po/vlc.pot` is newer than the last change to a text of the interface | |
 | VideoLAN | VideoLAN's master is fetched and fully merged; the merged commit is named in the changelog or the plan | |
 | Issues | Every open issue appears in the changelog of the version, the roadmap or the plan | Every issue the version fixes gets a reply and is closed (listed after the check) |
+| Old threads | A new message in any issue, pull request or discussion of both repositories, closed ones too, is listed after the check (`extras/juxtopposed/release/threads.py`): answered by a later reply, by closing, or by a reaction to a thank-you | None of them is left unanswered, or it has its line in `waiting.txt` |
 | Nothing left open | | No release while a request waits: each open issue is in the changelog of X.Y.Z, a user never has the last word in a discussion, no idea of a discussion is still planned in `ROADMAP.md`, no contributor's pull request is open (both repositories). What only its author can answer goes in `extras/juxtopposed/release/waiting.txt`, with the date of the last message read |
 | Credits | Everyone whose issue was fixed or closed is in `CREDITS.md` | |
 | Users' secrets | The core's logger still hides logins and tokens (`src/misc/log_secrets.c`), and the tests that look for a made-up login are still run: `log-secrets.c` by `unit-tests.sh`, the address with a login by `launch-test.ps1` | |

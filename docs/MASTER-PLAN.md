@@ -34,6 +34,20 @@ What is being worked on, updated as it changes (2026-12-27):
   listener in the log before, none after), the classic About follows high contrast, a cover is not read again
   at each color dragged in the theme editor, the helper's starts keep their order, and the start page's list
   compares a folder's name with the pages' translated names. Not found: why `QProcess` ends VLC there.
+  A third round, each fix tried before and after: a quit from outside while a hotkey is being chosen in the
+  classic preferences ended the copy with an access violation (the window was deleted under its own key
+  dialog; left to the closing of all windows there, exit code 0); a logo color taken back while the helper
+  was still starting was never sent to Windows (a stand-in helper that records its calls: one call and no
+  reset before, the color then `default` after); a link with a damaged percent sign no longer throws.
+  Window checks before the upload found two faults that 0.9.19 has too: a copy closed in fullscreen twice came
+  back as large as the screen, and a copy started in fullscreen left it without its frame, its content cut and
+  its place saved 8 pixels off (measured: style `0x96000000` before, `0x96cf0000` after; all five parts of
+  the window script give the expected rectangles, maximized and fullscreen together included). Not taken
+  from the reviews, with the reason: a wait of up to 5 s for the helper's process (it would delay a quit) and
+  one more kept icon for the classic About. Left open, not run: a quit from outside while a file picker of
+  the classic preferences is up (a native picker runs no loop of Qt's, so the window is deleted; choosing a
+  file afterwards would write to a control that is gone). Windows only: nothing of the window work ran on
+  Linux or a Mac.
   Judged and built: #415, the start page as a pinned folder or playlist (a small extension of the existing list
   with the existing pins, no new text to translate, a pin that was removed falls back to Home; the setting is a
   text now, a page's number or the pin's key, and the Settings model lists the pins so its own check takes them;

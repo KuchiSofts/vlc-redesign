@@ -49,8 +49,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 - **About shows its version line again on Windows** ("Version … · based on VLC …"): it was empty since 0.9.8.
 - **Tab no longer stops on the empty list of an empty page:** after **Browse** it goes on to the next control.
-- **A window closed maximized keeps the size it had before** (Windows): closed maximized twice in a row, it came
-  back as large as the screen once it was no longer maximized. A size kept that way is put right at the next start.
+- **A window closed maximized or in fullscreen keeps the size it had before** (Windows): closed that way twice in
+  a row, it came back as large as the screen. A size kept that way is put right at the next start.
+- **A window started in fullscreen keeps its frame** (Windows): leaving fullscreen (F11) after such a start cut
+  the window's content at the right and at the bottom, and the window could no longer be resized by its edges.
 - **The color of the logo is on every logo** (#397, reported by @theanimatorengineer-boop): the small icon that
   Windows draws on a video's thumbnail, the Welcome and About windows, the card of no cover in Media information,
   "Licenses & authors" and the video window of its own had kept the orange cone.
@@ -67,11 +69,15 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   window copies the icon left in the instance's `redesign-window-icon`. The helper is started off the interface's
   thread with `CreateProcessW`: a new file can be held by Windows for seconds, and `QProcess` failing to start
   there ended VLC in a test. One start at a time, each with the look asked last, and no "busy" pointer. The
-  512 px size of the logo is made for the dialogs only, not for the windows' icon.
+  512 px size of the logo is made for the dialogs only, not for the windows' icon. A look given to the helper
+  counts as the kept one for the rest of the run: the helper writes it at its end, and a color taken back within
+  those seconds was not sent (one start per look now, three before for a helper that kept nothing).
 - Quit: the compositors that keep the QML engine after the interface is unloaded (macOS, DirectComposition, Wayland)
   run a garbage collection and the deferred deletes there (`CompositorVideo::sweepQmlEngine`), so what only the
   engine owned goes before the media library (collected twice: the first call may only finish a collection that was
-  under way). The *Add to playlist* and classic preferences windows go with the dialogs. `MediaLib` counts its
+  under way). The *Add to playlist* and classic preferences windows go with the dialogs (the preferences window
+  not from under one of its own questions: a quit from outside while a hotkey was being chosen ended a test
+  copy with an access violation). `MediaLib` counts its
   listeners and logs `listeners of the media library outlive it` when one is left; the launch tests of Windows,
   macOS and Linux fail on that line, and those of Windows (as a window of its own and as a child window) and of
   macOS quit once from the Videos page.
@@ -145,6 +151,12 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   shown maximized "normal" for a moment with the maximized size in place, which was kept as the size to come
   back to. Windows is asked as well now (`IsZoomed`), and a saved size as large as the screen is replaced by
   the default one (`ScreenFit::normalOfMaximized`, with tests). Found by the Picture in Picture tests.
+  Fullscreen: a hidden window given that state has the screen's size at once, so the rectangle to come back to
+  is the one `QVLCTools::restoreWindowPosition` gave the window before its state, and the frameless flag is
+  taken off outside fullscreen (Qt keeps the style to come back to from the moment fullscreen began). Both
+  faults were in 0.9.19.
+- `Helpers.localPathFromUrl` returns the text as it is for a link with a damaged percent sign (a session or pins
+  file edited by hand); it threw in the sidebar and at the start of the session's page.
 - Version 0.9.20 started.
 
 ## [0.9.19] · 2026-12-25

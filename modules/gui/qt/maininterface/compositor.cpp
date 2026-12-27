@@ -49,9 +49,11 @@
 #include <vlc_window.h>
 #include <vlc_modules.h>
 
+#include <QCoreApplication>
 #include <QPointer>
 #include <QQmlEngine>
 #include <QQuickItem>
+#include <QQuickView>
 #include <QQuickWindow>
 #include <QTimer>
 
@@ -503,6 +505,19 @@ void CompositorVideo::commonGUIDestroy()
 #endif
     m_interfaceWindowHandler.reset();
     m_mainCtx = nullptr;
+}
+
+// What only the engine owns (made by createObject() without a parent, as the
+// models of the Videos page) is deleted by a sweep of the engine. The last one
+// runs when the view goes: after the media library, from which these models
+// then unregister (a crash at quit, seen on macOS). So one sweep as the
+// interface unloads, and its deleteLater() carried out at once
+void CompositorVideo::sweepQmlEngine(QQuickView* view)
+{
+    if (!view || !view->engine())
+        return;
+    view->engine()->collectGarbage();
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
 }
 
 void CompositorVideo::commonIntfDestroy()

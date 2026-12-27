@@ -196,6 +196,7 @@ void CompositorPlatform::unloadGUI()
     m_interfaceWindowHandler.reset();
     m_quickWindow->setSource(QUrl());
     commonGUIDestroy();
+    sweepQmlEngine(m_quickWindow.data());
 }
 
 bool CompositorPlatform::setupVoutWindow(vlc_window_t *p_wnd, VoutDestroyCb destroyCb)

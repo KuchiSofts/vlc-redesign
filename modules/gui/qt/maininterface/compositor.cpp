@@ -510,12 +510,15 @@ void CompositorVideo::commonGUIDestroy()
 // What only the engine owns (made by createObject() without a parent, as the
 // models of the Videos page) is deleted by a sweep of the engine. The last one
 // runs when the view goes: after the media library, from which these models
-// then unregister (a crash at quit, seen on macOS). So one sweep as the
+// then unregister (a crash at quit, seen on macOS). So a sweep each time the
 // interface unloads, and its deleteLater() carried out at once
 void CompositorVideo::sweepQmlEngine(QQuickView* view)
 {
     if (!view || !view->engine())
         return;
+    // (twice: a collection already under way, begun while these objects were
+    // still in use, is only finished by the first call and frees none of them)
+    view->engine()->collectGarbage();
     view->engine()->collectGarbage();
     QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
 }

@@ -693,6 +693,9 @@ if [ -n "$domain" ] && defaults read "$domain" 'redesign.whats-new-seen' > /dev/
     defaults delete "$domain" 'redesign.start-page' 2>/dev/null || true
     [ $code = 0 ] && note "ok: the interface opened on the Videos page quit (exit code 0)" \
         || fail "the interface opened on the Videos page: exit code $code"
+elif [ -n "${CI:-}" ]; then
+    # (on CI this step is the only proof on a Mac: never skipped quietly)
+    fail "the quit from the Videos page was not tried (the interface's settings: ${domain:-not found})"
 else
     note "note: the quit from the Videos page was not tried (the interface's settings: ${domain:-not found})"
 fi

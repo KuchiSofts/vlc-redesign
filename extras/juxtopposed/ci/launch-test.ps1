@@ -284,26 +284,32 @@ if (Test-Path $ini) {
             else { $page + "`r`n[redesign]`r`nstart-page=1`r`n" }
     [IO.File]::WriteAllText($ini, $page)
     try {
-        $process = Start-Vlc 'videos' @('--extraintf=rc', '--rc-quiet', "--rc-host=127.0.0.1:$port")
-        $watch = [Diagnostics.Stopwatch]::StartNew()
-        while ($watch.Elapsed.TotalSeconds -lt 60 -and -not $process.HasExited) {
-            $process.Refresh()
-            if ($process.MainWindowHandle -ne [IntPtr]::Zero) { break }
-            Start-Sleep -Milliseconds 100
+        # (twice: as the PC draws it, and as a child window, which is how a Mac
+        # keeps its interface and where the crash was)
+        foreach ($run in 'videos', 'videos-child') {
+            if ($run -eq 'videos-child') { $env:QT_QUICK_BACKEND = 'software' }
+            $process = Start-Vlc $run @('--extraintf=rc', '--rc-quiet', "--rc-host=127.0.0.1:$port")
+            $watch = [Diagnostics.Stopwatch]::StartNew()
+            while ($watch.Elapsed.TotalSeconds -lt 60 -and -not $process.HasExited) {
+                $process.Refresh()
+                if ($process.MainWindowHandle -ne [IntPtr]::Zero) { break }
+                Start-Sleep -Milliseconds 100
+            }
+            # (the page and its models, after the window)
+            Start-Sleep 8
+            try {
+                $client = New-Object Net.Sockets.TcpClient('127.0.0.1', $port)
+                $writer = New-Object IO.StreamWriter($client.GetStream())
+                $writer.Write("quit`n"); $writer.Flush()
+                Start-Sleep 1
+                $client.Close()
+            } catch {
+                Fail "rc interface (the Videos page, $run): $_"
+            }
+            Wait-Exit $process 20 "the interface, opened on the Videos page ($run)," $run
         }
-        # (the page and its models, after the window)
-        Start-Sleep 8
-        try {
-            $client = New-Object Net.Sockets.TcpClient('127.0.0.1', $port)
-            $writer = New-Object IO.StreamWriter($client.GetStream())
-            $writer.Write("quit`n"); $writer.Flush()
-            Start-Sleep 1
-            $client.Close()
-        } catch {
-            Fail "rc interface (the Videos page): $_"
-        }
-        Wait-Exit $process 20 'the interface, opened on the Videos page,' 'videos'
     } finally {
+        Remove-Item Env:QT_QUICK_BACKEND -ErrorAction SilentlyContinue
         [IO.File]::WriteAllText($ini, $kept)
     }
 } else {
@@ -409,7 +415,13 @@ foreach ($name in 'interface', 'slow-driver', 'videos', 'playback', 'login') {
     } else {
         Note "ok: no QML warning in the $name run"
     }
-    # (issue #364: deleted after the library, a model unregisters through an object that is gone)
+}
+# (issue #364: deleted after the library, a model unregisters through an object
+# that is gone; the runs as a child window too)
+foreach ($name in 'interface', 'interface-child', 'slow-driver', 'videos', 'videos-child', 'playback', 'login') {
+    $log = Join-Path $work "$name.log"
+    # (a missing log of the other runs is counted above)
+    if (-not (Test-Path $log)) { if ($name -like '*-child') { Fail "no log of the $name run" }; continue }
     $late = Select-String -Path $log -Pattern 'listeners of the media library outlive it' -SimpleMatch | Select-Object -First 1
     if ($late) { Fail "the $name run: $($late.Line -replace '^.*?: ', '')" }
     else { Note "ok: no model of the library outlives it in the $name run" }

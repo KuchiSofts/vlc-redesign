@@ -67,7 +67,7 @@ void QVLCTools::saveWindowPosition(QSettings *settings, QWindow *window, const Q
     settings->setValue("geometry", array);
 }
 
-static bool restoreWindowPositionImpl(QSettings *settings, QWindow *window, const QSize &defSize)
+static bool restoreWindowPositionImpl(QSettings *settings, QWindow *window, const QSize &defSize, QRect &normal)
 {
     //no standard way to do it, mimic what qt is doing internally
     auto raw = settings->value("geometry").toByteArray();
@@ -162,6 +162,9 @@ static bool restoreWindowPositionImpl(QSettings *settings, QWindow *window, cons
     window->setScreen(target);
     window->setPosition(position);
     window->setGeometry(geometry);
+    // (read before the state: Windows gives a window made fullscreen the
+    // screen's size at once, shown or not)
+    normal = window->geometry();
 
     if (maximized || fullscreen)
     {
@@ -180,11 +183,11 @@ static bool restoreWindowPositionImpl(QSettings *settings, QWindow *window, cons
     return true;
 }
 
-void QVLCTools::restoreWindowPosition(QSettings *settings, QWindow *window, QSize defSize, QPoint defPos)
+QRect QVLCTools::restoreWindowPosition(QSettings *settings, QWindow *window, QSize defSize, QPoint defPos)
 {
-    bool ret = restoreWindowPositionImpl(settings, window, defSize);
-    if (ret)
-        return;
+    QRect normal;
+    if (restoreWindowPositionImpl(settings, window, defSize, normal))
+        return normal;
 
     window->resize(defSize);
     if (defPos.isNull())
@@ -195,6 +198,7 @@ void QVLCTools::restoreWindowPosition(QSettings *settings, QWindow *window, QSiz
     {
         window->setPosition(defPos);
     }
+    return window->geometry();
 }
 
 

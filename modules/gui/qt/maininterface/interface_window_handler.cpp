@@ -250,8 +250,9 @@ InterfaceWindowHandler::InterfaceWindowHandler(qt_intf_t *_p_intf, MainCtx* main
     const QSize defaultSize = ScreenFit::defaultWindowSize( available.size(),
                                                             m_mainCtx->getIntfUserScaleFactor() );
     /* "Remember window size and position" of the settings */
+    QRect restored;
     if( getSettings()->value( "redesign/remember-window-geometry", true ).toBool() )
-        QVLCTools::restoreWindowPosition( getSettings(), m_window, defaultSize );
+        restored = QVLCTools::restoreWindowPosition( getSettings(), m_window, defaultSize );
     else
         m_window->setGeometry( QRect( available.center() - QPoint( defaultSize.width() / 2,
                                                                    defaultSize.height() / 2 ),
@@ -290,8 +291,12 @@ InterfaceWindowHandler::InterfaceWindowHandler(qt_intf_t *_p_intf, MainCtx* main
                                      m_window->windowStates().testFlag(Qt::WindowFullScreen));
     /* The geometry to save when the window is closed maximized (or full
      * screen): the one it had before (not shown yet, the window has the
-     * restored one even when it is to show maximized) */
-    m_normalGeometry = m_window->geometry();
+     * restored one even when it is to show maximized; one restored in
+     * fullscreen has the screen's size already on Windows, and a copy
+     * closed in fullscreen twice in a row came back as large as the
+     * screen) */
+    m_normalGeometry = ( restored.isValid() && m_window->windowStates().testFlag( Qt::WindowFullScreen ) )
+                           ? restored : m_window->geometry();
     const auto trackNormalGeometry = [this]()
     {
         // later: Windows sends the size of a maximize before the state

@@ -63,6 +63,7 @@
 #include "style/systempalette.hpp"
 #include "util/redesign_accent.hpp"
 #include "util/redesign_palette.hpp"
+#include "util/redesign_version.hpp"
 #include "util/theme_guard_mark.hpp"
 #include "util/model_recovery_agent.hpp"
 
@@ -2985,7 +2986,10 @@ void MainCtx::restorePalette()
 // Windows' own icons of VLC Redesign (the files it opens, its shortcuts, its
 // taskbar pin): the helper beside vlc.exe changes them, and keeps the color
 // for Setup (extras/juxtopposed/updater/logo-icons.c)
-static void updateSystemLogoIcons(const QString &wanted, bool asked)
+// again: a colored look is given once more to a helper that is newer than
+// the one that colored it (an update inside the app runs no Setup, and each
+// version may color a place the last one left: issue #397)
+static bool updateSystemLogoIcons(const QString &wanted, bool asked, bool again)
 {
     const QString dir = QDir::toNativeSeparators(QCoreApplication::applicationDirPath());
     wchar_t kept[32] = L"";
@@ -2995,14 +2999,14 @@ static void updateSystemLogoIcons(const QString &wanted, bool asked)
         kept[0] = 0;
     // (only a look that changed: never an administrator prompt for a theme
     // that leaves the logo as it is, nor again after a declined one)
-    if (wanted == QString::fromWCharArray(kept))
-        return;
+    if (wanted == QString::fromWCharArray(kept) && (!again || wanted.isEmpty()))
+        return false;
     QStringList arguments{ QStringLiteral("--icons"), wanted.isEmpty() ? QStringLiteral("default") : wanted };
     // (the shortcuts of all users: Windows asks for an administrator, only
     // when the user has just chosen the color)
     if (asked)
         arguments << QStringLiteral("--ask");
-    QProcess::startDetached(dir + QStringLiteral("\\vlc-redesign-update.exe"), arguments);
+    return QProcess::startDetached(dir + QStringLiteral("\\vlc-redesign-update.exe"), arguments);
 }
 #endif
 
@@ -3011,7 +3015,10 @@ void MainCtx::updateLogoIcon(const QString &choice, const QString &theme, bool a
     const QString look = choice == RedesignPalette::customChoice()
         ? RedesignPalette::iconLook(RedesignPalette::parse(theme)) : QString();
 #if defined(_WIN32) && !defined(VLC_WINSTORE_APP)
-    updateSystemLogoIcons(look, asked);
+    const QString helperKey = QStringLiteral("redesign/logo-icons-version");
+    const bool again = getSettings()->value(helperKey).toString() != QLatin1String(VLC_REDESIGN_VERSION);
+    if ((updateSystemLogoIcons(look, asked, again) || look.isEmpty()) && again)
+        setSettingValue(helperKey, QStringLiteral(VLC_REDESIGN_VERSION));
 #else
     Q_UNUSED(asked);
 #endif

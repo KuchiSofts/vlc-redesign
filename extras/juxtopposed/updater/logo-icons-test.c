@@ -1,7 +1,8 @@
 /* Copyright (C) 2026 VLC authors and VideoLAN. GPL version 2 or later.
  *
  * The looks of the app's icon: what logo-icons.c takes and refuses, and the
- * icon it draws. Windows only; no registry and no shortcut is touched.
+ * icon it draws. Windows only; no shortcut is touched, and of the registry
+ * one made-up type of this user, written and taken away again.
  *   gcc -municode -O1 -Wall -static extras/juxtopposed/updater/logo-icons-test.c -o t.exe \
  *       -ladvapi32 -lshell32 -lole32 -luuid -lwindowscodecs
  *   t.exe share/icons/vlc.ico out.ico
@@ -43,6 +44,45 @@ static void odd_files(const wchar_t *to, const look_t *look)
     }
 }
 
+/* The small icon on a thumbnail (TypeOverlay): named with the color, taken
+ * away with it, and never over someone's own */
+#define TEST_TYPE PROGID L".zzlogotest"
+#define TEST_KEY L"Software\\Classes\\" TEST_TYPE
+static void thumbnail_icon(void)
+{
+    wchar_t now[LONG_PATH];
+    wcscpy(exe, L"C:\\made up\\vlc.exe");
+    wcscpy(icons, L"C:\\made up\\Icons");
+    RegDeleteTreeW(HKEY_CURRENT_USER, TEST_KEY);
+    CHECK(set_text(HKEY_CURRENT_USER, TEST_KEY, NULL, L"made up"));
+
+    wcscpy(ico, L"C:\\made up\\Icons\\logo-6366f1.ico");
+    type_overlay(TEST_TYPE);
+    CHECK(get_text(HKEY_CURRENT_USER, TEST_KEY, L"TypeOverlay", now)
+          && !wcscmp(now, L"\"C:\\made up\\Icons\\logo-6366f1.ico\",0"));
+    wcscpy(ico, L"C:\\made up\\Icons\\tile-ffffff-6366f1-r64.ico");
+    type_overlay(TEST_TYPE); /* another color: over our own */
+    CHECK(get_text(HKEY_CURRENT_USER, TEST_KEY, L"TypeOverlay", now) && wcsstr(now, L"tile-ffffff"));
+    *ico = 0;
+    type_overlay(TEST_TYPE); /* vlc.exe's own again: nothing named */
+    CHECK(!get_text(HKEY_CURRENT_USER, TEST_KEY, L"TypeOverlay", now));
+    type_overlay(TEST_TYPE); /* and nothing to take away */
+    CHECK(!get_text(HKEY_CURRENT_USER, TEST_KEY, L"TypeOverlay", now));
+
+    static const wchar_t *const own[] = { L"C:\\Windows\\explorer.exe,0", L"" };
+    for (int i = 0; i < 2; ++i) {
+        CHECK(set_text(HKEY_CURRENT_USER, TEST_KEY, L"TypeOverlay", own[i]));
+        wcscpy(ico, L"C:\\made up\\Icons\\logo-6366f1.ico");
+        type_overlay(TEST_TYPE);
+        CHECK(get_text(HKEY_CURRENT_USER, TEST_KEY, L"TypeOverlay", now) && !wcscmp(now, own[i]));
+        *ico = 0;
+        type_overlay(TEST_TYPE);
+        CHECK(get_text(HKEY_CURRENT_USER, TEST_KEY, L"TypeOverlay", now) && !wcscmp(now, own[i]));
+    }
+    RegDeleteTreeW(HKEY_CURRENT_USER, TEST_KEY);
+    *exe = *icons = 0;
+}
+
 int wmain(int argc, wchar_t **argv)
 {
     look_t look;
@@ -74,6 +114,7 @@ int wmain(int argc, wchar_t **argv)
     }
     free(ico_file);
     odd_files(argv[2], &look);
+    thumbnail_icon();
     printf("logo-icons: %d failed\n", failed);
     return failed != 0;
 }

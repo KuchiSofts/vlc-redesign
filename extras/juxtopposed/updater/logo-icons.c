@@ -11,7 +11,8 @@
 
 /*
  * A theme can give the logo a color (--logo, issue #397). The files VLC
- * Redesign opens, its shortcuts and its taskbar pin show it too:
+ * Redesign opens (their icon, and the small one Windows draws on the corner
+ * of a thumbnail), its shortcuts and its taskbar pin show it too:
  *
  *   vlc-redesign-update.exe --icons [<look>|default [--ask]]
  *       <look>: rrggbb, the logo's color; or rrggbb-rrggbb-<shape><size>,
@@ -431,6 +432,25 @@ static void class_icon(const wchar_t *path, const wchar_t *name)
     prune(key);
 }
 
+/* The small icon Windows draws on the corner of a thumbnail (a video, a song
+ * with a cover). A type that names none gets vlc.exe's own, whatever its
+ * DefaultIcon says: so the color is named here, for this user, and taken
+ * away with it. An empty text is "none at all", someone's own choice */
+static void type_overlay(const wchar_t *type)
+{
+    wchar_t now[LONG_PATH], text[LONG_PATH + 8], key[LONG_PATH];
+    const BOOL named = get_text(HKEY_CLASSES_ROOT, type, L"TypeOverlay", now);
+    if ((named && !is_our_icon(now)) || !put(key, L"Software\\Classes\\", type, L""))
+        return;
+    if (*ico) {
+        icon_text(text);
+        set_text(HKEY_CURRENT_USER, key, L"TypeOverlay", text);
+    } else if (named) {
+        RegDeleteKeyValueW(HKEY_CURRENT_USER, key, L"TypeOverlay");
+        prune(key);
+    }
+}
+
 /* The context menu, where the install wrote it: never for this user over the
  * one of all users, where Explorer would show what is left of it once Setup
  * takes that one away */
@@ -475,6 +495,7 @@ static void file_types(HKEY root)
         class_icon(path, NULL);
         put(path, names[i], L"\\Application", L"");
         class_icon(path, L"ApplicationIcon");
+        type_overlay(names[i]);
     }
     verb_icons(root, L"Directory");
 }

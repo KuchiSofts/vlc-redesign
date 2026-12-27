@@ -1724,20 +1724,30 @@ void ConfigModel::buildEntries()
                     const QJsonArray pins = QJsonDocument::fromJson(
                         m_ctx->settingValue(QStringLiteral("MainWindow/sidebar-pins"), QString()).toString().toUtf8())
                         .array();
+                    struct PinRow { QString key, title, place; };
+                    QList<PinRow> rows;
                     for (const QJsonValue &item : pins) {
                         const QJsonObject pin = item.toObject();
                         const QString kind = pin.value(QLatin1String("kind")).toString();
                         const QString url = pin.value(QLatin1String("url")).toString();
-                        QString pinKey;
-                        if (kind == QLatin1String("folder") && !url.isEmpty())
+                        QString pinKey, place;
+                        if (kind == QLatin1String("folder") && !url.isEmpty()) {
                             pinKey = QStringLiteral("pin-f-") + QString::fromLatin1(QUrl::toPercentEncoding(url, "!*'()"));
-                        else if (kind == QLatin1String("playlist") && pin.contains(QLatin1String("id")))
+                            place = QUrl(url).isLocalFile() ? QDir::toNativeSeparators(QUrl(url).toLocalFile()) : url;
+                        } else if (kind == QLatin1String("playlist") && pin.contains(QLatin1String("id"))) {
                             pinKey = QStringLiteral("pin-p-") + pin.value(QLatin1String("id")).toVariant().toString();
-                        else
+                        } else {
                             continue;
+                        }
                         const QString title = pin.value(QLatin1String("title")).toString();
-                        entry.choices.append(QVariantMap{{QStringLiteral("value"), pinKey},
-                                                         {QStringLiteral("label"), title.isEmpty() ? pinKey : title}});
+                        rows.append({pinKey, title.isEmpty() ? pinKey : title, place});
+                    }
+                    // (a folder named as a page, "Videos", or as another pin: its whole place, which no other row has)
+                    for (const PinRow &row : std::as_const(rows)) {
+                        const auto same = labels.count(row.title)
+                            + std::count_if(rows.cbegin(), rows.cend(), [&](const PinRow &other) { return other.title == row.title; });
+                        entry.choices.append(QVariantMap{{QStringLiteral("value"), row.key},
+                            {QStringLiteral("label"), same > 1 && !row.place.isEmpty() ? row.place : row.title}});
                     }
                     // a page by its number; a pin that is still on the sidebar; else Home, as the start does
                     const bool listed = std::any_of(entry.choices.cbegin(), entry.choices.cend(), [&](const QVariant &c) {

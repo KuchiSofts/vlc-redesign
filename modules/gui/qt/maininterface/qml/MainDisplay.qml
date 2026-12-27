@@ -158,12 +158,17 @@ FocusScope {
     // there is none or when it is the start page; the start page again when
     // the page does not open any more
     property bool _sessionPageOpening: false
+    property var _startProps: ({})
     function _openSessionPage() {
         const page = RedesignUpdater.takeSessionPage()
         if (!page.path || page.path.length === 0)
             return
         const properties = page.properties ?? {}
-        if (page.path.join("/") === History.viewPath.join("/")) {
+        // (a pinned folder or playlist as the start page: every folder has
+        // its path, so its own properties are compared too)
+        const pinned = Object.keys(_startProps)
+        if (page.path.join("/") === History.viewPath.join("/")
+            && pinned.every(key => !(key in properties) || String(properties[key]) === String(_startProps[key]))) {
             // (the start page itself: never a second entry of it; its place
             // in the page, when it had one, goes into the entry there)
             const keys = Object.keys(properties)
@@ -252,10 +257,16 @@ FocusScope {
         const first = History.previousEmpty
         if (first) {
             const start = g_mainDisplay._startPage()
-            if (start.properties)
-                History.update(start.path, start.properties)
-            else
-                History.update(start.path)
+            g_mainDisplay._startProps = start.properties ?? {}
+            History.update(start.path)
+            // (a pin's folder or playlist: written into the entry, which may
+            // be there already, after the player closed. What an earlier pin
+            // left in it goes first)
+            for (const key of ["folderUrl", "parentId", "title"])
+                if (History.viewProp[key] !== undefined)
+                    History.viewProp[key] = undefined
+            for (const key in g_mainDisplay._startProps)
+                History.viewProp[key] = g_mainDisplay._startProps[key]
         }
         loadCurrentHistoryView(Qt.OtherFocusReason)
         if (first)

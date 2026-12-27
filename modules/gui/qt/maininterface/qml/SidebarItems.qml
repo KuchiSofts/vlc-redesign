@@ -158,6 +158,10 @@ QtObject {
     }
     // taken off the list, its place in the order and the hidden list too
     function unpin(key) {
+        // (the start page, when it was this pin: Home, not this folder again
+        // on the day it is pinned once more)
+        if (String(MainCtx.settingValue("redesign/start-page", 0)) === key)
+            MainCtx.setSettingValue("redesign/start-page", "0")
         _savePins(pins.filter(p => p.key !== key).map(p => p.pin))
         save(order.filter(k => k !== key), hidden.filter(k => k !== key))
     }
@@ -169,7 +173,9 @@ QtObject {
     // the rows shown, in their order
     // (Home when none would be: TV alone kept, its add-on then off)
     readonly property var shown: {
-        const rows = order.filter(k => available(k) && hidden.indexOf(k) < 0).map(k => entry(k))
+        // (a pin just taken off can still be in the order while the lists follow one another:
+        // no row of it, the sidebar read its key and logged an error)
+        const rows = order.filter(k => available(k) && hidden.indexOf(k) < 0).map(k => entry(k)).filter(row => !!row)
         return rows.length > 0 ? rows : [entry("home")]
     }
 

@@ -124,7 +124,7 @@ SideNavigationDelegate:hover Label { color: #ffffff; }       /* a row's label, t
 | In a theme | Meaning |
 |---|---|
 | `--background`, `--surface`, `--surface-hover`, `--field`, `--border`, `--text`, `--text-secondary`, `--text-muted`, `--text-disabled`, `--accent` | The colours of the interface, by what they are for. |
-| `--logo: #6366f1;` | The colour of the logo (new in 0.9.18): in the window, on the taskbar and in the tray. On Windows also on the shortcuts and on the files VLC Redesign opens; an update keeps it. A theme without it keeps the orange one. If VLC Redesign is installed for everyone, Windows asks for an administrator to change the shared shortcuts. `vlc.exe` itself, in its folder, stays orange. |
+| `--logo: #6366f1;` | The colour of the logo (new in 0.9.18): in the window, on the taskbar and in the tray, and from 0.9.20 on every logo in the app (Welcome, About, Media information, the video window of its own). On Windows also on the shortcuts and on the files VLC Redesign opens, with the small icon on a video's thumbnail from 0.9.20; an update keeps it. A theme without it keeps the orange one. If VLC Redesign is installed for everyone, Windows asks for an administrator to change the shared shortcuts. `vlc.exe` itself, in its folder, stays orange. |
 | `--logo-background: #191919;` `--logo-shape: rounded;` `--logo-size: 76%;` | The icon of the app, in the same places as the colour of the logo: a background behind it, `circle`, `rounded`, `square` or `none`, and the size of the logo in it, 40% to 85% (new in 0.9.19). The logo inside VLC's window has it too. |
 | `--design-191919: #20232a;` | One single colour of the design, by its hex. |
 | `--glass: on;` | The side bar translucent. |

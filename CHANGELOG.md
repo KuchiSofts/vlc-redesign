@@ -5,7 +5,7 @@ Changes of **VLC Redesign**, an unofficial VLC 4 build with the interface design
 For changes to VLC itself, see [NEWS](NEWS).
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each section groups changes by
-what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `08bbebb0d2` (2026-12-26; its audio channel series of 2026-12-19 is held back, see 0.9.13, and its Explorer verb series of 2026-12-21, up to `2559a4607f`, see 0.9.20).
+what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `fdd7e053e1` (2026-12-27; its audio channel series of 2026-12-19 is held back, see 0.9.13, and its Explorer verb series of 2026-12-21, up to `2559a4607f`, see 0.9.20).
 
 **Contents:** [Unreleased](#unreleased) · [0.9.19](#0919--2026-12-25) · [0.9.18](#0918--2026-12-24) · [0.9.17](#0917--2026-12-23) · [0.9.16](#0916--2026-12-23) · [0.9.15](#0915--2026-12-21) · [0.9.14](#0914--2026-12-20) · [0.9.13](#0913--2026-12-19) · [0.9.12](#0912--2026-12-19) · [0.9.11](#0911--2026-12-18) · [0.9.10](#0910--2026-12-18) · [0.9.9](#099--2026-12-17) · [0.9.8](#098--2026-12-14) · [0.9.7](#097--2026-12-11) · [0.9.6](#096--2026-12-10) · [0.9.5](#095--2026-12-07) · [0.9.4](#094--2026-12-02) · [0.9.3](#093--2026-11-30) · [0.9.2](#092--2026-11-30) · [0.9.1](#091--2026-11-29) · [0.9.0](#090--2026-11-28) · [0.8.9](#089--2026-11-27) · [0.8.8](#088--2026-11-26) · [0.8.7](#087--2026-11-26) · [0.8.6](#086--2026-11-26) · [0.8.5](#085--2026-11-26) · [0.8.4](#084--2026-11-26) · [0.8.3](#083--2026-11-25) · [0.8.2](#082--2026-11-23) · [0.8.1](#081--2026-11-23) · [0.8.0](#080--2026-11-23) · [0.7.8](#078--2026-11-22) · [0.7.7](#077--2026-11-22) · [0.7.6](#076--2026-11-22) · [0.7.5](#075--2026-11-18) · [0.7.4](#074--2026-11-17) · [0.7.3](#073--2026-11-17) · [0.7.2](#072--2026-11-16) · [0.7.1](#071--2026-11-16) · [0.7.0](#070--2026-11-16) · [0.6.9](#069--2026-11-15) · [0.6.8](#068--2026-11-15) · [0.6.7](#067--2026-11-15) · [0.6.6](#066--2026-11-14) · [0.6.5](#065--2026-11-14) · [0.6.4](#064--2026-11-14) · [0.6.3](#063--2026-11-13) · [0.6.2](#062--2026-11-12) · [0.6.1](#061--2026-11-12) · [0.6.0](#060--2026-11-11) · [0.5.8](#058--2026-11-08) · [0.5.7](#057--2026-11-08) · [0.5.6](#056--2026-11-07) · [0.5.5](#055--2026-11-07) · [0.5.4](#054--2026-11-06) · [0.5.3](#053--2026-11-06) · [0.5.2](#052--2026-11-02) · [0.5.1](#051--2026-11-01) · [0.5.0](#050--2026-10-31) · [0.4.1](#041--2026-10-30) · [0.4.0](#040--2026-10-30) · [0.3.1](#031--2026-10-25) · [0.3.0](#030--2026-10-25) · [0.2.6](#026--2026-10-22) · [0.2.5](#025--2026-10-22) · [0.2.4](#024--2026-10-22) · [0.2.3](#023--2026-10-20) · [0.2.2](#022--2026-10-20) · [0.2.1](#021--2026-10-20) · [0.2.0](#020--2026-10-20) · [0.1.0](#010--2026-10-20) · [M3](#m3--dialogs-settings-and-playback-tools--2026-10-13) ·
 [M2](#m2--library-playlists-and-subtitles--2026-10-13) · [M1](#m1--first-native-shell-and-player--2026-10-12) ·
@@ -21,6 +21,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   @charlieboi0): **Ctrl+Shift+P** (**⌘⇧P** on a Mac), or the **Picture in Picture** button of Customize Player,
   makes the player a small window with no controls that stays on top while you do something else. The same key
   brings the window back as it was. The key can be changed in Settings › Shortcuts.
+- **The start page can be a folder or a playlist you pinned** (#415, asked for by @georgp85): Settings › General ›
+  Start page lists what is pinned to the sidebar after its pages. Unpinned later, the start page is Home again.
 
 ### Changed
 
@@ -49,9 +51,37 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Tab no longer stops on the empty list of an empty page:** after **Browse** it goes on to the next control.
 - **A window closed maximized keeps the size it had before** (Windows): closed maximized twice in a row, it came
   back as large as the screen once it was no longer maximized. A size kept that way is put right at the next start.
+- **The color of the logo is on every logo** (#397, reported by @theanimatorengineer-boop): the small icon that
+  Windows draws on a video's thumbnail, the Welcome and About windows, the card of no cover in Media information,
+  "Licenses & authors" and the video window of its own had kept the orange cone.
+- **A crash while VLC Redesign closes, after the Videos page was open** (#364, from @aussaili-stack's crash report on
+  a Mac): the lists of the page were freed after the media library they belong to. The same for the *Add to
+  playlist* window left open while closing.
 
 ### Technical
 
+- The logo's color: Windows draws a thumbnail's small icon from `vlc.exe` unless the file type names one
+  (`TypeOverlay`, written per user by `vlc-redesign-update.exe --icons`; the app runs it once per version, since an
+  update inside the app runs no Setup). In the app, `BannerCone` takes the drawing (`svg`), the classic dialogs take
+  `MainCtx::logoIcon` (the color of the scheme shown, the design's own in high contrast), and the core's video
+  window copies the icon left in the instance's `redesign-window-icon`. The helper is started off the interface's
+  thread with `CreateProcessW`: a new file can be held by Windows for seconds, and `QProcess` failing to start
+  there ended VLC in a test.
+- Quit: the compositors that keep the QML engine after the interface is unloaded (macOS, DirectComposition,
+  Wayland) run a garbage collection and the deferred deletes there (`CompositorVideo::sweepQmlEngine`), so what
+  only the engine owned goes before the media library (collected twice: the first call may only finish a
+  collection that was under way). The *Add to playlist* window goes with the dialogs. `MediaLib` counts its
+  listeners and logs `listeners of the media library outlive it` when one is left; the launch tests of Windows,
+  macOS and Linux fail on that line, and those of Windows (as a window of its own and as a child window) and of
+  macOS quit once from the Videos page.
+- `extras/juxtopposed/release/threads.py`: the new messages in old and closed issues, pull requests and Discussions
+  of both repositories that nobody answered. `release-check.py` lists them and refuses a release while one waits.
+  A message changed by its writer counts from the change, a thread closed by someone else is not answered by
+  that, and a release reads every thread, an upload the last 45 days.
+- Start page as a pin (#415): the setting is a text, a page's number or the key of the pin's row; the Settings
+  model lists the pins (a folder named like a page or like another pin shows its whole path), the page's folder
+  or playlist is written into the history's first entry, and a pin taken off the sidebar puts the start page
+  back to Home.
 - Picture in Picture: the window keeps what it was (place, size, maximized, fullscreen, hidden controls) and takes
   it back; its key is the interface's option `qt-key-intf-pip`; its place is `ScreenFit::pipGeometry`, with tests
   in `extras/juxtopposed/screen-fit.cpp`. Under Wayland the system decides the window's place and what is above it.
@@ -98,7 +128,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   touch only a unit test's set-up and a build file, the launcher no longer hands libvlc an argument it had no
   memory for, and the repeat button reads the queue's own mode, so two quick clicks no longer choose the same
   mode twice. On a Mac, HEVC is refused for a missing hardware decoder only while *hardware decoders only* is on
-  (the default).
+  (the default). Then up to `fdd7e053e1` (8 more, read first): meson build files, the Linux package's metadata
+  falls back to the untranslated file when `msgfmt` writes none, and the license header of the DirectShow input.
 - VideoLAN's Explorer verb series (`e1e59f4e20`, `2c4692f45f`, `2559a4607f`: files chosen in Explorer go to one
   `vlc.exe -Embedding` through a COM server that the installer registers) is recorded as merged and **held
   back**: `bin/winvlc.c`, the two build files beside it and the installer's files stay as they were. It changes

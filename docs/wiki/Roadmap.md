@@ -10,7 +10,7 @@ Status: ✅ done · 🟡 waiting for the reporter · 🔨 in progress · 📋 to
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-25, 0.9.20 started; 0.9.19 published, a full release with Android and the Samsung TV app: updates keep the settings and the folder, an icon of your own, many fixes; 0.9.18 published, an update release of the desktop apps: the color of the logo in a theme, on Windows also in the shortcuts and the icons of media files (#397), and a switch for the classic menu bar (#399); Android and the Samsung TV app stay at 0.9.17; 0.9.17 published, a full release: Radio, a page of its own in every app; 0.9.16 published, a full release with Android and the Samsung TV app: logins and tokens stay in the app; the Rust readers in every desktop package (Windows x64 and ARM64, macOS, Linux); VideoLAN's work up to 2026-12-22; 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-27, 0.9.20 in progress; 0.9.19 published, a full release with Android and the Samsung TV app: updates keep the settings and the folder, an icon of your own, many fixes; 0.9.18 published, an update release of the desktop apps: the color of the logo in a theme, on Windows also in the shortcuts and the icons of media files (#397), and a switch for the classic menu bar (#399); Android and the Samsung TV app stay at 0.9.17; 0.9.17 published, a full release: Radio, a page of its own in every app; 0.9.16 published, a full release with Android and the Samsung TV app: logins and tokens stay in the app; the Rust readers in every desktop package (Windows x64 and ARM64, macOS, Linux); VideoLAN's work up to 2026-12-22; 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -29,12 +29,24 @@ Updated as the work moves (last: 2026-12-25, 0.9.20 started; 0.9.19 published, a
 - ✅ Updates inside the app (0.9.20): a small update downloads by itself with its progress on the card, a copy in
   Program Files takes small updates with one question from Windows and no installer, an update through the
   installer shows no wizard, and VLC opens again where you were
-- ✅ VideoLAN's master merged up to `08bbebb0d2` (2026-12-26)
+- ✅ VideoLAN's master merged up to `fdd7e053e1` (2026-12-27)
 - ✅ Linux with Hyprland before 0.57: a black picture in full screen (#404) is Hyprland's, fixed there in 0.57;
   the way round it for older ones is in the guide
 - ✅ Picture in Picture as a small window that floats above your other apps, with its own key (#410,
   discussion #280): Ctrl+Shift+P or the button of Customize Player; the video in a small card over the library
   and the Pop-Up player on Android stay as they are
+- ✅ The color of the logo on every logo: the small icon on a video's thumbnail in Explorer, the Welcome and
+  About windows, Media information and the video window of its own (#397)
+- ✅ A crash while closing after the Videos page was open, found in a crash report from a Mac (#364)
+- ✅ The start page can be a folder or a playlist pinned to the sidebar (#415)
+- 📋 Android: casting to DLNA TVs, as the desktop does (#364: the phone and the tablet find Chromecast devices
+  only, so a TV without Chromecast is not listed)
+- 🟡 Sound and picture apart at a higher speed (discussion #413): the reporter was asked at which speed and
+  with which videos; to be tried here with a sound device then
+- 💡 Save the part between A and B as a file without converting it (discussion #414): today **Record** does it
+  while the part plays
+- 🔨 The same features and options in every app: the desktop, the phone, the tablet and the TVs compared option by
+  option, the gaps closed one by one (themes and the start page first), and what a device cannot do written down
 - 📋 macOS: with *Play video inside main window* off, the video's own window opened behind the main one on
   the test Macs (a clip given at the start): to check with a file opened later, and to bring it to the front
 - 📋 Android: VideoLAN's latest work merged (588 commits since the app's last merge)

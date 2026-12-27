@@ -169,9 +169,11 @@ QtObject {
     // (file:///C:/a%20b -> C:\a b, file://host/share -> \\host\share on Windows).
     function localPathFromUrl(url : var) : string {
         const str = url?.toString() ?? ""
+        // (a damaged "%" in a link, from a file edited by hand: the text as it is)
+        const decoded = (text) => { try { return decodeURIComponent(text) } catch (e) { return text } }
         if (!str.startsWith("file://"))
-            return decodeURIComponent(str)
-        let path = decodeURIComponent(str.substring(7))
+            return decoded(str)
+        let path = decoded(str.substring(7))
         if (Qt.platform.os !== "windows")
             return path
         if (/^\/[A-Za-z]:/.test(path))

@@ -185,6 +185,13 @@ protected:
     void commonGUIDestroy();
 
     /**
+     * @brief sweepQmlEngine deletes what only the engine of a view owns
+     * this should be called last from an unloadGUI specialisation that keeps
+     * its view (and so its engine) for the video
+     */
+    static void sweepQmlEngine(QQuickView* view);
+
+    /**
      * @brief commonIntfDestroy release interface resources allocated by commonGUICreate
      * this should be called from destroyMainInterface specialisation
      */

@@ -17,7 +17,8 @@ docs/RELEASE-CHECKLIST.md lists what a person does around it.
 A release goes out only when nothing users asked for is left (--release): each
 open issue is in the changelog of the version, nobody waits for an answer in a
 discussion, no idea of a discussion is still planned (the 📋, 🔨 and 🟡 lines of
-the roadmap), and no pull request of a contributor is open. The one way out is
+the roadmap), no pull request of a contributor is open, and no thread, closed
+ones too, ends with a message nobody answered (threads.py). The one way out is
 waiting.txt beside this file: what only its author can answer."""
 import json, os, re, subprocess, sys
 
@@ -311,9 +312,11 @@ def handled(repo, n, last):
     return (repo, n) in waiting and waiting[(repo, n)] >= last
 
 
+# (the open discussions the check below has named already)
+named = set()
 if release:
     name = REPO.split('/')[0]
-    threads = ('query($r:String!){repository(owner:"%s",name:$r){'
+    open_threads = ('query($r:String!){repository(owner:"%s",name:$r){'
                'issues(first:100,states:OPEN){totalCount nodes{number title createdAt author{login} '
                'comments(last:50){totalCount nodes{createdAt author{login}}}}} '
                'pullRequests(first:100,states:OPEN){totalCount nodes{number title author{__typename login}}} '
@@ -322,7 +325,7 @@ if release:
                'replies(last:50){totalCount nodes{createdAt author{login}}}}}}}}}') % name
     planned = [l for l in re.split(r'\n(?=\s*- )', read('ROADMAP.md')) if re.match(r'\s*- (📋|🔨|🟡)', l)]
     for repo in ('vlc-redesign', 'vlc-redesign-android'):
-        answer = gh('api', 'graphql', '-f', 'query=' + threads, '-F', 'r=' + repo)
+        answer = gh('api', 'graphql', '-f', 'query=' + open_threads, '-F', 'r=' + repo)
         if answer is None:
             check(False, 'Nothing left open: %s' % repo, 'GitHub not reachable (gh) or --offline: unchecked')
             continue
@@ -351,6 +354,8 @@ if release:
             newest = max(said, key=lambda m: m['createdAt'])
             # (a message under an old comment too: by its date, not its place)
             last = max([m['createdAt'] for m in said if by(m) != name] or [''])
+            if not (by(newest) == name or handled(repo, d['number'], last)):
+                named.add((repo, d['number']))
             check(by(newest) == name or handled(repo, d['number'], last),
                   'Answered before the release: %s discussion #%d' % (repo, d['number']),
                   '"%s": %s wrote last (%s)' % (d['title'], by(newest), newest['createdAt']))
@@ -358,6 +363,24 @@ if release:
             check(not left or handled(repo, d['number'], last),
                   'Built before the release: %s discussion #%d' % (repo, d['number']),
                   'still planned in ROADMAP.md: %s' % (left[0].strip()[:90] if left else ''))
+
+# A new message in an old thread, closed ones too (threads.py: a fault told in
+# a closed issue, a question under a released feature). Every upload names
+# them; a release waits until each is answered, or has its line in waiting.txt
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import threads
+# (a release reads every thread there is, an upload the last 45 days)
+unanswered = None if offline else threads.waiting(0 if release else 45)
+if unanswered is None:
+    check(False, 'New messages in old threads', 'GitHub not reachable (gh) or --offline: unchecked')
+for t in unanswered or []:
+    if handled(t['repo'], t['number'], t['at']) or (t['kind'] == 'discussion' and (t['repo'], t['number']) in named):
+        continue
+    told = '%s %s #%d, "%s": %s wrote last (%s)' % (t['repo'], t['kind'], t['number'], t['title'], t['who'], t['at'])
+    if release:
+        check(False, 'Answered before the release: %s %s #%d' % (t['repo'], t['kind'], t['number']), told)
+    else:
+        todo.append('Answer ' + told)
 
 # the Android app's issues: accounted for like this repository's
 android_issues = gh('issue', 'list', '-R', REPO + '-android', '--state', 'open', '--limit', '200',
@@ -405,12 +428,12 @@ check('vlc_LogHideSecrets(msg)' in read('src/misc/messages.c')
       'the logger no longer hides them, or a test of it is gone (CONTRIBUTING.md, Pull requests)')
 # (private reports stand in no list of issues; only their number is said)
 for repo in ('KuchiSofts/vlc-redesign', 'KuchiSofts/vlc-redesign-android'):
-    waiting = gh('api', 'repos/%s/security-advisories?state=triage&per_page=100' % repo, '--jq', 'length')
-    if waiting is None:
+    reports = gh('api', 'repos/%s/security-advisories?state=triage&per_page=100' % repo, '--jq', 'length')
+    if reports is None:
         check(False, 'Private security reports: %s' % repo, 'GitHub not reachable (gh) or --offline: unchecked')
-    elif waiting.strip() != '0':
+    elif reports.strip() != '0':
         todo.append('%s: %s private security report(s) in triage: read and answer them (Security, Advisories)'
-                    % (repo, waiting.strip()))
+                    % (repo, reports.strip()))
 
 # --- the designer's credit ------------------------------------------------------------
 # Juxtopposed designed every screen (CC BY 4.0): named in every version and

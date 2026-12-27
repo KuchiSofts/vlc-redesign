@@ -120,12 +120,17 @@ protected:
     QRect m_interfaceGeometry;
     // the geometry out of maximized / full screen / minimized: saved instead
     QRect m_normalGeometry;
+    // (still the rectangle the window was given at the start, its borders
+    // in it: the window was never seen out of maximized since)
+    bool m_normalFramed = true;
     // "Picture in Picture": what the window was before, to get back to
     struct {
         bool active = false;
         // (in its place: until then the window still leaves its fullscreen)
         bool placed = false;
         QRect geometry;
+        // (geometry is the rectangle given at the start, its borders in it)
+        bool framed = false;
         bool maximized = false, minimal = false;
         bool videoFullScreen = false, interfaceFullScreen = false;
     } m_pip;

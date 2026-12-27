@@ -173,6 +173,7 @@ void CompositorWayland::unloadGUI()
     m_qmlView->setSource(QUrl());
 
     commonGUIDestroy();
+    sweepQmlEngine(m_qmlView.get());
 }
 
 bool CompositorWayland::eventFilter(QObject *watched, QEvent *event)

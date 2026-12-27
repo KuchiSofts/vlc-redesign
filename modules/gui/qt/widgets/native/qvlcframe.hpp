@@ -68,7 +68,8 @@ class QVLCTools
        // maximized: whether it is to open maximized the next time
        static void saveWindowPosition(QSettings *settings, QWindow *window,
                                       const QRect &geometry, bool maximized);
-       static void restoreWindowPosition(QSettings *settings, QWindow *window,
+       // returns the geometry the window has out of maximized and fullscreen
+       static QRect restoreWindowPosition(QSettings *settings, QWindow *window,
                                           QSize defSize = QSize( 0, 0 ),
                                           QPoint defPos = QPoint( 0, 0 ) );
 };

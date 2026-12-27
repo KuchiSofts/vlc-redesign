@@ -158,12 +158,21 @@ FocusScope {
     // there is none or when it is the start page; the start page again when
     // the page does not open any more
     property bool _sessionPageOpening: false
+    property var _startProps: ({})
     function _openSessionPage() {
         const page = RedesignUpdater.takeSessionPage()
         if (!page.path || page.path.length === 0)
             return
         const properties = page.properties ?? {}
-        if (page.path.join("/") === History.viewPath.join("/")) {
+        // (a pinned folder or playlist as the start page: every folder has
+        // its path, so the folder or the playlist is compared too. A folder
+        // by its place, as the sidebar does; never the title: a playlist
+        // can be renamed)
+        const same = (key, text) => !(key in _startProps) || !(key in properties)
+                                    || text(properties[key]) === text(_startProps[key])
+        const place = (link) => Helpers.localPathFromUrl(String(link)).replace(/[\/\\]+$/, "")
+        if (page.path.join("/") === History.viewPath.join("/")
+            && same("folderUrl", place) && same("parentId", String)) {
             // (the start page itself: never a second entry of it; its place
             // in the page, when it had one, goes into the entry there)
             const keys = Object.keys(properties)
@@ -179,6 +188,9 @@ FocusScope {
                 // at every return to it)
                 for (const key of keys)
                     History.viewProp[key] = undefined
+                // (the pin's own folder or playlist stays)
+                for (const key in _startProps)
+                    History.viewProp[key] = _startProps[key]
             }
             return
         }
@@ -203,19 +215,29 @@ FocusScope {
     }
 
     // (#258) the page of Settings › General › Start page, as the sidebar opens it; Home when that page cannot
-    // open now (the library off, the Live TV add-on off)
+    // open now (the library off, the Live TV add-on off). (#415) Or a folder or playlist pinned to the sidebar,
+    // by its key there; Home once it is no longer pinned
+    SidebarItems { id: startPins }
     function _startPage() {
         const pages = [["home"], ["video", "all"], ["music"], ["folders"], ["network"], ["tv"],
                        ["video", "playlists"], ["home", "recent"], ["radio"]]
         const library = [false, true, true, true, false, false, true, true, false]
-        const index = Number(MainCtx.settingValue("redesign/start-page", 0))
+        const stored = String(MainCtx.settingValue("redesign/start-page", 0))
+        if (stored.startsWith("pin-")) {
+            const pin = startPins.pins.find(p => p.key === stored)
+            if (!pin || (pin.library && !MainCtx.mediaLibraryAvailable))
+                return { path: ["home"] }
+            return { path: [...pin.uri],
+                     properties: pin.pin.kind === "playlist" ? startPins.playlistProps(pin.pin) : pin.props }
+        }
+        const index = Number(stored)
         if (!(index > 0 && index < pages.length))
-            return ["home"]
+            return { path: ["home"] }
         if (library[index] && !MainCtx.mediaLibraryAvailable)
-            return ["home"]
+            return { path: ["home"] }
         if (index === 5 && !Iptv.enabled)
-            return ["home"]
-        return pages[index]
+            return { path: ["home"] }
+        return { path: pages[index] }
     }
 
     function loadCurrentHistoryView(focusReason) {
@@ -240,8 +262,19 @@ FocusScope {
         }
 
         const first = History.previousEmpty
-        if (first)
-            History.update(g_mainDisplay._startPage())
+        if (first) {
+            const start = g_mainDisplay._startPage()
+            g_mainDisplay._startProps = start.properties ?? {}
+            History.update(start.path)
+            // (a pin's folder or playlist: written into the entry, which may
+            // be there already, after the player closed. What an earlier pin
+            // left in it goes first)
+            for (const key of ["folderUrl", "parentId", "title"])
+                if (History.viewProp[key] !== undefined)
+                    History.viewProp[key] = undefined
+            for (const key in g_mainDisplay._startProps)
+                History.viewProp[key] = g_mainDisplay._startProps[key]
+        }
         loadCurrentHistoryView(Qt.OtherFocusReason)
         if (first)
             g_mainDisplay._openSessionPage()

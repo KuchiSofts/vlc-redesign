@@ -34,8 +34,12 @@
 #include <QDir>
 #include <QFontDatabase>
 #include <QGuiApplication>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QMutex>
 #include <QThreadPool>
+#include <QUrl>
 #include <QLocale>
 #include <QScreen>
 #include <QVariantMap>
@@ -399,8 +403,10 @@ const QtSettingOption qtSettingOptions[] = {
     { "redesign/discover-cast-devices", 'b', 1, 0, 0, N_("Discover cast devices"),
       N_("Looks for the cast devices of the local network when the Renderer menu opens.") },
     // (#258, MainDisplay) the page the library opens on: the sidebar's pages, by number. Their labels are the
-    // sidebar's (SettingsPresentation), the names here only make the list
-    { "redesign/start-page", 'i', 0, 0, 8, N_("Start page"),
+    // sidebar's (SettingsPresentation), the names here only make the list. (#415) A text: "0" to "8" as the
+    // numbers they were, or the key of a folder or playlist pinned to the sidebar (those choices are made with
+    // the row)
+    { "redesign/start-page", 's', 0, 0, 8, N_("Start page"),
       N_("The page the library opens on when VLC starts."),
       "Home|Videos|Music|Folders|Network|TV|Playlists|Recent|Radio" },
     { "redesign/remember-window-geometry", 'b', 1, 0, 0, N_("Remember window size and position"),
@@ -1703,6 +1709,56 @@ void ConfigModel::buildEntries()
                     entry.current = number ? QString::number(std::clamp<qlonglong>(value, 0, labels.size() - 1))
                                   : stored == QLatin1String(own) ? QString::number(labels.size() - 1)
                                   : listed(stored) ? stored : QStringLiteral("0");
+                } else if (entry.key == QLatin1String("redesign/start-page")) {
+                    entry.type = QStringLiteral("string");
+                    entry.original = QString::number(qtOption.defaultValue);
+                    const QString stored = m_ctx->settingValue(entry.key, entry.original).toString();
+                    bool number = false;
+                    const qlonglong value = stored.toLongLong(&number);
+                    // (each name on its own, as the list shows it: the texts of the sidebar's pages)
+                    QStringList labels = QString::fromLatin1(qtOption.choices).split('|');
+                    for (QString &label : labels)
+                        label = qtr(label.toUtf8().constData());
+                    for (int i = 0; i < labels.size(); ++i)
+                        entry.choices.append(QVariantMap{{QStringLiteral("value"), QString::number(i)},
+                                                         {QStringLiteral("label"), labels[i]}});
+                    // (#415) what is pinned to the sidebar, each by the key of its row there: the same text
+                    // as SidebarItems.qml makes (_pinKey; encodeURIComponent leaves !*'() as they are)
+                    const QJsonArray pins = QJsonDocument::fromJson(
+                        m_ctx->settingValue(QStringLiteral("MainWindow/sidebar-pins"), QString()).toString().toUtf8())
+                        .array();
+                    struct PinRow { QString key, title, place; };
+                    QList<PinRow> rows;
+                    for (const QJsonValue &item : pins) {
+                        const QJsonObject pin = item.toObject();
+                        const QString kind = pin.value(QLatin1String("kind")).toString();
+                        const QString url = pin.value(QLatin1String("url")).toString();
+                        QString pinKey, place;
+                        if (kind == QLatin1String("folder") && !url.isEmpty()) {
+                            pinKey = QStringLiteral("pin-f-") + QString::fromLatin1(QUrl::toPercentEncoding(url, "!*'()"));
+                            place = QUrl(url).isLocalFile() ? displayPath(QUrl(url).toLocalFile()) : url;
+                        } else if (kind == QLatin1String("playlist") && pin.contains(QLatin1String("id"))) {
+                            pinKey = QStringLiteral("pin-p-") + pin.value(QLatin1String("id")).toVariant().toString();
+                        } else {
+                            continue;
+                        }
+                        const QString title = pin.value(QLatin1String("title")).toString();
+                        rows.append({pinKey, title.isEmpty() ? pinKey : title, place});
+                    }
+                    // (a folder named as a page, "Videos", or as another pin: its whole place, which no other row has)
+                    for (const PinRow &row : std::as_const(rows)) {
+                        const auto same = labels.count(row.title)
+                            + std::count_if(rows.cbegin(), rows.cend(), [&](const PinRow &other) { return other.title == row.title; });
+                        entry.choices.append(QVariantMap{{QStringLiteral("value"), row.key},
+                            {QStringLiteral("label"), same > 1 && !row.place.isEmpty() ? row.place : row.title}});
+                    }
+                    // a page by its number; a pin that is still on the sidebar; else Home, as the start does
+                    const bool listed = std::any_of(entry.choices.cbegin(), entry.choices.cend(), [&](const QVariant &c) {
+                        return c.toMap().value(QStringLiteral("value")).toString() == stored;
+                    });
+                    entry.current = number
+                        ? QString::number(std::clamp<qlonglong>(value, qtOption.minimum, qtOption.maximum))
+                        : listed ? stored : entry.original.toString();
                 } else if (qtOption.type == 's') {
                     entry.type = QStringLiteral("string");
                     entry.original = QString();

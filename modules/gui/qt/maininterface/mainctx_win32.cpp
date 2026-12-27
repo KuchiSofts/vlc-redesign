@@ -159,8 +159,19 @@ public:
     {
         assert(m_mainCtx);
 
-        // CSDWin32EventHandler does not support Qt::FramelessWindowHint:
+        // CSDWin32EventHandler does not support Qt::FramelessWindowHint.
+        // (out of fullscreen for the change: Qt keeps the style to come back
+        // to from the moment fullscreen began, here the frameless one. A
+        // window started in fullscreen left it without its frame, its
+        // content cut at the right and at the bottom.)
+        const Qt::WindowStates states = m_window->windowStates();
+        const bool fullscreen = states.testFlag(Qt::WindowFullScreen)
+                                && m_window->flags().testFlag(Qt::FramelessWindowHint);
+        if (fullscreen)
+            m_window->setWindowStates(states & ~Qt::WindowFullScreen);
         m_window->setFlag(Qt::FramelessWindowHint, false);
+        if (fullscreen)
+            m_window->setWindowStates(states);
 
         QApplication::instance()->installNativeEventFilter(this);
         updateCSDSettings();

@@ -796,6 +796,9 @@ void DialogsProvider::playlistsDialog( const QVariantList & medias, MLPlaylistLi
 {
     const auto dialog = new PlaylistsDialog(p_intf, medias, type);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
+    // (still open at quit: it goes with the dialogs. Left to the closing of
+    // all windows, its list outlived the media library it reads, issue #364)
+    connect(this, &QObject::destroyed, dialog, [dialog]() { delete dialog; });
     dialog->show(); // "Modeless dialogs are displayed using show()"
 }
 

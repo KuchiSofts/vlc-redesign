@@ -342,6 +342,11 @@ for log in "$out"/vlc-x11-*.log "$out"/vlc-nobus.log "$out"/vlc-wayland.log; do
     grep -E 'cannot open shared object|no suitable decoder|undefined symbol|version .* not found|symbol lookup error' "$log" \
         | grep -v 'Failed to open VDPAU backend' > "$log.lib" || true
     [ -s "$log.lib" ] && fail "library or decoder errors in $(basename "$log")" || pass "no library error in $(basename "$log")"
+    # (issue #364: deleted after the library, a model unregisters through an
+    # object that is gone; under Wayland the QML engine outlives the library)
+    grep -q 'listeners of the media library outlive it' "$log" \
+        && fail "a model of the media library outlived it in $(basename "$log")" \
+        || pass "no model of the media library outlives it in $(basename "$log")"
 done
 grep -q 'iptv' "$out/vlc-x11.log" && info "Live TV plugin loaded"
 grep -E 'subtitle|subsdec|srt' "$out/vlc-x11.log" | grep -i -E 'cp1255|windows-1255|charset|encoding|srt' | head -n 3 \

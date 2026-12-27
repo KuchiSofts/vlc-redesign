@@ -11,6 +11,7 @@
 #include "extended/extended.hpp"
 #include "maininterface/mainctx.hpp"
 #include <QFileDialog>
+#include <QThread>
 
 QString DialogsProvider::getSaveFileName( QWidget *parent,
                                           const QString &caption,
@@ -108,6 +109,16 @@ void DialogsProvider::nativePrefsDialog()
     {
         m_prefsDialog = new PrefsDialog( nullptr, p_intf );
         m_prefsDialog->setAttribute(Qt::WA_DeleteOnClose);
+        // (still open at quit: it goes with the dialogs, as Add to playlist
+        // does. Its panels list the media library's folders and history,
+        // and outlived it when the window was left to closeAllWindows(), #364)
+        // (not from under one of its own questions, a key or the reset: they
+        // run their loop on the stack and read the window when it returns)
+        connect(this, &QObject::destroyed, m_prefsDialog, [dialog = m_prefsDialog.data()]()
+        {
+            if (QThread::currentThread()->loopLevel() <= 1)
+                delete dialog;
+        });
         m_prefsDialog->installEventFilter(this);
         m_prefsDialog->open();
     }

@@ -195,8 +195,8 @@ The clips below were recorded on the Android emulator, before the first release.
 - **The same changes as the desktop where they apply:** the player's buttons and toggles show when what they open is
   open, and <kbd>Ctrl</kbd> + mouse wheel over the video, <kbd>Ctrl</kbd>+<kbd>0</kbd> and a *Subtitle size*
   slider with Reset in the subtitles tab change the subtitle size.
-- **Next:** the Android TV layout (remote control) and a test on a real tablet. The APK is published on GitHub only
-  (no Google Play).
+- **One APK for the phone, the tablet and Android TV** (a layout for the remote control). It is published on GitHub
+  only (no Google Play).
 
 ## Samsung Smart TV (Tizen)
 

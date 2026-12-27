@@ -544,6 +544,7 @@ void CompositorDirectComposition::unloadGUI()
         m_quickView->setSource(QUrl());
 
     commonGUIDestroy();
+    sweepQmlEngine(m_quickView.get());
 }
 
 bool CompositorDirectComposition::setupVoutWindow(vlc_window_t *p_wnd, VoutDestroyCb destroyCb)

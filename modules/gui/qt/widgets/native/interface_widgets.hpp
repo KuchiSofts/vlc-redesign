@@ -55,6 +55,8 @@ protected:
 private:
     qt_intf_t *p_intf;
     SharedInputItem p_item;
+    // the card of no cover is what is shown (it follows the palette)
+    bool m_card = true;
 
     void showArtUpdate( const QString& );
     void showArtUpdate( );

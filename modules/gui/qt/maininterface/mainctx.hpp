@@ -470,8 +470,9 @@ public:
     QColor paletteLogo() const { return paletteDark() ? m_paletteScheme.dark.logo : m_paletteScheme.light.logo; }
     // what is behind it (RedesignPalette::iconTile)
     QString paletteLogoTile() const { return RedesignPalette::iconTile(m_paletteScheme); }
-    // the logo as the classic dialogs draw it: in the look of the theme, and
-    // never the icon a desktop theme has for VLC (no interface: the design's)
+    // the logo as the classic dialogs draw it: as the pages do, in the look
+    // the theme gives it in the scheme shown, and never the icon a desktop
+    // theme has for VLC (no interface: the design's)
     static QIcon logoIcon(const qt_intf_t *intf);
     // changes with every palette shown (the native dialogs key on it)
     unsigned paletteRevision() const { return m_paletteRevision; }

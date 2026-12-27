@@ -111,6 +111,7 @@
 #if defined(_WIN32) || defined(Q_OS_MACOS)
 #include <QFileInfo>
 #include <QProcess>
+#include <QThreadPool>
 #endif
 #ifdef Q_OS_MACOS
 #include "mac_integration.hpp"
@@ -3004,16 +3005,58 @@ static bool updateSystemLogoIcons(const QString &wanted, bool asked, bool again)
     QStringList arguments{ QStringLiteral("--icons"), wanted.isEmpty() ? QStringLiteral("default") : wanted };
     // (the shortcuts of all users: Windows asks for an administrator, only
     // when the user has just chosen the color)
-    if (asked)
+    if (asked && wanted != QString::fromWCharArray(kept))
         arguments << QStringLiteral("--ask");
-    return QProcess::startDetached(dir + QStringLiteral("\\vlc-redesign-update.exe"), arguments);
+    // (off the interface's thread: at the first start after an update the
+    // helper is a new file, which Windows may hold for seconds before it runs.
+    // Not waited for: a copy without the helper is asked again at each start,
+    // and a helper that fails gets the look again from the next version, or
+    // when the color changes. Windows' own call there: QProcess, when it
+    // fails to start off that thread, ended VLC)
+    const QString program = dir + QStringLiteral("\\vlc-redesign-update.exe");
+    if (!QFile::exists(program))
+        return false;
+    // (the arguments are plain words: "--icons", a look of [0-9a-z-], "--ask")
+    const QString line = QLatin1Char('"') + program + QStringLiteral("\" ") + arguments.join(QLatin1Char(' '));
+    std::wstring command = line.toStdWString();
+    QThreadPool::globalInstance()->start([program = program.toStdWString(), command]() mutable {
+        STARTUPINFOW start = {};
+        start.cb = sizeof(start);
+        PROCESS_INFORMATION made = {};
+        if (!CreateProcessW(program.c_str(), command.data(), nullptr, nullptr, FALSE,
+                            CREATE_UNICODE_ENVIRONMENT | CREATE_NEW_CONSOLE, nullptr, nullptr, &start, &made))
+            return;
+        CloseHandle(made.hThread);
+        CloseHandle(made.hProcess);
+    });
+    return true;
 }
 #endif
 
 QIcon MainCtx::logoIcon(const qt_intf_t *intf)
 {
-    return intf && intf->p_mi && !intf->p_mi->m_logoIconLook.isEmpty()
-        ? QApplication::windowIcon() : QIcon(QStringLiteral(":/logo/vlc.svg"));
+    // as the pages draw it (VLCStyle.redesign.logoColor and logoTile): the
+    // color of the scheme shown, and the design's own in high contrast
+    const QIcon design(QStringLiteral(":/logo/vlc.svg"));
+    const MainCtx *ctx = intf ? intf->p_mi : nullptr;
+    if (!ctx || (ctx->m_stylePalette && ctx->m_stylePalette->highContrast()))
+        return design;
+    const QColor color = ctx->paletteLogo();
+    const QString hex = color.isValid() ? color.name(QColor::HexRgb).mid(1) : QStringLiteral("d37918");
+    const QString tile = ctx->paletteLogoTile();
+    if (tile.isEmpty() && hex == QLatin1String("d37918"))
+        return design;
+    // (kept: the dialogs ask again at every change of the palette, a color
+    // dragged in the theme editor too, and the icon is drawn in ten sizes)
+    static QString keptLook;
+    static QIcon kept;
+    const QString look = tile.isEmpty() ? hex : hex + QLatin1Char('-') + tile;
+    if (look != keptLook)
+    {
+        kept = ImageHelper::loadLogoIcon(look);
+        keptLook = look;
+    }
+    return kept;
 }
 
 #if defined(_WIN32) && !defined(VLC_WINSTORE_APP)

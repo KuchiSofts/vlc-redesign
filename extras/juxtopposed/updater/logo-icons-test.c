@@ -48,6 +48,7 @@ static void odd_files(const wchar_t *to, const look_t *look)
  * away with it, and never over someone's own */
 #define TEST_TYPE PROGID L".zzlogotest"
 #define TEST_KEY L"Software\\Classes\\" TEST_TYPE
+#define OTHER_KEY L"Software\\Classes\\" PROGID L".zzlogoother"
 static void thumbnail_icon(void)
 {
     wchar_t now[LONG_PATH];
@@ -79,6 +80,17 @@ static void thumbnail_icon(void)
         type_overlay(TEST_TYPE);
         CHECK(get_text(HKEY_CURRENT_USER, TEST_KEY, L"TypeOverlay", now) && !wcscmp(now, own[i]));
     }
+    /* through the list of the types: only a type that opens in this copy */
+    RegDeleteTreeW(HKEY_CURRENT_USER, OTHER_KEY);
+    RegDeleteKeyValueW(HKEY_CURRENT_USER, TEST_KEY, L"TypeOverlay");
+    CHECK(set_text(HKEY_CURRENT_USER, TEST_KEY L"\\shell\\open\\command", NULL, L"\"C:\\made up\\vlc.exe\" \"%1\""));
+    CHECK(set_text(HKEY_CURRENT_USER, OTHER_KEY L"\\shell\\open\\command", NULL, L"\"C:\\another\\vlc.exe\" \"%1\""));
+    wcscpy(ico, L"C:\\made up\\Icons\\logo-6366f1.ico");
+    file_types(HKEY_CURRENT_USER);
+    CHECK(get_text(HKEY_CURRENT_USER, TEST_KEY, L"TypeOverlay", now) && wcsstr(now, L"logo-6366f1"));
+    CHECK(!get_text(HKEY_CURRENT_USER, OTHER_KEY, L"TypeOverlay", now));
+    *ico = 0;
+    RegDeleteTreeW(HKEY_CURRENT_USER, OTHER_KEY);
     RegDeleteTreeW(HKEY_CURRENT_USER, TEST_KEY);
     *exe = *icons = 0;
 }

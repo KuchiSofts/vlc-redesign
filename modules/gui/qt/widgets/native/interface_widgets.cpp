@@ -53,7 +53,7 @@ CoverArtLabel::CoverArtLabel( QWidget *parent, qt_intf_t *_p_i )
              this, QOverload<const QString&>::of(&CoverArtLabel::showArtUpdate) );
     // (the card of no cover shows the logo in the theme's color)
     if( p_intf->p_mi )
-        connect( p_intf->p_mi, &MainCtx::logoIconChanged, this, QOverload<>::of(&CoverArtLabel::showArtUpdate) );
+        connect( p_intf->p_mi, &MainCtx::paletteChanged, this, QOverload<>::of(&CoverArtLabel::showArtUpdate) );
 
     setMinimumHeight( 128 );
     setMinimumWidth( 128 );

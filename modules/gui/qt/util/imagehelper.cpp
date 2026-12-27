@@ -126,7 +126,8 @@ QIcon ImageHelper::loadLogoIcon(const QString &look)
     if (!file.open(QFile::ReadOnly))
         return icon;
     const QByteArray svg = file.readAll().replace("#D37918", (QLatin1Char('#') + look.left(6)).toLatin1());
-    for (const int side : {16, 20, 24, 32, 40, 48, 64, 128, 256})
+    // (512: the classic About window shows it at 256 on a screen scaled to 200 %)
+    for (const int side : {16, 20, 24, 32, 40, 48, 64, 128, 256, 512})
     {
         const auto svgHandler = QScopedPointer<QImageIOHandler>(createSvgImageIOHandler());
         QBuffer buffer;

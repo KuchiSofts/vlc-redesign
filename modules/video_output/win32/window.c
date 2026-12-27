@@ -813,7 +813,8 @@ static int Open(vlc_window_t *wnd)
     HINSTANCE hInstance = GetModuleHandle(NULL);
 
     /* the logo in the color of the theme, when the Qt interface left one
-     * (MainCtx::updateLogoIcon): else the icon inside vlc.exe */
+     * (MainCtx::updateLogoIcon): else the icon inside vlc.exe. Taken when
+     * the window is made: a color chosen later shows on the next one */
     HICON themed = var_InheritAddress( wnd, "redesign-window-icon" );
     sys->vlc_icon = themed != NULL ? CopyIcon( themed ) : NULL;
     if (sys->vlc_icon == NULL)

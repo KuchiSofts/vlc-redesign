@@ -36,6 +36,8 @@
 #      its clip opened;
 #   6b. one more window (#283): a second copy started while the first runs
 #      stays open beside it (the executable, and open -n -a as New Window);
+#   6c. quit with the Videos page open (#364): no model of the media library
+#      is deleted after it (the library's own line, looked for in every log);
 #   7. memory: the Qt interface changing media every 0.6 s for SOAK_SECS
 #      (240), its RSS and threads sampled; the trend after the warm-up is
 #      reported, a growth of more than 64 MB fails it (a leak).
@@ -672,6 +674,29 @@ sleep 2
 pkill -9 -f "$exe" 2>/dev/null || true
 wait "$first_pid" "$second_pid" 2>/dev/null
 
+# 6c. Quit with the Videos page open (issue #364): the page keeps its models in
+# an object that only the QML engine owns, and they were deleted after the
+# media library they unregister through (a user's crash report ends there).
+# The library says so in its log (looked for in every log, below). The start
+# page is a setting of the interface, written here as Qt names it in its own
+# file: a setting the app wrote itself shows how
+prefs=$(ls ~/Library/Preferences 2>/dev/null | grep -m 1 'vlc-qt-interface\.plist$' || true)
+domain=${prefs%.plist}
+if [ -n "$domain" ] && defaults read "$domain" 'redesign.whats-new-seen' > /dev/null 2>&1; then
+    defaults write "$domain" 'redesign.start-page' -int 1
+    start videos --extraintf=rc --rc-host=127.0.0.1:$port --aout=dummy
+    sleep 12
+    screencapture -x "$work/videos.png" 2>/dev/null || true
+    printf 'quit\n' | nc -w 2 127.0.0.1 $port > /dev/null 2>&1 || fail "rc interface (the Videos page): no answer"
+    wait_exit $pid 30
+    code=$?
+    defaults delete "$domain" 'redesign.start-page' 2>/dev/null || true
+    [ $code = 0 ] && note "ok: the interface opened on the Videos page quit (exit code 0)" \
+        || fail "the interface opened on the Videos page: exit code $code"
+else
+    note "note: the quit from the Videos page was not tried (the interface's settings: ${domain:-not found})"
+fi
+
 # 7. Memory: the Qt interface going from one copy of the clip to the next every
 # 0.6 s (each a new input, its decoder and video output), as the Windows and
 # Linux soaks (memsoak.py, linsoak.sh); the RSS after the first minute (the
@@ -744,6 +769,13 @@ if [ -n "$crashes" ]; then
     done
 else
     note "ok: no crash report"
+fi
+# (issue #364: deleted after the library, a model unregisters through an object that is gone)
+late=$(cat "$work"/*.log 2>/dev/null | grep -m 1 'listeners of the media library outlive it' || true)
+if [ -n "$late" ]; then
+    fail "a model of the media library outlived it: ${late##*: }"
+else
+    note "ok: no model of the media library outlived it"
 fi
 
 # After the crash reports were looked at (a throw that is not caught leaves one): an exception thrown in the

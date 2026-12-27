@@ -18,6 +18,7 @@
 #pragma once
 #include <QQuickItem>
 
+#include <atomic>
 #include <memory>
 
 #include "qt.hpp"
@@ -222,6 +223,9 @@ private:
     vlc_medialibrary_t* m_ml;
     std::unique_ptr<vlc_ml_event_callback_t, std::function<void(vlc_ml_event_callback_t*)>> m_event_cb;
     ThreadRunner* m_runner = nullptr;
+    // those that registered here and have not unregistered yet (said in the
+    // log when one is left as this object goes: issue #364)
+    std::atomic<int> m_listeners { 0 };
 
     QMap<QVector<MLItemId>, QVector<QJSValue>> m_inputItemQuery;
 };

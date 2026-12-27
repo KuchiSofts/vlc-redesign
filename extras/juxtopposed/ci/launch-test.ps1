@@ -272,6 +272,44 @@ try {
     Remove-Item Env:VLC_REDESIGN_TEST_SLOW_WARMUP -ErrorAction SilentlyContinue
 }
 
+# 1c. Quit with the Videos page open (issue #364): its models belong to the QML
+# engine alone, and were deleted after the media library they unregister
+# through (a crash at quit on a Mac). The library says so in the log when one
+# is left (looked for in every run, below); here the page is the start page
+$ini = Join-Path $VlcDir 'portable\vlc\vlc-qt-interface.ini'
+if (Test-Path $ini) {
+    $kept = [IO.File]::ReadAllText($ini)
+    $page = $kept -replace '(?m)^start-page=.*\r?\n', ''
+    $page = if ($page -match '(?m)^\[redesign\]\r?$') { $page -replace '(?m)^\[redesign\]\r?$', "[redesign]`r`nstart-page=1" }
+            else { $page + "`r`n[redesign]`r`nstart-page=1`r`n" }
+    [IO.File]::WriteAllText($ini, $page)
+    try {
+        $process = Start-Vlc 'videos' @('--extraintf=rc', '--rc-quiet', "--rc-host=127.0.0.1:$port")
+        $watch = [Diagnostics.Stopwatch]::StartNew()
+        while ($watch.Elapsed.TotalSeconds -lt 60 -and -not $process.HasExited) {
+            $process.Refresh()
+            if ($process.MainWindowHandle -ne [IntPtr]::Zero) { break }
+            Start-Sleep -Milliseconds 100
+        }
+        # (the page and its models, after the window)
+        Start-Sleep 8
+        try {
+            $client = New-Object Net.Sockets.TcpClient('127.0.0.1', $port)
+            $writer = New-Object IO.StreamWriter($client.GetStream())
+            $writer.Write("quit`n"); $writer.Flush()
+            Start-Sleep 1
+            $client.Close()
+        } catch {
+            Fail "rc interface (the Videos page): $_"
+        }
+        Wait-Exit $process 20 'the interface, opened on the Videos page,' 'videos'
+    } finally {
+        [IO.File]::WriteAllText($ini, $kept)
+    }
+} else {
+    Fail "the interface's settings are not where the test writes the start page ($ini)"
+}
+
 # 2. Playback: the clip to its end. The interface also throws an exception and
 # catches it at its start (on Apple silicon none was caught: the same check
 # on every platform)
@@ -361,7 +399,7 @@ foreach ($secret in 'made-up-pw', $encoded, $token) {
 
 # 3. No QML warning in either run (a warning of a QML file names it: qrc:;
 # Qt logs it as "qt generic warning" or "qt warning: (default)", errors too)
-foreach ($name in 'interface', 'slow-driver', 'playback', 'login') {
+foreach ($name in 'interface', 'slow-driver', 'videos', 'playback', 'login') {
     $log = Join-Path $work "$name.log"
     if (-not (Test-Path $log)) { Fail "no log of the $name run"; continue }
     $warnings = @(Select-String -Path $log -Pattern 'qt (generic )?(warning|error|critical).*qrc:')
@@ -371,6 +409,10 @@ foreach ($name in 'interface', 'slow-driver', 'playback', 'login') {
     } else {
         Note "ok: no QML warning in the $name run"
     }
+    # (issue #364: deleted after the library, a model unregisters through an object that is gone)
+    $late = Select-String -Path $log -Pattern 'listeners of the media library outlive it' -SimpleMatch | Select-Object -First 1
+    if ($late) { Fail "the $name run: $($late.Line -replace '^.*?: ', '')" }
+    else { Note "ok: no model of the library outlives it in the $name run" }
 }
 
 Note "failures: $failures"

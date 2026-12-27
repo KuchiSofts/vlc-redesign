@@ -395,6 +395,11 @@ void MediaLib::reparseSongsListedAsVideos()
 
 MediaLib::~MediaLib()
 {
+    // A model that still listens is deleted after this object, and unregisters
+    // through it then (a crash at quit, issue #364: the models that only the
+    // QML engine owned). The launch tests look for this line
+    if (m_listeners != 0)
+        msg_Err( m_intf, "%d listeners of the media library outlive it", m_listeners.load() );
     m_runner->destroy();
 }
 
@@ -789,11 +794,15 @@ void MediaLib::mlInputItem(const QVector<MLItemId>& itemIdVector, QJSValue callb
 
 vlc_ml_event_callback_t* MediaLib::registerEventListener( void (*callback)(void*, const vlc_ml_event_t*), void* data)
 {
-    return vlc_ml_event_register_callback( m_ml , callback , data ) ;
+    vlc_ml_event_callback_t* cb = vlc_ml_event_register_callback( m_ml , callback , data ) ;
+    if ( cb )
+        ++m_listeners;
+    return cb;
 }
 
 void MediaLib::unregisterEventListener(vlc_ml_event_callback_t* cb)
 {
+    --m_listeners;
     vlc_ml_event_unregister_callback( m_ml , cb );
 }
 

@@ -87,6 +87,14 @@ void VideoWindowHandler::setVideoSize(unsigned int w, unsigned int h, Qt::Window
     // Keep the current geometry until the subsequent valid source size arrives.
     if (!m_window || w == 0 || h == 0)
         return;
+    // ("Picture in Picture": the small window takes the height of this video
+    // by itself; it is not resized to the video)
+    if (MainCtx *mainCtx = m_intf->p_mi)
+    {
+        mainCtx->setVideoSourceSize(QSize(w, h));
+        if (mainCtx->isFloatingPip())
+            return;
+    }
     Qt::WindowStates states = m_window->windowStates();
 
     // This slot is queued, so by the time it is called
@@ -192,6 +200,10 @@ void VideoWindowHandler::setVideoFullScreen( bool fs )
     m_videoFullScreen = fs;
     if( fs )
     {
+        // fullscreen asked of the small window of "Picture in Picture": of
+        // the window it was
+        if (m_intf->p_mi && m_intf->p_mi->isFloatingPip())
+            m_intf->p_mi->setFloatingPip(false);
         int numscreen = var_InheritInteger( m_intf, "qt-fullscreen-screennumber" );
 
         auto screenList = QApplication::screens();

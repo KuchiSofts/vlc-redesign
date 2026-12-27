@@ -63,7 +63,8 @@ FocusScope {
 
         // "Move the window by dragging the video" of the settings
         // (discussion #285), as a drag of the title bar
-        dragMovesWindow: MainCtx.videoDragWindow && root._framed
+        // (the small window of "Picture in Picture" has no other handle)
+        dragMovesWindow: (MainCtx.videoDragWindow || MainCtx.floatingPip) && root._framed
         onWindowDragRequested: MainCtx.intfMainWindow.startSystemMove()
 
         visible: MainCtx.hasEmbededVideo

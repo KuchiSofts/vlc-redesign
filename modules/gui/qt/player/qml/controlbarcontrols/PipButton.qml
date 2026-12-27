@@ -21,14 +21,13 @@ import VLC.MainInterface
 import VLC.Player
 import VLC.Util
 
-// Figma "Customize Player": "Picture in Picture", the video in the mini
-// player over the library
+// Figma "Customize Player": "Picture in Picture", the video alone in a small
+// window above the other applications (#410, discussion #280). The video in
+// the mini player over the library is where the Back button leads.
 RedesignIconButton {
-    // Without the picture in picture of the library (canShowVideoPIP), going
-    // there would only hide the video
-    enabled: Player.isStarted && MainCtx.canShowVideoPIP
+    enabled: MainCtx.hasEmbededVideo
     iconSource: "qrc:///redesign/icons/PiP/default.svg"
-    onClicked: MainCtx.playerView = false
+    onClicked: MainCtx.floatingPip = true
     description: qsTr("Picture in Picture")
     AccessibleCompat.id: "pipButton"
 }

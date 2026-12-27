@@ -152,4 +152,26 @@ bool reachable(const QRect &geometry, const QRect &available)
            && shown.width() >= std::min(120, geometry.width());
 }
 
+QRect pipGeometry(const QRect &available, const QSize &video)
+{
+    const int gap = 16;
+    const QSize shape = video.isEmpty() ? QSize(16, 9) : video;
+    const QSize size = shape.scaled(std::clamp(available.width() / 4, 320, 640),
+                                    available.height() / 2, Qt::KeepAspectRatio);
+    return QRect(available.right() + 1 - gap - size.width(),
+                 available.bottom() + 1 - gap - size.height(), size.width(), size.height());
+}
+
+QRect withVideoShape(QRect geometry, const QSize &video, int margin)
+{
+    const QSize seen = geometry.size() - QSize(2 * margin, 2 * margin);
+    if (video.isEmpty() || seen.isEmpty())
+        return geometry;
+    const int side = std::max(seen.width(), seen.height());
+    const QSize size = video.scaled(side, side, Qt::KeepAspectRatio) + QSize(2 * margin, 2 * margin);
+    geometry.setLeft(geometry.right() + 1 - size.width());
+    geometry.setTop(geometry.bottom() + 1 - size.height());
+    return geometry;
+}
+
 }

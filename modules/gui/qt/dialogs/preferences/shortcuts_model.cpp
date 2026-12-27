@@ -384,8 +384,9 @@ void ShortcutsModel::reload()
             entry.tv = true;
             m_entries.append(entry);
         }
-        // the interface's zoom (qt.cpp): Ctrl+wheel out of the video
-        for (const char *name : { "qt-key-intf-zoom-in", "qt-key-intf-zoom-out" }) {
+        // the interface's zoom (qt.cpp): Ctrl+wheel out of the video; and
+        // "Picture in Picture", a key of the keyboard or of the mouse's side
+        for (const char *name : { "qt-key-intf-zoom-in", "qt-key-intf-zoom-out", "qt-key-intf-pip" }) {
             const module_config_t *item = config_FindConfig(name);
             if (!item || !item->psz_text)
                 continue;
@@ -397,7 +398,7 @@ void ShortcutsModel::reload()
             entry.current = readKey(entry.key);
             entry.staged = entry.current;
             entry.defaults = QString::fromUtf8(item->orig.psz ? item->orig.psz : "");
-            entry.zoom = true;
+            entry.zoom = entry.key != QLatin1String("qt-key-intf-pip");
             m_entries.append(entry);
         }
         sortEntries(m_entries);
@@ -496,7 +497,8 @@ QVariantMap ShortcutsModel::stageWheel(const QString &option, bool global,
     // down with a key held, as the window reads it for the zoom
     // (interface_window_handler.cpp): the plain wheel scrolls the lists
     if ((!vertical && wheel != KEY_MOUSEWHEELLEFT && wheel != KEY_MOUSEWHEELRIGHT)
-        || m_entries[target].tv || (m_entries[target].zoom && (plain || !vertical))) {
+        || m_entries[target].tv || m_entries[target].key == QLatin1String("qt-key-intf-pip")
+        || (m_entries[target].zoom && (plain || !vertical))) {
         setError(qtr("This key combination cannot be used by VLC."));
         return {{QStringLiteral("ok"), false}};
     }

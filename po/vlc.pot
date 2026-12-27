@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: vlc 4.0.0-dev\n"
 "Report-Msgid-Bugs-To: vlc-devel@videolan.org\n"
-"POT-Creation-Date: 2026-12-27 17:24+0000\n"
+"POT-Creation-Date: 2026-12-27 18:21+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1662,7 +1662,7 @@ msgstr ""
 #: modules/gui/macosx/windows/controlsbar/VLCVideoPopoverController.m:174
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:281
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:1358
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:1933
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:1936
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:194
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:238
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:260
@@ -12842,7 +12842,7 @@ msgstr ""
 #: modules/codec/aom.c:71
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:282
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:1607
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:1805
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:1808
 #: modules/gui/qt/dialogs/preferences/qml/SettingsOptionRow.qml:135
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:262
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:406
@@ -15638,7 +15638,7 @@ msgstr ""
 #: modules/gui/macosx/preferences/VLCInputPreferencesController.m:82
 #: modules/gui/macosx/windows/controlsbar/VLCVideoPopoverController.m:66
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:1606
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:1805
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:1808
 #: modules/gui/qt/dialogs/preferences/simple_preferences.cpp:696
 #: modules/misc/gnutls.c:782 modules/text_renderer/freetype/freetype.c:118
 msgid "Normal"
@@ -19066,7 +19066,7 @@ msgstr ""
 
 #: modules/gui/macosx/menus/VLCMainMenu.m:503
 #: modules/gui/macosx/windows/VLCAboutWindowController.m:99
-#: modules/gui/qt/dialogs/help/help.cpp:123
+#: modules/gui/qt/dialogs/help/help.cpp:127
 msgid "License"
 msgstr ""
 
@@ -19211,7 +19211,7 @@ msgstr ""
 #: modules/gui/macosx/menus/VLCStatusBarIcon.m:158
 #: modules/gui/macosx/menus/VLCStatusBarIcon.m:355
 #: modules/gui/macosx/windows/video/VLCVideoWindowCommon.m:153
-#: modules/gui/ncurses.c:1197 modules/gui/qt/dialogs/help/help.cpp:103
+#: modules/gui/ncurses.c:1197 modules/gui/qt/dialogs/help/help.cpp:107
 #: modules/lua/libs/httpd.c:80 modules/video_output/wayland/xdg-shell.c:732
 #: modules/video_output/xcb/window.c:959
 msgid "VLC media player"
@@ -20413,12 +20413,12 @@ msgid "About VLC media player"
 msgstr ""
 
 #: modules/gui/macosx/windows/VLCAboutWindowController.m:97
-#: modules/gui/qt/dialogs/help/help.cpp:129
+#: modules/gui/qt/dialogs/help/help.cpp:133
 msgid "Credits"
 msgstr ""
 
 #: modules/gui/macosx/windows/VLCAboutWindowController.m:101
-#: modules/gui/qt/dialogs/help/help.cpp:126
+#: modules/gui/qt/dialogs/help/help.cpp:130
 msgid "Authors"
 msgstr ""
 
@@ -20428,7 +20428,7 @@ msgid ""
 msgstr ""
 
 #: modules/gui/macosx/windows/VLCAboutWindowController.m:128
-#: modules/gui/qt/dialogs/help/help.cpp:106
+#: modules/gui/qt/dialogs/help/help.cpp:110
 msgid ""
 "<p>VLC media player is a free and open source media player, encoder, and "
 "streamer made by the volunteers of the <a href=\"https://www.videolan.org/"
@@ -21716,7 +21716,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/epg/epg.cpp:91
 #: modules/gui/qt/dialogs/extended/extended.cpp:152
 #: modules/gui/qt/dialogs/help/help.cpp:70
-#: modules/gui/qt/dialogs/help/help.cpp:430
+#: modules/gui/qt/dialogs/help/help.cpp:434
 #: modules/gui/qt/dialogs/mediainfo/mediainfo.cpp:79
 #: modules/gui/qt/dialogs/messages/messages.cpp:122
 #: modules/gui/qt/dialogs/messages/messages.cpp:482
@@ -23293,13 +23293,13 @@ msgstr ""
 msgid "Go to time"
 msgstr ""
 
-#: modules/gui/qt/dialogs/help/help.cpp:98
+#: modules/gui/qt/dialogs/help/help.cpp:102
 #: modules/gui/qt/dialogs/plugins/plugins.cpp:1128
 #: modules/gui/qt/dialogs/plugins/plugins.cpp:1211
 msgid "About"
 msgstr ""
 
-#: modules/gui/qt/dialogs/help/help.cpp:109
+#: modules/gui/qt/dialogs/help/help.cpp:113
 msgid ""
 "<p><b>Unofficial redesign build.</b> Interface designed by <a href=\"https://"
 "www.youtube.com/@juxtopposed\"><span style=\" text-decoration: underline; "
@@ -23314,35 +23314,35 @@ msgid ""
 "p>"
 msgstr ""
 
-#: modules/gui/qt/dialogs/help/help.cpp:432
+#: modules/gui/qt/dialogs/help/help.cpp:436
 msgid "&Recheck version"
 msgstr ""
 
-#: modules/gui/qt/dialogs/help/help.cpp:435
+#: modules/gui/qt/dialogs/help/help.cpp:439
 msgid "&Yes"
 msgstr ""
 
-#: modules/gui/qt/dialogs/help/help.cpp:437
+#: modules/gui/qt/dialogs/help/help.cpp:441
 msgid "&No"
 msgstr ""
 
-#: modules/gui/qt/dialogs/help/help.cpp:440
+#: modules/gui/qt/dialogs/help/help.cpp:444
 msgid "VLC media player updates"
 msgstr ""
 
-#: modules/gui/qt/dialogs/help/help.cpp:520
+#: modules/gui/qt/dialogs/help/help.cpp:524
 msgid "A new version of VLC (%1.%2.%3%4) is available."
 msgstr ""
 
-#: modules/gui/qt/dialogs/help/help.cpp:543
+#: modules/gui/qt/dialogs/help/help.cpp:547
 msgid "You have the latest version of VLC media player."
 msgstr ""
 
-#: modules/gui/qt/dialogs/help/help.cpp:550
+#: modules/gui/qt/dialogs/help/help.cpp:554
 msgid "An error occurred while checking for updates..."
 msgstr ""
 
-#: modules/gui/qt/dialogs/help/help.cpp:557
+#: modules/gui/qt/dialogs/help/help.cpp:561
 #: modules/gui/qt/maininterface/qml/UpdatePane.qml:92
 msgid "Checking for updates..."
 msgstr ""
@@ -24398,48 +24398,48 @@ msgstr ""
 msgid "Nothing"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:1789
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:1792
 #, no-c-format
 msgid "Automatic (%1 %)"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:1805
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:1808
 msgid "Above normal"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:1807
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:1810
 msgid "Below normal"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:1809
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:1812
 msgid "Idle"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:1913
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:1916
 msgid "Current screen"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:1918
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:1921
 msgid "Screen %1 (%2)"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:1924
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:1927
 msgid "Screen %1"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:1933
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:1936
 msgid "Any title"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:1933
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:1936
 msgid "Contains title"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:1934
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:1937
 msgid "Title with extra characters"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/config_model.cpp:1934
+#: modules/gui/qt/dialogs/preferences/config_model.cpp:1937
 msgid "Exact title match"
 msgstr ""
 
@@ -28411,20 +28411,20 @@ msgstr ""
 
 #. xgettext: The step of a jump in seconds shown in full screen
 #. * ("+10 s"); a minute and more are written 1:10
-#: modules/gui/qt/maininterface/mainctx.cpp:1472
+#: modules/gui/qt/maininterface/mainctx.cpp:1473
 #, no-c-format
 msgid "%1 s"
 msgstr ""
 
-#: modules/gui/qt/maininterface/mainctx.cpp:2086
+#: modules/gui/qt/maininterface/mainctx.cpp:2087
 msgid "Paste from clipboard"
 msgstr ""
 
-#: modules/gui/qt/maininterface/mainctx.cpp:2087
+#: modules/gui/qt/maininterface/mainctx.cpp:2088
 msgid "Do you want to enqueue the following URLs into the play queue?"
 msgstr ""
 
-#: modules/gui/qt/maininterface/mainctx.cpp:2088
+#: modules/gui/qt/maininterface/mainctx.cpp:2089
 #: modules/gui/qt/medialibrary/qml/MusicAlbumsGridExpandDelegate.qml:181
 #: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:153
 #: modules/gui/qt/medialibrary/qml/MusicAlbumSectionDelegate.qml:220
@@ -28438,7 +28438,7 @@ msgstr ""
 #. * right to left (Arabic, Hebrew, Persian, Urdu...), else "LTR". Choosing
 #. * the language lays the interface out in that direction (the user can
 #. * change it under the language).
-#: modules/gui/qt/maininterface/mainctx.cpp:2632
+#: modules/gui/qt/maininterface/mainctx.cpp:2633
 msgctxt "layout direction"
 msgid "LTR"
 msgstr ""
@@ -28487,7 +28487,7 @@ msgstr ""
 msgid "Main display"
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/MainDisplay.qml:903
+#: modules/gui/qt/maininterface/qml/MainDisplay.qml:910
 msgid "Resize the play queue"
 msgstr ""
 
@@ -32284,19 +32284,19 @@ msgstr ""
 msgid "Images (*.png *.jpg *.jpeg *.bmp)"
 msgstr ""
 
-#: modules/gui/qt/widgets/native/interface_widgets.cpp:63
+#: modules/gui/qt/widgets/native/interface_widgets.cpp:68
 msgid "Download cover art"
 msgstr ""
 
-#: modules/gui/qt/widgets/native/interface_widgets.cpp:67
+#: modules/gui/qt/widgets/native/interface_widgets.cpp:72
 msgid "Add cover art from file"
 msgstr ""
 
-#: modules/gui/qt/widgets/native/interface_widgets.cpp:169
+#: modules/gui/qt/widgets/native/interface_widgets.cpp:175
 msgid "Choose Cover Art"
 msgstr ""
 
-#: modules/gui/qt/widgets/native/interface_widgets.cpp:170
+#: modules/gui/qt/widgets/native/interface_widgets.cpp:176
 msgid "Image Files (*.gif *.jpg *.jpeg *.png)"
 msgstr ""
 

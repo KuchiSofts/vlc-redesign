@@ -51,9 +51,14 @@ CoverArtLabel::CoverArtLabel( QWidget *parent, qt_intf_t *_p_i )
 {
     connect( THEMIM, QOverload<QString>::of(&PlayerController::artChanged),
              this, QOverload<const QString&>::of(&CoverArtLabel::showArtUpdate) );
-    // (the card of no cover shows the logo in the theme's color)
+    // (the card of no cover shows the logo in the theme's color. Only the
+    // card: a cover is not read and scaled again at each color dragged in
+    // the theme editor)
     if( p_intf->p_mi )
-        connect( p_intf->p_mi, &MainCtx::paletteChanged, this, QOverload<>::of(&CoverArtLabel::showArtUpdate) );
+        connect( p_intf->p_mi, &MainCtx::paletteChanged, this, [this]() {
+            if( m_card )
+                showArtUpdate();
+        } );
 
     setMinimumHeight( 128 );
     setMinimumWidth( 128 );
@@ -112,14 +117,15 @@ void CoverArtLabel::changeEvent( QEvent *event )
     QLabel::changeEvent( event );
     // the placeholder follows the palette of the theme: drawn first in the
     // constructor, before the window gets the redesign's palette
-    if( event->type() == QEvent::PaletteChange )
+    if( event->type() == QEvent::PaletteChange && m_card )
         showArtUpdate();
 }
 
 void CoverArtLabel::showArtUpdate( const QString& url )
 {
     QPixmap pix = url.isEmpty() ? QPixmap() : ImageHelper::loadRaster( url );
-    if( !pix.isNull() )
+    m_card = pix.isNull();
+    if( !m_card )
     {
         pix = pix.scaled( minimumWidth(), minimumHeight(),
                           Qt::KeepAspectRatioByExpanding,

@@ -94,7 +94,11 @@ AboutDialog::AboutDialog( qt_intf_t *_p_intf)
     };
     showLogo();
     if( p_intf->p_mi )
+    {
         connect( p_intf->p_mi, &MainCtx::paletteChanged, this, showLogo );
+        // (high contrast switched on or off says only this)
+        connect( p_intf->p_mi, &MainCtx::contrastPaletteChanged, this, showLogo );
+    }
     setWindowTitle( qtr( "About" ) );
     setWindowRole( "vlc-about" );
     setWindowModality( Qt::WindowModal );

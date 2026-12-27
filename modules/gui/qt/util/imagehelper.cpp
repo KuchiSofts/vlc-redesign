@@ -117,7 +117,7 @@ QImage ImageHelper::logoOnTile(const QImage &logo, const QSize &whole, const QSt
     return image;
 }
 
-QIcon ImageHelper::loadLogoIcon(const QString &look)
+QIcon ImageHelper::loadLogoIcon(const QString &look, bool large)
 {
     QIcon icon;
     // ("rrggbb" or "rrggbb-rrggbb-r76")
@@ -126,9 +126,13 @@ QIcon ImageHelper::loadLogoIcon(const QString &look)
     if (!file.open(QFile::ReadOnly))
         return icon;
     const QByteArray svg = file.readAll().replace("#D37918", (QLatin1Char('#') + look.left(6)).toLatin1());
-    // (512: the classic About window shows it at 256 on a screen scaled to 200 %)
+    // (512 for the dialogs only: the classic About shows the logo at 256 on a
+    // screen scaled to 200 %. Not in the windows' icon: X11 is given every
+    // size of it for each window)
     for (const int side : {16, 20, 24, 32, 40, 48, 64, 128, 256, 512})
     {
+        if (side == 512 && !large)
+            break;
         const auto svgHandler = QScopedPointer<QImageIOHandler>(createSvgImageIOHandler());
         QBuffer buffer;
         buffer.setData(svg);

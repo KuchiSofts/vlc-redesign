@@ -112,6 +112,7 @@
 #include <QFileInfo>
 #include <QProcess>
 #include <QThreadPool>
+#include <QMutex>
 #endif
 #ifdef Q_OS_MACOS
 #include "mac_integration.hpp"
@@ -3018,10 +3019,28 @@ static bool updateSystemLogoIcons(const QString &wanted, bool asked, bool again)
         return false;
     // (the arguments are plain words: "--icons", a look of [0-9a-z-], "--ask")
     const QString line = QLatin1Char('"') + program + QStringLiteral("\" ") + arguments.join(QLatin1Char(' '));
-    std::wstring command = line.toStdWString();
-    QThreadPool::globalInstance()->start([program = program.toStdWString(), command]() mutable {
+    // (one start at a time, each with the look asked last: a color saved
+    // twice while Windows holds the first start is not applied in the
+    // other order by two threads of the pool)
+    static QMutex latestLock, startLock;
+    static std::wstring latest;
+    {
+        QMutexLocker locker(&latestLock);
+        latest = line.toStdWString();
+    }
+    QThreadPool::globalInstance()->start([program = program.toStdWString()]() {
+        QMutexLocker one(&startLock);
+        std::wstring command;
+        {
+            QMutexLocker locker(&latestLock);
+            command.swap(latest);
+        }
+        if (command.empty())
+            return;
         STARTUPINFOW start = {};
         start.cb = sizeof(start);
+        // (no "busy" pointer for a program without a window, #266)
+        start.dwFlags = STARTF_FORCEOFFFEEDBACK;
         PROCESS_INFORMATION made = {};
         if (!CreateProcessW(program.c_str(), command.data(), nullptr, nullptr, FALSE,
                             CREATE_UNICODE_ENVIRONMENT | CREATE_NEW_CONSOLE, nullptr, nullptr, &start, &made))
@@ -3053,7 +3072,7 @@ QIcon MainCtx::logoIcon(const qt_intf_t *intf)
     const QString look = tile.isEmpty() ? hex : hex + QLatin1Char('-') + tile;
     if (look != keptLook)
     {
-        kept = ImageHelper::loadLogoIcon(look);
+        kept = ImageHelper::loadLogoIcon(look, true);
         keptLook = look;
     }
     return kept;

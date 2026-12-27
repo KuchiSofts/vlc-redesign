@@ -97,11 +97,14 @@ bool shownNormal(const QWindow *window)
     if (!window->isVisible()
         || (window->windowStates() & (Qt::WindowMaximized | Qt::WindowFullScreen | Qt::WindowMinimized)))
         return false;
+#ifdef _WIN32
     // (held in fullscreen, as a window restored in fullscreen is from its
-    // start: the state may follow a moment later)
+    // start: the state may follow a moment later. Windows only: there the
+    // program alone ends a fullscreen, while a Mac's green button or a
+    // window manager's key leaves the hold behind, and the window's later
+    // moves would never be kept)
     if (window->property("__windowFullScreen").toUInt() != 0)
         return false;
-#ifdef _WIN32
     // (Windows is asked too: the native window exists before its saved
     // state is restored, and Qt then calls a window that is shown maximized
     // "normal" for a moment, with the maximized size already in place. That

@@ -46,8 +46,12 @@ What is being worked on, updated as it changes (2026-12-27):
   from the reviews, with the reason: a wait of up to 5 s for the helper's process (it would delay a quit) and
   one more kept icon for the classic About. Left open, not run: a quit from outside while a file picker of
   the classic preferences is up (a native picker runs no loop of Qt's, so the window is deleted; choosing a
-  file afterwards would write to a control that is gone). Windows only: nothing of the window work ran on
-  Linux or a Mac.
+  file afterwards would write to a control that is gone). The window work was reviewed as one change: the
+  test for a held fullscreen is for Windows only now (a Mac's green button leaves the hold behind, and the
+  window's later moves would not have been kept), and the fullscreen start also gives the right rectangles
+  with the `win7` and `dummy` compositors. Still owed: the choice of the rectangle that is saved as a
+  function with tests of its own (the window script is not in the repository), and the script at 125 % and
+  175 % and on a second screen. Windows only: nothing of the window work ran on Linux or a Mac.
   Judged and built: #415, the start page as a pinned folder or playlist (a small extension of the existing list
   with the existing pins, no new text to translate, a pin that was removed falls back to Home; the setting is a
   text now, a page's number or the pin's key, and the Settings model lists the pins so its own check takes them;

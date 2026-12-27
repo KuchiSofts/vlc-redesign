@@ -79,7 +79,9 @@ bool reachable(const QRect &geometry, const QRect &available);
 // `saved`, unless it is as large as the area a window may use (0.9.19 and
 // older kept the maximized size there when a copy was closed maximized
 // twice in a row): then `size` in the middle of `available`, or the default
-// size of that area when `size` takes more than nine tenths of it.
+// size of that area when `size` takes more than nine tenths of it. A window
+// sized by hand to fill that area and closed maximized or in fullscreen
+// gets it too: the two cannot be told apart.
 QRect normalOfMaximized(const QRect &saved, const QRect &available, const QSize &size);
 
 // The small window of "Picture in Picture" (#410): at the bottom on the

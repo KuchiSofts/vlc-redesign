@@ -203,19 +203,29 @@ FocusScope {
     }
 
     // (#258) the page of Settings › General › Start page, as the sidebar opens it; Home when that page cannot
-    // open now (the library off, the Live TV add-on off)
+    // open now (the library off, the Live TV add-on off). (#415) Or a folder or playlist pinned to the sidebar,
+    // by its key there; Home once it is no longer pinned
+    SidebarItems { id: startPins }
     function _startPage() {
         const pages = [["home"], ["video", "all"], ["music"], ["folders"], ["network"], ["tv"],
                        ["video", "playlists"], ["home", "recent"], ["radio"]]
         const library = [false, true, true, true, false, false, true, true, false]
-        const index = Number(MainCtx.settingValue("redesign/start-page", 0))
+        const stored = String(MainCtx.settingValue("redesign/start-page", 0))
+        if (stored.startsWith("pin-")) {
+            const pin = startPins.pins.find(p => p.key === stored)
+            if (!pin || (pin.library && !MainCtx.mediaLibraryAvailable))
+                return { path: ["home"] }
+            return { path: [...pin.uri],
+                     properties: pin.pin.kind === "playlist" ? startPins.playlistProps(pin.pin) : pin.props }
+        }
+        const index = Number(stored)
         if (!(index > 0 && index < pages.length))
-            return ["home"]
+            return { path: ["home"] }
         if (library[index] && !MainCtx.mediaLibraryAvailable)
-            return ["home"]
+            return { path: ["home"] }
         if (index === 5 && !Iptv.enabled)
-            return ["home"]
-        return pages[index]
+            return { path: ["home"] }
+        return { path: pages[index] }
     }
 
     function loadCurrentHistoryView(focusReason) {
@@ -240,8 +250,13 @@ FocusScope {
         }
 
         const first = History.previousEmpty
-        if (first)
-            History.update(g_mainDisplay._startPage())
+        if (first) {
+            const start = g_mainDisplay._startPage()
+            if (start.properties)
+                History.update(start.path, start.properties)
+            else
+                History.update(start.path)
+        }
         loadCurrentHistoryView(Qt.OtherFocusReason)
         if (first)
             g_mainDisplay._openSessionPage()

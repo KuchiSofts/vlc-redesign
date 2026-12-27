@@ -56,7 +56,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   "Licenses & authors" and the video window of its own had kept the orange cone.
 - **A crash while VLC Redesign closes, after the Videos page was open** (#364, from @aussaili-stack's crash report on
   a Mac): the lists of the page were freed after the media library they belong to. The same for the *Add to
-  playlist* window left open while closing.
+  playlist* window and the classic *All VLC options* window left open while closing.
 
 ### Technical
 
@@ -66,11 +66,12 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   `MainCtx::logoIcon` (the color of the scheme shown, the design's own in high contrast), and the core's video
   window copies the icon left in the instance's `redesign-window-icon`. The helper is started off the interface's
   thread with `CreateProcessW`: a new file can be held by Windows for seconds, and `QProcess` failing to start
-  there ended VLC in a test.
-- Quit: the compositors that keep the QML engine after the interface is unloaded (macOS, DirectComposition,
-  Wayland) run a garbage collection and the deferred deletes there (`CompositorVideo::sweepQmlEngine`), so what
-  only the engine owned goes before the media library (collected twice: the first call may only finish a
-  collection that was under way). The *Add to playlist* window goes with the dialogs. `MediaLib` counts its
+  there ended VLC in a test. One start at a time, each with the look asked last, and no "busy" pointer. The
+  512 px size of the logo is made for the dialogs only, not for the windows' icon.
+- Quit: the compositors that keep the QML engine after the interface is unloaded (macOS, DirectComposition, Wayland)
+  run a garbage collection and the deferred deletes there (`CompositorVideo::sweepQmlEngine`), so what only the
+  engine owned goes before the media library (collected twice: the first call may only finish a collection that was
+  under way). The *Add to playlist* and classic preferences windows go with the dialogs. `MediaLib` counts its
   listeners and logs `listeners of the media library outlive it` when one is left; the launch tests of Windows,
   macOS and Linux fail on that line, and those of Windows (as a window of its own and as a child window) and of
   macOS quit once from the Videos page.
@@ -78,10 +79,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   of both repositories that nobody answered. `release-check.py` lists them and refuses a release while one waits.
   A message changed by its writer counts from the change, a thread closed by someone else is not answered by
   that, and a release reads every thread, an upload the last 45 days.
-- Start page as a pin (#415): the setting is a text, a page's number or the key of the pin's row; the Settings
-  model lists the pins (a folder named like a page or like another pin shows its whole path), the page's folder
-  or playlist is written into the history's first entry, and a pin taken off the sidebar puts the start page
-  back to Home.
+- Start page as a pin (#415): the setting is a text, a page's number or the key of the pin's row; the Settings model
+  lists the pins (a folder named like a page, in the interface's language, or like another pin shows its path), the
+  page's folder or playlist is written into the history's first entry, and a pin taken off the sidebar puts the
+  start page back to Home.
 - Picture in Picture: the window keeps what it was (place, size, maximized, fullscreen, hidden controls) and takes
   it back; its key is the interface's option `qt-key-intf-pip`; its place is `ScreenFit::pipGeometry`, with tests
   in `extras/juxtopposed/screen-fit.cpp`. Under Wayland the system decides the window's place and what is above it.

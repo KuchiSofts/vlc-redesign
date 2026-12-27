@@ -30,6 +30,10 @@ What is being worked on, updated as it changes (2026-12-27):
   reproduced: the cover threads of Qt's picture reader, which unregister from the library on their own thread
   (`mlcustomcover.cpp`); the log's line names it if it ever happens. The icon helper is started off the
   interface's thread with Windows' own call (a `QProcess` that failed to start there ended VLC in a test).
+  The fixes were reviewed again: the classic *All VLC options* window had the *Add to playlist* fault too (one
+  listener in the log before, none after), the classic About follows high contrast, a cover is not read again
+  at each color dragged in the theme editor, the helper's starts keep their order, and the start page's list
+  compares a folder's name with the pages' translated names. Not found: why `QProcess` ends VLC there.
   Judged and built: #415, the start page as a pinned folder or playlist (a small extension of the existing list
   with the existing pins, no new text to translate, a pin that was removed falls back to Home; the setting is a
   text now, a page's number or the pin's key, and the Settings model lists the pins so its own check takes them;

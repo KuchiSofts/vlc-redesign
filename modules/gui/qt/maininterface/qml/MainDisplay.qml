@@ -165,10 +165,14 @@ FocusScope {
             return
         const properties = page.properties ?? {}
         // (a pinned folder or playlist as the start page: every folder has
-        // its path, so its own properties are compared too)
-        const pinned = Object.keys(_startProps)
+        // its path, so the folder or the playlist is compared too. A folder
+        // by its place, as the sidebar does; never the title: a playlist
+        // can be renamed)
+        const same = (key, text) => !(key in _startProps) || !(key in properties)
+                                    || text(properties[key]) === text(_startProps[key])
+        const place = (link) => Helpers.localPathFromUrl(String(link)).replace(/[\/\\]+$/, "")
         if (page.path.join("/") === History.viewPath.join("/")
-            && pinned.every(key => !(key in properties) || String(properties[key]) === String(_startProps[key]))) {
+            && same("folderUrl", place) && same("parentId", String)) {
             // (the start page itself: never a second entry of it; its place
             // in the page, when it had one, goes into the entry there)
             const keys = Object.keys(properties)
@@ -184,6 +188,9 @@ FocusScope {
                 // at every return to it)
                 for (const key of keys)
                     History.viewProp[key] = undefined
+                // (the pin's own folder or playlist stays)
+                for (const key in _startProps)
+                    History.viewProp[key] = _startProps[key]
             }
             return
         }

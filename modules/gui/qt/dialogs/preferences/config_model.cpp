@@ -1715,7 +1715,10 @@ void ConfigModel::buildEntries()
                     const QString stored = m_ctx->settingValue(entry.key, entry.original).toString();
                     bool number = false;
                     const qlonglong value = stored.toLongLong(&number);
-                    const QStringList labels = qtr(qtOption.choices).split('|');
+                    // (each name on its own, as the list shows it: the texts of the sidebar's pages)
+                    QStringList labels = QString::fromLatin1(qtOption.choices).split('|');
+                    for (QString &label : labels)
+                        label = qtr(label.toUtf8().constData());
                     for (int i = 0; i < labels.size(); ++i)
                         entry.choices.append(QVariantMap{{QStringLiteral("value"), QString::number(i)},
                                                          {QStringLiteral("label"), labels[i]}});
@@ -1733,7 +1736,7 @@ void ConfigModel::buildEntries()
                         QString pinKey, place;
                         if (kind == QLatin1String("folder") && !url.isEmpty()) {
                             pinKey = QStringLiteral("pin-f-") + QString::fromLatin1(QUrl::toPercentEncoding(url, "!*'()"));
-                            place = QUrl(url).isLocalFile() ? QDir::toNativeSeparators(QUrl(url).toLocalFile()) : url;
+                            place = QUrl(url).isLocalFile() ? displayPath(QUrl(url).toLocalFile()) : url;
                         } else if (kind == QLatin1String("playlist") && pin.contains(QLatin1String("id"))) {
                             pinKey = QStringLiteral("pin-p-") + pin.value(QLatin1String("id")).toVariant().toString();
                         } else {

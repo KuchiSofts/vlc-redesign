@@ -277,6 +277,12 @@ try {
 # through (a crash at quit on a Mac). The library says so in the log when one
 # is left (looked for in every run, below); here the page is the start page
 $ini = Join-Path $VlcDir 'portable\vlc\vlc-qt-interface.ini'
+# (a copy installed for everyone keeps its settings with the user's, whatever
+# this test puts in its portable folder: those are edited on a runner only,
+# never on a person's PC)
+if (-not (Test-Path $ini) -and $env:GITHUB_ACTIONS) {
+    $ini = Join-Path $env:APPDATA 'VLC Redesign\vlc\vlc-qt-interface.ini'
+}
 if (Test-Path $ini) {
     $kept = [IO.File]::ReadAllText($ini)
     $page = $kept -replace '(?m)^start-page=.*\r?\n', ''

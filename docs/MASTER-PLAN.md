@@ -52,6 +52,10 @@ What is being worked on, updated as it changes (2026-12-27):
   with the `win7` and `dummy` compositors. Still owed: the choice of the rectangle that is saved as a
   function with tests of its own (the window script is not in the repository), and the script at 125 % and
   175 % and on a second screen. Windows only: nothing of the window work ran on Linux or a Mac.
+  The first CI run of the round failed in the ARM64 install test, and the fault was the test's: its new
+  step (quit with the Videos page as the start page) wrote the start page into the copy's portable
+  folder, and a copy installed for everyone keeps its settings with the user's. On a runner the step
+  now edits those; on a person's PC it never does.
   Judged and built: #415, the start page as a pinned folder or playlist (a small extension of the existing list
   with the existing pins, no new text to translate, a pin that was removed falls back to Home; the setting is a
   text now, a page's number or the pin's key, and the Settings model lists the pins so its own check takes them;

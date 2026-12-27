@@ -312,9 +312,11 @@ def handled(repo, n, last):
     return (repo, n) in waiting and waiting[(repo, n)] >= last
 
 
+# (the open discussions the check below has named already)
+named = set()
 if release:
     name = REPO.split('/')[0]
-    threads = ('query($r:String!){repository(owner:"%s",name:$r){'
+    open_threads = ('query($r:String!){repository(owner:"%s",name:$r){'
                'issues(first:100,states:OPEN){totalCount nodes{number title createdAt author{login} '
                'comments(last:50){totalCount nodes{createdAt author{login}}}}} '
                'pullRequests(first:100,states:OPEN){totalCount nodes{number title author{__typename login}}} '
@@ -323,7 +325,7 @@ if release:
                'replies(last:50){totalCount nodes{createdAt author{login}}}}}}}}}') % name
     planned = [l for l in re.split(r'\n(?=\s*- )', read('ROADMAP.md')) if re.match(r'\s*- (📋|🔨|🟡)', l)]
     for repo in ('vlc-redesign', 'vlc-redesign-android'):
-        answer = gh('api', 'graphql', '-f', 'query=' + threads, '-F', 'r=' + repo)
+        answer = gh('api', 'graphql', '-f', 'query=' + open_threads, '-F', 'r=' + repo)
         if answer is None:
             check(False, 'Nothing left open: %s' % repo, 'GitHub not reachable (gh) or --offline: unchecked')
             continue
@@ -352,6 +354,8 @@ if release:
             newest = max(said, key=lambda m: m['createdAt'])
             # (a message under an old comment too: by its date, not its place)
             last = max([m['createdAt'] for m in said if by(m) != name] or [''])
+            if not (by(newest) == name or handled(repo, d['number'], last)):
+                named.add((repo, d['number']))
             check(by(newest) == name or handled(repo, d['number'], last),
                   'Answered before the release: %s discussion #%d' % (repo, d['number']),
                   '"%s": %s wrote last (%s)' % (d['title'], by(newest), newest['createdAt']))
@@ -365,11 +369,12 @@ if release:
 # them; a release waits until each is answered, or has its line in waiting.txt
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import threads
-unanswered = None if offline else threads.waiting()
+# (a release reads every thread there is, an upload the last 45 days)
+unanswered = None if offline else threads.waiting(0 if release else 45)
 if unanswered is None:
     check(False, 'New messages in old threads', 'GitHub not reachable (gh) or --offline: unchecked')
 for t in unanswered or []:
-    if handled(t['repo'], t['number'], t['at']):
+    if handled(t['repo'], t['number'], t['at']) or (t['kind'] == 'discussion' and (t['repo'], t['number']) in named):
         continue
     told = '%s %s #%d, "%s": %s wrote last (%s)' % (t['repo'], t['kind'], t['number'], t['title'], t['who'], t['at'])
     if release:

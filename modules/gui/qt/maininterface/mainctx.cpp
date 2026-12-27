@@ -2999,14 +2999,21 @@ static bool updateSystemLogoIcons(const QString &wanted, bool asked, bool again)
     if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\VLC Redesign\\Logo", qUtf16Printable(dir), RRF_RT_REG_SZ,
                      nullptr, kept, &size) != ERROR_SUCCESS)
         kept[0] = 0;
+    // (a look given to the helper in this run stands for the kept one: the
+    // helper writes it at the end of its run, seconds later at the first
+    // start after an update, and a color saved or taken back meanwhile was
+    // judged against the one before. The interface's thread only.)
+    static QString given;
+    static bool gave = false;
+    const QString before = gave ? given : QString::fromWCharArray(kept);
     // (only a look that changed: never an administrator prompt for a theme
     // that leaves the logo as it is, nor again after a declined one)
-    if (wanted == QString::fromWCharArray(kept) && (!again || wanted.isEmpty()))
+    if (wanted == before && (!again || wanted.isEmpty()))
         return false;
     QStringList arguments{ QStringLiteral("--icons"), wanted.isEmpty() ? QStringLiteral("default") : wanted };
     // (the shortcuts of all users: Windows asks for an administrator, only
     // when the user has just chosen the color)
-    if (asked && wanted != QString::fromWCharArray(kept))
+    if (asked && wanted != before)
         arguments << QStringLiteral("--ask");
     // (off the interface's thread: at the first start after an update the
     // helper is a new file, which Windows may hold for seconds before it runs.
@@ -3017,6 +3024,8 @@ static bool updateSystemLogoIcons(const QString &wanted, bool asked, bool again)
     const QString program = dir + QStringLiteral("\\vlc-redesign-update.exe");
     if (!QFile::exists(program))
         return false;
+    given = wanted;
+    gave = true;
     // (the arguments are plain words: "--icons", a look of [0-9a-z-], "--ask")
     const QString line = QLatin1Char('"') + program + QStringLiteral("\" ") + arguments.join(QLatin1Char(' '));
     // (one start at a time, each with the look asked last: a color saved

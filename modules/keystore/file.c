@@ -315,10 +315,16 @@ file_read(vlc_keystore *p_keystore, FILE *p_file, int i_fd, struct ks_list *p_li
 bad:
         /* VLC Redesign: (passed over: the logins after it are kept) */
         if (p_entry)
+        {
+            /* (and its place in the list, the last one, is free again) */
             vlc_keystore_release_entry(p_entry);
+            p_list->i_count--;
+        }
     }
 
-    b_valid = !ferror(p_file);
+    /* (a line too long for the memory ends the reading too, with no error
+     * on the file in some C libraries: at the end of the file only) */
+    b_valid = feof(p_file) && !ferror(p_file);
 
 end:
     free(psz_line);

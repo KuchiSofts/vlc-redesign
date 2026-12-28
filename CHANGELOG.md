@@ -98,11 +98,13 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   a Mac): the lists of the page were freed after the media library they belong to. The same for the *Add to
   playlist* window and the classic *All VLC options* window left open while closing.
 - **macOS: the cast devices of Playback › Renderer in the menu bar** (#364, @aussaili-stack): casting worked from
-  the menu on the video, while the list in the bar at the top of the screen took no click and the app stopped
-  answering. Two things set that list apart and both are changed: one list was shared by every Playback menu,
-  where a Mac takes a menu into one menu only, so each Playback menu has its own now (on every system); and its
-  "Scanning..." row was a widget with a moving bar inside the system's menu, a plain line of text on a Mac now.
-  Not yet confirmed on a Mac.
+  the menu on the video, while the list in the bar at the top of the screen took no click, and the app stopped
+  answering when the search's countdown ended. Three changes, none confirmed on a Mac yet. The search for devices
+  (Bonjour) is closed on the thread that opened it again: since 0.8.0 the end of the countdown closed it on
+  another thread, under its own callbacks. The "Scanning..." row was a widget with a moving bar inside the
+  system's menu: a plain line of text on a Mac now. And each Playback menu has its own list (one was shared by
+  them all). Also: a device named like "Settings" or "About" stays in the list (the Mac's menu bar moves an item
+  so named to the application's menu), and a device's picture is fetched once, not for every menu.
 
 ### Security
 

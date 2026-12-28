@@ -806,6 +806,8 @@ public:
     RendererManager::RendererStatus m_status = RendererManager::IDLE;
 
     std::vector<vlc_renderer_discovery_t*> m_rds;
+    // the ones that are closed on this thread, which opened them (StopScan)
+    std::vector<vlc_renderer_discovery_t*> m_rdsOfThisThread;
     // the discoveries of ended scans being closed (StopScan)
     std::list<std::future<void>> m_releases;
 
@@ -1388,7 +1390,11 @@ void RendererManager::StartScan()
         msg_Dbg( d->p_intf, "starting renderer discovery service %s", *ppsz_longname );
         vlc_renderer_discovery_t* p_rd = vlc_rd_new( VLC_OBJECT(d->p_intf), *ppsz_name, &owner );
         if( p_rd != NULL )
-            d->m_rds.push_back( p_rd );
+        {
+            /* (the Mac's Bonjour search: see StopScan) */
+            const bool here = qstricmp( *ppsz_name, "bonjour_renderer" ) == 0;
+            ( here ? d->m_rdsOfThisThread : d->m_rds ).push_back( p_rd );
+        }
         free( *ppsz_name );
         free( *ppsz_longname );
     }
@@ -1413,6 +1419,15 @@ void RendererManager::StopScan()
     d->m_releases.remove_if( []( std::future<void> &release ) {
         return release.wait_for( std::chrono::seconds( 0 ) ) == std::future_status::ready;
     } );
+    /* Not the Mac's Bonjour search: it lives on the run loop of the thread
+     * that opened it, this one, where its callbacks fill the lists its close
+     * empties, and its close waits for nothing. On the other thread since
+     * 0.8.0, it stopped the search and emptied those lists under the
+     * callbacks, at the end of the countdown (#364: the Mac stopped
+     * answering there; not reproduced, no Mac here) */
+    for( vlc_renderer_discovery_t* p_rd : d->m_rdsOfThisThread )
+        vlc_rd_release( p_rd );
+    d->m_rdsOfThisThread.clear();
     if( !d->m_rds.empty() )
     {
         std::vector<vlc_renderer_discovery_t*> rds;

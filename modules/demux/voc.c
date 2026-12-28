@@ -255,7 +255,10 @@ static int ReadBlockHeader( demux_t *p_demux )
             i_block_size = 0;
             p_sys->i_silence_countdown = GetWLE( buf );
 
-            new_fmt.i_codec = VLC_CODEC_U8;
+            /* (signed in a signed 8-bit file: no new track for a silence) */
+            new_fmt.i_codec = ( p_sys->p_es != NULL
+                             && p_sys->fmt.i_codec == VLC_CODEC_S8 )
+                            ? VLC_CODEC_S8 : VLC_CODEC_U8;
             /* (after the length, which has two bytes) */
             new_fmt.audio.i_rate = fix_voc_sr( 1000000L / (256L - buf[2]) );
             new_fmt.audio.i_bytes_per_frame = 1;
@@ -515,7 +518,9 @@ static int Demux( demux_t *p_demux )
         if( p_block == NULL )
             return VLC_ENOMEM;
 
-        memset( p_block->p_buffer, 0x80, i_read_frames ); /* silence in U8 */
+        memset( p_block->p_buffer,
+                p_sys->fmt.i_codec == VLC_CODEC_S8 ? 0 : 0x80, /* silence */
+                i_read_frames );
         p_sys->i_silence_countdown -= i_read_frames;
     }
 

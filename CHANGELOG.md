@@ -47,6 +47,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Fixed
 
+- **A redirect with a large body is followed:** when a server's redirect answer was larger than the request's size limit (2 MiB, or 64 KiB for a range), the redirect itself was returned instead of its destination.
 - **At a faster or slower speed the sound is no longer late** (discussion #413): from the start of a file and
   after every jump it came about 30 ms after the picture at 1.5x and 20 ms at 2x, and up to 34 ms after a change
   of speed. VLC 4's time-stretch filter dated its sound by the newest it had taken in, two blocks after the

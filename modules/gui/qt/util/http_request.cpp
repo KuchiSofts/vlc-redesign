@@ -876,12 +876,16 @@ HttpResponse performHop(const HttpRequest& request, RequestState& state, const Q
     long status = 0;
     curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
     response.status = static_cast<int>(status);
-    if (code == CURLE_OK && isRedirect(response.status))
+    if (isRedirect(response.status)
+        && (code == CURLE_OK || (code == CURLE_WRITE_ERROR && transfer.overflow)))
     {
-        // where to (perform() decides); its body is no answer
+        // where to (perform() decides); its body is no answer (also when it
+        // was larger than maxBytes: the redirect still goes where it says)
         char* target = nullptr;
         if (curl_easy_getinfo(curl, CURLINFO_REDIRECT_URL, &target) == CURLE_OK && target)
             *location = QUrl::fromEncoded(QByteArray(target));
+        else if (const QByteArray header = response.header("Location"); !header.isEmpty())
+            *location = QUrl::fromEncoded(header);
         response.body.clear();
     }
     curl_slist_free_all(headers);

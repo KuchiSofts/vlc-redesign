@@ -65,7 +65,8 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/echo":
                 self.echo(body)
             elif path == "/redirect":
-                self.send(int(q.get("code", "302")), b"moved", [("Location", q.get("to", "/echo"))])
+                body = b"A" * int(q["bytes"]) if "bytes" in q else b"moved"
+                self.send(int(q.get("code", "302")), body, [("Location", q.get("to", "/echo"))])
             elif path == "/file":
                 size = int(q.get("bytes", "0"))
                 start, end, code, extra = 0, size - 1, 200, [("Accept-Ranges", "bytes")]

@@ -270,6 +270,14 @@ static void testRedirects(const Servers &s)
     for (const char *name : secrets)
         CHECK(received(echo, name));
 
+    // a redirect whose body is larger than maxBytes still follows
+    HttpRequest large = secretRequest(QUrl(redirectTo(s, s.first, "302", QStringLiteral("/echo"))
+                                           + QStringLiteral("&bytes=70000")));
+    large.maxBytes = 65536;
+    r = httpRequestSync(large);
+    echo = echoOf(r);
+    CHECK(r.error.isEmpty() && r.status == 200 && echo.value(QLatin1String("path")).toString() == QLatin1String("/echo"));
+
     // another host and port, the same host on another port: none of them
     for (const QString &target : { s.url(s.second, "/echo", "127.0.0.2"), s.url(s.third, "/echo") })
         for (const char *code : { "301", "302", "303", "307", "308" })

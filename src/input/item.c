@@ -309,15 +309,10 @@ void input_item_SetURI( input_item_t *p_i, const char *psz_uri )
             psz_filename--;
         if( psz_filename - p_i->psz_uri >= 3 && !strncmp( psz_filename - 3, "://", 3 ) )
         {
-            const char *psz_at = strrchr( psz_filename, '@' );
-            /* one behind a "?a=" is part of the query, and so is one behind
-             * a '?' or a '#' before which no password began (no ':', as the
-             * log reads an address): the last before it */
-            if( psz_at != NULL && psz_at > psz_end
-             && ( memchr( psz_end, '=', psz_at - psz_end ) != NULL
-               || memchr( psz_filename, ':', psz_end - psz_filename ) == NULL ) )
-                for( psz_at = psz_end; psz_at != NULL && *psz_at != '@'; )
-                    psz_at = psz_at > psz_filename ? psz_at - 1 : NULL;
+            /* (an '@' can belong to the login, to a password that holds a
+             * '?' or a '#', or to the query: judged in one place, as the log
+             * is cleaned) */
+            const char *psz_at = vlc_UriLoginEnd( psz_filename );
             if( psz_at != NULL )
             {
                 psz_filename = psz_at + 1;
@@ -330,14 +325,18 @@ void input_item_SetURI( input_item_t *p_i, const char *psz_uri )
         /* Make the name more readable */
         if( p_i->psz_name )
         {
+            /* (http://host/live/token=abc: the last part of a web address can
+             * hold a secret by its name. Only in a web address, and only in
+             * a name with a '=': a film's file named "The Secret: ..." keeps
+             * its name. Before the name is decoded, where a %20 or a %26
+             * still belongs to the value, and once more after it for a "%3D") */
+            const bool b_web = !strncmp( p_i->psz_uri, "http://", 7 )
+                            || !strncmp( p_i->psz_uri, "https://", 8 );
+            if( b_web && strchr( p_i->psz_name, '=' ) != NULL )
+                vlc_HideNamedSecrets( p_i->psz_name );
             vlc_uri_decode( p_i->psz_name );
             EnsureUTF8( p_i->psz_name );
-            /* (http://host/live/token=abc: the last part of a web address can
-             * hold a secret by its name. Only where there is a '=', and only
-             * there: a film's file named "The Secret: ..." keeps its name) */
-            if( strchr( p_i->psz_name, '=' ) != NULL
-             && ( !strncasecmp( p_i->psz_uri, "http://", 7 )
-               || !strncasecmp( p_i->psz_uri, "https://", 8 ) ) )
+            if( b_web && strchr( p_i->psz_name, '=' ) != NULL )
                 vlc_HideNamedSecrets( p_i->psz_name );
         }
     }

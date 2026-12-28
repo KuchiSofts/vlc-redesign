@@ -96,9 +96,10 @@ jobs:
             -v "$PWD:/work" vlc-redesign-linux:qt68 sh -c '
               set -eu
               export LD_LIBRARY_PATH="/work/build-m0/deps/lib:${LD_LIBRARY_PATH:-}"
-              make -C /work/build-qt68/linux/test test_src_video_output_spu
+              make -C /work/build-qt68/linux/test test_src_video_output_spu test_src_input_name_from_uri
               cd /work/build-qt68/linux/test
-              ./test_src_video_output_spu'
+              ./test_src_video_output_spu
+              ./test_src_input_name_from_uri'
 
       # The Rust library of the package (redesign-bytes) as it is built for
       # this runner's processor, in a program of its own: the unit and fuzz

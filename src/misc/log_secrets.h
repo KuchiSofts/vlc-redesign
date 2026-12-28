@@ -26,4 +26,12 @@ void vlc_LogHideSecrets(char *msg);
  */
 void vlc_HideNamedSecrets(char *text);
 
+/**
+ * Where the login of an address ends, by the rule the log is cleaned with.
+ *
+ * \param host what follows the "://" of an address, to its end
+ * \return the '@' before the host, or NULL when the address has no login
+ */
+const char *vlc_UriLoginEnd(const char *host);
+
 #endif

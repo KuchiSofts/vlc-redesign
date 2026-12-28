@@ -93,17 +93,18 @@ static bool IsDottedHost(const char *text, const char *end)
     return dot && text < end && IsOneOf(*text, "/\\:");
 }
 
-/* The login before the host: all up to the last '@' of the authority. Text
+/* Where the login before the host ends: the last '@' of the authority. Text
  * after a colon that is no port is a password with a character an address
- * can't hold, typed as it is or decoded: up to the last '@' of the line then.
- * Returns where the host starts, which may be past the end of the word. */
-static char *HideLogin(char *host, char *end, char *last_at, bool scheme, bool unc)
+ * can't hold, typed as it is or decoded: the last '@' of the line then.
+ * NULL when there is no login. */
+static const char *LoginEnd(const char *host, const char *end, const char *last_at,
+                            bool scheme, bool unc)
 {
-    char *at = NULL, *colon = NULL;
-    char *p = host;
+    const char *at = NULL, *colon = NULL;
+    const char *p = host;
     /* C:\ */
     if (!scheme && !unc && end - p > 2 && IsLetter(*p) && p[1] == ':' && p[2] == '\\')
-        return host;
+        return NULL;
     if (p < end && *p == '[')
     {
         while (p < end && !IsOneOf(*p, "]@/?#"))
@@ -129,9 +130,24 @@ static char *HideLogin(char *host, char *end, char *last_at, bool scheme, bool u
           && (unc || !port || !IsPort(colon + 1, p)))
         at = last_at;
     else
+        return NULL;
+    return at;
+}
+
+/* Crosses the login out. Returns where the host starts, which may be past the
+ * end of the word. */
+static char *HideLogin(char *host, char *end, char *last_at, bool scheme, bool unc)
+{
+    const char *at = LoginEnd(host, end, last_at, scheme, unc);
+    if (at == NULL)
         return host;
     CrossOut(host, at);
-    return at + 1;
+    return host + (at - host) + 1;
+}
+
+const char *vlc_UriLoginEnd(const char *host)
+{
+    return LoginEnd(host, host + strlen(host), strrchr(host, '@'), true, false);
 }
 
 /* A part of a path that looks made by a program, its file extension aside

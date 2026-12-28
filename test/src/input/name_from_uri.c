@@ -55,22 +55,39 @@ int main(void)
           "The Secret: a film.mkv");
     named("file:///tmp/monkey=1.mkv", "monkey=1.mkv");
 
-    /* a host alone: without its login, whatever the password holds */
+    /* a host alone: without its login. An '@' can end the login, belong to a
+     * password that holds a '?' or a '#', or to the query: read by the rule
+     * the log is cleaned with (misc/log_secrets.c) */
     named("http://example.com", "example.com");
     named("http://tester:made-up@example.com", "example.com");
     named("http://tester:made@up@example.com", "example.com");
     named("http://tester:1234?uppw@example.com", "example.com");
     named("http://tester:1234#uppw@example.com", "example.com");
     named("http://tester:made-up@example.com?mail=a@b", "example.com");
+    named("http://tester:made-up@example.com?x@y", "example.com");
+    named("http://tester:pw?a=b@example.com", "example.com");
+    named("http://tester:1234#a=b@example.com", "example.com");
 
     /* an '@' of the query or of the fragment is no login */
     named("http://example.com?mail=a@b", "example.com");
     named("http://example.com?x@y", "example.com");
     named("http://example.com#x@y", "example.com");
+    named("http://[::1]?x@y", "[::1]");
+    named("http://example.com:8080?mail=a@b", "example.com:8080");
+    /* (digits, then a '?' with an '@' behind it and no '=' between: a port
+     * or the start of a password. Read as a password: none is ever shown) */
+    named("http://example.com:8080?x@y", "y");
 
-    /* a secret given by name in the last part of a web address */
+    /* a secret given by name in the last part of a web address: its value
+     * with encoded characters or without, its '=' encoded or not */
     named("http://example.com/live/password=made-up", "password=*");
     named("https://example.com/live/get;token=made-up&n=1", "get;token=*&n=1");
+    named("http://example.com/live/passphrase=made%20up%20words", "passphrase=*");
+    named("http://example.com/live/password=made%26up", "password=*");
+    named("http://example.com/live/password%3Dmade-up", "password=*");
+    /* (known limit, in a web address only: a word of the list at the end of
+     * another word is hidden as well) */
+    named("http://example.com/films/monkey=1.mkv", "monkey=*");
 
     return 0;
 }

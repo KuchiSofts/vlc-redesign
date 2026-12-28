@@ -544,8 +544,20 @@ int vlc_rename (const char *oldpath, const char *newpath)
          * missing (it was removed first, and a PC that stopped right there
          * was left without the file). One that another program holds open
          * cannot be replaced like that: it is removed first, as before. */
-        if (!MoveFileExW (wold, wnew, MOVEFILE_REPLACE_EXISTING))
+        if (!MoveFileExW (wold, wnew, MOVEFILE_REPLACE_EXISTING
+                                    | MOVEFILE_COPY_ALLOWED))
         {
+            /* (access denied: the destination is held open. Any other
+             * failure, such as a source that another program holds, would
+             * fail again after the removal: the destination is left.
+             * Copy allowed, as in the C library's rename: without it a
+             * destination on another drive answers "not the same device") */
+            const DWORD error = GetLastError ();
+            if (error != ERROR_ACCESS_DENIED)
+            {
+                win32_errno (error);
+                goto out;
+            }
             if (_wremove (wnew))
             {
                 errno = EACCES; /* restore errno */

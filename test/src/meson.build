@@ -398,6 +398,13 @@ vlc_tests += {
 }
 
 vlc_tests += {
+    'name' : 'test_src_misc_html_color',
+    'sources' : files('misc/html_color.c'),
+    'suite' : ['src', 'test_src'],
+    'link_with' : [libvlccore],
+}
+
+vlc_tests += {
     'name' : 'test_src_input_decoder',
     'sources' : files(
         'input/decoder/input_decoder.c',

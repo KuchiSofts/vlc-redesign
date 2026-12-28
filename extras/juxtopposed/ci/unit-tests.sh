@@ -158,6 +158,11 @@ g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC -Drestrict=__restrict__ -I. -Iinclud
     $(pkg-config --libs Qt6Qml) -o "$out/duration/test"
 "$out/duration/test"
 
+echo "== the color a subtitle names (a part of rgb() over 255 is 255, not a bit of the part beside it)"
+gcc -std=gnu11 -D_GNU_SOURCE -O1 -Wall -Wextra $san -D__LIBVLC__ -Iinclude \
+    test/src/misc/html_color.c src/misc/text_style.c -o "$out/html-color"
+"$out/html-color"
+
 echo "== Cover tracks (a song's picture kept as a video track is its cover, not a video)"
 g++ -std=c++17 -O1 -Wall -Wextra $san -I. extras/juxtopposed/cover-track.cpp -o "$out/cover-track"
 "$out/cover-track"

@@ -505,12 +505,16 @@ unsigned int vlc_html_color( const char *psz_value, bool* ok )
     if( !b_ret && psz_hex == psz_value &&
         !strncmp( "rgb", psz_value, 3 ) )
     {
-        unsigned r = 0, g = 0, b = 0, a = 0xFF; /* (read below when the text is not a color) */
+        int r = 0, g = 0, b = 0, a = 0xFF; /* (read below when the text is not a color) */
         if( psz_value[3] == 'a' )
-            b_ret = (sscanf( psz_value, "rgba(%3u,%3u,%3u,%3u)", &r, &g, &b, &a ) == 4);
+            b_ret = (sscanf( psz_value, "rgba(%3d,%3d,%3d,%3d)", &r, &g, &b, &a ) == 4);
         else
-            b_ret = (sscanf( psz_value, "rgb(%3u,%3u,%3u)", &r, &g, &b ) == 3);
-        color = (a << 24) | (r << 16) | (g << 8) | b;
+            b_ret = (sscanf( psz_value, "rgb(%3d,%3d,%3d)", &r, &g, &b ) == 3);
+        /* VLC Redesign: a part out of range is the nearest one in range, as
+         * CSS reads it. Shifted as it came, a 256 went into the part beside
+         * it: rgb(256,0,0) was black and rgba(0,0,0,256) invisible */
+        color = ((unsigned)VLC_CLIP( a, 0, 255 ) << 24) | ((unsigned)VLC_CLIP( r, 0, 255 ) << 16)
+              | ((unsigned)VLC_CLIP( g, 0, 255 ) << 8) | (unsigned)VLC_CLIP( b, 0, 255 );
     }
 
     if( !b_ret && psz_hex == psz_value )

@@ -457,6 +457,7 @@ Widgets.RedesignDialog {
             y: headerInput.topPadding
             width: parent.width
             visible: headerInput.length === 0 && !headerInput.activeFocus
+            textFormat: Text.PlainText
             text: headerInput.placeholderText
             color: VLCStyle.redesign.color(VLCStyle.redesign.textDisabled, "#929291")
             font: headerInput.font
@@ -932,6 +933,7 @@ Widgets.RedesignDialog {
                         y: passwordField.topPadding
                         width: passwordField.width - passwordField.leftPadding - passwordField.rightPadding
                         visible: passwordField.length === 0 && passwordField.preeditText === ""
+                        textFormat: Text.PlainText
                         text: passwordField.placeholderText
                         color: passwordField.placeholderTextColor
                         font: passwordField.font

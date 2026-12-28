@@ -17,11 +17,37 @@ import sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'modules', 'gui', 'qt')
 # a text: that names one of these shows data from outside the app
 OUTSIDE = re.compile(r'\b(model\.|modelData|title|name|artist|album|programme|program|channel|description|subtitle|'
-                     r'display|label|mrl|url|lang|genre|showName|show|provider|source|summary|text)\w*', re.I)
+                     r'display|label|mrl|url|lang|genre|showName|show|provider|source|summary|text|'
+                     r'value|version|author|status|folder|error)\w*'
+                     # (and the end of a longer name: folderName, latestVersion, errorText)
+                     r'|[a-z0-9](Name|Title|Text|Version|Url|Mrl|Path|Summary|Status|Value|Author|Error)\b', re.I)
+# what stands for the body of a JavaScript  text: { ... }  in an item's own lines
+SCRIPT = '<script>'
+STRING = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'')
+
+
+def own_lines(raw):
+    """an item's own lines (its children left out), and the body of its own JavaScript  text: { ... }"""
+    own, script, depth, start, opened, is_text = [], '', 0, 0, 0, False
+    for i, c in enumerate(raw):
+        if c == '{':
+            if depth == 0:
+                own.append(raw[start:i])
+                opened, is_text = i, re.search(r'(^|\n)[ \t]*text:[ \t]*$', raw[:i]) is not None
+            depth += 1
+        elif c == '}' and depth:
+            depth -= 1
+            if depth == 0:
+                if is_text:
+                    script = raw[opened + 1:i]
+                    own.append(SCRIPT)
+                start = i + 1
+    own.append(raw[start:])
+    return ''.join(own), script
 
 
 def blocks(src):
-    """(line, own lines) of every Text { ... } (its children's lines left out)"""
+    """(line, own lines, the body of a JavaScript text:) of every Text { ... }"""
     for m in re.finditer(r'(^|[\s:])(Text|T\.Label|Controls\.Label|Label)\s*\{', src):
         depth, i = 1, m.end()
         while i < len(src) and depth:
@@ -30,13 +56,7 @@ def blocks(src):
             elif src[i] == '}':
                 depth -= 1
             i += 1
-        own = src[m.end():i]
-        while True:
-            inner = re.sub(r'\{[^{}]*\}', '', own)
-            if inner == own:
-                break
-            own = inner
-        yield src.count('\n', 0, m.start()) + 1, own
+        yield (src.count('\n', 0, m.start()) + 1,) + own_lines(src[m.end():i - 1])
 
 
 TEXT_ROOT = re.compile(r'^\s*(Text|T\.Label|Controls\.Label|Label|T\.TextArea|TextEdit)\s*\{', re.M)
@@ -58,7 +78,38 @@ def root_type(src):
     return m.group(1) if m and first and m.start() == first.start() else None
 
 
+def flagged(src):
+    """(line, text expression) of every Text of src that shows outside data with no textFormat"""
+    for line, own, script in blocks(src):
+        tm = re.search(r'(?m)^\s*text:\s*(.+)$', own)
+        if not tm or 'textFormat' in own:
+            continue
+        expr = tm.group(1).strip()
+        if expr.startswith(('qsTr(', '"', "'", 'I18n')) and '+' not in expr and '.arg(' not in expr:
+            continue
+        # (a JavaScript body: what it names outside its fixed strings, on one line)
+        if expr == SCRIPT:
+            expr = ' '.join(STRING.sub('""', script).split())
+        if OUTSIDE.search(expr):
+            yield line, expr
+
+
+# (QML, how many of its Text items must be reported): the check checked, at every run
+SAMPLES = (
+    ('Text {\n text: model.title\n}', 1),
+    ('Text {\n text:\n  model.title\n}', 1),
+    ('Text {\n text: folderButton.folderName\n}', 1),
+    ('Text {\n text: {\n  if (a)\n   return qsTr("Play")\n  return row.value\n }\n}', 1),
+    ('Text {\n text: {\n  return a ? qsTr("Name") : qsTr("Title")\n }\n}', 0),
+    ('Text {\n textFormat: Text.PlainText\n text: {\n  return row.value\n }\n}', 0),
+    ('Text {\n text: qsTr("Fixed")\n Rectangle {\n  property string s: {\n   return model.title\n  }\n }\n}', 0),
+    ('Text {\n text: qsTr("Fixed")\n T.ToolTip.text: model.title\n}', 0),
+)
+
+
 def main():
+    for qml, count in SAMPLES:
+        assert len(list(flagged(qml))) == count, 'the check itself is wrong on: ' + qml
     found = []
     for folder, _, names in os.walk(ROOT):
         for name in sorted(names):
@@ -72,15 +123,8 @@ def main():
             kind = root_type(src)
             if kind and name not in ROOT_ALLOWED and not re.search(r'(?m)^ {4}textFormat:', src):
                 found.append('%s  a %s component with no textFormat of its own' % (os.path.relpath(path, ROOT), kind))
-            for line, own in blocks(src):
-                tm = re.search(r'(?m)^\s*text:\s*(.+)$', own)
-                if not tm or 'textFormat' in own:
-                    continue
-                expr = tm.group(1).strip()
-                if expr.startswith(('qsTr(', '"', "'", 'I18n')) and '+' not in expr and '.arg(' not in expr:
-                    continue
-                if OUTSIDE.search(expr):
-                    found.append('%s:%d  text: %s' % (os.path.relpath(path, ROOT), line, expr[:90]))
+            for line, expr in flagged(src):
+                found.append('%s:%d  text: %s' % (os.path.relpath(path, ROOT), line, expr[:90]))
     for f in found:
         print(f)
     if found:

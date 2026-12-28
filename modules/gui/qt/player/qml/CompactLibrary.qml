@@ -1081,6 +1081,7 @@ FocusScope {
                 Text {
                     anchors.fill: parent
                     visible: searchField.text.length === 0 && searchField.preeditText.length === 0
+                    textFormat: Text.PlainText
                     text: searchField.placeholderText
                     color: searchField.placeholderTextColor
                     font: searchField.font

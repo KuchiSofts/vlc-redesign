@@ -200,6 +200,7 @@ Controls.Popup {
             width: parent.width - VLCStyle.dp(32, VLCStyle.scale)
             height: visible ? VLCStyle.dp(56, VLCStyle.scale) : 0
             x: VLCStyle.dp(16, VLCStyle.scale)
+            textFormat: Text.PlainText
             text: root.switchError || root.profileModel.lastError
             color: VLCStyle.redesign.color("#e4a580", "#c62828")
             wrapMode: Text.WordWrap

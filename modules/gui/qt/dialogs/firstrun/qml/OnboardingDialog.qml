@@ -288,6 +288,7 @@ Controls.Popup {
                 y: 628
                 width: parent.width - 124
                 visible: controller.error !== ""
+                textFormat: Text.PlainText
                 text: controller.error
                 color: VLCStyle.redesign.color("#e57373", "#c62828")
                 wrapMode: Text.WordWrap

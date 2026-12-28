@@ -468,6 +468,7 @@ T.Pane {
                     Widgets.RedesignWindowBorder { }
                 }
                 contentItem: Text {
+                    textFormat: Text.PlainText
                     text: root.volumeText(Player.volume)
                     color: VLCStyle.redesign.color("#969696", "#4d4d4d")
                     font.family: VLCStyle.redesign.fontFamily

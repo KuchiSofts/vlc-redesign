@@ -243,6 +243,7 @@ T.Popup {
                 Text {
                     Layout.fillWidth: true
                     visible: root.currentTab === 0 && !audioBridge.activeAudio
+                    textFormat: Text.PlainText
                     text: audioBridge.lastError || qsTr("Play audio to preview and edit audio effects.")
                     color: root.c(VLCStyle.redesign.textSecondary)
                     font.family: VLCStyle.redesign.fontFamily
@@ -265,6 +266,7 @@ T.Popup {
                 Text {
                     Layout.fillWidth: true
                     visible: root.currentTab === 1 && !videoEffects.activeVideo
+                    textFormat: Text.PlainText
                     text: videoEffects.lastError || qsTr("Play video to preview and edit effects.")
                     color: root.c(VLCStyle.redesign.textSecondary)
                     font.family: VLCStyle.redesign.fontFamily
@@ -311,6 +313,7 @@ T.Popup {
             visible: !!root.profileError
                      || (root.currentTab === 0 ? audioBridge.lastError.length > 0 && audioBridge.transactionActive
                                                : videoEffects.lastError.length > 0 && videoEffects.transactionActive)
+            textFormat: Text.PlainText
             text: root.profileError || (root.currentTab === 0 ? audioBridge.lastError : videoEffects.lastError)
             color: VLCStyle.redesign.color("#FF8989", "#B3261E")
             font.family: VLCStyle.redesign.fontFamily

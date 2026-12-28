@@ -917,6 +917,7 @@ Dialog {
             anchors.right: discardButton.visible ? discardButton.left : parent.right
             anchors.rightMargin: root.px(16)
             anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
             text: errorBar.message
             wrapMode: Text.WordWrap
             maximumLineCount: 3

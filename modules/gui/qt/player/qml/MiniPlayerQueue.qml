@@ -98,6 +98,7 @@ Item {
         width: root._mirrored ? parent.width - VLCStyle.dp(37, VLCStyle.scale) - x
                               : tools.x - x - VLCStyle.dp(12, VLCStyle.scale)
         height: VLCStyle.dp(24, VLCStyle.scale)
+        textFormat: Text.PlainText
         text: {
             const count = queueModel.count
             if (count === 0)

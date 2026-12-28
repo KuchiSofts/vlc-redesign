@@ -64,6 +64,7 @@ Controls.Popup {
                 anchors.rightMargin: root.px(16 + 24 + 10)
                 height: parent.height
                 horizontalAlignment: Text.AlignLeft
+                textFormat: Text.PlainText
                 text: root.selectedText
                 color: root.c("#8F8F8F", "#2e2e2e")
                 font.family: VLCStyle.redesign.fontFamily

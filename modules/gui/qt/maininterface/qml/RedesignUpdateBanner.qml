@@ -95,6 +95,7 @@ Rectangle {
                 font.family: VLCStyle.redesign.fontFamily
                 font.pixelSize: VLCStyle.dp(15, VLCStyle.scale)
                 font.weight: Font.Medium
+                textFormat: Text.PlainText
                 text: {
                     switch (root.state) {
                     case RedesignUpdater.Checking: return qsTr("Checking for updates…")
@@ -147,6 +148,7 @@ Rectangle {
             font.family: VLCStyle.redesign.fontFamily
             font.pixelSize: VLCStyle.dp(13, VLCStyle.scale)
             lineHeight: 1.25
+            textFormat: Text.PlainText
             text: {
                 switch (root.state) {
                 case RedesignUpdater.Available:

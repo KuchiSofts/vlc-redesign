@@ -464,6 +464,7 @@ FocusScope{
                         anchors.baseline: parent.top
                         anchors.baselineOffset: VLCStyle.redesign.textBaseline(
                             Math.round((parent.height - Math.round(1.2109375 * font.pixelSize)) / 2), font.pixelSize)
+                        textFormat: Text.PlainText
                         text: folderButton.folderName
                         color: VLCStyle.redesign.color(VLCStyle.redesign.textMuted, "#2e2e2e")
                         font.family: VLCStyle.redesign.fontFamily

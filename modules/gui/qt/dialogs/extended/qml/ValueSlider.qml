@@ -79,6 +79,7 @@ ColumnLayout {
             anchors.right: trailingLoader.active ? trailingLoader.left : parent.right
             anchors.rightMargin: trailingLoader.active ? root.px(10) : 0
             anchors.baseline: nameText.baseline
+            textFormat: Text.PlainText
             text: root.formatted(root.modelValue)
             color: root.c("#6B6B6B")
             font.family: VLCStyle.redesign.fontFamily

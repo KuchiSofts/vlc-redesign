@@ -266,6 +266,7 @@ T.Popup {
                                 Text {
                                     id: platformText
                                     anchors.centerIn: parent
+                                    textFormat: Text.PlainText
                                     text: RedesignUpdater.platformName
                                     color: root.textPrimary
                                     font.family: VLCStyle.redesign.fontFamily
@@ -283,6 +284,7 @@ T.Popup {
                             Layout.fillWidth: true
                             elide: Text.ElideRight
                             horizontalAlignment: Text.AlignLeft
+                            textFormat: Text.PlainText
                             text: qsTr("Version %1 · based on VLC %2").arg(RedesignUpdater.currentVersion).arg(AboutModel.version.split(" ")[0])
                             color: root.textMuted
                             font.family: VLCStyle.redesign.fontFamily
@@ -305,6 +307,7 @@ T.Popup {
                             color: RedesignUpdater.state === RedesignUpdater.Failed ? "#e15033" : VLCStyle.redesign.accent
                             font.family: VLCStyle.redesign.fontFamily
                             font.pixelSize: VLCStyle.dp(13, VLCStyle.scale)
+                            textFormat: Text.PlainText
                             text: {
                                 switch (RedesignUpdater.state) {
                                 case RedesignUpdater.Checking: return qsTr("Checking for updates…")

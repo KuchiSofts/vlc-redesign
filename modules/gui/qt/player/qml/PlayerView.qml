@@ -1344,6 +1344,7 @@ FocusScope {
                 objectName: "castTitle"
                 Layout.alignment: Qt.AlignHCenter
                 Layout.maximumWidth: rootPlayer.width - VLCStyle.dp(96, VLCStyle.scale)
+                textFormat: Text.PlainText
                 text: Player.rendererManager.castStatus === RendererManager.CastFailed
                       ? qsTr("Not playing on %1").arg(Player.rendererManager.rendererName)
                       : Player.rendererManager.castStatus === RendererManager.CastConnecting
@@ -1391,6 +1392,7 @@ FocusScope {
                 visible: rootPlayer._castTrouble
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
                 text: Player.rendererManager.castStatus === RendererManager.CastFailed
                       ? Player.rendererManager.castMessage
                       : qsTr("Windows Firewall doesn't let %1 connect to this computer to read the media.")
@@ -1474,6 +1476,7 @@ FocusScope {
             }
             Text {
                 Layout.fillWidth: true
+                textFormat: Text.PlainText
                 text: Player.rendererManager.castStatus === RendererManager.CastConnecting
                       ? qsTr("Connecting to %1…").arg(Player.rendererManager.rendererName)
                       : qsTr("Also on %1").arg(Player.rendererManager.rendererName)

@@ -224,6 +224,7 @@ RedesignIconButton {
                 visible: devices.count === 0
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignLeft
+                textFormat: Text.PlainText
                 text: root.manager.status === RendererManager.RUNNING && !popup.searchedLong
                       ? qsTr("Looking for TVs and Chromecasts on your network…")
                       : qsTr("No device found. Turn your TV or Chromecast on, on the same network as this computer.")

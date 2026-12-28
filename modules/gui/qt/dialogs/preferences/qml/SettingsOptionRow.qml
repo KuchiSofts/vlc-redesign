@@ -446,6 +446,7 @@ Item {
                     anchors.baseline: parent.verticalCenter
                     anchors.baselineOffset: VLCStyle.redesign.centeredBaseline(font.pixelSize)
                     width: root.px(44)
+                    textFormat: Text.PlainText
                     text: root.editorKind === "percent" ? Math.round(100 * Number(root.settingValue)) + "%"
                           : root.settingType === "integer" ? String(root.settingValue)
                           : Number(root.settingValue).toFixed(2)

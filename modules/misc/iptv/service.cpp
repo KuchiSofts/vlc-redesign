@@ -338,12 +338,15 @@ bool usesOwnGuides(const SourceConfig& s)
 // A playlist naming this guide (the one of its server, written next to it)
 QByteArray m3uNamingGuide(const QByteArray& m3u, const QString& guideUrl)
 {
-    const qsizetype end = m3u.indexOf('\n');
-    const QByteArray first = (end < 0 ? m3u : m3u.left(end)).trimmed();
+    QByteArray body = m3u;
+    if (body.startsWith("\xEF\xBB\xBF"))
+        body.remove(0, 3);
+    const qsizetype end = body.indexOf('\n');
+    const QByteArray first = (end < 0 ? body : body.left(end)).trimmed();
     const QByteArray header = "#EXTM3U url-tvg=\"" + guideUrl.toUtf8() + "\"";
     if (!first.startsWith("#EXTM3U"))
-        return header + '\n' + m3u;
-    return header + (end < 0 ? QByteArray() : m3u.mid(end));
+        return header + '\n' + body;
+    return header + (end < 0 ? QByteArray() : body.mid(end));
 }
 
 QString replyError(const HttpReply& reply)

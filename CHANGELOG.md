@@ -47,6 +47,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Fixed
 
+- **A Live TV playlist with a UTF-8 BOM no longer adds a bogus channel:** the byte-order mark is skipped before the playlist header, so the real channels keep their names and numbers.
 - **At a faster or slower speed the sound is no longer late** (discussion #413): from the start of a file and
   after every jump it came about 30 ms after the picture at 1.5x and 20 ms at 2x, and up to 34 ms after a change
   of speed. VLC 4's time-stretch filter dated its sound by the newest it had taken in, two blocks after the

@@ -2818,6 +2818,33 @@ void testListSealed(const QString& dir)
 }
 #endif
 
+void testTvheadendBom(const QString& dir, bool bom)
+{
+    const qint64 now = QDateTime::currentSecsSinceEpoch();
+    FakeHost host;
+    QByteArray playlist = "#EXTM3U\n#EXTINF:-1,One\nhttp://tv.example:9981/stream/channelnumber/1\n";
+    if (bom)
+        playlist.prepend("\xEF\xBB\xBF");
+    const QByteArray guide = "<tv><channel id=\"One\"><display-name>One</display-name></channel>"
+                             "<programme channel=\"One\" start=\"" + xmltvTime(now - 600) + "\" stop=\""
+                             + xmltvTime(now + 3600) + "\"><title>T</title></programme></tv>";
+    host.onCall = [&](const HttpCall& c) {
+        if (c.url.contains(QLatin1String("/playlist/channels.m3u")))
+            return HttpReply { 200, playlist, {} };
+        if (c.url.contains(QLatin1String("/xmltv/channels")))
+            return HttpReply { 200, guide, {} };
+        return HttpReply {};
+    };
+    Tv tv(host, dir);
+    const QString id = tv.add({ { QStringLiteral("kind"), QStringLiteral("tvheadend") },
+                                { QStringLiteral("server"), QStringLiteral("http://tv.example:9981") } });
+    CHECK(!id.isEmpty());
+    CHECK(waitFor([&]() { return !tv.status(id).value(QLatin1String("busy")).toBool(); }));
+    const QJsonArray list = tv.channels();
+    CHECK(list.size() == 1);
+    CHECK(list.at(0).toObject().value(QLatin1String("name")).toString() == QLatin1String("One"));
+}
+
 int main(int argc, char** argv)
 {
     const QString fixtures = argc > 1 ? QString::fromLocal8Bit(argv[1]) : QStringLiteral("extras/juxtopposed/fixtures");
@@ -2845,6 +2872,8 @@ int main(int argc, char** argv)
     testDiscover(root + QStringLiteral("/discover"));
     testNoAnswer(root + QStringLiteral("/noanswer"));
     testKeystore(root + QStringLiteral("/keystore"));
+    testTvheadendBom(root + QStringLiteral("/bom"), true);
+    testTvheadendBom(root + QStringLiteral("/nobom"), false);
     testNoSecretKept(root + QStringLiteral("/nosecret"), fixtures);
     testOldKeptCleaned(root + QStringLiteral("/oldkept"));
     testGuidesToKeystore(root + QStringLiteral("/guidestokeystore"));

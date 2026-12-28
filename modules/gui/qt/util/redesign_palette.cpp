@@ -1170,6 +1170,7 @@ QString withProperty(const QString &text, const QString &property, const QString
     // wins, as in parse()
     qsizetype blockOpen = -1;
     qsizetype blockClose = -1;
+    qsizetype shared = -1;
     QList<QString> media;
     qsizetype from = 0;
     for (qsizetype i = 0; i < plain.size(); ++i)
@@ -1206,6 +1207,8 @@ QString withProperty(const QString &text, const QString &property, const QString
                 of = QStringLiteral("light");
             else
                 root = false;
+            if (root && of.isEmpty())
+                shared = i;
             if (root && of == scheme)
             {
                 blockOpen = i;
@@ -1216,6 +1219,11 @@ QString withProperty(const QString &text, const QString &property, const QString
             from = close + 1;
         }
     }
+    // A top-level :root after the scheme's block shadows it (parse(): the
+    // last block wins); a scheme edit cannot change that shared block without
+    // changing the other scheme, so a new block is added at the end
+    if (!scheme.isEmpty() && shared > blockOpen)
+        blockOpen = -1;
 
     QString source = text;
     if (blockOpen < 0)

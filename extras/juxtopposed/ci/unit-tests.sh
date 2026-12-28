@@ -113,6 +113,12 @@ g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC -I. $(pkg-config --cflags Qt6Gui) \
     $(pkg-config --libs Qt6Gui) -o "$out/theme-logo"
 "$out/theme-logo"
 
+echo "== A theme property edit (the block that wins in parse is changed)"
+g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC -I. $(pkg-config --cflags Qt6Gui) \
+    extras/juxtopposed/theme-property.cpp modules/gui/qt/util/redesign_palette.cpp \
+    $(pkg-config --libs Qt6Gui) -o "$out/theme-property"
+"$out/theme-property"
+
 echo "== .lrc lyrics beside a song (the times, the offset, the encodings, the form the player reads, the file)"
 g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC -I. $(pkg-config --cflags Qt6Core) \
     extras/juxtopposed/lrc-parser.cpp modules/gui/qt/player/lrc_parser.cpp \

@@ -1991,14 +1991,40 @@ QString withoutAds(const QString &text)
     // blocks: the ad stayed at the start of a one-line subtitle. One that
     // is nothing but the ad comes out empty, which its caller refuses.)
     static const QRegularExpression blankRe(QStringLiteral(R"(\r?\n[ \t]*\r?\n)"));
-    if (!text.contains(QLatin1String("-->")))
+    const QLatin1String arrow("-->");
+    if (!text.contains(arrow))
         return text;
     const QStringList blocks = text.split(blankRe);
     QStringList kept;
+    bool removed = false;
     for (const QString &block : blocks)
-        if (!adRe().match(block).hasMatch())
+    {
+        // (a block of several subtitles is one whose lines were not told
+        // apart, a file with line ends of its own: all of it is kept, an ad
+        // in it would take the film's lines with it)
+        if (block.count(arrow) <= 1 && adRe().match(block).hasMatch())
+            removed = true;
+        else
             kept.append(block);
-    return kept.join(QStringLiteral("\n\n"));
+    }
+    // (nothing to take out: as it came, byte for byte)
+    return removed ? kept.join(QStringLiteral("\n\n")) : text;
+}
+
+QStringList onePerLanguage(const QStringList &languages)
+{
+    QStringList one;
+    QSet<QString> seen;
+    for (const QString &language : languages)
+    {
+        const QString base = language.section(QLatin1Char('-'), 0, 0);
+        if (!base.isEmpty() && !seen.contains(base))
+        {
+            seen.insert(base);
+            one.append(language);
+        }
+    }
+    return one;
 }
 
 bool isZipArchive(const QByteArray &data)

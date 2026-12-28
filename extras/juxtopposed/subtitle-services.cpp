@@ -1418,6 +1418,25 @@ static void testAds()
     CHECK(withoutAds(cue) == cue && withoutAds(cue + gap + cue) == cue + gap + cue);
     CHECK(withoutAds(ad).isEmpty());
     CHECK(withoutAds(QStringLiteral("See opensubtitles.org")) == QStringLiteral("See opensubtitles.org"));
+    // nothing to take out: byte for byte (its line ends too)
+    const QString windows = QString(cue + gap + cue).replace(QLatin1Char('\n'), QLatin1String("\r\n"));
+    CHECK(withoutAds(windows) == windows);
+    // line ends that do not tell the subtitles apart (old Mac ones, a
+    // Windows file converted twice): one block of several, kept whole
+    for (const char *lineEnd : { "\r", "\r\r\n" })
+    {
+        const QString odd = QString(ad + gap + cue + gap + cue).replace(QLatin1Char('\n'), QLatin1String(lineEnd));
+        CHECK(withoutAds(odd) == odd);
+    }
+    // a line of the film beside the ad's words in one subtitle goes with it
+    // (one subtitle: the ad is a subtitle of its own), the others stay
+    CHECK(withoutAds(cue + gap + ad + gap + cue) == cue + gap + cue);
+
+    // a service asked by the language alone: once for a language
+    CHECK(onePerLanguage({ QStringLiteral("pt-BR"), QStringLiteral("en"), QStringLiteral("pt"), QStringLiteral("zh-TW"),
+                           QStringLiteral("zh"), QStringLiteral("en"), QStringLiteral("he"), QString() })
+          == QStringList({ QStringLiteral("pt-BR"), QStringLiteral("en"), QStringLiteral("zh-TW"), QStringLiteral("he") }));
+    CHECK(onePerLanguage({}).isEmpty());
 }
 
 // ---------------------------------------------------------------------------

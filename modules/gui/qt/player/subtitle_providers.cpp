@@ -15,6 +15,7 @@
 #include "subtitle_cues_parser.hpp"
 
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QFileInfo>
 #include <QHash>
 #include <QJsonArray>
@@ -61,6 +62,11 @@ constexpr qsizetype maxPageBytes = 2 * 1024 * 1024;
 constexpr qsizetype maxUnpackedBytes = 16 * 1024 * 1024;
 // between two requests to the same service (they ask for one at a time)
 constexpr int requestGapMs = 600;
+// A service asked once for each chosen language, one request after the
+// other (Addic7ed), gives what it found when this has passed and asks for no
+// more languages: its answer comes at the end of them all, and a search waits
+// 90 s for it (a slow server and many languages lost the first one's too)
+constexpr int languageChainBudgetMs = 60 * 1000;
 // The whole of a request to a service, however slowly it answers (each
 // step has its own timeout, but an answer a byte at a time would go on for
 // days): its search then ends without it
@@ -659,17 +665,19 @@ void searchAddic7ed(QObject *context, const Query &query, Done done)
         auto results = std::make_shared<QList<Result>>();
         // (every chosen one, as the other services are asked: the third and
         // the ones after it were left out)
-        auto languages = std::make_shared<QStringList>(query.languages);
+        auto languages = std::make_shared<QStringList>(onePerLanguage(query.languages));
+        auto started = std::make_shared<QElapsedTimer>();
+        started->start();
         // the first language that failed (an answer that isn't one, an
         // error): the search's failure when none found anything
         auto firstFailure = std::make_shared<std::pair<QString, Problem>>();
         // (each request keeps the chain while it runs: no cycle)
         auto next = std::make_shared<std::function<void()>>();
         const std::weak_ptr<std::function<void()>> weak = next;
-        *next = [guard, query, showId, results, languages, firstFailure, weak, done]() {
+        *next = [guard, query, showId, results, languages, started, firstFailure, weak, done]() {
             if (!guard)
                 return;
-            if (languages->isEmpty())
+            if (languages->isEmpty() || started->elapsed() > languageChainBudgetMs)
             {
                 if (results->isEmpty() && !firstFailure->first.isEmpty())
                     done({}, firstFailure->first, firstFailure->second);

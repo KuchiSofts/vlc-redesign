@@ -249,6 +249,9 @@ QString withoutAds(const QString &text);
 // with the end of a central directory (an archive with no file in it is only
 // that; one that has other bytes before its first file starts with those)
 bool isZipArchive(const QByteArray &data);
+// The chosen languages with one entry for a language, the first: a service
+// asked by the language alone (Addic7ed) has one address for pt and pt-BR
+QStringList onePerLanguage(const QStringList &languages);
 // The files of a zip archive: { name, data }, through its central directory.
 // Only the subtitles are unpacked (the others have no data), at most 64 of
 // the first 1000 files, each up to 8 MiB and 16 MiB in all; a file has data

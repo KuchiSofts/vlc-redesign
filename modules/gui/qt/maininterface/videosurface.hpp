@@ -151,6 +151,9 @@ public:
     MainCtx* mouseActions() const;
     void setMouseActions(MainCtx *ctx);
 
+    // Only call during scene graph synchronization.
+    void invalidatePosition() { m_oldRenderPosition = {-1., -1.}; }
+
     bool hovered() const { return m_hovered; }
 
 protected:

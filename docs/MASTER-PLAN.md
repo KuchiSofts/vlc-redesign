@@ -19,13 +19,18 @@ What is being worked on, updated as it changes (2026-12-27):
   version is published only when no issue, pull request, Discussion or task is open; `release-check.py` now also
   names a new message in an old or closed thread (`extras/juxtopposed/release/threads.py`).
   #364, 2026-12-28: its reporter cast to the TV from the menu on the video; the same list in the Mac's menu bar
-  showed the TV, took no click, and the app stopped answering. Not reproduced (no Mac here): the two things
-  that set the bar's list apart are both changed. One Renderer menu was shared by the bar's Playback menu and
-  by each Playback menu of the window, and Qt on macOS takes a menu into one menu only ("can be inserted only
-  once in a menu/menubar"; the list of the window that worked is its own): each Playback menu makes its own
-  now, on every system (`menus.cpp`). And its "Scanning..." row was a widget with a moving bar, drawn inside
-  the system's menu: a line of text on a Mac (`custom_menus.cpp`). The Mac launch test picks the bar's item and
-  notes whether it acted. Open until its reporter confirms.
+  showed the TV, took no click, and the app stopped answering when the search's countdown ended. Not
+  reproduced (no Mac here), so three candidates are changed, the best fit first. (1) The end of the countdown
+  closes the searches, on a thread of their own since 0.8.0 (the UPnP one waits for the network), and the Mac's
+  Bonjour search lives on the run loop of the thread that opened it: it was stopped, and its lists emptied,
+  under its own callbacks. It is closed on its own thread again (`renderer_manager.cpp`). (2) The "Scanning..."
+  row was the one widget inside a menu of the system: a line of text on a Mac (`custom_menus.cpp`). (3) One
+  Renderer menu was shared by every Playback menu: each makes its own now (`menus.cpp`); the menu on the video
+  that worked was that same shared one, drawn by Qt, so this one is tidiness more than a cause. With them: a
+  device's row keeps its place whatever its name (the Mac moves an item named "Settings" to the application's
+  menu), and a device's picture is kept once fetched (each new menu asked every device again). The Mac launch
+  test picks the bar's item and notes whether it acted; it cannot see the freeze. Open until its reporter
+  confirms; a sample of the frozen app would name the cause.
   Done in this round: the logo's color on every logo (#397: the thumbnail's small icon in Explorer, Welcome,
   About, the classic About, Media information, the video window of its own), and the crash at quit of #364's
   report from a Mac (what only the QML engine owned was freed after the media library: the compositors that

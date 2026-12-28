@@ -541,11 +541,12 @@ for look in light dark; do
                 note "note: Help › Report a problem not clicked (System Events: $(head -n 1 "$work/report.out"))"
             fi
             # Playback › Renderer › <Local> in the bar at the top of the
-            # screen (#364: a cast device picked there did nothing while the
-            # same list in the window worked; each Playback menu has its own
-            # list now, menus.cpp). A note until a run has shown that System
-            # Events reaches an item of a submenu; counted after that.
-            if osascript -e "tell application \"System Events\" to tell (first process whose unix id is $pid) to click menu item \"<Local>\" of menu 1 of menu item \"Renderer\" of menu 1 of menu bar item \"Playback\" of menu bar 1" \
+            # screen (#364: a cast device picked there did nothing, and the
+            # Mac stopped answering when the search's countdown ended). A
+            # note until a run has shown that System Events reaches an item
+            # of a submenu; counted after that. (Bounded: an app that stopped
+            # answering in that menu would hold the step for two minutes.)
+            if perl -e 'alarm 20; exec @ARGV' osascript -e "tell application \"System Events\" to tell (first process whose unix id is $pid) to click menu item \"<Local>\" of menu 1 of menu item \"Renderer\" of menu 1 of menu bar item \"Playback\" of menu bar 1" \
                     > "$work/renderer.out" 2>&1; then
                 sleep 2
                 if has "main-$look" 'renderer menu: <Local> picked'; then
@@ -553,7 +554,6 @@ for look in light dark; do
                 else
                     note "note: Playback › Renderer › <Local> in the menu bar: clicked, no line in the log"
                 fi
-                osascript -e "tell application \"System Events\" to key code 53" > /dev/null 2>&1 || true
             else
                 note "note: Playback › Renderer not clicked (System Events: $(head -n 1 "$work/renderer.out"))"
             fi

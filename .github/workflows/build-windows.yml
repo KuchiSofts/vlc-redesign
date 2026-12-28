@@ -172,6 +172,7 @@ jobs:
           path: |
             ${{ runner.temp }}/vlc-launch-test/*.txt
             ${{ runner.temp }}/vlc-launch-test/*.log
+            ${{ runner.temp }}/vlc-launch-test/*.png
             ${{ runner.temp }}/vlc-launch-test/dumps/*.dmp
           retention-days: 7
 
@@ -331,6 +332,7 @@ jobs:
           path: |
             ${{ runner.temp }}/vlc-launch-test/*.txt
             ${{ runner.temp }}/vlc-launch-test/*.log
+            ${{ runner.temp }}/vlc-launch-test/*.png
             ${{ runner.temp }}/vlc-launch-test/dumps/*.dmp
           retention-days: 7
 

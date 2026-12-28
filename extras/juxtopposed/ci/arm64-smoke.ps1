@@ -85,6 +85,9 @@ if ("$os" -ne 'Arm64') {
     Fail "this is $os Windows: the package runs on ARM64 Windows (use -CheckOnly here)"
     exit $failures
 }
+# (from here the copy is written to: an installed one on a person's PC ends it)
+. (Join-Path $PSScriptRoot 'installed-copy.ps1')
+Stop-OnInstalledCopy $VlcDir | Out-Null
 
 # The plugin cache: never in a package made on an x64 PC (make-release.ps1)
 Remove-Item (Join-Path $VlcDir 'plugins\plugins.dat') -ErrorAction SilentlyContinue

@@ -6,6 +6,8 @@
 # QML warning. Run by the Windows build workflow (a runner without a GPU or a
 # sound card) and by hand:
 #   powershell -ExecutionPolicy Bypass -File launch-test.ps1 -VlcDir <package>
+# (an unpacked package: an installed copy on a runner or a machine made to be
+# thrown away only, installed-copy.ps1)
 # The results are in <WorkDir>\vlc-launch-test (logs, result.txt); the exit
 # code is the number of failed checks.
 param(
@@ -15,6 +17,9 @@ param(
 $ErrorActionPreference = 'Stop'
 $VlcDir = (Resolve-Path $VlcDir).Path
 $vlc = Join-Path $VlcDir 'vlc.exe'
+# (before anything is written: an installed copy on a person's PC ends the test)
+. (Join-Path $PSScriptRoot 'installed-copy.ps1')
+$installed = Stop-OnInstalledCopy $VlcDir
 $work = Join-Path $WorkDir 'vlc-launch-test'
 New-Item -ItemType Directory -Force $work | Out-Null
 # a profile of its own: never the one of the user, nor the settings of another
@@ -278,9 +283,9 @@ try {
 # is left (looked for in every run, below); here the page is the start page
 $ini = Join-Path $VlcDir 'portable\vlc\vlc-qt-interface.ini'
 # (a copy installed for everyone keeps its settings with the user's, whatever
-# this test puts in its portable folder: those are edited on a runner only,
-# never on a person's PC)
-if (-not (Test-Path $ini) -and $env:GITHUB_ACTIONS) {
+# this test puts in its portable folder; the test got this far with such a
+# copy on a runner or a machine made to be thrown away only)
+if (-not (Test-Path $ini) -and $installed) {
     $ini = Join-Path $env:APPDATA 'VLC Redesign\vlc\vlc-qt-interface.ini'
 }
 if (Test-Path $ini) {
@@ -303,6 +308,25 @@ if (Test-Path $ini) {
             }
             # (the page and its models, after the window)
             Start-Sleep 8
+            # (what was on the screen then, for a person to look at: the exit
+            # code alone does not say which page had opened. Never on a
+            # person's PC: the picture is of the whole screen)
+            if ($run -eq 'videos' -and (Test-ThrowawayMachine)) {
+                $picture = $null; $graphics = $null
+                try {
+                    Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+                    $screen = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+                    $picture = New-Object Drawing.Bitmap($screen.Width, $screen.Height)
+                    $graphics = [Drawing.Graphics]::FromImage($picture)
+                    $graphics.CopyFromScreen($screen.Location, [Drawing.Point]::Empty, $screen.Size)
+                    $picture.Save((Join-Path $work 'videos.png'), [Drawing.Imaging.ImageFormat]::Png)
+                } catch {
+                    Note "note: no picture of the screen with the Videos page ($($_.Exception.Message))"
+                } finally {
+                    if ($graphics) { $graphics.Dispose() }
+                    if ($picture) { $picture.Dispose() }
+                }
+            }
             try {
                 $client = New-Object Net.Sockets.TcpClient('127.0.0.1', $port)
                 $writer = New-Object IO.StreamWriter($client.GetStream())

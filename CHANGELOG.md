@@ -47,6 +47,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Fixed
 
+- **Durations just under an hour that round up to one hour show one hour:** from 59:59.5 to 59:59.999 the playlist's duration showed `0 sec` or `00:00` instead of `1 h 0 min` / `1h00`.
 - **At a faster or slower speed the sound is no longer late** (discussion #413): from the start of a file and
   after every jump it came about 30 ms after the picture at 1.5x and 20 ms at 2x, and up to 34 ms after a change
   of speed. VLC 4's time-stretch filter dated its sound by the newest it had taken in, two blocks after the

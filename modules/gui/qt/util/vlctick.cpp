@@ -77,7 +77,8 @@ QString VLCTick::formatLong(int formatFlags) const
         return "--:--";
 
     int64_t t_ms = asMilliseconds();
-    if (t_ms >= 60*60*1000)
+    const bool asMs = isSubSecond() && (formatFlags & SubSecondFormattedAsMS);
+    if (t_ms >= 60*60*1000 || (!asMs && roundNearestMultiple(t_ms, 1000) >= 60*60*1000))
     {
         //round to the nearest minute
         t_ms = roundNearestMultiple(t_ms, 60*1000);
@@ -89,7 +90,7 @@ QString VLCTick::formatLong(int formatFlags) const
                 .arg(hour)
                 .arg(min);
     }
-    else if (!isSubSecond() || !(formatFlags & SubSecondFormattedAsMS))
+    else if (!asMs)
     {
         //round to the nearest second
         t_ms = roundNearestMultiple(t_ms, 1000);
@@ -114,7 +115,8 @@ QString VLCTick::formatShort(int formatFlags) const
         return "--:--";
 
     int64_t t_ms = asMilliseconds();
-    if (t_ms >= 60*60*1000)
+    const bool asMs = isSubSecond() && (formatFlags & SubSecondFormattedAsMS);
+    if (t_ms >= 60*60*1000 || (!asMs && roundNearestMultiple(t_ms, 1000) >= 60*60*1000))
     {
         //round to the nearest minute
         t_ms = roundNearestMultiple(t_ms, 60*1000);
@@ -126,7 +128,7 @@ QString VLCTick::formatShort(int formatFlags) const
                 .arg(hour)
                 .arg(min, 2, 10, QChar('0'));
     }
-    else if (!isSubSecond() || !(formatFlags & SubSecondFormattedAsMS))
+    else if (!asMs)
     {
         //round to the nearest second
         t_ms = roundNearestMultiple(t_ms, 1000);

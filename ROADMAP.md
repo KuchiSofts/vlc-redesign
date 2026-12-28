@@ -53,6 +53,9 @@ Updated as the work moves (last: 2026-12-28, 0.9.20 in progress; 0.9.19 publishe
 - ✅ VLC's core, the second list (2026-12-28): shuffle with Repeat all no longer ends VLC, the settings file is
   replaced in one step (Windows), random numbers that could be guessed (Linux, macOS), and small fixes beside
   them
+- ✅ VLC's core, the third list (2026-12-28): stereo mode works, previous chapter goes to the start of the
+  chapter, the speed kept for a video comes back with it, a cut WAV file plays, VLC closes where it could wait
+  for ever, and small fixes beside them
 - ✅ The start page can be a folder or a playlist pinned to the sidebar (#415)
 - 📋 Android: casting to DLNA TVs, as the desktop does (#364: the phone and the tablet find Chromecast devices
   only, so a TV without Chromecast is not listed)

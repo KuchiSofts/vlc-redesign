@@ -72,6 +72,18 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   fails is written in the log.
 - **The last line of the settings file keeps its last character** when the file does not end with a line break
   (`network-caching=1234` was read as 123).
+- **Stereo mode works:** Mono, Left, Right and Reverse stereo left the sound as it was. On a sound with two
+  channels each now does what it says.
+- **Previous chapter goes to the start of the chapter** once its first 3 seconds have played, and to the chapter
+  before within them. A title without chapters no longer ends VLC.
+- **The speed kept for a video of the library comes back with that video,** and its zoom and crop are kept too.
+  One set back to its default is forgotten.
+- **A WAV file that was cut short plays** up to where it ends (it was refused). After a jump the time is right in
+  AU, XA and raw audio files, and the last subtitle of an EBU STL file is shown.
+- **A live stream paused for long goes on** when the pause passes into a new temporary file (timeshift).
+- **VLC closes** after a step back by one frame, during an add-on search or download, and while a broadcast of
+  the stream manager runs: each could wait for ever.
+- **A subtitle file you chose stays the first one:** those found beside the video are sorted after it.
 - **A filter that gives two pictures for one** (a deinterlacer that doubles the rate): the second picture goes
   through the filters after it. It left without them, or went again through the filter before.
 - **Error messages stay readable when the system language is not installed** (Linux): after the first
@@ -119,6 +131,17 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   RCU reader and a waiting writer can no longer miss each other on ARM64. A write to a pipe closed at its
   other end says so on Linux (it said "try again", and two callers did, for ever). VideoLAN's own tests of
   the shuffle helper now run with the unit tests, with three new cases.
+- A third list from the same reading, fixed the same way: the list above, a custom crop whose ratio gives no
+  picture is refused, Fill Window and the positions of subtitles are computed in 64 bits, a window that waits
+  for the video thread keeps its wake-up, a video filter setting changed between two files is freed once, a
+  subtitle source gives its channel back, a plugin found on the first start has its options, one address gets one
+  announcement thread, a thumbnail whose input cannot start ends its request, HEVC reads the luma depth from its
+  own field, an A-B loop position that is not a number is refused, a timeshift keeps its place after a change of
+  speed while the source is paused, a VOC file's silence lasts its own length, DV audio and the end of an AIFF
+  file, and some leaks. The stream manager's player callback holds its own instance (it searched the media's
+  table without the lock). Previous chapter is decided in one place, by the time that is played: the input reads
+  ahead of it. New tests: previous chapter in VideoLAN's player title test (it fails on the code before) and one
+  more case of the shuffle helper.
 - The logo's color: Windows draws a thumbnail's small icon from `vlc.exe` unless the file type names one
   (`TypeOverlay`, written per user by `vlc-redesign-update.exe --icons`; the app runs it once per version, since an
   update inside the app runs no Setup). In the app, `BannerCone` takes the drawing (`svg`), the classic dialogs take

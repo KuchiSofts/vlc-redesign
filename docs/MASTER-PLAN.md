@@ -228,6 +228,27 @@ What is being worked on, updated as it changes (2026-12-27):
   Against the same library: two processes held at one clock time got the same 16 bytes before and different
   ones after; the write gave EAGAIN before and EPIPE after; three messages read "Permission denied", then
   twice "unavailable" before, three times "Permission denied" after.
+  The third list, the same day (items 55 to 135 of that reading: the player, the video and audio outputs, the
+  plain demuxers, the timeshift, the stream manager). Each item was first judged by reading (real, already
+  fixed, wrong, or needing memory to run out) and only the real ones were changed. Fixed, with how each was
+  checked: stereo mode (a file with a tone on the left only, played into a WAV file per mode: before, every
+  mode gave the same two channels; after, Left is the tone alone, Right is silence, Reverse swaps them, Mono
+  is both at half level; not in bit-exact mode and not on more channels mixed down to two), previous chapter
+  (the player decides with the time that is played and tells the input, which reads ahead of it by the
+  buffering; a new case in VideoLAN's player title test, 10 chapters of 10 seconds, fails on the code before),
+  the shuffle helper (an item added after the start of its history was removed: a new test that fails with
+  the old condition), a cut WAV (500,000 bytes of a 10 second file: refused before, 5.8 seconds played after),
+  the time after a jump in AU and raw audio (the same as in WAV after, another before). Read and built, not
+  run: the states restored from the media library (the test build has no media library; the speed goes to the
+  input that starts, a state back at its default has its row removed, the zoom and the crop are saved), the
+  stream manager, the timeshift, the add-ons manager, VOC, XA, STL, DV and AIFF. The core was built with the
+  address and undefined-behavior sanitizers after each group, and VideoLAN's 30 core tests pass. Each group
+  had its own review; what the reviews found is in the commits after them (a download that held the add-ons
+  thread at closing, two kinds of waiters on one condition, a user's subtitle file that must stay first, a
+  crop that could never be taken back, the saved speed given to the wrong input, the read-ahead in the
+  3 second rule). Known and left: the zoom, the aspect ratio and the crop of the first video played after a
+  start are not put back (there is no video output yet when the states are read), and a looping broadcast
+  whose only input is missing starts again at once.
   Left to VideoLAN: "Next" pressed in shuffle while the player is stopped passes over one song per press (the
   player's notice and the playlist both step the shuffle; a fix changes who does, in three places), the
   cases that need memory to run out or a caller that does not exist, a decoder that reports a visible size

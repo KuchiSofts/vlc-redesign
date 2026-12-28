@@ -657,7 +657,7 @@ void searchAddic7ed(QObject *context, const Query &query, Done done)
         }
         // the episode in each language, one after the other
         auto results = std::make_shared<QList<Result>>();
-        auto languages = std::make_shared<QStringList>(query.languages.mid(0, 2));
+        auto languages = std::make_shared<QStringList>(query.languages);
         // the first language that failed (an answer that isn't one, an
         // error): the search's failure when none found anything
         auto firstFailure = std::make_shared<std::pair<QString, Problem>>();

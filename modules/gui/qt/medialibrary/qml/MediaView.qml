@@ -96,7 +96,6 @@ MainViewLoader {
 
     function _onItemDoubleClicked(model) {
         MediaLib.addAndPlay(model.id)
-        History.push(["player"])
     }
 
     // The cover of a media: the library's, else a song's own artwork (a song
@@ -114,7 +113,6 @@ MainViewLoader {
 
     function _onActionAtIndex() {
         model.addAndPlay(selectionModel.selectedIndexes)
-        History.push(["player"])
     }
 
 

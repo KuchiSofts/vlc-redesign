@@ -47,6 +47,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Fixed
 
+- **Playing a card from Home no longer breaks the library history:** the card starts playback without pushing the removed `player` page; the sidebar highlight, Back/Esc and the page restored after an update stay correct, and touch double-tap on audio and non-embedded video opens the player view again.
 - **At a faster or slower speed the sound is no longer late** (discussion #413): from the start of a file and
   after every jump it came about 30 ms after the picture at 1.5x and 20 ms at 2x, and up to 34 ms after a change
   of speed. VLC 4's time-stretch filter dated its sound by the newest it had taken in, two blocks after the

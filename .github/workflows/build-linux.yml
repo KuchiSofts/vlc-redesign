@@ -387,6 +387,9 @@ jobs:
 
       - name: Logs
         if: always()
+        # The logs are for reading after a failure: an upload that fails (GitHub's
+        # side, as on 2026-12-28) does not fail a job whose tests passed.
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: linux-test-logs-${{ matrix.arch }}-${{ github.sha }}

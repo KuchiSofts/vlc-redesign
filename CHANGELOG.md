@@ -60,6 +60,18 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   character written `&#0;` in a web radio's name, a playlist or a WebVTT subtitle no longer leaves an `&`.
 - **Windows, the separate video window:** a display color profile that cannot be read no longer ends VLC, and a
   profile that is read is given back (it stayed open and its memory was kept at every new window).
+- **Shuffle with Repeat all no longer ends VLC:** in a later round, choosing by hand the last song not played yet
+  made the next draw divide by zero. So did a song chosen right after the first one of a new round was removed.
+  And after two steps back into the last round, removing the song that came next left it as the next to play.
+- **The settings file is replaced in one step** (Windows): it was deleted first, so a PC that stopped right
+  there was left with no settings. A file that another program holds open is still removed first. A save that
+  fails is written in the log.
+- **The last line of the settings file keeps its last character** when the file does not end with a line break
+  (`network-caching=1234` was read as 123).
+- **A filter that gives two pictures for one** (a deinterlacer that doubles the rate): the second picture goes
+  through the filters after it. It left without them, or went again through the filter before.
+- **Error messages stay readable when the system language is not installed** (Linux): after the first
+  one, each said "Error message unavailable".
 - **Tab no longer stops on the empty list of an empty page:** after **Browse** it goes on to the next control.
 - **A window closed maximized or in fullscreen keeps the size it had before** (Windows): closed that way twice in
   a row, it came back as large as the screen. A size kept that way is put right at the next start.
@@ -80,6 +92,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   before can hold one: look before you share it.
 - **A cookie whose path is empty:** a server that sent `Set-Cookie` with `path=` and nothing after it made VLC read
   one byte before the address it compared. Such a path now counts as no path, as the standard says (RFC 6265).
+- **A text setting with a line break in it** is saved up to the break: the rest was read back at the next start
+  as a setting of its own.
+- **Random numbers that could be guessed** (Linux, macOS): the generator's key was never read from the system, so
+  its numbers followed from the time alone. They are in the address of a stream sent to a TV or a Chromecast, in
+  the names of temporary files and in the session of VLC's own streaming servers. The key is now read.
 
 ### Technical
 
@@ -89,6 +106,15 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   Windows continues at the right place (the two halves of the offset were swapped), a file that gets shorter
   while it is read ends the reading (it went round forever), and two small texts are freed (a tag's name when
   metadata is merged, the file's path at every save of its tags).
+- A second list from the same reading, fixed the same way: the list above, `vlc_rcu_synchronize` waits for both
+  generations (a reader stopped between reading the generation and counting itself was not waited for by the
+  second of two calls in a row, as two log switches or two settings written one after the other, and read what
+  was freed), `vlc_tick_to_str` fits its buffer at any time (the furthest negative time called itself until the
+  stack ended), `vlc_rename` replaces the destination in one step on Windows and no longer reports a failure
+  as a success, and the read-only check of the settings file reads a path with non-Latin letters there. An
+  RCU reader and a waiting writer can no longer miss each other on ARM64. A write to a pipe closed at its
+  other end says so on Linux (it said "try again", and two callers did, for ever). VideoLAN's own tests of
+  the shuffle helper now run with the unit tests, with three new cases.
 - The logo's color: Windows draws a thumbnail's small icon from `vlc.exe` unless the file type names one
   (`TypeOverlay`, written per user by `vlc-redesign-update.exe --icons`; the app runs it once per version, since an
   update inside the app runs no Setup). In the app, `BannerCone` takes the drawing (`svg`), the classic dialogs take

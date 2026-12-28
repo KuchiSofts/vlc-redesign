@@ -225,9 +225,7 @@ def replace_block(text, block, start='<!-- platforms:start -->', end='<!-- platf
     # the block carries its own markers
     block_start = block.find(start)
     inner = block[block_start:] if block_start >= 0 else start + block + end
-    # (in the line ends of the file: README.md is kept with CRLF)
-    if '\r\n' in text:
-        inner = inner.replace('\r\n', '\n').replace('\n', '\r\n')
+    # (the text has LF line ends here, see current(); a file is written so)
     return text[:a] + inner + text[b + len(end):]
 
 

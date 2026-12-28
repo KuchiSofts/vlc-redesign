@@ -443,12 +443,13 @@ for path in ('modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml', 'READ
     check('Juxtopposed' in read(path), 'Designer credited: %s' % path, 'Juxtopposed is not named')
 # The folders kept beside this project's clone. A worktree lies elsewhere:
 # git names the clone it belongs to.
+# (a Git before 2.31 does not know --path-format and echoes it: no path then)
 common = git('rev-parse', '--path-format=absolute', '--git-common-dir')
-BESIDE = os.path.dirname(os.path.dirname(os.path.dirname(common) if common else ROOT))
+BESIDE = os.path.dirname(os.path.dirname(os.path.dirname(common) if common and os.path.isabs(common) else ROOT))
 unchecked = []  # a check that found nothing to read says so: it never passes in silence
 android = os.path.join(BESIDE, 'vlc-android-redesign')
 if not os.path.isdir(android):
-    unchecked.append('Designer credited: the Android app (no vlc-android-redesign folder beside this clone)')
+    unchecked.append(('Designer credited: the Android app', 'no vlc-android-redesign folder beside this clone'))
 else:
     # a text the app shows (strings.xml), not a comment in the code
     # (without the GIT_DIR a pre-push hook sets, which would search this repository instead)
@@ -462,15 +463,16 @@ if release:
 # --- outside the repository --------------------------------------------------------
 private = os.path.join(BESIDE, 'VLC-Redesign-Roadmap.md')
 if not os.path.exists(private):
-    unchecked.append('The owner\'s detailed roadmap names %s (no VLC-Redesign-Roadmap.md beside this clone)' % target)
+    unchecked.append(('The owner\'s detailed roadmap (outside the repository) names %s' % target,
+                      'no VLC-Redesign-Roadmap.md beside this clone'))
 else:
     with open(private, encoding='utf-8') as f:
         text = f.read()
     check(target in text, 'The owner\'s detailed roadmap (outside the repository) names %s' % target, private)
 
 # (a release is made where both are: there a missing one is a fault)
-for name in unchecked if release else ():
-    check(False, name.split(' (')[0], name)
+for name, why in unchecked if release else ():
+    check(False, name, why)
 if release:
     todo += ['GitHub release v%s: a full release: setup, zip and every package; an update release: the setups, the '
              'zips, every Linux package, the disk images and the macOS update zips (.app.zip), the APK; both with ONE small update (.vrdelta) for each Windows '
@@ -488,8 +490,8 @@ for ok, name, detail in results:
     print('  %s %s%s' % ('ok ' if ok else 'FIX', name, '' if ok else ': ' + str(detail)))
 if unchecked and not release:
     print('Not checked here:')
-    for name in unchecked:
-        print('  - ' + name)
+    for name, why in unchecked:
+        print('  - %s (%s)' % (name, why))
 if todo:
     print('After the push:')
     for t in todo:

@@ -87,6 +87,12 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **A crash while VLC Redesign closes, after the Videos page was open** (#364, from @aussaili-stack's crash report on
   a Mac): the lists of the page were freed after the media library they belong to. The same for the *Add to
   playlist* window and the classic *All VLC options* window left open while closing.
+- **macOS: the cast devices of Playback › Renderer in the menu bar** (#364, @aussaili-stack): casting worked from
+  the menu on the video, while the list in the bar at the top of the screen took no click and the app stopped
+  answering. Two things set that list apart and both are changed: one list was shared by every Playback menu,
+  where a Mac takes a menu into one menu only, so each Playback menu has its own now (on every system); and its
+  "Scanning..." row was a widget with a moving bar inside the system's menu, a plain line of text on a Mac now.
+  Not yet confirmed on a Mac.
 
 ### Security
 

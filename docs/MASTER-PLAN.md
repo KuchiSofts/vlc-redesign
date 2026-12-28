@@ -18,6 +18,14 @@ What is being worked on, updated as it changes (2026-12-27):
   does it belong in a plugin, behind an option that is off, or on for everyone; security comes first. (3) A
   version is published only when no issue, pull request, Discussion or task is open; `release-check.py` now also
   names a new message in an old or closed thread (`extras/juxtopposed/release/threads.py`).
+  #364, 2026-12-28: its reporter cast to the TV from the menu on the video; the same list in the Mac's menu bar
+  showed the TV, took no click, and the app stopped answering. Not reproduced (no Mac here): the two things
+  that set the bar's list apart are both changed. One Renderer menu was shared by the bar's Playback menu and
+  by each Playback menu of the window, and Qt on macOS takes a menu into one menu only ("can be inserted only
+  once in a menu/menubar"; the list of the window that worked is its own): each Playback menu makes its own
+  now, on every system (`menus.cpp`). And its "Scanning..." row was a widget with a moving bar, drawn inside
+  the system's menu: a line of text on a Mac (`custom_menus.cpp`). The Mac launch test picks the bar's item and
+  notes whether it acted. Open until its reporter confirms.
   Done in this round: the logo's color on every logo (#397: the thumbnail's small icon in Explorer, Welcome,
   About, the classic About, Media information, the video window of its own), and the crash at quit of #364's
   report from a Mac (what only the QML engine owned was freed after the media library: the compositors that

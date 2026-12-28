@@ -39,6 +39,8 @@ Updated as the work moves (last: 2026-12-28, 0.9.20 in progress; 0.9.19 publishe
 - ✅ The color of the logo on every logo: the small icon on a video's thumbnail in Explorer, the Welcome and
   About windows, Media information and the video window of its own (#397)
 - ✅ A crash while closing after the Videos page was open, found in a crash report from a Mac (#364)
+- 🟡 macOS: casting from Playback › Renderer in the menu bar, as from the menu on the video (#364: the bar's list took no
+  click; two changes made, waiting for its reporter's Mac)
 - ✅ VLC's core read line by line (2026-12-28): the log leaves logins out in every system language (Linux, a
   Turkish or Azerbaijani system kept some), a text with a time format that gives nothing no longer stops VLC,
   a cookie with an empty path, the display's color profile on Windows, and small fixes beside them

@@ -547,8 +547,12 @@ picture_t *filter_chain_VideoFilter( filter_chain_t *p_chain, picture_t *p_pic )
             continue;
 
         // iterate forward through the next filters
-        struct vlc_list_it f_it = vlc_list_it_b;
-        vlc_list_it_next(&f_it);
+        // (from this one's next: a copy of the backward iterator steps to the
+        // filter before, so the picture left without the filters after, or
+        // went again through the one before and this one)
+        struct vlc_list_it f_it = {
+            &p_chain->filter_list, b->node.next, b->node.next->next
+        };
         for ( ; vlc_list_it_continue(&f_it); vlc_list_it_next(&f_it) )
         {
             chained_filter_t *f =

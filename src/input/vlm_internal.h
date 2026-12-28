@@ -38,11 +38,12 @@ typedef struct
     input_item_t      *p_item;
     vlc_player_t *player;
     vlc_player_listener_id *listener;
-    bool finished;
+    struct vlm_media_sys_t *media;
+    atomic_bool finished; /* set by the player's callback */
 } vlm_media_instance_sys_t;
 
 
-typedef struct
+typedef struct vlm_media_sys_t
 {
     vlm_t *vlm;
     vlm_media_t cfg;

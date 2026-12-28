@@ -242,15 +242,16 @@ What is being worked on, updated as it changes (2026-12-27):
   the names of plain files too ("The Secret: ..." lost its end), and #429 pointed the release check at folder
   names that exist nowhere, so two checks would have been passed over without a word. All seven were written
   again here with tests of our own, those three without the harmful line. What was measured: the keystore test
-  and the name test fail on the code before and pass after (15 names, 4 wrong before); the Live TV service
-  passes 2,984 checks, six of them new and failing before; the wider plain-text check reports 43 texts on the
-  code before and none after; `render.py --check` on CRLF copies read "Out of date" before and "Up to date"
+  and the name test fail on the code before and pass after (25 names, 11 wrong before, two of them showing the
+  start of a login); the Live TV service passes 3,007 checks, nine of them failing before; the wider plain-text
+  check reports 58 texts on the code before and none after; `render.py --check` on CRLF copies read "Out of date" before and "Up to date"
   after.
   The same faults on the other apps, by reading their code: a playlist that starts with a byte-order mark is
-  read right on Android and on the Samsung TV already. 📋 Sign Out of a Live TV account leaves a login typed
-  inside the address on both, as the desktop did. 📋 The Samsung app makes a name from an address itself: a
-  secret named in the last part stays in it, and a login whose password holds a `?` shows its start. The
-  Samsung app writes no outside text as HTML (its own icons and bars only). 📋 The Android app has one line of
+  read right on Android and on the Samsung TV already. Sign Out of a Live TV account left a login typed
+  inside the address on both, as the desktop did: fixed in each app's branch for its next version, with a test
+  (Android: 19 account tests pass; Samsung: its 32 test files). The Samsung app makes a name from an address
+  itself: a secret named in the last part stayed in it, and a login whose password holds a `?` showed its
+  start; fixed in the same branch. The Samsung app writes no outside text as HTML (its own icons and bars only). 📋 The Android app has one line of
   VideoLAN's, the summary of a subtitle search, that reads the media's name as HTML (formatting only, nothing is
   fetched). On Android an item's name and the saved logins belong to VideoLAN's built core.
 

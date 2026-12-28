@@ -100,13 +100,17 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Security
 
-- **Names and messages from outside are drawn as plain text everywhere** (#425): 43 texts could draw a crafted
+- **Names and messages from outside are drawn as plain text everywhere** (#425): 58 texts could draw a crafted
   name as HTML and fetch a picture from an address in it. Among them the folder in the player's top bar and in
-  the queue, a playlist's properties, the version and notes of an update, an extension's author, and error lines.
+  the queue, a playlist's properties, the version and notes of an update, an extension's author, the sound
+  device's name in Settings, and error lines.
 - **Live TV: Sign Out forgets a login typed inside the server's address** (`http://name:password@host`; #427), in
-  the source and in the keystore. It forgot the password and the key and left that one.
+  the source and in the keystore. It forgot the password and the key and left that one. A keystore that was
+  closed at that moment does not give the login back when it opens.
 - **A secret named in the last part of a web address stays out of the window's title** and of a subtitle search
-  (`http://host/live/password=…`; #426), as it already did for an RTSP address.
+  (`http://host/live/password=…`; #426), as it already did for an RTSP address. A login whose password holds a
+  `?` or a `#` with a `=` behind it no longer shows its start there (`http://name:pw?a=b@host` was named
+  `name:pw`): the name and the log now read a login by one rule.
 - **The log leaves logins out in every system language** (Linux): with a system language such as Turkish or
   Azerbaijani, a name written with a capital I (`COOKIE:`, `AUTHORIZATION:`, `X-API-Key:`) kept its value in the
   log, and so did a Live TV address whose folder came in capitals (`/LIVE/…`). A log saved there by 0.9.19 or
@@ -123,11 +127,13 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 - The reports #423 to #429 came from [@Adolanium](https://github.com/Adolanium) with patches. Each was read for
   safety, then written again here with its own test: the keystore module's test with lines that do not read, the
-  new `test_src_input_name_from_uri` (15 names), the Live TV service's Sign Out and byte-order-mark cases. Two were
+  new `test_src_input_name_from_uri` (25 names, run by the Linux build), the Live TV service's Sign Out and
+  byte-order-mark cases. Two were
   taken in part: #426 without the change that showed a login whose password holds a `?`, and without hiding in
   the names of files; #429 without its folder names, which matched no copy of the project.
-- `qml-plaintext-check.py` reads a JavaScript `text: { … }` block, knows more names (`value`, `version`,
-  `author`, `status`, `folder`, `error`, and a name that ends in one), and tests itself at every run.
+- `qml-plaintext-check.py` reads a JavaScript `text: { … }` block and an expression written on several lines,
+  knows more names (`value`, `version`, `author`, `status`, `folder`, `error`, `message`, `detail`, `note`, and a
+  name that ends in one), and tests itself at every run.
 - The release tools (#429): `platforms/render.py --check` no longer reads "Out of date" on a checkout with CRLF
   line ends; `release-check.py` finds the folders beside the clone from a worktree too, lists a check it could
   not make, and fails a release for it.

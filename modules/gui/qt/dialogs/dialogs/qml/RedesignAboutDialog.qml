@@ -295,6 +295,7 @@ T.Popup {
                         Text {
                             id: updateText
                             Layout.fillWidth: true
+                            textFormat: Text.PlainText
                             elide: Text.ElideRight
                             horizontalAlignment: Text.AlignLeft
                             HoverHandler { id: updateHover }

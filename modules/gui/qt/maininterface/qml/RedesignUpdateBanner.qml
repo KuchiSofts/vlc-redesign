@@ -76,6 +76,7 @@ Rectangle {
             Text {
                 id: titleText
                 Layout.fillWidth: true
+                textFormat: Text.PlainText
                 // from the start (the right in a right to left layout),
                 // whatever the language of the text
                 horizontalAlignment: Text.AlignLeft
@@ -138,6 +139,7 @@ Rectangle {
 
         Text {
             Layout.fillWidth: true
+            textFormat: Text.PlainText
             visible: text.length > 0
             horizontalAlignment: Text.AlignLeft
             wrapMode: Text.WordWrap

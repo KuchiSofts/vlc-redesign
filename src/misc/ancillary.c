@@ -129,8 +129,10 @@ vlc_ancillary_array_Insert(vlc_ancillary_array *array,
         struct vlc_ancillary *ancillary_it = array->data[i];
         if (ancillary_it->id == ancillary->id)
         {
+            /* (held first: it may be the one the array holds already) */
+            struct vlc_ancillary *held = vlc_ancillary_Hold(ancillary);
             vlc_ancillary_Release(ancillary_it);
-            array->data[i] = vlc_ancillary_Hold(ancillary);
+            array->data[i] = held;
             return VLC_SUCCESS;
         }
     }

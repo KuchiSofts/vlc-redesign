@@ -509,7 +509,9 @@ vlc_frame_t *vlc_frame_File(int fd, bool write)
     {
         DWORD hOffset = (DWORD)(i >> 32);
         DWORD lOffset = (DWORD)(i & 0xFFFFFFFF);
-        OVERLAPPED olap = {.Offset = hOffset, .OffsetHigh = lOffset};
+        /* (the low half is Offset: they were the other way round, so what
+         * followed a partial read came from a wrong place of the file) */
+        OVERLAPPED olap = {.Offset = lOffset, .OffsetHigh = hOffset};
         DWORD lLength = (length - i) > ULONG_MAX ? ULONG_MAX : (DWORD)(length - i);
         DWORD len;
         if (!ReadFile(handle, frame->p_buffer + i, lLength, &len, &olap))
@@ -533,7 +535,8 @@ done:
     for (size_t i = 0; i < length;)
     {
         ssize_t len = pread (fd, frame->p_buffer + i, length - i, i);
-        if (len == -1)
+        /* (0: the file got shorter meanwhile; the loop never ended) */
+        if (len <= 0)
         {
             vlc_frame_Release (frame);
             frame = NULL;

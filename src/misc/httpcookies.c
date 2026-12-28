@@ -247,6 +247,14 @@ static http_cookie_t *cookie_parse(const char *value,
 
     /* Get path */
     cookie->psz_path = cookie_get_path(value);
+    /* (RFC 6265, 5.2.4: a path that is empty or does not start with "/" is
+     * no path. An empty one made cookie_path_matches() read the byte before
+     * the address's path) */
+    if (cookie->psz_path != NULL && cookie->psz_path[0] != '/')
+    {
+        free(cookie->psz_path);
+        cookie->psz_path = NULL;
+    }
     if (cookie->psz_path == NULL)
     {
         cookie->psz_path = cookie_default_path(path);

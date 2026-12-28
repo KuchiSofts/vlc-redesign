@@ -252,6 +252,9 @@ ssize_t vlc_writev(int fd, const struct iovec *iov, int count)
             assert(num == SIGPIPE);
         }
 #endif
+        /* (the wait above ends on EAGAIN: the caller is told why the write
+         * failed, and some try again for ever on EAGAIN) */
+        errno = EPIPE;
     }
 
     if (!sigismember(&oset, SIGPIPE)) /* Restore the signal mask if changed */

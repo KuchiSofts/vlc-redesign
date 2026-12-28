@@ -54,9 +54,9 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Saved logins are kept when a line of their file is damaged** (Linux, macOS; #423): one line that did not
   read emptied or removed the file with every login in it, and a search for a login was enough. The line is passed
   over, as on Windows since 0.9.16.
-- **Home: playing a card leaves no dead step in Back** (#424): a card opened by a double click or Enter added a
-  page that no longer exists to the history. The play button of a video card and a double tap on a row of the
-  queue open the player again.
+- **Home: playing a music card leaves no dead step in Back** (#424): a card of Home's music rows opened by a
+  double click or Enter added a page that no longer exists to the history, and the first Back did nothing.
+  On a touch screen, a double tap on a row of the queue or of a list opens the player again.
 - **Live TV: a server's playlist that starts with a byte-order mark** (Tvheadend, Channels DVR; #428) no longer
   gets one channel too many.
 - **A web address with an `@` in its query keeps its host as its name** (#426): `http://example.com?x@y` was

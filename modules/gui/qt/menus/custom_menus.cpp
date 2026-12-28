@@ -41,9 +41,10 @@
 // Qt includes
 #include <QMenu>
 #include <QAction>
-#include <QDateTime>
+#include <QCache>
+#include <QElapsedTimer>
 #include <QHash>
-#include <QPixmapCache>
+#include <QImage>
 #include <QUrl>
 #include <QActionGroup>
 #include <QWidgetAction>
@@ -251,18 +252,24 @@ void ListMenuHelper::setIcon(QAction* action,  const QUrl& iconUrl)
     // again for a minute: a list is made again with its menu (the cast
     // devices' with each Playback menu), and every time each device was
     // asked for its picture, one that is switched off until the network
-    // gave up. Kept in Qt's cache of pictures, which has a size limit: a
-    // device's picture comes from the network, in the size the device chose.
-    const QString key = QStringLiteral("vlc-list-menu-icon:") + iconUrl.toString();
-    QPixmap kept;
-    if (QPixmapCache::find(key, &kept))
+    // gave up. Kept here, 256 pictures at most (Qt's own cache of pictures
+    // lets go of one that nothing shows, half a minute after the menu's rows
+    // are gone). A device's picture comes from the network and the reader
+    // fits its short side to the size asked for, so a thin one stays long:
+    // it is cut to 64 by 64, about 16 KB, before it is kept or shown.
+    static QCache<QUrl, QPixmap> icons(256);
+    if (const QPixmap *kept = icons.object(iconUrl))
     {
-        action->setIcon(QIcon(kept));
+        action->setIcon(QIcon(*kept));
         return;
     }
+    // (a clock that only goes forward: the time of day can be set back)
+    static QElapsedTimer clock;
+    if (!clock.isValid())
+        clock.start();
     static QHash<QUrl, qint64> failed;
     const auto at = failed.constFind(iconUrl);
-    if (at != failed.constEnd() && QDateTime::currentMSecsSinceEpoch() - *at < 60 * 1000)
+    if (at != failed.constEnd() && clock.elapsed() - *at < 60 * 1000)
     {
         action->setIcon({});
         return;
@@ -270,19 +277,23 @@ void ListMenuHelper::setIcon(QAction* action,  const QUrl& iconUrl)
 
     QQuickImageResponse * loader = VLCAccessImageProvider::requestImageResponseUnWrapped(iconUrl, {64,64});
     loader->setParent(action);
-    connect(loader, &QQuickImageResponse::finished, action, [loader, action, iconUrl, key] {
+    connect(loader, &QQuickImageResponse::finished, action, [loader, action, iconUrl] {
         std::unique_ptr<QQuickTextureFactory> factory(loader->textureFactory());
-        const QPixmap pixmap = factory ? QPixmap::fromImage(factory->image()) : QPixmap();
+        QImage image = factory ? factory->image() : QImage();
+        if (image.width() > 64 || image.height() > 64)
+            image = image.copy(QRect((image.width() - 64) / 2, (image.height() - 64) / 2, 64, 64)
+                               .intersected(image.rect()));
+        const QPixmap pixmap = QPixmap::fromImage(image);
         if (pixmap.isNull())
         {
             if (failed.size() >= 256)
                 failed.clear();
-            failed.insert(iconUrl, QDateTime::currentMSecsSinceEpoch());
+            failed.insert(iconUrl, clock.elapsed());
         }
         else
         {
             failed.remove(iconUrl);
-            QPixmapCache::insert(key, pixmap);
+            icons.insert(iconUrl, new QPixmap(pixmap));
         }
         action->setIcon(pixmap.isNull() ? QIcon() : QIcon(pixmap));
         loader->deleteLater();

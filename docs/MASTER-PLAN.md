@@ -27,10 +27,13 @@ What is being worked on, updated as it changes (2026-12-27):
   row was the one widget inside a menu of the system: a line of text on a Mac (`custom_menus.cpp`). (3) One
   Renderer menu was shared by every Playback menu: each makes its own now (`menus.cpp`); the menu on the video
   that worked was that same shared one, drawn by Qt, so this one is tidiness more than a cause. With them: a
-  device's picture is kept once fetched (each new menu asked every device again; kept in Qt's picture cache,
-  which has a size limit, since the picture comes from the network), and a list's rows have no menu role (a
+  device's picture is kept once fetched (each new menu asked every device again; 256 pictures at most, each
+  cut to 64 by 64 since the picture comes from the network; not in Qt's picture cache, which lets go of a
+  picture half a minute after the menu's rows are gone), and a list's rows have no menu role (a
   precaution: Qt gives a role by name only to items one level under the Mac's menu bar, and no list is there).
   The Mac launch test picks the bar's item and notes whether it acted, or that it got no answer in 20 seconds.
+  On the arm64 runner it acted (2026-12-28: "ok: Playback › Renderer › <Local> in the menu bar"); that run
+  has no cast device and does not wait for the countdown, so the freeze itself is still unproven.
   Open until its reporter confirms; a sample of the frozen app would name the cause.
   Done in this round: the logo's color on every logo (#397: the thumbnail's small icon in Explorer, Welcome,
   About, the classic About, Media information, the video window of its own), and the crash at quit of #364's
@@ -269,6 +272,16 @@ What is being worked on, updated as it changes (2026-12-27):
   address, which is `monkey=*` now: a limit the test pins); the Live TV service passes 3,007 checks, nine of them failing before; the wider plain-text
   check reports 58 texts on the code before and none after; `render.py --check` on CRLF copies read "Out of date" before and "Up to date"
   after.
+  Seen on the Linux packages of before and after (2026-12-29, both in one container image, the same steps):
+  #425, a folder named `<b>Bold<u>folder` is bold and underlined in the player's top bar before and as typed
+  after; #424, a double click on a card of Home's "New Music" row writes "unable to load view player" to the log
+  before, the first Back then shows Home again and the second leaves it, and after there is no such line and
+  the first Back leaves Home. The first looks at #424 showed no difference and proved nothing: they were
+  taken on "Continue Watching", which is another component (`VideoGridDisplay`, not `MediaView`) and never had
+  the fault, and the log was searched for an error that row cannot give. The lesson kept: a look starts with
+  the fault seen on the code before. The play button's call to the missing function runs only for a video in
+  a row of mixed media (Favorites); the video opens the player by itself, so that error changed nothing on
+  screen. The touch double tap was not tried (no touch screen in the container).
   The same faults on the other apps, by reading their code: a playlist that starts with a byte-order mark is
   read right on Android and on the Samsung TV already. Sign Out of a Live TV account left a login typed
   inside the address on both, as the desktop did: fixed in each app's branch for its next version, with a test

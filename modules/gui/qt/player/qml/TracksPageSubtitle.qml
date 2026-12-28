@@ -399,8 +399,16 @@ TracksPage {
                 text: qsTr("Reset")
 
                 // (the speed, not the box: the box shows tenths, and one
-                // that already shows 1.0 for a speed of 1.04 would not move)
-                onClicked: Player.subtitleFPS = 1
+                // that already shows 1.0 for a speed of 1.04 would not move.
+                // Then the box, for the moment between two media when the
+                // player takes no speed: it would keep what was typed)
+                onClicked: {
+                    Player.subtitleFPS = 1
+
+                    spinBoxC.update = false
+                    spinBoxC.value = spinBoxC.tenths()
+                    spinBoxC.update = true
+                }
 
                 Navigation.parentItem: root
                 Navigation.leftItem: spinBoxC

@@ -43,6 +43,7 @@
 #include <QAction>
 #include <QDateTime>
 #include <QHash>
+#include <QPixmapCache>
 #include <QUrl>
 #include <QActionGroup>
 #include <QWidgetAction>
@@ -246,30 +247,44 @@ void ListMenuHelper::setIcon(QAction* action,  const QUrl& iconUrl)
         return;
     }
 
-    // An icon that came is kept until the program ends, and one that did not
-    // come is not asked for again for a minute: a list is made again with
-    // its menu (the cast devices' with each Playback menu), and every time
-    // each device was asked for its picture, one that is switched off until
-    // the network gave up
-    struct Fetched { QIcon icon; qint64 at; };
-    static QHash<QUrl, Fetched> fetched;
-    const auto known = fetched.constFind(iconUrl);
-    if (known != fetched.constEnd()
-        && (!known->icon.isNull() || QDateTime::currentMSecsSinceEpoch() - known->at < 60 * 1000))
+    // An icon that came is kept, and one that did not come is not asked for
+    // again for a minute: a list is made again with its menu (the cast
+    // devices' with each Playback menu), and every time each device was
+    // asked for its picture, one that is switched off until the network
+    // gave up. Kept in Qt's cache of pictures, which has a size limit: a
+    // device's picture comes from the network, in the size the device chose.
+    const QString key = QStringLiteral("vlc-list-menu-icon:") + iconUrl.toString();
+    QPixmap kept;
+    if (QPixmapCache::find(key, &kept))
     {
-        action->setIcon(known->icon);
+        action->setIcon(QIcon(kept));
+        return;
+    }
+    static QHash<QUrl, qint64> failed;
+    const auto at = failed.constFind(iconUrl);
+    if (at != failed.constEnd() && QDateTime::currentMSecsSinceEpoch() - *at < 60 * 1000)
+    {
+        action->setIcon({});
         return;
     }
 
     QQuickImageResponse * loader = VLCAccessImageProvider::requestImageResponseUnWrapped(iconUrl, {64,64});
     loader->setParent(action);
-    connect(loader, &QQuickImageResponse::finished, action, [loader, action, iconUrl] {
+    connect(loader, &QQuickImageResponse::finished, action, [loader, action, iconUrl, key] {
         std::unique_ptr<QQuickTextureFactory> factory(loader->textureFactory());
-        const QIcon icon = factory ? QIcon(QPixmap::fromImage(factory->image())) : QIcon();
-        if (fetched.size() >= 256)
-            fetched.clear();
-        fetched.insert(iconUrl, Fetched{ icon, QDateTime::currentMSecsSinceEpoch() });
-        action->setIcon(icon);
+        const QPixmap pixmap = factory ? QPixmap::fromImage(factory->image()) : QPixmap();
+        if (pixmap.isNull())
+        {
+            if (failed.size() >= 256)
+                failed.clear();
+            failed.insert(iconUrl, QDateTime::currentMSecsSinceEpoch());
+        }
+        else
+        {
+            failed.remove(iconUrl);
+            QPixmapCache::insert(key, pixmap);
+        }
+        action->setIcon(pixmap.isNull() ? QIcon() : QIcon(pixmap));
         loader->deleteLater();
     });
 }
@@ -293,8 +308,9 @@ void ListMenuHelper::onRowsInserted(const QModelIndex &, int first, int last)
         QString name = m_model->data(index, Qt::DisplayRole).toString();
 
         QAction * action = new QAction(name, this);
-        // (a row of a list is no "About" or "Settings": in the Mac's menu
-        // bar Qt moves an action so named to the application's own menu)
+        // (a row of a list is no "About" or "Settings". A precaution: Qt
+        // gives a role by name only one level under the Mac's menu bar, and
+        // no list is there today)
         action->setMenuRole(QAction::NoRole);
 
         QVariant checked = m_model->data(index, Qt::CheckStateRole);

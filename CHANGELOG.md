@@ -125,8 +125,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   (Bonjour) is closed on the thread that opened it again: since 0.8.0 the end of the countdown closed it on
   another thread, under its own callbacks. The "Scanning..." row was a widget with a moving bar inside the
   system's menu: a plain line of text on a Mac now. And each Playback menu has its own list (one was shared by
-  them all). Also: a device named like "Settings" or "About" stays in the list (the Mac's menu bar moves an item
-  so named to the application's menu), and a device's picture is fetched once, not for every menu.
+  them all). Also: a device's picture is fetched once, not for every menu.
 
 ### Security
 

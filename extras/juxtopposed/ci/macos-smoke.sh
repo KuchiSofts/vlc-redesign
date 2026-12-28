@@ -555,7 +555,13 @@ for look in light dark; do
                     note "note: Playback › Renderer › <Local> in the menu bar: clicked, no line in the log"
                 fi
             else
-                note "note: Playback › Renderer not clicked (System Events: $(head -n 1 "$work/renderer.out"))"
+                rc=$?
+                if [ "$rc" -eq 142 ]; then
+                    # (the alarm: the app, or System Events, did not answer)
+                    note "note: Playback › Renderer in the menu bar: no answer in 20 seconds"
+                else
+                    note "note: Playback › Renderer not clicked (System Events: $(head -n 1 "$work/renderer.out"))"
+                fi
             fi
             # Media › Open Disc with the file browser inside the window
             # (--qt-embedded-open above): building that browser ended 0.9.18

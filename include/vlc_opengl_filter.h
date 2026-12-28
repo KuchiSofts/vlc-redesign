@@ -86,7 +86,8 @@ struct vlc_gl_filter_ops {
      *
      * In addition, it may request to the previous filter (if any) an optimal
      * size it wants to receive. If set to non-zero value, this previous filter
-     * will receive this size as its requested size (and so on).
+     * will receive this size as its requested size (and so on). Otherwise, it
+     * will receive the size that it chose when it was opened.
      *
      * \retval true if the resize is accepted (possibly with a modified
      *              size_out)
@@ -149,6 +150,15 @@ struct vlc_gl_filter {
          * the same framebuffer requested a higher MSAA level.
          */
         unsigned msaa_level;
+
+        /**
+         * The filter draws the picture as it must be seen, like a renderer:
+         * the projection and the multiview layout of its input do not apply
+         * to its output.
+         *
+         * This flag must be set by the filter module (default is false).
+         */
+        bool flat_output;
     } config;
 
     const struct vlc_gl_filter_ops *ops;

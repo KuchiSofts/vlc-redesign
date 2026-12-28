@@ -536,14 +536,14 @@ int vlc_rename (const char *oldpath, const char *newpath)
         goto out;
 
     if (_wrename (wold, wnew) && (errno == EACCES || errno == EEXIST))
-    {   /* Windows does not allow atomic file replacement */
-        if (_wremove (wnew))
+    {   /* The destination exists: replaced in one step, so that a failure
+         * leaves it as it was (it was removed first, and a second rename
+         * that failed left neither file) */
+        if (!MoveFileExW (wold, wnew, MOVEFILE_REPLACE_EXISTING))
         {
             errno = EACCES; /* restore errno */
             goto out;
         }
-        if (_wrename (wold, wnew))
-            goto out;
     }
     ret = 0;
 out:

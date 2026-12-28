@@ -138,7 +138,10 @@ int config_LoadConfigFile( libvlc_int_t *p_this )
     config_Lock();
     while ((linelen = getline (&line, &bufsize, file)) != -1)
     {
-        line[linelen - 1] = '\0'; /* trim newline */
+        /* trim newline (only a newline: a last line without one lost its
+         * last character, "volume=12" was read as 1) */
+        if (line[linelen - 1] == '\n')
+            line[linelen - 1] = '\0';
 
         /* Ignore comments, section and empty lines */
         if (memchr ("#[", line[0], 3) != NULL)
@@ -306,7 +309,7 @@ int (config_SaveConfigFile) (libvlc_int_t *p_this)
         /* Some users make vlcrc read-only to prevent changes.
          * The atomic replacement scheme breaks this "feature",
          * so we check for read-only by hand. */
-        if (stat (permanent, &st) == 0 && !(st.st_mode & S_IWUSR))
+        if (vlc_stat (permanent, &st) == 0 && !(st.st_mode & S_IWUSR))
         {
             msg_Err (p_this, "configuration file is read-only");
             goto error;
@@ -407,9 +410,11 @@ int (config_SaveConfigFile) (libvlc_int_t *p_this)
                     orig = "";
 
                 assert(IsConfigStringType(p_item->i_type));
+                /* (up to a line break: the rest would be read back as a
+                 * line of its own, another setting) */
                 config_Write(file, p_item->psz_text, N_("string"),
-                             strcmp(val, orig) == 0, p_item->psz_name, "%s",
-                             val);
+                             strcmp(val, orig) == 0, p_item->psz_name, "%.*s",
+                             (int)strcspn(val, "\r\n"), val);
             }
         }
     }
@@ -435,13 +440,23 @@ int (config_SaveConfigFile) (libvlc_int_t *p_this)
     }
     fdatasync (fd); /* Flush from OS */
 #if defined (_WIN32) || defined (__OS2__)
-    /* Windows cannot (re)move open files nor overwrite existing ones */
+    /* Windows cannot (re)move open files */
     fclose (file);
+#endif
+#if defined (__OS2__)
     vlc_unlink (permanent);
 #endif
-    /* Atomically replace the file... */
+    /* Atomically replace the file... (on Windows too: the file there was
+     * deleted first, and a rename that then failed, with the file held by
+     * another program, left no settings at all and said nothing) */
+    int ret = 0;
     if (vlc_rename (temporary, permanent))
+    {
+        msg_Err (p_this, "cannot replace configuration file: %s",
+                 vlc_strerror_c(errno));
         vlc_unlink (temporary);
+        ret = -1;
+    }
     /* (...then synchronize the directory, err, TODO...) */
     /* ...and finally close the file */
     vlc_mutex_unlock (&lock);
@@ -451,7 +466,7 @@ int (config_SaveConfigFile) (libvlc_int_t *p_this)
 
     free (temporary);
     free (permanent);
-    return 0;
+    return ret;
 
 error:
     free (temporary);

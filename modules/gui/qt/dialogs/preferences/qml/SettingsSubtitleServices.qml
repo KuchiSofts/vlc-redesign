@@ -299,6 +299,7 @@ SettingsSectionTitle {
                     }
                     Text {
                         width: parent.width
+                        textFormat: Text.PlainText
                         text: serviceRow.service.detail
                         color: root.c("#5F5F5F")
                         font.family: VLCStyle.redesign.fontFamily

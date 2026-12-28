@@ -225,6 +225,7 @@ Item {
                     Layout.leftMargin: VLCStyle.dp(10, VLCStyle.scale)
                     Layout.rightMargin: VLCStyle.dp(8, VLCStyle.scale)
 
+                    textFormat: Text.PlainText
                     text: (DialogErrorModel.repeatedMessageCount > 1 ? '[' + DialogErrorModel.repeatedMessageCount + '] ' : '')
                           + DialogErrorModel.notificationText
 

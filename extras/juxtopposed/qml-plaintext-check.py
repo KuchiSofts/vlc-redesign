@@ -16,14 +16,37 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'modules', 'gui', 'qt')
 # a text: that names one of these shows data from outside the app
-OUTSIDE = re.compile(r'\b(model\.|modelData|title|name|artist|album|programme|program|channel|description|subtitle|'
+OUTSIDE = re.compile(r'(?:\b|_)(model\.|modelData|title|name|artist|album|programme|program|channel|description|subtitle|'
                      r'display|label|mrl|url|lang|genre|showName|show|provider|source|summary|text|'
-                     r'value|version|author|status|folder|error)\w*'
-                     # (and the end of a longer name: folderName, latestVersion, errorText)
-                     r'|[a-z0-9](Name|Title|Text|Version|Url|Mrl|Path|Summary|Status|Value|Author|Error)\b', re.I)
+                     r'value|version|author|status|folder|error|message|detail|note)\w*'
+                     # (and the end of a longer name: folderName, latestVersion, errorText, fileNames)
+                     r'|[a-z0-9](Name|Title|Text|Version|Url|Mrl|Path|Summary|Status|Value|Author|Error|Label|Folder|'
+                     r'Message|Detail|Note)s?\b', re.I)
 # what stands for the body of a JavaScript  text: { ... }  in an item's own lines
 SCRIPT = '<script>'
 STRING = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'')
+# an expression that goes on: its line ends open, or the next one starts with what cannot start a line of QML
+OPEN_END = re.compile(r'(?:[?:+\-*%(,\[=&|<!]|\breturn)$')
+GOES_ON = re.compile(r'[?:+*%)\],.&|=<>]')
+
+
+def text_of(own):
+    """the whole expression of an item's own text:, its lines joined; None when it has none"""
+    lines = own.split('\n')
+    for n, line in enumerate(lines):
+        m = re.match(r'\s*text:\s*(.*)$', line)
+        if not m:
+            continue
+        expr = m.group(1).strip()
+        for more in lines[n + 1:]:
+            more = more.strip()
+            if not more or more.startswith('//'):
+                continue
+            if expr and not OPEN_END.search(expr) and expr.count('(') <= expr.count(')') and not GOES_ON.match(more):
+                break
+            expr = (expr + ' ' + more).strip()
+        return expr
+    return None
 
 
 def own_lines(raw):
@@ -81,14 +104,13 @@ def root_type(src):
 def flagged(src):
     """(line, text expression) of every Text of src that shows outside data with no textFormat"""
     for line, own, script in blocks(src):
-        tm = re.search(r'(?m)^\s*text:\s*(.+)$', own)
-        if not tm or 'textFormat' in own:
+        expr = text_of(own)
+        if not expr or 'textFormat' in own:
             continue
-        expr = tm.group(1).strip()
         if expr.startswith(('qsTr(', '"', "'", 'I18n')) and '+' not in expr and '.arg(' not in expr:
             continue
         # (a JavaScript body: what it names outside its fixed strings, on one line)
-        if expr == SCRIPT:
+        if expr.startswith(SCRIPT):
             expr = ' '.join(STRING.sub('""', script).split())
         if OUTSIDE.search(expr):
             yield line, expr
@@ -104,6 +126,17 @@ SAMPLES = (
     ('Text {\n textFormat: Text.PlainText\n text: {\n  return row.value\n }\n}', 0),
     ('Text {\n text: qsTr("Fixed")\n Rectangle {\n  property string s: {\n   return model.title\n  }\n }\n}', 0),
     ('Text {\n text: qsTr("Fixed")\n T.ToolTip.text: model.title\n}', 0),
+    # an expression on more lines than one
+    ('Text {\n text: a ? qsTr("A")\n  : model.title\n}', 1),
+    ('Text {\n text: a ?\n  qsTr("A") : model.title\n}', 1),
+    ('Text {\n text: qsTr("%1 of them")\n  .arg(model.title)\n}', 1),
+    ('Text {\n text: qsTr("Fixed")\n font.family: model.title\n}', 0),
+    # the end of a longer name, a name behind an underscore, a body with something behind its brace
+    ('Text {\n text: root.shortcutText\n}', 1),
+    ('Text {\n text: root.fileNames\n}', 1),
+    ('Text {\n text: root._name\n}', 1),
+    ('Text {\n text: root.message\n}', 1),
+    ('Text {\n text: {\n  return model.title\n } // (a note)\n}', 1),
 )
 
 

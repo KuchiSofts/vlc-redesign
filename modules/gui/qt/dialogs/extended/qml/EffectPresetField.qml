@@ -193,6 +193,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.topMargin: root.px(8)
         visible: root.message.length > 0
+        textFormat: Text.PlainText
         text: root.message
         color: VLCStyle.redesign.color("#FF8989", "#B3261E")
         font.family: VLCStyle.redesign.fontFamily

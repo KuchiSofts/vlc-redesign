@@ -248,6 +248,7 @@ Item {
         anchors.left: parent.left
         y: root.height - root.noteHeight
         width: Math.max(0, root.width - valueArea.width - root.px(20))
+        textFormat: Text.PlainText
         text: root.note
         wrapMode: Text.WordWrap
         horizontalAlignment: Text.AlignLeft

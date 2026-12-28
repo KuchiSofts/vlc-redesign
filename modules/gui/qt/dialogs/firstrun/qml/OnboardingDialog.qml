@@ -373,6 +373,7 @@ Controls.Popup {
             rightPadding: LayoutMirroring.enabled ? 60 : 0
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignLeft
+            textFormat: Text.PlainText
             text: choice.detail
             color: VLCStyle.redesign.color("#6f6f6f", "#5a5a59")
             font.family: VLCStyle.redesign.fontFamily

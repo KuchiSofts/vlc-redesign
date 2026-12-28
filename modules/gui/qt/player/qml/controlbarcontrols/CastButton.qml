@@ -418,6 +418,7 @@ RedesignIconButton {
                 Text {
                     Layout.fillWidth: true
                     visible: row.detail !== ""
+                    textFormat: Text.PlainText
                     text: row.detail
                     color: row.alert ? VLCStyle.redesign.accent : VLCStyle.redesign.color("#6B6B6B", "#6b6b6b")
                     font.family: VLCStyle.redesign.fontFamily

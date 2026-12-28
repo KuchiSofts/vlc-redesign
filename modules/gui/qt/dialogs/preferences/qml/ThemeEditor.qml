@@ -2403,6 +2403,7 @@ Window {
                 anchors.top: parent.top
                 anchors.leftMargin: root.px(12)
                 anchors.rightMargin: root.px(12)
+                textFormat: Text.PlainText
                 text: root.message
                 color: root.messageIsError ? root.c("#e15033", "#7a1414") : root.c("#969696")
                 font.family: VLCStyle.redesign.fontFamily

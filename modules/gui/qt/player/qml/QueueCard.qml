@@ -340,6 +340,7 @@ T.Pane {
                 font.pixelSize: VLCStyle.dp(15, VLCStyle.scale)
             }
             Text {
+                textFormat: Text.PlainText
                 text: row.detail
                 color: VLCStyle.redesign.color(VLCStyle.redesign.textMuted, "#2e2e2e")
                 font.family: VLCStyle.redesign.fontFamily

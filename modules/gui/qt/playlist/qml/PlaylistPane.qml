@@ -691,6 +691,7 @@ T.Pane {
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
 
+                    textFormat: Text.PlainText
                     text: (listView.proxyModel &&
                            listView.model === listView.proxyModel &&
                            listView.count !== root.model.count) ? qsTr("No results")

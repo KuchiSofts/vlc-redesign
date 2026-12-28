@@ -72,6 +72,7 @@ T.Button {
         spacing: VLCStyle.dp(8, VLCStyle.scale)
         Text {
             Layout.leftMargin: VLCStyle.dp(14, VLCStyle.scale)
+            textFormat: Text.PlainText
             text: root._name
             color: root.textColor
             font.family: VLCStyle.redesign.fontFamily

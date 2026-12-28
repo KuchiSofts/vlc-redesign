@@ -77,6 +77,7 @@ ColumnLayout {
                 leftPadding: deviceBox.mirrored ? 0 : VLCStyle.dp(12, VLCStyle.scale)
                 rightPadding: deviceBox.mirrored ? VLCStyle.dp(12, VLCStyle.scale) : 0
                 horizontalAlignment: Text.AlignLeft
+                textFormat: Text.PlainText
                 text: deviceRows.count === 0 ? qsTr("No selectable device available")
                       : root.selectedIndex < 0 ? qsTr("System default") : deviceBox.displayText
                 color: VLCStyle.redesign.color("#969696", "#4d4d4d")

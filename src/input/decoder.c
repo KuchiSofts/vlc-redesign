@@ -407,11 +407,11 @@ static picture_t *Decoder_HandlePreviousFrame(vlc_input_decoder_t *owner,
      * this will make next flush quite difficult to handle. When both
      * prev-frame and resumed frames are in the fifo, it's ambiguous which
      * frames should be flushed vs. retained during a flush operation. */
-    while (owner->frames_countdown == -1
+    while (owner->frames_countdown == -1 && !owner->aborting
         && !decoder_prevframe_IsActive(&owner->video.pf))
         vlc_fifo_Wait(owner->p_fifo);
 
-    if (decoder_prevframe_IsActive(&owner->video.pf))
+    if (owner->aborting || decoder_prevframe_IsActive(&owner->video.pf))
     {
         picture_Release(pic);
         return NULL;

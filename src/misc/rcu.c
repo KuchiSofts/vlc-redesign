@@ -80,7 +80,7 @@ void vlc_rcu_read_unlock(void)
     self->generation = NULL;
 
     uintptr_t readers = atomic_fetch_sub_explicit(&gen->readers, 1,
-                                                  memory_order_relaxed);
+                                                  memory_order_release);
     if (readers == 0)
         vlc_assert_unreachable();
     if (readers > 1)
@@ -97,24 +97,33 @@ static struct vlc_rcu_generation *_Atomic generation = &gens[0];
 
 void vlc_rcu_synchronize(void)
 {
-    struct vlc_rcu_generation *gen;
-    size_t idx;
-
     assert(!vlc_rcu_read_held()); /* cannot wait for thyself */
     vlc_mutex_lock(&writer_lock);
 
-    /* Start a new generation for (and synchronise with) future readers */
-    gen = atomic_load_explicit(&generation, memory_order_relaxed);
-    idx = gen - gens;
-    idx = (idx + 1) % ARRAY_SIZE(gens);
-    atomic_store_explicit(&generation, &gens[idx], memory_order_release);
+    /* Twice. A reader that has read the generation and has not counted
+     * itself yet is not seen by one wait. It then counts itself in a
+     * generation that the next call takes for the new one and does not wait
+     * for, and what it reads is freed under it (two log switches or two
+     * settings written in a row). After both generations were waited for,
+     * every reader that could hold what the caller replaced has left. */
+    for (int pass = 0; pass < 2; pass++)
+    {
+        struct vlc_rcu_generation *gen;
+        size_t idx;
 
-    /* Let old generation readers know that we are waiting for them. */
-    atomic_exchange_explicit(&gen->writer, 1, memory_order_acquire);
+        /* Start a new generation for (and synchronise with) future readers */
+        gen = atomic_load_explicit(&generation, memory_order_relaxed);
+        idx = gen - gens;
+        idx = (idx + 1) % ARRAY_SIZE(gens);
+        atomic_store_explicit(&generation, &gens[idx], memory_order_release);
 
-    while (atomic_load_explicit(&gen->readers, memory_order_relaxed) > 0)
-        vlc_atomic_wait(&gen->writer, 1);
+        /* Let old generation readers know that we are waiting for them. */
+        atomic_exchange_explicit(&gen->writer, 1, memory_order_acquire);
 
-    atomic_store_explicit(&gen->writer, 0, memory_order_relaxed);
+        while (atomic_load_explicit(&gen->readers, memory_order_acquire) > 0)
+            vlc_atomic_wait(&gen->writer, 1);
+
+        atomic_store_explicit(&gen->writer, 0, memory_order_relaxed);
+    }
     vlc_mutex_unlock(&writer_lock);
 }

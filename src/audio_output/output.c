@@ -483,7 +483,7 @@ static int aout_PrepareStereoMode(audio_output_t *aout,
     if (!AOUT_FMT_LINEAR(fmt) || fmt->i_channels != 2)
         return AOUT_VAR_CHAN_UNSET;
 
-    int i_default_mode = owner->requested_stereo_mode;
+    int i_default_mode;
 
     val.i_int = AOUT_VAR_CHAN_MONO;
     var_Change(aout, "stereo-mode", VLC_VAR_ADDCHOICE, val, _("Mono"));
@@ -514,6 +514,19 @@ static int aout_PrepareStereoMode(audio_output_t *aout,
     var_Change(aout, "stereo-mode", VLC_VAR_ADDCHOICE, val,
                _("Reverse stereo"));
 
+    /* What the user chose, when this sound offers it */
+    switch (owner->requested_stereo_mode)
+    {
+        case AOUT_VAR_CHAN_MONO:
+        case AOUT_VAR_CHAN_LEFT:
+        case AOUT_VAR_CHAN_RIGHT:
+        case AOUT_VAR_CHAN_RSTEREO:
+            return owner->requested_stereo_mode;
+        case AOUT_VAR_CHAN_STEREO:
+            if (!(fmt->i_chan_mode & AOUT_CHANMODE_DOLBYSTEREO))
+                return AOUT_VAR_CHAN_STEREO;
+            break;
+    }
     return i_default_mode;
 }
 

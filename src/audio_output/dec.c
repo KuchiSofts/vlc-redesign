@@ -539,7 +539,8 @@ static int stream_CheckReady (vlc_aout_stream *stream)
                 aout_OutputDelete (aout);
                 stream->mixer_format.i_format = 0;
             }
-            aout_FiltersSetClockDelay(stream->filters, stream->sync.delay);
+            else
+                aout_FiltersSetClockDelay(stream->filters, stream->sync.delay);
         }
 
         vlc_audio_meter_Reset(&owner->meter,

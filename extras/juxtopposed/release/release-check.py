@@ -441,8 +441,15 @@ for repo in ('KuchiSofts/vlc-redesign', 'KuchiSofts/vlc-redesign-android'):
 for path in ('modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml', 'README.md', 'site/index.html',
              'CREDITS.md', 'docs/wiki/Credits-and-License.md'):
     check('Juxtopposed' in read(path), 'Designer credited: %s' % path, 'Juxtopposed is not named')
-android = os.path.join(os.path.dirname(os.path.dirname(ROOT)), 'vlc-android-redesign')
-if os.path.isdir(android):
+# The folders kept beside this project's clone. A worktree lies elsewhere:
+# git names the clone it belongs to.
+common = git('rev-parse', '--path-format=absolute', '--git-common-dir')
+BESIDE = os.path.dirname(os.path.dirname(os.path.dirname(common) if common else ROOT))
+unchecked = []  # a check that found nothing to read says so: it never passes in silence
+android = os.path.join(BESIDE, 'vlc-android-redesign')
+if not os.path.isdir(android):
+    unchecked.append('Designer credited: the Android app (no vlc-android-redesign folder beside this clone)')
+else:
     # a text the app shows (strings.xml), not a comment in the code
     # (without the GIT_DIR a pre-push hook sets, which would search this repository instead)
     env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
@@ -453,12 +460,17 @@ if release:
     todo.append('The release notes start with the Juxtopposed credit header (release-notes.py)')
 
 # --- outside the repository --------------------------------------------------------
-private = os.path.join(os.path.dirname(os.path.dirname(ROOT)), 'VLC-Redesign-Roadmap.md')
-if os.path.exists(private):
+private = os.path.join(BESIDE, 'VLC-Redesign-Roadmap.md')
+if not os.path.exists(private):
+    unchecked.append('The owner\'s detailed roadmap names %s (no VLC-Redesign-Roadmap.md beside this clone)' % target)
+else:
     with open(private, encoding='utf-8') as f:
         text = f.read()
     check(target in text, 'The owner\'s detailed roadmap (outside the repository) names %s' % target, private)
 
+# (a release is made where both are: there a missing one is a fault)
+for name in unchecked if release else ():
+    check(False, name.split(' (')[0], name)
 if release:
     todo += ['GitHub release v%s: a full release: setup, zip and every package; an update release: the setups, the '
              'zips, every Linux package, the disk images and the macOS update zips (.app.zip), the APK; both with ONE small update (.vrdelta) for each Windows '
@@ -474,6 +486,10 @@ print('Release check: %s (%d checks, %d to fix)' % ('release ' + release if rele
                                                      len(results), len(failed)))
 for ok, name, detail in results:
     print('  %s %s%s' % ('ok ' if ok else 'FIX', name, '' if ok else ': ' + str(detail)))
+if unchecked and not release:
+    print('Not checked here:')
+    for name in unchecked:
+        print('  - ' + name)
 if todo:
     print('After the push:')
     for t in todo:

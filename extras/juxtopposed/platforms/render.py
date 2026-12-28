@@ -368,12 +368,10 @@ def readme_links(text, data):
 def outputs(data):
     """{path: the text it should have}"""
     result = {}
-    with open(README, encoding='utf-8', newline='') as f:
-        result[README] = readme_links(replace_block(f.read(), readme_block(data)), data)
+    result[README] = readme_links(replace_block(current(README), readme_block(data)), data)
     result[SITE_JSON] = site_json(data)
-    if os.path.exists(SITE_INDEX):
-        with open(SITE_INDEX, encoding='utf-8', newline='') as f:
-            page = f.read()
+    page = current(SITE_INDEX)
+    if page is not None:
         page = replace_block(page, site_platforms_block(data))
         page = replace_block(page, site_download_block(data), '<!-- download:start -->', '<!-- download:end -->')
         result[SITE_INDEX] = page
@@ -381,9 +379,11 @@ def outputs(data):
 
 
 def current(path):
+    """the file's text with LF line ends: a checkout on Windows may hold CRLF,
+    which is no change"""
     try:
         with open(path, encoding='utf-8', newline='') as f:
-            return f.read()
+            return f.read().replace('\r\n', '\n')
     except FileNotFoundError:
         return None
 

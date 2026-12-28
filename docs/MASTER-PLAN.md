@@ -88,6 +88,18 @@ What is being worked on, updated as it changes (2026-12-27):
   an icon of one's own); the start page; card sizes and the folders' Details view; updates inside the Android
   app; pinned folders and playlists on the Samsung TV; different defaults for options the apps share. Next: a
   table per feature in `platforms.yml` that `release-check.py` reads, then the gaps in that order.
+  Read on 2026-12-28: VLC's core was read line by line beside a rewrite of it, which gave a list of 26
+  suspected defects, each checked against the code again before anything was changed. Two were ours and are
+  fixed with tests: the log's names of secrets were compared through the C library, which in a Turkish or
+  Azerbaijani system language does not match `COOKIE:` with `cookie:` (the test now runs in that language, and
+  once without the sanitizers, whose own comparison hid it), and the step shown for a run of jumps could count
+  from another run's start or another media's. The others are in VideoLAN's own files; fixed here, a few lines
+  each, are those a user, a file or a server can reach (a time format that gives nothing, `$L`, a cookie's
+  empty path, an unset subtitle color, `&#0;`, the display's color profile on Windows, `BB15`) and four that
+  are one or two obvious lines. Left as they are: what needs memory to run out, what no caller reaches, and
+  two where a fix would change how sloppy addresses and option chains are read today. None of the fixes in
+  VideoLAN's files was run: they are compiled by the CI and were read by a second reviewer.
+
   Counted on 2026-12-28: the desktop's 550 features and options (259 features, 291 options of Settings)
   were looked for in the code of each app, one row each with the line that shows it (the tables are kept
   with the tests, not here). Android phone and tablet: of the features 85 are there, 96 in part, 49

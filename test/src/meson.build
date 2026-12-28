@@ -117,6 +117,13 @@ vlc_tests += {
 }
 
 vlc_tests += {
+    'name' : 'test_src_input_item_name',
+    'sources' : files('input/item_name.c'),
+    'suite' : ['src', 'test_src'],
+    'link_with' : [libvlc, libvlccore],
+}
+
+vlc_tests += {
     'name' : 'test_src_preparser_thumbnail',
     'sources' : files('preparser/thumbnail.c'),
     'suite' : ['src', 'test_src'],

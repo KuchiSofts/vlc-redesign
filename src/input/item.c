@@ -329,6 +329,7 @@ void input_item_SetURI( input_item_t *p_i, const char *psz_uri )
         {
             vlc_uri_decode( p_i->psz_name );
             EnsureUTF8( p_i->psz_name );
+            vlc_HideNamedSecrets( p_i->psz_name ); /* http://camera/user=a&password=b */
         }
     }
     else

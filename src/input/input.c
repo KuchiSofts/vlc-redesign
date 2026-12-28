@@ -2524,21 +2524,11 @@ static bool Control( input_thread_t *p_input,
 
             if( i_type == INPUT_CONTROL_SET_SEEKPOINT_PREV )
             {
-                const input_title_t *p_current = priv->master->title[i_title];
-                /* (a title may have no chapters) */
-                if( i_seekpoint < 0 || i_seekpoint >= p_current->i_seekpoint )
-                    break;
-
-                vlc_tick_t i_seekpoint_time = p_current->seekpoint[i_seekpoint]->i_time_offset;
-                vlc_tick_t i_input_time;
-                if( demux_Control( p_demux, DEMUX_GET_TIME, &i_input_time ) )
-                    i_input_time = -1;
-                if( i_seekpoint_time >= 0 && i_input_time >= 0 )
-                {
-                    if( i_input_time < i_seekpoint_time + VLC_TICK_FROM_SEC(3) )
-                        i_seekpoint--;
-                }
-                else
+                /* The start of this chapter, or the chapter before: the
+                 * player says which, by the time that is played (what is
+                 * read here is ahead of it). The table is not read: a
+                 * title may have no chapters. */
+                if( !param.val.b_bool )
                     i_seekpoint--;
             }
             else if( i_type == INPUT_CONTROL_SET_SEEKPOINT_NEXT )

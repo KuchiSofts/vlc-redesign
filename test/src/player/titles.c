@@ -69,6 +69,65 @@ test_titles(struct ctx *ctx, bool null_names)
     test_end(ctx);
 }
 
+static void
+test_prev_chapter(struct ctx *ctx)
+{
+    test_log("previous chapter\n");
+    vlc_player_t *player = ctx->player;
+
+    /* 10 chapters of 10 seconds */
+    struct media_params params = DEFAULT_MEDIA_PARAMS(VLC_TICK_FROM_SEC(100));
+    params.title_count = 1;
+    params.chapter_count = 10;
+    player_set_next_mock_media(ctx, "media1", &params);
+
+    player_start(ctx);
+
+    vlc_player_title_list *titles;
+    {
+        vec_on_titles_changed *vec = &ctx->report.on_titles_changed;
+        while (vec->size == 0)
+            vlc_player_CondWait(player, &ctx->wait);
+        titles = vec->data[0];
+        assert(titles != NULL);
+    }
+    const struct vlc_player_title *title =
+        vlc_player_title_list_GetAt(titles, 0);
+    assert(title->chapter_count == params.chapter_count);
+
+    vec_on_chapter_selection_changed *vec =
+        &ctx->report.on_chapter_selection_changed;
+
+    /* Within the first 3 seconds of chapter 5: the chapter before it */
+    vlc_player_SelectChapter(player, title, 5);
+    while (vec->size == 0 || VEC_LAST(vec).chapter_idx != 5)
+        vlc_player_CondWait(player, &ctx->wait);
+    vlc_player_SelectPrevChapter(player);
+    while (VEC_LAST(vec).chapter_idx == 5)
+        vlc_player_CondWait(player, &ctx->wait);
+    assert(VEC_LAST(vec).chapter_idx == 4);
+
+    /* 5 seconds into chapter 4: back to its own start */
+    vlc_player_SetTime(player, VLC_TICK_FROM_SEC(45));
+    size_t count = vec->size;
+    vlc_player_SelectPrevChapter(player);
+    while (vec->size == count)
+        vlc_player_CondWait(player, &ctx->wait);
+    assert(VEC_LAST(vec).chapter_idx == 4);
+
+    /* and from its start, the chapter before it */
+    vlc_player_SelectPrevChapter(player);
+    while (VEC_LAST(vec).chapter_idx == 4)
+        vlc_player_CondWait(player, &ctx->wait);
+    assert(VEC_LAST(vec).chapter_idx == 3);
+
+    test_prestop(ctx);
+    vlc_player_Stop(player);
+    wait_state(ctx, VLC_PLAYER_STATE_STOPPED);
+    assert_normal_state(ctx);
+    test_end(ctx);
+}
+
 int
 main(void)
 {
@@ -76,6 +135,7 @@ main(void)
     ctx_init(&ctx, 0);
     test_titles(&ctx, true);
     test_titles(&ctx, false);
+    test_prev_chapter(&ctx);
     ctx_destroy(&ctx);
     return 0;
 }

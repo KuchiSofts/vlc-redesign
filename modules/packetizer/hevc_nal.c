@@ -610,7 +610,7 @@ static bool hevc_parse_profile_tier_level_rbsp( bs_t *p_bs, bool profile_present
                 ! hevc_parse_inner_profile_tier_level_rbsp( p_bs, &p_ptl->sub_layer[i] ) )
                 return false;
 
-            if( p_ptl->sublayer_profile_present_flag & (0x80 >> i) )
+            if( p_ptl->sublayer_level_present_flag & (0x80 >> i) )
             {
                 if( bs_eof( p_bs ) )
                     return false;
@@ -1139,7 +1139,7 @@ bool hevc_get_chroma_luma( const hevc_sequence_parameter_set_t *p_sps, uint8_t *
                            uint8_t *pi_depth_luma, uint8_t *pi_depth_chroma )
 {
     *pi_chroma_format = p_sps->chroma_format_idc;
-    *pi_depth_luma = p_sps->bit_depth_chroma_minus8 + 8;
+    *pi_depth_luma = p_sps->bit_depth_luma_minus8 + 8;
     *pi_depth_chroma = p_sps->bit_depth_chroma_minus8 + 8;
     return true;
 }

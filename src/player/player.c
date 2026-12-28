@@ -1687,7 +1687,8 @@ vlc_player_SetAtoBLoopTime(vlc_player_t *player, vlc_tick_t a_time, vlc_tick_t b
 int
 vlc_player_SetAtoBLoopPosition(vlc_player_t *player, double a_pos, double b_pos)
 {
-    if (a_pos < 0 || a_pos > 1.0 || b_pos < 0 || b_pos > 1.0)
+    /* (written so that a NaN is refused too) */
+    if (!(a_pos >= 0 && a_pos <= 1.0) || !(b_pos >= 0 && b_pos <= 1.0))
         return VLC_EINVAL;
 
     if (b_pos <= a_pos)

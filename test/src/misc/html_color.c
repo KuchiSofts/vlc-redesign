@@ -40,7 +40,7 @@ static void color(const char *text, bool expected_ok, unsigned expected)
 {
     bool ok = !expected_ok;
     const unsigned got = vlc_html_color(text, &ok);
-    if (ok == expected_ok && (!ok || got == expected))
+    if (ok == expected_ok && got == expected)
         return;
     failed++;
     printf("FAIL \"%s\": %s 0x%08X, wanted %s 0x%08X\n", text,
@@ -73,12 +73,13 @@ int main(void)
     color("rgb(-1,0,0)",         true, 0xFF000000);
     color("rgba(-9,-9,-9,-9)",   true, 0x00000000);
 
-    /* no color */
-    color("rgb(1,2)",    false, 0);
-    color("rgba(1,2,3)", false, 0);
-    color("rgb(a,b,c)",  false, 0);
-    color("rgb(1000,0,0)", false, 0);
-    color("rgb",         false, 0);
+    /* no color. The value is what a caller that does not ask whether it was
+     * one goes on with (most do not): the parts read so far, opaque */
+    color("rgb(1,2)",    false, 0xFF010200);
+    color("rgba(1,2,3)", false, 0xFF010203);
+    color("rgb(a,b,c)",  false, 0xFF000000);
+    color("rgb(1000,0,0)", false, 0xFF640000);
+    color("rgb",         false, 0xFF000000);
     color("#12345",      false, 0);
     color("nothing",     false, 0);
     color("",            false, 0);

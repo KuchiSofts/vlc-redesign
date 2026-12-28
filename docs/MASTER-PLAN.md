@@ -31,8 +31,7 @@ What is being worked on, updated as it changes (2026-12-27):
   which has a size limit, since the picture comes from the network), and a list's rows have no menu role (a
   precaution: Qt gives a role by name only to items one level under the Mac's menu bar, and no list is there).
   The Mac launch test picks the bar's item and notes whether it acted, or that it got no answer in 20 seconds.
-  Open until its reporter
-  confirms; a sample of the frozen app would name the cause.
+  Open until its reporter confirms; a sample of the frozen app would name the cause.
   Done in this round: the logo's color on every logo (#397: the thumbnail's small icon in Explorer, Welcome,
   About, the classic About, Media information, the video window of its own), and the crash at quit of #364's
   report from a Mac (what only the QML engine owned was freed after the media library: the compositors that
@@ -295,7 +294,11 @@ What is being worked on, updated as it changes (2026-12-27):
   found, as before the round (a line of spaces between two subtitles is no end of the first for VLC's reader);
   one subtitle is told by its line of times, since an ad's words may hold an arrow; Reset of the Subtitle
   Speed sets the speed, not the box; the redirect's address is read from the header only for the page over the
-  limit.
+  limit; and the color fault of #440 was in a second place, WebVTT's own reader of `rgb()` in a style
+  (`modules/codec/webvtt/css_style.c`, VideoLAN's), fixed the same way with a test of 14 colors (8 wrong
+  before). Both new parts of the unit tests were also run with Ubuntu 24.04's own Qt (6.4), as the CI job has
+  it. The color test now says what a refused text gives the seven callers that do not ask: the parts read so
+  far, opaque (not black).
   The same faults on the other apps, by reading their code: the two-language limit, the three-block floor of
   the ad remover and the zip test by its first bytes were in the Android app and in the Samsung TV app too, and
   are fixed in each app's branch with tests (Samsung: its 32 test files pass). An Android archive with other

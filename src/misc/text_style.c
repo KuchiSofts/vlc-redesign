@@ -510,9 +510,10 @@ unsigned int vlc_html_color( const char *psz_value, bool* ok )
             b_ret = (sscanf( psz_value, "rgba(%3d,%3d,%3d,%3d)", &r, &g, &b, &a ) == 4);
         else
             b_ret = (sscanf( psz_value, "rgb(%3d,%3d,%3d)", &r, &g, &b ) == 3);
-        /* VLC Redesign: a part out of range is the nearest one in range, as
-         * CSS reads it. Shifted as it came, a 256 went into the part beside
-         * it: rgb(256,0,0) was black and rgba(0,0,0,256) invisible */
+        /* VLC Redesign: a part out of range is the nearest one in range (as
+         * CSS reads red, green and blue; the alpha here is 0 to 255). Shifted
+         * as it came, a 256 went into the part beside it: rgb(256,0,0) was
+         * black and rgba(0,0,0,256) invisible */
         color = ((unsigned)VLC_CLIP( a, 0, 255 ) << 24) | ((unsigned)VLC_CLIP( r, 0, 255 ) << 16)
               | ((unsigned)VLC_CLIP( g, 0, 255 ) << 8) | (unsigned)VLC_CLIP( b, 0, 255 );
     }

@@ -163,6 +163,11 @@ gcc -std=gnu11 -D_GNU_SOURCE -O1 -Wall -Wextra $san -D__LIBVLC__ -Iinclude \
     test/src/misc/html_color.c src/misc/text_style.c -o "$out/html-color"
 "$out/html-color"
 
+echo "== the color a WebVTT style names (the same for its own rgb() and rgba())"
+gcc -std=gnu11 -D_GNU_SOURCE -O1 -Wall -Wextra $san -D__LIBVLC__ -Iinclude -Imodules/codec/webvtt \
+    extras/juxtopposed/webvtt-color.c modules/codec/webvtt/css_style.c src/misc/text_style.c -o "$out/webvtt-color"
+"$out/webvtt-color"
+
 echo "== Cover tracks (a song's picture kept as a video track is its cover, not a video)"
 g++ -std=c++17 -O1 -Wall -Wextra $san -I. extras/juxtopposed/cover-track.cpp -o "$out/cover-track"
 "$out/cover-track"

@@ -108,7 +108,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Theme editor: a color edited for dark or light takes effect in a theme that writes its shared block last**
   (#439): the edit went into a block the theme does not read.
 - **A subtitle's color with a part over 255** (#440): `rgb(256,0,0)` was black and `rgba(0,0,0,256)` could not
-  be seen. A part out of range is the nearest one in range, as in CSS.
+  be seen. A part out of range is the nearest one in range, as in CSS. The same for a WebVTT style's own
+  `rgb()` and `rgba()`, which had the fault in a second place.
 - **A window closed maximized or in fullscreen keeps the size it had before** (Windows): closed that way twice in
   a row, it came back as large as the screen. A size kept that way is put right at the next start.
 - **A window started in fullscreen keeps its frame** (Windows): leaving fullscreen (F11) after such a start cut
@@ -169,7 +170,9 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   not tell its subtitles apart lost everything to one ad); #430 asks once for a language and gives what it has
   after a minute; #439 adds a block only when the later one sets that same property; #440 brings a part into
   range and does not refuse `rgb(255, 255, 0)` for its spaces. Beside #438: one duration less another gave
-  their sum (VideoLAN's `VLCDuration::operator-`, not called today).
+  their sum (VideoLAN's `VLCDuration::operator-`, not called today). Beside #440: WebVTT reads the `rgb()` of
+  its styles itself (`css_style.c`), with the same shift and a number below zero converted to an unsigned one;
+  its parts are brought into range too (a test of 14 colors, 8 wrong before).
 - `qml-plaintext-check.py` reads a JavaScript `text: { … }` block, an expression written on several lines (also
   behind a comment), a `text:` behind another property on its line and a template string, knows more names
   (`value`, `version`, `author`, `status`, `folder`, `error`, `message`, `detail`, `note`, and a name that ends in

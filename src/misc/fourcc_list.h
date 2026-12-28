@@ -850,7 +850,7 @@ static const staticentry_t p_list_video[] = {
         A("RB15"),
     B(VLC_CODEC_BGR555LE, "15 bits B5G5R5 LE"),
         A("BL15"),
-    B(VLC_CODEC_BGR555LE, "15 bits B5G5R5 BE"),
+    B(VLC_CODEC_BGR555BE, "15 bits B5G5R5 BE"),
         A("BB15"),
 
     B(VLC_CODEC_GREY, "8 bits greyscale"),

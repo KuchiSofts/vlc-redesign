@@ -10,7 +10,7 @@ Status: ✅ done · 🟡 waiting for the reporter · 🔨 in progress · 📋 to
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-27, 0.9.20 in progress; 0.9.19 published, a full release with Android and the Samsung TV app: updates keep the settings and the folder, an icon of your own, many fixes; 0.9.18 published, an update release of the desktop apps: the color of the logo in a theme, on Windows also in the shortcuts and the icons of media files (#397), and a switch for the classic menu bar (#399); Android and the Samsung TV app stay at 0.9.17; 0.9.17 published, a full release: Radio, a page of its own in every app; 0.9.16 published, a full release with Android and the Samsung TV app: logins and tokens stay in the app; the Rust readers in every desktop package (Windows x64 and ARM64, macOS, Linux); VideoLAN's work up to 2026-12-22; 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-28, 0.9.20 in progress; 0.9.19 published, a full release with Android and the Samsung TV app: updates keep the settings and the folder, an icon of your own, many fixes; 0.9.18 published, an update release of the desktop apps: the color of the logo in a theme, on Windows also in the shortcuts and the icons of media files (#397), and a switch for the classic menu bar (#399); Android and the Samsung TV app stay at 0.9.17; 0.9.17 published, a full release: Radio, a page of its own in every app; 0.9.16 published, a full release with Android and the Samsung TV app: logins and tokens stay in the app; the Rust readers in every desktop package (Windows x64 and ARM64, macOS, Linux); VideoLAN's work up to 2026-12-22; 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -38,6 +38,9 @@ Updated as the work moves (last: 2026-12-27, 0.9.20 in progress; 0.9.19 publishe
 - ✅ The color of the logo on every logo: the small icon on a video's thumbnail in Explorer, the Welcome and
   About windows, Media information and the video window of its own (#397)
 - ✅ A crash while closing after the Videos page was open, found in a crash report from a Mac (#364)
+- ✅ VLC's core read line by line (2026-12-28): the log leaves logins out in every system language (Linux, a
+  Turkish or Azerbaijani system kept some), a text with a time format that gives nothing no longer stops VLC,
+  a cookie with an empty path, the display's color profile on Windows, and small fixes beside them
 - ✅ The start page can be a folder or a playlist pinned to the sidebar (#415)
 - 📋 Android: casting to DLNA TVs, as the desktop does (#364: the phone and the tablet find Chromecast devices
   only, so a TV without Chromecast is not listed)

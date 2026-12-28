@@ -382,6 +382,12 @@ MainCtx::MainCtx(qt_intf_t *_p_intf)
             connect(p_intf->p_mainPlayerController, &PlayerController::mediaOpenFailed,
                     m_medialib, &MediaLib::forgetMissing);
     }
+    // a run of jumps ends with its media: in the next one of the queue the
+    // step is counted from that media's own position, not from where the run
+    // started in the one before (a jump forward showed "-4:55")
+    if (p_intf->p_mainPlayerController)
+        connect(p_intf->p_mainPlayerController, &PlayerController::inputChanged,
+                this, [this]() { m_seekSum.reset(); });
 
     /* Controlbar Profile Model Creation */
     m_controlbarProfileModel = new ControlbarProfileModel(p_intf->mainSettings, this);

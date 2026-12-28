@@ -279,25 +279,26 @@ static void UpdateICCProfile(vlc_window_t *wnd, const wchar_t *pathw)
     free(sys->icc_profile);
     sys->icc_profile = path;
 
-    /* Open ICC profile */
+    /* Open ICC profile. (No cancellation handler around the copy: nothing in
+     * it can be cancelled, and the one that was here was popped by the paths
+     * that had not pushed it, which ends the program on Windows when the
+     * profile's file cannot be read; and the frame was never released) */
     vlc_frame_t *frame = vlc_frame_FilePath(path, false);
-    if (!frame)
-        goto error;
-    vlc_frame_cleanup_push(frame);
-
-    icc = malloc(sizeof(*icc) + frame->i_buffer);
-    if (!icc)
-        goto error;
-
-    icc->size = frame->i_buffer;
-    memcpy(icc->data, frame->p_buffer, icc->size);
-    /* fall through */
+    if (frame != NULL)
+    {
+        icc = malloc(sizeof(*icc) + frame->i_buffer);
+        if (icc != NULL)
+        {
+            icc->size = frame->i_buffer;
+            memcpy(icc->data, frame->p_buffer, icc->size);
+        }
+        vlc_frame_Release(frame);
+    }
 
 error:
     if (!icc)
         msg_Err(wnd, "Failed to open ICC profile: %s", path ? path : "(unknown)");
 
-    vlc_cleanup_pop();
     vlc_window_ReportICCProfile(wnd, icc);
 }
 

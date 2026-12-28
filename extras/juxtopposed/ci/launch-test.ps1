@@ -308,20 +308,38 @@ if (Test-Path $ini) {
             }
             # (the page and its models, after the window)
             Start-Sleep 8
-            # (what was on the screen then, for a person to look at: the exit
-            # code alone does not say which page had opened. Never on a
-            # person's PC: the picture is of the whole screen)
-            if ($run -eq 'videos' -and (Test-ThrowawayMachine)) {
+            # (the window's own picture, for a person to look at: the exit code
+            # alone does not say which page had opened. Not the screen's: on the
+            # ARM64 runner Windows' first-run screen covered it, and on a
+            # person's PC the screen is theirs)
+            if ($run -eq 'videos') {
                 $picture = $null; $graphics = $null
                 try {
-                    Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-                    $screen = [Windows.Forms.Screen]::PrimaryScreen.Bounds
-                    $picture = New-Object Drawing.Bitmap($screen.Width, $screen.Height)
+                    Add-Type -AssemblyName System.Drawing
+                    Add-Type -Namespace Shot -Name Window -MemberDefinition @'
+[DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out RECT area);
+[DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr window, IntPtr dc, uint flags);
+[DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+[StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+'@
+                    # (a window that does not answer would hold PrintWindow, and
+                    # the quit after it, for as long as the job may run. No
+                    # Refresh() here: the window found above is the interface,
+                    # a later look can give a 50 pixel helper window instead)
+                    if (-not $process.Responding) { throw 'the window does not answer' }
+                    # (the window's size in real pixels on a screen above 100 %)
+                    [void][Shot.Window]::SetProcessDPIAware()
+                    $area = New-Object 'Shot.Window+RECT'
+                    if (-not [Shot.Window]::GetWindowRect($process.MainWindowHandle, [ref]$area)) { throw 'no window' }
+                    $picture = New-Object Drawing.Bitmap(($area.Right - $area.Left), ($area.Bottom - $area.Top))
                     $graphics = [Drawing.Graphics]::FromImage($picture)
-                    $graphics.CopyFromScreen($screen.Location, [Drawing.Point]::Empty, $screen.Size)
+                    $dc = $graphics.GetHdc()
+                    # (2, PW_RENDERFULLCONTENT: what Direct3D drew too)
+                    try { $drawn = [Shot.Window]::PrintWindow($process.MainWindowHandle, $dc, 2) } finally { $graphics.ReleaseHdc($dc) }
+                    if (-not $drawn) { throw 'the window gave no picture' }
                     $picture.Save((Join-Path $work 'videos.png'), [Drawing.Imaging.ImageFormat]::Png)
                 } catch {
-                    Note "note: no picture of the screen with the Videos page ($($_.Exception.Message))"
+                    Note "note: no picture of the window with the Videos page ($($_.Exception.Message))"
                 } finally {
                     if ($graphics) { $graphics.Dispose() }
                     if ($picture) { $picture.Dispose() }

@@ -51,6 +51,11 @@ g++ -std=c++17 -O1 -Wall -Wextra $san -I. extras/juxtopposed/subtitle-cues-parse
 echo "== logins and tokens left out of the log"
 gcc -std=gnu11 -O1 -Wall -Wextra $san extras/juxtopposed/log-secrets.c src/misc/log_secrets.c -o "$out/log-secrets"
 "$out/log-secrets"
+# (again without the sanitizers: theirs is the strncasecmp() of such a build,
+# and it compares the same in every language, which hid "COOKIE:" left in the
+# log of a Turkish system)
+gcc -std=gnu11 -O1 -Wall -Wextra extras/juxtopposed/log-secrets.c src/misc/log_secrets.c -o "$out/log-secrets-plain"
+"$out/log-secrets-plain"
 
 echo "== the profile, copied once from the one shared with the distribution's VLC (Linux)"
 gcc -std=gnu11 -D_GNU_SOURCE -O1 -Wall -Wextra $san -Iinclude extras/juxtopposed/profile-copy.c -o "$out/profile-copy"

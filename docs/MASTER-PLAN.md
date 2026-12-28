@@ -61,9 +61,12 @@ What is being worked on, updated as it changes (2026-12-27):
   registry entry, for everyone or for one user, or an uninstaller beside it), unless they run on a
   runner or `VLC_REDESIGN_TEST_INSTALLED=1` says the machine is made to be thrown away; tried on a
   made-up installed folder (ended, nothing written) and on an unpacked copy (29 lines, 0 failures).
-  On a runner the Videos-page step keeps a picture of the screen (`videos.png`, with the run's logs),
-  since an exit code does not say which page had opened; on the Mac runs of #416 both pictures show the
-  Videos page. Linux had no such step: one is added to its test job (the installed .deb, the Videos page
+  The Videos-page step keeps a picture (`videos.png`, with the run's logs), since an exit code does not
+  say which page had opened; on the Mac runs of #416 both pictures show the Videos page. On Windows it
+  is the window's own picture (`PrintWindow`), not the screen's: in the runs of #417 the x64 picture
+  showed the Videos page, and both ARM64 ones showed Windows' first-run privacy screen, which covers
+  the desktop of that runner for a while. The window's own picture shows the page on a hidden desktop
+  too (tried on this PC), and never anything of a person's screen. Linux had no such step: one is added to its test job (the installed .deb, the Videos page
   as the start page, the signal VLC sends itself to quit, exit code 0, no model left, a picture); tried
   by hand on the AppImage of #416 in a container, where the picture shows the Videos page.
   Read from CI and no more than that: Linux runs on X11 (Xvfb) only, nothing on Wayland. So VideoLAN's
@@ -85,6 +88,26 @@ What is being worked on, updated as it changes (2026-12-27):
   an icon of one's own); the start page; card sizes and the folders' Details view; updates inside the Android
   app; pinned folders and playlists on the Samsung TV; different defaults for options the apps share. Next: a
   table per feature in `platforms.yml` that `release-check.py` reads, then the gaps in that order.
+  Read on 2026-12-28: VLC's core was read line by line beside a rewrite of it, which gave a list of 26
+  suspected defects, each checked against the code again before anything was changed. Two were ours and are
+  fixed with tests: the log's names of secrets were compared through the C library, which in a Turkish or
+  Azerbaijani system language does not match `COOKIE:` with `cookie:` (the test now runs in that language, and
+  once without the sanitizers, whose own comparison hid it), and the step shown for a run of jumps could count
+  from another run's start or another media's. The others are in VideoLAN's own files; fixed here, a few lines
+  each, are those a user, a file or a server can reach (a time format that gives nothing, `$L`, a cookie's
+  empty path, an unset subtitle color, `&#0;`, the display's color profile on Windows, `BB15`) and four that
+  are one or two obvious lines. Left as they are: what needs memory to run out, what no caller reaches, and
+  two where a fix would change how sloppy addresses and option chains are read today. Two of the fixes in
+  VideoLAN's files were run on their own, from the file's real lines, before and after: the time format (in
+  German `%p` gives nothing, the old loop was still going after 15 s, the new one returns an empty text) and
+  the character codes (7 of 12 texts came out wrong before, none after). The others were read by a second
+  reviewer and are compiled by the CI; on Windows the fix of the time format rests on the handler that the
+  start-up code of `vlc.exe` sets for a call the C library refuses (it is there in the x64 and ARM64 builds).
+  The other apps, for these fixes: the Samsung TV app has readers of its own and was read for the same faults (a
+  character code of 0 stays as text, a color needs its three numbers, it keeps no cookies and has no time
+  formats): nothing to fix. The Android app carries VideoLAN's built core (libvlc 3.7.8), which a fix here does
+  not reach; its own log filter never used the C library's comparison.
+
   Counted on 2026-12-28: the desktop's 550 features and options (259 features, 291 options of Settings)
   were looked for in the code of each app, one row each with the line that shows it (the tables are kept
   with the tests, not here). Android phone and tablet: of the features 85 are there, 96 in part, 49

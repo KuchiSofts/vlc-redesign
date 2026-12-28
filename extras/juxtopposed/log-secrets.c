@@ -9,6 +9,7 @@
  * and token here is made up.
  *****************************************************************************/
 
+#include <locale.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -259,7 +260,22 @@ static void Long(void)
     }
 }
 
-int main(void)
+/* Names written in capitals: the same in every system language */
+static void Capitals(void)
+{
+    Check("AUTHORIZATION: Basic bWFkZTp1cA==", "AUTHORIZATION:*");
+    Check("SET-COOKIE: sid=abc", "SET-COOKIE:*");
+    Gone("http://h/a?APIKEY=0123abc", "0123abc");
+    Gone("X-API-KEY: 0123abc", "0123abc");
+    Gone("http://tv.example:8080/LIVE/bob/hunter22/5.ts", "hunter22");
+    Gone("http://tv.example:8080/TIMESHIFT/bob/hunter22/60/2026-01-01:10-00/5.ts", "hunter22");
+    Gone("LOCATION: http://h/next?sig=0123abc", "0123abc");
+    /* (short, plain words that only their place gives away) */
+    Check("http://h:8080/LIVE/user1/pass1/123.ts", "http://h:8080/LIVE/*/*/123.ts");
+    Check("LOCATION: /hlsr/tok/user1/pass1/7/0/7_1.ts\r\n", "LOCATION: /hlsr/*/*/*/*/*/7_1.ts\r\n");
+}
+
+static void All(void)
 {
     Logins();
     Headers();
@@ -268,6 +284,28 @@ int main(void)
     Names();
     Mixed();
     Long();
+    Capitals();
+}
+
+int main(void)
+{
+    All();
+    /* Again in Turkish, where the C library's "I" is not "i": the names of
+     * the secrets are English whatever the system's language is */
+    const int before = failed;
+    if (setlocale(LC_ALL, "tr_TR.UTF-8") != NULL)
+    {
+        All();
+        if (failed != before)
+            fprintf(stderr, "(%d of them in the Turkish round)\n", failed - before);
+    }
+    else if (getenv("GITHUB_ACTIONS") != NULL)
+    {
+        fprintf(stderr, "FAIL: no tr_TR.UTF-8 locale on the CI\n");
+        failed++;
+    }
+    else
+        printf("(no tr_TR.UTF-8 locale here: the Turkish round was skipped)\n");
     printf("log secrets: %d failed\n", failed);
     return failed != 0;
 }

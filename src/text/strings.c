@@ -215,6 +215,10 @@ void vlc_xml_decode( char *psz_value )
                 if( *psz_end == ';' )
                 {
                     psz_value = psz_end + 1;
+                    /* (nothing is written for these: the place stays, or the
+                     * "&" that was there came out with the text) */
+                    if( cp == 0 || cp > 0x1FFFFF )
+                        continue;
                     if( cp == 0 )
                         (void)0; /* skip nulls */
                     else
@@ -495,7 +499,12 @@ char *vlc_strftime( const char *tformat )
 
     /* Convert it to local time representation.  */
     localtime_r( &curtime, &loctime );
-    for (size_t buflen = strlen (tformat) + 32;; buflen += 32)
+    /* strftime() gives 0 when the buffer is too small, and also for a text
+     * that comes out empty ("%p" where the language has no AM and PM) or that
+     * it does not understand (on Windows "100%"): with no end to the
+     * sizes tried, such a text never returned */
+    const size_t most = strlen (tformat) * 64 + 1024;
+    for (size_t buflen = strlen (tformat) + 32; buflen <= most; buflen += 32)
     {
         char *str = malloc (buflen);
         if (str == NULL)
@@ -509,7 +518,7 @@ char *vlc_strftime( const char *tformat )
         }
         free (str);
     }
-    vlc_assert_unreachable ();
+    return strdup ("");
 }
 
 static void write_duration(struct vlc_memstream *stream, vlc_tick_t duration)
@@ -721,7 +730,10 @@ char *vlc_strfplayer(vlc_player_t *player, input_item_t *item, const char *s)
                     vlc_tick_t length = vlc_player_GetLength(player);
                     vlc_tick_t time = vlc_player_GetTime(player);
                     if (length != VLC_TICK_INVALID && time != VLC_TICK_INVALID)
+                    {
                         write_duration(stream, length - time);
+                        break; /* (without it "--:--:--" came after the time) */
+                    }
                 }
                 if (!b_empty_if_na)
                     vlc_memstream_puts(stream, "--:--:--");

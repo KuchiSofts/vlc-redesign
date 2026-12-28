@@ -100,6 +100,40 @@ int main()
         CHECK(sum.add(60, 19100, 31000, 3600000) == 120);    // in a row: the sum, as before
     }
 
+    // a run that starts before the player knows its time: from the first
+    // position known, not from the start of an earlier run or of the media
+    {
+        SeekSum sum;
+        CHECK(sum.add(10, 1000) == 10);
+        CHECK(sum.add(10, 1100, 50000, 60000) == 10);        // at 0:50 of 1:00: 10 s are left
+        CHECK(sum.add(10, 1200, 60000, 60000) == 10);        // and that start is kept
+        CHECK(sum.add(10, 5000, 20000, 600000) == 10);       // a run with a known start
+        CHECK(sum.add(-10, 9000) == -10);
+        CHECK(sum.add(-10, 9100, 5000, 600000) == -5);       // not from that run's 0:20
+        CHECK(sum.add(10, 9200) == 10);                      // the other way, no time known
+        CHECK(sum.add(10, 9300, 595000, 600000) == 5);
+        CHECK(sum.add(10, 13000, 100000, 600000) == 10);
+        CHECK(sum.add(10, 13100) == 20);                     // the time lost in the run
+        CHECK(sum.add(10, 13200, 0, 600000) == 30);          // its start is still known
+    }
+    // the start of a run in another media is not this one's: a jump forward
+    // in a short media after a run near the end of a long one
+    {
+        SeekSum sum;
+        CHECK(sum.add(10, 1000, 595000, 600000) == 5);
+        CHECK(sum.add(10, 9000) == 10);                      // another media opens: no time yet
+        CHECK(sum.add(10, 9100, 30000, 300000) == 20);       // at 0:30 of 5:00
+    }
+    // the next media of the queue starts in the middle of a run (the
+    // interface resets the sum when the media changes): its own first jump
+    {
+        SeekSum sum;
+        CHECK(sum.add(10, 1000, 595000, 600000) == 5);
+        sum.reset();
+        CHECK(sum.add(10, 1100, 2000, 300000) == 10);
+        CHECK(sum.add(10, 1200, 12000, 300000) == 20);
+    }
+
     // the step: seconds, from a minute on m:ss, from an hour on h:mm:ss; the
     // sign and the number in a left-to-right isolate
     CHECK(stepText(10, "%1 s") == iso("+10") + " s");

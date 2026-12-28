@@ -505,7 +505,7 @@ unsigned int vlc_html_color( const char *psz_value, bool* ok )
     if( !b_ret && psz_hex == psz_value &&
         !strncmp( "rgb", psz_value, 3 ) )
     {
-        unsigned r,g,b,a = 0xFF;
+        unsigned r = 0, g = 0, b = 0, a = 0xFF; /* (read below when the text is not a color) */
         if( psz_value[3] == 'a' )
             b_ret = (sscanf( psz_value, "rgba(%3u,%3u,%3u,%3u)", &r, &g, &b, &a ) == 4);
         else

@@ -253,7 +253,10 @@ void vlc_meta_Merge( vlc_meta_t *dst, const vlc_meta_t *src )
             /* overwrite metadata only when priority of src is 
                greater than or equal to the priority of dst */
             if( src_meta_value->priority < dst_meta_value->priority )
+            {
+                free( ppsz_all_keys[i] ); /* (it was kept for ever) */
                 continue;
+            }
 
             vlc_dictionary_remove_value_for_key( &dst->extra_tags, ppsz_all_keys[i], vlc_meta_FreeExtraKey, NULL );
         }
@@ -331,10 +334,12 @@ int input_item_WriteMeta( vlc_object_t *obj, input_item_t *p_item )
       goto error;
 
     module_unneed( p_export, p_mod );
+    free( (char *)p_export->psz_file ); /* (the path was kept at every save) */
     vlc_object_delete(p_export);
     return VLC_SUCCESS;
 
 error:
+    free( (char *)p_export->psz_file );
     vlc_object_delete(p_export);
     return VLC_EGENERIC;
 }

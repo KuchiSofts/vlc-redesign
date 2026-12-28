@@ -663,10 +663,16 @@ static int Open( vlc_object_t * p_this )
                     goto error;
                 p_sys->i_data_pos = vlc_stream_Tell( p_demux->s );
 
-                if( !b_is_rf64 && i_stream_size >= i_size + p_sys->i_data_pos )
+                /* A file cut short, or recorded without its size written:
+                 * what there is of it is played */
+                const bool b_cut = !b_is_rf64 && i_stream_size > p_sys->i_data_pos
+                                && i_size > i_stream_size - p_sys->i_data_pos;
+                if( b_cut )
+                    p_sys->i_data_size = i_stream_size - p_sys->i_data_pos;
+                else if( !b_is_rf64 && i_stream_size >= i_size + p_sys->i_data_pos )
                     p_sys->i_data_size = i_size;
 
-                if( likely( b_is_rf64
+                if( likely( b_is_rf64 || b_cut
                  || p_sys->i_data_pos + i_size == i_stream_size ) )
                 {
                     /* Bypass the final ChunkGetNext() to avoid a read+seek

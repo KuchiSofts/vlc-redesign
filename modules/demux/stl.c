@@ -119,9 +119,9 @@ static int Control(demux_t *demux, int query, va_list args)
     }
     case DEMUX_SET_TIME: {
         vlc_tick_t t = va_arg(args, vlc_tick_t);
-        for( size_t i = 0; i + 1< sys->count; i++ )
+        for( size_t i = 0; i < sys->count; i++ )
         {
-            if( sys->index[i + 1].start >= t &&
+            if( ( i + 1 == sys->count || sys->index[i + 1].start >= t ) &&
                 vlc_stream_Seek(demux->s, 1024 + 128LL * sys->index[i].blocknumber) == VLC_SUCCESS )
             {
                 sys->current = i;

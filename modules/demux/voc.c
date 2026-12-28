@@ -128,7 +128,8 @@ static int Open( vlc_object_t * p_this )
 
 static int fmtcmp( es_format_t *ofmt, es_format_t *nfmt )
 {
-    return (ofmt->audio.i_bitspersample != nfmt->audio.i_bitspersample)
+    return (ofmt->i_codec != nfmt->i_codec)
+        || (ofmt->audio.i_bitspersample != nfmt->audio.i_bitspersample)
         || (ofmt->audio.i_rate != nfmt->audio.i_rate)
         || (ofmt->audio.i_channels != nfmt->audio.i_channels);
 }
@@ -255,7 +256,8 @@ static int ReadBlockHeader( demux_t *p_demux )
             p_sys->i_silence_countdown = GetWLE( buf );
 
             new_fmt.i_codec = VLC_CODEC_U8;
-            new_fmt.audio.i_rate = fix_voc_sr( 1000000L / (256L - buf[0]) );
+            /* (after the length, which has two bytes) */
+            new_fmt.audio.i_rate = fix_voc_sr( 1000000L / (256L - buf[2]) );
             new_fmt.audio.i_bytes_per_frame = 1;
             new_fmt.audio.i_frame_length = 1;
             new_fmt.audio.i_channels = 1;
@@ -513,7 +515,7 @@ static int Demux( demux_t *p_demux )
         if( p_block == NULL )
             return VLC_ENOMEM;
 
-        memset( p_block->p_buffer, 0, i_read_frames );
+        memset( p_block->p_buffer, 0x80, i_read_frames ); /* silence in U8 */
         p_sys->i_silence_countdown -= i_read_frames;
     }
 

@@ -48,9 +48,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 ### Fixed
 
 - **About shows its version line again on Windows** ("Version … · based on VLC …"): it was empty since 0.9.8.
-- **The step shown for jumps pressed right as a media opens is what is left to jump:** when the first press came
-  before the player knew its time, the next one could show "+20 s" with 10 seconds left, or count from where an
-  earlier run of jumps had started.
+- **The step shown for a run of jumps is kept within the media it is pressed in:** when the first press came right
+  as a media opened, before the player knew its time, the next one could show "+20 s" with 10 seconds left, or
+  count from where an earlier run had started; and a run held into the next media of the queue could show a
+  jump forward as "−4:55".
 - **Tab no longer stops on the empty list of an empty page:** after **Browse** it goes on to the next control.
 - **A window closed maximized or in fullscreen keeps the size it had before** (Windows): closed that way twice in
   a row, it came back as large as the screen. A size kept that way is put right at the next start.
@@ -65,9 +66,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Security
 
-- **The log leaves logins out in every system language** (Linux): on a system in Turkish or Azerbaijani, a header
-  whose name came in capitals (`COOKIE:`, `AUTHORIZATION:`, `X-API-KEY:`) stayed in the log with its value. A log
-  saved there by 0.9.19 or before can hold one: look before you share it.
+- **The log leaves logins out in every system language** (Linux): with a system language such as Turkish or
+  Azerbaijani, a name written with a capital I (`COOKIE:`, `AUTHORIZATION:`, `X-API-Key:`) kept its value in the
+  log, and so did a Live TV address whose folder came in capitals (`/LIVE/…`). A log saved there by 0.9.19 or
+  before can hold one: look before you share it.
 
 ### Technical
 

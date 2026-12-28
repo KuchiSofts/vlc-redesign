@@ -270,6 +270,9 @@ static void Capitals(void)
     Gone("http://tv.example:8080/LIVE/bob/hunter22/5.ts", "hunter22");
     Gone("http://tv.example:8080/TIMESHIFT/bob/hunter22/60/2026-01-01:10-00/5.ts", "hunter22");
     Gone("LOCATION: http://h/next?sig=0123abc", "0123abc");
+    /* (short, plain words that only their place gives away) */
+    Check("http://h:8080/LIVE/user1/pass1/123.ts", "http://h:8080/LIVE/*/*/123.ts");
+    Check("LOCATION: /hlsr/tok/user1/pass1/7/0/7_1.ts\r\n", "LOCATION: /hlsr/*/*/*/*/*/7_1.ts\r\n");
 }
 
 static void All(void)
@@ -294,7 +297,7 @@ int main(void)
     {
         All();
         if (failed != before)
-            fprintf(stderr, "(%d of them in Turkish only)\n", failed - before);
+            fprintf(stderr, "(%d of them in the Turkish round)\n", failed - before);
     }
     else if (getenv("GITHUB_ACTIONS") != NULL)
     {

@@ -124,6 +124,15 @@ int main()
         CHECK(sum.add(10, 9000) == 10);                      // another media opens: no time yet
         CHECK(sum.add(10, 9100, 30000, 300000) == 20);       // at 0:30 of 5:00
     }
+    // the next media of the queue starts in the middle of a run (the
+    // interface resets the sum when the media changes): its own first jump
+    {
+        SeekSum sum;
+        CHECK(sum.add(10, 1000, 595000, 600000) == 5);
+        sum.reset();
+        CHECK(sum.add(10, 1100, 2000, 300000) == 10);
+        CHECK(sum.add(10, 1200, 12000, 300000) == 20);
+    }
 
     // the step: seconds, from a minute on m:ss, from an hour on h:mm:ss; the
     // sign and the number in a left-to-right isolate

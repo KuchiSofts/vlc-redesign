@@ -99,7 +99,10 @@ int64_t SeekSum::add(int64_t seconds, int64_t nowMs)
     // the other way: from this jump on
     const bool turned = (m_sum > 0 && seconds < 0) || (m_sum < 0 && seconds > 0);
     if (!inRow || turned)
+    {
         m_sum = 0;
+        m_fromMs = -1;
+    }
     m_sum += seconds;
     m_lastMs = nowMs;
     m_started = true;
@@ -108,12 +111,11 @@ int64_t SeekSum::add(int64_t seconds, int64_t nowMs)
 
 int64_t SeekSum::add(int64_t seconds, int64_t nowMs, int64_t fromMs, int64_t lengthMs)
 {
-    const int64_t before = m_sum;
-    const bool wasStarted = m_started;
     add(seconds, nowMs);
-    // a new run (the first jump, a pause between, or the other way): it
-    // starts where the player is now
-    if (!wasStarted || m_sum != before + seconds)
+    // a new run (the first jump, a pause between, or the other way), or one
+    // whose jumps so far came before the player knew its time: it starts
+    // where the player is now
+    if (m_fromMs < 0)
         m_fromMs = fromMs < 0 ? 0 : fromMs;
     int64_t target = m_fromMs + m_sum * 1000;
     if (target < 0)

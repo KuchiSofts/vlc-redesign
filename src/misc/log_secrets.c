@@ -17,7 +17,6 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <string.h>
-#include <strings.h>
 
 #include "log_secrets.h"
 
@@ -39,6 +38,22 @@ static bool IsDigit(char c)
 static bool IsLetter(char c)
 {
     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+}
+
+static char Small(char c)
+{
+    return c >= 'A' && c <= 'Z' ? (char)(c - 'A' + 'a') : c;
+}
+
+/* The first letters of a text are a name, capitals or not. The English
+ * letters only: strncasecmp() follows the system's language, and in Turkish
+ * its "I" is not "i", which left "COOKIE:" in the log */
+static bool StartsWith(const char *text, const char *name, size_t length)
+{
+    for (size_t i = 0; i < length; i++)
+        if (Small(text[i]) != Small(name[i]))
+            return false; /* (at the text's end too: it is not read past) */
+    return true;
 }
 
 static bool IsOneOf(char c, const char *set)
@@ -166,7 +181,7 @@ static bool IsLiveTvFolder(const char *from, const char *to)
 {
     static const char *const names[] = { "live", "movie", "series", "timeshift", "hls", "hlsr", "play" };
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++)
-        if (strlen(names[i]) == (size_t)(to - from) && strncasecmp(from, names[i], to - from) == 0)
+        if (strlen(names[i]) == (size_t)(to - from) && StartsWith(from, names[i], to - from))
             return true;
     return false;
 }
@@ -279,7 +294,7 @@ static void HideNamed(char *line, char *end)
         size_t length = 0;
         if (IsOneOf(*p, "pPtTsSaAcCrRkK"))
             for (size_t i = 0; i < sizeof(names) / sizeof(names[0]) && length == 0; i++)
-                if (strncasecmp(p, names[i], strlen(names[i])) == 0)
+                if (StartsWith(p, names[i], strlen(names[i])))
                     length = strlen(names[i]);
         if (length == 0)
         {
@@ -337,7 +352,7 @@ void vlc_LogHideSecrets(char *msg)
     {
         char *end = line + strcspn(line, "\r\n");
         char *last_at = NULL;
-        const bool location = strncasecmp(line + strspn(line, " "), "location:", 9) == 0;
+        const bool location = StartsWith(line + strspn(line, " "), "location:", 9);
         for (char *p = line; p < end; p++)
             if (*p == '@')
                 last_at = p;

@@ -63,6 +63,9 @@ RendererMenu::RendererMenu( QMenu* parent, qt_intf_t* intf, PlayerController* pl
     action->setCheckable(true);
     action->setChecked(!m_renderManager->useRenderer());
     connect(action, &QAction::triggered, this, [this](bool checked){
+        /* (the macOS launch test picks the item in the bar at the top of the
+         * screen and looks for this line, ci/macos-smoke.sh) */
+        msg_Dbg( p_intf, "renderer menu: <Local> picked" );
         if (checked) {
             m_renderManager->disableRenderer();
         }
@@ -85,6 +88,18 @@ RendererMenu::RendererMenu( QMenu* parent, qt_intf_t* intf, PlayerController* pl
     //the <Local> node is part of the group
     actionGroup->addAction(action);
 
+#ifdef Q_OS_MACOS
+    /* VLC Redesign: (#364) a line of text on a Mac. This menu is also in the
+     * bar at the top of the screen, which is the system's own menu, and its
+     * reporter's list there took no click while the app stopped answering.
+     * The row below, a widget with a moving bar drawn inside that menu, is
+     * what the bar's list has and the others of the bar have not: the
+     * suspect, not seen on a Mac here */
+    m_statusAction = new QAction( this );
+    m_statusAction->setDisabled( true );
+    m_statusAction->setMenuRole( QAction::NoRole );
+    addAction( m_statusAction );
+#else
     QWidget *statusWidget = new QWidget();
     statusWidget->setLayout( new QVBoxLayout );
     m_statusLabel = new QLabel();
@@ -110,6 +125,7 @@ RendererMenu::RendererMenu( QMenu* parent, qt_intf_t* intf, PlayerController* pl
     qwa->setDisabled( true );
     addAction( qwa );
     m_statusAction = qwa;
+#endif
 
     // "Discover cast devices" of the settings: off, the search starts from
     // its own entry only
@@ -130,6 +146,18 @@ RendererMenu::RendererMenu( QMenu* parent, qt_intf_t* intf, PlayerController* pl
 RendererMenu::~RendererMenu()
 {}
 
+void RendererMenu::showStatus( const QString &text, bool busy )
+{
+#ifdef Q_OS_MACOS
+    Q_UNUSED( busy );
+    m_statusAction->setText( text );
+#else
+    m_statusLabel->setText( text );
+    m_statusProgressBar->setVisible( busy );
+#endif
+    m_statusAction->setVisible( true );
+}
+
 void RendererMenu::updateStatus()
 {
 
@@ -138,17 +166,13 @@ void RendererMenu::updateStatus()
     case RendererManager::RendererStatus::RUNNING:
     {
         int scanRemain = m_renderManager->getScanRemain();
-        m_statusLabel->setText( qtr("Scanning...").
-               append( QString(" (%1s)").arg( scanRemain ) ) );
-        m_statusProgressBar->setVisible( true );
-        m_statusAction->setVisible( true );
+        showStatus( qtr("Scanning...").
+               append( QString(" (%1s)").arg( scanRemain ) ), true );
         break;
     }
     case RendererManager::RendererStatus::FAILED:
     {
-        m_statusLabel->setText( "Failed (no discovery module available)" );
-        m_statusProgressBar->setVisible( false );
-        m_statusAction->setVisible( true );
+        showStatus( "Failed (no discovery module available)", false );
         break;
     }
     case RendererManager::RendererStatus::IDLE:

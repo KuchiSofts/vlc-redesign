@@ -306,6 +306,7 @@ static subpicture_region_t * vout_OSDEpgEvent(const vlc_epg_event_t *p_evt,
         if( p_segment )
             p_segment->p_next = vout_OSDSegment(p_evt->psz_name, size, 0xffffff);
         vout_OSDSegmentSetNoWrap( p_segment );
+        free( psz_text );
     }
     free( psz_start );
     free( psz_end );

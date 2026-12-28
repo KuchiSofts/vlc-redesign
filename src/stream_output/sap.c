@@ -266,8 +266,8 @@ sout_AnnounceRegisterSDP (vlc_object_t *obj, const char *sdp,
         vlc_mutex_unlock(&sap_mutex);
         return NULL;
     }
-matched:
     vlc_list_append(&sap_addr->node, &sap_addrs);
+matched:;
 
     session_descriptor_t *session = malloc(sizeof (*session));
     if (unlikely(session == NULL))
@@ -359,7 +359,8 @@ void sout_AnnounceUnRegister (vlc_object_t *obj, session_descriptor_t *session)
     vlc_mutex_lock (&sap_mutex);
     vlc_list_remove(&session->node);
 
-    if (vlc_list_is_empty(&addr->sessions))
+    const bool last = vlc_list_is_empty(&addr->sessions);
+    if (last)
         /* Last session for this address -> unlink the address */
         vlc_list_remove(&addr->node);
 
@@ -367,7 +368,7 @@ void sout_AnnounceUnRegister (vlc_object_t *obj, session_descriptor_t *session)
     vlc_cond_signal(&addr->wait);
     vlc_mutex_unlock(&sap_mutex);
 
-    if (vlc_list_is_empty(&addr->sessions))
+    if (last)
     {
         vlc_join(addr->thread, NULL);
         AddressDestroy(addr);

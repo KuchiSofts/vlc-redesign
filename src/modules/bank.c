@@ -354,6 +354,9 @@ static int AllocatePluginFile (module_bank_t *bank, const char *abspath,
         if (plugin != NULL)
         {
             plugin->path = path;
+            /* (as for one from the cache: what is asked of its file later) */
+            free(plugin->abspath);
+            plugin->abspath = strdup(abspath);
             plugin->mtime = st->st_mtime;
             plugin->size = st->st_size;
             bank->stale = true;

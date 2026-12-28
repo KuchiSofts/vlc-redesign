@@ -64,6 +64,11 @@ void vlc_rcu_read_lock(void)
     gen = atomic_load_explicit(&generation, memory_order_acquire);
     self->generation = gen;
     atomic_fetch_add_explicit(&gen->readers, 1, memory_order_relaxed);
+    /* The count is out before anything protected is read. With the fence in
+     * vlc_rcu_synchronize(): either that one sees this reader, or this
+     * reader sees what the writer stored before it. Without them both may
+     * miss the other (not on x86, where the increment is a full barrier). */
+    atomic_thread_fence(memory_order_seq_cst);
 }
 
 void vlc_rcu_read_unlock(void)
@@ -119,6 +124,9 @@ void vlc_rcu_synchronize(void)
 
         /* Let old generation readers know that we are waiting for them. */
         atomic_exchange_explicit(&gen->writer, 1, memory_order_acquire);
+
+        /* (see vlc_rcu_read_lock()) */
+        atomic_thread_fence(memory_order_seq_cst);
 
         while (atomic_load_explicit(&gen->readers, memory_order_acquire) > 0)
             vlc_atomic_wait(&gen->writer, 1);

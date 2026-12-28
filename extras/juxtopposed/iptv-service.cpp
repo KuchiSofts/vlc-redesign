@@ -2895,6 +2895,59 @@ void testListSealed(const QString& dir)
 }
 #endif
 
+// A channel's logo kept for more than a month whose server does not answer:
+// asked once, then an hour later, not at every row shown; the kept one is
+// shown meanwhile and stays whole. A logo there is none of yet: as before
+void testLogoKeptTooLong(const QString& dir)
+{
+    const QString url = QStringLiteral("https://logo.example/a.png");
+    const QJsonObject ask { { QStringLiteral("op"), QStringLiteral("logo") }, { QStringLiteral("url"), url } };
+    const QString logos = dir + QStringLiteral("/cache/logos/");
+    const QString kept = logos + QString::fromLatin1(
+        QCryptographicHash::hash(url.toUtf8(), QCryptographicHash::Sha1).toHex().left(16));
+    const QString marker = kept + QStringLiteral(".none");
+    const auto aged = [](const QString& path, qint64 secs) {
+        QFile file(path);
+        return file.open(QIODevice::ReadWrite)
+            && file.setFileTime(QDateTime::currentDateTime().addSecs(-secs), QFileDevice::FileModificationTime);
+    };
+    const auto contentOf = [](const QString& path) {
+        QFile file(path);
+        return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+    };
+    bool answers = false;
+    FakeHost host;
+    host.onDownload = [&](const QString&, const QString& path) { return answers && writeFile(path, "NEW"); };
+    Tv tv(host, dir);
+    CHECK(QDir().mkpath(logos) && writeFile(kept, "KEPT") && aged(kept, 31 * 86400));
+
+    for (int i = 0; i < 3; ++i)
+        CHECK(tv.ask(ask).value(QLatin1String("path")).toString() == kept);
+    CHECK(host.downloadsOf(QStringLiteral("logo.example")) == 1);
+    CHECK(contentOf(kept) == "KEPT" && QFileInfo::exists(marker));
+
+    // its hour over: asked once more, and held again
+    CHECK(aged(marker, 3601));
+    CHECK(tv.ask(ask).value(QLatin1String("path")).toString() == kept);
+    CHECK(tv.ask(ask).value(QLatin1String("path")).toString() == kept);
+    CHECK(host.downloadsOf(QStringLiteral("logo.example")) == 2 && contentOf(kept) == "KEPT");
+
+    // the server answers again: the new logo, and no hour left behind
+    answers = true;
+    CHECK(aged(marker, 3601));
+    CHECK(tv.ask(ask).value(QLatin1String("path")).toString() == kept);
+    CHECK(host.downloadsOf(QStringLiteral("logo.example")) == 3);
+    CHECK(contentOf(kept) == "NEW" && !QFileInfo::exists(marker));
+    CHECK(tv.ask(ask).value(QLatin1String("path")).toString() == kept);
+    CHECK(host.downloadsOf(QStringLiteral("logo.example")) == 3);
+
+    // no logo yet and no answer: an error, asked once (unchanged)
+    FakeHost none;
+    Tv other(none, dir + QStringLiteral("/none"));
+    CHECK(other.ask(ask).contains(QLatin1String("error")) && other.ask(ask).contains(QLatin1String("error")));
+    CHECK(none.downloadsOf(QStringLiteral("logo.example")) == 1);
+}
+
 int main(int argc, char** argv)
 {
     const QString fixtures = argc > 1 ? QString::fromLocal8Bit(argv[1]) : QStringLiteral("extras/juxtopposed/fixtures");
@@ -2905,6 +2958,7 @@ int main(int argc, char** argv)
     testWithoutOverlaps();
     testGuideOverlaps(root + QStringLiteral("/overlaps"), fixtures);
     testLimits(root + QStringLiteral("/limits"));
+    testLogoKeptTooLong(root + QStringLiteral("/logokept"));
     testThrowingJob(root + QStringLiteral("/throw"));
     testDuplicates(root + QStringLiteral("/duplicates"));
     testCutShortAndConcurrent(root + QStringLiteral("/xtream"));

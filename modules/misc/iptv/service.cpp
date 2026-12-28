@@ -3941,25 +3941,28 @@ QJsonObject Service::logo(const QJsonObject& r)
     const QString path = m_cacheDir + QStringLiteral("/logos/") + hashOf(url);
     const qint64 age = ageOf(path);
     // a logo that could not be had is asked again an hour later, not at every
-    // row shown (a list scrolled asked the server again and again)
+    // row shown (a list scrolled asked the server again and again). The same
+    // for one kept for more than the month that could not be had again: it
+    // had no such hour, and each row shown waited for its server; the kept
+    // one is shown meanwhile
     const QString missing = path + QStringLiteral(".none");
-    if (age < 0)
-    {
-        const qint64 failed = ageOf(missing);
-        if (failed >= 0 && failed < 3600)
-            return QJsonObject { { QStringLiteral("error"), QStringLiteral("no logo") } };
-    }
-    if (age < 0 || age > 30 * 86400)
+    const qint64 failed = ageOf(missing);
+    const bool held = failed >= 0 && failed < 3600;
+    if (!held && (age < 0 || age > 30 * 86400))
     {
         QString error;
-        if (!m_host.download(url, path, &error, kLogoMaxBytes, kLogoIdleSecs) && age < 0)
+        if (m_host.download(url, path, &error, kLogoMaxBytes, kLogoIdleSecs))
+            QFile::remove(missing);
+        else
         {
             if (!m_quit)
                 writeAll(missing, QByteArray());
-            return QJsonObject { { QStringLiteral("error"), error } };
+            if (age < 0)
+                return QJsonObject { { QStringLiteral("error"), error } };
         }
-        QFile::remove(missing);
     }
+    else if (age < 0)
+        return QJsonObject { { QStringLiteral("error"), QStringLiteral("no logo") } };
     return QJsonObject { { QStringLiteral("path"), path } };
 }
 

@@ -108,7 +108,7 @@ What is being worked on, updated as it changes (2026-12-27):
   side: the panel's label is the play queue's "File size" with a colon in place of VideoLAN's new "File
   Size:", which would be one more text in each language. Qt's size formatter takes the number as a double
   (read in Qt 6.12's source), so a file above 2 GiB is shown right.
-  Three more on 2026-12-29, up to `129f3eec08` (read first, no conflict, no new text): the display is not
+  Three more late on 2026-12-28, up to `129f3eec08` (read first, no conflict, no new text): the display is not
   sent a projection it already has (`src/video_output/display.c`), the OpenGL output's restart flag starts
   false, and a case in VideoLAN's video output test, which passes here with the merged files (core test
   container, AddressSanitizer).
@@ -272,7 +272,7 @@ What is being worked on, updated as it changes (2026-12-27):
   address, which is `monkey=*` now: a limit the test pins); the Live TV service passes 3,007 checks, nine of them failing before; the wider plain-text
   check reports 58 texts on the code before and none after; `render.py --check` on CRLF copies read "Out of date" before and "Up to date"
   after.
-  Seen on the Linux packages of before and after (2026-12-29, both in one container image, the same steps):
+  Seen on the Linux packages of before and after (2026-12-28, both in one container image, the same steps):
   #425, a folder named `<b>Bold<u>folder` is bold and underlined in the player's top bar before and as typed
   after; #424, a double click on a card of Home's "New Music" row writes "unable to load view player" to the log
   before, the first Back then shows Home again and the second leaves it, and after there is no such line and
@@ -299,8 +299,14 @@ What is being worked on, updated as it changes (2026-12-27):
   month (5 of the Live TV service's about 3,030), a guide cell whose start moved, a name that does not decode
   (the test also looks through every QML file for a bare `decodeURIComponent()` and names `TopBar.qml` before).
   The subtitle services' test has 574 checks; the old ad remover and zip test were not reachable from it, so
-  those have no number before. The Subtitle Speed box (#435) has no test: VideoLAN's QML, no harness here; its
-  file parses. Not tried in the running program yet: the box, the guide cell and the theme editor.
+  those have no number before. #435 is not in. Its page (`TracksPageSubtitle.qml`, the Subtitle Speed box) is
+  VideoLAN's, and nothing in this interface opens it: the tracks button opens the redesign's own panel, and
+  the old menu's pages are only compiled in. The change was written, reviewed twice and pushed before
+  anyone tried to open the box; the first try showed that there is none. It was taken out again and the
+  file is VideoLAN's as before, with nothing to merge around later. The same rule as for #424: a fix starts
+  with its fault seen in the running program on the code before. Not tried in the running program when
+  this was written: the guide cell and the theme editor; both tests run the real code (the guide's own
+  functions read out of its QML file, the editor's `withProperty()`).
   The second reading changed three of the versions written here: an ad is taken out only as a subtitle of its
   own (a file whose line ends do not tell its subtitles apart was one block, and one ad emptied it), Addic7ed is
   asked once for a language and gives what it has a minute after its search started (its answer comes after
@@ -310,7 +316,7 @@ What is being worked on, updated as it changes (2026-12-27):
   language, and a request could run 45 s past it); the subtitles are joined by empty lines also when no ad was
   found, as before the round (a line of spaces between two subtitles is no end of the first for VLC's reader);
   one subtitle is told by its line of times, since an ad's words may hold an arrow; Reset of the Subtitle
-  Speed sets the speed, not the box; the redirect's address is read from the header only for the page over the
+  Speed sets the speed, not the box (out again with #435); the redirect's address is read from the header only for the page over the
   limit; and the color fault of #440 was in a second place, WebVTT's own reader of `rgb()` in a style
   (`modules/codec/webvtt/css_style.c`, VideoLAN's), fixed the same way with a test of 14 colors (8 wrong
   before). Both new parts of the unit tests were also run with Ubuntu 24.04's own Qt (6.4), as the CI job has

@@ -356,14 +356,8 @@ TracksPage {
                 Navigation.parentItem: root
                 Navigation.rightItem: resetC
 
-                // VLC Redesign: (the box counts tenths: a speed of 1.0 is 10,
-                // and 1.1 times 10 is not quite 11)
-                function tenths() : int {
-                    return Math.round(Player.subtitleFPS * 10)
-                }
-
                 Component.onCompleted: {
-                    value = tenths()
+                    value = Player.subtitleFPS * 10
 
                     update = true
                 }
@@ -378,15 +372,10 @@ TracksPage {
                 Connections {
                     target: Player
 
-                    // VLC Redesign: the speed's own signal. This listened to
-                    // the delay of the second subtitle, and wrote a tenth of
-                    // the speed to a "value" that is not the box's there: a
-                    // speed set elsewhere (a series' saved timing) never
-                    // reached the box
-                    function onSubtitleFPSChanged() {
+                    function onSecondarySubtitleDelayChanged() {
                         spinBoxC.update = false
 
-                        spinBoxC.value = spinBoxC.tenths()
+                        value = Player.subtitleFPS / 10
 
                         spinBoxC.update = true
                     }
@@ -398,17 +387,7 @@ TracksPage {
 
                 text: qsTr("Reset")
 
-                // (the speed, not the box: the box shows tenths, and one
-                // that already shows 1.0 for a speed of 1.04 would not move.
-                // Then the box, for the moment between two media when the
-                // player takes no speed: it would keep what was typed)
-                onClicked: {
-                    Player.subtitleFPS = 1
-
-                    spinBoxC.update = false
-                    spinBoxC.value = spinBoxC.tenths()
-                    spinBoxC.update = true
-                }
+                onClicked: spinBoxC.value = 10
 
                 Navigation.parentItem: root
                 Navigation.leftItem: spinBoxC

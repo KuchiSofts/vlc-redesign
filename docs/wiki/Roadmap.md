@@ -29,7 +29,7 @@ Updated as the work moves (last: 2026-12-28, 0.9.20 in progress; 0.9.19 publishe
 - ✅ Updates inside the app (0.9.20): a small update downloads by itself with its progress on the card, a copy in
   Program Files takes small updates with one question from Windows and no installer, an update through the
   installer shows no wizard, and VLC opens again where you were
-- ✅ VideoLAN's master merged up to `129f3eec08` (2026-12-29)
+- ✅ VideoLAN's master merged up to `129f3eec08` (2026-12-28)
 - ✅ At a faster or slower speed the sound is no longer late (discussion #413)
 - ✅ Linux with Hyprland before 0.57: a black picture in full screen (#404) is Hyprland's, fixed there in 0.57;
   the way round it for older ones is in the guide
@@ -50,9 +50,9 @@ Updated as the work moves (last: 2026-12-28, 0.9.20 in progress; 0.9.19 publishe
 - ✅ Seven reports with patches from a contributor (#423 to #429), written again here with tests: saved logins
   kept when a line of their file is damaged (Linux, macOS), names from outside drawn as plain text everywhere,
   Sign Out of Live TV forgets a login typed inside the address, and small fixes beside them
-- ✅ Eleven more from the same contributor (#430 to #440), written again here with tests: online subtitles
+- ✅ Ten of eleven more from the same contributor (#430 to #440), written again here with tests: online subtitles
   (Addic7ed in every chosen language, the ad of a short subtitle, odd zip downloads; on Android and the Samsung
-  TV app too), Live TV (a logo whose server is gone, a guide cell whose start moved), the Subtitle Speed box,
+  TV app too), Live TV (a logo whose server is gone, a guide cell whose start moved),
   durations just under an hour, a theme color edited for one scheme, and small fixes beside them
 - ✅ The start page can be a folder or a playlist pinned to the sidebar (#415)
 - 📋 Android: casting to DLNA TVs, as the desktop does (#364: the phone and the tablet find Chromecast devices

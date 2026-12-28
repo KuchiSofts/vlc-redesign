@@ -35,6 +35,7 @@
 #include <vlc_fs.h>
 
 #include <assert.h>
+#include <stdlib.h>
 
 struct cred
 {
@@ -370,6 +371,48 @@ main(void)
         else
             test(VLC_OBJECT(p_libvlc->p_libvlc_int), i, &testcases[i]);
     }
+
+    /* VLC Redesign: a damaged line is passed over; the file is not deleted
+     * and the logins after it stay readable and savable. */
+    FILE *p_file = vlc_fopen(psz_tmp_path, "rb");
+    assert(p_file != NULL);
+    assert(fseek(p_file, 0, SEEK_END) == 0);
+    long i_size = ftell(p_file);
+    assert(i_size > 0);
+    rewind(p_file);
+    char *psz_old = malloc((size_t)i_size);
+    assert(psz_old != NULL);
+    assert(fread(psz_old, 1, (size_t)i_size, p_file) == (size_t)i_size);
+    fclose(p_file);
+    p_file = vlc_fopen(psz_tmp_path, "wb");
+    assert(p_file != NULL);
+    assert(fputs("not-a-valid-line\n", p_file) >= 0);
+    assert(fwrite(psz_old, 1, (size_t)i_size, p_file) == (size_t)i_size);
+    fclose(p_file);
+    free(psz_old);
+
+    vlc_keystore *p_keystore = vlc_keystore_create(VLC_OBJECT(p_libvlc->p_libvlc_int));
+    assert(p_keystore != NULL);
+    const char *ppsz_ks_values[KEY_MAX] = { [KEY_PROTOCOL] = "sftp",
+                                            [KEY_SERVER] = "ex.com" };
+    vlc_keystore_entry *p_entries = NULL;
+    unsigned int i_count = vlc_keystore_find(p_keystore, ppsz_ks_values,
+                                             &p_entries);
+    assert(i_count > 0);
+    vlc_keystore_release_entries(p_entries, i_count);
+
+    const char *ppsz_new_values[KEY_MAX] = { [KEY_PROTOCOL] = "sftp",
+                                             [KEY_USER] = "damaged-line",
+                                             [KEY_SERVER] = "ex.com" };
+    assert(vlc_keystore_store(p_keystore, ppsz_new_values,
+                              (const uint8_t *)"pwd", 3, "test") == VLC_SUCCESS);
+    i_count = vlc_keystore_find(p_keystore, ppsz_new_values, &p_entries);
+    assert(i_count == 1);
+    vlc_keystore_release_entries(p_entries, i_count);
+    p_file = vlc_fopen(psz_tmp_path, "rb");
+    assert(p_file != NULL);
+    fclose(p_file);
+    vlc_keystore_release(p_keystore);
 
     libvlc_release(p_libvlc);
     vlc_close(i_tmp_fd);

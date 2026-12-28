@@ -2639,7 +2639,9 @@ void vlc_input_decoder_Delete( vlc_input_decoder_t *p_owner )
     vlc_fifo_Lock( p_owner->p_fifo );
     p_owner->aborting = true;
     p_owner->b_waiting = false;
-    vlc_fifo_Signal( p_owner->p_fifo );
+    /* All of them: the decoder thread and, with a decoder that has a thread
+     * of its own, the one that waits to show a previous frame */
+    vlc_cond_broadcast( &vlc_fifo_queue( p_owner->p_fifo )->wait );
 
     /* Make sure we aren't waiting/decoding anymore */
     vlc_cond_signal( &p_owner->wait_request );

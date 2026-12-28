@@ -212,7 +212,9 @@ Widgets.RedesignDialog {
         }
     }
     readonly property string folderPath: {
-        const parts = decodeURIComponent(String(associations.folder).replace(/^file:\/\/\/?/, ""))
+        // (a path can hold bytes that are not valid UTF-8: kept as written)
+        const decoded = (text) => { try { return decodeURIComponent(text) } catch (e) { return text } }
+        const parts = decoded(String(associations.folder).replace(/^file:\/\/\/?/, ""))
                           .split("/").filter(part => part.length > 0)
         if (parts.length === 0)
             return ""
@@ -221,7 +223,7 @@ Widgets.RedesignDialog {
             const entry = libraryFolderUrls.objectAt(i)
             if (!entry)
                 continue
-            const entryParts = decodeURIComponent(String(entry.url).replace(/^file:\/\/\/?/, ""))
+            const entryParts = decoded(String(entry.url).replace(/^file:\/\/\/?/, ""))
                                    .split("/").filter(part => part.length > 0)
             if (entryParts.length >= parts.length || entryParts.length <= depth)
                 continue

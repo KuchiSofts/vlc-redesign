@@ -17,6 +17,10 @@ Item {
     height: 0
     visible: false
 
+    // (a path can hold bytes that are not valid UTF-8: kept as written)
+    function decodeUrlText(text) {
+        try { return decodeURIComponent(text) } catch (e) { return text }
+    }
     // A series token such as S01E02 distinguishes shows sharing one directory.
     // Without that token, the explicit preset applies to this local folder.
     readonly property string seriesKey: {
@@ -25,7 +29,7 @@ Item {
         const slash = url.lastIndexOf("/")
         if (slash < 8) return ""
         const directory = url.substring(0, slash)
-        const filename = decodeURIComponent(url.substring(slash + 1))
+        const filename = decodeUrlText(url.substring(slash + 1))
         const episode = filename.match(/^(.+?)[ ._-]+s\d{1,2}e\d{1,3}/i)
         const series = episode ? episode[1].replace(/[._-]+/g, " ").trim().toLowerCase() : ""
         return directory + "|" + series
@@ -35,7 +39,7 @@ Item {
         const parts = seriesKey.split("|")
         if (parts[1].length > 0) return parts[1]
         const directory = parts[0]
-        return decodeURIComponent(directory.substring(directory.lastIndexOf("/") + 1))
+        return decodeUrlText(directory.substring(directory.lastIndexOf("/") + 1))
     }
     readonly property string storageKey: "redesign/subtitleSeries/" + encodeURIComponent(seriesKey)
     property var preset: null

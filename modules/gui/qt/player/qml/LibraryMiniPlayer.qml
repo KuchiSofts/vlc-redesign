@@ -33,7 +33,9 @@ T.Control {
         const url = Player.url.toString()
         if (!url.startsWith("file://"))
             return ""
-        const parts = decodeURIComponent(url).split("/")
+        // (a path can hold bytes that are not valid UTF-8: kept as written)
+        const decoded = (text) => { try { return decodeURIComponent(text) } catch (e) { return text } }
+        const parts = decoded(url).split("/")
         return parts.length > 1 ? parts[parts.length - 2] : ""
     }
 

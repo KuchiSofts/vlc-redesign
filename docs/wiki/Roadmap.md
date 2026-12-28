@@ -30,6 +30,7 @@ Updated as the work moves (last: 2026-12-28, 0.9.20 in progress; 0.9.19 publishe
   Program Files takes small updates with one question from Windows and no installer, an update through the
   installer shows no wizard, and VLC opens again where you were
 - ✅ VideoLAN's master merged up to `e4c67a382d` (2026-12-28)
+- ✅ At a faster or slower speed the sound is no longer late (discussion #413)
 - ✅ Linux with Hyprland before 0.57: a black picture in full screen (#404) is Hyprland's, fixed there in 0.57;
   the way round it for older ones is in the guide
 - ✅ Picture in Picture as a small window that floats above your other apps, with its own key (#410,

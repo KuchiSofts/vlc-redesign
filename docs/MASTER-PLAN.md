@@ -91,19 +91,41 @@ What is being worked on, updated as it changes (2026-12-27):
   side: the panel's label is the play queue's "File size" with a colon in place of VideoLAN's new "File
   Size:", which would be one more text in each language. Qt's size formatter takes the number as a double
   (read in Qt 6.12's source), so a file above 2 GiB is shown right.
+  Measured and fixed: discussion #413, the sound after the picture at a higher speed (the reporter,
+  2026-12-28: at 1.5x, seen at once on lectures whose words light up as they are spoken, and VLC 3 does not do
+  it; three values of the time-stretch filter in vlcrc help them: stride 22, overlap 0.25, search 10 where the
+  defaults are 30, 0.20, 14). A clip with a flash and a beep every 0.96 s was played on Linux into a sound
+  device that plays nothing; one program recorded the screen and the sound, and the time from each flash to
+  its beep was taken (15 to 38 pairs a run, spread 5 ms; two starts of one case differ by up to 3 ms). At 1x:
+  VLC 3.0.20 +7 ms, 0.9.20 +1, VideoLAN's own VLC 4 (their daily build of 2026-05-01) +1. At 1.5x from the
+  start: +11, +31, +30. At 2x: +5, +22, +25. After a jump at 1.5x: 0.9.20 +39, VideoLAN's +40. At 1.5x without
+  time-stretch: 0.9.20 +3. With the reporter's values: +19. The lag does not grow. It is VideoLAN's VLC 4's,
+  and the time-stretch filter's: `scaletempo.c` gives nothing out while its queue fills (VLC 3 gave an empty
+  block dated by its input) and dates its output by the newest block it took in, two blocks after the sound it
+  gives out; the output starts its device and its clock at the first date it gets. With 21 ms blocks that is
+  43 ms of the file: 28 ms at 1.5x and 21 ms at 2x, as measured. The change: the output is dated by the frame
+  at the front of the queue; the queue is emptied at a jump (the filter had no flush, so up to 50 ms from
+  before the jump was played after it); back at 1x the queue is played out before the next block (it was
+  dropped, which made all that followed early by its length: a first version that dated right and still
+  dropped it gave -19 ms after 1.5x to 1x). Before and with the change, the filter built from it and put in
+  the Linux package of main: 1x +1 and +2; 1.5x from the start +31 and +6; 2x +22 and +3; after a jump at 1.5x
+  +39 and +6; after a pause at 1.5x +31 and +9; 1x to 1.5x while playing -7 and +6; 1.5x to 1x +7 and 0; 2x
+  to 1x +14 and 0; 3x to 1x +18 and +1; 2x to 1.5x +28 and +6; 3x to 1.5x +34 and +8; the reporter's values at
+  1.5x +19 and +6. With AAC in an MP4, after a jump: 1.5x +39 and +7, 2x +34 and +1. The pitch filter
+  (`scaletempo_pitch`, 2 semitones, off unless chosen) shares the code: 1x +62 and +9, 1.5x +90 and +26; its
+  queue is dropped, not played out, when the shift is back at 0. Windows, Linux and macOS share the file; the
+  Android app (VLC 3's core) and the Samsung TV app do not have the fault. Not measured: Windows and macOS,
+  where a real sound device is needed. Seen on the way, not built: an MP4 from ffmpeg (H.264 with B-frames,
+  AAC) plays its sound 56 ms early at 1x from the start of the file until the first jump, in 0.9.20 and in
+  VideoLAN's VLC 4 alike (VLC 3: 0), because the edit list's start is not taken off at the start of a file
+  (`MP4_MapTrackTimeIntoTimeline`, since VideoLAN's `7acbebf3ec` of 2021). At 1.5x from the start of such a
+  file the two faults partly hid each other (-8); with this change alone it is -31 until the first jump.
   Judged and built: #415, the start page as a pinned folder or playlist (a small extension of the existing list
   with the existing pins, no new text to translate, a pin that was removed falls back to Home; the setting is a
   text now, a page's number or the pin's key, and the Settings model lists the pins so its own check takes them;
   on the desktop, the other apps have no start page yet). Judged, not built: discussion #414, the part between A and B saved without converting (Record already does it
   while the part plays; a button that is off the bar by default is worth it on the apps with VLC's core, the
-  Samsung TV app has none: not promised); discussion #413, sound and picture apart at a higher speed (the
-  reporter answered 2026-12-28: at 1.5x the sound comes after the picture, seen at once on lectures whose words
-  light up as they are spoken, and VLC 3 does not do it; four lines in vlcrc help them, all of the time-stretch
-  filter: stride 22, overlap 0.25, search 10 where the defaults are 30, 0.20, 14. That filter is VideoLAN's
-  file unchanged; it dates a block by its newest input while the samples come from its queue, a fixed
-  offset of some tens of milliseconds by reading, not a growing one. Asked: whether the delay stays the same
-  or grows, and which sound device. Owed: a run at 1.5x with a real sound device, defaults against their
-  values; no sound device was used so far, at 4x the test clip's time moves right, 4 s a second); #364's second half, casting from the phone and the tablet finds no device: the
+  Samsung TV app has none: not promised); #364's second half, casting from the phone and the tablet finds no device: the
   Android app's libvlc (3.7.8 from Maven) carries one finder of cast devices, `microdns_renderer`, and one output,
   `stream_out_chromecast`, and the app has no SSDP search of its own, so it lists Chromecast devices only. The
   desktop also casts to DLNA TVs: a missing feature on Android, first in the list below.

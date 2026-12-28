@@ -86,6 +86,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Security
 
+- **Sign Out forgets a login embedded in a Live TV server address:** the login was left in the server URL and keystore after signing out; it is removed from both, including after a restart.
 - **The log leaves logins out in every system language** (Linux): with a system language such as Turkish or
   Azerbaijani, a name written with a capital I (`COOKIE:`, `AUTHORIZATION:`, `X-API-Key:`) kept its value in the
   log, and so did a Live TV address whose folder came in capitals (`/LIVE/…`). A log saved there by 0.9.19 or

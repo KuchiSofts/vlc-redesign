@@ -3393,6 +3393,7 @@ QJsonObject Service::request(const QJsonObject& r)
                 SourceConfig forgotten = *s;
                 forgotten.password.clear();
                 forgotten.key.clear();
+                forgotten.server = withoutLogin(forgotten.server);
                 guard.unlock();
                 const bool stored = m_host.storeSecret(id, secretsOf(forgotten)) == Host::Stored::Yes;
                 guard.lock();
@@ -3404,6 +3405,7 @@ QJsonObject Service::request(const QJsonObject& r)
             }
             s->password.clear();
             s->key.clear();
+            s->server = withoutLogin(s->server);
             s->enabled = false;
             m_sessions.remove(id);
             saveConfig();

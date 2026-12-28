@@ -2818,6 +2818,39 @@ void testListSealed(const QString& dir)
 }
 #endif
 
+void testSignOutEmbeddedLogin(const QString& dir)
+{
+    FakeHost host;
+    host.hasKeystore = true;
+    host.onFetch = [](const QString& url) -> QByteArray {
+        if (url.contains(QLatin1String("player_api.php")))
+            return R"({"user_info":{"auth":1,"status":"Active"},"server_info":{"timestamp_now":0,"time_now":""}})";
+        return {};
+    };
+    Tv tv(host, dir);
+    const QString id = tv.add({ { QStringLiteral("kind"), QStringLiteral("xtream") },
+                                { QStringLiteral("username"), QStringLiteral("me") },
+                                { QStringLiteral("password"), QStringLiteral("pw") },
+                                { QStringLiteral("server"), QStringLiteral("http://me:pw@panel.example:8080") } });
+    CHECK(!id.isEmpty());
+    CHECK(waitFor([&]() { return !tv.status(id).value(QLatin1String("busy")).toBool(); }));
+    CHECK(!tv.ask(opOf("signOut", id.toLatin1().constData())).contains(QLatin1String("error")));
+    const QJsonObject got = tv.ask(opOf("getSource", id.toLatin1().constData()))
+                                .value(QLatin1String("source")).toObject();
+    CHECK(got.value(QLatin1String("server")).toString() == QStringLiteral("http://panel.example:8080"));
+    CHECK(got.value(QLatin1String("password")).toString().isEmpty());
+    CHECK(host.secretOf(id).value(QLatin1String("server")).toString() == QStringLiteral("http://panel.example:8080"));
+    CHECK(host.secretOf(id).value(QLatin1String("password")).toString().isEmpty());
+    {
+        Tv again(host, dir);
+        CHECK(waitFor([&]() { return !again.status(id).value(QLatin1String("busy")).toBool(); }));
+        const QJsonObject restarted = again.ask(opOf("getSource", id.toLatin1().constData()))
+                                          .value(QLatin1String("source")).toObject();
+        CHECK(restarted.value(QLatin1String("server")).toString() == QStringLiteral("http://panel.example:8080"));
+        CHECK(restarted.value(QLatin1String("password")).toString().isEmpty());
+    }
+}
+
 int main(int argc, char** argv)
 {
     const QString fixtures = argc > 1 ? QString::fromLocal8Bit(argv[1]) : QStringLiteral("extras/juxtopposed/fixtures");
@@ -2845,6 +2878,7 @@ int main(int argc, char** argv)
     testDiscover(root + QStringLiteral("/discover"));
     testNoAnswer(root + QStringLiteral("/noanswer"));
     testKeystore(root + QStringLiteral("/keystore"));
+    testSignOutEmbeddedLogin(root + QStringLiteral("/signoutlogin"));
     testNoSecretKept(root + QStringLiteral("/nosecret"), fixtures);
     testOldKeptCleaned(root + QStringLiteral("/oldkept"));
     testGuidesToKeystore(root + QStringLiteral("/guidestokeystore"));

@@ -100,8 +100,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Security
 
-- **Names and messages from outside are drawn as plain text everywhere** (#425): 58 texts could draw a crafted
-  name as HTML and fetch a picture from an address in it. Among them the folder in the player's top bar and in
+- **Names and messages from outside are drawn as plain text everywhere** (#425): 58 texts were drawn in the
+  default format, where a crafted name is read as HTML and a picture is fetched from an address in it. Among them the folder in the player's top bar and in
   the queue, a playlist's properties, the version and notes of an update, an extension's author, the sound
   device's name in Settings, and error lines.
 - **Live TV: Sign Out forgets a login typed inside the server's address** (`http://name:password@host`; #427), in
@@ -127,13 +127,16 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 - The reports #423 to #429 came from [@Adolanium](https://github.com/Adolanium) with patches. Each was read for
   safety, then written again here with its own test: the keystore module's test with lines that do not read, the
-  new `test_src_input_name_from_uri` (25 names, run by the Linux build), the Live TV service's Sign Out and
+  new `test_src_input_name_from_uri` (29 names, run by the Linux build), the Live TV service's Sign Out and
   byte-order-mark cases. Two were
   taken in part: #426 without the change that showed a login whose password holds a `?`, and without hiding in
   the names of files; #429 without its folder names, which matched no copy of the project.
-- `qml-plaintext-check.py` reads a JavaScript `text: { … }` block and an expression written on several lines,
-  knows more names (`value`, `version`, `author`, `status`, `folder`, `error`, `message`, `detail`, `note`, and a
-  name that ends in one), and tests itself at every run.
+- `qml-plaintext-check.py` reads a JavaScript `text: { … }` block, an expression written on several lines (also
+  behind a comment), a `text:` behind another property on its line and a template string, knows more names
+  (`value`, `version`, `author`, `status`, `folder`, `error`, `message`, `detail`, `note`, and a name that ends in
+  one), and tests itself at every run.
+- A secret named in a web address's last part is hidden in the item's name also when its name or its `=` is
+  percent-encoded: there its value runs to the end of the name.
 - The release tools (#429): `platforms/render.py --check` no longer reads "Out of date" on a checkout with CRLF
   line ends; `release-check.py` finds the folders beside the clone from a worktree too, lists a check it could
   not make, and fails a release for it.

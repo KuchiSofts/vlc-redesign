@@ -85,6 +85,13 @@ int main(void)
     named("http://example.com/live/passphrase=made%20up%20words", "passphrase=*");
     named("http://example.com/live/password=made%26up", "password=*");
     named("http://example.com/live/password%3Dmade-up", "password=*");
+    /* (seen only once the name is decoded, where the value's end is not
+     * known any more: it runs to the end of the name) */
+    named("http://example.com/live/password%3Dmade%20up%20words", "password=*");
+    named("http://example.com/live/pass%77ord=made%20up", "password=*");
+    named("http://example.com/live/password%3Dmade%26up", "password=*");
+    /* (and a value hidden before the decoding keeps what follows it) */
+    named("http://example.com/live/token=made-up&channel=5", "token=*&channel=5");
     /* (known limit, in a web address only: a word of the list at the end of
      * another word is hidden as well) */
     named("http://example.com/films/monkey=1.mkv", "monkey=*");

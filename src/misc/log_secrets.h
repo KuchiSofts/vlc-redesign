@@ -23,8 +23,12 @@ void vlc_LogHideSecrets(char *msg);
 /**
  * The same for the values of names alone ("password=..."): for the name of an
  * address, which is shown and has to tell one stream of a host from another.
+ *
+ * \param decoded the text was percent-decoded: a space or a '&' after the
+ *                '=' can belong to the value, which runs to the end of the
+ *                text (a value hidden before the decoding is left)
  */
-void vlc_HideNamedSecrets(char *text);
+void vlc_HideNamedSecrets(char *text, bool decoded);
 
 /**
  * Where the login of an address ends, by the rule the log is cleaned with.

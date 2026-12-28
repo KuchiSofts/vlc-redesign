@@ -319,8 +319,16 @@ if (Test-Path $ini) {
                     Add-Type -Namespace Shot -Name Window -MemberDefinition @'
 [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out RECT area);
 [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr window, IntPtr dc, uint flags);
+[DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
 [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
 '@
+                    # (a window that does not answer would hold PrintWindow, and
+                    # the quit after it, for as long as the job may run. No
+                    # Refresh() here: the window found above is the interface,
+                    # a later look can give a 50 pixel helper window instead)
+                    if (-not $process.Responding) { throw 'the window does not answer' }
+                    # (the window's size in real pixels on a screen above 100 %)
+                    [void][Shot.Window]::SetProcessDPIAware()
                     $area = New-Object 'Shot.Window+RECT'
                     if (-not [Shot.Window]::GetWindowRect($process.MainWindowHandle, [ref]$area)) { throw 'no window' }
                     $picture = New-Object Drawing.Bitmap(($area.Right - $area.Left), ($area.Bottom - $area.Top))

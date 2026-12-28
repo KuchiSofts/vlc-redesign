@@ -103,6 +103,10 @@ What is being worked on, updated as it changes (2026-12-27):
   the character codes (7 of 12 texts came out wrong before, none after). The others were read by a second
   reviewer and are compiled by the CI; on Windows the fix of the time format rests on the handler that the
   start-up code of `vlc.exe` sets for a call the C library refuses (it is there in the x64 and ARM64 builds).
+  The other apps, for these fixes: the Samsung TV app has readers of its own and was read for the same faults (a
+  character code of 0 stays as text, a color needs its three numbers, it keeps no cookies and has no time
+  formats): nothing to fix. The Android app carries VideoLAN's built core (libvlc 3.7.8), which a fix here does
+  not reach; its own log filter never used the C library's comparison.
 
   Counted on 2026-12-28: the desktop's 550 features and options (259 features, 291 options of Settings)
   were looked for in the code of each app, one row each with the line that shows it (the tables are kept

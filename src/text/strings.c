@@ -501,7 +501,7 @@ char *vlc_strftime( const char *tformat )
     localtime_r( &curtime, &loctime );
     /* strftime() gives 0 when the buffer is too small, and also for a text
      * that comes out empty ("%p" where the language has no AM and PM) or that
-     * it does not understand (on Windows "100%", "%T"): with no end to the
+     * it does not understand (on Windows "100%"): with no end to the
      * sizes tried, such a text never returned */
     const size_t most = strlen (tformat) * 64 + 1024;
     for (size_t buflen = strlen (tformat) + 32; buflen <= most; buflen += 32)

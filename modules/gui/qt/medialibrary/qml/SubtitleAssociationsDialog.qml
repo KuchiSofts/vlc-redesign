@@ -212,8 +212,11 @@ Widgets.RedesignDialog {
         }
     }
     readonly property string folderPath: {
-        const parts = decodeURIComponent(String(associations.folder).replace(/^file:\/\/\/?/, ""))
-                          .split("/").filter(part => part.length > 0)
+        // (each name decoded by itself: one that does not decode stays as
+        // it is, and the binding goes on)
+        const partsOf = url => String(url).replace(/^file:\/\/\/?/, "").split("/")
+                                   .filter(part => part.length > 0).map(part => Helpers.decodedText(part))
+        const parts = partsOf(associations.folder)
         if (parts.length === 0)
             return ""
         let depth = 0
@@ -221,8 +224,7 @@ Widgets.RedesignDialog {
             const entry = libraryFolderUrls.objectAt(i)
             if (!entry)
                 continue
-            const entryParts = decodeURIComponent(String(entry.url).replace(/^file:\/\/\/?/, ""))
-                                   .split("/").filter(part => part.length > 0)
+            const entryParts = partsOf(entry.url)
             if (entryParts.length >= parts.length || entryParts.length <= depth)
                 continue
             if (entryParts.every((part, j) => part.toLowerCase() === parts[j].toLowerCase()))

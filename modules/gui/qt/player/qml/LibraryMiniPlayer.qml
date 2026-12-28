@@ -10,6 +10,7 @@ import QtQuick.Templates as T
 
 import VLC.MainInterface
 import VLC.Playlist
+import VLC.Util
 import VLC.Player
 import VLC.Style
 import VLC.Widgets as Widgets
@@ -33,8 +34,10 @@ T.Control {
         const url = Player.url.toString()
         if (!url.startsWith("file://"))
             return ""
-        const parts = decodeURIComponent(url).split("/")
-        return parts.length > 1 ? parts[parts.length - 2] : ""
+        // (the name alone is decoded: one that does not decode stays as
+        // it is, whatever the file after it is called)
+        const parts = url.split("/")
+        return parts.length > 1 ? Helpers.decodedText(parts[parts.length - 2]) : ""
     }
 
     // Figma "Miniplayer": padding 8, "Frame 112" of 230, 20, "Frame 115"

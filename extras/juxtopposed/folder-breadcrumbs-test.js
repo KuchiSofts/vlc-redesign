@@ -42,4 +42,35 @@ assert.equal(folderBreadcrumbs("file:///nas/library")[0].isAuthority, undefined)
 check("file:///", [])
 check("", [])
 
+// A name that does not decode stays as it is (decodeURIComponent() throws on
+// bytes that are no UTF-8 and on a lone "%": the binding that called it kept
+// the folder or the series of the file before).
+const decoder = qml.match(/^    function decodedText\(text : string\) : string \{([\s\S]*?)^    \}/m)
+assert.ok(decoder, "decodedText must be defined in Helpers.qml")
+const decodedText = new Function("text", decoder[1])
+assert.equal(decodedText("A%20film%20%E6%97%A5"), "A film 日")
+for (const raw of ["%FF", "caf%E9", "100%", "%E0%A4", "%ZZ", ""])
+    assert.equal(decodedText(raw), raw)
+
+// And no QML decodes outside a try (the line, or one of the two before it)
+const path = require("node:path")
+const unguarded = []
+const walk = folder => {
+    for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+        const full = path.join(folder, entry.name)
+        if (entry.isDirectory())
+            walk(full)
+        else if (entry.name.endsWith(".qml")) {
+            const lines = fs.readFileSync(full, "utf8").split("\n")
+            lines.forEach((line, n) => {
+                if (line.includes("decodeURIComponent(") && !line.trimStart().startsWith("//")
+                        && !lines.slice(Math.max(0, n - 2), n + 1).some(near => /\btry\b/.test(near)))
+                    unguarded.push(`${full}:${n + 1}`)
+            })
+        }
+    }
+}
+walk("modules/gui/qt")
+assert.deepEqual(unguarded, [], "decodeURIComponent() outside a try: use Helpers.decodedText()")
+
 console.log("folder breadcrumbs passed")

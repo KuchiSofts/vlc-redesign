@@ -1345,6 +1345,22 @@ static void testArchives()
     CHECK(!partial);
     CHECK(unzip({}).isEmpty() && unzip("PK\x05\x06").isEmpty());
 
+    // What counts as an archive (subtitleOf() unpacks it; anything else is
+    // read as text): one that starts with a file, one with no file in it
+    // (its 22 bytes were saved as a subtitle), one with other bytes before
+    // its first file. A text is none, also one that holds the mark of the
+    // directory's end, and neither is that mark with bytes after its end
+    const QByteArray noFiles = makeZip({});
+    CHECK(noFiles.size() == 22 && isZipArchive(noFiles) && unzip(noFiles).isEmpty());
+    const QByteArray oneFile = makeZip({ zipEntry("1.srt", text, true) });
+    CHECK(isZipArchive(oneFile) && isZipArchive(QByteArray("#!/bin/sh\n") + oneFile));
+    CHECK(!isZipArchive({}) && !isZipArchive("PK") && !isZipArchive(noFiles.left(21)));
+    CHECK(!isZipArchive(text) && !isZipArchive(text + "PK\x05\x06" + text));
+    CHECK(!isZipArchive(noFiles + "x"));
+    QByteArray commented = noFiles + "abc";
+    commented[20] = 3;
+    CHECK(isZipArchive(commented));
+
     // What a file costs counts whether or not it is kept: two of 8 MiB that
     // fail their CRC use the 16 MiB, the subtitle after them isn't unpacked
     const QByteArray eight(8 * 1024 * 1024, '\0');
@@ -1384,6 +1400,24 @@ static void testArchives()
     for (const auto &file : files)
         none = none && file.second.isEmpty();
     CHECK(none);
+}
+
+// ---------------------------------------------------------------------------
+// The ad a service puts in as a subtitle of its own: gone from a subtitle of
+// one cue too (under three blocks it was kept); a text that is no SubRip is
+// left as it is, and a subtitle that is nothing but the ad comes out empty
+static void testAds()
+{
+    const QString ad = QStringLiteral("1\n00:00:01,000 --> 00:00:05,000\nAdvertise your product or brand here\n"
+                                      "contact www.OpenSubtitles.org today");
+    const QString cue = QStringLiteral("2\n00:00:10,000 --> 00:00:12,000\nHello.");
+    const QString gap = QStringLiteral("\n\n");
+    CHECK(withoutAds(ad + gap + cue) == cue);
+    CHECK(withoutAds(cue + QStringLiteral("\r\n\r\n") + ad) == cue);
+    CHECK(withoutAds(ad + gap + cue + gap + cue) == cue + gap + cue);
+    CHECK(withoutAds(cue) == cue && withoutAds(cue + gap + cue) == cue + gap + cue);
+    CHECK(withoutAds(ad).isEmpty());
+    CHECK(withoutAds(QStringLiteral("See opensubtitles.org")) == QStringLiteral("See opensubtitles.org"));
 }
 
 // ---------------------------------------------------------------------------
@@ -1443,6 +1477,7 @@ int main(int argc, char **argv)
     testAnswers();
     testYify();
     testArchives();
+    testAds();
     testRanks();
     std::printf("subtitle services: %d checks, %d failed\n", checks, failures);
     return failures ? 1 : 0;

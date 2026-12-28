@@ -1974,6 +1974,45 @@ QByteArray zipEntryData(const QByteArray &zip, const ZipDirectoryEntry &entry, q
     return content;
 }
 
+// The ads a service adds as subtitles of their own (OpenSubtitles.org puts
+// one at the start), and the placeholder of the subtitles it keeps for its
+// paying members
+static const QRegularExpression &adRe()
+{
+    static const QRegularExpression re(QStringLiteral(
+        R"(osdb\.link|(?:get|try)ray\.app|opensubtitles\.(?:org|com)|Advertise your product|become VIP member|api\.opensubtitles)"),
+        QRegularExpression::CaseInsensitiveOption);
+    return re;
+}
+
+QString withoutAds(const QString &text)
+{
+    // SubRip: blocks between empty lines. (Also a subtitle of one or two
+    // blocks: the ad stayed at the start of a one-line subtitle. One that
+    // is nothing but the ad comes out empty, which its caller refuses.)
+    static const QRegularExpression blankRe(QStringLiteral(R"(\r?\n[ \t]*\r?\n)"));
+    if (!text.contains(QLatin1String("-->")))
+        return text;
+    const QStringList blocks = text.split(blankRe);
+    QStringList kept;
+    for (const QString &block : blocks)
+        if (!adRe().match(block).hasMatch())
+            kept.append(block);
+    return kept.join(QStringLiteral("\n\n"));
+}
+
+bool isZipArchive(const QByteArray &data)
+{
+    if (data.startsWith("PK\x03\x04"))
+        return true;
+    // the end of the central directory where zipDirectory() looks for it,
+    // closing the data: its comment runs to the last byte
+    for (qsizetype i = data.size() - 22; i >= std::max<qsizetype>(0, data.size() - 65557); --i)
+        if (qFromLittleEndian<quint32>(data.constData() + i) == 0x06054b50)
+            return qFromLittleEndian<quint16>(data.constData() + i + 20) == data.size() - i - 22;
+    return false;
+}
+
 QList<QPair<QString, QByteArray>> unzip(const QByteArray &zip)
 {
     QList<QPair<QString, QByteArray>> files;

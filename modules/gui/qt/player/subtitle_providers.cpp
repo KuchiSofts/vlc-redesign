@@ -657,7 +657,9 @@ void searchAddic7ed(QObject *context, const Query &query, Done done)
         }
         // the episode in each language, one after the other
         auto results = std::make_shared<QList<Result>>();
-        auto languages = std::make_shared<QStringList>(query.languages.mid(0, 2));
+        // (every chosen one, as the other services are asked: the third and
+        // the ones after it were left out)
+        auto languages = std::make_shared<QStringList>(query.languages);
         // the first language that failed (an answer that isn't one, an
         // error): the search's failure when none found anything
         auto firstFailure = std::make_shared<std::pair<QString, Problem>>();
@@ -1676,31 +1678,6 @@ QString decodeText(const QByteArray &data, const QString &encoding, const QStrin
     return decodePage(data, page);
 }
 
-// The ads a service adds as subtitles of their own (OpenSubtitles.org puts
-// one at the start), and the placeholder of the subtitles it keeps for its
-// paying members
-const QRegularExpression &adRe()
-{
-    static const QRegularExpression re(QStringLiteral(
-        R"(osdb\.link|(?:get|try)ray\.app|opensubtitles\.(?:org|com)|Advertise your product|become VIP member|api\.opensubtitles)"),
-        QRegularExpression::CaseInsensitiveOption);
-    return re;
-}
-
-QString withoutAds(const QString &text)
-{
-    // SubRip: blocks between empty lines
-    static const QRegularExpression blankRe(QStringLiteral(R"(\r?\n[ \t]*\r?\n)"));
-    const QStringList blocks = text.split(blankRe);
-    if (blocks.size() < 3 || !text.contains(QLatin1String("-->")))
-        return text;
-    QStringList kept;
-    for (const QString &block : blocks)
-        if (!adRe().match(block).hasMatch())
-            kept.append(block);
-    return kept.join(QStringLiteral("\n\n"));
-}
-
 QString extensionOf(const QString &text, const QString &name)
 {
     const QString start = text.left(512).trimmed();
@@ -2178,7 +2155,7 @@ QByteArray subtitleOf(const QByteArray &download, const Result &result, const QS
             return {};
         }
     }
-    else if (data.startsWith("PK\x03\x04"))
+    else if (isZipArchive(data))
     {
         // the subtitle of the archive: the one of the episode, named most
         // like the video, in UTF-8 rather than not when there are two

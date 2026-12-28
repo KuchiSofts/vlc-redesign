@@ -471,7 +471,8 @@ void aout_Release(audio_output_t *aout)
 }
 
 static int aout_PrepareStereoMode(audio_output_t *aout,
-                                  const audio_sample_format_t *restrict fmt)
+                                  const audio_sample_format_t *restrict fmt,
+                                  bool source_is_stereo)
 {
     aout_owner_t *owner = aout_owner (aout);
 
@@ -480,7 +481,8 @@ static int aout_PrepareStereoMode(audio_output_t *aout,
     const char *txt;
     val.i_int = 0;
 
-    if (!AOUT_FMT_LINEAR(fmt) || fmt->i_channels != 2)
+    /* (bit-exact: no filter could do what a mode asks) */
+    if (!AOUT_FMT_LINEAR(fmt) || fmt->i_channels != 2 || owner->bitexact)
         return AOUT_VAR_CHAN_UNSET;
 
     int i_default_mode;
@@ -514,14 +516,21 @@ static int aout_PrepareStereoMode(audio_output_t *aout,
     var_Change(aout, "stereo-mode", VLC_VAR_ADDCHOICE, val,
                _("Reverse stereo"));
 
-    /* What the user chose, when this sound offers it */
-    switch (owner->requested_stereo_mode)
+    /* What the user chose, when this sound offers it. Not for more channels
+     * mixed down to two: the modes act on the channels of the source. */
+    if (!source_is_stereo)
+        return i_default_mode;
+
+    vlc_mutex_lock(&owner->lock);
+    const int requested = owner->requested_stereo_mode;
+    vlc_mutex_unlock(&owner->lock);
+    switch (requested)
     {
         case AOUT_VAR_CHAN_MONO:
         case AOUT_VAR_CHAN_LEFT:
         case AOUT_VAR_CHAN_RIGHT:
         case AOUT_VAR_CHAN_RSTEREO:
-            return owner->requested_stereo_mode;
+            return requested;
         case AOUT_VAR_CHAN_STEREO:
             if (!(fmt->i_chan_mode & AOUT_CHANMODE_DOLBYSTEREO))
                 return AOUT_VAR_CHAN_STEREO;
@@ -790,7 +799,8 @@ int aout_OutputNew(audio_output_t *aout, vlc_aout_stream *stream,
         }
     }
 
-    int stereo_mode = aout_PrepareStereoMode(aout, fmt);
+    int stereo_mode = aout_PrepareStereoMode(aout, fmt,
+                                             filter_fmt->i_channels == 2);
 
     if (stereo_mode != AOUT_VAR_CHAN_UNSET
      && aout_HasStereoMode(aout, stereo_mode))

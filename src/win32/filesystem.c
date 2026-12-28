@@ -535,14 +535,24 @@ int vlc_rename (const char *oldpath, const char *newpath)
     if (wold == NULL || wnew == NULL)
         goto out;
 
-    if (_wrename (wold, wnew) && (errno == EACCES || errno == EEXIST))
-    {   /* The destination exists: replaced in one step, so that a failure
-         * leaves it as it was (it was removed first, and a second rename
-         * that failed left neither file) */
+    if (_wrename (wold, wnew))
+    {
+        if (errno != EACCES && errno != EEXIST)
+            goto out; /* (any other failure was reported as a success) */
+
+        /* The destination exists: replaced in one step, so that it is never
+         * missing (it was removed first, and a PC that stopped right there
+         * was left without the file). One that another program holds open
+         * cannot be replaced like that: it is removed first, as before. */
         if (!MoveFileExW (wold, wnew, MOVEFILE_REPLACE_EXISTING))
         {
-            errno = EACCES; /* restore errno */
-            goto out;
+            if (_wremove (wnew))
+            {
+                errno = EACCES; /* restore errno */
+                goto out;
+            }
+            if (_wrename (wold, wnew))
+                goto out;
         }
     }
     ret = 0;

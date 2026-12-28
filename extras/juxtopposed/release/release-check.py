@@ -441,7 +441,7 @@ for repo in ('KuchiSofts/vlc-redesign', 'KuchiSofts/vlc-redesign-android'):
 for path in ('modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml', 'README.md', 'site/index.html',
              'CREDITS.md', 'docs/wiki/Credits-and-License.md'):
     check('Juxtopposed' in read(path), 'Designer credited: %s' % path, 'Juxtopposed is not named')
-android = os.path.join(os.path.dirname(os.path.dirname(ROOT)), 'vlc-android-redesign')
+android = os.path.join(os.path.dirname(ROOT), 'vlc-redesign-android')
 if os.path.isdir(android):
     # a text the app shows (strings.xml), not a comment in the code
     # (without the GIT_DIR a pre-push hook sets, which would search this repository instead)
@@ -453,7 +453,7 @@ if release:
     todo.append('The release notes start with the Juxtopposed credit header (release-notes.py)')
 
 # --- outside the repository --------------------------------------------------------
-private = os.path.join(os.path.dirname(os.path.dirname(ROOT)), 'VLC-Redesign-Roadmap.md')
+private = os.path.join(os.path.dirname(ROOT), 'VLC-Redesign-Roadmap.md')
 if os.path.exists(private):
     with open(private, encoding='utf-8') as f:
         text = f.read()

@@ -100,6 +100,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Technical
 
+- **The release checks find the Android app and the owner's roadmap in the documented `source/` layout, and the platform render check accepts Windows CRLF checkouts:** the Android folder was looked for one level too high and under a reversed name, silently skipping both checks; `site/platforms.json` no longer looks stale when only its line endings differ.
 - Found while VLC's core was read line by line beside a rewrite of it, in VideoLAN's own files and fixed here in a
   few lines each: the list above, the big-endian 15-bit BGR format (`BB15` was taken for the little-endian one), an
   attachment held before the one it replaces is released (`vlc_ancillary_array_Insert`), a file read in pieces on

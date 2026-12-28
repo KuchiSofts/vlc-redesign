@@ -83,6 +83,11 @@ vlc_player_input_RestoreMlStates(struct vlc_player_input* input, bool force_pos)
         return;
     if (!input->started)
         vlc_player_input_AddMlSlaves(item, media);
+    /* (read again when the position is restored from the card) */
+    vlc_ml_release(&input->ml.states);
+    input->ml.states = (vlc_ml_playback_states_all) {
+        .zoom = -1.f, .current_title = -1,
+    };
     if (media->i_type != VLC_ML_MEDIA_TYPE_VIDEO ||
         vlc_ml_media_get_all_playback_pref(ml, media->i_id,
                                            &input->ml.states) != VLC_SUCCESS)
@@ -113,7 +118,8 @@ vlc_player_input_RestoreMlStates(struct vlc_player_input* input, bool force_pos)
 
     if (!restore_states)
         return;
-    if (input->ml.states.rate != .0f)
+    /* (-1 was saved for "not changed" before 0.9.20) */
+    if (input->ml.states.rate > .0f)
         vlc_player_ChangeRate(player, input->ml.states.rate);
 
 
@@ -134,7 +140,7 @@ vlc_player_input_RestoreMlStates(struct vlc_player_input* input, bool force_pos)
     vout_thread_t* vout = vlc_player_vout_Hold(player);
     if (vout != NULL)
     {
-        if (input->ml.states.zoom >= .0f)
+        if (input->ml.states.zoom > .0f)
             var_SetFloat(vout, "zoom", input->ml.states.zoom);
         else
             var_SetFloat(vout, "zoom", 1.f);
@@ -142,6 +148,7 @@ vlc_player_input_RestoreMlStates(struct vlc_player_input* input, bool force_pos)
             var_SetString(vout, "aspect-ratio", input->ml.states.aspect_ratio);
         else
             var_SetString(vout, "aspect-ratio", NULL);
+        var_SetString(vout, "crop", input->ml.states.crop);
         if (input->ml.states.deinterlace)
         {
             var_SetString(vout, "deinterlace-mode", input->ml.states.deinterlace);
@@ -262,10 +269,14 @@ vlc_player_UpdateMLStates(vlc_player_t *player, struct vlc_player_input* input)
      * changed, and if it's not the player's default value when the value was
      * never saved in the ML */
     if (input->rate != input->ml.states.rate &&
-            (input->rate != 1.f || input->ml.states.rate != .0f))
+            (input->rate != 1.f || input->ml.states.rate > .0f))
         input->ml.states.rate = input->rate;
     else
-        input->ml.states.rate = -1.f;
+        input->ml.states.rate = .0f;
+
+    /* .0f: not saved, for the zoom too */
+    const float saved_zoom = input->ml.states.zoom;
+    input->ml.states.zoom = .0f;
 
     struct vlc_player_track_priv* t;
     vout_thread_t* vout = NULL;
@@ -305,11 +316,8 @@ vlc_player_UpdateMLStates(vlc_player_t *player, struct vlc_player_input* input)
         }
 
         float zoom = var_GetFloat(vout, "zoom");
-        if (zoom != input->ml.states.zoom &&
-            (zoom != 1.f && input->ml.states.zoom >= .0f))
+        if (zoom != saved_zoom && (zoom != 1.f || saved_zoom > .0f))
             input->ml.states.zoom = zoom;
-        else
-            input->ml.states.zoom = -1.f;
     }
 
     char *video_track_ids =

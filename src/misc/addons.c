@@ -278,7 +278,9 @@ static void MergeSources( addons_manager_t *p_manager,
             p_manager_entry = NULL;
         if ( !p_manager_entry )
         {
+            vlc_mutex_lock( &p_manager->p_priv->finder.lock );
             ARRAY_APPEND( p_manager->p_priv->finder.entries, p_entry );
+            vlc_mutex_unlock( &p_manager->p_priv->finder.lock );
             p_manager->owner.addon_found( p_manager, p_entry );
         }
         else
@@ -295,6 +297,8 @@ static void MergeSources( addons_manager_t *p_manager,
             addon_entry_Release( p_manager_entry );
         }
         vlc_mutex_unlock( &p_entry->lock );
+        if ( p_manager_entry ) /* known already: not kept */
+            addon_entry_Release( p_entry );
     }
 }
 
@@ -342,14 +346,19 @@ static void *FinderThread( void *p_data )
     {
         char *psz_uri;
 
+        /* (without the lock: a kill that came first calls back at once) */
+        vlc_mutex_unlock( &p_manager->p_priv->finder.lock );
         vlc_interrupt_register( finder_thread_interrupted, p_data );
+        vlc_mutex_lock( &p_manager->p_priv->finder.lock );
         while( p_manager->p_priv->finder.uris.i_size == 0 &&
                p_manager->p_priv->finder.b_live )
         {
             vlc_cond_wait( &p_manager->p_priv->finder.waitcond,
                            &p_manager->p_priv->finder.lock );
         }
+        vlc_mutex_unlock( &p_manager->p_priv->finder.lock );
         vlc_interrupt_unregister();
+        vlc_mutex_lock( &p_manager->p_priv->finder.lock );
         if( !p_manager->p_priv->finder.b_live )
             break;
         psz_uri = p_manager->p_priv->finder.uris.p_elems[0];
@@ -469,7 +478,10 @@ static void *InstallerThread( void *p_data )
     vlc_mutex_lock( &p_manager->p_priv->installer.lock );
     while( p_manager->p_priv->installer.b_live )
     {
+        /* (without the lock: a kill that came first calls back at once) */
+        vlc_mutex_unlock( &p_manager->p_priv->installer.lock );
         vlc_interrupt_register( installer_thread_interrupted, p_data );
+        vlc_mutex_lock( &p_manager->p_priv->installer.lock );
         while ( !p_manager->p_priv->installer.entries.i_size &&
                 p_manager->p_priv->installer.b_live )
         {
@@ -477,13 +489,14 @@ static void *InstallerThread( void *p_data )
             vlc_cond_wait( &p_manager->p_priv->installer.waitcond,
                            &p_manager->p_priv->installer.lock );
         }
+        vlc_mutex_unlock( &p_manager->p_priv->installer.lock );
         vlc_interrupt_unregister();
+        vlc_mutex_lock( &p_manager->p_priv->installer.lock );
         if( !p_manager->p_priv->installer.b_live )
             break;
 
         addon_entry_t *p_entry = p_manager->p_priv->installer.entries.p_elems[0];
         ARRAY_REMOVE( p_manager->p_priv->installer.entries, 0 );
-        addon_entry_Hold( p_entry );
         vlc_mutex_unlock( &p_manager->p_priv->installer.lock );
 
         vlc_mutex_lock( &p_entry->lock );
@@ -539,6 +552,7 @@ static int InstallEntry( addons_manager_t *p_manager, addon_entry_t *p_entry )
         return VLC_EINVAL;
 
     vlc_mutex_lock( &p_manager->p_priv->installer.lock );
+    addon_entry_Hold( p_entry ); /* the queue's */
     ARRAY_APPEND( p_manager->p_priv->installer.entries, p_entry );
     if( !p_manager->p_priv->installer.b_live )
     {

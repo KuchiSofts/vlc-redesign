@@ -218,6 +218,53 @@ vlc_player_CompareAssignState(char **target_ptr, char **input_ptr)
 }
 
 void
+vlc_player_input_FreeKeptMLStates(struct vlc_player_input *input)
+{
+    free(input->ml.last.aspect_ratio);
+    free(input->ml.last.crop);
+    free(input->ml.last.deinterlace);
+    free(input->ml.last.video_filter);
+    free(input->ml.last.video_track_ids);
+    free(input->ml.last.audio_track_ids);
+    free(input->ml.last.subtitle_track_ids);
+    memset(&input->ml.last, 0, sizeof (input->ml.last));
+}
+
+void
+vlc_player_input_KeepMLStates(struct vlc_player_input *input)
+{
+    vlc_player_input_FreeKeptMLStates(input);
+
+    /* The track's own output: a stopping input is no longer the player's */
+    struct vlc_player_track_priv *t;
+    vout_thread_t *vout = NULL;
+    vlc_vector_foreach(t, &input->video_track_vector)
+        if (t->t.selected && t->vout != NULL
+         && t->vout_order == VLC_VOUT_ORDER_PRIMARY)
+        {
+            vout = t->vout;
+            break;
+        }
+    if (vout != NULL)
+    {
+        input->ml.last.has_vout = true;
+        input->ml.last.zoom = var_GetFloat(vout, "zoom");
+        input->ml.last.aspect_ratio = var_GetNonEmptyString(vout, "aspect-ratio");
+        input->ml.last.crop = var_GetNonEmptyString(vout, "crop");
+        input->ml.last.deinterlace =
+            var_GetNonEmptyString(vout, "deinterlace-mode");
+        input->ml.last.video_filter =
+            var_GetNonEmptyString(vout, "video-filter");
+    }
+    input->ml.last.video_track_ids =
+        vlc_player_input_GetSelectedTrackStringIds(input, VIDEO_ES);
+    input->ml.last.audio_track_ids =
+        vlc_player_input_GetSelectedTrackStringIds(input, AUDIO_ES);
+    input->ml.last.subtitle_track_ids =
+        vlc_player_input_GetSelectedTrackStringIds(input, SPU_ES);
+}
+
+void
 vlc_player_UpdateMLStates(vlc_player_t *player, struct vlc_player_input* input)
 {
     /* Do not save states for any secondary player. If this player's parent is
@@ -290,25 +337,16 @@ vlc_player_UpdateMLStates(vlc_player_t *player, struct vlc_player_input* input)
     bool aspect_cleared = false, crop_cleared = false;
     bool deinterlace_cleared = false, filter_cleared = false;
 
-    struct vlc_player_track_priv* t;
-    vout_thread_t* vout = NULL;
-
-    vlc_vector_foreach(t, &input->video_track_vector)
+    /* The tracks and their output are gone by now: what they held when the
+     * stop began was kept by vlc_player_input_KeepMLStates() */
+    if (input->ml.last.has_vout)
     {
-        if (!t->t.selected)
-            continue;
-        enum vlc_vout_order order;
-        vout = vlc_player_GetEsIdVout(player, t->t.es_id, &order);
-        if (vout != NULL && order == VLC_VOUT_ORDER_PRIMARY)
-            break;
-        vout = NULL;
-    }
-    if (vout != NULL)
-    {
-        char* aspect_ratio = var_GetNonEmptyString(vout, "aspect-ratio");
-        char* crop = var_GetNonEmptyString(vout, "crop");
-        char* deinterlace = var_GetNonEmptyString(vout, "deinterlace-mode");
-        char* video_filter = var_GetNonEmptyString(vout, "video-filter");
+        char* aspect_ratio = input->ml.last.aspect_ratio;
+        char* crop = input->ml.last.crop;
+        char* deinterlace = input->ml.last.deinterlace;
+        char* video_filter = input->ml.last.video_filter;
+        input->ml.last.aspect_ratio = input->ml.last.crop =
+            input->ml.last.deinterlace = input->ml.last.video_filter = NULL;
 
         aspect_cleared = input->ml.states.aspect_ratio != NULL && aspect_ratio == NULL;
         crop_cleared = input->ml.states.crop != NULL && crop == NULL;
@@ -333,17 +371,16 @@ vlc_player_UpdateMLStates(vlc_player_t *player, struct vlc_player_input* input)
             input->ml.states.deinterlace = NULL;
         }
 
-        float zoom = var_GetFloat(vout, "zoom");
+        const float zoom = input->ml.last.zoom;
         if (zoom != saved_zoom && (zoom != 1.f || saved_zoom > .0f))
             input->ml.states.zoom = zoom;
     }
 
-    char *video_track_ids =
-        vlc_player_input_GetSelectedTrackStringIds(input, VIDEO_ES);
-    char *audio_track_ids =
-        vlc_player_input_GetSelectedTrackStringIds(input, AUDIO_ES);
-    char *subtitle_track_ids =
-        vlc_player_input_GetSelectedTrackStringIds(input, SPU_ES);
+    char *video_track_ids = input->ml.last.video_track_ids;
+    char *audio_track_ids = input->ml.last.audio_track_ids;
+    char *subtitle_track_ids = input->ml.last.subtitle_track_ids;
+    input->ml.last.video_track_ids = input->ml.last.audio_track_ids =
+        input->ml.last.subtitle_track_ids = NULL;
 
     vlc_player_CompareAssignState(&input->ml.states.current_video_track, &video_track_ids);
     vlc_player_CompareAssignState(&input->ml.states.current_audio_track, &audio_track_ids);

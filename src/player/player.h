@@ -132,6 +132,20 @@ struct vlc_player_input
          */
         bool has_video_tracks;
         bool has_audio_tracks;
+        /* What the video output and the chosen tracks held when the stop
+         * began: both are gone when the states are written */
+        struct
+        {
+            bool has_vout;
+            float zoom;
+            char *aspect_ratio;
+            char *crop;
+            char *deinterlace;
+            char *video_filter;
+            char *video_track_ids;
+            char *audio_track_ids;
+            char *subtitle_track_ids;
+        } last;
     } ml;
 
     unsigned repeat;
@@ -604,5 +618,13 @@ vlc_player_input_RestoreMlStates(struct vlc_player_input* input, bool force_pos)
 
 void
 vlc_player_UpdateMLStates(vlc_player_t *player, struct vlc_player_input* input);
+
+/* Reads what vlc_player_UpdateMLStates() writes later, while the tracks and
+ * the video output still exist (player locked) */
+void
+vlc_player_input_KeepMLStates(struct vlc_player_input *input);
+
+void
+vlc_player_input_FreeKeptMLStates(struct vlc_player_input *input);
 
 #endif

@@ -388,6 +388,14 @@ def current(path):
         return None
 
 
+def same_text(current_text, wanted):
+    """Whether two texts hold the same content, whatever their line endings."""
+    if current_text is None:
+        return False
+    return (current_text.replace('\r\n', '\n').replace('\r', '\n')
+            == wanted.replace('\r\n', '\n').replace('\r', '\n'))
+
+
 def build(target, data):
     """The website as GitHub Pages serves it"""
     # emptied, not removed: a local server may be serving from it
@@ -422,18 +430,23 @@ def main(argv):
         return 0
     wanted = outputs(data)
     if '--check' in argv:
-        stale = [os.path.relpath(p, ROOT) for p, text in wanted.items() if current(p) != text]
+        stale = [os.path.relpath(p, ROOT) for p, text in wanted.items()
+                 if not same_text(current(p), text)]
         if stale:
             print('Out of date (run extras/juxtopposed/platforms/render.py): ' + ', '.join(stale))
             return 1
         print('Up to date')
         return 0
     for path, text in wanted.items():
-        if current(path) != text:
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(path, 'w', encoding='utf-8', newline='') as f:
-                f.write(text)
-            print('wrote', os.path.relpath(path, ROOT))
+        old = current(path)
+        if same_text(old, text):
+            continue
+        if old is not None and '\r\n' in old and '\r\n' not in text:
+            text = text.replace('\n', '\r\n')
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'w', encoding='utf-8', newline='') as f:
+            f.write(text)
+        print('wrote', os.path.relpath(path, ROOT))
     if '--build' in argv:
         i = argv.index('--build')
         target = os.path.abspath(argv[i + 1])

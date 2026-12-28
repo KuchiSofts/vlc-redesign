@@ -76,16 +76,25 @@ What is being worked on, updated as it changes (2026-12-27):
   the video is larger than the screen (VideoLAN's new code, with the redesign's two changes kept: the
   setting is read at each video, and a size difference below zero counts as zero where VideoLAN asserts),
   a DVD-Audio demuxer by name, a test of the list of player controls (added to `buildsystem/rules.am`,
-  where the redesign keeps the interface's build lists) and meson files. Merged as read. CI compiles all of
-  it but the new test program, which only `make check` builds.
+  where the redesign keeps the interface's build lists) and meson files. Merged as read. CI compiles its C
+  and C++ but the new test program, which only `make check` builds; the meson files are not used by our
+  builds. The window was measured on the Linux package before and after (X11, a 1280x720 screen, 100 %
+  scale): a 1080x1920 video gave a 1280x720 window with black bars beside it and now gives 323x720; 1600x1600
+  gave 1280x720 and gives 573x720; 2560x1080 gave 1280x720 and gives 1280x634; 640x360 gives 642x509 as
+  before. Not seen on Windows or macOS, nor at another scale.
   Judged and built: #415, the start page as a pinned folder or playlist (a small extension of the existing list
   with the existing pins, no new text to translate, a pin that was removed falls back to Home; the setting is a
   text now, a page's number or the pin's key, and the Settings model lists the pins so its own check takes them;
   on the desktop, the other apps have no start page yet). Judged, not built: discussion #414, the part between A and B saved without converting (Record already does it
   while the part plays; a button that is off the bar by default is worth it on the apps with VLC's core, the
-  Samsung TV app has none: not promised); discussion #413, sound and picture apart at a higher speed (a fault
-  report with no details: the reporter was asked the speed and the videos; at 4x the test clip's time moves
-  right, 4 s a second, with no sound device, and a test with sound waits for the answer); #364's second half, casting from the phone and the tablet finds no device: the
+  Samsung TV app has none: not promised); discussion #413, sound and picture apart at a higher speed (the
+  reporter answered 2026-12-28: at 1.5x the sound comes after the picture, seen at once on lectures whose words
+  light up as they are spoken, and VLC 3 does not do it; four lines in vlcrc help them, all of the time-stretch
+  filter: stride 22, overlap 0.25, search 10 where the defaults are 30, 0.20, 14. That filter is VideoLAN's
+  file unchanged; it dates a block by its newest input while the samples come from its queue, a fixed
+  offset of some tens of milliseconds by reading, not a growing one. Asked: whether the delay stays the same
+  or grows, and which sound device. Owed: a run at 1.5x with a real sound device, defaults against their
+  values; no sound device was used so far, at 4x the test clip's time moves right, 4 s a second); #364's second half, casting from the phone and the tablet finds no device: the
   Android app's libvlc (3.7.8 from Maven) carries one finder of cast devices, `microdns_renderer`, and one output,
   `stream_out_chromecast`, and the app has no SSDP search of its own, so it lists Chromecast devices only. The
   desktop also casts to DLNA TVs: a missing feature on Android, first in the list below.
@@ -148,7 +157,8 @@ What is being worked on, updated as it changes (2026-12-27):
   removed there, as in VideoLAN's code: on the build before this change, a program that held the temporary
   file during a save cost the settings file 5 times of 5. The replacement may copy, as the C library's
   rename does: without that a destination on another drive is refused (error 17), measured between two
-  drives.
+  drives. On the build with the change the same program left the settings file there and unchanged 6
+  times of 6, with the refusal in the log.
   Three more came later that day: the random generator's key was never read on Linux and macOS (the loop
   that reads it started with a condition that was false; VideoLAN's 3.0 branch reads it), and on Linux a
   write to a closed pipe reported "try again" and, with a system language that is not installed, every

@@ -79,6 +79,7 @@ Widgets.RedesignDialog {
         }
         Text {
             Layout.fillWidth: true
+            textFormat: Text.PlainText
             text: row.value
             color: VLCStyle.redesign.color(VLCStyle.redesign.textPrimary, "#2e2e2e")
             font.family: VLCStyle.redesign.fontFamily

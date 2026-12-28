@@ -189,14 +189,29 @@ static void Kept(void)
 static void Names(void)
 {
     char camera[] = "rtsp://192.168.1.10:554/user=admin&password=made-up&channel=1";
-    vlc_HideNamedSecrets(camera);
+    vlc_HideNamedSecrets(camera, false);
     char stream[] = "rtsp://192.168.1.10:554/h264Preview_01_main";
-    vlc_HideNamedSecrets(stream);
+    vlc_HideNamedSecrets(stream, false);
     if (strcmp(camera, "rtsp://192.168.1.10:554/user=admin&password=*&channel=1") != 0
      || strcmp(stream, "rtsp://192.168.1.10:554/h264Preview_01_main") != 0)
     {
         failed++;
         printf("FAIL: names: %s, %s\n", camera, stream);
+    }
+    /* a decoded name: the value runs to its end, one hidden before is left */
+    char words[] = "password=made up words";
+    vlc_HideNamedSecrets(words, true);
+    char both[] = "token=*&n=1&password=made&up";
+    vlc_HideNamedSecrets(both, true);
+    char none[] = "channel=5 news";
+    vlc_HideNamedSecrets(none, true);
+    char star[] = "token=*";
+    vlc_HideNamedSecrets(star, true);
+    if (strcmp(words, "password=*") != 0 || strcmp(both, "token=*&n=1&password=*") != 0
+     || strcmp(none, "channel=5 news") != 0 || strcmp(star, "token=*") != 0)
+    {
+        failed++;
+        printf("FAIL: decoded names: %s, %s, %s, %s\n", words, both, none, star);
     }
 }
 

@@ -28,19 +28,31 @@ STRING = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'')
 # an expression that goes on: its line ends open, or the next one starts with what cannot start a line of QML
 OPEN_END = re.compile(r'(?:[?:+\-*%(,\[=&|<!]|\breturn)$')
 GOES_ON = re.compile(r'[?:+*%)\],.&|=<>]')
+# a // comment at the end of a line (not one inside a string)
+COMMENT = re.compile(STRING.pattern + r'|(//.*$)')
+# a text that is fixed: a string, or a translated one, and nothing else (its strings emptied first)
+FIXED = re.compile(r'(?:(?:qsTr|qsTrId|qsTranslate|I18n\.\w+)\(\s*""(?:\s*,\s*(?:""|[\w.]+))*\s*\)|"")$')
+# the ${...} of a template string: its braces are no item's
+TEMPLATE = re.compile(r'\$\{([^{}]*)\}')
+
+
+def no_comment(line):
+    """the line without the // comment at its end"""
+    return COMMENT.sub(lambda m: '' if m.group(1) else m.group(0), line).rstrip()
 
 
 def text_of(own):
     """the whole expression of an item's own text:, its lines joined; None when it has none"""
-    lines = own.split('\n')
+    lines = [no_comment(line) for line in own.split('\n')]
     for n, line in enumerate(lines):
-        m = re.match(r'\s*text:\s*(.*)$', line)
+        # (at the start of a line, or behind a ';' on a line of several properties)
+        m = re.search(r'(?:^|;)\s*text:\s*(.*)$', line)
         if not m:
             continue
         expr = m.group(1).strip()
         for more in lines[n + 1:]:
             more = more.strip()
-            if not more or more.startswith('//'):
+            if not more:
                 continue
             if expr and not OPEN_END.search(expr) and expr.count('(') <= expr.count(')') and not GOES_ON.match(more):
                 break
@@ -103,11 +115,11 @@ def root_type(src):
 
 def flagged(src):
     """(line, text expression) of every Text of src that shows outside data with no textFormat"""
-    for line, own, script in blocks(src):
+    for line, own, script in blocks(TEMPLATE.sub(r'$(\1)', src)):
         expr = text_of(own)
         if not expr or 'textFormat' in own:
             continue
-        if expr.startswith(('qsTr(', '"', "'", 'I18n')) and '+' not in expr and '.arg(' not in expr:
+        if FIXED.match(STRING.sub('""', expr)):
             continue
         # (a JavaScript body: what it names outside its fixed strings, on one line)
         if expr.startswith(SCRIPT):
@@ -137,6 +149,14 @@ SAMPLES = (
     ('Text {\n text: root._name\n}', 1),
     ('Text {\n text: root.message\n}', 1),
     ('Text {\n text: {\n  return model.title\n } // (a note)\n}', 1),
+    # a comment behind an open line, several properties on a line, a template string, a fixed start
+    ('Text {\n text: busy ? // (why)\n  qsTr("A") : model.title\n}', 1),
+    ('Text { color: c; text: model.title }', 1),
+    ('Text {\n text: `${model.title}`\n}', 1),
+    ('Text {\n text: qsTr("A")\n  || model.title\n}', 1),
+    ('Text {\n text: qsTr("Title") // (its name)\n}', 0),
+    ('Text {\n text: I18n.qtr("Name")\n}', 0),
+    ('Text {\n text: qsTr("%n title(s)", "", root.count)\n}', 0),
 )
 
 

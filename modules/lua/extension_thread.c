@@ -129,11 +129,13 @@ int Activate(extension_t *p_ext)
     };
 
     vlc_player_Lock(mgr->player);
-    sys->player_listener =
+    struct vlc_player_listener_id *listener =
         vlc_player_AddListener(mgr->player, &player_cbs, p_ext);
+    sys->player_listener = listener;
     vlc_player_Unlock(mgr->player);
 
-    if (sys->player_listener == NULL)
+    /* The extension thread may already have removed it */
+    if (listener == NULL)
         goto error_listener;
 
     return VLC_SUCCESS;
@@ -193,8 +195,13 @@ bool QueueDeactivateCommand( extension_t *p_ext )
     sys->b_activating = false;
     vlc_cond_signal(&sys->wait);
 
+    /* A second deactivation can be queued before the first one runs */
     vlc_player_Lock(sys->p_mgr->player);
-    vlc_player_RemoveListener(sys->p_mgr->player, sys->player_listener);
+    if (sys->player_listener != NULL)
+    {
+        vlc_player_RemoveListener(sys->p_mgr->player, sys->player_listener);
+        sys->player_listener = NULL;
+    }
     vlc_player_Unlock(sys->p_mgr->player);
 
     return true;
@@ -239,7 +246,8 @@ void KillExtension(extension_t *p_ext)
 {
     struct lua_extension *sys = p_ext->p_sys;
     vlc_debug(p_ext->logger, "Killing extension now");
-    vlclua_fd_interrupt(&sys->dtable);
+    if (sys->dtable.interrupt != NULL)
+        vlclua_fd_interrupt(&sys->dtable);
     sys->b_activated = false;
     sys->b_exiting = true;
     vlc_cond_signal(&sys->wait);

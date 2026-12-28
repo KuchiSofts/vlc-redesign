@@ -297,8 +297,10 @@ static char *HideInWord(bool location, char *word, char *end, char *last_at)
 }
 
 /* "Authorization: ..." to the end of the line, "pwd=..." to the end of the
- * value; a longer name counts too (X-Emby-Token, Set-Cookie, access_token) */
-static void HideNamed(char *line, char *end)
+ * value; a longer name counts too (X-Emby-Token, Set-Cookie, access_token).
+ * decoded: the text was percent-decoded, and a space or a '&' after the '='
+ * can be the value's own: it runs to the end of the text */
+static void HideNamed(char *line, char *end, bool decoded)
 {
     static const char *const names[] = {
         "password", "passwd", "passphrase", "pwd", "token", "secret", "authorization", "cookie",
@@ -337,6 +339,18 @@ static void HideNamed(char *line, char *end)
         while (value < end && *value == ' ')
             value++;
         const char quote = value < end && IsOneOf(*value, "\"'") ? *value++ : '\0';
+        if (decoded)
+        {
+            /* (hidden before the decoding, where its end was sure: left) */
+            if (quote == '\0' && value < end && *value == '*'
+             && (value + 1 == end || IsEnd(value[1]) || IsOneOf(value[1], ",&;})'")))
+            {
+                p = value + 1;
+                continue;
+            }
+            CrossOut(value, end);
+            return;
+        }
         for (p = value; p < end; p++)
             if (quote != '\0' ? *p == quote : (IsEnd(*p) || IsOneOf(*p, ",&;})'")))
                 break;
@@ -356,9 +370,9 @@ static void Shorten(char *msg)
     *to = '\0';
 }
 
-void vlc_HideNamedSecrets(char *text)
+void vlc_HideNamedSecrets(char *text, bool decoded)
 {
-    HideNamed(text, text + strlen(text));
+    HideNamed(text, text + strlen(text), decoded);
     Shorten(text);
 }
 
@@ -384,7 +398,7 @@ void vlc_LogHideSecrets(char *msg)
                 p++;
             p = HideInWord(location, word, p, last_at);
         }
-        HideNamed(line, end);
+        HideNamed(line, end, false);
         line = end + strspn(end, "\r\n");
     }
     Shorten(msg);

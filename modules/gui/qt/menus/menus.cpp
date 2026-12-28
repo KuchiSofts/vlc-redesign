@@ -75,7 +75,6 @@ using namespace vlc::playlist;
 
   */
 
-RendererMenu *VLCMenuBar::rendererMenu = NULL;
 
 /**
  * @brief Add static entries to DP in menus
@@ -531,10 +530,11 @@ void VLCMenuBar::NavigMenu( qt_intf_t *p_intf, QMenu *menu, bool playlistEntries
 
     menu->addSeparator();
 
-    if ( !VLCMenuBar::rendererMenu )
-        VLCMenuBar::rendererMenu = new RendererMenu( NULL, p_intf, p_intf->p_mainPlayerController );
-
-    menu->addMenu( VLCMenuBar::rendererMenu );
+    /* VLC Redesign: (#364) its own list of the cast devices, not one shared
+     * by every Playback menu. On macOS a menu goes into one menu only (QMenu:
+     * "can be inserted only once in a menu/menubar"), and the shared one was
+     * in the bar at the top of the screen and in each menu of the window */
+    menu->addMenu( new RendererMenu( menu, p_intf, p_intf->p_mainPlayerController ) );
     menu->addSeparator();
 
 

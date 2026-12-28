@@ -329,15 +329,17 @@ void input_item_SetURI( input_item_t *p_i, const char *psz_uri )
              * hold a secret by its name. Only in a web address, and only in
              * a name with a '=': a film's file named "The Secret: ..." keeps
              * its name. Before the name is decoded, where a %20 or a %26
-             * still belongs to the value, and once more after it for a "%3D") */
+             * still belongs to the value, and once more after it for a "%3D"
+             * or a name written with a "%77": there the value's end is not
+             * known any more, and it runs to the end of the name) */
             const bool b_web = !strncmp( p_i->psz_uri, "http://", 7 )
                             || !strncmp( p_i->psz_uri, "https://", 8 );
             if( b_web && strchr( p_i->psz_name, '=' ) != NULL )
-                vlc_HideNamedSecrets( p_i->psz_name );
+                vlc_HideNamedSecrets( p_i->psz_name, false );
             vlc_uri_decode( p_i->psz_name );
             EnsureUTF8( p_i->psz_name );
             if( b_web && strchr( p_i->psz_name, '=' ) != NULL )
-                vlc_HideNamedSecrets( p_i->psz_name );
+                vlc_HideNamedSecrets( p_i->psz_name, true );
         }
     }
     else
@@ -370,7 +372,7 @@ void input_item_SetURI( input_item_t *p_i, const char *psz_uri )
         if( -1==r )
             p_i->psz_name=NULL; /* recover from undefined value */
         else
-            vlc_HideNamedSecrets( p_i->psz_name ); /* rtsp://camera/user=a&password=b */
+            vlc_HideNamedSecrets( p_i->psz_name, false ); /* rtsp://camera/user=a&password=b */
     }
 
     vlc_mutex_unlock( &p_i->lock );

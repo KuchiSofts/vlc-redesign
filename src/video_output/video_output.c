@@ -2395,6 +2395,7 @@ void vout_Release(vout_thread_t *vout)
     picture_fifo_Delete(sys->decoder_fifo);
 
     free(sys->splitter_name);
+    free(sys->filter.configuration); /* (set after the last picture) */
     free(sys->display_cfg.icc_profile);
 
     if (sys->dec_device)

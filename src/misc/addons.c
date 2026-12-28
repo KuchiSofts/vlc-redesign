@@ -342,7 +342,9 @@ static void *FinderThread( void *p_data )
     vlc_interrupt_set( p_manager->p_priv->finder.p_interrupt );
 
     vlc_mutex_lock( &p_manager->p_priv->finder.lock );
-    while( p_manager->p_priv->finder.b_live )
+    /* (killed: a kill that woke a wait of the module, a download, is used up
+     * by it and would not call back again) */
+    while( p_manager->p_priv->finder.b_live && !vlc_killed() )
     {
         char *psz_uri;
 
@@ -476,7 +478,7 @@ static void *InstallerThread( void *p_data )
     int i_ret;
 
     vlc_mutex_lock( &p_manager->p_priv->installer.lock );
-    while( p_manager->p_priv->installer.b_live )
+    while( p_manager->p_priv->installer.b_live && !vlc_killed() )
     {
         /* (without the lock: a kill that came first calls back at once) */
         vlc_mutex_unlock( &p_manager->p_priv->installer.lock );

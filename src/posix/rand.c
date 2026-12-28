@@ -73,11 +73,16 @@ static uint8_t okey[BLOCK_SIZE], ikey[BLOCK_SIZE];
 static void vlc_rand_init (void)
 {
     uint8_t key[BLOCK_SIZE] = { };
-    ssize_t val = 0;
 
-    /* Get non-predictible value as key for HMAC */
-    for (size_t i = 0; i < sizeof (key) && val > 0; i += val) {
-        val = vlc_getrandom(key + i, sizeof (key) - i);
+    /* Get non-predictible value as key for HMAC (the loop began with
+     * val = 0 and the condition val > 0: nothing was ever read, the key was
+     * all zeros and the numbers followed from the time alone) */
+    for (size_t i = 0; i < sizeof (key); )
+    {
+        ssize_t val = vlc_getrandom(key + i, sizeof (key) - i);
+        if (val <= 0)
+            break; /* no source: the key is what was read so far */
+        i += val;
     }
 
     /* Precompute outer and inner keys for HMAC */

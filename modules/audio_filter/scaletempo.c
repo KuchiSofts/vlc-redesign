@@ -42,11 +42,13 @@
  *****************************************************************************/
 static int  Open( vlc_object_t * );
 static void Close( filter_t * );
+static void Flush( filter_t * );
 static block_t *DoWork( filter_t *, block_t * );
 
 #ifdef PITCH_SHIFTER
 static int  OpenPitch( vlc_object_t * );
 static void ClosePitch( filter_t * );
+static void FlushPitch( filter_t * );
 static block_t *DoPitchWork( filter_t *, block_t * );
 # define MODULE_DESC N_("Pitch Shifter")
 # define MODULES_SHORTNAME N_("Audio pitch changer")
@@ -445,7 +447,7 @@ static int Open( vlc_object_t *p_this )
     p_filter->fmt_out.audio = p_filter->fmt_in.audio;
     static const struct vlc_filter_operations filter_ops =
     {
-        .filter_audio = DoWork, .close = Close,
+        .filter_audio = DoWork, .flush = Flush, .close = Close,
     };
     p_filter->ops = &filter_ops;
 
@@ -515,7 +517,7 @@ static int OpenPitch( vlc_object_t *p_this )
 
     static const struct vlc_filter_operations filter_ops =
     {
-        .filter_audio = DoPitchWork, .close = ClosePitch,
+        .filter_audio = DoPitchWork, .flush = FlushPitch, .close = ClosePitch,
     };
     p_filter->ops = &filter_ops;
 
@@ -547,21 +549,115 @@ static void ClosePitch( filter_t *p_filter )
 #endif
 
 /*****************************************************************************
- * DoWork: filter wrapper for transform_buffer
+ * Flush: the frames kept from before a seek are not played after it
+ * shortcut: there is no drain, so the queue (50 ms with the default values)
+ * is lost at the end of a stream, as it was, and now at a discontinuity that
+ * the core flushes too. Give the queue out in a .drain_audio if it is missed.
  *****************************************************************************/
-static block_t *DoWork( filter_t * p_filter, block_t * p_in_buf )
+static void Flush( filter_t *p_filter )
 {
     filter_sys_t *p = p_filter->p_sys;
 
-    if( p_filter->fmt_in.audio.i_rate == p->sample_rate )
+    p->bytes_queued = 0;
+    p->bytes_to_slide = 0;
+    p->frames_stride_error = 0;
+    if( p->bytes_overlap > 0 )
+        memset( p->buf_overlap, 0, p->bytes_overlap );
+}
+
+#ifdef PITCH_SHIFTER
+static void FlushPitch( filter_t *p_filter )
+{
+    filter_sys_t *p = p_filter->p_sys;
+
+    filter_Flush( p->resampler );
+    Flush( p_filter );
+}
+#endif
+
+/*****************************************************************************
+ * Unqueue: nothing to stretch any more. The stream goes on where the last
+ * stride left it: the frames still queued go out before the block, and frames
+ * still to skip are taken off its head. Dropped, as the queue was, they left
+ * all that follows early by their length.
+ *****************************************************************************/
+static block_t *Unqueue( filter_t *p_filter, block_t *p_in_buf )
+{
+    filter_sys_t *p = p_filter->p_sys;
+
+    if( p->bytes_queued == 0 && p->bytes_to_slide == 0 )
         return p_in_buf;
+
+    if( p->bytes_to_slide >= p->bytes_queued )
+    {
+        size_t skip = p->bytes_to_slide - p->bytes_queued;
+        p->bytes_queued = 0;
+        if( skip >= p_in_buf->i_buffer )
+        {   /* more than this block: the rest is taken off the next one */
+            p->bytes_to_slide = skip - p_in_buf->i_buffer;
+            if( p->bytes_to_slide == 0 )
+                Flush( p_filter );
+            block_Release( p_in_buf );
+            return NULL;
+        }
+        const unsigned frames = skip / p->bytes_per_frame;
+        const vlc_tick_t length = vlc_tick_from_samples( frames, p->sample_rate );
+        p_in_buf->p_buffer += skip;
+        p_in_buf->i_buffer -= skip;
+        p_in_buf->i_nb_samples -= frames;
+        p_in_buf->i_pts += length;
+        p_in_buf->i_length -= length;
+        Flush( p_filter );
+        return p_in_buf;
+    }
+
+    const size_t bytes = p->bytes_queued - p->bytes_to_slide;
+    block_t *p_out_buf = block_Alloc( bytes + p_in_buf->i_buffer );
+    if( p_out_buf != NULL )
+    {
+        size_t done = 0;
+        if( p->output_overlap != NULL && bytes >= p->bytes_overlap )
+        {   /* joined to the end of the last stride as a stride is */
+            p->output_overlap( p_filter, p_out_buf->p_buffer, p->bytes_to_slide );
+            done = p->bytes_overlap;
+        }
+        memcpy( p_out_buf->p_buffer + done,
+                p->buf_queue + p->bytes_to_slide + done, bytes - done );
+        memcpy( p_out_buf->p_buffer + bytes, p_in_buf->p_buffer, p_in_buf->i_buffer );
+
+        const unsigned frames = bytes / p->bytes_per_frame;
+        const vlc_tick_t length = vlc_tick_from_samples( frames, p->sample_rate );
+        p_out_buf->i_nb_samples = p_in_buf->i_nb_samples + frames;
+        p_out_buf->i_flags      = p_in_buf->i_flags;
+        p_out_buf->i_dts        = p_in_buf->i_dts;
+        p_out_buf->i_pts        = p_in_buf->i_pts - length;
+        if( p_out_buf->i_pts < VLC_TICK_0 )
+            p_out_buf->i_pts = VLC_TICK_0;
+        p_out_buf->i_length     = p_in_buf->i_length + length;
+        block_Release( p_in_buf );
+        p_in_buf = p_out_buf;
+    }
+    Flush( p_filter );
+    return p_in_buf;
+}
+
+/*****************************************************************************
+ * Stretch: filter wrapper for transform_buffer
+ * queue_rate: how many queued frames make one second of the stream
+ *****************************************************************************/
+static block_t *Stretch( filter_t * p_filter, block_t * p_in_buf,
+                         unsigned queue_rate )
+{
+    filter_sys_t *p = p_filter->p_sys;
 
     double scale = p_filter->fmt_in.audio.i_rate / (double)p->sample_rate;
     if( scale != p->scale ) {
         p->scale = scale;
         p->bytes_stride_scaled  = p->bytes_stride * p->scale;
         p->frames_stride_scaled = p->bytes_stride_scaled / p->bytes_per_frame;
-        p->bytes_to_slide = 0;
+        /* (frames still to skip stay owed: forgotten here, a change from
+         * about 1.67x and more, where a stride's input is longer than the
+         * queue, left the sound late by them) */
         msg_Dbg( p_filter, "%.3f scale, %.3f stride_in, %i stride_out rate: %u",
                  p->scale, p->frames_stride_scaled,
                  (int)( p->bytes_stride / p->bytes_per_frame ), p->sample_rate );
@@ -569,6 +665,20 @@ static block_t *DoWork( filter_t * p_filter, block_t * p_in_buf )
 
     block_t *p_out_buf = NULL;
     size_t i_outsize = calculate_output_buffer_size ( p_filter, p_in_buf->i_buffer );
+
+    /* What goes out starts at the queue's front: frames of the blocks before
+     * this one, less the ones still to skip. It is dated by that frame and
+     * not by this block: the output starts its device, and at a rate other
+     * than 1 its clock, from the first date it gets, so the sound stayed late
+     * by the queue (28 ms at 1.5x with 21 ms blocks). A block with no output
+     * is not seen there. */
+    const int64_t frames_ahead =
+        ( (int64_t)p->bytes_queued - (int64_t)p->bytes_to_slide )
+        / (int64_t)p->bytes_per_frame;
+    /* (The date is the first frame's. A stride plays its frames at their own
+     * speed, so by its end the sound is behind at a rate above 1, 10 ms at
+     * 1.5x, and ahead below 1. Dating a stride by its middle was tried: it
+     * takes 5 ms off a start at 1.5x and puts them on every return to 1x.) */
 
     size_t offset_in = fill_queue( p_filter, p_in_buf->p_buffer,
                                    p_in_buf->i_buffer, 0 );
@@ -592,13 +702,27 @@ static block_t *DoWork( filter_t * p_filter, block_t * p_in_buf )
         p_out_buf->i_buffer     = bytes_out;
         p_out_buf->i_nb_samples = bytes_out / p->bytes_per_frame;
         p_out_buf->i_dts        = p_in_buf->i_dts;
-        p_out_buf->i_pts        = p_in_buf->i_pts;
+        p_out_buf->i_pts        = p_in_buf->i_pts
+            - vlc_tick_from_samples( frames_ahead, queue_rate );
+        if( p_out_buf->i_pts < VLC_TICK_0 )
+            p_out_buf->i_pts = VLC_TICK_0;
         p_out_buf->i_length = vlc_tick_from_samples(p_out_buf->i_nb_samples,
                                                     p_filter->fmt_out.audio.i_rate);
     }
 
     block_Release( p_in_buf );
     return p_out_buf;
+}
+
+static block_t *DoWork( filter_t * p_filter, block_t * p_in_buf )
+{
+    filter_sys_t *p = p_filter->p_sys;
+
+    if( p_filter->fmt_in.audio.i_rate == p->sample_rate )
+        return Unqueue( p_filter, p_in_buf );
+
+    /* The frames come as the stream has them: the rate is only announced */
+    return Stretch( p_filter, p_in_buf, p->sample_rate );
 }
 
 #ifdef PITCH_SHIFTER
@@ -618,7 +742,22 @@ static block_t *DoPitchWork( filter_t * p_filter, block_t * p_in_buf )
     if( p_in_buf == NULL )
         return NULL;
 
-    /* Change tempo while preserving shifted pitch */
-    return DoWork( p_filter, p_in_buf );
+    if( p_filter->fmt_in.audio.i_rate == p->sample_rate )
+    {
+        /* shortcut: the queue is dropped when the shift is back at 0, not
+         * played out: its frames have the old shift's rate. Resample them
+         * if that moment is ever heard. */
+        if( p->bytes_queued != 0 || p->bytes_to_slide != 0 )
+            Flush( p_filter );
+        return p_in_buf;
+    }
+
+    /* Change tempo while preserving shifted pitch. The resampler made
+     * rate_shift frames of each second of the stream.
+     * shortcut: of each second of what comes in. After the filter of the
+     * speed that is not the stream's time, and the date is short by the
+     * difference (10 ms at 1.5x). Take the step from the dates of two
+     * blocks if the two are ever needed together. */
+    return Stretch( p_filter, p_in_buf, p_filter->fmt_in.audio.i_rate );
 }
 #endif

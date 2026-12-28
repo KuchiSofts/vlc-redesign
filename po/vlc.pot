@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: vlc 4.0.0-dev\n"
 "Report-Msgid-Bugs-To: vlc-devel@videolan.org\n"
-"POT-Creation-Date: 2026-12-27 18:21+0000\n"
+"POT-Creation-Date: 2026-12-28 14:31+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -649,22 +649,22 @@ msgstr ""
 msgid "Automatic"
 msgstr ""
 
-#: src/config/file.c:385
+#: src/config/file.c:388
 #: modules/gui/qt/dialogs/preferences/expert_model.cpp:211
 msgid "boolean"
 msgstr ""
 
-#: src/config/file.c:385 src/config/help.c:425
+#: src/config/file.c:388 src/config/help.c:425
 #: modules/gui/qt/dialogs/preferences/expert_model.cpp:213
 msgid "integer"
 msgstr ""
 
-#: src/config/file.c:394 src/config/help.c:475
+#: src/config/file.c:397 src/config/help.c:475
 #: modules/gui/qt/dialogs/preferences/expert_model.cpp:212
 msgid "float"
 msgstr ""
 
-#: src/config/file.c:410 src/config/help.c:382
+#: src/config/file.c:415 src/config/help.c:382
 #: modules/gui/qt/dialogs/preferences/expert_model.cpp:215
 msgid "string"
 msgstr ""
@@ -2562,7 +2562,7 @@ msgid ""
 msgstr ""
 
 #: src/libvlc-module.c:666
-#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:302
+#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:315
 msgid "Video track"
 msgstr ""
 
@@ -2571,7 +2571,7 @@ msgid "Stream number of the video track to use (from 0 to n)."
 msgstr ""
 
 #: src/libvlc-module.c:671
-#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:314
+#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:327
 msgid "Audio track"
 msgstr ""
 
@@ -2580,7 +2580,7 @@ msgid "Stream number of the audio track to use (from 0 to n)."
 msgstr ""
 
 #: src/libvlc-module.c:676
-#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:326
+#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:339
 msgid "Subtitle track"
 msgstr ""
 
@@ -4002,7 +4002,7 @@ msgstr ""
 #: modules/gui/macosx/windows/controlsbar/VLCMainWindowControlsBar.m:104
 #: modules/gui/macosx/windows/controlsbar/VLCMainWindowControlsBar.m:115
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:1367
-#: modules/gui/qt/dialogs/vlm/vlm.cpp:532 modules/gui/qt/menus/menus.cpp:834
+#: modules/gui/qt/dialogs/vlm/vlm.cpp:536 modules/gui/qt/menus/menus.cpp:834
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:34
 #: modules/gui/qt/player/qml/controlbarcontrols/StopButton.qml:29
 msgid "Stop"
@@ -9377,9 +9377,9 @@ msgstr ""
 msgid "DVDnav demuxer"
 msgstr ""
 
-#: modules/access/dvdnav.c:422 modules/access/dvdread.c:200
-#: modules/access/dvdread.c:304 modules/access/dvdread.c:817
-#: modules/access/dvdread.c:871
+#: modules/access/dvdnav.c:422 modules/access/dvdread.c:206
+#: modules/access/dvdread.c:310 modules/access/dvdread.c:823
+#: modules/access/dvdread.c:877
 msgid "Playback failure"
 msgstr ""
 
@@ -9400,21 +9400,25 @@ msgstr ""
 msgid "DVDRead ISO demuxer"
 msgstr ""
 
-#: modules/access/dvdread.c:201
+#: modules/access/dvdread.c:91
+msgid "DVDRead DVD-Audio demuxer"
+msgstr ""
+
+#: modules/access/dvdread.c:207
 #, c-format
 msgid "DVDRead could not open the disc \"%s\"."
 msgstr ""
 
-#: modules/access/dvdread.c:305
+#: modules/access/dvdread.c:311
 msgid "Cannot play a non-UDF mastered DVD."
 msgstr ""
 
-#: modules/access/dvdread.c:818
+#: modules/access/dvdread.c:824
 #, c-format
 msgid "DVDRead could not read block %d."
 msgstr ""
 
-#: modules/access/dvdread.c:872
+#: modules/access/dvdread.c:878
 #, c-format
 msgid "DVDRead could not read %d/%d blocks at 0x%02x."
 msgstr ""
@@ -12343,53 +12347,53 @@ msgstr ""
 msgid "RNNoise filter"
 msgstr ""
 
-#: modules/audio_filter/scaletempo.c:51
+#: modules/audio_filter/scaletempo.c:53
 msgid "Pitch Shifter"
 msgstr ""
 
-#: modules/audio_filter/scaletempo.c:52
+#: modules/audio_filter/scaletempo.c:54
 msgid "Audio pitch changer"
 msgstr ""
 
-#: modules/audio_filter/scaletempo.c:54
+#: modules/audio_filter/scaletempo.c:56
 #: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:298
 msgid "Audio tempo scaler synched with rate"
 msgstr ""
 
-#: modules/audio_filter/scaletempo.c:55
+#: modules/audio_filter/scaletempo.c:57
 #: modules/gui/macosx/panels/VLCAudioEffectsWindowController.m:297
 msgid "Scaletempo"
 msgstr ""
 
-#: modules/audio_filter/scaletempo.c:65
+#: modules/audio_filter/scaletempo.c:67
 msgid "Stride Length"
 msgstr ""
 
-#: modules/audio_filter/scaletempo.c:65
+#: modules/audio_filter/scaletempo.c:67
 msgid "Length in milliseconds to output each stride"
 msgstr ""
 
-#: modules/audio_filter/scaletempo.c:67
+#: modules/audio_filter/scaletempo.c:69
 msgid "Overlap Length"
 msgstr ""
 
-#: modules/audio_filter/scaletempo.c:67
+#: modules/audio_filter/scaletempo.c:69
 msgid "Percentage of stride to overlap"
 msgstr ""
 
-#: modules/audio_filter/scaletempo.c:69
+#: modules/audio_filter/scaletempo.c:71
 msgid "Search Length"
 msgstr ""
 
-#: modules/audio_filter/scaletempo.c:69
+#: modules/audio_filter/scaletempo.c:71
 msgid "Length in milliseconds to search for best overlap position"
 msgstr ""
 
-#: modules/audio_filter/scaletempo.c:72
+#: modules/audio_filter/scaletempo.c:74
 msgid "Pitch Shift"
 msgstr ""
 
-#: modules/audio_filter/scaletempo.c:72
+#: modules/audio_filter/scaletempo.c:74
 msgid "Pitch shift in semitones."
 msgstr ""
 
@@ -12505,7 +12509,7 @@ msgstr ""
 msgid "Dummy audio output"
 msgstr ""
 
-#: modules/audio_output/alsa.c:878 modules/audio_output/apple/auhal.c:1174
+#: modules/audio_output/alsa.c:878 modules/audio_output/apple/auhal.c:1178
 msgid "Audio output failed"
 msgstr ""
 
@@ -12579,7 +12583,7 @@ msgstr ""
 msgid "Sample format"
 msgstr ""
 
-#: modules/audio_output/apple/avsamplebuffer.m:784
+#: modules/audio_output/apple/avsamplebuffer.m:858
 msgid "AVSampleBufferAudioRenderer output"
 msgstr ""
 
@@ -12600,17 +12604,17 @@ msgstr ""
 msgid "%s (Encoded Output)"
 msgstr ""
 
-#: modules/audio_output/apple/auhal.c:1028
+#: modules/audio_output/apple/auhal.c:1032
 msgid "Audio device is not configured"
 msgstr ""
 
-#: modules/audio_output/apple/auhal.c:1029
+#: modules/audio_output/apple/auhal.c:1033
 msgid ""
 "You should configure your speaker layout with \"Audio Midi Setup\" in /"
 "Applications/Utilities. VLC will output Stereo only."
 msgstr ""
 
-#: modules/audio_output/apple/auhal.c:1175
+#: modules/audio_output/apple/auhal.c:1179
 msgid ""
 "The selected audio output device is exclusively in use by another program."
 msgstr ""
@@ -17584,7 +17588,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignMessageDialog.qml:77
 #: modules/gui/qt/dialogs/dialogs_provider.cpp:559
 #: modules/gui/qt/dialogs/dialogs_provider.cpp:596
-#: modules/gui/qt/dialogs/native_dialogs.cpp:35
+#: modules/gui/qt/dialogs/native_dialogs.cpp:36
 #: modules/gui/qt/dialogs/open/open_panels.cpp:1485
 #: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1191
 #: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml:385
@@ -17773,7 +17777,7 @@ msgstr ""
 #: modules/gui/macosx/windows/controlsbar/VLCControlsBarCommon.m:166
 #: modules/gui/macosx/windows/controlsbar/VLCControlsBarCommon.m:168
 #: modules/gui/macosx/windows/controlsbar/VLCControlsBarCommon.m:598
-#: modules/gui/qt/dialogs/vlm/vlm.cpp:526
+#: modules/gui/qt/dialogs/vlm/vlm.cpp:530
 #: modules/gui/qt/medialibrary/qml/MusicAlbumsGridExpandDelegate.qml:163
 #: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:143
 #: modules/gui/qt/medialibrary/qml/MusicAlbumSectionDelegate.qml:207
@@ -18273,7 +18277,7 @@ msgstr ""
 #: modules/gui/macosx/menus/VLCMainMenu.m:1751
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:1356
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:162
-#: modules/gui/qt/dialogs/vlm/vlm.cpp:536 modules/gui/qt/menus/menus.cpp:937
+#: modules/gui/qt/dialogs/vlm/vlm.cpp:540 modules/gui/qt/menus/menus.cpp:937
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:54
 #: modules/gui/qt/player/qml/controlbarcontrols/LoopButton.qml:35
 #: modules/gui/qt/playlist/qml/PlaylistPane.qml:297
@@ -18777,7 +18781,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:533
 #: modules/gui/qt/dialogs/toolbar/qml/ProfilesMenu.qml:162
 #: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:627
-#: modules/gui/qt/dialogs/vlm/vlm.cpp:485
+#: modules/gui/qt/dialogs/vlm/vlm.cpp:489
 #: modules/gui/qt/medialibrary/qml/MusicPlaylistsDisplay.qml:114
 #: modules/gui/qt/medialibrary/qml/PlaylistMediaList.qml:236
 #: modules/gui/qt/medialibrary/qml/VideoPlaylistsDisplay.qml:117
@@ -21012,8 +21016,8 @@ msgid "Save File"
 msgstr ""
 
 #: modules/gui/macosx/windows/logging/VLCLogWindowController.m:98
-#: modules/gui/qt/dialogs/messages/messages.cpp:118
-#: modules/gui/qt/dialogs/messages/messages.cpp:479
+#: modules/gui/qt/dialogs/messages/messages.cpp:119
+#: modules/gui/qt/dialogs/messages/messages.cpp:496
 msgid "Messages"
 msgstr ""
 
@@ -21718,8 +21722,8 @@ msgstr ""
 #: modules/gui/qt/dialogs/help/help.cpp:70
 #: modules/gui/qt/dialogs/help/help.cpp:434
 #: modules/gui/qt/dialogs/mediainfo/mediainfo.cpp:79
-#: modules/gui/qt/dialogs/messages/messages.cpp:122
-#: modules/gui/qt/dialogs/messages/messages.cpp:482
+#: modules/gui/qt/dialogs/messages/messages.cpp:123
+#: modules/gui/qt/dialogs/messages/messages.cpp:499
 #: modules/gui/qt/dialogs/plugins/plugins.cpp:96
 #: modules/gui/qt/dialogs/plugins/plugins.cpp:1190
 #: modules/gui/qt/dialogs/plugins/plugins.cpp:1303
@@ -23464,38 +23468,38 @@ msgstr ""
 msgid "Location:"
 msgstr ""
 
-#: modules/gui/qt/dialogs/messages/messages.cpp:135
-#: modules/gui/qt/dialogs/messages/messages.cpp:483
+#: modules/gui/qt/dialogs/messages/messages.cpp:136
+#: modules/gui/qt/dialogs/messages/messages.cpp:500
 msgid "Saves all the displayed logs to a file"
 msgstr ""
 
-#: modules/gui/qt/dialogs/messages/messages.cpp:371
+#: modules/gui/qt/dialogs/messages/messages.cpp:388
 msgid "Save log file as..."
 msgstr ""
 
-#: modules/gui/qt/dialogs/messages/messages.cpp:373
+#: modules/gui/qt/dialogs/messages/messages.cpp:390
 msgid "Texts/Logs (*.log *.txt);; All (*.*)"
 msgstr ""
 
-#: modules/gui/qt/dialogs/messages/messages.cpp:379
+#: modules/gui/qt/dialogs/messages/messages.cpp:396
 msgid "Application"
 msgstr ""
 
-#: modules/gui/qt/dialogs/messages/messages.cpp:380
+#: modules/gui/qt/dialogs/messages/messages.cpp:397
 msgid ""
 "Cannot write to file %1:\n"
 "%2."
 msgstr ""
 
-#: modules/gui/qt/dialogs/messages/messages.cpp:463
+#: modules/gui/qt/dialogs/messages/messages.cpp:480
 msgid "Update the tree"
 msgstr ""
 
-#: modules/gui/qt/dialogs/messages/messages.cpp:464
+#: modules/gui/qt/dialogs/messages/messages.cpp:481
 msgid "Clear the messages"
 msgstr ""
 
-#: modules/gui/qt/dialogs/messages/messages.cpp:465
+#: modules/gui/qt/dialogs/messages/messages.cpp:482
 msgid "Clear the errors"
 msgstr ""
 
@@ -27555,7 +27559,7 @@ msgid "Save VLM configuration as..."
 msgstr ""
 
 #: modules/gui/qt/dialogs/vlm/vlm.cpp:262
-#: modules/gui/qt/dialogs/vlm/vlm.cpp:325
+#: modules/gui/qt/dialogs/vlm/vlm.cpp:329
 msgid "VLM conf (*.vlm);;All (*)"
 msgstr ""
 
@@ -27563,23 +27567,23 @@ msgstr ""
 msgid "Could not save the VLM configuration to %1."
 msgstr ""
 
-#: modules/gui/qt/dialogs/vlm/vlm.cpp:323
+#: modules/gui/qt/dialogs/vlm/vlm.cpp:327
 msgid "Open VLM configuration..."
 msgstr ""
 
-#: modules/gui/qt/dialogs/vlm/vlm.cpp:338
+#: modules/gui/qt/dialogs/vlm/vlm.cpp:342
 msgid "Could not load the VLM configuration from %1."
 msgstr ""
 
-#: modules/gui/qt/dialogs/vlm/vlm.cpp:480
+#: modules/gui/qt/dialogs/vlm/vlm.cpp:484
 msgid "Change"
 msgstr ""
 
-#: modules/gui/qt/dialogs/vlm/vlm.cpp:520
+#: modules/gui/qt/dialogs/vlm/vlm.cpp:524
 msgid "Broadcast: "
 msgstr ""
 
-#: modules/gui/qt/dialogs/vlm/vlm.cpp:593
+#: modules/gui/qt/dialogs/vlm/vlm.cpp:597
 msgid "Schedule: "
 msgstr ""
 
@@ -28411,20 +28415,20 @@ msgstr ""
 
 #. xgettext: The step of a jump in seconds shown in full screen
 #. * ("+10 s"); a minute and more are written 1:10
-#: modules/gui/qt/maininterface/mainctx.cpp:1473
+#: modules/gui/qt/maininterface/mainctx.cpp:1479
 #, no-c-format
 msgid "%1 s"
 msgstr ""
 
-#: modules/gui/qt/maininterface/mainctx.cpp:2087
+#: modules/gui/qt/maininterface/mainctx.cpp:2093
 msgid "Paste from clipboard"
 msgstr ""
 
-#: modules/gui/qt/maininterface/mainctx.cpp:2088
+#: modules/gui/qt/maininterface/mainctx.cpp:2094
 msgid "Do you want to enqueue the following URLs into the play queue?"
 msgstr ""
 
-#: modules/gui/qt/maininterface/mainctx.cpp:2089
+#: modules/gui/qt/maininterface/mainctx.cpp:2095
 #: modules/gui/qt/medialibrary/qml/MusicAlbumsGridExpandDelegate.qml:181
 #: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:153
 #: modules/gui/qt/medialibrary/qml/MusicAlbumSectionDelegate.qml:220
@@ -28438,7 +28442,7 @@ msgstr ""
 #. * right to left (Arabic, Hebrew, Persian, Urdu...), else "LTR". Choosing
 #. * the language lays the interface out in that direction (the user can
 #. * change it under the language).
-#: modules/gui/qt/maininterface/mainctx.cpp:2633
+#: modules/gui/qt/maininterface/mainctx.cpp:2639
 msgctxt "layout direction"
 msgid "LTR"
 msgstr ""
@@ -29242,38 +29246,44 @@ msgstr ""
 msgid "File Name:"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:233
+#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:225
+#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:129
+#: modules/gui/qt/playlist/playlist_controller_p.hpp:91
+msgid "File size"
+msgstr ""
+
+#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:246
 msgid "Folder:"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:238
+#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:251
 msgid "Path:"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:262
+#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:275
 msgid "View Less"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:262
+#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:275
 msgid "View More"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:307
-#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:319
+#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:320
+#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:332
 msgid "Codec:"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:308
-#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:320
-#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:332
+#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:321
+#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:333
+#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:345
 msgid "Language:"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:309
+#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:322
 msgid "FPS:"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:321
+#: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:334
 msgid "Channel:"
 msgstr ""
 
@@ -30237,11 +30247,6 @@ msgstr ""
 
 #: modules/gui/qt/network/qml/BrowseHomeDisplay.qml:233
 msgid "Computer"
-msgstr ""
-
-#: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:129
-#: modules/gui/qt/playlist/playlist_controller_p.hpp:91
-msgid "File size"
 msgstr ""
 
 #: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:130
@@ -38191,8 +38196,8 @@ msgstr ""
 msgid "WGL extension for OpenGL"
 msgstr ""
 
-#: modules/video_output/win32/window.c:884
 #: modules/video_output/win32/window.c:885
+#: modules/video_output/win32/window.c:886
 msgid "Win32 window"
 msgstr ""
 

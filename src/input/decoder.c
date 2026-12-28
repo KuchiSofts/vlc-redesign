@@ -1745,6 +1745,12 @@ static int ModuleThread_PlayAudio( vlc_input_decoder_t *p_owner, vlc_frame_t *p_
         return ret;
     }
 
+    /* A speed asked for before this block is played is this block's speed
+     * too. Left to the thread's next turn, a start at 1.5x played its first
+     * block, which waits for the buffering, at 1x. */
+    if( p_owner->rate != p_owner->output_rate )
+        Decoder_ChangeOutputRate( p_owner, p_owner->rate );
+
     int status = vlc_aout_stream_Play( p_astream, p_audio );
     if( status == AOUT_DEC_CHANGED )
     {

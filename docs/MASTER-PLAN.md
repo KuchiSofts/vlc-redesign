@@ -76,16 +76,87 @@ What is being worked on, updated as it changes (2026-12-27):
   the video is larger than the screen (VideoLAN's new code, with the redesign's two changes kept: the
   setting is read at each video, and a size difference below zero counts as zero where VideoLAN asserts),
   a DVD-Audio demuxer by name, a test of the list of player controls (added to `buildsystem/rules.am`,
-  where the redesign keeps the interface's build lists) and meson files. Merged as read. CI compiles all of
-  it but the new test program, which only `make check` builds.
+  where the redesign keeps the interface's build lists) and meson files. Merged as read. CI compiles its C
+  and C++ but the new test program, which only `make check` builds; the meson files are not used by our
+  builds. The window was measured on the Linux package before and after (X11, a 1280x720 screen, 100 %
+  scale): a 1080x1920 video gave a 1280x720 window with black bars beside it and now gives 323x720; 1600x1600
+  gave 1280x720 and gives 573x720; 2560x1080 gave 1280x720 and gives 1280x634; 640x360 gives 642x509 as
+  before. On Windows (2560x1440 at 100 %, a work area of 2560x1400): 1080x1920 gave 2576x1400 with black bars
+  and gives 717x1400; 1600x1600 gave 2576x1400 and gives 1315x1400; 2560x1080 gave 2578x1183 and gives
+  2576x1182; 640x360 gives 658x517 as before. The window is resized where it stands, so a tall one can end
+  below the screen's bottom edge, before and after alike. Not seen on macOS, nor at another scale.
+  Five more the same day, up to `e4c67a382d` (read first: nothing that runs at build time, no network, no new
+  dependency): the library's video information panel shows the file's size, two Apple sound outputs play
+  their last sound out at the end of a file (`drain`), two fixes of the iOS video view. One change on our
+  side: the panel's label is the play queue's "File size" with a colon in place of VideoLAN's new "File
+  Size:", which would be one more text in each language. Qt's size formatter takes the number as a double
+  (read in Qt 6.12's source), so a file above 2 GiB is shown right.
+  Ten more the same day, up to `3f24066069` (read first, the same result; no new text): the OpenGL video
+  output's chain of filters. The crop of a side-by-side or top-bottom 3D video moved from the renderer to the
+  importer, a renderer put in behind a scaler takes the scaler's size (it took the source's), a filter is told
+  when its output is flat, and two test programs that only `make check` builds.
+  Measured and fixed: discussion #413, the sound after the picture at a higher speed (the reporter,
+  2026-12-28: at 1.5x, seen at once on lectures whose words light up as they are spoken, and VLC 3 does not do
+  it; three values of the time-stretch filter in vlcrc help them: stride 22, overlap 0.25, search 10 where the
+  defaults are 30, 0.20, 14). A clip with a flash and a beep every 0.96 s was played on Linux into a sound
+  device that plays nothing; one program recorded the screen and the sound, and the time from each flash to
+  its beep was taken (15 to 38 pairs a run, spread 5 ms; two starts of one case differ by up to 3 ms). At 1x:
+  VLC 3.0.20 +7 ms, 0.9.20 +1, VideoLAN's own VLC 4 (their daily build of 2026-05-01) +1. At 1.5x from the
+  start: +11, +31, +30. At 2x: +5, +22, +25. After a jump at 1.5x: 0.9.20 +39, VideoLAN's +40. At 1.5x without
+  time-stretch: 0.9.20 +3. With the reporter's values: +19. The lag does not grow. It is VideoLAN's VLC 4's,
+  and the time-stretch filter's: `scaletempo.c` gives nothing out while its queue fills (VLC 3 gave an empty
+  block dated by its input) and dates its output by the newest block it took in, two blocks after the sound it
+  gives out; the output starts its device and its clock at the first date it gets. With 21 ms blocks that is
+  43 ms of the file: 28 ms at 1.5x and 21 ms at 2x, as measured. The change: the output is dated by the frame
+  at the front of the queue; the queue is emptied at a jump (the filter had no flush, so up to 50 ms from
+  before the jump was played after it); back at 1x the queue is played out before the next block (it was
+  dropped, which made all that followed early by its length: a first version that dated right and still
+  dropped it gave -19 ms after 1.5x to 1x). Before and with the change, the filter built from it and put in
+  the Linux package of main: 1x +1 and +2; 1.5x from the start +31 and +6; 2x +22 and +3; after a jump at 1.5x
+  +39 and +6; after a pause at 1.5x +31 and +9; 1x to 1.5x while playing -7 and +6; 1.5x to 1x +7 and 0; 2x
+  to 1x +14 and 0; 3x to 1x +18 and +1; 2x to 1.5x +28 and +6; 3x to 1.5x +34 and +8; the reporter's values at
+  1.5x +19 and +6. With AAC in an MP4, after a jump: 1.5x +39 and +7, 2x +34 and +1. The pitch filter
+  (`scaletempo_pitch`, 2 semitones, off unless chosen) shares the code: 1x +62 and +9, 1.5x +90 and +26; its
+  queue is dropped, not played out, when the shift is back at 0.
+  After the review of the change: a change between two speeds keeps the frames still to be skipped (VideoLAN's
+  line forgot them, and the sound stayed late by them after a change from 2x and more: 4x to 2x +23 and +1, 3x
+  to 1.5x +34 and +6), and the filter's state is emptied too when the skipped frames end exactly with a block.
+  Two limits are written in the code as shortcuts: there is no drain, so the queue (50 ms) is lost at the end of
+  a stream, as before, and now at a discontinuity that the core flushes; and the pitch filter counts its queue
+  in what comes in, which is not the stream's time when the speed filter runs before it (the +26 above). Slower
+  than 1x a moment of sound is played twice, a stride apart, and its first time is ahead of the clock: 0.5x from
+  the start +56 and -30, after a jump +62 and -27; 0.75x -8. 1.25x +4, 3x from the start +12. Dating a stride by
+  its middle was tried and not kept: 1.5x from the start +1 in place of +7, then -3 in place of 0 back at 1x,
+  where it stays.
+  Windows, Linux and macOS share the file; the
+  Android app (VLC 3's core) and the Samsung TV app do not have the fault. Not measured: Windows and macOS,
+  where a real sound device is needed.
+  Found on the way, measured, not in this change: an MP4's edit list is not applied at the start of a file.
+  `MP4_MapTrackTimeIntoTimeline` takes the start of a track's edit off its times only when the track does not
+  begin before it (VideoLAN's `7acbebf3ec` of 2021): at the start of a file no track passes that, after the
+  first jump every track does. So two tracks whose edits start at different times are apart from the start of
+  the file until the first jump. A file from ffmpeg with B-frames (the video's edit starts at 80 ms, the AAC
+  sound's at 23 ms) plays its sound 56 ms early at 1x, in 0.9.20 and in VideoLAN's VLC 4 alike (VLC 3: 0); one
+  without B-frames (0 and 23 ms) 25 ms late, and 52 ms late at 1.5x before this change, where the time-stretch
+  fault came on top: the likely case of the report, a recorded lecture. A fix is written on the branch
+  `work/0.9.20-mp4-start` (the start always taken off, as VLC 3 does; a sample from before its edit dated at the
+  start and marked as pre-roll) and measured with the reader built from it: with B-frames, 1x from the start -56
+  and +2, a jump back to the start -56 and 0; without B-frames +25 and +1; a fragmented MP4 without an edit list
+  +3 and +1. Its review asked for more before it goes in: AAC with a longer start than ffmpeg's (2112 samples
+  from Apple's encoder, 2048 from fdk-aac), where the decoders keep their own count and the sound would still be
+  23 to 48 ms late; a sample that begins before the edit and ends after it; a start trimmed in the middle of a
+  video; an edit that begins after the track's end; a fragmented file with samples and an edit in its header.
+  Its own pull request. A start with the speed already set (`--rate`, or the speed kept from the last media)
+  showed two values from run to run, 8 to 13 ms apart, in main as well (the B-frame file at 1.5x from the start:
+  -8, -9, 0): the first block of sound is decoded, waits for the buffering, and was played at 1x, because the
+  speed reached the sound output on the decoder thread's next turn. A pending speed is now applied before the
+  block is played (`decoder.c`).
   Judged and built: #415, the start page as a pinned folder or playlist (a small extension of the existing list
   with the existing pins, no new text to translate, a pin that was removed falls back to Home; the setting is a
   text now, a page's number or the pin's key, and the Settings model lists the pins so its own check takes them;
   on the desktop, the other apps have no start page yet). Judged, not built: discussion #414, the part between A and B saved without converting (Record already does it
   while the part plays; a button that is off the bar by default is worth it on the apps with VLC's core, the
-  Samsung TV app has none: not promised); discussion #413, sound and picture apart at a higher speed (a fault
-  report with no details: the reporter was asked the speed and the videos; at 4x the test clip's time moves
-  right, 4 s a second, with no sound device, and a test with sound waits for the answer); #364's second half, casting from the phone and the tablet finds no device: the
+  Samsung TV app has none: not promised); #364's second half, casting from the phone and the tablet finds no device: the
   Android app's libvlc (3.7.8 from Maven) carries one finder of cast devices, `microdns_renderer`, and one output,
   `stream_out_chromecast`, and the app has no SSDP search of its own, so it lists Chromecast devices only. The
   desktop also casts to DLNA TVs: a missing feature on Android, first in the list below.
@@ -148,7 +219,8 @@ What is being worked on, updated as it changes (2026-12-27):
   removed there, as in VideoLAN's code: on the build before this change, a program that held the temporary
   file during a save cost the settings file 5 times of 5. The replacement may copy, as the C library's
   rename does: without that a destination on another drive is refused (error 17), measured between two
-  drives.
+  drives. On the build with the change the same program left the settings file there and unchanged 6
+  times of 6, with the refusal in the log.
   Three more came later that day: the random generator's key was never read on Linux and macOS (the loop
   that reads it started with a condition that was false; VideoLAN's 3.0 branch reads it), and on Linux a
   write to a closed pipe reported "try again" and, with a system language that is not installed, every
@@ -537,7 +609,7 @@ What is being worked on, updated as it changes (2026-12-27):
   mouse and keys inside it only: qa\sandbox\d124.wsb): a Home card dragged into the empty queue is added, Space
   plays the queue, S stops, Ctrl+1 plays the media played last.
 - ✅ **0.9.10** (2026-12-18, an update release of the desktop apps; Android and the Samsung TV app stay at 0.9.8): fixes as the issues bring them; #282 and #326 wait for their reporters; discussion #300 (more view types in the library). VideoLAN's master merged up to `22f7f88e9f` (2026-12-17, 4 commits in two rounds, each read for safety: clean). The second round is three commits of build files (Qt's sources fetched from `official_releases` on the same host again, every download still checked against its SHA-512; VideoLAN's CI image tags and Raspberry Pi packaging, neither used by our builds; our Dockerfiles keep their pinned images). The first, `37bd9ab301`: their Qt code tests `QT_QUICK_PRIVATE` in the four places that still had an older name. Two of them (the X11 compositor's accessibility, `accessible_compat_attached.cpp`) had our own rename, dropped for their lines; `accessible_compat_attached.cpp` no longer tests the Qt version (6.8 is our minimum) and tests `QT_NO_ACCESSIBILITY`. In `compositor_common.cpp` the name tested (`QT5_DECLARATIVE_PRIVATE`) had not been defined since VideoLAN's Qt 6 port of 2024-01, so in no VLC Redesign build: the X11 compositor's offscreen window class (a `QQuickWindowPrivate` subclass that reports shown and hidden without showing its native window) was compiled out and is built now, on every system; only the Linux X11 compositor uses it. Reviewed (sound; `MainCtx.intfMainWindow` is the real window on every compositor, so the full screen, tray and window tests of the interface do not change). One reader of the offscreen window was ours: the idle scene's cat tested the attached `Window.visibility`, Hidden on X11 (always before the merge, and after it until the interface has been hidden and shown once) and never Minimized: the cat stood still there; it tests the main window's now. Looked at on X11 (the AppImage of the merge alone against 0.9.9, Xvfb with openbox, `--qt-compositor=x11`): start, full screen, the shortcut card in full screen, the bars with the mouse, minimize and restore, quit: the same window tree, pictures and warnings. The cat, 20 grabs 0.4 s apart: one picture on X11 in 0.9.9 and with the merge alone, also after minimize and restore; three pictures in 0.9.9 with `--qt-compositor=dummy` (qa `tools-341`: `x11look.sh`, `x11idle.sh`, `idlecount.py`). CI: a failed macOS job fails its run now (`continue-on-error` dated from 0.4.0; main's macOS jobs failed on 2026-12-17 on a runner that could not reach the GNU mirrors, and the run read green); on GitHub's runners `macos-build.sh` asks the three GNU servers up to four times, a minute apart, before the tools' build. The release notes pick the newest small update by number. Then VideoLAN up to `7cc2e5cdad` (54 commits, read for safety in two parts: clean): the EIA-608 caption decoder (cc.c, 42 commits; tx3g and T.140 encoders join every region), Windows audio channel order (wasapi, waveout, one table), and Enter/Escape shortcuts on the resume prompt, which named a close button our panel does not have: adapted (one button; not while a text field has the keyboard). #342 (@peteruithoven): a long name cut short had no tooltip in Folders (`FolderDisplay.qml`, the cards and the list rows), the other grids (`GridItem.qml`: the title, only the subtitle had one), Home's folders, the queue's folder headings and the player's library panel (`CompactLibrary.qml`, cut in the middle); all show the full name under the mouse now, only when it is cut short (no new text to translate). #345 (@fredinGit): next frame (E) on a video opened paused (Start paused) said "no video found": the input paused after its buffering, before the video decoder had a picture ("buffer deadlock prevented" in the log), and a paused decoder decodes nothing, so there was no video output to step. VideoLAN's core does the same. `vlc_input_decoder_ChangePause` now asks a video decoder paused before its first picture for that one picture (the quiet one-picture countdown a seek while paused already uses), so it is shown at once and E steps from it. VideoLAN up to `0e819a81d0` (2 commits, read: clean): a comma in `m4/dolt.m4`; their 100 % volume mark colour, our mark stays transparent (the design has none). Release tools (owed from the 12-17 reviews): `publish-release.py` requires one x64 and one ARM64 small update from the same version (it counted two in all, so two of one architecture passed, and the notes could mix the version of one with the size of the other); `linux-pkg-test.sh` takes the newest package by version (`sort -V | tail -n 1`; `ls | head -n 1` took the first by name).
-- 🟡 **0.9.20** (started 2026-12-25; VideoLAN's master merged up to `5625512e99`; its Explorer verb series `e1e59f4e20`, `2c4692f45f`, `2559a4607f` recorded with `git merge -s ours` and held back: to take it, cherry-pick the three onto a branch, resolve `bin/winvlc.c`, `bin/Makefile.am` and `bin/meson.build` against the update helper's code, then test the installer in the Sandbox: verbs registered, a selection of several files, the update from inside the app): the update system: an update from inside the app shows no Setup window, and VLC opens again where it was; Picture in Picture as a small window above other apps with its own key (#410, discussion #280). 0.9.19 was published 2026-12-25 14:33Z from pull request #408 (29 files in the signed list); the in-app update from 0.9.18 was checked.
+- 🟡 **0.9.20** (started 2026-12-25; VideoLAN's master merged up to `3f24066069`; its Explorer verb series `e1e59f4e20`, `2c4692f45f`, `2559a4607f` recorded with `git merge -s ours` and held back: to take it, cherry-pick the three onto a branch, resolve `bin/winvlc.c`, `bin/Makefile.am` and `bin/meson.build` against the update helper's code, then test the installer in the Sandbox: verbs registered, a selection of several files, the update from inside the app): the update system: an update from inside the app shows no Setup window, and VLC opens again where it was; Picture in Picture as a small window above other apps with its own key (#410, discussion #280). 0.9.19 was published 2026-12-25 14:33Z from pull request #408 (29 files in the signed list); the in-app update from 0.9.18 was checked.
 - ✅ **0.9.19** (2026-12-25, a full release with Android 0.9.19 and the Samsung TV app 0.9.19; VideoLAN's master merged up to `e9e73be411`): Windows Setup: updates of a copy installed for everyone stay in its folder, no empty `portable` folder hides the settings, new installs go to Program Files (merged in pull request #403). The icon editor in Edit theme and the fixes of a check of every part of the app (settings, player, library, updates, Live TV, Linux and macOS) are joined and reviewed; clean Windows, a phone, a 2017 Samsung TV and Linux over the settings of 0.9.18 were tried. #404 (Hyprland, black in full screen) is Hyprland's own fault, fixed in its 0.57: it is in the guide. Next: small updates for Program Files copies. Decided 12-24: no release while anything users asked for is left (release-check.py --release, waiting.txt). So 0.9.19 also has #406 (`redesign/title-location`, off; local files only, an address can hold a login), the sizes of the library's cards and the details of a folder (discussion #300: `MainWindow/grid-size`, `MainWindow/folder-details`), the button that saves a downloaded subtitle (#399), and for Android the list of channels in the player and picture-in-picture (Discussion #381). 0.9.18 was published 2026-12-24 03:33Z from pull request #402 (27 files in the signed list); the in-app update from 0.9.17 was checked.
 - ✅ **0.9.18** (2026-12-24, an update release of the desktop apps; Android and the Samsung TV app stay at 0.9.17): #397, the color of the logo in the window: `--logo` in a theme and a row in the theme editor, a color of its own beside the accent (theme-logo.cpp); on Windows the shortcuts, the taskbar pin and the media files' icons follow (`logo-icons.c` in vlc-redesign-update.exe, per user; Setup runs it again after an update). #399: `qt-menubar` has a switch in Settings > Interface > Window. 0.9.17 was published 2026-12-23 16:34Z from pull request #396 (29 files in the signed list), with the Android app (its own pull request #39 and tag) and the Samsung TV app; the in-app update from 0.9.16 and the Radio page after it were checked.
 - ✅ **0.9.17** (2026-12-23, a full release with Android 0.9.17 and the Samsung TV app 0.9.17): no issue is open. Discussion #388: `qt-fs-edge-bars`, off: in fullscreen each bar shows near its own edge (PlayerView.qml `_edgeBar`); its text took the place of the long help of the legacy volume slider's colours in po/redesign (2,191 texts as before). Discussion #381: Radio, a page of its own under TV in every app (desktop: `RadioDisplay.qml`, the Radio Browser service's root; Android `TvFragment.radio()` and Samsung `livetv.js`: Live TV sources of the kind `RadioBrowser`, kept out of the TV page, its numbers and zapping). Android keeps the last page by its key, not by a resource id that moves with each build. 0.9.16 was published 2026-12-23 05:16Z from pull request #394 (29 files in the signed list), with the Android app (its own pull request #38 and tag) and the Samsung TV app. Checked after it: main green by job (macOS arm64 and x86_64 too); the published files' digests and signature; the update inside the app from the published 0.9.15 zip to 0.9.16. Its *What's new* card left out the Security part: fixed here. The Linux ARM64 test of the release stopped at its 30 minute limit while Fedora's mirror was silent (package 73 of 74), before anything of ours was installed; run again, 4.5 minutes. Pull requests #392 (`catchup-type`) and #393 (MicroDVD frame rate in any locale), by @Y-Harsha-Vardhan: read for safety, merged; with #392 a whole address marked `append` keeps working. A guide removed before the keystore was read is remembered by its hash (`epgGone`) and left out when the keystore opens (`iptv-service.cpp`). Looked at and left: a Keychain on macOS that refuses to be read, for Live TV does not use the Keychain there (`VlcHost::keystore`). A double click on a tile of Home plays a file and a link (published 0.9.16, looked at on screen).

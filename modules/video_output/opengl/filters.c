@@ -240,12 +240,21 @@ vlc_gl_filters_CreateNewFilter(struct vlc_gl_filters *filters,
 
         /* If the previous filter operated on planes, then its output chroma is
          * the same as its input chroma. Otherwise, it's RGBA. */
+        const video_format_t *prev_fmt = &prev_filter->glfmt_in.fmt;
         vlc_fourcc_t chroma = prev_filter->filter.config.filter_planes
-                            ? prev_filter->glfmt_in.fmt.i_chroma
+                            ? prev_fmt->i_chroma
                             : VLC_CODEC_RGBA;
 
         video_format_t *fmt = &glfmt->fmt;
         video_format_Init(fmt, chroma);
+        if (!prev_filter->filter.config.flat_output)
+        {
+            /* The picture still has the layout of the source */
+            fmt->projection_mode = prev_fmt->projection_mode;
+            fmt->i_cubemap_padding = prev_fmt->i_cubemap_padding;
+            fmt->multiview_mode = prev_fmt->multiview_mode;
+            fmt->b_multiview_right_eye_first = prev_fmt->b_multiview_right_eye_first;
+        }
         fmt->i_width = fmt->i_visible_width = prev_filter->size_out.width;
         fmt->i_height = fmt->i_visible_height = prev_filter->size_out.height;
 
@@ -283,6 +292,7 @@ vlc_gl_filters_CreateNewFilter(struct vlc_gl_filters *filters,
         vlc_gl_filter_Delete(filter);
         return NULL;
     }
+    priv->size_default = priv->size_out;
 
     /* A blend filter may not change its output size. */
     assert(!filter->config.blend
@@ -294,7 +304,12 @@ vlc_gl_filters_CreateNewFilter(struct vlc_gl_filters *filters,
 
     /* A filter operating on planes may not use anti-aliasing. */
     assert(!filter->config.filter_planes || !filter->config.msaa_level);
-    vlc_gl_filter_InitPlaneSizes(filter);
+
+    if (filter->config.flat_output
+     && glfmt->fmt.multiview_mode != MULTIVIEW_2D)
+        /* The filters only get the eye that the renderer shows */
+        vlc_gl_importer_SetStereoMode(filters->importer,
+                        var_InheritInteger(filter, "video-stereo-mode"));
 
     return priv;
 }
@@ -303,87 +318,15 @@ struct vlc_gl_filter *
 vlc_gl_filters_Append(struct vlc_gl_filters *filters, const char *name,
                       const config_chain_t *config)
 {
-    struct vlc_gl_filter *filter = vlc_gl_filter_New(filters->gl);
-    if (!filter)
-        return NULL;
-    filter->gl = filters->gl;
-
-    struct vlc_gl_filter_priv *priv = vlc_gl_filter_PRIV(filter);
-
-    struct vlc_gl_tex_size size_in;
-    struct vlc_gl_format *glfmt = &priv->glfmt_in;
-
     struct vlc_gl_filter_priv *prev_filter =
         vlc_list_last_entry_or_null(&filters->list, struct vlc_gl_filter_priv,
                                     node);
-    if (!prev_filter)
-    {
-        size_in.width = filters->interop->fmt_out.i_visible_width;
-        size_in.height = filters->interop->fmt_out.i_visible_height;
-
-        assert(filters->importer);
-        *glfmt = filters->importer->glfmt;
-    }
-    else
-    {
-        size_in = prev_filter->size_out;
-
-        /* If the previous filter operated on planes, then its output chroma is
-         * the same as its input chroma. Otherwise, it's RGBA. */
-        vlc_fourcc_t chroma = prev_filter->filter.config.filter_planes
-                            ? prev_filter->glfmt_in.fmt.i_chroma
-                            : VLC_CODEC_RGBA;
-
-        video_format_t *fmt = &glfmt->fmt;
-        video_format_Init(fmt, chroma);
-        fmt->i_width = fmt->i_visible_width = prev_filter->size_out.width;
-        fmt->i_height = fmt->i_visible_height = prev_filter->size_out.height;
-
-        glfmt->tex_target = GL_TEXTURE_2D;
-        glfmt->tex_count = prev_filter->plane_count;
-
-        size_t size = glfmt->tex_count * sizeof(GLsizei);
-        memcpy(glfmt->tex_widths, prev_filter->plane_widths, size);
-        memcpy(glfmt->tex_heights, prev_filter->plane_heights, size);
-    }
-
-    /* By default, the output size is the same as the input size. The filter
-     * may change it during its Open(). */
-    priv->size_out = size_in;
-
-    /* Create a sampler for this filter from the input format */
-    struct vlc_gl_sampler *sampler =
-        vlc_gl_sampler_New(filters->gl, glfmt, false);
-    if (!sampler)
-    {
-        msg_Err(filters->gl, "Could not create sampler for filter '%s'", name);
-        filter->ops = NULL;
-        vlc_gl_filter_Delete(filter);
+    struct vlc_gl_filter_priv *priv =
+        vlc_gl_filters_CreateNewFilter(filters, prev_filter, name, config);
+    if (!priv)
         return NULL;
-    }
-    filter->sampler = sampler;
 
-    int ret = vlc_gl_filter_LoadModule(filters->gl, name, filter, config,
-                                       sampler, &priv->size_out);
-    if (ret != VLC_SUCCESS)
-    {
-        /* Creation failed, do not call close() */
-        msg_Err(filters->gl, "Could not load OpenGL filter '%s'", name);
-        filter->ops = NULL;
-        vlc_gl_filter_Delete(filter);
-        return NULL;
-    }
-
-    /* A blend filter may not change its output size. */
-    assert(!filter->config.blend
-           || (priv->size_out.width == size_in.width
-            && priv->size_out.height == size_in.height));
-
-    /* A filter operating on planes may not blend. */
-    assert(!filter->config.filter_planes || !filter->config.blend);
-
-    /* A filter operating on planes may not use anti-aliasing. */
-    assert(!filter->config.filter_planes || !filter->config.msaa_level);
+    struct vlc_gl_filter *filter = &priv->filter;
 
     if (filter->config.blend)
     {
@@ -423,15 +366,16 @@ vlc_gl_filters_Replace(struct vlc_gl_filters *filters, struct vlc_gl_filter *old
                        const char *name, const config_chain_t *config)
 {
     struct vlc_gl_filter_priv *old_priv = vlc_gl_filter_PRIV(old_filter);
-    struct vlc_gl_filter *prev_filter = NULL;
-    struct vlc_gl_filter_priv *priv_prev = vlc_gl_filter_PRIV(prev_filter);
+    struct vlc_gl_filter_priv *priv_prev =
+        vlc_list_prev_entry_or_null(&filters->list, old_priv,
+                                    struct vlc_gl_filter_priv, node);
 
     struct vlc_gl_filter_priv *new_filter = vlc_gl_filters_CreateNewFilter(filters, priv_prev, name, config);
     if (new_filter == NULL)
         return NULL;
 
     assert(!new_filter->filter.config.blend && !old_filter->config.blend);
-    vlc_gl_filter_InitPlaneSizes(old_filter);
+    vlc_gl_filter_InitPlaneSizes(&new_filter->filter);
 
     /* Move previous subfilter to the new filter */
     struct vlc_gl_filter_priv *subfilter;
@@ -732,13 +676,18 @@ vlc_gl_filters_SetOutputSize(struct vlc_gl_filters *filters, unsigned width,
         if (next && next->ops->on_input_size_change)
             next->ops->on_input_size_change(next, &req);
 
-        if (!optimal_in.width || !optimal_in.height)
-            /* No specific input size requested, do not propagate further */
+        struct vlc_gl_filter_priv *prev =
+            vlc_list_prev_entry_or_null(&filters->list, priv,
+                                        struct vlc_gl_filter_priv, node);
+        if (!prev)
             break;
 
         /* Request the previous filter to output at the optimal input size of
-         * the current filter. */
-        req = optimal_in;
+         * the current filter, or at its own size if there is none. */
+        if (optimal_in.width && optimal_in.height)
+            req = optimal_in;
+        else
+            req = prev->size_default;
 
         /* The filters are iterated backwards, so the current filter will
          * become the next filter. */

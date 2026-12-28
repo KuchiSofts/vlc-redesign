@@ -218,6 +218,19 @@ FocusScope {
                 }
 
                 Widgets.MenuCaption {
+                    readonly property real fileSize: root.model.fileSize ?? 0
+
+                    topPadding: VLCStyle.margin_xsmall
+                    // (the label is the play queue's "File size": no new text to translate)
+                    text: "<b>" + qsTr("File size") + ":</b> " + Qt.locale().formattedDataSize(fileSize)
+                    visible: fileSize > 0 // unknown for some media, e.g. streams
+                    width: parent.width
+                    horizontalAlignment: Text.AlignLeft
+                    color: root.Theme.fg.secondary
+                    textFormat: Text.StyledText
+                }
+
+                Widgets.MenuCaption {
 
                     readonly property string folderMRL: MainCtx.folderMRL(root.model?.mrl ?? "")
 

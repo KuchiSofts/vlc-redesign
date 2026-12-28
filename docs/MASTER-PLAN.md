@@ -124,15 +124,20 @@ What is being worked on, updated as it changes (2026-12-27):
   ran each case against that library with VideoLAN's lines and then with the fixed ones. Before: second
   pictures that missed a filter or passed one twice, `network-caching=1234` read as 123, an injected line in
   the saved file, a stack that ran out; after: none of them. The shuffle helper ran 8 sizes of 400,000
-  random steps (next, previous, select, remove, add) with its layout checked after each: two faults before,
-  none after, and each new test fails without its fix. For the RCU a reader is held between its two steps
+  random steps (next, previous, select, remove, add) with its indexes checked after each: two faults before;
+  after, no crash and no fault of these two kinds, and each new test fails without its fix. Three steps in
+  VideoLAN's unchanged functions still leave "next" outside the range the file's own comment gives (Previous
+  on a list that has played nothing, and a removal of the current item after going back); none of them
+  crashes, and they are left to VideoLAN. For the RCU a reader is held between its two steps
   while two waits pass: the second wait returned while the reader still held the data 5 times of 5 before,
   never after. VideoLAN's own 30 core tests pass on the fixed library, and the shuffle helper's tests, with
   the new cases, now run with our unit tests. The Windows rename was tried first outside VLC, with both C
   libraries of our builds: a rename over an existing file fails with EEXIST in each, the one-step
   replacement works when nobody holds the file and is refused when any program does, even one that shares
   it for delete. So a held file is still removed first, as before (on Windows 11 that works with such a
-  holder), and a failure of both is reported.
+  holder), and a failure of both is reported. The removal is tried only when Windows answers "access
+  denied" (error 5, the settings file is held): with the temporary file held instead it answers 32, and the
+  settings file is then left in place (a review found that it was removed there, as in VideoLAN's code).
   Three more came later that day: the random generator's key was never read on Linux and macOS (the loop
   that reads it started with a condition that was false; VideoLAN's 3.0 branch reads it), and on Linux a
   write to a closed pipe reported "try again" and, with a system language that is not installed, every

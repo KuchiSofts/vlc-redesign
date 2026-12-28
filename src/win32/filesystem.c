@@ -546,6 +546,14 @@ int vlc_rename (const char *oldpath, const char *newpath)
          * cannot be replaced like that: it is removed first, as before. */
         if (!MoveFileExW (wold, wnew, MOVEFILE_REPLACE_EXISTING))
         {
+            /* (access denied: the destination is held open. Any other
+             * failure, such as a source that another program holds, would
+             * fail again after the removal: the destination is left) */
+            if (GetLastError () != ERROR_ACCESS_DENIED)
+            {
+                errno = EACCES;
+                goto out;
+            }
             if (_wremove (wnew))
             {
                 errno = EACCES; /* restore errno */

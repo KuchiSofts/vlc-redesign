@@ -159,6 +159,7 @@ ColumnLayout {
     }
     Controls.Label {
         Layout.fillWidth: true
+        textFormat: Text.PlainText
         visible: root.presets && root.presets.status.length > 0
         text: root.presets ? root.presets.status : ""
         color: VLCStyle.redesign.color("#969696", "#4d4d4d")

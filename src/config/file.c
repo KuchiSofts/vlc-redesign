@@ -446,9 +446,9 @@ int (config_SaveConfigFile) (libvlc_int_t *p_this)
 #if defined (__OS2__)
     vlc_unlink (permanent);
 #endif
-    /* Atomically replace the file... (on Windows too: the file there was
-     * deleted first, and a rename that then failed, with the file held by
-     * another program, left no settings at all and said nothing) */
+    /* Atomically replace the file... (on Windows too: vlc_rename() replaces
+     * an existing file there. It was deleted here first, and was missing
+     * if VLC stopped before the rename, or if the rename then failed) */
     int ret = 0;
     if (vlc_rename (temporary, permanent))
     {

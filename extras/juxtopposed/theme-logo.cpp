@@ -55,6 +55,48 @@ int main()
                             &issues);
     CHECK(iconLook(bad) == QLatin1String("d37918-191919-r76") && issues.size() == 2);
 
+    // A color edited for one scheme (withProperty, the theme editor): that
+    // scheme reads the new one and the other keeps its own, wherever the
+    // blocks are written
+    const QString darkBlock = QStringLiteral("@media (prefers-color-scheme: dark) {\n  :root { --logo: #000000; }\n}\n");
+    const QString shared = QStringLiteral(":root { --logo: #6366f1; }\n");
+    const auto edit = [](const QString &theme, const char *scheme) {
+        return withProperty(theme, QStringLiteral("logo"), QStringLiteral("#ff0000"), QLatin1String(scheme));
+    };
+    const auto blocksOf = [](const QString &theme) { return theme.count(QLatin1String("{")); };
+    // (the usual order: in the scheme's own block)
+    Theme one = parse(edit(shared + darkBlock, "dark"));
+    CHECK(one.dark.logo == red && one.light.logo == blue);
+    CHECK(blocksOf(edit(shared + darkBlock, "dark")) == blocksOf(shared + darkBlock));
+    // the block of both schemes after the dark one hides it: the edit was
+    // made in the hidden block, and dark went on reading #6366f1
+    one = parse(edit(darkBlock + shared, "dark"));
+    CHECK(one.dark.logo == red && one.light.logo == blue);
+    one = parse(edit(QStringLiteral(".dark { --logo: #000000; }\n") + shared, "dark"));
+    CHECK(one.dark.logo == red && one.light.logo == blue);
+    // (the same when the hidden block did not have the property)
+    one = parse(edit(QStringLiteral(":root.dark { --accent: #000000; }\n") + shared, "dark"));
+    CHECK(one.dark.logo == red && one.light.logo == blue);
+    // (a scheme with no block of its own: one is added, as before)
+    one = parse(edit(darkBlock + shared, "light"));
+    CHECK(one.light.logo == red && one.dark.logo == blue);
+    // edited again: in the block the first edit added, no third one
+    const QString twice = edit(withProperty(darkBlock + shared, QStringLiteral("logo"), QStringLiteral("#00ff00"),
+                                            QStringLiteral("dark")), "dark");
+    CHECK(parse(twice).dark.logo == red && twice.count(QLatin1String("prefers-color-scheme")) == 2);
+    // a later block of both schemes that does not set the property hides
+    // nothing: no block is added (not --logo-background for --logo, and not
+    // a --logo in a comment)
+    for (const char *later : { ":root { --accent: #6366f1; }\n", ":root { --logo-background: #191919; }\n",
+                               ":root { /* --logo: #6366f1; */ }\n" })
+    {
+        const QString theme = darkBlock + QLatin1String(later);
+        CHECK(parse(edit(theme, "dark")).dark.logo == red && blocksOf(edit(theme, "dark")) == blocksOf(theme));
+    }
+    // both schemes: the block of both, the last one
+    one = parse(edit(darkBlock + shared, ""));
+    CHECK(one.dark.logo == red && one.light.logo == red);
+
     if (!failures)
         std::puts("theme-logo: ok");
     return failures ? 1 : 0;

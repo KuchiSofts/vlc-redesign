@@ -46,5 +46,10 @@ int main(void)
     check_name("http://camera/user=a&password=b", "user=a&password=*");
     check_name("http://camera/user=a&password=b&channel=1",
                "user=a&password=*&channel=1");
+    check_name("http://example.com?x@y", "example.com");
+    check_name("http://example.com#x@y", "example.com");
+    check_name("http://example.com?mail=a@b", "example.com");
+    check_name("http://example.com", "example.com");
+    check_name("http://example.com/a.ts?token=SECRET", "a.ts");
     return 0;
 }

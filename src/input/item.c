@@ -309,12 +309,11 @@ void input_item_SetURI( input_item_t *p_i, const char *psz_uri )
             psz_filename--;
         if( psz_filename - p_i->psz_uri >= 3 && !strncmp( psz_filename - 3, "://", 3 ) )
         {
-            const char *psz_at = strrchr( psz_filename, '@' );
-            /* one behind a "?a=" is part of the query: the last before it */
-            if( psz_at != NULL && psz_at > psz_end
-             && memchr( psz_end, '=', psz_at - psz_end ) != NULL )
-                for( psz_at = psz_end; psz_at != NULL && *psz_at != '@'; )
-                    psz_at = psz_at > psz_filename ? psz_at - 1 : NULL;
+            const char *psz_at = NULL;
+            /* the login is in the authority, before any query or fragment */
+            for( const char *p = psz_filename; p < psz_end; ++p )
+                if( *p == '@' )
+                    psz_at = p;
             if( psz_at != NULL )
             {
                 psz_filename = psz_at + 1;

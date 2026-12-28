@@ -2818,6 +2818,41 @@ void testListSealed(const QString& dir)
 }
 #endif
 
+// A logo kept from a month ago whose server fails: tried once an hour, not
+// at every row shown, while the old logo stays shown
+void testLogoStaleBackoff(const QString& dir)
+{
+    const QString url = QStringLiteral("https://logo.example/a.png");
+    const QString logoName = QString::fromLatin1(
+        QCryptographicHash::hash(url.toUtf8(), QCryptographicHash::Sha1).toHex().left(16));
+    const QString logoPath = dir + QStringLiteral("/cache/logos/") + logoName;
+    const QJsonObject request { { QStringLiteral("op"), QStringLiteral("logo") }, { QStringLiteral("url"), url } };
+    FakeHost host;
+    host.downloadError = [](const QString&) { return QStringLiteral("no answer"); };
+    Tv tv(host, dir);
+    CHECK(writeFile(logoPath, "PNGDATA"));
+    QFile file(logoPath);
+    CHECK(file.open(QIODevice::ReadWrite)
+          && file.setFileTime(QDateTime::currentDateTime().addDays(-31), QFileDevice::FileModificationTime));
+    file.close();
+    const QJsonObject first = tv.ask(request);
+    const QJsonObject second = tv.ask(request);
+    CHECK(host.downloadsOf(QStringLiteral("logo.example")) == 1);
+    CHECK(first.value(QLatin1String("path")).toString() == logoPath);
+    CHECK(second.value(QLatin1String("path")).toString() == logoPath);
+    CHECK(QFile::exists(logoPath + QStringLiteral(".none")) && QFile::exists(logoPath));
+
+    // control: no logo yet, failing server: the marker holds the retry
+    FakeHost host2;
+    host2.downloadError = [](const QString&) { return QStringLiteral("no answer"); };
+    {
+        Tv tv2(host2, dir + QStringLiteral("/missing"));
+        CHECK(tv2.ask(request).contains(QLatin1String("error")));
+        CHECK(tv2.ask(request).contains(QLatin1String("error")));
+        CHECK(host2.downloadsOf(QStringLiteral("logo.example")) == 1);
+    }
+}
+
 int main(int argc, char** argv)
 {
     const QString fixtures = argc > 1 ? QString::fromLocal8Bit(argv[1]) : QStringLiteral("extras/juxtopposed/fixtures");
@@ -2828,6 +2863,7 @@ int main(int argc, char** argv)
     testWithoutOverlaps();
     testGuideOverlaps(root + QStringLiteral("/overlaps"), fixtures);
     testLimits(root + QStringLiteral("/limits"));
+    testLogoStaleBackoff(root + QStringLiteral("/logostale"));
     testThrowingJob(root + QStringLiteral("/throw"));
     testDuplicates(root + QStringLiteral("/duplicates"));
     testCutShortAndConcurrent(root + QStringLiteral("/xtream"));

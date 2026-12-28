@@ -3926,20 +3926,19 @@ QJsonObject Service::logo(const QJsonObject& r)
     // a logo that could not be had is asked again an hour later, not at every
     // row shown (a list scrolled asked the server again and again)
     const QString missing = path + QStringLiteral(".none");
-    if (age < 0)
-    {
-        const qint64 failed = ageOf(missing);
-        if (failed >= 0 && failed < 3600)
-            return QJsonObject { { QStringLiteral("error"), QStringLiteral("no logo") } };
-    }
+    const qint64 failed = ageOf(missing);
+    if (failed >= 0 && failed < 3600)
+        return age < 0 ? QJsonObject { { QStringLiteral("error"), QStringLiteral("no logo") } }
+                       : QJsonObject { { QStringLiteral("path"), path } };
     if (age < 0 || age > 30 * 86400)
     {
         QString error;
-        if (!m_host.download(url, path, &error, kLogoMaxBytes, kLogoIdleSecs) && age < 0)
+        if (!m_host.download(url, path, &error, kLogoMaxBytes, kLogoIdleSecs))
         {
             if (!m_quit)
                 writeAll(missing, QByteArray());
-            return QJsonObject { { QStringLiteral("error"), error } };
+            return age < 0 ? QJsonObject { { QStringLiteral("error"), error } }
+                           : QJsonObject { { QStringLiteral("path"), path } };
         }
         QFile::remove(missing);
     }

@@ -6,7 +6,7 @@
 # of them, on 127.0.0.1, 127.0.0.2 (another host) and 127.0.0.1 again (the
 # same host, another port), all answering:
 #   /echo                   the request as JSON: its method, path, headers, body
-#   /redirect?code=&to=     that status, Location: to
+#   /redirect?code=&to=     that status, Location: to (&bytes=: a page of that size with it)
 #   /loop                   302 to itself
 #   /auth                   401 Basic until an Authorization comes, then /echo
 #   /slow-headers?ms=       its answer after ms
@@ -65,7 +65,8 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/echo":
                 self.echo(body)
             elif path == "/redirect":
-                self.send(int(q.get("code", "302")), b"moved", [("Location", q.get("to", "/echo"))])
+                page = b"m" * int(q.get("bytes", "0")) or b"moved"
+                self.send(int(q.get("code", "302")), page, [("Location", q.get("to", "/echo"))])
             elif path == "/file":
                 size = int(q.get("bytes", "0"))
                 start, end, code, extra = 0, size - 1, 200, [("Accept-Ranges", "bytes")]

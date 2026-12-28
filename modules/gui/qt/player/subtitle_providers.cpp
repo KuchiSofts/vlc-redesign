@@ -63,9 +63,10 @@ constexpr qsizetype maxUnpackedBytes = 16 * 1024 * 1024;
 // between two requests to the same service (they ask for one at a time)
 constexpr int requestGapMs = 600;
 // A service asked once for each chosen language, one request after the
-// other (Addic7ed), gives what it found when this has passed and asks for no
-// more languages: its answer comes at the end of them all, and a search waits
-// 90 s for it (a slow server and many languages lost the first one's too)
+// other (Addic7ed), gives what it found when this has passed since its
+// search started, and asks for no more languages: its answer comes at the end
+// of them all, and a search waits 90 s for it (a slow server and many
+// languages lost the first one's too). A request ends with it.
 constexpr int languageChainBudgetMs = 60 * 1000;
 // The whole of a request to a service, however slowly it answers (each
 // step has its own timeout, but an answer a byte at a time would go on for
@@ -618,6 +619,8 @@ void searchAddic7ed(QObject *context, const Query &query, Done done)
     QByteArray address("https://api.gestdown.info/shows/search/");
     address += QUrl::toPercentEncoding(query.title);
     const QUrl url = QUrl::fromEncoded(address);
+    auto started = std::make_shared<QElapsedTimer>();
+    started->start();
     // the show of that name (read on the worker thread)
     const QString wanted = simplified(query.title);
     askParsed<Parsed>(context, QStringLiteral("addic7ed"), makeRequest(url), [wanted](const HttpResponse &reply) {
@@ -639,7 +642,7 @@ void searchAddic7ed(QObject *context, const Query &query, Done done)
                 }
             }
         });
-    }, [guard, query, done](const HttpResponse &reply, const Parsed &parsed) {
+    }, [guard, query, started, done](const HttpResponse &reply, const Parsed &parsed) {
         if (!guard)
             return;
         const QString name = QStringLiteral("Addic7ed");
@@ -666,8 +669,6 @@ void searchAddic7ed(QObject *context, const Query &query, Done done)
         // (every chosen one, as the other services are asked: the third and
         // the ones after it were left out)
         auto languages = std::make_shared<QStringList>(onePerLanguage(query.languages));
-        auto started = std::make_shared<QElapsedTimer>();
-        started->start();
         // the first language that failed (an answer that isn't one, an
         // error): the search's failure when none found anything
         auto firstFailure = std::make_shared<std::pair<QString, Problem>>();
@@ -677,10 +678,14 @@ void searchAddic7ed(QObject *context, const Query &query, Done done)
         *next = [guard, query, showId, results, languages, started, firstFailure, weak, done]() {
             if (!guard)
                 return;
-            if (languages->isEmpty() || started->elapsed() > languageChainBudgetMs)
+            const qint64 left = languageChainBudgetMs - started->elapsed();
+            if (languages->isEmpty() || left <= 0)
             {
                 if (results->isEmpty() && !firstFailure->first.isEmpty())
                     done({}, firstFailure->first, firstFailure->second);
+                else if (results->isEmpty() && !languages->isEmpty())
+                    // (out of time with languages not asked: no "nothing found")
+                    done({}, failure(QStringLiteral("Addic7ed"), HttpResponse()), Problem::Failed);
                 else
                     done(*results, {}, Problem::None);
                 return;
@@ -690,7 +695,9 @@ void searchAddic7ed(QObject *context, const Query &query, Done done)
             const QUrl url(QStringLiteral("https://api.gestdown.info/subtitles/get/%1/%2/%3/%4")
                                .arg(showId).arg(query.season).arg(query.episode)
                                .arg(language.section(QLatin1Char('-'), 0, 0)));
-            askParsed<Parsed>(guard, QStringLiteral("addic7ed"), makeRequest(url), [language](const HttpResponse &reply) {
+            HttpRequest request = makeRequest(url);
+            request.deadlineMs = int(std::min<qint64>(request.deadlineMs, left));
+            askParsed<Parsed>(guard, QStringLiteral("addic7ed"), request, [language](const HttpResponse &reply) {
                 if (!ok(reply))
                     return Parsed();
                 return readAnswer(reply, true, [&reply, &language](Parsed &parsed) {

@@ -1991,24 +1991,24 @@ QString withoutAds(const QString &text)
     // blocks: the ad stayed at the start of a one-line subtitle. One that
     // is nothing but the ad comes out empty, which its caller refuses.)
     static const QRegularExpression blankRe(QStringLiteral(R"(\r?\n[ \t]*\r?\n)"));
-    const QLatin1String arrow("-->");
-    if (!text.contains(arrow))
+    // where a subtitle's line of times names its start ("00:01:02,500 -->";
+    // the words of an ad may hold an arrow of their own)
+    static const QRegularExpression timeRe(QStringLiteral(R"(\d[:.,]\d+[ \t]*-->)"));
+    if (!text.contains(QLatin1String("-->")))
         return text;
-    const QStringList blocks = text.split(blankRe);
     QStringList kept;
-    bool removed = false;
-    for (const QString &block : blocks)
+    for (const QString &block : text.split(blankRe))
     {
         // (a block of several subtitles is one whose lines were not told
         // apart, a file with line ends of its own: all of it is kept, an ad
         // in it would take the film's lines with it)
-        if (block.count(arrow) <= 1 && adRe().match(block).hasMatch())
-            removed = true;
-        else
+        if (block.count(timeRe) > 1 || !adRe().match(block).hasMatch())
             kept.append(block);
     }
-    // (nothing to take out: as it came, byte for byte)
-    return removed ? kept.join(QStringLiteral("\n\n")) : text;
+    // (joined by empty lines also when nothing was taken out, as it always
+    // was: a line of spaces between two subtitles does not end the first one
+    // for the reader of the file)
+    return kept.join(QStringLiteral("\n\n"));
 }
 
 QStringList onePerLanguage(const QStringList &languages)

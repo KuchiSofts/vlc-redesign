@@ -885,7 +885,7 @@ HttpResponse performHop(const HttpRequest& request, RequestState& state, const Q
         char* target = nullptr;
         if (curl_easy_getinfo(curl, CURLINFO_REDIRECT_URL, &target) == CURLE_OK && target)
             *location = QUrl::fromEncoded(QByteArray(target));
-        else
+        else if (transfer.overflow)
             // (curl names it for a transfer that ended well: as the server wrote it)
             *location = QUrl::fromEncoded(response.header("Location").trimmed());
         response.body.clear();

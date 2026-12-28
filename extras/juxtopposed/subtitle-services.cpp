@@ -1354,6 +1354,17 @@ static void testArchives()
     CHECK(noFiles.size() == 22 && isZipArchive(noFiles) && unzip(noFiles).isEmpty());
     const QByteArray oneFile = makeZip({ zipEntry("1.srt", text, true) });
     CHECK(isZipArchive(oneFile) && isZipArchive(QByteArray("#!/bin/sh\n") + oneFile));
+    // other bytes before the first file: refused when the archive's places
+    // count from its own start, unpacked when they count from the data's
+    const QByteArray before("#!/bin/sh\n");
+    QByteArray moved = before + oneFile;
+    CHECK(unzip(moved).isEmpty());
+    const qsizetype endRecord = moved.size() - 22;
+    const quint32 directory = qFromLittleEndian<quint32>(moved.constData() + endRecord + 16) + quint32(before.size());
+    qToLittleEndian(directory, moved.data() + endRecord + 16);
+    qToLittleEndian(quint32(before.size()), moved.data() + directory + 42);
+    files = unzip(moved);
+    CHECK(files.size() == 1 && dataOf(files, "1.srt") == text);
     CHECK(!isZipArchive({}) && !isZipArchive("PK") && !isZipArchive(noFiles.left(21)));
     CHECK(!isZipArchive(text) && !isZipArchive(text + "PK\x05\x06" + text));
     CHECK(!isZipArchive(noFiles + "x"));
@@ -1418,9 +1429,14 @@ static void testAds()
     CHECK(withoutAds(cue) == cue && withoutAds(cue + gap + cue) == cue + gap + cue);
     CHECK(withoutAds(ad).isEmpty());
     CHECK(withoutAds(QStringLiteral("See opensubtitles.org")) == QStringLiteral("See opensubtitles.org"));
-    // nothing to take out: byte for byte (its line ends too)
+    // the subtitles come out with an empty line between them, also when
+    // nothing was taken out (a line of spaces does not end a subtitle for
+    // the reader of the file); their own line ends stay
     const QString windows = QString(cue + gap + cue).replace(QLatin1Char('\n'), QLatin1String("\r\n"));
-    CHECK(withoutAds(windows) == windows);
+    CHECK(withoutAds(windows) == QString(windows).replace(QLatin1String("\r\n\r\n"), gap));
+    CHECK(withoutAds(cue + QStringLiteral("\n \t\n") + cue) == cue + gap + cue);
+    // an ad whose own words hold an arrow is one subtitle still
+    CHECK(withoutAds(cue + gap + ad + QStringLiteral("\n--> see it") + gap + cue) == cue + gap + cue);
     // line ends that do not tell the subtitles apart (old Mac ones, a
     // Windows file converted twice): one block of several, kept whole
     for (const char *lineEnd : { "\r", "\r\r\n" })
@@ -1428,8 +1444,7 @@ static void testAds()
         const QString odd = QString(ad + gap + cue + gap + cue).replace(QLatin1Char('\n'), QLatin1String(lineEnd));
         CHECK(withoutAds(odd) == odd);
     }
-    // a line of the film beside the ad's words in one subtitle goes with it
-    // (one subtitle: the ad is a subtitle of its own), the others stay
+    // an ad between two subtitles: taken out, the others stay
     CHECK(withoutAds(cue + gap + ad + gap + cue) == cue + gap + cue);
 
     // a service asked by the language alone: once for a language

@@ -398,7 +398,9 @@ TracksPage {
 
                 text: qsTr("Reset")
 
-                onClicked: spinBoxC.value = 10
+                // (the speed, not the box: the box shows tenths, and one
+                // that already shows 1.0 for a speed of 1.04 would not move)
+                onClicked: Player.subtitleFPS = 1
 
                 Navigation.parentItem: root
                 Navigation.leftItem: spinBoxC

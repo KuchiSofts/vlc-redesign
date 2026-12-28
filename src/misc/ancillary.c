@@ -98,7 +98,7 @@ vlc_ancillary_array_Merge(vlc_ancillary_array *dst_array,
     for (size_t i = 0; i < src_array->size && ret == VLC_SUCCESS; ++i)
         ret = vlc_ancillary_array_Insert(dst_array, src_array->data[i]);
 
-    return VLC_SUCCESS;
+    return ret; /* (it said success whatever the insert said) */
 }
 
 int

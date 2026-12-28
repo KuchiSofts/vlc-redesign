@@ -53,10 +53,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   count from where an earlier run had started; and a run held into the next media of the queue could show a
   jump forward as "−4:55".
 - **A text with a time format that gives nothing no longer stops VLC:** a marquee text or a snapshot name such as
-  `100%` or `%T` on Windows, or `%p` in a language without AM and PM, was tried with ever larger sizes and never
-  came back. Such a text now comes out empty.
+  `100%` on Windows, or `%p` in a language without AM and PM, was tried with ever larger sizes and never came
+  back. Such a text now comes out empty.
 - **`$L` in a title format shows the time left alone:** `--:--:--` came right after it.
-- **A subtitle color written wrong (`rgb(1,2)`) is black,** not a color made of whatever was in memory; and a
+- **A subtitle color with a part missing (`rgb(1,2)`) counts that part as 0,** not as whatever was in memory; and a
   character written `&#0;` in a web radio's name, a playlist or a WebVTT subtitle no longer leaves an `&`.
 - **Windows, the separate video window:** a display color profile that cannot be read no longer ends VLC, and a
   profile that is read is given back (it stayed open and its memory was kept at every new window).
@@ -84,7 +84,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 ### Technical
 
 - Found while VLC's core was read line by line beside a rewrite of it, in VideoLAN's own files and fixed here in a
-  few lines each: the list above, the big-endian 15-bit BGR format (`BB15` was named as the little-endian one), an
+  few lines each: the list above, the big-endian 15-bit BGR format (`BB15` was taken for the little-endian one), an
   attachment held before the one it replaces is released (`vlc_ancillary_array_Insert`), a file read in pieces on
   Windows continues at the right place (the two halves of the offset were swapped), a file that gets shorter
   while it is read ends the reading (it went round forever), and two small texts are freed (a tag's name when

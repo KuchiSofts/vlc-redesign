@@ -519,7 +519,6 @@ char *vlc_strftime( const char *tformat )
         free (str);
     }
     return strdup ("");
-    vlc_assert_unreachable ();
 }
 
 static void write_duration(struct vlc_memstream *stream, vlc_tick_t duration)

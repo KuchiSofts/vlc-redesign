@@ -538,6 +538,8 @@ done:
         /* (0: the file got shorter meanwhile; the loop never ended) */
         if (len <= 0)
         {
+            if (len == 0)
+                errno = EIO;
             vlc_frame_Release (frame);
             frame = NULL;
             break;

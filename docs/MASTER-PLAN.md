@@ -97,8 +97,12 @@ What is being worked on, updated as it changes (2026-12-27):
   each, are those a user, a file or a server can reach (a time format that gives nothing, `$L`, a cookie's
   empty path, an unset subtitle color, `&#0;`, the display's color profile on Windows, `BB15`) and four that
   are one or two obvious lines. Left as they are: what needs memory to run out, what no caller reaches, and
-  two where a fix would change how sloppy addresses and option chains are read today. None of the fixes in
-  VideoLAN's files was run: they are compiled by the CI and were read by a second reviewer.
+  two where a fix would change how sloppy addresses and option chains are read today. Two of the fixes in
+  VideoLAN's files were run on their own, from the file's real lines, before and after: the time format (in
+  German `%p` gives nothing, the old loop was still going after 15 s, the new one returns an empty text) and
+  the character codes (7 of 12 texts came out wrong before, none after). The others were read by a second
+  reviewer and are compiled by the CI; on Windows the fix of the time format rests on the handler that the
+  start-up code of `vlc.exe` sets for a call the C library refuses (it is there in the x64 and ARM64 builds).
 
   Counted on 2026-12-28: the desktop's 550 features and options (259 features, 291 options of Settings)
   were looked for in the code of each app, one row each with the line that shows it (the tables are kept

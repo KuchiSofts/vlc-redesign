@@ -1391,6 +1391,7 @@ vlc_player_input_Delete(struct vlc_player_input *input)
     vlc_vector_destroy(&input->audio_track_vector);
     vlc_vector_destroy(&input->spu_track_vector);
 
+    vlc_ml_release(&input->ml.states); /* (one whose states were never saved) */
     input_Close(input->thread);
     free(input);
 }

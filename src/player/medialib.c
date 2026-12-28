@@ -120,7 +120,14 @@ vlc_player_input_RestoreMlStates(struct vlc_player_input* input, bool force_pos)
         return;
     /* (-1 was saved for "not changed" before 0.9.20) */
     if (input->ml.states.rate > .0f)
-        vlc_player_ChangeRate(player, input->ml.states.rate);
+    {
+        /* One that has not started is not the player's input yet: its own
+         * variable is what it reads when it starts */
+        if (!input->started)
+            var_SetFloat(input->thread, "rate", input->ml.states.rate);
+        else
+            vlc_player_ChangeRate(player, input->ml.states.rate);
+    }
 
 
     const char *video_track_ids = input->ml.states.current_video_track;
@@ -278,6 +285,11 @@ vlc_player_UpdateMLStates(vlc_player_t *player, struct vlc_player_input* input)
     const float saved_zoom = input->ml.states.zoom;
     input->ml.states.zoom = .0f;
 
+    /* A state that was saved and is back at its default: its row is taken
+     * out, or it would come back with every play */
+    bool aspect_cleared = false, crop_cleared = false;
+    bool deinterlace_cleared = false, filter_cleared = false;
+
     struct vlc_player_track_priv* t;
     vout_thread_t* vout = NULL;
 
@@ -297,6 +309,12 @@ vlc_player_UpdateMLStates(vlc_player_t *player, struct vlc_player_input* input)
         char* crop = var_GetNonEmptyString(vout, "crop");
         char* deinterlace = var_GetNonEmptyString(vout, "deinterlace-mode");
         char* video_filter = var_GetNonEmptyString(vout, "video-filter");
+
+        aspect_cleared = input->ml.states.aspect_ratio != NULL && aspect_ratio == NULL;
+        crop_cleared = input->ml.states.crop != NULL && crop == NULL;
+        deinterlace_cleared = input->ml.states.deinterlace != NULL
+            && (deinterlace == NULL || !strcmp(deinterlace, "auto"));
+        filter_cleared = input->ml.states.video_filter != NULL && video_filter == NULL;
 
         vlc_player_CompareAssignState(&input->ml.states.aspect_ratio, &aspect_ratio);
         vlc_player_CompareAssignState(&input->ml.states.crop, &crop);
@@ -336,8 +354,23 @@ vlc_player_UpdateMLStates(vlc_player_t *player, struct vlc_player_input* input)
     free(subtitle_track_ids);
 
     vlc_ml_media_set_all_playback_states(ml, media->i_id, &input->ml.states);
+    if (aspect_cleared)
+        vlc_ml_media_set_playback_state(ml, media->i_id,
+                                        VLC_ML_PLAYBACK_STATE_ASPECT_RATIO, NULL);
+    if (crop_cleared)
+        vlc_ml_media_set_playback_state(ml, media->i_id,
+                                        VLC_ML_PLAYBACK_STATE_CROP, NULL);
+    if (deinterlace_cleared)
+        vlc_ml_media_set_playback_state(ml, media->i_id,
+                                        VLC_ML_PLAYBACK_STATE_DEINTERLACE, NULL);
+    if (filter_cleared)
+        vlc_ml_media_set_playback_state(ml, media->i_id,
+                                        VLC_ML_PLAYBACK_STATE_VIDEO_FILTER, NULL);
 
     vlc_ml_release(&input->ml.states);
+    input->ml.states = (vlc_ml_playback_states_all) {
+        .zoom = -1.f, .current_title = -1,
+    };
     vlc_ml_release(media);
 }
 

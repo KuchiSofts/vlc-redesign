@@ -436,7 +436,11 @@ static void
 randomizer_SelectIndex(struct randomizer *r, size_t index)
 {
     vlc_playlist_item_t *selected = r->items.data[index];
-    if (r->history && index >= r->history)
+    /* (also when the history starts at 0, "the whole list is history", as
+     * after the first item of a new cycle was removed: it was passed over
+     * there, the head went beyond the history, and a later draw divided by
+     * zero) */
+    if (index >= r->history)
     {
         if (index > r->history)
         {
@@ -517,6 +521,12 @@ randomizer_RemoveAt(struct randomizer *r, size_t index)
     }
 
     r->items.size--;
+
+    /* (the last item, removed while it was the next one on the way back
+     * through the history: "next" was left beyond the end, and the item
+     * given next was the removed one) */
+    if (r->next == r->items.size && r->next != r->head)
+        r->next = 0;
 }
 
 static void
@@ -1233,6 +1243,83 @@ test_select_last_of_cycle(void)
 }
 
 static void
+test_select_when_all_is_history(void)
+{
+    /* A new cycle starts, its first item is removed and another one is
+     * selected by hand before anything is drawn: the whole list was history
+     * then, and the selection left the head beyond the history. */
+    struct randomizer randomizer;
+    randomizer_Init(&randomizer);
+    randomizer_SetLoop(&randomizer, true);
+
+    #define SIZE 3
+    vlc_playlist_item_t *items[SIZE];
+    ArrayInit(items, SIZE);
+
+    bool ok = randomizer_Add(&randomizer, items, SIZE);
+    assert(ok);
+
+    for (int i = 0; i < SIZE; ++i) /* the first cycle */
+        randomizer_Next(&randomizer);
+    vlc_playlist_item_t *first = randomizer_Next(&randomizer);
+
+    randomizer_Remove(&randomizer, &first, 1);
+    assert(randomizer.head == 0 && randomizer.history == 0);
+
+    randomizer_Select(&randomizer, randomizer.items.data[SIZE - 2]);
+    assert(randomizer.head <= randomizer.history);
+
+    for (int i = 0; i < 3 * SIZE; ++i) /* over the end of the cycle */
+    {
+        assert(randomizer_HasNext(&randomizer));
+        vlc_playlist_item_t *item = randomizer_Next(&randomizer);
+        assert(item != first);
+    }
+
+    ArrayDestroy(items, SIZE);
+    randomizer_Destroy(&randomizer);
+    #undef SIZE
+}
+
+static void
+test_remove_next_in_history(void)
+{
+    /* Two steps back into the last cycle, then the item that comes next is
+     * removed: it is the last one of the array, and "next" pointed at it. */
+    struct randomizer randomizer;
+    randomizer_Init(&randomizer);
+    randomizer_SetLoop(&randomizer, true);
+
+    #define SIZE 3
+    vlc_playlist_item_t *items[SIZE];
+    ArrayInit(items, SIZE);
+
+    bool ok = randomizer_Add(&randomizer, items, SIZE);
+    assert(ok);
+
+    for (int i = 0; i < SIZE + 1; ++i) /* a cycle, and one of the second */
+        randomizer_Next(&randomizer);
+    randomizer_Prev(&randomizer);
+    randomizer_Prev(&randomizer);
+    assert(randomizer.next == SIZE - 1);
+
+    vlc_playlist_item_t *removed = randomizer.items.data[SIZE - 1];
+    randomizer_Remove(&randomizer, &removed, 1);
+    assert(randomizer.next < randomizer.items.size);
+
+    for (int i = 0; i < 3 * SIZE; ++i)
+    {
+        assert(randomizer_HasNext(&randomizer));
+        vlc_playlist_item_t *item = randomizer_Next(&randomizer);
+        assert(item != removed);
+    }
+
+    ArrayDestroy(items, SIZE);
+    randomizer_Destroy(&randomizer);
+    #undef SIZE
+}
+
+static void
 test_has_prev_next_empty(void)
 {
     struct randomizer randomizer;
@@ -1267,6 +1354,8 @@ int main(void)
     test_loop_respect_not_same_before();
     test_loop_respect_not_same_before_impossible();
     test_select_last_of_cycle();
+    test_select_when_all_is_history();
+    test_remove_next_in_history();
     test_has_prev_next_empty();
 }
 

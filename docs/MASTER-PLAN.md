@@ -61,9 +61,12 @@ What is being worked on, updated as it changes (2026-12-27):
   registry entry, for everyone or for one user, or an uninstaller beside it), unless they run on a
   runner or `VLC_REDESIGN_TEST_INSTALLED=1` says the machine is made to be thrown away; tried on a
   made-up installed folder (ended, nothing written) and on an unpacked copy (29 lines, 0 failures).
-  On a runner the Videos-page step keeps a picture of the screen (`videos.png`, with the run's logs),
-  since an exit code does not say which page had opened; on the Mac runs of #416 both pictures show the
-  Videos page. Linux had no such step: one is added to its test job (the installed .deb, the Videos page
+  The Videos-page step keeps a picture (`videos.png`, with the run's logs), since an exit code does not
+  say which page had opened; on the Mac runs of #416 both pictures show the Videos page. On Windows it
+  is the window's own picture (`PrintWindow`), not the screen's: in the runs of #417 the x64 picture
+  showed the Videos page, and both ARM64 ones showed Windows' first-run privacy screen, which covers
+  the desktop of that runner for a while. The window's own picture shows the page on a hidden desktop
+  too (tried on this PC), and never anything of a person's screen. Linux had no such step: one is added to its test job (the installed .deb, the Videos page
   as the start page, the signal VLC sends itself to quit, exit code 0, no model left, a picture); tried
   by hand on the AppImage of #416 in a container, where the picture shows the Videos page.
   Read from CI and no more than that: Linux runs on X11 (Xvfb) only, nothing on Wayland. So VideoLAN's

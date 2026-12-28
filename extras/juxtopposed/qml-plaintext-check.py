@@ -17,7 +17,9 @@ import sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'modules', 'gui', 'qt')
 # a text: that names one of these shows data from outside the app
 OUTSIDE = re.compile(r'\b(model\.|modelData|title|name|artist|album|programme|program|channel|description|subtitle|'
-                     r'display|label|mrl|url|lang|genre|showName|show|provider|source|summary|text)\w*', re.I)
+                     r'display|label|mrl|url|lang|genre|showName|show|provider|source|summary|text|'
+                     r'folderName|latestVersion|row\.value|root\.value|presets\.status|'
+                     r'card\.(?:version|author))\w*', re.I)
 
 
 def blocks(src):
@@ -36,7 +38,35 @@ def blocks(src):
             if inner == own:
                 break
             own = inner
-        yield src.count('\n', 0, m.start()) + 1, own
+        yield src.count('\n', 0, m.start()) + 1, own, src[m.end():i]
+
+
+def js_block(raw, start):
+    """The balanced { ... } block starting at raw[start], skipping strings and comments."""
+    depth, quote, escape, i = 0, None, False, start
+    while i < len(raw):
+        ch = raw[i]
+        if quote:
+            if escape:
+                escape = False
+            elif ch == '\\':
+                escape = True
+            elif ch == quote:
+                quote = None
+        elif ch in '"\'`':
+            quote = ch
+        elif ch == '/' and i + 1 < len(raw) and raw[i + 1] == '/':
+            end = raw.find('\n', i)
+            i = len(raw) if end < 0 else end
+            continue
+        elif ch == '{':
+            depth += 1
+        elif ch == '}':
+            depth -= 1
+            if depth == 0:
+                return raw[start:i + 1]
+        i += 1
+    return raw[start:]
 
 
 TEXT_ROOT = re.compile(r'^\s*(Text|T\.Label|Controls\.Label|Label|T\.TextArea|TextEdit)\s*\{', re.M)
@@ -72,15 +102,25 @@ def main():
             kind = root_type(src)
             if kind and name not in ROOT_ALLOWED and not re.search(r'(?m)^ {4}textFormat:', src):
                 found.append('%s  a %s component with no textFormat of its own' % (os.path.relpath(path, ROOT), kind))
-            for line, own in blocks(src):
-                tm = re.search(r'(?m)^\s*text:\s*(.+)$', own)
-                if not tm or 'textFormat' in own:
+            for line, own, raw in blocks(src):
+                tm = re.search(r'(?m)^[ \t]*text:[ \t]*(.+)$', own)
+                expr = tm.group(1).strip() if tm else ''
+                if not expr:
+                    # a text property written as a JavaScript block:
+                    # text: { switch (...) { ... } }
+                    first = next((l for l in raw.splitlines() if l.strip()), '')
+                    indent = len(first) - len(first.lstrip())
+                    m = re.search(r'(?m)^([ \t]*)text:[ \t]*\{', raw)
+                    if not m or len(m.group(1)) != indent:
+                        continue
+                    expr = js_block(raw, m.end() - 1)
+                    tm = None
+                if 'textFormat' in own:
                     continue
-                expr = tm.group(1).strip()
-                if expr.startswith(('qsTr(', '"', "'", 'I18n')) and '+' not in expr and '.arg(' not in expr:
+                if tm and expr.startswith(('qsTr(', '"', "'", 'I18n')) and '+' not in expr and '.arg(' not in expr:
                     continue
                 if OUTSIDE.search(expr):
-                    found.append('%s:%d  text: %s' % (os.path.relpath(path, ROOT), line, expr[:90]))
+                    found.append('%s:%d  text: %s' % (os.path.relpath(path, ROOT), line, expr.splitlines()[0].strip()[:90]))
     for f in found:
         print(f)
     if found:

@@ -47,6 +47,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Fixed
 
+- **Folder, playlist and extension names are shown as plain text:** the player top bar, metadata widgets, playlist properties, subtitles series preset, update card and extensions dialog no longer parse HTML from outside names, so a crafted name cannot change the display or make the app request an image address.
 - **At a faster or slower speed the sound is no longer late** (discussion #413): from the start of a file and
   after every jump it came about 30 ms after the picture at 1.5x and 20 ms at 2x, and up to 34 ms after a change
   of speed. VLC 4's time-stretch filter dated its sound by the newest it had taken in, two blocks after the

@@ -490,19 +490,19 @@ static spu_scale_t spu_scale_createq(uint64_t wn, uint64_t wd, uint64_t hn, uint
 }
 static int spu_scale_w(int v, const spu_scale_t s)
 {
-    return v * s.w / SCALE_UNIT;
+    return (int64_t)v * s.w / SCALE_UNIT;
 }
 static int spu_scale_h(int v, const spu_scale_t s)
 {
-    return v * s.h / SCALE_UNIT;
+    return (int64_t)v * s.h / SCALE_UNIT;
 }
 static int spu_invscale_w(int v, const spu_scale_t s)
 {
-    return v * SCALE_UNIT / s.w;
+    return (int64_t)v * SCALE_UNIT / s.w;
 }
 static int spu_invscale_h(int v, const spu_scale_t s)
 {
-    return v * SCALE_UNIT / s.h;
+    return (int64_t)v * SCALE_UNIT / s.h;
 }
 
 /**
@@ -1301,11 +1301,15 @@ static struct subpicture_region_rendered *SpuRenderRegion(spu_t *spu,
             crop_height = dst_height;
         }
 
-        if(region->i_max_width && spu_scale_w(region->i_max_width, scale_size) < crop_width)
-            crop_width = spu_scale_w(region->i_max_width, scale_size);
+        const int max_width = apply_scale ? spu_scale_w(region->i_max_width, scale_size)
+                                          : region->i_max_width;
+        const int max_height = apply_scale ? spu_scale_h(region->i_max_height, scale_size)
+                                           : region->i_max_height;
+        if(region->i_max_width && max_width < crop_width)
+            crop_width = max_width;
 
-        if(region->i_max_height && spu_scale_h(region->i_max_height, scale_size) < crop_height)
-            crop_height = spu_scale_h(region->i_max_height, scale_size);
+        if(region->i_max_height && max_height < crop_height)
+            crop_height = max_height;
 
         /* Find the intersection */
         if (crop_x + crop_width <= x_offset ||
@@ -1564,6 +1568,13 @@ static vlc_render_subpicture *SpuRenderSubpictures(spu_t *spu,
                             subpic_in_video ? sys->clearance_video : sys->clearance_window,
                             subtitle_area, subtitle_area_count,
                             subpic->b_subtitle ? render_subtitle_date : system_now);
+            if (cache_pos != NULL)
+            {
+                region->b_absolute = false;
+                region->b_in_window = cached_is_in_window;
+                region->i_align = cached_alignment;
+            }
+
             if (unlikely(output_last_ptr == NULL))
                 continue;
 
@@ -1575,9 +1586,6 @@ static vlc_render_subpicture *SpuRenderSubpictures(spu_t *spu,
 
             if (cache_pos != NULL)
             {
-                region->b_absolute = false;
-                region->b_in_window = cached_is_in_window;
-                region->i_align = cached_alignment;
                 assert(area.x == cache_pos->x);
                 assert(area.y == cache_pos->y);
             }
@@ -1676,7 +1684,8 @@ static int SubSourceClean(filter_t *filter, void *data)
     spu_t *spu = data;
     ssize_t *channel = filter->owner.sys;
 
-    spu_ClearChannel(spu, *channel);
+    if (*channel != VOUT_SPU_CHANNEL_INVALID)
+        spu_UnregisterChannel(spu, *channel);
     free(channel);
     return VLC_SUCCESS;
 }
@@ -1863,7 +1872,8 @@ static void * spu_PrerenderThread(void *priv)
              }
         }
         vlc_vector_remove(&sys->prerender.vector, i_idx);
-        memcpy(chroma_list, sys->prerender.chroma_list, SPU_CHROMALIST_COUNT);
+        memcpy(chroma_list, sys->prerender.chroma_list,
+               SPU_CHROMALIST_COUNT * sizeof(*chroma_list));
         fmtdst = sys->prerender.fmtdst;
         fmtsrc = sys->prerender.fmtsrc;
 

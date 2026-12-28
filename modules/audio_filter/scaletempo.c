@@ -656,7 +656,8 @@ static block_t *Stretch( filter_t * p_filter, block_t * p_in_buf,
         p->bytes_stride_scaled  = p->bytes_stride * p->scale;
         p->frames_stride_scaled = p->bytes_stride_scaled / p->bytes_per_frame;
         /* (frames still to skip stay owed: forgotten here, a change from
-         * 2x and more left the sound late by them) */
+         * about 1.67x and more, where a stride's input is longer than the
+         * queue, left the sound late by them) */
         msg_Dbg( p_filter, "%.3f scale, %.3f stride_in, %i stride_out rate: %u",
                  p->scale, p->frames_stride_scaled,
                  (int)( p->bytes_stride / p->bytes_per_frame ), p->sample_rate );

@@ -1692,7 +1692,7 @@ QString withoutAds(const QString &text)
     // SubRip: blocks between empty lines
     static const QRegularExpression blankRe(QStringLiteral(R"(\r?\n[ \t]*\r?\n)"));
     const QStringList blocks = text.split(blankRe);
-    if (blocks.size() < 3 || !text.contains(QLatin1String("-->")))
+    if (!text.contains(QLatin1String("-->")))
         return text;
     QStringList kept;
     for (const QString &block : blocks)

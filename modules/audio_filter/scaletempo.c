@@ -550,6 +550,9 @@ static void ClosePitch( filter_t *p_filter )
 
 /*****************************************************************************
  * Flush: the frames kept from before a seek are not played after it
+ * shortcut: there is no drain, so the queue (50 ms with the default values)
+ * is lost at the end of a stream, as it was, and now at a discontinuity that
+ * the core flushes too. Give the queue out in a .drain_audio if it is missed.
  *****************************************************************************/
 static void Flush( filter_t *p_filter )
 {
@@ -592,6 +595,8 @@ static block_t *Unqueue( filter_t *p_filter, block_t *p_in_buf )
         if( skip >= p_in_buf->i_buffer )
         {   /* more than this block: the rest is taken off the next one */
             p->bytes_to_slide = skip - p_in_buf->i_buffer;
+            if( p->bytes_to_slide == 0 )
+                Flush( p_filter );
             block_Release( p_in_buf );
             return NULL;
         }
@@ -650,7 +655,8 @@ static block_t *Stretch( filter_t * p_filter, block_t * p_in_buf,
         p->scale = scale;
         p->bytes_stride_scaled  = p->bytes_stride * p->scale;
         p->frames_stride_scaled = p->bytes_stride_scaled / p->bytes_per_frame;
-        p->bytes_to_slide = 0;
+        /* (frames still to skip stay owed: forgotten here, a change from
+         * 2x and more left the sound late by them) */
         msg_Dbg( p_filter, "%.3f scale, %.3f stride_in, %i stride_out rate: %u",
                  p->scale, p->frames_stride_scaled,
                  (int)( p->bytes_stride / p->bytes_per_frame ), p->sample_rate );
@@ -668,6 +674,10 @@ static block_t *Stretch( filter_t * p_filter, block_t * p_in_buf,
     const int64_t frames_ahead =
         ( (int64_t)p->bytes_queued - (int64_t)p->bytes_to_slide )
         / (int64_t)p->bytes_per_frame;
+    /* (The date is the first frame's. A stride plays its frames at their own
+     * speed, so by its end the sound is behind at a rate above 1, 10 ms at
+     * 1.5x, and ahead below 1. Dating a stride by its middle was tried: it
+     * takes 5 ms off a start at 1.5x and puts them on every return to 1x.) */
 
     size_t offset_in = fill_queue( p_filter, p_in_buf->p_buffer,
                                    p_in_buf->i_buffer, 0 );
@@ -742,7 +752,11 @@ static block_t *DoPitchWork( filter_t * p_filter, block_t * p_in_buf )
     }
 
     /* Change tempo while preserving shifted pitch. The resampler made
-     * rate_shift frames of each second of the stream */
+     * rate_shift frames of each second of the stream.
+     * shortcut: of each second of what comes in. After the filter of the
+     * speed that is not the stream's time, and the date is short by the
+     * difference (10 ms at 1.5x). Take the step from the dates of two
+     * blocks if the two are ever needed together. */
     return Stretch( p_filter, p_in_buf, p_filter->fmt_in.audio.i_rate );
 }
 #endif

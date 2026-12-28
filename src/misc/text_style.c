@@ -506,10 +506,44 @@ unsigned int vlc_html_color( const char *psz_value, bool* ok )
         !strncmp( "rgb", psz_value, 3 ) )
     {
         unsigned r = 0, g = 0, b = 0, a = 0xFF; /* (read below when the text is not a color) */
-        if( psz_value[3] == 'a' )
-            b_ret = (sscanf( psz_value, "rgba(%3u,%3u,%3u,%3u)", &r, &g, &b, &a ) == 4);
-        else
-            b_ret = (sscanf( psz_value, "rgb(%3u,%3u,%3u)", &r, &g, &b ) == 3);
+        const char *psz = psz_value + 3;
+        const bool alpha = (*psz == 'a');
+        if( alpha )
+            psz++;
+        bool valid = (*psz == '(');
+        if( valid )
+            psz++;
+        unsigned *components[] = { &r, &g, &b, &a };
+        const int count = alpha ? 4 : 3;
+        for( int i = 0; valid && i < count; i++ )
+        {
+            if( i > 0 )
+            {
+                if( *psz != ',' )
+                {
+                    valid = false;
+                    break;
+                }
+                psz++;
+            }
+            unsigned value = 0;
+            int digits = 0;
+            while( digits < 3 && isdigit( (unsigned char)*psz ) )
+            {
+                value = value * 10 + (*psz - '0');
+                psz++;
+                digits++;
+            }
+            if( digits == 0 || isdigit( (unsigned char)*psz ) || value > 255 )
+            {
+                valid = false;
+                break;
+            }
+            *components[i] = value;
+        }
+        if( valid )
+            valid = (*psz == ')' && psz[1] == '\0');
+        b_ret = valid;
         color = (a << 24) | (r << 16) | (g << 8) | b;
     }
 

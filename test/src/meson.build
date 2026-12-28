@@ -13,6 +13,13 @@ vlc_tests += {
 }
 
 vlc_tests += {
+    'name' : 'test_src_misc_text_style',
+    'sources' : files('misc/text_style.c'),
+    'suite' : ['src', 'test_src'],
+    'link_with' : [libvlc, libvlccore],
+}
+
+vlc_tests += {
     'name' : 'test_src_misc_bits',
     'sources' : files('misc/bits.c'),
     'suite' : ['src', 'test_src'],

@@ -221,9 +221,11 @@ FocusScope {
                     readonly property real fileSize: root.model.fileSize ?? 0
 
                     topPadding: VLCStyle.margin_xsmall
-                    text: "<b>" + qsTr("File Size:") + "</b> " + Qt.locale().formattedDataSize(fileSize)
+                    // (the label is the play queue's "File size": no new text to translate)
+                    text: "<b>" + qsTr("File size") + ":</b> " + Qt.locale().formattedDataSize(fileSize)
                     visible: fileSize > 0 // unknown for some media, e.g. streams
                     width: parent.width
+                    horizontalAlignment: Text.AlignLeft
                     color: root.Theme.fg.secondary
                     textFormat: Text.StyledText
                 }

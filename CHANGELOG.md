@@ -51,9 +51,6 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   after every jump it came about 30 ms after the picture at 1.5x and 20 ms at 2x, and up to 34 ms after a change
   of speed. VLC 4's time-stretch filter dated its sound by the newest it had taken in, two blocks after the
   sound it gave out. A jump no longer plays what the filter kept from before it.
-- **An MP4's sound no longer starts apart from its picture:** from the start of a file, until the first jump,
-  it came up to 56 ms before the picture or 25 ms after it (52 ms at 1.5x), by how the file was made. VLC 4 took
-  the start of each track's edit list into account only after a jump. Found while measuring discussion #413.
 - **About shows its version line again on Windows** ("Version … · based on VLC …"): it was empty since 0.9.8.
 - **The step shown for a run of jumps is kept within the media it is pressed in:** when the first press came right
   as a media opened, before the player knew its time, the next one could show "+20 s" with 10 seconds left, or

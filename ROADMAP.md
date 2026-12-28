@@ -39,7 +39,6 @@ Updated as the work moves (last: 2026-12-28, 0.9.20 in progress; 0.9.19 publishe
   installer shows no wizard, and VLC opens again where you were
 - ✅ VideoLAN's master merged up to `3f24066069` (2026-12-28)
 - ✅ At a faster or slower speed the sound is no longer late (discussion #413)
-- ✅ An MP4's sound no longer starts apart from its picture (found while measuring discussion #413)
 - ✅ Linux with Hyprland before 0.57: a black picture in full screen (#404) is Hyprland's, fixed there in 0.57;
   the way round it for older ones is in the guide
 - ✅ Picture in Picture as a small window that floats above your other apps, with its own key (#410,
@@ -57,8 +56,10 @@ Updated as the work moves (last: 2026-12-28, 0.9.20 in progress; 0.9.19 publishe
 - ✅ The start page can be a folder or a playlist pinned to the sidebar (#415)
 - 📋 Android: casting to DLNA TVs, as the desktop does (#364: the phone and the tablet find Chromecast devices
   only, so a TV without Chromecast is not listed)
-- 🟡 Sound and picture apart at a higher speed (discussion #413): fixed as measured on Linux (the two lines
+- 🟡 Sound and picture apart at a higher speed (discussion #413): fixed as measured on Linux (the line
   above); Windows and macOS are not measured, so it stays here until the reporter has tried it
+- 🟡 An MP4's sound and picture start apart until the first jump, by up to 56 ms (found while measuring
+  discussion #413): a fix is written and in review
 - 💡 Save the part between A and B as a file without converting it (discussion #414): today **Record** does it
   while the part plays
 - 🔨 The same features and options in every app: the desktop, the phone, the tablet and the TVs compared option by

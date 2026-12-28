@@ -131,22 +131,26 @@ What is being worked on, updated as it changes (2026-12-27):
   Windows, Linux and macOS share the file; the
   Android app (VLC 3's core) and the Samsung TV app do not have the fault. Not measured: Windows and macOS,
   where a real sound device is needed.
-  Found on the way and fixed: an MP4's edit list was not applied at the start of a file.
-  `MP4_MapTrackTimeIntoTimeline` took the start of a track's edit off its times only when the track did not
+  Found on the way, measured, not in this change: an MP4's edit list is not applied at the start of a file.
+  `MP4_MapTrackTimeIntoTimeline` takes the start of a track's edit off its times only when the track does not
   begin before it (VideoLAN's `7acbebf3ec` of 2021): at the start of a file no track passes that, after the
-  first jump every track does. So two tracks whose edits start at different times were apart from the start of
+  first jump every track does. So two tracks whose edits start at different times are apart from the start of
   the file until the first jump. A file from ffmpeg with B-frames (the video's edit starts at 80 ms, the AAC
-  sound's at 23 ms) played its sound 56 ms early at 1x, in 0.9.20 and in VideoLAN's VLC 4 alike (VLC 3: 0); one
-  without B-frames (0 and 23 ms) 25 ms late, and 52 ms late at 1.5x, where the time-stretch fault came on top:
-  the likely case of the report, a recorded lecture. The change: the start is always taken off, as VLC 3 does; a
-  sample from before the start of its edit is dated at the start and marked as pre-roll, so the decoder takes it
-  and the output does not play it (AAC's first packet: without the mark, a jump back to 0:00 played it and the
-  sound was 9 ms late). Before, and with the reader and the filter built from the tree and put in the Linux
-  package of main: with B-frames, 1x from the start -56 and +2, a jump back to the start -56 and 0, a jump to
-  0:30 +1 and +2, 1.5x after a jump +39 and +5; without B-frames, 1x from the start +25 and +1, after a jump +1
-  and +2; a fragmented MP4 (no edit list) +3 and +1; a sound-only m4a plays. Not looked at: a file whose edit
-  cuts into the middle of its video (a trimmed start), where pictures from before the edit are now dated at its
-  start, as in VLC 3.
+  sound's at 23 ms) plays its sound 56 ms early at 1x, in 0.9.20 and in VideoLAN's VLC 4 alike (VLC 3: 0); one
+  without B-frames (0 and 23 ms) 25 ms late, and 52 ms late at 1.5x before this change, where the time-stretch
+  fault came on top: the likely case of the report, a recorded lecture. A fix is written on the branch
+  `work/0.9.20-mp4-start` (the start always taken off, as VLC 3 does; a sample from before its edit dated at the
+  start and marked as pre-roll) and measured with the reader built from it: with B-frames, 1x from the start -56
+  and +2, a jump back to the start -56 and 0; without B-frames +25 and +1; a fragmented MP4 without an edit list
+  +3 and +1. Its review asked for more before it goes in: AAC with a longer start than ffmpeg's (2112 samples
+  from Apple's encoder, 2048 from fdk-aac), where the decoders keep their own count and the sound would still be
+  23 to 48 ms late; a sample that begins before the edit and ends after it; a start trimmed in the middle of a
+  video; an edit that begins after the track's end; a fragmented file with samples and an edit in its header.
+  Its own pull request. A start with the speed already set (`--rate`, or the speed kept from the last media)
+  showed two values from run to run, 8 to 13 ms apart, in main as well (the B-frame file at 1.5x from the start:
+  -8, -9, 0): the first block of sound is decoded, waits for the buffering, and was played at 1x, because the
+  speed reached the sound output on the decoder thread's next turn. A pending speed is now applied before the
+  block is played (`decoder.c`).
   Judged and built: #415, the start page as a pinned folder or playlist (a small extension of the existing list
   with the existing pins, no new text to translate, a pin that was removed falls back to Home; the setting is a
   text now, a page's number or the pin's key, and the Settings model lists the pins so its own check takes them;

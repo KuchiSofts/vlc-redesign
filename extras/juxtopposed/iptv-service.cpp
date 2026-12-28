@@ -1187,6 +1187,44 @@ void testOnePromptPerAction(const QString& dir)
         CHECK(QJsonDocument(s).toJson().contains("token=t6"));
         CHECK(host.secretOf(QStringLiteral("x1")).value(QLatin1String("epg")).toArray().size() == 2);
     }
+    // signed out of while the keystore is locked, its password typed again
+    // before: the login inside the address, which the keystore's entry has
+    // still, is not taken back when the keystore opens and the account signs
+    // in again
+    {
+        const QString own = dir + QStringLiteral("/signedout"), file = own + QStringLiteral("/data/sources.json");
+        CHECK(QDir().mkpath(own + QStringLiteral("/data")) && writeFile(file, R"({"version":1,"sources":[
+            {"id":"x1","kind":"xtream","name":"Three","server":"http://panel.example","username":"me","keystore":true}]})"));
+        const char* const kept = R"({"url":"","password":"p1","key":"","server":"http://a:b@panel.example"})";
+        QJsonObject typed { { QStringLiteral("kind"), QStringLiteral("xtream") }, { QStringLiteral("name"), QStringLiteral("Three") },
+                            { QStringLiteral("server"), QStringLiteral("http://panel.example") }, { QStringLiteral("username"), QStringLiteral("me") },
+                            { QStringLiteral("password"), QStringLiteral("typed") } };
+        {
+            FakeHost host;
+            host.hasKeystore = host.locked = host.refusesStores = true;
+            host.putSecret(QStringLiteral("x1"), kept);
+            Tv tv(host, own);
+            CHECK(waitFor([&]() { return tv.status(QStringLiteral("x1")).value(QLatin1String("error")).toString() == closed; }));
+            CHECK(!tv.ask(updateOf("x1", typed)).contains(QLatin1String("error")));
+            CHECK(fileOf(file).contains("typed") && fileOf(file).contains("guidesUnread"));
+            CHECK(!tv.ask(opOf("signOut", "x1")).contains(QLatin1String("error")));
+            CHECK(!fileOf(file).contains("typed") && fileOf(file).contains("loginGone"));
+        }
+        {
+            FakeHost host;
+            host.hasKeystore = true;
+            host.putSecret(QStringLiteral("x1"), kept);
+            Tv tv(host, own);
+            typed.insert(QStringLiteral("password"), QStringLiteral("again"));
+            CHECK(!tv.ask(updateOf("x1", typed)).contains(QLatin1String("error")));
+            CHECK(waitFor([&]() { return !fileOf(file).contains("again") && !fileOf(file).contains("guidesUnread"); }));
+            const QJsonObject s = tv.ask(opOf("getSource", "x1")).value(QLatin1String("source")).toObject();
+            CHECK(s.value(QLatin1String("server")).toString() == QLatin1String("http://panel.example"));
+            CHECK(s.value(QLatin1String("password")).toString() == QLatin1String("again"));
+            CHECK(host.secretOf(QStringLiteral("x1")).value(QLatin1String("server")).toString() == QLatin1String("http://panel.example"));
+            CHECK(!fileOf(file).contains("loginGone") && !fileOf(file).contains("a:b"));
+        }
+    }
     // the last guide of a file an older version wrote, removed while the
     // keystore is locked: not back after two more starts, one of them locked too
     {

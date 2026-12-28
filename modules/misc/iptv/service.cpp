@@ -798,6 +798,7 @@ void Service::loadConfig()
         }
         else
             s.guidesUnread = v.toObject().value(QLatin1String("guidesUnread")).toBool();
+        s.loginGone = s.guidesUnread && v.toObject().value(QLatin1String("loginGone")).toBool();
         m_sources.append(s);
     }
     const QJsonObject options = root.value(QLatin1String("options")).toObject();
@@ -989,13 +990,14 @@ void Service::storeSecrets(QStringList ids, IfRefused ifRefused, bool ask)
                     for (const QString& guide : keptGuides(*s, kept.epg))
                         if (!s->epg.contains(guide))
                             s->epg << guide;
-                    if (s->server == withoutLogin(kept.server))
+                    if (!s->loginGone && s->server == withoutLogin(kept.server))
                         s->server = kept.server;
                     // (a keystore that failed to look says "none" too: the
                     // mark then stays until the new ones are stored)
                     if (answer == Host::Secrets::Read)
                     {
                         s->guidesUnread = false;
+                        s->loginGone = false;
                         s->epgGone.clear();
                     }
                 }
@@ -1045,6 +1047,7 @@ void Service::storeSecrets(QStringList ids, IfRefused ifRefused, bool ask)
             if (there)
             {
                 s->guidesUnread = false;
+                s->loginGone = false;
                 s->epgGone.clear();
             }
             if (there && stored.value(id) != secretsOf(*s))
@@ -1101,6 +1104,8 @@ void Service::saveConfig()
                 o.insert(QLatin1String("keystore"), false);
             if (s.guidesUnread)
                 o.insert(QLatin1String("guidesUnread"), true);
+            if (s.guidesUnread && s.loginGone)
+                o.insert(QLatin1String("loginGone"), true);
             o.insert(QLatin1String("url"), s.url);
             o.insert(QLatin1String("password"), s.password);
             o.insert(QLatin1String("key"), s.key);
@@ -3257,6 +3262,7 @@ QJsonObject Service::request(const QJsonObject& r)
                 }
                 s.olderFile = old->olderFile;
                 s.epgGone = old->epgGone;
+                s.loginGone = old->loginGone;
                 for (const QString& guide : std::as_const(old->epg))
                     if (!s.epg.contains(guide))
                         forgetGuide(s, guide);
@@ -3412,6 +3418,9 @@ QJsonObject Service::request(const QJsonObject& r)
             s->password.clear();
             s->key.clear();
             s->server = withoutLogin(s->server);
+            // (an entry of the keystore that was never read has that login
+            // still: not taken back from it when it is read)
+            s->loginGone = s->guidesUnread;
             s->enabled = false;
             m_sessions.remove(id);
             saveConfig();

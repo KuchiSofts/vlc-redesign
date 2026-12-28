@@ -161,6 +161,10 @@ struct SourceConfig
     // the guides removed before those of the keystore were read (guidesUnread,
     // olderFile), by hash: it may have them still (the file's "epgGone")
     QStringList epgGone;
+    // signed out of before those of the keystore were read (guidesUnread): the
+    // login inside the address that it has still is not taken back from it
+    // (the file's "loginGone")
+    bool loginGone = false;
     // (in memory) a new one, not in the file before its secrets are somewhere
     bool unsaved = false;
     // (in memory) whether they were read from the keystore: what was not is

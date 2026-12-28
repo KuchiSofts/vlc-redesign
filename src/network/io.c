@@ -352,7 +352,7 @@ int net_Accept(vlc_object_t *obj, int *fds)
              * Move listening socket to the end to let the others in the
              * set a chance next time.
              */
-            memmove(fds + i, fds + i + 1, n - (i + 1));
+            memmove(fds + i, fds + i + 1, (n - (i + 1)) * sizeof (*fds));
             fds[n - 1] = sfd;
             return fd;
         }

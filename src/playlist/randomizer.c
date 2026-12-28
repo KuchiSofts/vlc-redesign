@@ -425,8 +425,9 @@ randomizer_Add(struct randomizer *r, vlc_playlist_item_t *items[], size_t count)
 {
     if (!vlc_vector_insert_all(&r->items, r->history, items, count))
         return false;
-    /* the insertion shifted history (and possibly next) */
-    if (r->next > r->history)
+    /* the insertion shifted history (and next, when it is in the history: its
+     * first item too, unless next is where the drawn items end) */
+    if (r->next >= r->history && r->next != r->head)
         r->next += count;
     r->history += count;
     return true;

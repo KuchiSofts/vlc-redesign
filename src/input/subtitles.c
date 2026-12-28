@@ -128,8 +128,9 @@ static int slave_strcmp( const void *a, const void *b )
     const input_item_slave_t *p_slave0 = *((const input_item_slave_t **) a);
     const input_item_slave_t *p_slave1 = *((const input_item_slave_t **) b);
 
+    /* The dropped ones last: "equal to all" is no order */
     if( p_slave0 == NULL || p_slave1 == NULL )
-        return 0;
+        return ( p_slave0 == NULL ) - ( p_slave1 == NULL );
 
     /* We can compare these uris since they come from the file system */
 #ifdef HAVE_STRCOLL

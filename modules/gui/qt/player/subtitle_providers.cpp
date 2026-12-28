@@ -2158,6 +2158,24 @@ void prepareDownload(QObject *context, const Result &result, const Credentials &
     done(download);
 }
 
+namespace {
+// A zip archive: its first entry at the start, or its end record in the last
+// 64 KiB (an empty archive has only that; one with a preamble begins with
+// other bytes), as unzip() reads it
+bool isZip(const QByteArray &data)
+{
+    if (data.startsWith("PK\x03\x04"))
+        return true;
+    const qsizetype from = std::max<qsizetype>(0, data.size() - 65557);
+    for (qsizetype at = data.indexOf("PK\x05\x06", from); at >= 0;
+         at = data.indexOf("PK\x05\x06", at + 1))
+        if (at + 22 <= data.size()
+            && qFromLittleEndian<quint16>(data.constData() + at + 20) == data.size() - at - 22)
+            return true;
+    return false;
+}
+} // namespace
+
 QByteArray subtitleOf(const QByteArray &download, const Result &result, const QString &videoName,
                       int season, int episode, QString *extension, QString *error)
 {
@@ -2178,7 +2196,7 @@ QByteArray subtitleOf(const QByteArray &download, const Result &result, const QS
             return {};
         }
     }
-    else if (data.startsWith("PK\x03\x04"))
+    else if (isZip(data))
     {
         // the subtitle of the archive: the one of the episode, named most
         // like the video, in UTF-8 rather than not when there are two

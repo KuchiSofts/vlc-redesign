@@ -41,26 +41,22 @@
 
 char *vlc_tick_to_str( char *psz_buffer, vlc_tick_t ticks )
 {
-    if( unlikely(ticks < 0) )
-    {
-        vlc_tick_to_str( psz_buffer + 1, -ticks );
-        *psz_buffer = '-';
-        return psz_buffer;
-    }
+    /* The seconds in 64 bits and the sign in the same buffer. As an int, a
+     * far time became a negative number printed as unsigned: with a sign
+     * before it, one byte more than the buffer. And the furthest negative
+     * time has no positive: the function called itself until the stack
+     * ended. */
+    const int64_t secs = SEC_FROM_VLC_TICK(ticks);
+    const uint64_t s = secs < 0 ? -(uint64_t)secs : (uint64_t)secs;
+    const char *sign = ticks < 0 ? "-" : "";
 
-    int i_seconds = SEC_FROM_VLC_TICK(ticks);
-    div_t d;
-
-    d = div( i_seconds, 60 );
-    i_seconds = d.rem;
-    d = div( d.quot, 60 );
-
-    if( d.quot )
-        snprintf( psz_buffer, MSTRTIME_MAX_SIZE, "%u:%02u:%02u",
-                 d.quot, d.rem, i_seconds );
+    if( s >= 3600 )
+        snprintf( psz_buffer, MSTRTIME_MAX_SIZE, "%s%"PRIu64":%02u:%02u",
+                  sign, s / 3600, (unsigned)(s / 60 % 60),
+                  (unsigned)(s % 60) );
     else
-        snprintf( psz_buffer, MSTRTIME_MAX_SIZE, "%02u:%02u",
-                  d.rem, i_seconds );
+        snprintf( psz_buffer, MSTRTIME_MAX_SIZE, "%s%02u:%02u",
+                  sign, (unsigned)(s / 60), (unsigned)(s % 60) );
     return psz_buffer;
 }
 

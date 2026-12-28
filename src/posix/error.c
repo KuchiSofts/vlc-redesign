@@ -36,12 +36,13 @@ static const char *vlc_strerror_l(int errnum, const char *lname)
 
     if (unlikely(loc == (locale_t)0))
     {
-        if (errno == ENOENT) /* fallback to POSIX locale */
-            loc = newlocale(LC_MESSAGES_MASK, "C", (locale_t)0);
+        /* fallback to POSIX locale (whatever errno says: a system language
+         * that is not installed gives ENOENT the first time only, and every
+         * message after it was "unavailable") */
+        loc = newlocale(LC_MESSAGES_MASK, "C", (locale_t)0);
 
         if (unlikely(loc == (locale_t)0))
         {
-            assert(errno != EINVAL && errno != ENOENT);
             errno = saved_errno;
             return "Error message unavailable";
         }

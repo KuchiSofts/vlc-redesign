@@ -103,10 +103,49 @@ What is being worked on, updated as it changes (2026-12-27):
   the character codes (7 of 12 texts came out wrong before, none after). The others were read by a second
   reviewer and are compiled by the CI; on Windows the fix of the time format rests on the handler that the
   start-up code of `vlc.exe` sets for a call the C library refuses (it is there in the x64 and ARM64 builds).
+  That was then run on the Windows x64 build of the CI: a marquee text of `100%`, `%p %H:%M` and
+  `50% off %Q` each played and ended in 4.3 s, where the build before never returned from `100%` (still
+  running after 40 s), and the log shows the window's color profile read (3,144 bytes).
   The other apps, for these fixes: the Samsung TV app has readers of its own and was read for the same faults (a
   character code of 0 stays as text, a color needs its three numbers, it keeps no cookies and has no time
   formats): nothing to fix. The Android app carries VideoLAN's built core (libvlc 3.7.8), which a fix here does
   not reach; its own log filter never used the C library's comparison.
+
+  The second list, the same day (later items of that reading, all in VideoLAN's files). Fixed: the shuffle
+  helper (shuffle with Repeat all, the last unplayed item of a later round chosen by hand: the next draw
+  divided by zero; the review of that fix and random steps with removes found two more: a selection while
+  the whole list is history, and the last item removed while it was next on the way back, which was then
+  given as the next one), the second picture of a filter that gives two (it skipped the filters after),
+  `vlc_rcu_synchronize` (it waits for both generations, and a fence on each side keeps a reader and a
+  waiting writer from missing each other on ARM64), the settings file (a last line with no line break lost
+  its last character; a value with a line break wrote a line of its own; on Windows the file was deleted
+  before the new one replaced it) and `vlc_tick_to_str` (the furthest negative time). How they were
+  checked: the core was built on Linux with the address and undefined-behavior sanitizers, and one program
+  ran each case against that library with VideoLAN's lines and then with the fixed ones. Before: second
+  pictures that missed a filter or passed one twice, `network-caching=1234` read as 123, an injected line in
+  the saved file, a stack that ran out; after: none of them. The shuffle helper ran 8 sizes of 400,000
+  random steps (next, previous, select, remove, add) with its layout checked after each: two faults before,
+  none after, and each new test fails without its fix. For the RCU a reader is held between its two steps
+  while two waits pass: the second wait returned while the reader still held the data 5 times of 5 before,
+  never after. VideoLAN's own 30 core tests pass on the fixed library, and the shuffle helper's tests, with
+  the new cases, now run with our unit tests. The Windows rename was tried first outside VLC, with both C
+  libraries of our builds: a rename over an existing file fails with EEXIST in each, the one-step
+  replacement works when nobody holds the file and is refused when any program does, even one that shares
+  it for delete. So a held file is still removed first, as before (on Windows 11 that works with such a
+  holder), and a failure of both is reported.
+  Three more came later that day: the random generator's key was never read on Linux and macOS (the loop
+  that reads it started with a condition that was false; VideoLAN's 3.0 branch reads it), and on Linux a
+  write to a closed pipe reported "try again" and, with a system language that is not installed, every
+  error message after the first was "unavailable".
+  Against the same library: two processes held at one clock time got the same 16 bytes before and different
+  ones after; the write gave EAGAIN before and EPIPE after; three messages read "Permission denied", then
+  twice "unavailable" before, three times "Permission denied" after.
+  Left to VideoLAN: "Next" pressed in shuffle while the player is stopped passes over one song per press (the
+  player's notice and the playlist both step the shuffle; a fix changes who does, in three places), the
+  cases that need memory to run out or a caller that does not exist, a decoder that reports a visible size
+  larger than its picture, and a test of theirs that fails on a loaded machine. These fixes are desktop only
+  for the same reason as the first list: the Android app carries VideoLAN's built core, which a fix here does
+  not reach, and the Samsung app has its own shuffle, settings and filters.
 
   Counted on 2026-12-28: the desktop's 550 features and options (259 features, 291 options of Settings)
   were looked for in the code of each app, one row each with the line that shows it (the tables are kept

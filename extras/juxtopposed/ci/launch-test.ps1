@@ -475,5 +475,28 @@ foreach ($name in 'interface', 'interface-child', 'slow-driver', 'videos', 'vide
     else { Note "ok: no model of the library outlives it in the $name run" }
 }
 
+# 6. The settings file is saved over an existing one: vlc_rename's replacement
+# of a file that is there, with the C library of this package (msvcrt on x64,
+# UCRT on ARM64). With --reset-config VLC writes the file at start. A line put
+# in it must be gone after the second run, and no temporary file left beside
+# it. Last, as it resets the settings of the test's copy
+if (-not $installed) {
+    $rc = Join-Path $VlcDir 'portable\vlcrc'
+    $marked = $false
+    foreach ($run in 'settings-new', 'settings-over') {
+        if ($run -eq 'settings-over' -and (Test-Path $rc)) { Add-Content $rc '# launch-test line'; $marked = $true }
+        $process = Start-Vlc $run @('-I', 'dummy', '--dummy-quiet', '--reset-config', 'vlc://quit')
+        Wait-Exit $process 60 "VLC ($run)" $run
+    }
+    $text = if (Test-Path $rc) { [IO.File]::ReadAllText($rc) } else { '' }
+    # (not -Filter 'vlcrc.*': that one matches the file "vlcrc" itself)
+    $left = @(Get-ChildItem (Split-Path $rc) | Where-Object { $_.Name -like 'vlcrc.?*' })
+    if (-not $marked) { Fail 'the first start wrote no settings file' }
+    elseif ($text.Length -lt 1000) { Fail 'the settings file is missing or short after a save over it' }
+    elseif ($text.Contains('# launch-test line')) { Fail 'the settings file was not replaced by the save' }
+    elseif ($left.Count) { Fail "a temporary settings file was left: $($left[0].Name)" }
+    else { Note "ok: the settings file is saved over an existing one ($([math]::Round($text.Length / 1KB)) KB)" }
+}
+
 Note "failures: $failures"
 exit $failures

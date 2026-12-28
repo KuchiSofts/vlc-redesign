@@ -357,7 +357,7 @@ TracksPage {
                 Navigation.rightItem: resetC
 
                 Component.onCompleted: {
-                    value = Player.subtitleFPS * 10
+                    value = Math.round(Player.subtitleFPS * 10)
 
                     update = true
                 }
@@ -372,10 +372,10 @@ TracksPage {
                 Connections {
                     target: Player
 
-                    function onSecondarySubtitleDelayChanged() {
+                    function onSubtitleFPSChanged() {
                         spinBoxC.update = false
 
-                        value = Player.subtitleFPS / 10
+                        spinBoxC.value = Math.round(Player.subtitleFPS * 10)
 
                         spinBoxC.update = true
                     }

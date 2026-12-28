@@ -76,7 +76,8 @@ What is being worked on, updated as it changes (2026-12-27):
   the video is larger than the screen (VideoLAN's new code, with the redesign's two changes kept: the
   setting is read at each video, and a size difference below zero counts as zero where VideoLAN asserts),
   a DVD-Audio demuxer by name, a test of the list of player controls (added to `buildsystem/rules.am`,
-  where the redesign keeps the interface's build lists) and meson files. Merged as read, compiled by CI.
+  where the redesign keeps the interface's build lists) and meson files. Merged as read. CI compiles all of
+  it but the new test program, which only `make check` builds.
   Judged and built: #415, the start page as a pinned folder or playlist (a small extension of the existing list
   with the existing pins, no new text to translate, a pin that was removed falls back to Home; the setting is a
   text now, a page's number or the pin's key, and the Settings model lists the pins so its own check takes them;
@@ -131,9 +132,10 @@ What is being worked on, updated as it changes (2026-12-27):
   the saved file, a stack that ran out; after: none of them. The shuffle helper ran 8 sizes of 400,000
   random steps (next, previous, select, remove, add) with its indexes checked after each: two faults before;
   after, no crash and no fault of these two kinds, and each new test fails without its fix. Three steps in
-  VideoLAN's unchanged functions still leave "next" outside the range the file's own comment gives (Previous
-  on a list that has played nothing, and a removal of the current item after going back); none of them
-  crashes, and they are left to VideoLAN. For the RCU a reader is held between its two steps
+  VideoLAN's unchanged functions still leave "next" outside the range the file's own comment gives (with
+  Repeat all, Previous on a list that has played nothing; a removal of the current item after going back;
+  Previous after Repeat all was turned off in a later round); none of them crashes, and they are left to
+  VideoLAN. For the RCU a reader is held between its two steps
   while two waits pass: the second wait returned while the reader still held the data 5 times of 5 before,
   never after. VideoLAN's own 30 core tests pass on the fixed library, and the shuffle helper's tests, with
   the new cases, now run with our unit tests. The Windows rename was tried first outside VLC, with both C
@@ -141,8 +143,12 @@ What is being worked on, updated as it changes (2026-12-27):
   replacement works when nobody holds the file and is refused when any program does, even one that shares
   it for delete. So a held file is still removed first, as before (on Windows 11 that works with such a
   holder), and a failure of both is reported. The removal is tried only when Windows answers "access
-  denied" (error 5, the settings file is held): with the temporary file held instead it answers 32, and the
-  settings file is then left in place (a review found that it was removed there, as in VideoLAN's code).
+  denied" (error 5, its answer when the settings file is held): with the temporary file held instead it
+  answers 32, nothing more is tried and the settings file is not touched. A review found that it was
+  removed there, as in VideoLAN's code: on the build before this change, a program that held the temporary
+  file during a save cost the settings file 5 times of 5. The replacement may copy, as the C library's
+  rename does: without that a destination on another drive is refused (error 17), measured between two
+  drives.
   Three more came later that day: the random generator's key was never read on Linux and macOS (the loop
   that reads it started with a condition that was false; VideoLAN's 3.0 branch reads it), and on Linux a
   write to a closed pipe reported "try again" and, with a system language that is not installed, every

@@ -228,7 +228,7 @@ MainViewLoader {
                     if (model.id !== undefined) {
                         MediaLib.addAndPlay(model.id)
                         if (model.isVideo)
-                            MainCtx.requestShowPlayerView()
+                            MainCtx.playerView = true
                     }
                 }
 

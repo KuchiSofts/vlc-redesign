@@ -86,8 +86,9 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - Found while VLC's core was read line by line beside a rewrite of it, in VideoLAN's own files and fixed here in a
   few lines each: the list above, the big-endian 15-bit BGR format (`BB15` was named as the little-endian one), an
   attachment held before the one it replaces is released (`vlc_ancillary_array_Insert`), a file read in pieces on
-  Windows continues at the right place (the two halves of the offset were swapped), and a file that gets shorter
-  while it is read ends the reading (it went round forever).
+  Windows continues at the right place (the two halves of the offset were swapped), a file that gets shorter
+  while it is read ends the reading (it went round forever), and two small texts are freed (a tag's name when
+  metadata is merged, the file's path at every save of its tags).
 - The logo's color: Windows draws a thumbnail's small icon from `vlc.exe` unless the file type names one
   (`TypeOverlay`, written per user by `vlc-redesign-update.exe --icons`; the app runs it once per version, since an
   update inside the app runs no Setup). In the app, `BannerCone` takes the drawing (`svg`), the classic dialogs take

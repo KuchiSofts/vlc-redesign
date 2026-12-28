@@ -330,6 +330,7 @@ matched:;
         if (vlc_clone(&sap_addr->thread, RunThread, sap_addr))
         {
             msg_Err(obj, "unable to spawn SAP announce thread");
+            vlc_list_remove(&sap_addr->node);
             AddressDestroy(sap_addr);
             free(session->data);
             free(session);

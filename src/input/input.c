@@ -2519,11 +2519,20 @@ static bool Control( input_thread_t *p_input,
 
             int i_title = demux_GetTitle( p_demux );
             int i_seekpoint = demux_GetSeekpoint( p_demux );
+            if( i_title < 0 || i_title >= priv->master->i_title )
+                break;
 
             if( i_type == INPUT_CONTROL_SET_SEEKPOINT_PREV )
             {
-                vlc_tick_t i_seekpoint_time = priv->master->title[i_title]->seekpoint[i_seekpoint]->i_time_offset;
-                vlc_tick_t i_input_time = var_GetInteger( p_input, "time" );
+                const input_title_t *p_current = priv->master->title[i_title];
+                /* (a title may have no chapters) */
+                if( i_seekpoint < 0 || i_seekpoint >= p_current->i_seekpoint )
+                    break;
+
+                vlc_tick_t i_seekpoint_time = p_current->seekpoint[i_seekpoint]->i_time_offset;
+                vlc_tick_t i_input_time;
+                if( demux_Control( p_demux, DEMUX_GET_TIME, &i_input_time ) )
+                    i_input_time = -1;
                 if( i_seekpoint_time >= 0 && i_input_time >= 0 )
                 {
                     if( i_input_time < i_seekpoint_time + VLC_TICK_FROM_SEC(3) )

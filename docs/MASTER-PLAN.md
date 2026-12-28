@@ -273,6 +273,28 @@ What is being worked on, updated as it changes (2026-12-27):
   VideoLAN's, the summary of a subtitle search, that reads the media's name as HTML (formatting only, nothing is
   fetched). On Android an item's name and the saved logins belong to VideoLAN's built core.
 
+  Eleven more from the same contributor that evening (#430 to #440), handled the same way: saved as text, each
+  read line by line and by a second reader for safety (all eleven clean), none merged as it came, all written
+  again here. Each has a test that fails on the code before: the durations of the lists (5 checks: "0 sec" and
+  "00:00" from 59:59.5 to the hour, and a subtraction that added), a color's text (27 texts, 8 wrong before),
+  the theme editor (4), a redirect with a page over the limit (4 of the client's 233), a logo kept past its
+  month (5 of the Live TV service's about 3,030), a guide cell whose start moved, a name that does not decode
+  (the test also looks through every QML file for a bare `decodeURIComponent()` and names `TopBar.qml` before).
+  The subtitle services' test has 570 checks; the old ad remover and zip test were not reachable from it, so
+  those have no number before. The Subtitle Speed box (#435) has no test: VideoLAN's QML, no harness here; its
+  file parses. Not tried in the running program yet: the box, the guide cell and the theme editor.
+  The second reading changed three of the versions written here: an ad is taken out only as a subtitle of its
+  own (a file whose line ends do not tell its subtitles apart was one block, and one ad emptied it), Addic7ed is
+  asked once for a language and gives what it has after a minute (its answer comes after the last language, and
+  a search waits 90 s), and a block is added to a theme only when the later one sets that same property.
+  The same faults on the other apps, by reading their code: the two-language limit, the three-block floor of
+  the ad remover and the zip test by its first bytes were in the Android app and in the Samsung TV app too, and
+  are fixed in each app's branch with tests (Samsung: its 32 test files pass). An Android archive with other
+  bytes before its first file is refused with an error, not unpacked: its reader takes files in order. The
+  others are the desktop's own (its HTTP client with curl, its QML, its theme editor, the Live TV service's
+  logo cache). 📋 The color of #440 is in VideoLAN's core: the Android app's built core (3.7.8) reads
+  `rgb(256,0,0)` as before.
+
   Counted on 2026-12-28: the desktop's 550 features and options (259 features, 291 options of Settings)
   were looked for in the code of each app, one row each with the line that shows it (the tables are kept
   with the tests, not here). Android phone and tablet: of the features 85 are there, 96 in part, 49

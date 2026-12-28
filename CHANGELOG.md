@@ -87,6 +87,28 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Error messages stay readable when the system language is not installed** (Linux): after the first
   one, each said "Error message unavailable".
 - **Tab no longer stops on the empty list of an empty page:** after **Browse** it goes on to the next control.
+- **Online subtitles: Addic7ed is searched in every chosen language** (#430): only the first two were asked.
+- **Online subtitles: the ad at the start of a short subtitle is taken out** (#432): a subtitle of one or two
+  lines kept the line its service adds.
+- **Online subtitles: a download that is an empty zip archive, or one with other bytes before its first file**
+  (#433), is unpacked or refused with an error. It was saved as the subtitle.
+- **Online requests follow a redirect that comes with a large page** (Linux, macOS; #431): a subtitle search or
+  an update check sent on that way stopped at the redirect. Windows already followed.
+- **Live TV: a channel logo whose server is gone is asked for once an hour** (#434): a logo kept for more than
+  a month was asked for again at every row shown, and each row waited for the server.
+- **Live TV guide: a show whose start time moved is drawn at its new time** (#437): between two others it kept
+  its old place, and its old time under the click and the reminder.
+- **The Subtitle Speed box shows the speed** (#435): a speed set elsewhere (a series' saved timing) never
+  reached it, and after the delay of a second subtitle changed the box and its Reset set nothing.
+- **The folder beside a file's name follows the file** (#436): a folder or file whose name does not decode (bytes
+  of an old code page, a lone `%`) left the folder of the file before in the player's top bar and the small
+  player, and the series of a subtitle's saved timing.
+- **A duration just under an hour is no longer "00:00"** (#438): from 59:59.5 to the hour the lists showed
+  `00:00` and "0 sec".
+- **Theme editor: a color edited for dark or light takes effect in a theme that writes its shared block last**
+  (#439): the edit went into a block the theme does not read.
+- **A subtitle's color with a part over 255** (#440): `rgb(256,0,0)` was black and `rgba(0,0,0,256)` could not
+  be seen. A part out of range is the nearest one in range, as in CSS.
 - **A window closed maximized or in fullscreen keeps the size it had before** (Windows): closed that way twice in
   a row, it came back as large as the screen. A size kept that way is put right at the next start.
 - **A window started in fullscreen keeps its frame** (Windows): leaving fullscreen (F11) after such a start cut
@@ -139,6 +161,16 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   byte-order-mark cases. Two were
   taken in part: #426 without the change that showed a login whose password holds a `?`, and without hiding in
   the names of files; #429 without its folder names, which matched no copy of the project.
+- Eleven more from the same contributor (#430 to #440), handled the same way: read for safety (all clean),
+  written again here, each with a test that fails on the code before. New tests: the durations of the lists
+  (`duration-format.cpp`), a color's text (`test_src_misc_html_color`, also in the unit tests), the theme
+  editor's edits, a redirect with a page over the limit, a logo kept past its month, a guide cell that moves,
+  a name that does not decode (and a look through every QML file for a bare `decodeURIComponent()`). Taken
+  differently from the patch: #432 takes out a block only when it is one subtitle (a file whose line ends do
+  not tell its subtitles apart lost everything to one ad); #430 asks once for a language and gives what it has
+  after a minute; #439 adds a block only when the later one sets that same property; #440 brings a part into
+  range and does not refuse `rgb(255, 255, 0)` for its spaces. Beside #438: one duration less another gave
+  their sum (VideoLAN's `VLCDuration::operator-`, not called today).
 - `qml-plaintext-check.py` reads a JavaScript `text: { … }` block, an expression written on several lines (also
   behind a comment), a `text:` behind another property on its line and a template string, knows more names
   (`value`, `version`, `author`, `status`, `folder`, `error`, `message`, `detail`, `note`, and a name that ends in

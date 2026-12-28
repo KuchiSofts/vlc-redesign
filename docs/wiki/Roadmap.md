@@ -50,6 +50,10 @@ Updated as the work moves (last: 2026-12-28, 0.9.20 in progress; 0.9.19 publishe
 - ✅ Seven reports with patches from a contributor (#423 to #429), written again here with tests: saved logins
   kept when a line of their file is damaged (Linux, macOS), names from outside drawn as plain text everywhere,
   Sign Out of Live TV forgets a login typed inside the address, and small fixes beside them
+- ✅ Eleven more from the same contributor (#430 to #440), written again here with tests: online subtitles
+  (Addic7ed in every chosen language, the ad of a short subtitle, odd zip downloads; on Android and the Samsung
+  TV app too), Live TV (a logo whose server is gone, a guide cell whose start moved), the Subtitle Speed box,
+  durations just under an hour, a theme color edited for one scheme, and small fixes beside them
 - ✅ The start page can be a folder or a playlist pinned to the sidebar (#415)
 - 📋 Android: casting to DLNA TVs, as the desktop does (#364: the phone and the tablet find Chromecast devices
   only, so a TV without Chromecast is not listed)

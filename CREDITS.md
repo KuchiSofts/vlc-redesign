@@ -119,7 +119,12 @@ Thank you to everyone who tested, reported and translated:
     ([#426](https://github.com/KuchiSofts/vlc-redesign/pull/426)), Sign Out of Live TV forgetting a login typed inside the address
     ([#427](https://github.com/KuchiSofts/vlc-redesign/pull/427)), a Live TV playlist that starts with a byte-order mark
     ([#428](https://github.com/KuchiSofts/vlc-redesign/pull/428)) and the release tools on a checkout with CRLF line ends
-    ([#429](https://github.com/KuchiSofts/vlc-redesign/pull/429)).
+    ([#429](https://github.com/KuchiSofts/vlc-redesign/pull/429)). Then eleven more, the same way: Addic7ed in every chosen language ([#430](https://github.com/KuchiSofts/vlc-redesign/pull/430)), a redirect with a
+    large page ([#431](https://github.com/KuchiSofts/vlc-redesign/pull/431)), the ad of a short subtitle ([#432](https://github.com/KuchiSofts/vlc-redesign/pull/432)), zip downloads known by their end
+    ([#433](https://github.com/KuchiSofts/vlc-redesign/pull/433)), a channel logo whose server is gone ([#434](https://github.com/KuchiSofts/vlc-redesign/pull/434)), the Subtitle Speed box ([#435](https://github.com/KuchiSofts/vlc-redesign/pull/435)),
+    names that do not decode ([#436](https://github.com/KuchiSofts/vlc-redesign/pull/436)), a guide cell whose start moved ([#437](https://github.com/KuchiSofts/vlc-redesign/pull/437)), durations just
+    under an hour ([#438](https://github.com/KuchiSofts/vlc-redesign/pull/438)), a theme color edited for one scheme ([#439](https://github.com/KuchiSofts/vlc-redesign/pull/439)) and a color's part
+    over 255 ([#440](https://github.com/KuchiSofts/vlc-redesign/pull/440)).
 - **Ideas:**
   - [@muhammadali-og](https://github.com/muhammadali-og): buttons that show what is open, and Ctrl + wheel for
     the subtitle size ([#10](https://github.com/KuchiSofts/vlc-redesign/issues/10)).

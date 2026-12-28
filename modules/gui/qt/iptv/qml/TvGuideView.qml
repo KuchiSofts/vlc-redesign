@@ -445,9 +445,10 @@ FocusScope {
                 for (let i = 0; i < kept; ++i) {
                     const cell = cellOf(wanted[at + i])
                     const old = shown.get(i)
-                    if (old.stop !== cell.stop || old.title !== cell.title || old.subtitle !== cell.subtitle
-                            || old.category !== cell.category || old.episode !== cell.episode
-                            || old.hasDescription !== cell.hasDescription || old.archived !== cell.archived)
+                    if (old.start !== cell.start || old.stop !== cell.stop || old.title !== cell.title
+                            || old.subtitle !== cell.subtitle || old.category !== cell.category
+                            || old.episode !== cell.episode || old.hasDescription !== cell.hasDescription
+                            || old.archived !== cell.archived)
                         shown.set(i, cell)
                 }
                 for (let i = 0; i < at; ++i)

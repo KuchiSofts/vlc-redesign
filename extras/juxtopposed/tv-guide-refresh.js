@@ -31,7 +31,7 @@ const row = {
 
 // Exercise the row's callbacks without starting the guide or its workers.
 row.row = row
-const methods = ["load", "reload"].map(name => {
+const methods = ["load", "reload", "refreshShown", "cellOf"].map(name => {
     // (its parameters too: reload(keep))
     const match = qml.match(new RegExp(`^ {12}(function ${name}\\([^)]*\\) \\{[\\s\\S]*?^ {12}\\})\\r?$`, "m"))
     assert.ok(match, `TV guide row method ${name} is missing`)
@@ -65,6 +65,38 @@ row.reload(true)
 assert.equal(cleared, 0, "reload(true) kept the cells")
 row.reload(false)
 assert.equal(cleared, 1, "reload(false) emptied the row")
+
+// A kept programme whose start time alone moved is drawn at its new time.
+const makeShown = () => {
+    const items = []
+    return {
+        get count() { return items.length },
+        get(i) { return items[i] },
+        set(i, value) { items[i] = value },
+        insert(i, value) { items.splice(i, 0, value) },
+        append(value) { items.push(value) },
+        remove(i) { items.splice(i, 1) },
+        clear() { items.length = 0 },
+        get items() { return items }
+    }
+}
+const shown = makeShown()
+row.shown = shown
+row.root.lastBlock = 0
+row.programmes = [
+    { start: 100, stop: 200, title: "A" },
+    { start: 300, stop: 400, title: "News" },
+    { start: 500, stop: 600, title: "C" }
+]
+row.refreshShown()
+assert.deepEqual(shown.items.map(cell => cell.start), [100, 300, 500])
+row.programmes = [
+    { start: 100, stop: 200, title: "A" },
+    { start: 350, stop: 400, title: "News" },
+    { start: 500, stop: 600, title: "C" }
+]
+row.refreshShown()
+assert.deepEqual(shown.items.map(cell => [cell.start, cell.stop]), [[100, 200], [350, 400], [500, 600]])
 
 // A repeating Timer of 0 ms never fires (the shows never reached the rows): none in the guide.
 // (its properties: the lines before its handler or its end)

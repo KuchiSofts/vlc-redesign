@@ -482,14 +482,17 @@ foreach ($name in 'interface', 'interface-child', 'slow-driver', 'videos', 'vide
 # it. Last, as it resets the settings of the test's copy
 if (-not $installed) {
     $rc = Join-Path $VlcDir 'portable\vlcrc'
+    $marked = $false
     foreach ($run in 'settings-new', 'settings-over') {
-        if ($run -eq 'settings-over' -and (Test-Path $rc)) { Add-Content $rc '# launch-test line' }
+        if ($run -eq 'settings-over' -and (Test-Path $rc)) { Add-Content $rc '# launch-test line'; $marked = $true }
         $process = Start-Vlc $run @('-I', 'dummy', '--dummy-quiet', '--reset-config', 'vlc://quit')
         Wait-Exit $process 60 "VLC ($run)" $run
     }
     $text = if (Test-Path $rc) { [IO.File]::ReadAllText($rc) } else { '' }
-    $left = @(Get-ChildItem (Split-Path $rc) -Filter 'vlcrc.*')
-    if ($text.Length -lt 1000) { Fail 'the settings file is missing or short after a save over it' }
+    # (not -Filter 'vlcrc.*': that one matches the file "vlcrc" itself)
+    $left = @(Get-ChildItem (Split-Path $rc) | Where-Object { $_.Name -like 'vlcrc.?*' })
+    if (-not $marked) { Fail 'the first start wrote no settings file' }
+    elseif ($text.Length -lt 1000) { Fail 'the settings file is missing or short after a save over it' }
     elseif ($text.Contains('# launch-test line')) { Fail 'the settings file was not replaced by the save' }
     elseif ($left.Count) { Fail "a temporary settings file was left: $($left[0].Name)" }
     else { Note "ok: the settings file is saved over an existing one ($([math]::Round($text.Length / 1KB)) KB)" }

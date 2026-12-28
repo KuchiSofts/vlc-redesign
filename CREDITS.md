@@ -112,6 +112,14 @@ Thank you to everyone who tested, reported and translated:
     the words of the TV guide's reminder mark ([#334](https://github.com/KuchiSofts/vlc-redesign/pull/334)) and the
     Flatpak on the wiki's Linux pages ([#331](https://github.com/KuchiSofts/vlc-redesign/pull/331)), and the plugin cache
     made on Windows when an antivirus slows the plugins down ([#346](https://github.com/KuchiSofts/vlc-redesign/pull/346)).
+  - [@Adolanium](https://github.com/Adolanium): seven reports with patches for 0.9.20, written again here with
+    their tests: saved logins kept when a line of their file is damaged ([#423](https://github.com/KuchiSofts/vlc-redesign/pull/423)), the player
+    view opened without a page that is gone ([#424](https://github.com/KuchiSofts/vlc-redesign/pull/424)), names from outside drawn as plain text
+    ([#425](https://github.com/KuchiSofts/vlc-redesign/pull/425)), the name of a web address with an `@` in its query or a secret in its last part
+    ([#426](https://github.com/KuchiSofts/vlc-redesign/pull/426)), Sign Out of Live TV forgetting a login typed inside the address
+    ([#427](https://github.com/KuchiSofts/vlc-redesign/pull/427)), a Live TV playlist that starts with a byte-order mark
+    ([#428](https://github.com/KuchiSofts/vlc-redesign/pull/428)) and the release tools on a checkout with CRLF line ends
+    ([#429](https://github.com/KuchiSofts/vlc-redesign/pull/429)).
 - **Ideas:**
   - [@muhammadali-og](https://github.com/muhammadali-og): buttons that show what is open, and Ctrl + wheel for
     the subtitle size ([#10](https://github.com/KuchiSofts/vlc-redesign/issues/10)).

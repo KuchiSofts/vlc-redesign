@@ -234,6 +234,25 @@ What is being worked on, updated as it changes (2026-12-27):
   larger than its picture, and a test of theirs that fails on a loaded machine. These fixes are desktop only
   for the same reason as the first list: the Android app carries VideoLAN's built core, which a fix here does
   not reach, and the Samsung app has its own shuffle, settings and filters.
+  Seven pull requests from one contributor the same day (#423 to #429). Each was saved as text and read line by
+  line, with a second reading for safety, before anything of it was built; none was merged as it came. Four
+  read clean (#423, #424, #427, #428) and three had a line that would have done harm: #425 made the plain-text
+  check pass over a `text:` whose expression starts on the next line, #426 dropped the rule that keeps a login
+  out of an item's name when its password holds a `?` (the name is the window's title) and hid named secrets in
+  the names of plain files too ("The Secret: ..." lost its end), and #429 pointed the release check at folder
+  names that exist nowhere, so two checks would have been passed over without a word. All seven were written
+  again here with tests of our own, those three without the harmful line. What was measured: the keystore test
+  and the name test fail on the code before and pass after (15 names, 4 wrong before); the Live TV service
+  passes 2,984 checks, six of them new and failing before; the wider plain-text check reports 43 texts on the
+  code before and none after; `render.py --check` on CRLF copies read "Out of date" before and "Up to date"
+  after.
+  The same faults on the other apps, by reading their code: a playlist that starts with a byte-order mark is
+  read right on Android and on the Samsung TV already. 📋 Sign Out of a Live TV account leaves a login typed
+  inside the address on both, as the desktop did. 📋 The Samsung app makes a name from an address itself: a
+  secret named in the last part stays in it, and a login whose password holds a `?` shows its start. The
+  Samsung app writes no outside text as HTML (its own icons and bars only). 📋 The Android app has one line of
+  VideoLAN's, the summary of a subtitle search, that reads the media's name as HTML (formatting only, nothing is
+  fetched). On Android an item's name and the saved logins belong to VideoLAN's built core.
 
   Counted on 2026-12-28: the desktop's 550 features and options (259 features, 291 options of Settings)
   were looked for in the code of each app, one row each with the line that shows it (the tables are kept

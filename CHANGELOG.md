@@ -51,6 +51,16 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   after every jump it came about 30 ms after the picture at 1.5x and 20 ms at 2x, and up to 34 ms after a change
   of speed. VLC 4's time-stretch filter dated its sound by the newest it had taken in, two blocks after the
   sound it gave out. A jump no longer plays what the filter kept from before it.
+- **Saved logins are kept when a line of their file is damaged** (Linux, macOS; #423): one line that did not
+  read emptied or removed the file with every login in it, and a search for a login was enough. The line is passed
+  over, as on Windows since 0.9.16.
+- **Home: playing a card leaves no dead step in Back** (#424): a card opened by a double click or Enter added a
+  page that no longer exists to the history. The play button of a video card and a double tap on a row of the
+  queue open the player again.
+- **Live TV: a server's playlist that starts with a byte-order mark** (Tvheadend, Channels DVR; #428) no longer
+  gets one channel too many.
+- **A web address with an `@` in its query keeps its host as its name** (#426): `http://example.com?x@y` was
+  named `y`.
 - **About shows its version line again on Windows** ("Version … · based on VLC …"): it was empty since 0.9.8.
 - **The step shown for a run of jumps is kept within the media it is pressed in:** when the first press came right
   as a media opened, before the player knew its time, the next one could show "+20 s" with 10 seconds left, or
@@ -90,6 +100,13 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Security
 
+- **Names and messages from outside are drawn as plain text everywhere** (#425): 43 texts could draw a crafted
+  name as HTML and fetch a picture from an address in it. Among them the folder in the player's top bar and in
+  the queue, a playlist's properties, the version and notes of an update, an extension's author, and error lines.
+- **Live TV: Sign Out forgets a login typed inside the server's address** (`http://name:password@host`; #427), in
+  the source and in the keystore. It forgot the password and the key and left that one.
+- **A secret named in the last part of a web address stays out of the window's title** and of a subtitle search
+  (`http://host/live/password=…`; #426), as it already did for an RTSP address.
 - **The log leaves logins out in every system language** (Linux): with a system language such as Turkish or
   Azerbaijani, a name written with a capital I (`COOKIE:`, `AUTHORIZATION:`, `X-API-Key:`) kept its value in the
   log, and so did a Live TV address whose folder came in capitals (`/LIVE/…`). A log saved there by 0.9.19 or
@@ -104,6 +121,16 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Technical
 
+- The reports #423 to #429 came from [@Adolanium](https://github.com/Adolanium) with patches. Each was read for
+  safety, then written again here with its own test: the keystore module's test with lines that do not read, the
+  new `test_src_input_name_from_uri` (15 names), the Live TV service's Sign Out and byte-order-mark cases. Two were
+  taken in part: #426 without the change that showed a login whose password holds a `?`, and without hiding in
+  the names of files; #429 without its folder names, which matched no copy of the project.
+- `qml-plaintext-check.py` reads a JavaScript `text: { … }` block, knows more names (`value`, `version`,
+  `author`, `status`, `folder`, `error`, and a name that ends in one), and tests itself at every run.
+- The release tools (#429): `platforms/render.py --check` no longer reads "Out of date" on a checkout with CRLF
+  line ends; `release-check.py` finds the folders beside the clone from a worktree too, lists a check it could
+  not make, and fails a release for it.
 - Found while VLC's core was read line by line beside a rewrite of it, in VideoLAN's own files and fixed here in a
   few lines each: the list above, the big-endian 15-bit BGR format (`BB15` was taken for the little-endian one), an
   attachment held before the one it replaces is released (`vlc_ancillary_array_Insert`), a file read in pieces on

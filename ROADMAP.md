@@ -53,6 +53,9 @@ Updated as the work moves (last: 2026-12-28, 0.9.20 in progress; 0.9.19 publishe
 - ✅ VLC's core, the second list (2026-12-28): shuffle with Repeat all no longer ends VLC, the settings file is
   replaced in one step (Windows), random numbers that could be guessed (Linux, macOS), and small fixes beside
   them
+- ✅ Seven reports with patches from a contributor (#423 to #429), written again here with tests: saved logins
+  kept when a line of their file is damaged (Linux, macOS), names from outside drawn as plain text everywhere,
+  Sign Out of Live TV forgets a login typed inside the address, and small fixes beside them
 - ✅ The start page can be a folder or a playlist pinned to the sidebar (#415)
 - 📋 Android: casting to DLNA TVs, as the desktop does (#364: the phone and the tablet find Chromecast devices
   only, so a TV without Chromecast is not listed)

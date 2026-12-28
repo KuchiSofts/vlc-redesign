@@ -336,8 +336,13 @@ bool usesOwnGuides(const SourceConfig& s)
 }
 
 // A playlist naming this guide (the one of its server, written next to it)
-QByteArray m3uNamingGuide(const QByteArray& m3u, const QString& guideUrl)
+QByteArray m3uNamingGuide(QByteArray m3u, const QString& guideUrl)
 {
+    // (some servers start theirs with a byte-order mark: the header behind it
+    // was not seen, a second one went above it, and the first came out as a
+    // channel)
+    if (m3u.startsWith("\xEF\xBB\xBF"))
+        m3u.remove(0, 3);
     const qsizetype end = m3u.indexOf('\n');
     const QByteArray first = (end < 0 ? m3u : m3u.left(end)).trimmed();
     const QByteArray header = "#EXTM3U url-tvg=\"" + guideUrl.toUtf8() + "\"";
@@ -3393,6 +3398,8 @@ QJsonObject Service::request(const QJsonObject& r)
                 SourceConfig forgotten = *s;
                 forgotten.password.clear();
                 forgotten.key.clear();
+                // (a login typed inside the address is a password too)
+                forgotten.server = withoutLogin(forgotten.server);
                 guard.unlock();
                 const bool stored = m_host.storeSecret(id, secretsOf(forgotten)) == Host::Stored::Yes;
                 guard.lock();
@@ -3404,6 +3411,7 @@ QJsonObject Service::request(const QJsonObject& r)
             }
             s->password.clear();
             s->key.clear();
+            s->server = withoutLogin(s->server);
             s->enabled = false;
             m_sessions.remove(id);
             saveConfig();

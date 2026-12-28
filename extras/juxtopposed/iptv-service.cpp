@@ -1380,6 +1380,7 @@ void testNeverNowhere(const QString& dir)
     host.refusesStores = true;
     CHECK(tv.ask(opOf("signOut", "j1")).contains(QLatin1String("error")));
     CHECK(source(tv, "j1").value(QLatin1String("password")).toString() == QStringLiteral("p1"));
+    CHECK(source(tv, "j1").value(QLatin1String("server")).toString() == QStringLiteral("http://gate:g1@tv.example"));
     CHECK(tv.status(QStringLiteral("j1")).value(QLatin1String("enabled")).toBool());
     host.refusesStores = false;
     CHECK(!tv.ask(opOf("signOut", "j1")).contains(QLatin1String("error")));
@@ -1387,6 +1388,44 @@ void testNeverNowhere(const QString& dir)
     CHECK(source(tv, "j1").value(QLatin1String("epg")).toArray().size() == 1);
     CHECK(host.secretOf(QStringLiteral("j1")).value(QLatin1String("password")).toString().isEmpty());
     CHECK(!tv.status(QStringLiteral("j1")).value(QLatin1String("enabled")).toBool());
+    // (and the login typed inside its address, a password as well: gone from
+    // the source, from the keystore and from the file)
+    CHECK(source(tv, "j1").value(QLatin1String("server")).toString() == QStringLiteral("http://tv.example"));
+    CHECK(host.secretOf(QStringLiteral("j1")).value(QLatin1String("server")).toString() == QStringLiteral("http://tv.example"));
+    CHECK(!fileOf(path).contains("g1"));
+}
+
+// A server's playlist that starts with a byte-order mark: its header is the
+// header still (it came out as one more channel, under a second header)
+void testServerListWithMark(const QString& dir)
+{
+    const qint64 now = QDateTime::currentSecsSinceEpoch();
+    const QByteArray list = "#EXTM3U\n#EXTINF:-1 tvg-id=\"a.uk\",A\nhttp://tv.example.com/stream/1\n"
+                            "#EXTINF:-1 tvg-id=\"b.uk\",B\nhttp://tv.example.com/stream/2\n";
+    const QByteArray guide = "<tv><channel id=\"a.uk\"><display-name>A</display-name></channel><programme start=\""
+                             + xmltvTime(now - 3600) + "\" stop=\"" + xmltvTime(now + 3600)
+                             + "\" channel=\"a.uk\"><title>T</title></programme></tv>";
+    for (const char* const kind : { "tvheadend", "channels" })
+        for (const bool marked : { true, false })
+        {
+            FakeHost host;
+            host.onCall = [&](const HttpCall& c) {
+                if (c.url.contains(QLatin1String("/xmltv")))
+                    return HttpReply { 200, guide, {} };
+                return HttpReply { 200, marked ? "\xEF\xBB\xBF" + list : list, {} };
+            };
+            Tv tv(host, dir + u'/' + QLatin1String(kind) + QLatin1String(marked ? "-marked" : ""));
+            const QString id = tv.add({ { QStringLiteral("kind"), QLatin1String(kind) },
+                                        { QStringLiteral("server"), QStringLiteral("http://tv.example.com") } });
+            CHECK(waitFor([&]() { return !tv.channels().isEmpty() && !tv.status(id).value(QLatin1String("busy")).toBool(); }));
+            QStringList names;
+            for (const QJsonValue& v : tv.channels())
+                names << v.toObject().value(QLatin1String("name")).toString();
+            CHECK(names == QStringList({ QStringLiteral("A"), QStringLiteral("B") }));
+            // (the list kept: one header, the one that names the guide)
+            const QByteArray kept = fileOf(tv.sourceDir(id) + QStringLiteral("/playlist.m3u"));
+            CHECK(kept.startsWith("#EXTM3U url-tvg=\"") && kept.count("#EXTM3U") == 1 && !kept.contains("\xEF\xBB\xBF"));
+        }
 }
 
 // Signed out, a source turned on again shows nothing of before until it has
@@ -2836,6 +2875,7 @@ int main(int argc, char** argv)
     testFilmsAlone(root + QStringLiteral("/films"));
     testAnotherAccount(root + QStringLiteral("/another"));
     testWrongAnswers(root + QStringLiteral("/wrong"), fixtures);
+    testServerListWithMark(root + QStringLiteral("/listmark"));
     testHdhrGuideRefreshed(root + QStringLiteral("/hdhr"), fixtures);
     testAutoGuideRemovedMeanwhile(root + QStringLiteral("/autoguide"));
     testAutoGuideAgain(root + QStringLiteral("/autoagain"));

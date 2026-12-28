@@ -57,6 +57,11 @@ gcc -std=gnu11 -O1 -Wall -Wextra $san extras/juxtopposed/log-secrets.c src/misc/
 gcc -std=gnu11 -O1 -Wall -Wextra extras/juxtopposed/log-secrets.c src/misc/log_secrets.c -o "$out/log-secrets-plain"
 "$out/log-secrets-plain"
 
+echo "== shuffle: VideoLAN's own tests of the helper, with the last item of a later round chosen by hand"
+gcc -std=gnu11 -O1 $san -DTEST_RANDOMIZER -D__LIBVLC__ -Iinclude -Isrc/playlist \
+    src/playlist/randomizer.c extras/juxtopposed/randomizer-rand.c -o "$out/randomizer"
+"$out/randomizer"
+
 echo "== the profile, copied once from the one shared with the distribution's VLC (Linux)"
 gcc -std=gnu11 -D_GNU_SOURCE -O1 -Wall -Wextra $san -Iinclude extras/juxtopposed/profile-copy.c -o "$out/profile-copy"
 "$out/profile-copy"

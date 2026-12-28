@@ -445,7 +445,10 @@ randomizer_SelectIndex(struct randomizer *r, size_t index)
                     (index - r->history) * sizeof(selected));
             index = r->history;
         }
-        r->history = (r->history + 1) % r->items.size;
+        /* (not modulo the size: at the last place it came back to 0, "the
+         * whole list is history", with every item already determined, and
+         * the next draw divided by zero) */
+        r->history++;
     }
 
     if (index >= r->head)
@@ -1191,6 +1194,45 @@ test_loop_respect_not_same_before_impossible(void)
 }
 
 static void
+test_select_last_of_cycle(void)
+{
+    /* In a later cycle, the only item not played yet is selected by hand: the
+     * cycle is complete and the next one starts (the history index came
+     * back to 0 there, and the next draw divided by zero). */
+    struct randomizer randomizer;
+    randomizer_Init(&randomizer);
+    randomizer_SetLoop(&randomizer, true);
+
+    #define SIZE 4
+    vlc_playlist_item_t *items[SIZE];
+    ArrayInit(items, SIZE);
+
+    bool ok = randomizer_Add(&randomizer, items, SIZE);
+    assert(ok);
+
+    for (int i = 0; i < SIZE; ++i) /* the first cycle */
+        randomizer_Next(&randomizer);
+    for (int i = 0; i < SIZE - 1; ++i) /* all but one of the second */
+        randomizer_Next(&randomizer);
+
+    randomizer_Select(&randomizer, randomizer.items.data[SIZE - 1]);
+    assert(randomizer.history == SIZE); /* nothing left of the last cycle */
+
+    bool selected[SIZE] = {0};
+    for (int i = 0; i < SIZE; ++i)
+    {
+        assert(randomizer_HasNext(&randomizer));
+        vlc_playlist_item_t *item = randomizer_Next(&randomizer);
+        assert(!selected[item->index]); /* each once in the third cycle */
+        selected[item->index] = true;
+    }
+
+    ArrayDestroy(items, SIZE);
+    randomizer_Destroy(&randomizer);
+    #undef SIZE
+}
+
+static void
 test_has_prev_next_empty(void)
 {
     struct randomizer randomizer;
@@ -1224,6 +1266,7 @@ int main(void)
     test_prev_across_reshuffle_loops();
     test_loop_respect_not_same_before();
     test_loop_respect_not_same_before_impossible();
+    test_select_last_of_cycle();
     test_has_prev_next_empty();
 }
 

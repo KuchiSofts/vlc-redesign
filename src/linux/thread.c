@@ -114,6 +114,11 @@ int vlc_atomic_timedwait(void *addr, unsigned val, vlc_tick_t deadline)
 {
     struct timespec ts;
 
+    /* (a time before 0 is no time for the kernel: EINVAL, which is taken
+     * for a bug below) */
+    if (unlikely(deadline < 0))
+        return ETIMEDOUT;
+
     if (vlc_futex_wait(addr, 0, val, vlc_tick_to_timespec(&ts, deadline)) == 0)
         return 0;
 

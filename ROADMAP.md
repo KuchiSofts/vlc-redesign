@@ -18,7 +18,7 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-28, 0.9.20 in progress; 0.9.19 published, a full release with Android and the Samsung TV app: updates keep the settings and the folder, an icon of your own, many fixes; 0.9.18 published, an update release of the desktop apps: the color of the logo in a theme, on Windows also in the shortcuts and the icons of media files (#397), and a switch for the classic menu bar (#399); Android and the Samsung TV app stay at 0.9.17; 0.9.17 published, a full release: Radio, a page of its own in every app; 0.9.16 published, a full release with Android and the Samsung TV app: logins and tokens stay in the app; the Rust readers in every desktop package (Windows x64 and ARM64, macOS, Linux); VideoLAN's work up to 2026-12-22; 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-29, 0.9.20 in progress; 0.9.19 published, a full release with Android and the Samsung TV app: updates keep the settings and the folder, an icon of your own, many fixes; 0.9.18 published, an update release of the desktop apps: the color of the logo in a theme, on Windows also in the shortcuts and the icons of media files (#397), and a switch for the classic menu bar (#399); Android and the Samsung TV app stay at 0.9.17; 0.9.17 published, a full release: Radio, a page of its own in every app; 0.9.16 published, a full release with Android and the Samsung TV app: logins and tokens stay in the app; the Rust readers in every desktop package (Windows x64 and ARM64, macOS, Linux); VideoLAN's work up to 2026-12-22; 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
@@ -67,7 +67,12 @@ Updated as the work moves (last: 2026-12-28, 0.9.20 in progress; 0.9.19 publishe
   for ever, and small fixes beside them
 - ✅ VLC on Windows, the fourth list (2026-12-29): `--language=fr` opens the file after it, what the PC plays and
   a part of the screen can be recorded, Setup asks a running copy to close, an HDR screen gets the HDR10 values
+- ✅ VLC's core, the rest of the fourth list (2026-12-29): a crop with a forced aspect ratio keeps the picture, a
+  video effect turned on during play keeps both, the equalizer no longer cuts the sound when it is turned on or
+  off, the queue's moves and sorts, and small fixes beside them
 - ✅ The start page can be a folder or a playlist pinned to the sidebar (#415)
+- 📋 Linux: Video ▸ Crop squeezes the picture where it should cut it (VideoLAN's OpenGL display does not crop;
+  found 2026-12-29, the next fix)
 - 📋 Android: casting to DLNA TVs, as the desktop does (#364: the phone and the tablet find Chromecast devices
   only, so a TV without Chromecast is not listed)
 - 🟡 Sound and picture apart at a higher speed (discussion #413): fixed as measured on Linux (the line

@@ -422,6 +422,15 @@ static int UpdateStaging(vout_display_t *vd, const video_format_t *fmt)
     video_format_t texture_fmt = *vd->source;
     texture_fmt.i_width  = sys->picQuad.generic.i_width;
     texture_fmt.i_height = sys->picQuad.generic.i_height;
+    /* The whole picture is uploaded, from its first column and row; the
+     * source's rectangle only says what the quad shows of it. (With a crop
+     * of the user's in the source, as it is when a filter changes the format
+     * during play, only that many columns were copied, from column 0: the
+     * rest of the picture was green.) */
+    texture_fmt.i_x_offset       = 0;
+    texture_fmt.i_y_offset       = 0;
+    texture_fmt.i_visible_width  = texture_fmt.i_width;
+    texture_fmt.i_visible_height = texture_fmt.i_height;
     if (!is_d3d11_opaque(fmt->i_chroma))
     {
         texture_fmt.i_chroma = sys->picQuad.generic.textureFormat->fourcc;
@@ -610,6 +619,15 @@ static int AspectChanged(vout_display_t *vd, const video_format_t *source)
     return UpdateSource(vd, false);
 }
 
+static int CropChanged(vout_display_t *vd, const video_format_t *source)
+{
+    VLC_UNUSED(source);
+    /* The rectangle taken from the texture is uploaded with the quad's
+     * position: a crop that leaves the place as it was (the same crop over a
+     * new format, a crop under "fill") was not drawn until the place moved. */
+    return UpdateSource(vd, true);
+}
+
 static constexpr const auto ops = []{
     struct vlc_display_operations ops {};
     ops.close = Close;
@@ -621,7 +639,7 @@ static constexpr const auto ops = []{
     ops.change_source_projection = ChangeSourceProjection;
     ops.video_place_changed = PlacementChanged;
     ops.set_source_aspect = AspectChanged;
-    ops.set_source_crop = AspectChanged;
+    ops.set_source_crop = CropChanged;
     return ops;
 }();
 

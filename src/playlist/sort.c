@@ -322,7 +322,9 @@ CompareOptionalIntegers(bool has_a, int64_t a, bool has_b, int64_t b)
     if (!has_a && !has_b)
         return 0;
 
-    return a ? 1 : -1;
+    /* (which one has a value, not the value: a 0 against none was "less"
+     * in both directions) */
+    return has_a ? 1 : -1;
 }
 
 static inline int

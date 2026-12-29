@@ -390,6 +390,117 @@ What is being worked on, updated as it changes (2026-12-27):
     line in the guide; macOS the cone alone, a second icon in the bundle; Android phone, tablet and TV the
     launcher shapes the icon already; Samsung TV the launcher shows its own tile. Kept as an idea in the
     roadmap; the look of the logo is the owner's to change.
+  - The third round on Android (12-29, in Android #43). The form of a link offered the M3U/Xtream switch
+    while editing too, and a source saved as the other kind kept the server, the user and the password of the
+    kind before, its lists, and a guide link asked with the old login. A save that changes the kind now
+    forgets everything of the kind before. Run on a phone (Android 16), a tablet layout (Android 11),
+    Android TV with the remote's keys only, and Android 5.1: after Sign out and after the change of kind the
+    kept sign-in is gone, the folder is empty at once, only the new address is asked, with no login, and
+    nothing stops. On the TV the focus reaches Sign out, Edit, the switch and Save, and each acts. The
+    desktop and Samsung offer the switch only while adding. Listed, not fixed (older, small): an update of
+    an Xtream source that is already running writes its old lists back until the queued clean-up, with no
+    secret in them; the answer of a Sign in or Test can arrive after a save with another sign-in.
+  - The fourth list, the rest of the reading round (12-29). The equalizer or a visualization turned on or
+    off closed the audio device and opened it again (the test for "the output too" was true for a request
+    for the filters alone): the filters are made again and the device stays open. Run on Windows with the
+    sound written to a file: before, two restarts of the output and a file cut at each; after, none.
+    Cancelling every scan (the queue cleared, the media library stopped, the player closed) ran the
+    callbacks from inside a walk of the list with its lock released, so a scan that ended meanwhile was
+    freed under the walk: the cancelled ones go to a list of the function's own and their callbacks run
+    after the unlock. macOS: "Zoom 1:2" and "Reset subtitle text scale" both had Command+0; the zoom has no
+    default key there now, as "Zoom 1:4" (what happened already, without the refusal at each start). Linux:
+    "Next frame" listed "Browser Next", which is no key name. A `plugins.dat` with an option of no name is
+    taken as damaged and built again (it stopped the start). The image helpers: an image that could not be
+    encoded was reported as written, with an empty file (the scene filter renamed it over the last good
+    one); a converter leaked its input's palette; an export with one side given scaled by the padded size.
+    A crop with a forced aspect ratio (Video ▸ Aspect ratio and Video ▸ Crop, their two keys, the sides in
+    Video effects, or both options at start): the pixel shape was made from the cropped size, the new shape
+    made the crop by ratio again from the picture that was cropped already, and 1920x1080 with 4:3 and 16:9
+    went 810, 607, 455 ... down to one row (seen in the log of a Windows run; a crop window or borders could
+    end with a height of 0 and a division by it). Every crop is made from the rectangle the decoder gave,
+    which is kept; a forced aspect is the shape of the whole picture (what the window's size already
+    assumed) and a crop by ratio is measured in it; with "fill" the crop is measured in the decoder's pixels.
+    The same pair in either order gives the same picture now, a new scenario of the vout test sets them
+    (it fails on the code before: "1x600, not 600x600"), and a picture counts as a change of the crop only
+    when the decoder's rectangle changed (with a crop set, every picture did, and the display cropped again
+    each time). The window's size for a crop by borders was "right - left". The art fetcher takes no new
+    task while it closes (a search that was running queued its next step in an executor deleted next: an
+    assert on Linux), and the external scanner's pool fails what is queued when its last worker cannot
+    start the process again, as it did for the first start. The HTTP server copies a stream's data under
+    the stream's lock, answers a `HEAD` for a file with the file's size, and logs before it unlocks; Linux
+    reads the last word of the `flags` line of the CPU. The queue: a move of several items given out of
+    order moved the group's head back before it updated the indices still to regroup, so an item right
+    before the head kept its old index and the group was taken one item too far (past the end of the list;
+    the interfaces send sorted indices, so it needed the queue to change between the drag and the move);
+    and a sort by track, disc, date or rating compared the value where it meant "has a value", so a 0
+    against none was "less" whichever came first. Each has a case in the playlist test that fails on the
+    code before. Linux: a wait whose deadline is before 0 returns as timed out (the kernel refuses such a
+    time, and the wait took that for a case that cannot happen).
+    A video filter that changes the pixel format, added during play (Video effects, or the `video-filter`
+    variable), gave the display a new format, and with it the whole picture and the decoder's pixel shape:
+    the crop and the aspect the user chose were gone until the next change. They go over the new format
+    now. Run on Windows with VLC's own snapshots and the display's log: a 4:3 crop of 1920x1080 was
+    1440x1080 before the invert filter and 1920x1080 after it, now 1440x1080 both times; with a forced
+    4:3 the build before placed the picture as 1440x810 after the filter, the new one leaves it at
+    1440x1080. (A first start right after a copy is slow here, and the filter then arrives before the
+    video: such a run proves nothing and is repeated.)
+    Those snapshots read the source, not what is drawn, so the same case was captured from the screen (the
+    video window's own pixels; a clip with a white square in the middle and a bar outside a 4:3 crop;
+    Direct3D 11 with hardware decoding, the default). The build before: after the filter the crop is gone
+    and the right quarter of the picture is green. With the core's fix alone: the whole picture squeezed
+    into the cropped place (the square 134x178) and the same green quarter. Two faults of the display,
+    both older: the rectangle it takes from the texture was uploaded only together with the quad's
+    position, when the place moved, so a crop that leaves the place as it was (the same crop over a new
+    format, or any crop change under "fill") was not drawn; and its staging planes took their visible size
+    from a source that holds the user's crop, while the copy starts at column 0, so the last columns were
+    never copied. A crop has its own operation in the display now, which uploads, and the staging planes
+    are the texture's size. After: the square is 178x178 before and after the filter, the bar outside the
+    crop stays hidden, nothing is green. With software pictures (`--dec-dev=none`; `--avcodec-hw=none`
+    turns nothing off in VLC 4) the filter changes no format and both builds keep the crop. From the
+    review of this round: the format change runs under the display's lock (it had the filter lock only), a
+    forced aspect that reduces to a pixel shape of 0 is taken as square (an assert on Linux, a division by
+    0 in the placement elsewhere), the window size's guard against 0 sits after the pixel shape's scaling,
+    a failed image write to a URL removes its empty file, the native macOS interface's key reader takes a
+    hotkey with no default, and the preparser's test cancels three requests at once and again from the
+    first callback (a use after free in 4 runs of 4 on the code before, under ASan). The player tests were
+    run on the STOPPED change: 16 pass before and after, and the same 4 stop before and after for modules
+    the test build does not have.
+    A display that cannot open gives back its hold on
+    the video context. The copy of the window's settings (ours, from the window size fix) is made and
+    written under the window's lock. The decoder releases the rest of a block on the two early exits of
+    the packetizer loop. A network item announced under a parent that is not in the tree is refused (it
+    was added to a NULL node), and a subtree whose item is gone is freed. A cover that came back empty,
+    or shorter than the size the server gave, is not saved. The player announces STOPPED once when the
+    media was changed before the first event of the one before. The SSE2 start code search tests the last
+    place of a block when it falls on a 16-byte boundary (a case in the helpers' test fails on the code
+    before). The text chunks of an AIFF go through `EnsureUTF8` (the Linux packages have asserts, and an
+    old Mac Roman name stopped them). A `0` given where a tick is read from the argument list is a tick.
+    Known and left, VideoLAN's: the OpenGL display (the default on Linux) does not crop at all. It places
+    the picture by the cropped size and draws the whole texture into it, so Video ▸ Crop squeezes the
+    picture. Seen on the screen in the 0.9.9 Linux package and in this round's Windows build with
+    `--vout=glwin32` (the macOS and Android displays were not captured); it is the next fix, on its own
+    branch (the importer reads the rectangle from the picture and not from the display's source), and it
+    is open for this release. Listed from the reviews, not fixed: the window's size for a crop by ratio
+    ignores a forced pixel shape, and a crop window is taken as given (a giant one asks for a giant
+    window); no test covers the format change itself, nor the STOPPED race (a rule "no two equal states in
+    a row" in the player tests' end would); a display resized between the copy of its settings and its
+    start; the external scanner's pool runs its callbacks under its lock when the last worker cannot be
+    started again (as its own cancel does), fails what is queued with "not found" where the cause may
+    pass, and a cancel from another thread can return while callbacks are pending; a cover is checked
+    against the announced size only, so a server that announces too large a size loses its cover each
+    time; a refused `plugins.dat` leaks the plugins read before the refusal; the preparser does not free a
+    subtree delivered to a request that was interrupted; a network item refused for its missing parent
+    logs an error when the module removes it; and a stop that arrives in the STOPPED race now announces
+    nothing, where a build without asserts announced a second STOPPED.
+    Known and left, ours in effect: with a Chromecast and a DLNA renderer chosen one after the other in
+    one play, the demux filter of the first stays in the chain, disabled, until the input ends (no fault;
+    the walk that would remove it is the risky part).
+    Where each one is: all of them are in the shared core, so Windows (x64, ARM64), Linux and macOS; Android
+    and Samsung do not use this code (Android's player library is VideoLAN's own build). Read and left as
+    they are: what only a failed allocation or a plugin written by hand can reach, what no code in the
+    tree calls, and what needs a decision of VideoLAN's (the window's size for a crop by ratio on a picture
+    with pixels that are not square, how a running scan is told to stop, the jitter kept over a frame
+    step).
   What stays as it is on the desktop: once the keystore has an address whole, the file has its host alone,
   so an entry lost later takes the port and the path along (the test pins that end); Sign Out keeps the user
   name in the form, which the two other apps forget.

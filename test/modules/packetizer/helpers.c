@@ -134,5 +134,19 @@ int main( void )
             return i_ret;
     }
 
+    /* A start code in the last three bytes, where it begins on a 16-byte
+     * boundary and the search starts less than 16 bytes before it */
+    uint8_t buf[64 + 16];
+    uint8_t *p_base = buf + ((16 - ((uintptr_t)buf & 15)) & 15);
+    memset( p_base, 0x42, 35 );
+    p_base[32] = 0;
+    p_base[33] = 0;
+    p_base[34] = 1;
+    const struct results_s last_results[] = { { 32, 3 } };
+    printf("* Running tests on a start code at the end:\n");
+    i_ret = run_annexb_sets( p_base + 20, p_base + 35, last_results, 1, -20 );
+    if( i_ret != 0 )
+        return i_ret;
+
     return 0;
 }

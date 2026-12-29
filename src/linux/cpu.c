@@ -122,7 +122,8 @@ unsigned vlc_CPU_raw(void)
         if (*p != ':')
             continue;
 
-        while ((cap = strsep (&p, " ")) != NULL)
+        /* (the line's end too: it stayed glued to the last word) */
+        while ((cap = strsep (&p, " \n")) != NULL)
         {
             if (!strcmp (cap, "sse2"))
                 core_caps |= VLC_CPU_SSE2;

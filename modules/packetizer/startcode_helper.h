@@ -65,7 +65,10 @@ static inline const uint8_t * startcode_FindAnnexB_SSE2( const uint8_t *p, const
             return p;
     }
 
-    if( p == end )
+    /* (past the last place: when the loop stopped on the boundary and that
+     * is the last place a start code can begin, it is still to be tested,
+     * by the last loop) */
+    if( p > end )
         return NULL;
 
     alignedend = end - ((intptr_t) end & 15);

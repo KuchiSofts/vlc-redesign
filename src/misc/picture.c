@@ -622,16 +622,17 @@ int picture_Export( vlc_object_t *p_obj,
                            i_original_height : (unsigned)i_override_height;
     }
 
-    /* scale if only one direction is provided */
-    if( fmt_out.i_height == 0 && fmt_out.i_width > 0 )
+    /* scale if only one direction is provided: by the size that is shown
+     * (the full size has the decoder's padding in it), in 64 bits */
+    if( fmt_out.i_height == 0 && fmt_out.i_width > 0 && i_width > 0 )
     {
-        fmt_out.i_height = i_height * fmt_out.i_width
-                         * fmt_in.i_sar_den / fmt_in.i_width / fmt_in.i_sar_num;
+        fmt_out.i_height = (uint64_t)i_height * fmt_out.i_width
+                         * fmt_in.i_sar_den / i_width / fmt_in.i_sar_num;
     }
-    else if( fmt_out.i_width == 0 && fmt_out.i_height > 0 )
+    else if( fmt_out.i_width == 0 && fmt_out.i_height > 0 && i_height > 0 )
     {
-        fmt_out.i_width  = i_width * fmt_out.i_height
-                         * fmt_in.i_sar_num / fmt_in.i_height / fmt_in.i_sar_den;
+        fmt_out.i_width  = (uint64_t)i_width * fmt_out.i_height
+                         * fmt_in.i_sar_num / i_height / fmt_in.i_sar_den;
     }
     fmt_out.i_visible_width = fmt_out.i_width;
     fmt_out.i_visible_height = fmt_out.i_height;

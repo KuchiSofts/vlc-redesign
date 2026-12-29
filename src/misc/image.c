@@ -482,6 +482,8 @@ static int ImageWriteUrl( image_handler_t *p_image, picture_t *p_pic,
             err = errno;
         block_Release( p_block );
     }
+    else
+        err = EIO; /* (nothing was encoded: an empty file is no image) */
 
     if( fclose( file ) && !err )
         err = errno;
@@ -490,6 +492,7 @@ static int ImageWriteUrl( image_handler_t *p_image, picture_t *p_pic,
     {
        errno = err;
        msg_Err( p_image->p_parent, "%s: %s", psz_url, vlc_strerror_c(errno) );
+       vlc_unlink( psz_url ); /* (an empty or cut file is not left behind) */
     }
 
     return err ? VLC_EGENERIC : VLC_SUCCESS;
@@ -771,6 +774,8 @@ static filter_t *CreateConverter( vlc_object_t *p_this,
 
     es_format_Copy( &p_filter->fmt_in, p_fmt_in );
     es_format_Copy( &p_filter->fmt_out, p_fmt_in );
+    /* (the copy above may hold a palette of its own) */
+    video_format_Clean( &p_filter->fmt_out.video );
     video_format_Copy( &p_filter->fmt_out.video, p_fmt_out );
 
     /* whatever the input offset, write at offset 0 in the target image */

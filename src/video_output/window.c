@@ -124,8 +124,11 @@ int vlc_window_Enable(vlc_window_t *window)
     window_t *w = container_of(window, window_t, wnd);
 
     if (window->ops->enable != NULL) {
-        /* a copy: the vout may resize the window meanwhile */
+        /* a copy: the vout may resize the window meanwhile (this runs
+         * outside the vout's window lock, so under the window's own) */
+        vlc_mutex_lock(&w->lock);
         const vlc_window_cfg_t cfg = w->cfg;
+        vlc_mutex_unlock(&w->lock);
         int err = window->ops->enable(window, &cfg);
         if (err)
             return err;
@@ -148,8 +151,10 @@ void vlc_window_SetSize(vlc_window_t *window, unsigned width,
 {
     window_t *w = container_of(window, window_t, wnd);
 
+    vlc_mutex_lock(&w->lock);
     w->cfg.width = width;
     w->cfg.height = height;
+    vlc_mutex_unlock(&w->lock);
 
     if (window->ops->resize != NULL)
         window->ops->resize(window, width, height);
@@ -239,7 +244,9 @@ void vlc_window_UnsetFullScreen(vlc_window_t *window)
 {
     window_t *w = container_of(window, window_t, wnd);
 
+    vlc_mutex_lock(&w->lock);
     w->cfg.is_fullscreen = false;
+    vlc_mutex_unlock(&w->lock);
 
     if (window->ops->unset_fullscreen != NULL)
         window->ops->unset_fullscreen(window);
@@ -249,7 +256,9 @@ void vlc_window_SetFullScreen(vlc_window_t *window, const char *id)
 {
     window_t *w = container_of(window, window_t, wnd);
 
+    vlc_mutex_lock(&w->lock);
     w->cfg.is_fullscreen = true;
+    vlc_mutex_unlock(&w->lock);
 
     if (window->ops->set_fullscreen != NULL)
         window->ops->set_fullscreen(window, id);

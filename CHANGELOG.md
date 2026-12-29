@@ -148,6 +148,32 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   another thread, under its own callbacks. The "Scanning..." row was a widget with a moving bar inside the
   system's menu: a plain line of text on a Mac now. And each Playback menu has its own list (one was shared by
   them all). Also: a device's picture is fetched once, not for every menu.
+- **A crop together with a forced aspect ratio no longer shrinks the picture to one line** (or stops the app, with
+  a crop by borders): each crop is taken from the whole picture. The window's size for a crop by borders is right
+  too, and a crop no longer makes the display do its work again for every picture.
+- **The equalizer and the visualizations no longer cut the sound when turned on or off**: the audio device was
+  closed and opened again for a change of the filters alone.
+- **Clearing the queue, or closing, while files are still being scanned**: the scans that were cancelled are
+  finished in a safe order (a crash that needed bad timing).
+- **macOS: Command+0 belongs to one action** (reset the subtitle text size; "Zoom 1:2" asked for it too and was
+  refused at every start). **Linux: "Next frame" no longer lists a key that does not exist.**
+- **A damaged plugin cache no longer stops the start**: it is built again.
+- **The queue**: sorting by track, disc, date or rating puts a file with no number before a 0 every time, and a
+  move of several items whose order changed meanwhile stays inside the list.
+- **Scans that waited for a helper that could not start again now end with an error** (the library could wait for
+  them with no limit), and no cover search is queued while the app closes.
+- **The built-in HTTP server**: a stream's data is copied under its lock, and a `HEAD` for a file says the file's
+  size. Linux: the last word of the CPU's feature line is read too.
+- **A scene-filter image that could not be encoded is no longer saved as an empty file over the last good one**; a
+  snapshot or thumbnail with only one side given keeps the picture's shape exactly.
+- **A video effect turned on during play keeps the aspect ratio you chose, and on Windows the crop too** (the
+  whole picture came back until the next change, with a green band on its right side when it was cropped).
+- **A cover whose download was cut short is not kept as the cover.**
+- **An AIFF file whose name, author or note is old Mac text opens** (the Linux packages stopped on it; elsewhere
+  the title could hold broken text).
+- **Smaller ones**: H.264 and HEVC data that ends right on a start code is read to its end (x86), a stop is
+  announced once when the media was changed right before it, a network item whose folder is gone is not added,
+  and three small leaks are closed.
 
 ### Security
 

@@ -2470,7 +2470,8 @@ vlc_module_begin ()
 
 /* the macosx-interface already has bindings */
 #   define KEY_ZOOM_QUARTER       NULL
-#   define KEY_ZOOM_HALF          "Command+0"
+/* (Command+0 is KEY_SUBTEXT_SCALE above, and one key runs one action) */
+#   define KEY_ZOOM_HALF          NULL
 #   define KEY_ZOOM_ORIGINAL      "Command+1"
 #   define KEY_ZOOM_DOUBLE        "Command+2"
 
@@ -2554,7 +2555,7 @@ vlc_module_begin ()
 #   define KEY_VOL_UP             "Ctrl+Up\tVolume Up"
 #   define KEY_VOL_DOWN           "Ctrl+Down\tVolume Down"
 #   define KEY_VOL_MUTE           "m\tVolume Mute"
-#   define KEY_FRAME_NEXT         "e\tBrowser Next\t."
+#   define KEY_FRAME_NEXT         "e\t."
 #endif
 
 #   define KEY_FRAME_PREVIOUS     "Shift+e\t,"

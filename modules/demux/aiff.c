@@ -33,6 +33,7 @@
 #include <vlc_demux.h>
 #include <vlc_aout.h>
 #include <vlc_meta.h>
+#include <vlc_charset.h>
 #include <limits.h>
 #include <stdint.h>
 
@@ -149,6 +150,8 @@ static int ReadTextChunk( demux_t *p_demux,  uint64_t i_chunk_size, uint32_t i_d
 
         memcpy( psz_value, (char*)&p_peek[8], i_data_size );
         psz_value[i_data_size] = '\0';
+        /* (old files have Mac Roman text, and vlc_meta_Set() wants UTF-8) */
+        EnsureUTF8( psz_value );
         vlc_meta_Set( p_sys->p_meta, p_dsc[i].i_meta, psz_value );
         free( psz_value );
 

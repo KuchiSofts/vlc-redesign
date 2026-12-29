@@ -1965,6 +1965,10 @@ static void DecoderThread_ProcessInput( vlc_input_decoder_t *p_owner, vlc_frame_
                 if( DecoderThread_Reload( p_owner, &p_packetizer->fmt_out,
                                           RELOAD_DECODER ) != VLC_SUCCESS )
                 {
+                    /* (the packetizer hands the rest of the input back to be
+                     * fed again: it is still ours, as in the sout loop) */
+                    if( frame )
+                        block_Release( frame );
                     block_ChainRelease( packetized_frame );
                     return;
                 }
@@ -1982,6 +1986,8 @@ static void DecoderThread_ProcessInput( vlc_input_decoder_t *p_owner, vlc_frame_
 
                 if( p_owner->error )
                 {
+                    if( frame )
+                        block_Release( frame );
                     block_ChainRelease( p_next );
                     return;
                 }

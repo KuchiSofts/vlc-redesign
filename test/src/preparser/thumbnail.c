@@ -21,6 +21,7 @@
 #include "../../libvlc/test.h"
 #include "../lib/libvlc_internal.h"
 
+#include <stdatomic.h>
 #include <vlc_common.h>
 #include <vlc_preparser.h>
 #include <vlc_input_item.h>
@@ -239,6 +240,81 @@ static void test_cancel_thumbnail( libvlc_instance_t* p_vlc, bool external )
     vlc_preparser_Delete( p_thumbnailer );
 }
 
+struct cancel_all_ctx
+{
+    vlc_preparser_t *preparser;
+    vlc_sem_t sem;
+    atomic_uint ended;
+};
+
+static void thumbnailer_callback_cancel_all( vlc_preparser_req *req, int status,
+                                             picture_t* p_thumbnail, void *data )
+{
+    (void)req;
+    assert( p_thumbnail == NULL );
+    assert( status == -EINTR );
+
+    struct cancel_all_ctx *ctx = data;
+    /* The first one to end cancels everything again, from inside the first
+     * cancel: the others leave the list while that one is still at work. */
+    if( atomic_fetch_add( &ctx->ended, 1 ) == 0 )
+        vlc_preparser_Cancel( ctx->preparser, NULL );
+    vlc_sem_post( &ctx->sem );
+}
+
+/* Every request cancelled at once, and once more from the first callback:
+ * each one ends once, as interrupted. Only the preparser holds the requests,
+ * so one that is touched after it ended is a use after free. */
+static void test_cancel_all_thumbnails( libvlc_instance_t* p_vlc )
+{
+    const struct vlc_preparser_cfg cfg = {
+        .types = VLC_PREPARSER_TYPE_THUMBNAIL,
+        .max_thumbnailer_threads = 1,
+        .timeout = VLC_TICK_INVALID,
+        .external_process = false,
+    };
+    vlc_preparser_t* p_thumbnailer = vlc_preparser_New(
+                VLC_OBJECT( p_vlc->p_libvlc_int ), &cfg );
+    assert( p_thumbnailer != NULL );
+
+    const char* psz_mrl = "mock://video_track_count=0;audio_track_count=1;"
+                          "can_control_pace=false;"
+                          "length=20000000";
+    static const struct vlc_thumbnailer_cbs cbs = {
+        .on_ended = thumbnailer_callback_cancel_all,
+    };
+
+    struct cancel_all_ctx ctx = { .preparser = p_thumbnailer };
+    vlc_sem_init( &ctx.sem, 0 );
+    atomic_init( &ctx.ended, 0 );
+
+    enum { COUNT = 3 };
+    input_item_t *items[COUNT];
+    for( int i = 0; i < COUNT; i++ )
+    {
+        items[i] = input_item_New( psz_mrl, "mock item" );
+        assert( items[i] != NULL );
+        vlc_preparser_req *req =
+            vlc_preparser_req_NewThumbnail( p_thumbnailer, items[i],
+                                            NULL, &cbs, &ctx );
+        assert( req != NULL );
+        assert( vlc_preparser_Submit( p_thumbnailer, req ) == VLC_SUCCESS );
+        vlc_preparser_req_Release( req );
+    }
+
+    size_t count = vlc_preparser_Cancel( p_thumbnailer, NULL );
+    assert( count == COUNT );
+
+    for( int i = 0; i < COUNT; i++ )
+        vlc_sem_wait( &ctx.sem );
+
+    for( int i = 0; i < COUNT; i++ )
+        input_item_Release( items[i] );
+
+    vlc_preparser_Delete( p_thumbnailer );
+    assert( atomic_load( &ctx.ended ) == COUNT );
+}
+
 int main( void )
 {
     test_init();
@@ -253,6 +329,7 @@ int main( void )
     fprintf(stderr, "Run with internal preparser...\n");
     test_thumbnails( vlc, false );
     test_cancel_thumbnail( vlc, false );
+    test_cancel_all_thumbnails( vlc );
 
 #if !defined(HAVE_VLC_PROCESS_SPAWN)
     fprintf(stderr, "Run with external preparser...\n");

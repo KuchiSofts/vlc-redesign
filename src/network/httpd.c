@@ -378,7 +378,8 @@ httpd_FileCallBack(httpd_callback_sys_t *p_sys, httpd_client_t *cl,
     if (httpd_MsgGet(&cl->query, "Connection") != NULL)
         httpd_MsgAdd(answer, "Connection", "close");
 
-    httpd_MsgAdd(answer, "Content-Length", "%zu", answer->i_body);
+    /* (the size the file has: a HEAD has no body, and said 0) */
+    httpd_MsgAdd(answer, "Content-Length", "%zu", *pi_body);
 
     return VLC_SUCCESS;
 }
@@ -682,14 +683,19 @@ static int httpd_StreamCallBack(httpd_callback_sys_t *p_sys,
 
     if (answer->i_body_offset > 0) {
         int     i_pos;
+        int64_t i_write;
+
+        /* (the positions and the buffer are the writer's, which moves them
+         * under this lock: httpd_StreamSend) */
+        vlc_mutex_lock(&stream->lock);
 
         if (answer->i_body_offset >= stream->i_buffer_pos)
-            return VLC_EGENERIC;    /* wait, no data available */
+            goto wait;    /* wait, no data available */
 
         if (cl->i_keyframe_wait_to_pass >= 0) {
             if (stream->i_last_keyframe_seen_pos <= cl->i_keyframe_wait_to_pass)
                 /* still waiting for the next keyframe */
-                return VLC_EGENERIC;
+                goto wait;
 
             /* seek to the new keyframe */
             answer->i_body_offset = stream->i_last_keyframe_seen_pos;
@@ -700,12 +706,12 @@ static int httpd_StreamCallBack(httpd_callback_sys_t *p_sys,
             answer->i_body_offset = stream->i_buffer_last_pos; /* this client isn't fast enough */
 
         i_pos   = answer->i_body_offset % stream->i_buffer_size;
-        int64_t i_write = stream->i_buffer_pos - answer->i_body_offset;
+        i_write = stream->i_buffer_pos - answer->i_body_offset;
 
         if (i_write > HTTPD_CL_BUFSIZE)
             i_write = HTTPD_CL_BUFSIZE;
         else if (i_write <= 0)
-            return VLC_EGENERIC;    /* wait, no data available */
+            goto wait;    /* wait, no data available */
 
         /* Don't go past the end of the circular buffer */
         i_write = __MIN(i_write, stream->i_buffer_size - i_pos);
@@ -718,10 +724,14 @@ static int httpd_StreamCallBack(httpd_callback_sys_t *p_sys,
         answer->i_body = i_write;
         answer->p_body = xmalloc(i_write);
         memcpy(answer->p_body, &stream->p_buffer[i_pos], i_write);
+        vlc_mutex_unlock(&stream->lock);
 
         answer->i_body_offset += i_write;
 
         return VLC_SUCCESS;
+wait:
+        vlc_mutex_unlock(&stream->lock);
+        return VLC_EGENERIC;
     } else {
         answer->i_proto  = HTTPD_PROTO_HTTP;
         answer->i_version= 0;
@@ -1103,9 +1113,10 @@ void httpd_HostDelete(httpd_host_t *host)
     vlc_mutex_lock(&httpd.mutex);
 
     if (atomic_fetch_sub_explicit(&host->ref, 1, memory_order_relaxed) > 1) {
-        /* still used */
-        vlc_mutex_unlock(&httpd.mutex);
+        /* still used (the line first: once unlocked, the last owner may
+         * delete the host) */
         msg_Dbg(host, "httpd_HostDelete: host still in use");
+        vlc_mutex_unlock(&httpd.mutex);
         return;
     }
 
@@ -1914,7 +1925,7 @@ static void httpdLoop(httpd_host_t *host)
                             p = httpd_MsgGet(query, "Require");
                             if (p) {
                                 answer->i_status = 551;
-                                httpd_MsgAdd(query, "Unsupported", "%s", p);
+                                httpd_MsgAdd(answer, "Unsupported", "%s", p);
                             }
 
                             httpd_MsgAdd(answer, "Public", "DESCRIBE,SETUP,"

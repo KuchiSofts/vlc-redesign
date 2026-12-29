@@ -1782,6 +1782,40 @@ test_request_move_adapt(void)
     vlc_playlist_Delete(playlist);
 }
 
+/* A request that is not sorted, with an item right before the group being
+ * built: its index moves down with the slice taken from before it */
+static void
+test_request_move_regroup(void)
+{
+    vlc_playlist_t *playlist = vlc_playlist_New(NULL, VLC_PLAYLIST_PREPARSING_DISABLED, 0, 0);
+    assert(playlist);
+
+    input_item_t *media[5];
+    CreateDummyMediaArray(media, 5);
+
+    int ret = vlc_playlist_Append(playlist, media, 5);
+    assert(ret == VLC_SUCCESS);
+
+    vlc_playlist_item_t *items_to_move[] = {
+        vlc_playlist_Get(playlist, 3),
+        vlc_playlist_Get(playlist, 0),
+        vlc_playlist_Get(playlist, 4),
+    };
+
+    /* to the front, in the order of the request */
+    vlc_playlist_RequestMove(playlist, items_to_move, 3, 0, -1);
+
+    assert(vlc_playlist_Count(playlist) == 5);
+    EXPECT_AT(0, 3);
+    EXPECT_AT(1, 0);
+    EXPECT_AT(2, 4);
+    EXPECT_AT(3, 1);
+    EXPECT_AT(4, 2);
+
+    DestroyMediaArray(media, 5);
+    vlc_playlist_Delete(playlist);
+}
+
 static void
 test_request_move_to_end_adapt(void)
 {
@@ -2349,6 +2383,36 @@ test_sort(void)
     vlc_playlist_Delete(playlist);
 }
 
+/* A number of 0 against no number: the one without comes first, whichever
+ * of the two was first before */
+static void
+test_sort_number_or_none(void)
+{
+    for (int with_number = 0; with_number < 2; with_number++)
+    {
+        vlc_playlist_t *playlist = vlc_playlist_New(NULL, VLC_PLAYLIST_PREPARSING_DISABLED, 0, 0);
+        assert(playlist);
+
+        input_item_t *media[2];
+        CreateDummyMediaArray(media, 2);
+        input_item_SetTrackNumber(media[with_number], "0");
+
+        int ret = vlc_playlist_Append(playlist, media, 2);
+        assert(ret == VLC_SUCCESS);
+
+        struct vlc_playlist_sort_criterion criterion = {
+            VLC_PLAYLIST_SORT_KEY_TRACK_NUMBER, VLC_PLAYLIST_SORT_ORDER_ASCENDING
+        };
+        vlc_playlist_Sort(playlist, &criterion, 1);
+
+        EXPECT_AT(0, 1 - with_number);
+        EXPECT_AT(1, with_number);
+
+        DestroyMediaArray(media, 2);
+        vlc_playlist_Delete(playlist);
+    }
+}
+
 static void
 test_stable_sort(void)
 {
@@ -2451,6 +2515,7 @@ int main(void)
     test_request_move_with_matching_hint();
     test_request_move_without_hint();
     test_request_move_adapt();
+    test_request_move_regroup();
     test_request_move_to_end_adapt();
     test_request_goto_with_matching_hint();
     test_request_goto_without_hint();
@@ -2458,6 +2523,7 @@ int main(void)
     test_random();
     test_shuffle();
     test_sort();
+    test_sort_number_or_none();
     test_stable_sort();
     return 0;
 }

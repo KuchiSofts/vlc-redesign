@@ -1067,9 +1067,14 @@ static void ChangeFilters(vout_thread_sys_t *vout)
             {
                 msg_Dbg(&vout->obj, "Changing vout format to %4.4s",
                                     (const char *) &p_fmt_current->video.i_chroma);
-                /* Only the chroma changed, request the vout to update the format */
+                /* Only the chroma changed, request the vout to update the format.
+                 * (Under the display's lock, as every other call into the
+                 * display: a crop, an aspect or a size from another thread
+                 * ran its operations at the same time.) */
+                vlc_queuedmutex_lock(&sys->display_lock);
                 ret = vout_SetDisplayFormat(sys->display, &p_fmt_current->video,
                                             vctx_current);
+                vlc_queuedmutex_unlock(&sys->display_lock);
                 if (ret != VLC_SUCCESS)
                 {
                     picture_pool_Release(new_private_pool);

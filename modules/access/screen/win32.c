@@ -49,6 +49,7 @@ typedef struct
     POINT ptl;             /* Coordinates of the primary display's top left, when the origin
                             * is taken to be the top left of the entire virtual screen */
     size_t pitch;
+    int bits_per_pixel;
 
     int i_fragment_size;
     int i_fragment;
@@ -157,6 +158,7 @@ int screen_InitCaptureGDI( demux_t *p_demux )
     p_sys->fmt.video.transfer         = TRANSFER_FUNC_SRGB;
     p_sys->fmt.video.color_range      = COLOR_RANGE_FULL;
 
+    p_data->bits_per_pixel = i_bits_per_pixel;
     p_data->pitch = ( ( ( screen_width * i_bits_per_pixel ) + 31 ) & ~31 ) >> 3;
 
     p_data->ptl.x = - GetSystemMetrics( SM_XVIRTUALSCREEN );
@@ -221,12 +223,16 @@ static block_t *CaptureBlockNew( demux_t *p_demux )
     if( p_data->bmi.bmiHeader.biSize == 0 )
     {
         int i_val;
+        /* (the size is the one that is captured by now: of a part of the
+         * screen, the whole screen's pitch gave a bit count no bitmap has,
+         * and no picture) */
+        p_data->pitch = ( ( ( p_sys->fmt.video.i_width * p_data->bits_per_pixel ) + 31 ) & ~31 ) >> 3;
         /* Create the bitmap info header */
         p_data->bmi.bmiHeader.biSize          = sizeof(BITMAPINFOHEADER);
         p_data->bmi.bmiHeader.biWidth         = p_sys->fmt.video.i_width;
         p_data->bmi.bmiHeader.biHeight        = - p_sys->fmt.video.i_height;
         p_data->bmi.bmiHeader.biPlanes        = 1;
-        p_data->bmi.bmiHeader.biBitCount      = p_data->pitch * 8 / p_sys->fmt.video.i_width;
+        p_data->bmi.bmiHeader.biBitCount      = p_data->bits_per_pixel;
         p_data->bmi.bmiHeader.biCompression   = BI_RGB;
         p_data->bmi.bmiHeader.biSizeImage     = 0;
         p_data->bmi.bmiHeader.biXPelsPerMeter = 0;

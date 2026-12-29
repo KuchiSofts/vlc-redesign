@@ -359,7 +359,11 @@ static unsigned __stdcall Thread(void *data)
         if (hr != S_OK)
             continue;
 
-        pts = vlc_tick_now() - VLC_TICK_FROM_MSFTIME(get_qpc() - qpc);
+        /* (signed: the device's time of a packet can be ahead of ours, as it
+         * is for what an output device is about to play, and the unsigned
+         * difference then gave a time some 58,000 years back) */
+        pts = vlc_tick_now()
+            - VLC_TICK_FROM_MSFTIME(get_qpc() - (msftime_t)qpc);
 
         es_out_SetPCR(demux->out, pts);
 

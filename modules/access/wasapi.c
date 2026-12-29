@@ -105,12 +105,14 @@ static EDataFlow GetDeviceFlow(IMMDevice *dev)
     void *pv;
 
     if (FAILED(IMMDevice_QueryInterface(dev, &IID_IMMEndpoint, &pv)))
-        return false;
+        return eAll; /* (unknown: "false" is eRender, an output device) */
 
     IMMEndpoint *ep = pv;
     EDataFlow flow;
 
-    if (SUCCEEDED(IMMEndpoint_GetDataFlow(ep, &flow)))
+    /* (unknown when the question fails: the answer was thrown away when it
+     * succeeded, so an output device was never captured as one) */
+    if (FAILED(IMMEndpoint_GetDataFlow(ep, &flow)))
         flow = eAll;
     IMMEndpoint_Release(ep);
     return flow;

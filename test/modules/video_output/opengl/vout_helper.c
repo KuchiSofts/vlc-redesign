@@ -313,6 +313,35 @@ static void test_crop(vlc_object_t *root, int upscaler)
     CheckHalves(vt, BLUE, BLUE);
 
     vout_display_opengl_Delete(vgl);
+
+    /* A 360 picture goes whole on its sphere: a crop changes no pixel */
+    fmt.projection_mode = PROJECTION_MODE_EQUIRECTANGULAR;
+    vgl = NewDisplay(&out, &fmt);
+    vout_display_opengl_SetOutputSize(vgl, WIDTH, HEIGHT);
+
+    static uint8_t whole[WIDTH * HEIGHT * 4], cropped[sizeof(whole)];
+    DrawSource(vgl, &out, picture, &picture->format);
+    vt->ReadPixels(0, 0, WIDTH, HEIGHT, GL_RGBA, GL_UNSIGNED_BYTE, whole);
+
+    /* Both colours are in the view, so a sphere of one half would differ */
+    unsigned red = 0, blue = 0;
+    for (size_t i = 0; i < sizeof(whole); i += 4)
+    {
+        red += whole[i] > 180 && whole[i + 2] < 80;
+        blue += whole[i + 2] > 180 && whole[i] < 80;
+    }
+    fprintf(stderr, "    360: %u red, %u blue of %u; first %u:%u:%u\n", red,
+            blue, WIDTH * HEIGHT, whole[0], whole[1], whole[2]);
+    assert(red > WIDTH * HEIGHT / 16);
+    assert(blue > WIDTH * HEIGHT / 16);
+
+    source = picture->format;
+    source.i_visible_width = WIDTH / 2;
+    DrawSource(vgl, &out, picture, &source);
+    vt->ReadPixels(0, 0, WIDTH, HEIGHT, GL_RGBA, GL_UNSIGNED_BYTE, cropped);
+    assert(memcmp(whole, cropped, sizeof(whole)) == 0);
+
+    vout_display_opengl_Delete(vgl);
     video_format_Clean(&fmt);
     picture_Release(picture);
     CloseOutput(&out);

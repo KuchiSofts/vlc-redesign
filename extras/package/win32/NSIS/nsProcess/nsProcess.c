@@ -83,9 +83,9 @@ static BOOL CALLBACK EnumWindowsProc(          HWND hwnd,
 	GetWindowThreadProcessId(hwnd, &pid);
 	if (pid == data->proc_id)
 	{
-		/* (this window: the one before it was asked, so the last one, or
-		 * the only one, never was, and the program was ended by force
-		 * three seconds later, its settings unsaved) */
+		/* (this window: the one before it was asked, so the last one found,
+		 * or the only one, never was; a program with one window was ended
+		 * by force three seconds later, its settings unsaved) */
 		PostMessage(hwnd, WM_CLOSE, 0, 0);
 		data->prev_hwnd = hwnd;
 	}

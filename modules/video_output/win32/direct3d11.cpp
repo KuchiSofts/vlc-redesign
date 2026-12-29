@@ -1921,8 +1921,8 @@ static int Direct3D11MapSubpicture(vout_display_t *vd, int *subpicture_region_co
                                  false, d3dquad->picSys.texture, NULL)) {
                 msg_Err(vd, "Failed to allocate %dx%d texture for OSD",
                         r->p_picture->format.i_width, r->p_picture->format.i_height);
-                /* (the quad frees what it holds: the textures were let go
-                 * here first and a second time by it) */
+                /* (the quad frees what it holds; nothing is let go here, so no
+                 * pointer that was released stays in it) */
                 delete d3dquad;
                 i++;
                 continue;

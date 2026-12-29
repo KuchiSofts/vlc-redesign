@@ -344,15 +344,15 @@ What is being worked on, updated as it changes (2026-12-27):
   The rest of the Windows modules of item 156 were read whole. Built and run: a 12-bit 4:4:4 clip of color
   bars, decoded in software (`--dec-dev=none`; the graphics card decodes it otherwise and that row of the
   format table is not used), shows white as 254, 254, 254 where it was 253, 254, 253, with no error line.
-  By reading, compiled by the Windows build: the DMO loader's NULL object and the buffers it left behind,
-  the AMF context of the AMD video enhancer (this PC's video goes through the other graphics card), the
+  By reading, compiled by the Windows build: the DMO loader's NULL object and the buffers it left behind, the
   Direct3D 9 adjust filter's callbacks and its built-in shader, the offscreen OpenGL handle, two small
   leaks. Two faults of the core's shortcuts and the loudness meter's true peak (items 40 and 54) are one line
   each and were read, not run.
-  The review of those fixes took one back: the AMD frame-rate filter keeps its context at close, as it did.
-  A picture it made holds a surface whose release is code of AMD's library, and a snapshot's copy of such a
-  picture can outlive the filter: with the library unloaded that release would crash. The leak stays, as a
-  note for VideoLAN (the context needs a count of its own). The same review: a shortcut's value of tabs
+  The reviews of those fixes took one back: the two AMD filters (frame rate and enhancer) keep their context
+  at close, as they did. A picture the frame-rate filter made holds a surface whose release is code of AMD's
+  library, a picture of the enhancer holds a texture that library made, and such a picture can outlive the
+  filter: with the library unloaded its release could crash, and there is no AMD-driven screen here to try it
+  on. The leak stays, as a note for VideoLAN (the context needs a count of its own). The same review: a shortcut's value of tabs
   alone gives no list (the macOS global keys left on a count of 0 and never freed it), the Direct3D 9 adjust
   filter adds its callbacks after the last step that can fail, and the 12-bit row is also taken for 4:2:0
   and 4:2:2 decoded in software. Those two were played before and after (`--dec-dev=none`): the log names

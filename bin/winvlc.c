@@ -996,8 +996,13 @@ int WINAPI WinMain( HINSTANCE hInstance, HINSTANCE hPrevInstance,
         }
         if (!wcsncmp(wargv[i], L"--language=", 11))
         {
-            free(lang);
-            lang = _wcsdup (wargv[i] + 11);
+            /* (an empty value is no choice: the language of the profile,
+             * or one given before, stays) */
+            if (wargv[i][11] != L'\0')
+            {
+                free(lang);
+                lang = _wcsdup (wargv[i] + 11);
+            }
             continue;
         }
 

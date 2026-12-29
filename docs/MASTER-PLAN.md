@@ -314,6 +314,14 @@ What is being worked on, updated as it changes (2026-12-27):
   device): a connected pin listed its media types from the second one and read one past the last, Skip()
   ended that list after one entry, QueryId() gave a constant where the caller frees the text, the TV tuner
   was released twice, and the crossbar checked its argument the other way round.
+  The rest of the Windows modules of item 156 were read whole. Built and run: a 12-bit 4:4:4 clip of color
+  bars, decoded in software (`--dec-dev=none`; the graphics card decodes it otherwise and that row of the
+  format table is not used), shows white as 254, 254, 254 where it was 253, 254, 253, with no error line.
+  By reading, compiled by the Windows build: the DMO loader's NULL object and the buffers it left behind,
+  the AMF context of the two AMD filters (this PC's video goes through the other graphics card), the
+  Direct3D 9 adjust filter's callbacks and its built-in shader, the offscreen OpenGL handle, two small
+  leaks. Two faults of the core's shortcuts and the loudness meter's true peak (items 40 and 54) are one line
+  each and were read, not run.
   Left to VideoLAN: "Next" pressed in shuffle while the player is stopped passes over one song per press (the
   player's notice and the playlist both step the shuffle; a fix changes who does, in three places), the
   cases that need memory to run out or a caller that does not exist, a decoder that reports a visible size

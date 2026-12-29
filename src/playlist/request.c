@@ -135,12 +135,15 @@ vlc_playlist_Regroup(vlc_playlist_t *playlist, size_t indices[],
             if (last_index < head)
             {
                 assert(head >= slice_size);
-                head -= slice_size;
 
-                /* update index of items that will be moved as a side-effect */
+                /* update index of items that will be moved as a side-effect
+                 * (up to the head as it is now: the ones right before it
+                 * move down too) */
                 for (size_t j = 0; j <= i; ++j)
                     if (indices[j] >= last_index + slice_size && indices[j] < head)
                         indices[j] -= slice_size;
+
+                head -= slice_size;
             }
             else
             {

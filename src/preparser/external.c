@@ -648,17 +648,6 @@ preparser_pool_Run(void *data)
     thread->process = process;
     if (process == NULL) {
         msg_Err(thread->owner->parent, "Fail to create Process in process_pool");
-        /* Submit() succeeded for them: the last thread fails them, rather
-         * than leaving them waiting for a process that won't come */
-        if (thread->owner->nthreads == 1) {
-            struct preparser_task *queued;
-            vlc_list_foreach(queued, &thread->owner->queue, node) {
-                vlc_list_remove(&queued->node);
-                --thread->owner->unfinished;
-                preparser_task_ExecCallback(queued, -ENOENT);
-                preparser_task_req_Release(&queued->req);
-            }
-        }
         goto end;
     }
     thread->process_running = true;
@@ -706,6 +695,19 @@ preparser_pool_Run(void *data)
         thread->process_running = true;
     }
 end:
+    /* Submit() succeeded for what is still queued: the last thread fails
+     * them, rather than leaving them waiting for a process that won't come
+     * (the first one could not be made, or one could not be made again after
+     * a request failed). When the pool closes, its owner cancels them. */
+    if (thread->owner->nthreads == 1 && !thread->owner->closing) {
+        struct preparser_task *queued;
+        vlc_list_foreach(queued, &thread->owner->queue, node) {
+            vlc_list_remove(&queued->node);
+            --thread->owner->unfinished;
+            preparser_task_ExecCallback(queued, -ENOENT);
+            preparser_task_req_Release(&queued->req);
+        }
+    }
     thread->owner->nthreads--;
     thread->owner->nthreads_stopped++;
     thread->stopped = true;

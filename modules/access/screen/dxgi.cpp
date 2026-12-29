@@ -173,8 +173,9 @@ int screen_InitCaptureDXGI(demux_t *p_demux)
     }
 
     char *mousefile = var_InheritString( p_demux, "screen-mouse-image" );
+    const bool has_mousefile = mousefile != NULL;
     free( mousefile );
-    if (mousefile)
+    if (has_mousefile)
     {
         msg_Dbg(p_demux, "screen-mouse-image not supported in DXGI");
         return VLC_ENOTSUP;

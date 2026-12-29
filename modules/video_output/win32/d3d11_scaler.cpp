@@ -421,7 +421,7 @@ int D3D11_UpscalerUpdate(vlc_object_t *vd, d3d11_scaler *scaleProc, d3d11_device
             if (res != AMF_OK)
             {
                 msg_Err(vd, "Failed to (re)initialize scaler (err=%d)", res);
-                return false;
+                return VLC_EGENERIC; /* (false is 0, which is VLC_SUCCESS) */
             }
             scaleProc->amf_initialized = true;
         }

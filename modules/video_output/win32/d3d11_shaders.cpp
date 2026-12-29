@@ -82,9 +82,12 @@ HRESULT D3D11_SetQuadPixelShader(vlc_object_t *o, d3d11_device_t *d3d_dev,
 
     if (pPSBlob[1].buffer)
     {
-        hr = d3d_dev->d3ddevice->CreatePixelShader(
+        /* (the first one's failure is kept: this result was written over it) */
+        HRESULT second = d3d_dev->d3ddevice->CreatePixelShader(
                                             pPSBlob[1].buffer, pPSBlob[1].buf_size,
                                             NULL, &quad->d3dpixelShader[1]);
+        if (SUCCEEDED(hr))
+            hr = second;
 
         D3D_ShaderBlobRelease(&pPSBlob[1]);
     }
@@ -98,7 +101,8 @@ HRESULT D3D11_CreateRenderTargets( d3d11_device_t *d3d_dev, ID3D11Resource *text
     renderTargetViewDesc.ViewDimension = D3D11_RTV_DIMENSION_TEXTURE2D;
     renderTargetViewDesc.Texture2D.MipSlice = 0;
 
-    for (size_t i=0; i<DXGI_MAX_SHADER_VIEW; i++)
+    /* (as many as the array given holds: a display's format has no more) */
+    for (size_t i=0; i<DXGI_MAX_RENDER_TARGET; i++)
     {
         if (cfg->resourceFormat[i])
         {

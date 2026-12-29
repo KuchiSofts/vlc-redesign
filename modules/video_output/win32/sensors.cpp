@@ -44,6 +44,7 @@ public:
     SensorReceiver(const vout_display_owner_t *o, const vlc_viewpoint_t & init_viewpoint)
         :owner(*o)
         ,current_pos(init_viewpoint)
+        ,m_cRef(1) /* (its maker's own: the count started at whatever the memory held) */
     {}
 
     virtual ~SensorReceiver()
@@ -222,6 +223,8 @@ void *HookWindowsSensors(vlc_logger *vd, const vout_display_owner_t *move, HWND 
         if (received)
         {
             pSensor->SetEventSink(received);
+            /* (the sensor holds it from here, and frees it when it lets it go) */
+            received->Release();
             return pSensor.Detach();
         }
     }

@@ -352,6 +352,12 @@ void d3d11_quad_t::UpdateViewport(const vout_display_place_t *place, const d3d_f
                 cropViewport[1] = cropViewport[0];
                 break;
             }
+            /* (a display in NV12 or P010: half the size for its second
+             * plane, as for the formats below; it was left unset) */
+            cropViewport[1].TopLeftX = place->x / 2;
+            cropViewport[1].TopLeftY = place->y / 2;
+            cropViewport[1].Width    = place->width  / 2;
+            cropViewport[1].Height   = place->height / 2;
             break;
         case VLC_CODEC_YUVA:
             if ( display->formatTexture != DXGI_FORMAT_NV12 &&

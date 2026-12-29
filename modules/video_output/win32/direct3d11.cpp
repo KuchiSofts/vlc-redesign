@@ -1026,6 +1026,7 @@ static void PreparePicture(vout_display_t *vd, picture_t *picture,
                 box.bottom = __MIN(srcDesc.Height, texDesc.Height);
                 box.left = 0;
                 box.right = __MIN(srcDesc.Width, texDesc.Width);
+                box.front = 0;
                 box.back = 1;
                 sys->d3d_dev->d3dcontext->CopySubresourceRegion(
                                                         sys->stagingSys.resource[KNOWN_DXGI_INDEX],
@@ -1422,7 +1423,7 @@ static const d3d_format_t *SelectOutputFormat(vout_display_t *vd, const video_fo
             if (widthDenominator < p_format->p[i].w.den)
                 widthDenominator = p_format->p[i].w.den;
             if (heightDenominator < p_format->p[i].h.den)
-                heightDenominator = p_format->p[1].h.den;
+                heightDenominator = p_format->p[i].h.den;
         }
 
         switch (cpu_chroma) // FIXME get this info from the core
@@ -1621,7 +1622,7 @@ static void Direct3D11Close(vout_display_t *vd)
     }
 #endif // WINAPI_PARTITION_DESKTOP
 
-    if (sys->d3d_dev && sys->d3d_dev == &sys->local_d3d_dev->d3d_dev)
+    if (sys->local_d3d_dev && sys->d3d_dev == &sys->local_d3d_dev->d3d_dev)
         D3D11_ReleaseDevice( sys->local_d3d_dev );
 
     msg_Dbg(vd, "Direct3D11 display adapter closed");
@@ -1920,9 +1921,8 @@ static int Direct3D11MapSubpicture(vout_display_t *vd, int *subpicture_region_co
                                  false, d3dquad->picSys.texture, NULL)) {
                 msg_Err(vd, "Failed to allocate %dx%d texture for OSD",
                         r->p_picture->format.i_width, r->p_picture->format.i_height);
-                for (int j=0; j<DXGI_MAX_SHADER_VIEW; j++)
-                    if (d3dquad->picSys.texture[j])
-                        d3dquad->picSys.texture[j]->Release();
+                /* (the quad frees what it holds: the textures were let go
+                 * here first and a second time by it) */
                 delete d3dquad;
                 i++;
                 continue;

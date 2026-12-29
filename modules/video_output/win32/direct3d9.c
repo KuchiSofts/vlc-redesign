@@ -785,7 +785,8 @@ static int Direct3D9CreateShaders(vout_display_t *vd)
 
     free(selected_shader);
     free(shader_source_file);
-    fclose(fs);
+    if (fs) /* (none is opened for a built-in shader) */
+        fclose(fs);
 
     return VLC_SUCCESS;
 

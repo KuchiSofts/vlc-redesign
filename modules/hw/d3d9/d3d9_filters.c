@@ -259,6 +259,13 @@ static void D3D9CloseAdjust(filter_t *filter)
 {
     filter_sys_t *sys = filter->p_sys;
 
+    /* (as the Direct3D 11 filter does: they hold the state freed below) */
+    var_DelCallback( filter, "contrast",   AdjustCallback, sys );
+    var_DelCallback( filter, "brightness", AdjustCallback, sys );
+    var_DelCallback( filter, "hue",        AdjustCallback, sys );
+    var_DelCallback( filter, "saturation", AdjustCallback, sys );
+    var_DelCallback( filter, "gamma",      AdjustCallback, sys );
+
     IDirect3DSurface9_Release( sys->hw_surface );
     IDirectXVideoProcessor_Release( sys->processor );
     vlc_video_context_Release(filter->vctx_out);

@@ -111,6 +111,7 @@ static bool ReadWin32( HANDLE *hConsoleIn, unsigned char *p_buffer, int *pi_size
             if ( *pi_size + input_size > MAX_LINE_LENGTH )
             {
                 p_buffer[ *pi_size ] = 0;
+                free(psz_input);
                 return false;
             }
             strcpy( (char*)&p_buffer[*pi_size], psz_input );

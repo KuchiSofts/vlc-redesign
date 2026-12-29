@@ -146,6 +146,8 @@ static void D3D11CloseAMFVQE(filter_t *filter)
     struct filter_sys_t *sys = filter->p_sys;
     sys->amfInput->pVtbl->Release(sys->amfInput);
     sys->amf_vqe->pVtbl->Release(sys->amf_vqe);
+    /* (only the failed open let it go: the context and the library stayed) */
+    vlc_AMFReleaseContext(&sys->amf);
     vlc_video_context_Release(filter->vctx_out);
 }
 

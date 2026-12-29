@@ -286,6 +286,7 @@ static int Open(vlc_gl_t *gl, unsigned width, unsigned height,
         return VLC_ENOMEM;
     sys->hbuffer = NULL;
     sys->pixelBufferDC = NULL;
+    sys->hGLRC = NULL; /* (read by the failed open's clean-up) */
 
     HDC tmpScreenDC = NULL;
     HGLRC tmpGLRC = NULL;
@@ -468,7 +469,8 @@ error2:
         sys->wgl_vt.ReleasePbufferDCARB(sys->hbuffer, sys->pixelBufferDC);
     if (sys->hbuffer != NULL)
         sys->wgl_vt.DestroyPbufferARB(sys->hbuffer);
-    wglDeleteContext(sys->hGLRC);
+    if (sys->hGLRC != NULL)
+        wglDeleteContext(sys->hGLRC);
 error1:
     if (tmpGLRC)
         wglDeleteContext(tmpGLRC);

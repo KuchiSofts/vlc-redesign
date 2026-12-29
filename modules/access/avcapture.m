@@ -96,6 +96,7 @@ static vlc_tick_t vlc_CMTime_to_tick(CMTime timestamp)
 
     long                timeScale;
     BOOL                videoDimensionsReady;
+    BOOL                largeFrameWarned;
 }
 
 @property (readwrite) CMVideoDimensions videoDimensions;
@@ -106,7 +107,7 @@ static vlc_tick_t vlc_CMTime_to_tick(CMTime timestamp)
 - (void)getVideoDimensions:(CMSampleBufferRef)sampleBuffer;
 - (vlc_tick_t)currentPts;
 - (void)captureOutput:(AVCaptureOutput *)captureOutput didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer fromConnection:(AVCaptureConnection *)connection;
-- (vlc_tick_t)copyCurrentFrameToBuffer:(void *)buffer;
+- (vlc_tick_t)copyCurrentFrameToBuffer:(void *)buffer size:(size_t)size;
 @end
 
 @implementation VLCAVDecompressedVideoOutput : AVCaptureVideoDataOutput
@@ -206,7 +207,7 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
     }
 }
 
-- (vlc_tick_t)copyCurrentFrameToBuffer:(void *)buffer
+- (vlc_tick_t)copyCurrentFrameToBuffer:(void *)buffer size:(size_t)size
 {
     CVImageBufferRef imageBuffer;
     void *pixels = NULL;
@@ -224,7 +225,18 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
             pixels = CVPixelBufferGetBaseAddress(imageBuffer);
             if (pixels)
             {
-                memcpy(buffer, pixels, CVPixelBufferGetHeight(imageBuffer) * CVPixelBufferGetBytesPerRow(imageBuffer));
+                /* (a frame larger than the block is dropped: the block has the
+                 * size of the first frame, and this one's is read here) */
+                size_t frameSize = CVPixelBufferGetHeight(imageBuffer) * CVPixelBufferGetBytesPerRow(imageBuffer);
+                if (frameSize <= size)
+                    memcpy(buffer, pixels, frameSize);
+                else
+                {
+                    if (!largeFrameWarned)
+                        msg_Warn(p_avcapture, "frames of %zu bytes are dropped: the first one had %zu", frameSize, size);
+                    largeFrameWarned = YES;
+                    pixels = NULL;
+                }
             }
             CVPixelBufferUnlockBaseAddress(imageBuffer, 0);
         }
@@ -358,6 +370,7 @@ static int Control(demux_t *p_demux, int i_query, va_list args)
 
     msg_Dbg(_demux, "avcapture uid = %s", psz_uid);
     avf_currdevice_uid = [[NSString alloc] initWithFormat:@"%s", psz_uid];
+    free(psz_uid);
 
     myVideoDevices = [[AVCaptureDevice devicesWithMediaType:AVMediaTypeVideo]
                        arrayByAddingObjectsFromArray:[AVCaptureDevice devicesWithMediaType:AVMediaTypeMuxed]];
@@ -471,7 +484,9 @@ static int Control(demux_t *p_demux, int i_query, va_list args)
     @autoreleasepool {
         @synchronized(_output)
         {
-            p_block = block_Alloc([_output width] * [_output bytesPerRow]);
+            /* (rows times the bytes of a row: by the width, a frame taller than
+             * it is wide was copied past the block's end) */
+            p_block = block_Alloc((size_t)[_output height] * [_output bytesPerRow]);
 
             if ( !p_block )
             {
@@ -479,7 +494,7 @@ static int Control(demux_t *p_demux, int i_query, va_list args)
                 return 0;
             }
 
-            p_block->i_pts = [_output copyCurrentFrameToBuffer: p_block->p_buffer];
+            p_block->i_pts = [_output copyCurrentFrameToBuffer: p_block->p_buffer size: p_block->i_buffer];
 
             if ( !p_block->i_pts )
             {

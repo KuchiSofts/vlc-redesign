@@ -83,7 +83,7 @@ function host()
 
     -- private methods
     local function fd_client( client )
-        if client.status == status.read then
+        if client.status == status.read or client.status == status.password then
             return client.rfd
         else -- status.write
             return client.wfd

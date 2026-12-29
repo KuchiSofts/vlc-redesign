@@ -40,8 +40,9 @@ function json_init()
 
         repeat
             line = stream:readline()
-            string = string..line
-        until line ~= nil
+            if line then string = string..line end
+        -- (the whole answer and not its first line, up to a size no list has)
+        until line == nil or #string > 8 * 1024 * 1024
 
         --print(string)
         return json.decode(string)

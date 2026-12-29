@@ -460,10 +460,10 @@ end
 
 function set_interface_main()
   -- Update movie title and co. if video input change
-  if not type(input_table['title']) == 'userdata' then return false end
-
   openSub.getFileInfo()
   openSub.getMovieInfo()
+
+  if type(input_table['title']) ~= 'userdata' then return false end
 
   input_table['title']:set_text(
     openSub.movie.title or "")
@@ -734,15 +734,14 @@ function check_config()
 
     if file_list then
       for i, file_name in ipairs(file_list) do
-        local lg =  string.gsub(
+        local lg = string.match(
           file_name,
-          "^(%w%w%w).xml$",
-          "%1")
+          "^(%w%w%w)%.xml$")
         if lg
         and not openSub.option.translations_avail[lg] then
           table.insert(translations_avail, {
             lg,
-            trsl_names[lg]
+            trsl_names[lg] or lg
           })
         end
       end
@@ -784,7 +783,7 @@ function check_config()
   -- so it is sortable
 
   for k, l in pairs(openSub.option.translations_avail) do
-    if k == openSub.option.int_research then
+    if k == openSub.option.intLang then
       table.insert(openSub.conf.translations_avail, 1, {k, l})
     else
       table.insert(openSub.conf.translations_avail, {k, l})
@@ -851,7 +850,7 @@ function getenv_lang()
 
   if os_lang then -- unix, mac
     os_lang = string.sub(os_lang, 0, 2)
-    if type(lang_os_to_iso[os_lang]) then
+    if lang_os_to_iso[os_lang] then
       openSub.option.language = lang_os_to_iso[os_lang]
     end
   else -- Windows
@@ -977,7 +976,7 @@ function get_available_translations()
     local lg, trsl
 
     for lg, trsl in pairs(all_trsl) do
-      if lg ~= options.intLang[1]
+      if lg ~= openSub.option.intLang
       and not translations_avail[lg] then
         translations_avail[lg] = trsl_names[lg] or ""
         table.insert(openSub.conf.translations_avail, {
@@ -1258,6 +1257,7 @@ openSub = {
     if not item then
       file.hasInput = false;
       file.cleanName = nil;
+      file.name = nil;
       file.uri = nil;
     else
       vlc.msg.dbg("[VLSub] Video URI: "..item:uri())
@@ -1303,7 +1303,7 @@ openSub = {
 
     local showName, seasonNumber, episodeNumber
     for _,name in ipairs(names) do
-      if name then 
+      if name and not showName then
         -- try matching the pattern, stop if a match is found
         for _,pattern in ipairs(movie_info_patterns) do
           showName, seasonNumber, episodeNumber = string.match(name, pattern)
@@ -1327,6 +1327,8 @@ openSub = {
   end,
   getMovieHash = function()
   -- Calculate movie hash
+    -- (a failure below must not leave the hash of the file before)
+    openSub.file.hash = nil
     openSub.actionLabel = lang["action_hash"]
     setMessage(openSub.actionLabel..": "..
       progressBarContent(0))
@@ -1354,8 +1356,8 @@ openSub = {
 
     data_start = file:read(chunk_size)
     ok, size = pcall(file.getsize, file)
-    if not size then
-      vlc.msg.warn("[VLSub] Failed to get stream size: " .. size )
+    if not ok or not size then
+      vlc.msg.warn("[VLSub] Failed to get stream size: " .. tostring(size) )
       setError(lang["mess_err_hash"])
       return false
     end
@@ -1380,13 +1382,13 @@ openSub = {
       lo = lo + a + b*256 + c*65536 + d*16777216
       hi = hi + e + f*256 + g*65536 + h*16777216
 
-      if lo > max_size then
+      if lo >= max_size then
         overflow = math.floor(lo/max_size)
         lo = lo-(overflow*max_size)
         hi = hi+overflow
       end
 
-      if hi > max_size then
+      if hi >= max_size then
         overflow = math.floor(hi/max_size)
         hi = hi-(overflow*max_size)
       end
@@ -1731,7 +1733,7 @@ function get(url)
   end
 end
 
-function http_req(host, port, request)
+function http_req(host, port, request, redirects)
   local fd = vlc.net.connect_tcp(host, port)
   if not fd then return false end
   local pollfds = {}
@@ -1773,14 +1775,18 @@ function http_req(host, port, request)
 
   vlc.net.close(fd)
 
+  -- (a few times at the most: two addresses that send to each other never end)
+  redirects = redirects or 0
   if status == 301
-  and header["Location"] then
+  and header["Location"]
+  and redirects < 5 then
     local host, path = parse_url(trim(header["Location"]))
+    -- (as functions: a "%" of the new address is no capture of the pattern)
     request = request
-    :gsub("^([^%s]+ )([^%s]+)", "%1"..path)
-    :gsub("(Host: )([^\n]*)", "%1"..host)
+    :gsub("^([^%s]+ )([^%s]+)", function(method) return method..path end)
+    :gsub("(Host: )([^\r\n]*)", function(name) return name..host end)
 
-    return http_req(host, port, request)
+    return http_req(host, port, request, redirects + 1)
   end
 
   return status, response
@@ -2034,9 +2040,9 @@ function list_dir(path)
   dir_list_cmd = vlc.io.readdir(path)
 
   if dir_list_cmd then
-    for _, entry in dir_list_cmd do
+    for _, entry in ipairs(dir_list_cmd) do
       if string.match(entry, "^[^%s]+.+$") then
-        table.insert(list, entry.path .. slash .. entry.filename)
+        table.insert(list, entry)
       end
     end
     return list

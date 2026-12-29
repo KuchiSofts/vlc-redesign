@@ -37,7 +37,7 @@ function parse()
         line = vlc.readline()
         if not line then break end
 
-        if string.match( line, "<streams[-]list> </stream[-]list>" ) then
+        if string.match( line, "<streams[-]list> </streams[-]list>" ) then
             break
         elseif string.match( line, "<streams[-]list xmlns=\"(.*)\">" ) then
             while true do

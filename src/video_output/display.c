@@ -43,7 +43,7 @@
 #include "display.h"
 #include "vout_internal.h"
 
-static int UpdateSourceSAR(vout_display_t *, const video_format_t *);
+static int UpdateSourceSAR(vout_display_t *);
 
 /*****************************************************************************
  *
@@ -251,6 +251,13 @@ typedef struct {
     /* */
     vlc_rational_t dar;
     video_format_t source;          // format coming from the decoder
+    /* The rectangle and the pixel shape the decoder gave. The source above
+     * holds them after the user's crop and aspect, and every crop is made
+     * from these */
+    struct {
+        unsigned x, y, width, height;
+        unsigned sar_num, sar_den;
+    } decoded;
     video_format_t display_fmt;     // format required on the input of the display module
     vlc_video_context *src_vctx;
 
@@ -455,9 +462,29 @@ static void vout_display_Reset(vout_display_t *vd)
         msg_Err(vd, "Failed to adjust render format");
 }
 
+/* The pixel shape a crop by ratio is measured with: the one the whole picture
+ * is shown with when an aspect is forced, the decoder's own otherwise. Never
+ * one made from the cropped size, which would follow each crop */
+static void VoutDisplayCropSAR(const vout_display_priv_t *osys,
+                               unsigned *restrict num, unsigned *restrict den)
+{
+    *num = osys->decoded.sar_num;
+    *den = osys->decoded.sar_den;
+    if (osys->dar.num != 0 && osys->dar.den != 0)
+        vlc_ureduce(num, den,
+                    (uint64_t)osys->dar.num * osys->decoded.height,
+                    (uint64_t)osys->dar.den * osys->decoded.width, 0);
+    if (*num == 0 || *den == 0)
+        *num = *den = 1;
+}
+
 static int vout_UpdateSourceCrop(vout_display_t *vd)
 {
     vout_display_priv_t *osys = container_of(vd, vout_display_priv_t, display);
+    /* Always from the rectangle of the decoder: this runs again when the
+     * aspect changes, and the source holds the crop made before */
+    const unsigned width = osys->decoded.width;
+    const unsigned height = osys->decoded.height;
     unsigned left, top, right, bottom;
     int err1 = VLC_SUCCESS, err2;
 
@@ -466,46 +493,60 @@ static int vout_UpdateSourceCrop(vout_display_t *vd)
     switch (osys->crop.mode) {
         case VOUT_CROP_NONE:
             left = top = 0;
-            right = osys->source.i_visible_width;
-            bottom = osys->source.i_visible_height;
+            right = width;
+            bottom = height;
             break;
-        case VOUT_CROP_RATIO:
-            VoutDisplayCropRatio(&left, &top, &right, &bottom, &osys->source,
+        case VOUT_CROP_RATIO: {
+            video_format_t whole = osys->source;
+            whole.i_visible_width = width;
+            whole.i_visible_height = height;
+            VoutDisplayCropSAR(osys, &whole.i_sar_num, &whole.i_sar_den);
+            VoutDisplayCropRatio(&left, &top, &right, &bottom, &whole,
                                  osys->crop.ratio.num, osys->crop.ratio.den);
             break;
+        }
         case VOUT_CROP_WINDOW:
             left = osys->crop.window.x;
             top = osys->crop.window.y;
-            right = left + osys->crop.window.width;
-            bottom = top + osys->crop.window.height;
+            right = (uint64_t)left + osys->crop.window.width > width
+                  ? width : left + osys->crop.window.width;
+            bottom = (uint64_t)top + osys->crop.window.height > height
+                   ? height : top + osys->crop.window.height;
             break;
         case VOUT_CROP_BORDER:
             left = osys->crop.border.left;
             top = osys->crop.border.top;
-            right = osys->source.i_visible_width - osys->crop.border.right;
-            bottom = osys->source.i_visible_height - osys->crop.border.bottom;
+            right = osys->crop.border.right < width
+                  ? width - osys->crop.border.right : 0;
+            bottom = osys->crop.border.bottom < height
+                   ? height - osys->crop.border.bottom : 0;
             break;
         default:
             /* left/top/right/bottom must be initialized */
             vlc_assert_unreachable();
     }
 
-    if (left >= right)
-        left = right - 1;
-    if (top >= bottom)
-        top = bottom - 1;
-    if (right > osys->source.i_visible_width)
-        right = osys->source.i_visible_width;
-    if (bottom > osys->source.i_visible_height)
-        bottom = osys->source.i_visible_height;
+    /* Inside the picture, and never empty */
+    if (right > width)
+        right = width;
+    if (bottom > height)
+        bottom = height;
+    if (left >= right) {
+        left = right > 0 ? right - 1 : 0;
+        right = left + 1;
+    }
+    if (top >= bottom) {
+        top = bottom > 0 ? bottom - 1 : 0;
+        bottom = top + 1;
+    }
 
-    osys->source.i_x_offset += left;
-    osys->source.i_y_offset += top;
+    osys->source.i_x_offset = osys->decoded.x + left;
+    osys->source.i_y_offset = osys->decoded.y + top;
     osys->source.i_visible_width = right - left;
     osys->source.i_visible_height = bottom - top;
     video_format_Print(VLC_OBJECT(vd), "CROPPED ", &osys->source);
 
-    err1 = UpdateSourceSAR(vd, vd->source);
+    err1 = UpdateSourceSAR(vd);
 
     bool place_changed = PlaceVideoInDisplay(osys);
 
@@ -576,23 +617,48 @@ void VoutFixFormatAR(video_format_t *fmt)
     }
 }
 
+static void VoutDisplaySetDecoded(vout_display_priv_t *osys,
+                                  const video_format_t *fmt)
+{
+    video_format_t fixed = *fmt;
+    VoutFixFormatAR(&fixed);
+
+    osys->decoded.x = fmt->i_x_offset;
+    osys->decoded.y = fmt->i_y_offset;
+    osys->decoded.width = fmt->i_visible_width;
+    osys->decoded.height = fmt->i_visible_height;
+    osys->decoded.sar_num = fixed.i_sar_num;
+    osys->decoded.sar_den = fixed.i_sar_den;
+}
+
 void vout_UpdateDisplaySourceProperties(vout_display_t *vd, const video_format_t *source)
 {
     vout_display_priv_t *osys = container_of(vd, vout_display_priv_t, display);
     int err1 = VLC_SUCCESS, err2;
 
+    /* Against what the decoder gave last. (Against the source, every picture
+     * was a change while the user had a crop: the source holds that crop.) */
+    const unsigned sar_num = osys->decoded.sar_num;
+    const unsigned sar_den = osys->decoded.sar_den;
+    bool crop_changed =
+        source->i_x_offset       != osys->decoded.x ||
+        source->i_y_offset       != osys->decoded.y ||
+        source->i_visible_width  != osys->decoded.width ||
+        source->i_visible_height != osys->decoded.height;
+
+    VoutDisplaySetDecoded(osys, source);
+    /* a crop by ratio is measured in the pixel shape of the decoder */
+    if (osys->crop.mode == VOUT_CROP_RATIO &&
+        (uint64_t)sar_num * osys->decoded.sar_den !=
+        (uint64_t)sar_den * osys->decoded.sar_num)
+        crop_changed = true;
+
     if (VLC_DAR_IS_FROM_SOURCE(osys->dar)) {
-        err2 = UpdateSourceSAR(vd, source);
+        err2 = UpdateSourceSAR(vd);
         if (err2 != VLC_SUCCESS)
             err1 = err2;
     }
-    if (source->i_x_offset       != osys->source.i_x_offset ||
-        source->i_y_offset       != osys->source.i_y_offset ||
-        source->i_visible_width  != osys->source.i_visible_width ||
-        source->i_visible_height != osys->source.i_visible_height) {
-
-        video_format_CopyCrop(&osys->source, source);
-
+    if (crop_changed) {
         /* Force the vout to reapply the current user crop settings
          * over the new decoder crop settings. */
         err2 = vout_UpdateSourceCrop(vd);
@@ -612,7 +678,7 @@ void vout_display_SetSize(vout_display_t *vd, unsigned width, unsigned height)
     osys->cfg.display.width  = width;
     osys->cfg.display.height = height;
 
-    err1 = UpdateSourceSAR(vd, vd->source);
+    err1 = UpdateSourceSAR(vd);
 
     bool place_changed = PlaceVideoInDisplay(osys);
 
@@ -673,16 +739,16 @@ void vout_SetDisplayZoom(vout_display_t *vd, unsigned num, unsigned den)
     }
 }
 
-static int UpdateSourceSAR(vout_display_t *vd, const video_format_t *source)
+static int UpdateSourceSAR(vout_display_t *vd)
 {
     vout_display_priv_t *osys = container_of(vd, vout_display_priv_t, display);
     unsigned sar_num, sar_den;
 
     if (VLC_DAR_IS_FROM_SOURCE(osys->dar)) {
-        video_format_t fixed_src = *source;
-        VoutFixFormatAR( &fixed_src );
-        sar_num = fixed_src.i_sar_num;
-        sar_den = fixed_src.i_sar_den;
+        /* (the decoder's own, not the source's: after a forced aspect the
+         * source still holds that one) */
+        sar_num = osys->decoded.sar_num;
+        sar_den = osys->decoded.sar_den;
     } else if (VLC_DAR_IS_FILL_DISPLAY(osys->dar)) {
         // trick vout_display_PlacePicture to fill the display
         vlc_ureduce(&sar_num, &sar_den,
@@ -692,9 +758,13 @@ static int UpdateSourceSAR(vout_display_t *vd, const video_format_t *source)
         // bogus values should be filtered in GetAspectRatio()
         vlc_assert_unreachable();
     } else {
+        /* The shape of the whole picture, as the size of the window is
+         * computed (vout_display_SizeWindow). From the cropped size, a crop
+         * changed the pixel shape, the new shape made a crop by ratio again,
+         * and the picture shrank to one row */
         vlc_ureduce(&sar_num, &sar_den,
-                    (uint64_t)osys->dar.num * osys->source.i_visible_height,
-                    (uint64_t)osys->dar.den * osys->source.i_visible_width, 0);
+                    (uint64_t)osys->dar.num * osys->decoded.height,
+                    (uint64_t)osys->dar.den * osys->decoded.width, 0);
     }
 
     return vout_SetSourceAspect(vd, sar_num, sar_den);
@@ -705,7 +775,7 @@ void vout_SetDisplayAspect(vout_display_t *vd, vlc_rational_t dar)
     vout_display_priv_t *osys = container_of(vd, vout_display_priv_t, display);
     osys->dar = dar;
 
-    int err1 = UpdateSourceSAR(vd, vd->source);
+    int err1 = UpdateSourceSAR(vd);
     if (err1 != VLC_SUCCESS)
         vout_display_Reset(vd);
 }
@@ -857,6 +927,7 @@ vout_display_t *vout_display_New(vlc_object_t *parent,
     osys->converter = NULL;
 
     video_format_Copy(&osys->source, source);
+    VoutDisplaySetDecoded(osys, source);
     osys->crop.mode = VOUT_CROP_NONE;
 
     osys->src_vctx = vctx ? vlc_video_context_Hold( vctx ) : NULL;

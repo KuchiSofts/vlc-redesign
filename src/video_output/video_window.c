@@ -317,10 +317,20 @@ void vout_display_SizeWindow(unsigned *restrict width,
             break;
 
         case VOUT_CROP_BORDER:
-            w = crop->border.right - crop->border.left;
-            h = crop->border.bottom - crop->border.top;
+            /* (what the four borders leave of the picture: they are no
+             * rectangle) */
+            w = (uint64_t)crop->border.left + crop->border.right < w
+              ? w - crop->border.left - crop->border.right : 1;
+            h = (uint64_t)crop->border.top + crop->border.bottom < h
+              ? h - crop->border.top - crop->border.bottom : 1;
             break;
     }
+
+    /* (a crop window of no size: the sizes below are divided by these) */
+    if (w == 0)
+        w = 1;
+    if (h == 0)
+        h = 1;
 
     *width = dp->width;
     *height = dp->height;

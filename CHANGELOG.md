@@ -59,6 +59,9 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Fixed
 
+- **Setup leaves your settings alone when another account installs for everyone** (Windows): it looked for one
+  settings file only, so a profile with a library and no `vlcrc` got Setup's answers written into it.
+  Setup also no longer shows the Languages page there, whose answers it would not have kept.
 - **Android: a video cast while paused stays paused** on the TV or Chromecast, where it was; it started from its
   beginning. A playlist opened while casting plays its files there, another file opened over a paused cast plays, and
   the casting card stays when the controls hide.

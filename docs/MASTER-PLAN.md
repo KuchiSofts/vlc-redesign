@@ -112,6 +112,8 @@ What is being worked on, updated as it changes (2026-12-27):
   sent a projection it already has (`src/video_output/display.c`), the OpenGL output's restart flag starts
   false, and a case in VideoLAN's video output test, which passes here with the merged files (core test
   container, AddressSanitizer).
+  One more on 2026-12-29, up to `59beceb335` (read first): one line of VideoLAN's own macOS interface, which
+  our app does not have.
   Ten more on 2026-12-29, up to `738b7cca5e` (read first and checked as a download: clean; no new text). A
   request that a `vlc-preparser` process is running can be cancelled (the serializer retried on `EINTR` and
   lost the cancel; `src/preparser/external.c` now fails the reads and writes of a cancelled request and
@@ -469,6 +471,12 @@ What is being worked on, updated as it changes (2026-12-27):
     new text to translate: every word is in VideoLAN's catalogue in our 72 languages ("Radius" was empty
     in 17 of them and is filled in; "Angle" has 63, so the slider says Rotate).
     Where it stands in each app:
+  The sixth list (2026-12-29, items 171 to 173). Setup: two places asked only for `vlcrc` when they asked
+  whether the user has settings (now `vlcrc`, the interface's file or the library, as everywhere else),
+  the Languages page is not shown to a user whose settings stay as they are, and the function and the 116 texts of the Layout page, which the Languages page replaced, are gone. Compiled
+  with Inno Setup; the command that writes the answers was run with no profile and with each of the three
+  files. Left: the number of a profile set aside after the 99th, and the reader of the servers' DNS names,
+  which takes a length of 0x40 to 0xBF on purpose (bounded, tested, the same in Rust).
 
     | | The editor and the logos in the app | The system's own places | Checked |
     |---|---|---|---|

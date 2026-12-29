@@ -1133,64 +1133,6 @@ norwegian.DesktopIcon=Snarvei på skrivebordet
 thai.DesktopIcon=ทางลัดบนเดสก์ท็อป
 tamil.DesktopIcon=மேசைத்தளக் குறுக்குவழி
 armenian.DesktopIcon=Աշխատասեղանի դյուրանցում
-english.LayoutTitle=Layout
-hebrew.LayoutTitle=פריסה
-brazilianportuguese.LayoutTitle=Layout
-dutch.LayoutTitle=Indeling
-german.LayoutTitle=Layout
-czech.LayoutTitle=Rozvržení
-swedish.LayoutTitle=Layout
-portuguese.LayoutTitle=Esquema
-french.LayoutTitle=Disposition
-korean.LayoutTitle=레이아웃
-japanese.LayoutTitle=レイアウト
-italian.LayoutTitle=Layout
-spanish.LayoutTitle=Diseño
-polish.LayoutTitle=Układ
-ukrainian.LayoutTitle=Компонування
-russian.LayoutTitle=Макет
-arabic.LayoutTitle=التخطيط
-turkish.LayoutTitle=Yerleşim
-catalan.LayoutTitle=Disposició
-danish.LayoutTitle=Layout
-finnish.LayoutTitle=Asettelu
-hungarian.LayoutTitle=Elrendezés
-bulgarian.LayoutTitle=Оформление
-slovak.LayoutTitle=Rozloženie
-slovenian.LayoutTitle=Postavitev
-norwegian.LayoutTitle=Oppsett
-thai.LayoutTitle=การจัดวาง
-tamil.LayoutTitle=தளவமைப்பு
-armenian.LayoutTitle=Դասավորություն
-english.LayoutText=Left to right as designed, or mirrored.
-hebrew.LayoutText=משמאל לימין כמו בעיצוב, או בתמונת ראי.
-brazilianportuguese.LayoutText=Da esquerda para a direita, como no design, ou espelhado.
-dutch.LayoutText=Van links naar rechts zoals ontworpen, of gespiegeld.
-german.LayoutText=Von links nach rechts wie im Design oder gespiegelt.
-czech.LayoutText=Zleva doprava podle návrhu, nebo zrcadlově.
-swedish.LayoutText=Vänster till höger som i designen, eller spegelvänd.
-portuguese.LayoutText=Da esquerda para a direita, como no design, ou espelhado.
-french.LayoutText=De gauche à droite comme dans le design, ou en miroir.
-korean.LayoutText=디자인대로 왼쪽에서 오른쪽으로, 또는 좌우 반전.
-japanese.LayoutText=デザイン通りの左から右、または反転。
-italian.LayoutText=Da sinistra a destra come nel design, o speculare.
-spanish.LayoutText=De izquierda a derecha como en el diseño, o en espejo.
-polish.LayoutText=Od lewej do prawej jak w projekcie lub odwrotnie.
-ukrainian.LayoutText=Зліва направо, як у дизайні, або дзеркально.
-russian.LayoutText=Слева направо, как в дизайне, или зеркально.
-arabic.LayoutText=من اليسار إلى اليمين كما في التصميم، أو معكوسًا.
-turkish.LayoutText=Tasarımdaki gibi soldan sağa ya da yansıtılmış.
-catalan.LayoutText=D'esquerra a dreta, com en el disseny, o en mirall.
-danish.LayoutText=Venstre mod højre som i designet, eller spejlvendt.
-finnish.LayoutText=Vasemmalta oikealle kuten suunniteltu, tai peilattuna.
-hungarian.LayoutText=Balról jobbra, ahogy tervezték, vagy tükrözve.
-bulgarian.LayoutText=Отляво надясно, както е в дизайна, или огледално.
-slovak.LayoutText=Zľava doprava podľa návrhu, alebo zrkadlovo.
-slovenian.LayoutText=Od leve proti desni, kot je oblikovano, ali zrcalno.
-norwegian.LayoutText=Venstre mot høyre som i designet, eller speilvendt.
-thai.LayoutText=ซ้ายไปขวาตามที่ออกแบบ หรือกลับด้าน
-tamil.LayoutText=வடிவமைத்தபடி இடமிருந்து வலம், அல்லது பிரதிபலித்தபடி.
-armenian.LayoutText=Ձախից աջ՝ ինչպես դիզայնում, կամ հայելային։
 english.LayoutRTL=Right-to-left layout
 hebrew.LayoutRTL=פריסה מימין לשמאל
 brazilianportuguese.LayoutRTL=Layout da direita para a esquerda
@@ -1249,64 +1191,6 @@ norwegian.LayoutRTLText=Sidepanelet til høyre og kontrollene i omvendt rekkefø
 thai.LayoutRTLText=แถบด้านข้างอยู่ทางขวาและตัวควบคุมเรียงกลับลำดับ สำหรับการอ่านจากขวาไปซ้าย ปิด: การจัดวางตามที่ออกแบบ จากซ้ายไปขวา
 tamil.LayoutRTLText=வலமிருந்து இடமாகப் படிப்பதற்காக, பக்கப்பட்டி வலதுபுறமும் கட்டுப்பாடுகள் தலைகீழ் வரிசையிலும். முடக்கம்: வடிவமைப்பின் தளவமைப்பு, இடமிருந்து வலம்.
 armenian.LayoutRTLText=Կողային վահանակը աջ կողմում, կառավարման տարրերը՝ հակառակ հերթականությամբ, աջից ձախ կարդալու համար։ Անջատված՝ դիզայնի դասավորությունը՝ ձախից աջ։
-english.LayoutCardTitle=Change it any time
-hebrew.LayoutCardTitle=אפשר לשנות בכל עת
-brazilianportuguese.LayoutCardTitle=Dá para mudar quando quiser
-dutch.LayoutCardTitle=Altijd te wijzigen
-german.LayoutCardTitle=Jederzeit änderbar
-czech.LayoutCardTitle=Můžete to kdykoli změnit
-swedish.LayoutCardTitle=Ändra när du vill
-portuguese.LayoutCardTitle=Pode mudar quando quiser
-french.LayoutCardTitle=Modifiable à tout moment
-korean.LayoutCardTitle=언제든지 변경 가능
-japanese.LayoutCardTitle=いつでも変更できます
-italian.LayoutCardTitle=Puoi cambiarlo quando vuoi
-spanish.LayoutCardTitle=Cámbielo cuando quiera
-polish.LayoutCardTitle=Można to zmienić
-ukrainian.LayoutCardTitle=Змінюйте будь-коли
-russian.LayoutCardTitle=Можно изменить в любой момент
-arabic.LayoutCardTitle=يمكنك تغييره في أي وقت
-turkish.LayoutCardTitle=İstediğiniz zaman değiştirin
-catalan.LayoutCardTitle=Canvieu-ho quan vulgueu
-danish.LayoutCardTitle=Skift når som helst
-finnish.LayoutCardTitle=Muuta milloin tahansa
-hungarian.LayoutCardTitle=Bármikor módosítható
-bulgarian.LayoutCardTitle=Променете го по всяко време
-slovak.LayoutCardTitle=Môžete to kedykoľvek zmeniť
-slovenian.LayoutCardTitle=Spremenite lahko kadar koli
-norwegian.LayoutCardTitle=Endre det når som helst
-thai.LayoutCardTitle=เปลี่ยนได้ทุกเมื่อ
-tamil.LayoutCardTitle=எப்போது வேண்டுமானாலும் மாற்றலாம்
-armenian.LayoutCardTitle=Կարող եք փոխել ցանկացած պահի
-english.LayoutCardText=Settings → Appearance: Layout direction. The language of the app is there too, in Interface language.
-hebrew.LayoutCardText=בהגדרות ← מראה: כיוון הפריסה. גם שפת האפליקציה נמצאת שם, בשפת הממשק.
-brazilianportuguese.LayoutCardText=Configurações → Aparência: direção do layout. O idioma do app também fica lá, em idioma da interface.
-dutch.LayoutCardText=Instellingen → Uiterlijk: Indelingsrichting. De taal van de app staat daar ook, bij Interfacetaal.
-german.LayoutCardText=Einstellungen → Aussehen: Layoutrichtung. Dort finden Sie auch die Sprache der App, unter „Sprache der Oberfläche“.
-czech.LayoutCardText=Nastavení → Vzhled: Směr rozvržení. Najdete tam i jazyk aplikace, v položce Jazyk rozhraní.
-swedish.LayoutCardText=Inställningar → Utseende: Layoutriktning. Appens språk finns där också, under Gränssnittsspråk.
-portuguese.LayoutCardText=Definições → Aparência: Direção do esquema. O idioma da aplicação também está lá, em Idioma da interface.
-french.LayoutCardText=Paramètres → Apparence : Sens de la disposition. La langue de l'application s'y trouve aussi, dans Langue de l'interface.
-korean.LayoutCardText=설정 → 모양: 레이아웃 방향. 앱 언어도 같은 곳의 인터페이스 언어에 있습니다.
-japanese.LayoutCardText=設定 → 外観: レイアウトの方向。アプリの言語も同じ場所の「インターフェースの言語」で変更できます。
-italian.LayoutCardText=Impostazioni → Aspetto: Direzione del layout. Lì c'è anche la lingua dell'app, in Lingua dell'interfaccia.
-spanish.LayoutCardText=Preferencias → Apariencia: Dirección del diseño. El idioma de la aplicación también está ahí, en Idioma de la interfaz.
-polish.LayoutCardText=Ustawienia → Wygląd: Kierunek układu. Jest tam też język aplikacji, w opcji Język interfejsu.
-ukrainian.LayoutCardText=Параметри → Зовнішній вигляд: Напрямок компонування. Там же й мова програми — у пункті «Мова інтерфейсу».
-russian.LayoutCardText=Настройки → Внешний вид: Направление интерфейса. Там же и язык приложения — в пункте «Язык интерфейса».
-arabic.LayoutCardText=الإعدادات ← المظهر: اتجاه التخطيط. وتجد لغة التطبيق هناك أيضًا، في لغة الواجهة.
-turkish.LayoutCardText=Ayarlar → Görünüm: Yerleşim yönü. Uygulamanın dili de oradadır, Arayüz dili bölümünde.
-catalan.LayoutCardText=Paràmetres → Aparença: Direcció de la disposició. L'idioma de l'aplicació també hi és, a Idioma de la interfície.
-danish.LayoutCardText=Indstillinger → Udseende: Layoutretning. Appens sprog findes også der, under Brugerfladesprog.
-finnish.LayoutCardText=Asetukset → Ulkoasu: Asettelun suunta. Sovelluksen kieli on samassa paikassa, kohdassa Käyttöliittymän kieli.
-hungarian.LayoutCardText=Beállítások → Megjelenés: Elrendezés iránya. Az alkalmazás nyelve is itt található, a Kezelőfelület nyelve pontban.
-bulgarian.LayoutCardText=Настройки → Външен вид: Посока на оформлението. Там е и езикът на приложението, в „Език на интерфейса“.
-slovak.LayoutCardText=Nastavenia → Vzhľad: Smer rozloženia. Nájdete tam aj jazyk aplikácie, v položke Jazyk rozhrania.
-slovenian.LayoutCardText=Nastavitve → Videz: Smer postavitve. Tam je tudi jezik programa, pod Jezik vmesnika.
-norwegian.LayoutCardText=Innstillinger → Utseende: Oppsettsretning. Språket i appen finner du der også, under Grensesnittspråk.
-thai.LayoutCardText=ค่าตั้ง → รูปลักษณ์: ทิศทางการจัดวาง ภาษาของโปรแกรมก็อยู่ที่นั่นด้วย ในภาษาของส่วนติดต่อ
-tamil.LayoutCardText=அமைப்புகள் → தோற்றம்: தளவமைப்புத் திசை. பயன்பாட்டின் மொழியும் அங்கேயே, இடைமுக மொழியில் உள்ளது.
-armenian.LayoutCardText=Կարգավորումներ → Արտաքին տեսք՝ Դասավորության ուղղություն։ Հավելվածի լեզուն նույնպես այնտեղ է՝ Ինտերֆեյսի լեզու կետում։
 english.LanguagesTitle=Languages
 hebrew.LanguagesTitle=שפות
 brazilianportuguese.LanguagesTitle=Idiomas
@@ -4189,14 +4073,6 @@ begin
       BoolText(InitialUpdates) + ', online subtitles ' + BoolText(InitialSubtitles));
 end;
 
-{ The layout was chosen: in the app's settings, or on the Layout page for
-  the app's next start }
-function LayoutChosen(): Boolean;
-begin
-  Result := UserHasSettings() or (InterfaceValue('redesign', 'right-to-left') <> '') or
-            (GetIniString('interface', 'right-to-left', '', SettingsFile(CHOICES_FILE)) <> '');
-end;
-
 procedure NewChoicesFile(FileName: String);
 begin
   { (%APPDATA%\VLC Redesign of an install for everyone: made here) }
@@ -4780,7 +4656,7 @@ begin
   if ExpandConstant('{param:USERDATA|}') = '' then
   begin
     Result := Result + ' ' + AddQuotes('/USERDATA=' + ExpandConstant('{userappdata}'));
-    if FileExists(ExpandConstant('{userappdata}\{#AppName}\vlcrc')) then
+    if HasSettingsIn(ExpandConstant('{userappdata}\{#AppName}')) then
       Result := Result + ' /HASSETTINGS';
   end;
   { with what this one was given (/UILANG=, /NOUPDATECHECK, /LOG=...), as
@@ -5129,7 +5005,7 @@ end;
   and /SUBLANG= }
 function ShowLayout(): Boolean;
 begin
-  Result := not FileExists(SettingsFile(LANGUAGE_FILE));
+  Result := not UserHasSettings() and not FileExists(SettingsFile(LANGUAGE_FILE));
 end;
 
 procedure CreatePrivacy();
@@ -5925,7 +5801,8 @@ begin
         Cmd := Cmd + '& echo ' + Lines[I];
     Cmd := Cmd + ')>"' + Dir + '\' + CHOICES_FILE + '")';
   end;
-  ExecAsOriginalUser(ExpandConstant('{sys}\cmd.exe'), '/d /s /c "if not exist "' + Dir + '\vlcrc" (' + Cmd + ')"', '',
+  ExecAsOriginalUser(ExpandConstant('{sys}\cmd.exe'), '/d /s /c "if not exist "' + Dir + '\vlcrc" if not exist "' + Dir +
+                     '\vlc\vlc-qt-interface.ini" if not exist "' + Dir + '\ml\ml.db" (' + Cmd + ')"', '',
                      SW_HIDE, ewWaitUntilTerminated, Code);
   Log(Format('The answers given to the user who started Setup: %d', [Code]));
 end;

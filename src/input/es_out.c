@@ -3282,8 +3282,14 @@ static int EsOutSend(es_out_t *out, es_out_id_t *es, block_t *p_block )
      * allow to synchronize 2 demuxers with different time bases. Remove the
      * normal time from the current source and add the main source normal time.
      * */
+    vlc_tick_t i_preroll_end = p_sys->i_preroll_end;
     if( es->id.source != p_sys->main_source )
     {
+        const input_source_t *slave = es->id.source;
+        if( slave->i_preroll_end >= 0 )
+            i_preroll_end = __MAX( i_preroll_end, slave->i_preroll_end - slave->i_normal_time
+                                                + p_sys->main_source->i_normal_time );
+
         if( p_block->i_dts != VLC_TICK_INVALID )
         {
             p_block->i_dts -= es->id.source->i_normal_time - VLC_TICK_0;
@@ -3306,7 +3312,7 @@ static int EsOutSend(es_out_t *out, es_out_id_t *es, block_t *p_block )
     }
 
     /* Mark preroll blocks */
-    if( p_sys->i_preroll_end >= 0 )
+    if( i_preroll_end >= 0 )
     {
         vlc_tick_t i_date = p_block->i_pts;
         if( p_block->i_pts == VLC_TICK_INVALID )
@@ -3328,7 +3334,7 @@ static int EsOutSend(es_out_t *out, es_out_id_t *es, block_t *p_block )
 
         /* If i_date is still invalid (first/all non dated), expect to be in preroll */
         if( i_date == VLC_TICK_INVALID ||
-            es->i_pts_level < p_sys->i_preroll_end )
+            es->i_pts_level < i_preroll_end )
             p_block->i_flags |= BLOCK_FLAG_PREROLL;
     }
 
@@ -3947,7 +3953,11 @@ static int EsOutVaControlLocked(es_out_sys_t *p_sys, input_source_t *source,
         if( i_date < 0 )
             return VLC_EGENERIC;
 
-        p_sys->i_preroll_end = i_date;
+        /* A slave's is in its own time and is for its own blocks only */
+        if( source != p_sys->main_source )
+            source->i_preroll_end = i_date;
+        else
+            p_sys->i_preroll_end = i_date;
 
         return VLC_SUCCESS;
     }

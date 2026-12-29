@@ -1148,7 +1148,9 @@ What is being worked on, updated as it changes (2026-12-27):
 - 🔨 **0.9.21** (started 2026-12-30): the MP4 start (discussion #413), items 174 and 175 of the second bug list, and
   VideoLAN's master up to `0299ae9af2`. MP4, sound after picture in ms on Linux (`av413`, before and now; from the
   start / after a jump back to 0): B-frames -58 / -52 and +2 / +1; no B-frames +23 / +28 and +2 / +1; cut with
-  `-c copy` +8 / +15 and +2 / +3; a priming of 2112 samples +44 / +50 and +3 / +2; a fragmented file +2 now. The
+  `-c copy` +8 / +15 and +2 / +3; a priming of 2112 samples +44 / +50 and +3 / +2; an empty edit and then one at 28.8 s
+  +22 / +27 and +2 / +3; a fragmented file 2 to 10 in both. The review found chapters late by the offset and a long
+  wait at the start of a file with an empty first edit: both fixed. An external sound file is to be measured. The
   first try (`work/0.9.20-mp4-start`: early samples dated at the start and marked) was dropped for one offset that
   all tracks share. Android (VLC 3's core) and the Samsung TV app do not have the fault. Not measured on Windows and
   macOS. The Mac fix is read and compiled, not run: a failure for lack of memory cannot be made here.

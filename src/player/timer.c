@@ -374,8 +374,10 @@ vlc_player_UpdateTimerSource(vlc_player_t *player,
     assert(player->timer.input_normal_time >= VLC_TICK_0);
 
     source->point.rate = rate;
-    /* (samples from before the start: the priming of a sound) */
-    ts = __MAX(ts, player->timer.input_normal_time + player->timer.start_offset);
+    /* (a sound that begins in its priming, a little before the start) */
+    const vlc_tick_t origin = player->timer.input_normal_time + player->timer.start_offset;
+    if (ts < origin && origin - ts < VLC_TICK_FROM_SEC(1))
+        ts = origin;
     source->point.ts = ts - player->timer.input_normal_time - player->timer.start_offset + VLC_TICK_0;
     source->point.length = player->timer.input_length;
     source->point.live = player->timer.input_live;

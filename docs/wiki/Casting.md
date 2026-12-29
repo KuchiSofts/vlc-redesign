@@ -30,6 +30,22 @@ the TV follows.
   [the firewall question](Casting-Troubleshooting#the-firewall-question)).
 - Nothing else to install: the Chromecast and DLNA parts are in VLC Redesign.
 
+## From a phone or a tablet
+
+The Android app casts to a **Chromecast**, and from 0.9.20 also to a **DLNA / UPnP TV**. Tap the **Cast** button (in the
+player, or at the top of the library) and choose the TV. Pause, seek, the queue and the volume keys then work on the TV,
+and **Stop casting** brings the video back to where the TV was.
+
+A DLNA TV reads the file from the phone and plays it by itself, so for now:
+
+- Only files on the device can be cast to it. A link, a network share or a Live TV channel stays on the phone; the
+  casting card says so.
+- The file is not converted: the TV has to know its format.
+- Subtitles are not shown on the TV, and it plays at normal speed.
+- The phone has to stay on the Wi-Fi network until the film ends.
+
+The app on an Android TV has no Cast button: it is the TV.
+
 ## Put the Cast button in the bar
 
 The default bars have no Cast button. Add it once:

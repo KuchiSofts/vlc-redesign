@@ -68,8 +68,9 @@ Updated as the work moves (last: 2026-12-29, 0.9.20 in progress; 0.9.19 publishe
 - ✅ The start page can be a folder or a playlist pinned to the sidebar (#415)
 - ✅ Linux: Video ▸ Crop cuts the picture (VideoLAN's OpenGL display squeezed it into the cropped size;
   2026-12-29)
-- 📋 Android: casting to DLNA TVs, as the desktop does (#364: the phone and the tablet find Chromecast devices
-  only, so a TV without Chromecast is not listed)
+- ✅ Android: casting to DLNA TVs from the phone and the tablet (#364), tried from a phone with a Samsung TV: play from
+  where the video was, pause, seek, stop. The TV plays the device's own files as they are.
+- 📋 Android, DLNA TVs: subtitles on the TV, and files it can't play converted
 - 🟡 Sound and picture apart at a higher speed (discussion #413): fixed as measured on Linux (the line
   above); Windows and macOS are not measured, so it stays here until the reporter has tried it
 - 🟡 An MP4's sound and picture start apart until the first jump, by up to 56 ms (found while measuring

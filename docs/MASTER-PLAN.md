@@ -222,8 +222,19 @@ What is being worked on, updated as it changes (2026-12-27):
   Android app's libvlc (3.7.8 from Maven) carries one finder of cast devices, `microdns_renderer`, and one output,
   `stream_out_chromecast`, and the app has no SSDP search of its own, so it lists Chromecast devices only. The
   desktop also casts to DLNA TVs: a missing feature on Android, first in the list below.
+  Built on 2026-12-29 in the Android app: the TV plays the device's file itself (SSDP search, a description read with
+  limits, a file server for one file, one address and the time of the cast, AVTransport and RenderingControl
+  commands), and its reports go through the player's own events, so the queue, the service and the screens are the
+  ones of Chromecast. Three reviews, their findings fixed; 24 unit tests; run in a phone (Android 14) and a tablet
+  (Android 16) emulator against a software receiver. A Samsung TV (2018) played, paused, resumed
+  and seeked an MP4 served the same way by a script, and played the desktop's own cast; then the app itself, on a
+  phone (Android 17), found that TV and cast to it: play from the middle, pause, seek back, stop, on here from there.
+  Left: a long film with the screen off (Android 14 and later keep the Wi-Fi lock only while the
+  screen is on), unplugging headphones pauses the TV, DLNA.ORG_PN for older TVs, ACCESS_LOCAL_NETWORK once the app
+  targets Android 17. Limits: files of the device only, not
+  converted, no subtitles on the TV, one speed; a long pause with the screen off may end the app's part.
   The apps compared option by option (2026-12-27): `platforms.yml` records nothing per feature yet. Missing
-  outside the desktop, by weight: casting to DLNA TVs on Android (a user met it, #364); themes (Colors, Edit theme, the 17 themes, any accent, the logo's color and
+  outside the desktop, by weight: themes (Colors, Edit theme, the 17 themes, any accent, the logo's color and
   an icon of one's own); the start page; card sizes and the folders' Details view; updates inside the Android
   app; pinned folders and playlists on the Samsung TV; different defaults for options the apps share. Next: a
   table per feature in `platforms.yml` that `release-check.py` reads, then the gaps in that order.

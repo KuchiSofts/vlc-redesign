@@ -17,6 +17,9 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Added
 
+- **Android: cast to DLNA TVs** (#364): the phone and the tablet list the DLNA / UPnP TVs of the network beside the
+  Chromecasts. The TV plays the device's own file; pause, seek, the queue and the volume keys work from the phone. A
+  link or a channel stays on the phone, and subtitles are not shown on the TV yet.
 - **Picture in Picture floats above your other apps** (#410, discussion #280, asked for by @Levi-Stark-17 and
   @charlieboi0): **Ctrl+Shift+P** (**⌘⇧P** on a Mac), or the **Picture in Picture** button of Customize Player,
   makes the player a small window with no controls that stays on top while you do something else. The same key
@@ -56,6 +59,9 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Fixed
 
+- **Android: a video cast while paused stays paused** on the TV or Chromecast, where it was; it started from its
+  beginning. A playlist opened while casting plays its files there, another file opened over a paused cast plays, and
+  the casting card stays when the controls hide.
 - **At a faster or slower speed the sound is no longer late** (discussion #413): from the start of a file and
   after every jump it came about 30 ms after the picture at 1.5x and 20 ms at 2x, and up to 34 ms after a change
   of speed. VLC 4's time-stretch filter dated its sound by the newest it had taken in, two blocks after the

@@ -1016,6 +1016,7 @@ FocusScope {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 visible: !searchField.visible
+                textFormat: Text.PlainText
                 // (Home: no "0 items" over what it shows from the history, Continue Watching and the
                 // folders, while the library itself has no media yet)
                 text: !root._counted || (root.location.section === "home" && root._count === 0) ? ""
@@ -1081,6 +1082,7 @@ FocusScope {
                 Text {
                     anchors.fill: parent
                     visible: searchField.text.length === 0 && searchField.preeditText.length === 0
+                    textFormat: Text.PlainText
                     text: searchField.placeholderText
                     color: searchField.placeholderTextColor
                     font: searchField.font

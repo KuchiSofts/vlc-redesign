@@ -876,12 +876,18 @@ HttpResponse performHop(const HttpRequest& request, RequestState& state, const Q
     long status = 0;
     curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
     response.status = static_cast<int>(status);
-    if (code == CURLE_OK && isRedirect(response.status))
+    // (also a redirect whose page ran over maxBytes: that ends the transfer
+    // as an error, and the 3xx was given back as the answer. Its page is no
+    // answer: WinHTTP above does not read it at all)
+    if (isRedirect(response.status) && (code == CURLE_OK || transfer.overflow))
     {
         // where to (perform() decides); its body is no answer
         char* target = nullptr;
         if (curl_easy_getinfo(curl, CURLINFO_REDIRECT_URL, &target) == CURLE_OK && target)
             *location = QUrl::fromEncoded(QByteArray(target));
+        else if (transfer.overflow)
+            // (curl names it for a transfer that ended well: as the server wrote it)
+            *location = QUrl::fromEncoded(response.header("Location").trimmed());
         response.body.clear();
     }
     curl_slist_free_all(headers);

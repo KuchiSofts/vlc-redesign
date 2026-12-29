@@ -93,17 +93,18 @@ static bool IsDottedHost(const char *text, const char *end)
     return dot && text < end && IsOneOf(*text, "/\\:");
 }
 
-/* The login before the host: all up to the last '@' of the authority. Text
+/* Where the login before the host ends: the last '@' of the authority. Text
  * after a colon that is no port is a password with a character an address
- * can't hold, typed as it is or decoded: up to the last '@' of the line then.
- * Returns where the host starts, which may be past the end of the word. */
-static char *HideLogin(char *host, char *end, char *last_at, bool scheme, bool unc)
+ * can't hold, typed as it is or decoded: the last '@' of the line then.
+ * NULL when there is no login. */
+static const char *LoginEnd(const char *host, const char *end, const char *last_at,
+                            bool scheme, bool unc)
 {
-    char *at = NULL, *colon = NULL;
-    char *p = host;
+    const char *at = NULL, *colon = NULL;
+    const char *p = host;
     /* C:\ */
     if (!scheme && !unc && end - p > 2 && IsLetter(*p) && p[1] == ':' && p[2] == '\\')
-        return host;
+        return NULL;
     if (p < end && *p == '[')
     {
         while (p < end && !IsOneOf(*p, "]@/?#"))
@@ -129,9 +130,24 @@ static char *HideLogin(char *host, char *end, char *last_at, bool scheme, bool u
           && (unc || !port || !IsPort(colon + 1, p)))
         at = last_at;
     else
+        return NULL;
+    return at;
+}
+
+/* Crosses the login out. Returns where the host starts, which may be past the
+ * end of the word. */
+static char *HideLogin(char *host, char *end, char *last_at, bool scheme, bool unc)
+{
+    const char *at = LoginEnd(host, end, last_at, scheme, unc);
+    if (at == NULL)
         return host;
     CrossOut(host, at);
-    return at + 1;
+    return host + (at - host) + 1;
+}
+
+const char *vlc_UriLoginEnd(const char *host)
+{
+    return LoginEnd(host, host + strlen(host), strrchr(host, '@'), true, false);
 }
 
 /* A part of a path that looks made by a program, its file extension aside
@@ -281,8 +297,10 @@ static char *HideInWord(bool location, char *word, char *end, char *last_at)
 }
 
 /* "Authorization: ..." to the end of the line, "pwd=..." to the end of the
- * value; a longer name counts too (X-Emby-Token, Set-Cookie, access_token) */
-static void HideNamed(char *line, char *end)
+ * value; a longer name counts too (X-Emby-Token, Set-Cookie, access_token).
+ * decoded: the text was percent-decoded, and a space or a '&' after the '='
+ * can be the value's own: it runs to the end of the text */
+static void HideNamed(char *line, char *end, bool decoded)
 {
     static const char *const names[] = {
         "password", "passwd", "passphrase", "pwd", "token", "secret", "authorization", "cookie",
@@ -321,6 +339,18 @@ static void HideNamed(char *line, char *end)
         while (value < end && *value == ' ')
             value++;
         const char quote = value < end && IsOneOf(*value, "\"'") ? *value++ : '\0';
+        if (decoded)
+        {
+            /* (hidden before the decoding, where its end was sure: left) */
+            if (quote == '\0' && value < end && *value == '*'
+             && (value + 1 == end || IsEnd(value[1]) || IsOneOf(value[1], ",&;})'")))
+            {
+                p = value + 1;
+                continue;
+            }
+            CrossOut(value, end);
+            return;
+        }
         for (p = value; p < end; p++)
             if (quote != '\0' ? *p == quote : (IsEnd(*p) || IsOneOf(*p, ",&;})'")))
                 break;
@@ -340,9 +370,9 @@ static void Shorten(char *msg)
     *to = '\0';
 }
 
-void vlc_HideNamedSecrets(char *text)
+void vlc_HideNamedSecrets(char *text, bool decoded)
 {
-    HideNamed(text, text + strlen(text));
+    HideNamed(text, text + strlen(text), decoded);
     Shorten(text);
 }
 
@@ -368,7 +398,7 @@ void vlc_LogHideSecrets(char *msg)
                 p++;
             p = HideInWord(location, word, p, last_at);
         }
-        HideNamed(line, end);
+        HideNamed(line, end, false);
         line = end + strspn(end, "\r\n");
     }
     Shorten(msg);

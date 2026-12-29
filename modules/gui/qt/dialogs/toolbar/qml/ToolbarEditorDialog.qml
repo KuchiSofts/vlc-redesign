@@ -472,6 +472,7 @@ Controls.Popup {
                     anchors.rightMargin: VLCStyle.dp(16, VLCStyle.scale)
                     anchors.verticalCenter: cancelButton.verticalCenter
                     visible: !!MainCtx.controlbarProfileModel.lastError
+                    textFormat: Text.PlainText
                     text: MainCtx.controlbarProfileModel.lastError
                     color: VLCStyle.redesign.color("#e4a580", "#c62828")
                     font.family: VLCStyle.redesign.fontFamily

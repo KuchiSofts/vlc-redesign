@@ -1974,6 +1974,71 @@ QByteArray zipEntryData(const QByteArray &zip, const ZipDirectoryEntry &entry, q
     return content;
 }
 
+// The ads a service adds as subtitles of their own (OpenSubtitles.org puts
+// one at the start), and the placeholder of the subtitles it keeps for its
+// paying members
+static const QRegularExpression &adRe()
+{
+    static const QRegularExpression re(QStringLiteral(
+        R"(osdb\.link|(?:get|try)ray\.app|opensubtitles\.(?:org|com)|Advertise your product|become VIP member|api\.opensubtitles)"),
+        QRegularExpression::CaseInsensitiveOption);
+    return re;
+}
+
+QString withoutAds(const QString &text)
+{
+    // SubRip: blocks between empty lines. (Also a subtitle of one or two
+    // blocks: the ad stayed at the start of a one-line subtitle. One that
+    // is nothing but the ad comes out empty, which its caller refuses.)
+    static const QRegularExpression blankRe(QStringLiteral(R"(\r?\n[ \t]*\r?\n)"));
+    // where a subtitle's line of times names its start ("00:01:02,500 -->";
+    // the words of an ad may hold an arrow of their own)
+    static const QRegularExpression timeRe(QStringLiteral(R"(\d[:.,]\d+[ \t]*-->)"));
+    if (!text.contains(QLatin1String("-->")))
+        return text;
+    QStringList kept;
+    for (const QString &block : text.split(blankRe))
+    {
+        // (a block of several subtitles is one whose lines were not told
+        // apart, a file with line ends of its own: all of it is kept, an ad
+        // in it would take the film's lines with it)
+        if (block.count(timeRe) > 1 || !adRe().match(block).hasMatch())
+            kept.append(block);
+    }
+    // (joined by empty lines also when nothing was taken out, as it always
+    // was: a line of spaces between two subtitles does not end the first one
+    // for the reader of the file)
+    return kept.join(QStringLiteral("\n\n"));
+}
+
+QStringList onePerLanguage(const QStringList &languages)
+{
+    QStringList one;
+    QSet<QString> seen;
+    for (const QString &language : languages)
+    {
+        const QString base = language.section(QLatin1Char('-'), 0, 0);
+        if (!base.isEmpty() && !seen.contains(base))
+        {
+            seen.insert(base);
+            one.append(language);
+        }
+    }
+    return one;
+}
+
+bool isZipArchive(const QByteArray &data)
+{
+    if (data.startsWith("PK\x03\x04"))
+        return true;
+    // the end of the central directory where zipDirectory() looks for it,
+    // closing the data: its comment runs to the last byte
+    for (qsizetype i = data.size() - 22; i >= std::max<qsizetype>(0, data.size() - 65557); --i)
+        if (qFromLittleEndian<quint32>(data.constData() + i) == 0x06054b50)
+            return qFromLittleEndian<quint16>(data.constData() + i + 20) == data.size() - i - 22;
+    return false;
+}
+
 QList<QPair<QString, QByteArray>> unzip(const QByteArray &zip)
 {
     QList<QPair<QString, QByteArray>> files;

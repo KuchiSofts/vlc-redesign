@@ -1187,6 +1187,44 @@ void testOnePromptPerAction(const QString& dir)
         CHECK(QJsonDocument(s).toJson().contains("token=t6"));
         CHECK(host.secretOf(QStringLiteral("x1")).value(QLatin1String("epg")).toArray().size() == 2);
     }
+    // signed out of while the keystore is locked, its password typed again
+    // before: the login inside the address, which the keystore's entry has
+    // still, is not taken back when the keystore opens and the account signs
+    // in again
+    {
+        const QString own = dir + QStringLiteral("/signedout"), file = own + QStringLiteral("/data/sources.json");
+        CHECK(QDir().mkpath(own + QStringLiteral("/data")) && writeFile(file, R"({"version":1,"sources":[
+            {"id":"x1","kind":"xtream","name":"Three","server":"http://panel.example","username":"me","keystore":true}]})"));
+        const char* const kept = R"({"url":"","password":"p1","key":"","server":"http://a:b@panel.example"})";
+        QJsonObject typed { { QStringLiteral("kind"), QStringLiteral("xtream") }, { QStringLiteral("name"), QStringLiteral("Three") },
+                            { QStringLiteral("server"), QStringLiteral("http://panel.example") }, { QStringLiteral("username"), QStringLiteral("me") },
+                            { QStringLiteral("password"), QStringLiteral("typed") } };
+        {
+            FakeHost host;
+            host.hasKeystore = host.locked = host.refusesStores = true;
+            host.putSecret(QStringLiteral("x1"), kept);
+            Tv tv(host, own);
+            CHECK(waitFor([&]() { return tv.status(QStringLiteral("x1")).value(QLatin1String("error")).toString() == closed; }));
+            CHECK(!tv.ask(updateOf("x1", typed)).contains(QLatin1String("error")));
+            CHECK(fileOf(file).contains("typed") && fileOf(file).contains("guidesUnread"));
+            CHECK(!tv.ask(opOf("signOut", "x1")).contains(QLatin1String("error")));
+            CHECK(!fileOf(file).contains("typed") && fileOf(file).contains("loginGone"));
+        }
+        {
+            FakeHost host;
+            host.hasKeystore = true;
+            host.putSecret(QStringLiteral("x1"), kept);
+            Tv tv(host, own);
+            typed.insert(QStringLiteral("password"), QStringLiteral("again"));
+            CHECK(!tv.ask(updateOf("x1", typed)).contains(QLatin1String("error")));
+            CHECK(waitFor([&]() { return !fileOf(file).contains("again") && !fileOf(file).contains("guidesUnread"); }));
+            const QJsonObject s = tv.ask(opOf("getSource", "x1")).value(QLatin1String("source")).toObject();
+            CHECK(s.value(QLatin1String("server")).toString() == QLatin1String("http://panel.example"));
+            CHECK(s.value(QLatin1String("password")).toString() == QLatin1String("again"));
+            CHECK(host.secretOf(QStringLiteral("x1")).value(QLatin1String("server")).toString() == QLatin1String("http://panel.example"));
+            CHECK(!fileOf(file).contains("loginGone") && !fileOf(file).contains("a:b"));
+        }
+    }
     // the last guide of a file an older version wrote, removed while the
     // keystore is locked: not back after two more starts, one of them locked too
     {
@@ -1380,6 +1418,7 @@ void testNeverNowhere(const QString& dir)
     host.refusesStores = true;
     CHECK(tv.ask(opOf("signOut", "j1")).contains(QLatin1String("error")));
     CHECK(source(tv, "j1").value(QLatin1String("password")).toString() == QStringLiteral("p1"));
+    CHECK(source(tv, "j1").value(QLatin1String("server")).toString() == QStringLiteral("http://gate:g1@tv.example"));
     CHECK(tv.status(QStringLiteral("j1")).value(QLatin1String("enabled")).toBool());
     host.refusesStores = false;
     CHECK(!tv.ask(opOf("signOut", "j1")).contains(QLatin1String("error")));
@@ -1387,6 +1426,44 @@ void testNeverNowhere(const QString& dir)
     CHECK(source(tv, "j1").value(QLatin1String("epg")).toArray().size() == 1);
     CHECK(host.secretOf(QStringLiteral("j1")).value(QLatin1String("password")).toString().isEmpty());
     CHECK(!tv.status(QStringLiteral("j1")).value(QLatin1String("enabled")).toBool());
+    // (and the login typed inside its address, a password as well: gone from
+    // the source, from the keystore and from the file)
+    CHECK(source(tv, "j1").value(QLatin1String("server")).toString() == QStringLiteral("http://tv.example"));
+    CHECK(host.secretOf(QStringLiteral("j1")).value(QLatin1String("server")).toString() == QStringLiteral("http://tv.example"));
+    CHECK(!fileOf(path).contains("g1"));
+}
+
+// A server's playlist that starts with a byte-order mark: its header is the
+// header still (it came out as one more channel, under a second header)
+void testServerListWithMark(const QString& dir)
+{
+    const qint64 now = QDateTime::currentSecsSinceEpoch();
+    const QByteArray list = "#EXTM3U\n#EXTINF:-1 tvg-id=\"a.uk\",A\nhttp://tv.example.com/stream/1\n"
+                            "#EXTINF:-1 tvg-id=\"b.uk\",B\nhttp://tv.example.com/stream/2\n";
+    const QByteArray guide = "<tv><channel id=\"a.uk\"><display-name>A</display-name></channel><programme start=\""
+                             + xmltvTime(now - 3600) + "\" stop=\"" + xmltvTime(now + 3600)
+                             + "\" channel=\"a.uk\"><title>T</title></programme></tv>";
+    for (const char* const kind : { "tvheadend", "channels" })
+        for (const bool marked : { true, false })
+        {
+            FakeHost host;
+            host.onCall = [&](const HttpCall& c) {
+                if (c.url.contains(QLatin1String("/xmltv")))
+                    return HttpReply { 200, guide, {} };
+                return HttpReply { 200, marked ? "\xEF\xBB\xBF" + list : list, {} };
+            };
+            Tv tv(host, dir + u'/' + QLatin1String(kind) + QLatin1String(marked ? "-marked" : ""));
+            const QString id = tv.add({ { QStringLiteral("kind"), QLatin1String(kind) },
+                                        { QStringLiteral("server"), QStringLiteral("http://tv.example.com") } });
+            CHECK(waitFor([&]() { return !tv.channels().isEmpty() && !tv.status(id).value(QLatin1String("busy")).toBool(); }));
+            QStringList names;
+            for (const QJsonValue& v : tv.channels())
+                names << v.toObject().value(QLatin1String("name")).toString();
+            CHECK(names == QStringList({ QStringLiteral("A"), QStringLiteral("B") }));
+            // (the list kept: one header, the one that names the guide)
+            const QByteArray kept = fileOf(tv.sourceDir(id) + QStringLiteral("/playlist.m3u"));
+            CHECK(kept.startsWith("#EXTM3U url-tvg=\"") && kept.count("#EXTM3U") == 1 && !kept.contains("\xEF\xBB\xBF"));
+        }
 }
 
 // Signed out, a source turned on again shows nothing of before until it has
@@ -2818,6 +2895,59 @@ void testListSealed(const QString& dir)
 }
 #endif
 
+// A channel's logo kept for more than a month whose server does not answer:
+// asked once, then an hour later, not at every row shown; the kept one is
+// shown meanwhile and stays whole. A logo there is none of yet: as before
+void testLogoKeptTooLong(const QString& dir)
+{
+    const QString url = QStringLiteral("https://logo.example/a.png");
+    const QJsonObject ask { { QStringLiteral("op"), QStringLiteral("logo") }, { QStringLiteral("url"), url } };
+    const QString logos = dir + QStringLiteral("/cache/logos/");
+    const QString kept = logos + QString::fromLatin1(
+        QCryptographicHash::hash(url.toUtf8(), QCryptographicHash::Sha1).toHex().left(16));
+    const QString marker = kept + QStringLiteral(".none");
+    const auto aged = [](const QString& path, qint64 secs) {
+        QFile file(path);
+        return file.open(QIODevice::ReadWrite)
+            && file.setFileTime(QDateTime::currentDateTime().addSecs(-secs), QFileDevice::FileModificationTime);
+    };
+    const auto contentOf = [](const QString& path) {
+        QFile file(path);
+        return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+    };
+    bool answers = false;
+    FakeHost host;
+    host.onDownload = [&](const QString&, const QString& path) { return answers && writeFile(path, "NEW"); };
+    Tv tv(host, dir);
+    CHECK(QDir().mkpath(logos) && writeFile(kept, "KEPT") && aged(kept, 31 * 86400));
+
+    for (int i = 0; i < 3; ++i)
+        CHECK(tv.ask(ask).value(QLatin1String("path")).toString() == kept);
+    CHECK(host.downloadsOf(QStringLiteral("logo.example")) == 1);
+    CHECK(contentOf(kept) == "KEPT" && QFileInfo::exists(marker));
+
+    // its hour over: asked once more, and held again
+    CHECK(aged(marker, 3601));
+    CHECK(tv.ask(ask).value(QLatin1String("path")).toString() == kept);
+    CHECK(tv.ask(ask).value(QLatin1String("path")).toString() == kept);
+    CHECK(host.downloadsOf(QStringLiteral("logo.example")) == 2 && contentOf(kept) == "KEPT");
+
+    // the server answers again: the new logo, and no hour left behind
+    answers = true;
+    CHECK(aged(marker, 3601));
+    CHECK(tv.ask(ask).value(QLatin1String("path")).toString() == kept);
+    CHECK(host.downloadsOf(QStringLiteral("logo.example")) == 3);
+    CHECK(contentOf(kept) == "NEW" && !QFileInfo::exists(marker));
+    CHECK(tv.ask(ask).value(QLatin1String("path")).toString() == kept);
+    CHECK(host.downloadsOf(QStringLiteral("logo.example")) == 3);
+
+    // no logo yet and no answer: an error, asked once (unchanged)
+    FakeHost none;
+    Tv other(none, dir + QStringLiteral("/none"));
+    CHECK(other.ask(ask).contains(QLatin1String("error")) && other.ask(ask).contains(QLatin1String("error")));
+    CHECK(none.downloadsOf(QStringLiteral("logo.example")) == 1);
+}
+
 int main(int argc, char** argv)
 {
     const QString fixtures = argc > 1 ? QString::fromLocal8Bit(argv[1]) : QStringLiteral("extras/juxtopposed/fixtures");
@@ -2828,6 +2958,7 @@ int main(int argc, char** argv)
     testWithoutOverlaps();
     testGuideOverlaps(root + QStringLiteral("/overlaps"), fixtures);
     testLimits(root + QStringLiteral("/limits"));
+    testLogoKeptTooLong(root + QStringLiteral("/logokept"));
     testThrowingJob(root + QStringLiteral("/throw"));
     testDuplicates(root + QStringLiteral("/duplicates"));
     testCutShortAndConcurrent(root + QStringLiteral("/xtream"));
@@ -2836,6 +2967,7 @@ int main(int argc, char** argv)
     testFilmsAlone(root + QStringLiteral("/films"));
     testAnotherAccount(root + QStringLiteral("/another"));
     testWrongAnswers(root + QStringLiteral("/wrong"), fixtures);
+    testServerListWithMark(root + QStringLiteral("/listmark"));
     testHdhrGuideRefreshed(root + QStringLiteral("/hdhr"), fixtures);
     testAutoGuideRemovedMeanwhile(root + QStringLiteral("/autoguide"));
     testAutoGuideAgain(root + QStringLiteral("/autoagain"));

@@ -61,6 +61,8 @@ check_PROGRAMS = \
 	test_src_preparser_thumbnail \
 	test_src_preparser_thumbnail_to_files \
 	test_src_input_decoder \
+	test_src_input_name_from_uri \
+	test_src_misc_html_color \
 	test_src_interface_dialog \
 	test_src_media_source \
 	test_src_misc_bits \
@@ -95,6 +97,7 @@ check_PROGRAMS = \
 	test_modules_demux_timestamps_filter \
 	test_modules_demux_ts_pes \
 	test_modules_playlist_m3u \
+	test_modules_playlist_podcast \
 	test_modules_stream_out_pcr_sync \
 	test_modules_stream_out_sdi \
 	test_modules_tls \
@@ -252,6 +255,10 @@ test_src_crypto_update_SOURCES = src/crypto/update.c
 test_src_crypto_update_LDADD = $(LIBVLCCORE) $(GCRYPT_LIBS)
 test_src_input_stream_SOURCES = src/input/stream.c
 test_src_input_stream_LDADD = $(LIBVLCCORE) $(LIBVLC)
+test_src_input_name_from_uri_SOURCES = src/input/name_from_uri.c
+test_src_input_name_from_uri_LDADD = $(LIBVLCCORE) $(LIBVLC)
+test_src_misc_html_color_SOURCES = src/misc/html_color.c
+test_src_misc_html_color_LDADD = $(LIBVLCCORE)
 test_src_input_stream_net_SOURCES = src/input/stream.c
 test_src_input_stream_net_CFLAGS = $(AM_CFLAGS) -DTEST_NET
 test_src_input_stream_net_LDADD = $(LIBVLCCORE) $(LIBVLC)
@@ -419,6 +426,8 @@ test_modules_demux_ts_pes_SOURCES = modules/demux/ts_pes.c \
 				../modules/demux/mpeg/ts_pes.h
 test_modules_playlist_m3u_SOURCES = modules/demux/playlist/m3u.c
 test_modules_playlist_m3u_LDADD = $(LIBVLCCORE) $(LIBVLC)
+test_modules_playlist_podcast_SOURCES = modules/demux/playlist/podcast.c
+test_modules_playlist_podcast_LDADD = $(LIBVLCCORE) $(LIBVLC)
 
 test_modules_codec_hxxx_helper_SOURCES = modules/codec/hxxx_helper.c \
                                       ../modules/codec/hxxx_helper.c \

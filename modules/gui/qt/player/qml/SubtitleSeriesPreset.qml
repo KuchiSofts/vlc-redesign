@@ -9,6 +9,7 @@ import QtQuick
 
 import VLC.MainInterface
 import VLC.Player
+import VLC.Util
 
 Item {
     id: root
@@ -25,7 +26,7 @@ Item {
         const slash = url.lastIndexOf("/")
         if (slash < 8) return ""
         const directory = url.substring(0, slash)
-        const filename = decodeURIComponent(url.substring(slash + 1))
+        const filename = Helpers.decodedText(url.substring(slash + 1))
         const episode = filename.match(/^(.+?)[ ._-]+s\d{1,2}e\d{1,3}/i)
         const series = episode ? episode[1].replace(/[._-]+/g, " ").trim().toLowerCase() : ""
         return directory + "|" + series
@@ -35,7 +36,7 @@ Item {
         const parts = seriesKey.split("|")
         if (parts[1].length > 0) return parts[1]
         const directory = parts[0]
-        return decodeURIComponent(directory.substring(directory.lastIndexOf("/") + 1))
+        return Helpers.decodedText(directory.substring(directory.lastIndexOf("/") + 1))
     }
     readonly property string storageKey: "redesign/subtitleSeries/" + encodeURIComponent(seriesKey)
     property var preset: null

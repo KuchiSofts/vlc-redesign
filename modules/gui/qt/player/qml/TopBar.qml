@@ -427,8 +427,10 @@ FocusScope{
                     const url = Player.url.toString()
                     if (!url.startsWith("file://"))
                         return ""
-                    const parts = decodeURIComponent(url).split("/")
-                    return parts.length > 1 ? parts[parts.length - 2] : ""
+                    // (the name alone is decoded: one that does not decode stays as
+                    // it is, whatever the file after it is called)
+                    const parts = url.split("/")
+                    return parts.length > 1 ? Helpers.decodedText(parts[parts.length - 2]) : ""
                 }
 
                 anchors.verticalCenter: parent.verticalCenter
@@ -464,6 +466,7 @@ FocusScope{
                         anchors.baseline: parent.top
                         anchors.baselineOffset: VLCStyle.redesign.textBaseline(
                             Math.round((parent.height - Math.round(1.2109375 * font.pixelSize)) / 2), font.pixelSize)
+                        textFormat: Text.PlainText
                         text: folderButton.folderName
                         color: VLCStyle.redesign.color(VLCStyle.redesign.textMuted, "#2e2e2e")
                         font.family: VLCStyle.redesign.fontFamily

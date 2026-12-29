@@ -27,6 +27,14 @@ int64_t roundNearestMultiple(int64_t number, int64_t multiple)
     return result;
 }
 
+// VLC Redesign: an hour or more once rounded to the second. The hour was
+// looked for before the rounding: 59 min 59.5 s went the way of the minutes,
+// became 60 min 0 s there and was shown as "0 sec" and "00:00"
+bool reachesAnHour(int64_t ms)
+{
+    return roundNearestMultiple(ms, 1000) >= 60*60*1000;
+}
+
 }
 
 VLCTick::VLCTick(vlc_tick_t ticks)
@@ -77,7 +85,7 @@ QString VLCTick::formatLong(int formatFlags) const
         return "--:--";
 
     int64_t t_ms = asMilliseconds();
-    if (t_ms >= 60*60*1000)
+    if (reachesAnHour(t_ms))
     {
         //round to the nearest minute
         t_ms = roundNearestMultiple(t_ms, 60*1000);
@@ -114,7 +122,7 @@ QString VLCTick::formatShort(int formatFlags) const
         return "--:--";
 
     int64_t t_ms = asMilliseconds();
-    if (t_ms >= 60*60*1000)
+    if (reachesAnHour(t_ms))
     {
         //round to the nearest minute
         t_ms = roundNearestMultiple(t_ms, 60*1000);
@@ -214,8 +222,9 @@ VLCDuration& VLCDuration::operator+=(const VLCDuration &rhs)
 
 VLCDuration VLCDuration::operator-(const VLCDuration &rhs) const
 {
+    // VLC Redesign: (less, not plus: this gave the sum)
     if (m_valid || rhs.m_valid)
-        return VLCDuration{m_ticks + rhs.m_ticks};
+        return VLCDuration{m_ticks - rhs.m_ticks};
     return VLCDuration{};
 }
 

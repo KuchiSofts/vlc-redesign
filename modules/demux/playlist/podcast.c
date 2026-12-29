@@ -29,6 +29,7 @@
 
 #include <vlc_common.h>
 #include <vlc_access.h>
+#include <vlc_arrays.h>                                      /* TAB_CLEAN() */
 
 #include "playlist.h"
 #include <vlc_xml.h>
@@ -39,6 +40,7 @@
  *****************************************************************************/
 static int ReadDir( stream_t *, input_item_node_t * );
 static vlc_tick_t strTimeToMTime( const char *psz );
+static char *TrimLink( const char *psz );
 
 /*****************************************************************************
  * Import_podcast: main import function
@@ -100,10 +102,12 @@ static int ReadDir( stream_t *p_demux, input_item_node_t *p_subitems )
 {
     bool b_item = false;
     bool b_image = false;
+    bool b_enclosure = false;
 
     xml_reader_t *p_xml_reader;
     char *psz_elname = NULL;
     char *psz_item_mrl = NULL;
+    char *psz_item_link = NULL;
     char *psz_item_size = NULL;
     char *psz_item_type = NULL;
     char *psz_item_name = NULL;
@@ -121,26 +125,27 @@ static int ReadDir( stream_t *p_demux, input_item_node_t *p_subitems )
     char *psz_art_url = NULL;
     const char *node;
     int i_type;
+    int i_ret = VLC_EGENERIC;
     input_item_t *p_input;
 
     input_item_t *p_current_input = GetCurrentItem(p_demux);
 
     p_xml_reader = xml_ReaderCreate( p_demux, p_demux->s );
     if( !p_xml_reader )
-        goto error;
+        goto end;
 
     /* xml */
     /* check root node */
     if( xml_ReaderNextNode( p_xml_reader, &node ) != XML_READER_STARTELEM )
     {
         msg_Err( p_demux, "invalid file (no root node)" );
-        goto error;
+        goto end;
     }
 
     if( strcmp( node, "rss" ) )
     {
         msg_Err( p_demux, "invalid root node <%s>", node );
-        goto error;
+        goto end;
     }
 
     while( (i_type = xml_ReaderNextNode( p_xml_reader, &node )) > 0 )
@@ -152,7 +157,7 @@ static int ReadDir( stream_t *p_demux, input_item_node_t *p_subitems )
                 free( psz_elname );
                 psz_elname = strdup( node );
                 if( unlikely(!psz_elname) )
-                    goto error;
+                    goto end;
 
                 if( !strcmp( node, "item" ) )
                     b_item = true;
@@ -209,6 +214,8 @@ static int ReadDir( stream_t *p_demux, input_item_node_t *p_subitems )
 
                     if( !strcmp( psz_elname, "title" ) )
                         p = &psz_item_name;
+                    else if( !strcmp( psz_elname, "link" ) )
+                        p = &psz_item_link;
                     else if( !strcmp( psz_elname, "itunes:author" ) ||
                              !strcmp( psz_elname, "author" ) )
                         /* <author> isn't standard iTunes podcast stuff */
@@ -297,6 +304,26 @@ static int ReadDir( stream_t *p_demux, input_item_node_t *p_subitems )
 
                 if( !strcmp( node, "item" ) )
                 {
+                    if( psz_item_mrl != NULL )
+                    {
+                        vlc_xml_decode( psz_item_mrl );
+
+                        if( !b_enclosure )
+                        {
+                            /* The links added so far are only web pages */
+                            for( int i = 0; i < p_subitems->i_children; i++ )
+                                input_item_node_Delete( p_subitems->pp_children[i] );
+                            TAB_CLEAN( p_subitems->i_children, p_subitems->pp_children );
+                            b_enclosure = true;
+                        }
+                    }
+                    else if( !b_enclosure && psz_item_link != NULL )
+                    {
+                        /* Without any enclosure, the links are the media */
+                        psz_item_mrl = TrimLink( psz_item_link );
+                    }
+                    FREENULL( psz_item_link );
+
                     if( psz_item_mrl == NULL )
                     {
                         if (psz_item_name)
@@ -323,7 +350,6 @@ static int ReadDir( stream_t *p_demux, input_item_node_t *p_subitems )
                         continue;
                     }
 
-                    vlc_xml_decode( psz_item_mrl );
                     if( psz_item_name )
                        vlc_xml_decode( psz_item_name );
                     p_input = input_item_New( psz_item_mrl, psz_item_name );
@@ -333,7 +359,7 @@ static int ReadDir( stream_t *p_demux, input_item_node_t *p_subitems )
                     if( p_input == NULL )
                     {
                         FREENULL( psz_item_art_url );
-                        break; /* FIXME: meta data memory leaks? */
+                        break;
                     }
 
                     /* Set the duration if available */
@@ -412,16 +438,12 @@ static int ReadDir( stream_t *p_demux, input_item_node_t *p_subitems )
     if( psz_art_url != NULL )
         input_item_SetArtURL( p_current_input, psz_art_url );
 
-    free( psz_item_art_url );
-    free( psz_art_url );
-    free( psz_elname );
-    xml_ReaderDelete( p_xml_reader );
+    i_ret = VLC_SUCCESS;
 
-    return VLC_SUCCESS;
-
-error:
+end:
     free( psz_item_name );
     free( psz_item_mrl );
+    free( psz_item_link );
     free( psz_item_size );
     free( psz_item_type );
     free( psz_item_date );
@@ -441,7 +463,7 @@ error:
     if( p_xml_reader )
         xml_ReaderDelete( p_xml_reader );
 
-    return VLC_EGENERIC;
+    return i_ret;
 }
 
 static vlc_tick_t strTimeToMTime( const char *psz )
@@ -458,4 +480,18 @@ static vlc_tick_t strTimeToMTime( const char *psz )
     default:
         return INPUT_DURATION_UNSET;
     }
+}
+
+/* The link can have spaces and line breaks around it */
+static char *TrimLink( const char *psz )
+{
+    static const char psz_blanks[] = " \t\r\n";
+
+    psz += strspn( psz, psz_blanks );
+
+    size_t i_len = strlen( psz );
+    while( i_len > 0 && strchr( psz_blanks, psz[i_len - 1] ) != NULL )
+        i_len--;
+
+    return i_len > 0 ? strndup( psz, i_len ) : NULL;
 }

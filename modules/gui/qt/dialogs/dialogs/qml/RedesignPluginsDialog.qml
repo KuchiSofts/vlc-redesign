@@ -201,6 +201,7 @@ Widgets.RedesignDialog {
                         font.pixelSize: VLCStyle.dp(16, VLCStyle.scale)
                     }
                     Text {
+                        textFormat: Text.PlainText
                         text: [card.version !== "" ? qsTr("Version %1").arg(card.version) : "",
                                card.author].filter((part) => part !== "").join(" · ")
                         color: VLCStyle.redesign.color("#6B6B6B", "#6b6b6b")

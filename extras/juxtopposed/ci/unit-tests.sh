@@ -146,6 +146,28 @@ g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC -I. $(pkg-config --cflags Qt6Qml) \
 ln -sf test "$out/waveform/vlc-waveform"
 "$out/waveform/test"
 
+echo "== durations in the lists (one that rounds up to an hour is an hour, not \"0 sec\"; a duration less another)"
+# (the interface's own header is not needed for this: its qtr() alone, in a
+# folder of its own)
+mkdir -p "$out/duration/stub"
+printf '#include <QObject>\n#define qtr(...) QObject::tr(__VA_ARGS__)\n' > "$out/duration/stub/qt.hpp"
+"$moc" $(pkg-config --cflags Qt6Qml) -Iinclude modules/gui/qt/util/vlctick.hpp -o "$out/duration/moc_vlctick.cpp"
+g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC -Drestrict=__restrict__ -I. -Iinclude -Imodules/gui/qt/util \
+    -I"$out/duration/stub" $(pkg-config --cflags Qt6Qml) \
+    extras/juxtopposed/duration-format.cpp modules/gui/qt/util/vlctick.cpp "$out/duration/moc_vlctick.cpp" \
+    $(pkg-config --libs Qt6Qml) -o "$out/duration/test"
+"$out/duration/test"
+
+echo "== the color a subtitle names (a part of rgb() over 255 is 255, not a bit of the part beside it)"
+gcc -std=gnu11 -D_GNU_SOURCE -O1 -Wall -Wextra $san -D__LIBVLC__ -Iinclude \
+    test/src/misc/html_color.c src/misc/text_style.c -o "$out/html-color"
+"$out/html-color"
+
+echo "== the color a WebVTT style names (the same for its own rgb() and rgba())"
+gcc -std=gnu11 -D_GNU_SOURCE -O1 -Wall -Wextra $san -D__LIBVLC__ -Iinclude -Imodules/codec/webvtt \
+    extras/juxtopposed/webvtt-color.c modules/codec/webvtt/css_style.c src/misc/text_style.c -o "$out/webvtt-color"
+"$out/webvtt-color"
+
 echo "== Cover tracks (a song's picture kept as a video track is its cover, not a video)"
 g++ -std=c++17 -O1 -Wall -Wextra $san -I. extras/juxtopposed/cover-track.cpp -o "$out/cover-track"
 "$out/cover-track"

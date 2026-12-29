@@ -540,6 +540,29 @@ for look in light dark; do
             else
                 note "note: Help › Report a problem not clicked (System Events: $(head -n 1 "$work/report.out"))"
             fi
+            # Playback › Renderer › <Local> in the bar at the top of the
+            # screen (#364: a cast device picked there did nothing, and the
+            # Mac stopped answering when the search's countdown ended). A
+            # note until a run has shown that System Events reaches an item
+            # of a submenu; counted after that. (Bounded: an app that stopped
+            # answering in that menu would hold the step for two minutes.)
+            if perl -e 'alarm 20; exec @ARGV' osascript -e "tell application \"System Events\" to tell (first process whose unix id is $pid) to click menu item \"<Local>\" of menu 1 of menu item \"Renderer\" of menu 1 of menu bar item \"Playback\" of menu bar 1" \
+                    > "$work/renderer.out" 2>&1; then
+                sleep 2
+                if has "main-$look" 'renderer menu: <Local> picked'; then
+                    note "ok: Playback › Renderer › <Local> in the menu bar"
+                else
+                    note "note: Playback › Renderer › <Local> in the menu bar: clicked, no line in the log"
+                fi
+            else
+                rc=$?
+                if [ "$rc" -eq 142 ]; then
+                    # (the alarm: the app, or System Events, did not answer)
+                    note "note: Playback › Renderer in the menu bar: no answer in 20 seconds"
+                else
+                    note "note: Playback › Renderer not clicked (System Events: $(head -n 1 "$work/renderer.out"))"
+                fi
+            fi
             # Media › Open Disc with the file browser inside the window
             # (--qt-embedded-open above): building that browser ended 0.9.18
             # (discussion #381). Counted when System Events could click it.

@@ -299,6 +299,7 @@ SettingsSectionTitle {
                     }
                     Text {
                         width: parent.width
+                        textFormat: Text.PlainText
                         text: serviceRow.service.detail
                         color: root.c("#5F5F5F")
                         font.family: VLCStyle.redesign.fontFamily
@@ -359,6 +360,7 @@ SettingsSectionTitle {
                 visible: text !== ""
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignLeft
+                textFormat: Text.PlainText
                 text: status === "keyRefused" ? qsTr("Key refused: check it")
                       : status === "loginRefused" ? qsTr("Sign-in refused: check it")
                       : status === "busy" ? qsTr("Busy: try again later")
@@ -445,6 +447,7 @@ SettingsSectionTitle {
                     height: root.px(32)
                     verticalAlignment: Text.AlignVCenter
                     visible: text !== ""
+                    textFormat: Text.PlainText
                     text: serviceRow.local.checking ? "…" : root.resultText(serviceRow.local.result, serviceRow.local.who)
                     color: serviceRow.local.result === "works" || serviceRow.local.result === "signedIn"
                            ? VLCStyle.redesign.accent : root.c("#E15032")

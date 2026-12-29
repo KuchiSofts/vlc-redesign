@@ -54,7 +54,8 @@ refresh the source, or open **Edit** and enter them again.
 | **Schedules Direct** | Your user name and password | A paid guide (the US, Canada and more): the stations of your account's lineups, for the channels of every source, matched by their names and call signs. Only the SHA-1 of the password is kept, as the service asks |
 
 **Test** (or **Sign in**) answers *Signed in as …*, *Server found*, *Wrong user name or password* (*Key refused*)
-or *No answer, try again*. **Sign Out** (when you edit an account) forgets its password and key and turns it off.
+or *No answer, try again*. **Sign Out** (when you edit an account) forgets its password and key, and a login
+typed inside its address, and turns it off.
 A server that refuses the sign-in later says *Sign-in refused: check it* on its row in *Your Sources*.
 
 **Found on your network**: Jellyfin and Emby (they answer on UDP 7359), HDHomeRun tuners (UDP 65001, and the list

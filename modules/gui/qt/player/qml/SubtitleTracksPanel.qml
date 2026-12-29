@@ -653,6 +653,7 @@ ColumnLayout {
         Controls.Label {
             Layout.preferredWidth: VLCStyle.dp(64, VLCStyle.scale)
             horizontalAlignment: Text.AlignHCenter
+            textFormat: Text.PlainText
             text: lookRow.value
             elide: Text.ElideRight
             color: VLCStyle.redesign.color("#EAEAEA", "#2e2e2e")

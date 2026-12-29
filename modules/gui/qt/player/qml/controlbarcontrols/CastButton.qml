@@ -224,6 +224,7 @@ RedesignIconButton {
                 visible: devices.count === 0
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignLeft
+                textFormat: Text.PlainText
                 text: root.manager.status === RendererManager.RUNNING && !popup.searchedLong
                       ? qsTr("Looking for TVs and Chromecasts on your network…")
                       : qsTr("No device found. Turn your TV or Chromecast on, on the same network as this computer.")
@@ -417,6 +418,7 @@ RedesignIconButton {
                 Text {
                     Layout.fillWidth: true
                     visible: row.detail !== ""
+                    textFormat: Text.PlainText
                     text: row.detail
                     color: row.alert ? VLCStyle.redesign.accent : VLCStyle.redesign.color("#6B6B6B", "#6b6b6b")
                     font.family: VLCStyle.redesign.fontFamily

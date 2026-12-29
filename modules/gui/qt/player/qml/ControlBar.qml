@@ -265,6 +265,7 @@ T.Pane {
                                                             | (length.isSubSecond() ? VLCTick.SubSecondFormattedAsMS : 0))
                     }
                 }
+                textFormat: Text.PlainText
                 // (no text while the time is typed. It was text made transparent:
                 // the length copies this colour and went away with it, and a
                 // theme's colour of the time took the transparency off, the

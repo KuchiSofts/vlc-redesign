@@ -37,6 +37,7 @@ T.Control {
         }
         Text {
             id: valueText
+            textFormat: Text.PlainText
             text: root.value.length ? root.value : root.placeholder
             width: Math.min(implicitWidth, VLCStyle.dp(240, VLCStyle.scale))
             height: root.availableHeight

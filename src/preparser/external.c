@@ -684,9 +684,9 @@ preparser_pool_Run(void *data)
 
         /* If preparser_task_Run fails, it may indicate that the preparser is
          * stuck or not functioning correctly. In this case, the process is
-         * stopped and deleted. Since the thread is not supposed to exit on
-         * its own, it repeatedly attempts to restart the process every second
-         * until it succeeds or the pool is shutting down. */
+         * stopped and deleted, and a new one is started, once. When that
+         * fails the thread ends, and the last thread to end fails what is
+         * still queued (below). */
         vlc_process_Terminate(thread->process, true);
         thread->process_running = false;
         if (preparser_pool_SpawnProcess(thread) != VLC_SUCCESS) {

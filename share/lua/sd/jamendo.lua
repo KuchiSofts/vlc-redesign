@@ -68,7 +68,7 @@ function add_playlist( node_title, ids )
 
     for start, id in ipairs(ids) do
         -- Compute starting position according to index in list
-        local position = start - 1
+        local position = start
         -- Build current playlist URL
         local url = string.format( playlist_tracks_url, id )
         -- Request & parse URL
@@ -107,7 +107,7 @@ function add_playlist( node_title, ids )
                 end 
 
                 if position > playlist_max_tracks then
-                    log( position / position_increment .. " tracks added from playlist " .. id )
+                    log( (position - start) / position_increment .. " tracks added from playlist " .. id )
                     break
                 end
             end
@@ -125,9 +125,9 @@ end
 
 function parse_xml( url )
     local response = xml.parse_url( url )
-    xml.add_name_maps( response )
 
     if response == nil or #response.children < 2 then return nil end
+    xml.add_name_maps( response )
 
     if response.children[1].children_map["status"][1].children[1] == "success" 
             and tonumber( response.children[1].children_map["results_count"][1].children[1] ) > 0 then

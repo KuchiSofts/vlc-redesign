@@ -200,7 +200,9 @@ function common.seek(value)
 end
 
 function common.volume(value)
-    if type(value)=="string" and string.sub(value,1,1) == "+" or string.sub(value,1,1) == "-" then
+    -- (a number below zero is a step too, as a text with a sign is)
+    local sign = string.sub(tostring(value),1,1)
+    if sign == "+" or sign == "-" then
         vlc.volume.set(vlc.volume.get()+tonumber(value))
     else
         vlc.volume.set(tostring(value))

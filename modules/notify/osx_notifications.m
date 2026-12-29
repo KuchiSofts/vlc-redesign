@@ -223,6 +223,7 @@ static inline NSString* CharsToNSString(char * _Nullable cStr)
 
     // If there is still not title, do not notify
     if (unlikely([title length] == 0)) {
+        input_item_Release(inputItem);
         return;
     }
 

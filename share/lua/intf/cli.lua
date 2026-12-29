@@ -95,7 +95,7 @@ function set_env(name,client,value)
         if val then
             local s = string.gsub(val,"\"(.*)\"","%1")
             if type(client.env[var])==type(1) then
-                client.env[var] = tonumber(s)
+                client.env[var] = tonumber(s) or client.env[var]
             else
                 client.env[var] = s
             end
@@ -210,7 +210,7 @@ function playlist_is_tree( client )
 end
 
 function format_item(item, is_current)
-    local marker = ( item.id == current ) and "*" or " "
+    local marker = is_current and "*" or " "
     local str = "|"..marker..tostring(item.id).." - "..
                     ( item.name or item.path )
     if item.duration > 0 then
@@ -648,7 +648,6 @@ env.colwidth = 0
 for c,_ in pairs(commands) do
     if #c > env.colwidth then env.colwidth = #c end
 end
-env.coldwidth = env.colwidth + 1
 
 --[[ Utils ]]
 function split_input(input)
@@ -746,7 +745,7 @@ function client_command( client )
             client:append("Unknown command `"..cmd.."'. Type `help' for help.")
             if #choices ~= 0 then
                 client:append("Possible choices are:")
-                local cols = math.floor(client.env.width/(client.env.colwidth+1))
+                local cols = math.max(1, math.floor(client.env.width/(client.env.colwidth+1)))
                 local fmt = "%-"..client.env.colwidth.."s"
                 for i = 1, #choices do
                     choices[i] = string.format(fmt,choices[i])

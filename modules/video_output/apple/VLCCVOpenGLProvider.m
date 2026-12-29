@@ -338,12 +338,16 @@ static void FreeCVBuffer(picture_t *picture)
 
     CGLChoosePixelFormat(pixel_attr, &pixelFormat, &numPixelFormats);
     CGLError cglerr = CGLCreateContext(pixelFormat, NULL, &_context);
-    CGLDestroyPixelFormat(pixelFormat);
     if (cglerr != kCGLNoError)
+    {
+        CGLDestroyPixelFormat(pixelFormat);
         return nil;
+    }
 
+    /* (let go after its last use) */
     cvret = CVOpenGLTextureCacheCreate(kCFAllocatorDefault,
         nil, _context, pixelFormat, nil, &_textureCache);
+    CGLDestroyPixelFormat(pixelFormat);
 #endif
     if (cvret != kCVReturnSuccess)
         return nil;

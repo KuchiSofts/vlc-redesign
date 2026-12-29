@@ -226,6 +226,7 @@ static CGLContextObj vlc_CreateCGLContext(void)
 
     err = CGLCreateContext(pix, NULL, &ctx);
     if (err != kCGLNoError || ctx == NULL) {
+        CGLDestroyPixelFormat(pix);
         return NULL;
     }
 

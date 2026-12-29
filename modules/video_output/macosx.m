@@ -245,6 +245,8 @@ static int Open (vout_display_t *vd,
         if( unlikely( !sys->gl->sys ) )
         {
             vlc_object_delete(sys->gl);
+            /* (Close, which the error path runs, deletes it too) */
+            sys->gl = NULL;
             goto error;
         }
         glsys->locked_ctx = NULL;

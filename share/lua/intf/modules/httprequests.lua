@@ -198,6 +198,10 @@ processcommands = function ()
         end
         rd:select(id)
     elseif command == "unset_renderer" then
+        local rd = get_renderer_discovery()
+        if not rd then
+            return
+        end
         rd:select(-1)
     end
 
@@ -495,7 +499,7 @@ getstatus = function (includecategories)
     s.equalizer={}
     s.equalizer.preamp=round(vlc.equalizer.preampget(),2)
     s.equalizer.bands=vlc.equalizer.equalizerget()
-    if s.equalizer.bands ~= null then
+    if s.equalizer.bands ~= nil then
         for k,i in pairs(s.equalizer.bands) do s.equalizer.bands[k]=round(i,2) end
         s.equalizer.presets=vlc.equalizer.presets()
     end

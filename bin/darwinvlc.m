@@ -233,10 +233,12 @@ int main(int i_argc, const char *ppsz_argv[])
     if (lang_pref) {
         if (CFGetTypeID(lang_pref) == CFStringGetTypeID()) {
             char *lang = FromCFString(lang_pref, kCFStringEncodingUTF8);
-            if (strncmp(lang, "auto", 4)) {
-                char tmp[11];
-                snprintf(tmp, 11, "LANG=%s", lang);
-                putenv(tmp);
+            /* (setenv copies: putenv kept the address of an array that is gone
+             * at the next brace; the first five characters, as before) */
+            if (lang != NULL && strncmp(lang, "auto", 4)) {
+                char tmp[6];
+                snprintf(tmp, sizeof(tmp), "%s", lang);
+                setenv("LANG", tmp, 1);
             }
             free(lang);
         }

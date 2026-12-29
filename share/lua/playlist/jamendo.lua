@@ -48,7 +48,7 @@ function parse()
             return {}
         end
         local stream_url
-        if track.children_map["id"][1].children[1] then
+        if track.children_map["id"] and track.children_map["id"][1].children[1] then
             stream_url = "http://api.jamendo.com/get2/stream/track/redirect/?id=" .. track.children_map["id"][1].children[1]
         else
             stream_url = track.children_map["stream"][1].children[1]

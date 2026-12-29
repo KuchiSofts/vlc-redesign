@@ -272,7 +272,7 @@ static int SetAttributesForQuery(const char *const ppsz_values[KEY_MAX], NSMutab
     if (psz_realm) {
         [query setObject:[NSString stringWithUTF8String:psz_realm] forKey:(__bridge id)kSecAttrSecurityDomain];
     }
-    if (psz_authtype) {
+    if (psz_authtype && psz_protocol) {
         if (strncasecmp(psz_protocol, "http", 4) == 0) {
             const struct vlc2secattr tab[] =
             { /* /!\ Alphabetical order /!\ */
@@ -397,6 +397,9 @@ static int Store(vlc_keystore *p_keystore,
 
     /* search */
     status = SecItemCopyMatching((__bridge CFDictionaryRef)searchQuery, &result);
+    /* (asked for only because the call wants a return type) */
+    if (result != NULL)
+        CFRelease(result);
 
     if (status == errSecSuccess) {
         msg_Dbg(p_keystore, "the item was already known to keychain, so it will be updated");
@@ -475,7 +478,8 @@ static unsigned int Find(vlc_keystore *p_keystore,
 
         if (FillEntryValues(keychainItem, p_entry->ppsz_values))
         {
-            vlc_keystore_release_entries(p_entries, 1);
+            /* (all of them: the ones filled before this one too, the rest are empty) */
+            vlc_keystore_release_entries(p_entries, (unsigned int)count);
             return 0;
         }
 
@@ -506,12 +510,14 @@ static unsigned int Find(vlc_keystore *p_keystore,
             /* we need to do some padding here, as string is expected to be 0 terminated */
             NSUInteger secretDataLength = secretData.length;
             uint8_t *paddedSecretData = calloc(1, secretDataLength + 1);
-            memcpy(paddedSecretData, secretData.bytes, secretDataLength);
-            vlc_keystore_entry_set_secret(p_entry, paddedSecretData, secretDataLength + 1);
-            free(paddedSecretData);
+            if (paddedSecretData != NULL) {
+                memcpy(paddedSecretData, secretData.bytes, secretDataLength);
+                vlc_keystore_entry_set_secret(p_entry, paddedSecretData, secretDataLength + 1);
+                free(paddedSecretData);
+            }
         }
-
-        vlc_keystore_entry_set_secret(p_entry, secretData.bytes, secretData.length);
+        /* (set in both branches above. A third time here lost the first copy
+         * and the padding of a VLC 3 entry, which then was never offered) */
     }
 
     *pp_entries = p_entries;
@@ -549,7 +555,8 @@ static unsigned int Remove(vlc_keystore *p_keystore,
 
     if (status != errSecSuccess) {
         msg_Err(p_keystore, "deleting items matching the provided attributes failed");
-        return VLC_EGENERIC;
+        /* (the number removed, in an unsigned: not an error code) */
+        return 0;
     }
 
     return (unsigned int)count;

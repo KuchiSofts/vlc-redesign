@@ -119,6 +119,7 @@ static subpicture_region_t *RenderText(filter_t *p_filter,
             if ([stringToSpeech isEqualToString:@"\n"])
                 continue;
 
+            [p_sys->lastString release];
             p_sys->lastString = [stringToSpeech retain];
 
             msg_Dbg(p_filter, "Speaking '%s'", [stringToSpeech UTF8String]);
@@ -126,6 +127,7 @@ static subpicture_region_t *RenderText(filter_t *p_filter,
             NSString *detectedLocale = languageCodeForString(stringToSpeech);
             if (detectedLocale != nil) {
                 if (![detectedLocale isEqualToString:p_sys->currentLocale]) {
+                    [p_sys->currentLocale release];
                     p_sys->currentLocale = [detectedLocale retain];
                     msg_Dbg(p_filter, "switching speaker locale to '%s'", [p_sys->currentLocale UTF8String]);
                     NSArray *voices = [NSSpeechSynthesizer availableVoices];
@@ -135,7 +137,7 @@ static subpicture_region_t *RenderText(filter_t *p_filter,
                     for (NSUInteger i = 0; i < count; i++) {
                         NSDictionary *voiceAttributes = [NSSpeechSynthesizer attributesForVoice: [voices objectAtIndex:i]];
                         NSString *voiceLanguage = [voiceAttributes objectForKey:@"VoiceLanguage"];
-                        if ([p_sys->currentLocale isEqualToString:[voiceLanguage substringWithRange:range]]) {
+                        if (voiceLanguage.length >= 2 && [p_sys->currentLocale isEqualToString:[voiceLanguage substringWithRange:range]]) {
                             NSString *voiceName = [voiceAttributes objectForKey:@"VoiceName"];
                             msg_Dbg(p_filter, "switched to voice '%s'", [voiceName UTF8String]);
                             if ([voiceName isEqualToString:@"Agnes"] || [voiceName isEqualToString:@"Albert"])
@@ -145,6 +147,8 @@ static subpicture_region_t *RenderText(filter_t *p_filter,
                         }
                     }
                 }
+                /* (from a "Copy" call: this one's to let go) */
+                [detectedLocale release];
             }
 
             [p_sys->speechSynthesizer startSpeakingString:stringToSpeech];

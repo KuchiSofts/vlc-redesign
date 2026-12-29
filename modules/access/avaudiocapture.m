@@ -108,22 +108,30 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
 
         CMBlockBufferRef blockBuffer;
         AudioBufferList *audioBufferList = calloc(1, neededBufferListSize);
+        if (!audioBufferList)
+            return;
         retValue = CMSampleBufferGetAudioBufferListWithRetainedBlockBuffer(sampleBuffer, nil, audioBufferList, neededBufferListSize, nil, nil, kCMSampleBufferFlag_AudioBufferList_Assure16ByteAlignment, &blockBuffer);
 
         if (retValue != noErr) {
             msg_Err(p_avcapture, "Cannot get samples from buffer: %d", retValue);
+            free(audioBufferList);
             return;
         }
 
         if (audioBufferList->mNumberBuffers != 1) {
             msg_Warn(p_avcapture, "This module expects 1 buffer only, got %d", audioBufferList->mNumberBuffers);
+            CFRelease(blockBuffer);
+            free(audioBufferList);
             return;
         }
 
         int64_t totalDataSize = audioBufferList->mBuffers[0].mDataByteSize;
         block_t *outBlock = block_Alloc(totalDataSize);
-        if (!outBlock)
+        if (!outBlock) {
+            CFRelease(blockBuffer);
+            free(audioBufferList);
             return;
+        }
 
         date_Increment(&date, (uint32_t)numSamplesInBuffer);
 
@@ -132,6 +140,7 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
         outBlock->i_nb_samples = (unsigned)numSamplesInBuffer;
 
         CFRelease(blockBuffer);
+        free(audioBufferList);
 
         demux_sys_t *p_sys = p_avcapture->p_sys;
         es_out_SetPCR(p_avcapture->out, outBlock->i_pts);

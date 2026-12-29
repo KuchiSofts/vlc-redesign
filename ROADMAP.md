@@ -65,6 +65,9 @@ Updated as the work moves (last: 2026-12-29, 0.9.20 in progress; 0.9.19 publishe
 - ✅ VLC's core, the third list (2026-12-28): stereo mode works, previous chapter goes to the start of the
   chapter, the speed kept for a video comes back with it, a cut WAV file plays, VLC closes where it could wait
   for ever, and small fixes beside them
+- ✅ VLC's Lua scripts and Apple modules, the fifth list (2026-12-29): the telnet and command line interfaces
+  survive a narrow width, the web interface's `unset_renderer` works, VLSub's redirects and hash, and on a Mac
+  a VLC 3 password is offered again and a tall camera picture stays inside its memory
 - ✅ VLC on Windows, the fourth list (2026-12-29): `--language=fr` opens the file after it, what the PC plays and
   a part of the screen can be recorded, Setup asks a running copy to close, an HDR screen gets the HDR10 values
 - ✅ VLC's core, the rest of the fourth list (2026-12-29): a crop with a forced aspect ratio keeps the picture, a

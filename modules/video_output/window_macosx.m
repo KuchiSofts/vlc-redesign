@@ -681,9 +681,13 @@ static void WindowSetTitle(struct vlc_window *wnd, const char *title)
 {
     VLCVoutWindow *sys = (__bridge VLCVoutWindow*)wnd->sys;
     @autoreleasepool {
+        /* (made here: the block runs later, when the caller's text can be gone) */
+        NSString *nsTitle = title ? [NSString stringWithUTF8String:title] : nil;
+        if (nsTitle == nil)
+            return;
         __weak VLCVideoStandaloneWindowController *weakWc = sys.windowController;
         dispatch_async(dispatch_get_main_queue(), ^{
-            [weakWc.window setTitle:[NSString stringWithUTF8String:title]];
+            [weakWc.window setTitle:nsTitle];
         });
     }
 }

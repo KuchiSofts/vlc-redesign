@@ -31,19 +31,25 @@ function fetch_art()
     or meta["Listing Type"] == "tv"
     then return nil end
 
-    if meta["artist"] and meta["album"] then
-        title = vlc.strings.encode_uri_component(meta["artist"]).."/"..vlc.strings.encode_uri_component(meta["album"])
-    else
+    if not meta["artist"] or not meta["album"] then
         return nil
     end
+    -- (the album's name is tidied before it is encoded: after, a bracket or a
+    -- space is a %XX and no rule below finds it, and the artist's "-" was cut)
+    local album = meta["album"]
     -- remove -.* from string
-    title = string.gsub( title, " ?%-.*", "" )
+    album = string.gsub( album, " ?%-.*", "" )
     -- remove (info..) from string
-    title = string.gsub( title, "%(.*%)", "" )
+    album = string.gsub( album, "%(.*%)", "" )
     -- remove CD2 etc from string
-    title = string.gsub( title, "CD%d+", "" )
+    album = string.gsub( album, "CD%d+", "" )
     -- remove Disc \w+ from string
-    title = string.gsub( title, "Disc %w+", "" )
+    album = string.gsub( album, "Disc %w+", "" )
+    album = string.gsub( album, "^%s+", "" )
+    album = string.gsub( album, "%s+$", "" )
+    -- (a name that is all of it brackets or a disc number: as it is)
+    if album == "" then album = meta["album"] end
+    title = vlc.strings.encode_uri_component(meta["artist"]).."/"..vlc.strings.encode_uri_component(album)
     fd = vlc.stream( "http://www.last.fm/music/" .. title )
     if not fd then return nil end
     page = fd:read( 65653 )

@@ -31,7 +31,7 @@ assert_url(vlc.strings.url_parse('http://server.org/path/file.ext'),
 vlc.msg.info('    "rtmp://server.org:4212/bla.ext"')
 assert_url(vlc.strings.url_parse('rtmp://server.org:4212/bla.ext'),
            'rtmp', nil, nil, 'server.org', 4212, '/bla.ext')
-vlc.msg.info('    "ftp://userbla@server.org:4567/bla.ext"')
+vlc.msg.info('    "rtmp://userbla@server.org:4567/bla.ext"')
 assert_url(vlc.strings.url_parse('rtmp://userbla@server.org:4567/bla.ext'),
            'rtmp', 'userbla', nil, 'server.org', 4567, '/bla.ext')
 vlc.msg.info('    "sftp://userbla:Passw0rd@server.org/bla.ext"')

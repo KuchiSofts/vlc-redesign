@@ -432,6 +432,8 @@ static vlc_decoder_device * CVPXHoldDecoderDevice(vlc_object_t *o, void *sys)
     vout_display_t *vd = sys;
     vlc_decoder_device *device =
         vlc_decoder_device_Create(VLC_OBJECT(vd), vd->cfg->window);
+    if (device == NULL)
+        return NULL;
     static const struct vlc_decoder_device_operations ops =
     {
         NULL,
@@ -1535,6 +1537,9 @@ static void RenderPicture(vout_display_t *vd, picture_t *pic, vlc_tick_t date) {
     picture_t *dst = pic;
     if (sys->converter) {
         dst = sys->converter->ops->filter_video(sys->converter, pic);
+        /* (the converter took the picture and gave none back) */
+        if (dst == NULL)
+            return;
     }
 
     CVPixelBufferRef pixelBuffer = cvpxpic_get_ref(dst);
@@ -1829,6 +1834,8 @@ static void PipControllerStateChanged( void *opaque, bool is_active )
 static pip_controller_t * CreatePipController( vout_display_t *vd, void *cbs_opaque )
 {
     pip_controller_t *pip_controller = vlc_object_create(vd, sizeof(pip_controller_t));
+    if (pip_controller == NULL)
+        return NULL;
 
     static const struct pip_controller_display_callbacks display_cbs = {
         PipControllerStateChanged

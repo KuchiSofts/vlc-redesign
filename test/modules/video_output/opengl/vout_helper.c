@@ -255,6 +255,17 @@ static void Draw(vout_display_opengl_t *vgl, const struct output *out,
 
 /* The display shows the rectangle of its source, where the crop of the user
  * is, and not the one of the picture, which is what the decoder gave. */
+static void CheckRows(const opengl_vtable_t *vt, enum color top,
+                      enum color bottom)
+{
+    /* The first line of the picture is line 0 of this framebuffer */
+    for (int x = WIDTH / 4; x < WIDTH; x += WIDTH / 2)
+    {
+        CheckPixel(vt, x, HEIGHT / 4, top);
+        CheckPixel(vt, x, HEIGHT - HEIGHT / 4, bottom);
+    }
+}
+
 static void test_crop(vlc_object_t *root, int upscaler)
 {
     fprintf(stderr, "crop, gl-upscaler=%d\n", upscaler);
@@ -284,6 +295,12 @@ static void test_crop(vlc_object_t *root, int upscaler)
     DrawSource(vgl, &out, picture, &source);
     CheckHalves(vt, BLUE, BLUE);
 
+    /* The middle half: the edge of the colours is in the middle only if the
+     * offset is right */
+    source.i_x_offset = WIDTH / 4;
+    DrawSource(vgl, &out, picture, &source);
+    CheckHalves(vt, RED, BLUE);
+
     /* The whole picture again */
     DrawSource(vgl, &out, picture, &picture->format);
     CheckHalves(vt, RED, BLUE);
@@ -312,15 +329,72 @@ static void test_crop(vlc_object_t *root, int upscaler)
     DrawSource(vgl, &out, picture, &source);
     CheckHalves(vt, BLUE, BLUE);
 
+    source.i_x_offset = WIDTH / 2;
+    DrawSource(vgl, &out, picture, &source);
+    CheckHalves(vt, RED, BLUE);
+
+    /* A flat video keeps its crop when a 360 view is asked for: it is drawn
+     * flat, and the core placed it by its crop */
+    ret = vout_display_opengl_ChangeProjection(vgl,
+                                            PROJECTION_MODE_EQUIRECTANGULAR);
+    assert(ret == VLC_SUCCESS);
+    vout_display_opengl_SetOutputSize(vgl, WIDTH, HEIGHT);
+    source = picture->format;
+    source.i_visible_width = WIDTH / 2;
+    DrawSource(vgl, &out, picture, &source);
+    CheckHalves(vt, RED, RED);
+
     vout_display_opengl_Delete(vgl);
 
-    /* A 360 picture goes whole on its sphere: a crop changes no pixel */
+    /* The same from top to bottom, with a picture of two rows */
+    video_format_t rows_fmt = fmt;
+    rows_fmt.multiview_mode = MULTIVIEW_STEREO_TB; /* how NewPicture paints */
+    picture_t *rows = NewPicture(&rows_fmt);
+    rows->format.multiview_mode = MULTIVIEW_2D;
+    vgl = NewDisplay(&out, &fmt);
+
+    source = rows->format;
+    DrawSource(vgl, &out, rows, &source);
+    CheckRows(vt, RED, BLUE);
+
+    source.i_visible_height = HEIGHT / 2;
+    DrawSource(vgl, &out, rows, &source);
+    CheckRows(vt, RED, RED);
+
+    source.i_y_offset = HEIGHT / 2;
+    DrawSource(vgl, &out, rows, &source);
+    CheckRows(vt, BLUE, BLUE);
+
+    source.i_y_offset = HEIGHT / 4;
+    DrawSource(vgl, &out, rows, &source);
+    CheckRows(vt, RED, BLUE);
+
+    /* A larger source again, by another factor than the width's */
+    source = rows->format;
+    source.i_width *= 2;
+    source.i_height *= 4;
+    source.i_visible_width *= 2;
+    source.i_y_offset = HEIGHT;
+    source.i_visible_height = 2 * HEIGHT;
+    DrawSource(vgl, &out, rows, &source);
+    CheckRows(vt, RED, BLUE);
+
+    source.i_y_offset = 2 * HEIGHT;
+    DrawSource(vgl, &out, rows, &source);
+    CheckRows(vt, BLUE, BLUE);
+
+    vout_display_opengl_Delete(vgl);
+    picture_Release(rows);
+
+    /* A 360 video goes whole on its sphere: a crop changes no pixel */
     fmt.projection_mode = PROJECTION_MODE_EQUIRECTANGULAR;
     vgl = NewDisplay(&out, &fmt);
     vout_display_opengl_SetOutputSize(vgl, WIDTH, HEIGHT);
 
     static uint8_t whole[WIDTH * HEIGHT * 4], cropped[sizeof(whole)];
-    DrawSource(vgl, &out, picture, &picture->format);
+    source = picture->format;
+    source.projection_mode = fmt.projection_mode;
+    DrawSource(vgl, &out, picture, &source);
     vt->ReadPixels(0, 0, WIDTH, HEIGHT, GL_RGBA, GL_UNSIGNED_BYTE, whole);
 
     /* Both colours are in the view, so a sphere of one half would differ */
@@ -330,16 +404,24 @@ static void test_crop(vlc_object_t *root, int upscaler)
         red += whole[i] > 180 && whole[i + 2] < 80;
         blue += whole[i + 2] > 180 && whole[i] < 80;
     }
-    fprintf(stderr, "    360: %u red, %u blue of %u; first %u:%u:%u\n", red,
-            blue, WIDTH * HEIGHT, whole[0], whole[1], whole[2]);
+    fprintf(stderr, "    360: %u red, %u blue of %u\n", red, blue,
+            WIDTH * HEIGHT);
     assert(red > WIDTH * HEIGHT / 16);
     assert(blue > WIDTH * HEIGHT / 16);
 
-    source = picture->format;
     source.i_visible_width = WIDTH / 2;
     DrawSource(vgl, &out, picture, &source);
     vt->ReadPixels(0, 0, WIDTH, HEIGHT, GL_RGBA, GL_UNSIGNED_BYTE, cropped);
     assert(memcmp(whole, cropped, sizeof(whole)) == 0);
+
+    /* Seen flat (the view the user can ask for), it fills the window as the
+     * core placed it: still no crop */
+    ret = vout_display_opengl_ChangeProjection(vgl,
+                                               PROJECTION_MODE_RECTANGULAR);
+    assert(ret == VLC_SUCCESS);
+    vout_display_opengl_SetOutputSize(vgl, WIDTH, HEIGHT);
+    DrawSource(vgl, &out, picture, &source);
+    CheckHalves(vt, RED, BLUE);
 
     vout_display_opengl_Delete(vgl);
     video_format_Clean(&fmt);

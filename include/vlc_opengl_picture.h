@@ -57,7 +57,7 @@ struct vlc_gl_picture {
 
     /**
      * Indicate if the transform to convert picture coordinates to textures
-     * coordinates have changed due to the last picture.
+     * coordinates have changed since the last draw.
      *
      * The filters should check this flag on every draw() call, and update
      * their coordinates if necessary.

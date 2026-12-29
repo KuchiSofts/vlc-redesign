@@ -390,6 +390,58 @@ What is being worked on, updated as it changes (2026-12-27):
     line in the guide; macOS the cone alone, a second icon in the bundle; Android phone, tablet and TV the
     launcher shapes the icon already; Samsung TV the launcher shows its own tile. Kept as an idea in the
     roadmap; the look of the logo is the owner's to change.
+  - The third round on Android (12-29, in Android #43). The form of a link offered the M3U/Xtream switch
+    while editing too, and a source saved as the other kind kept the server, the user and the password of the
+    kind before, its lists, and a guide link asked with the old login. A save that changes the kind now
+    forgets everything of the kind before. Run on a phone (Android 16), a tablet layout (Android 11),
+    Android TV with the remote's keys only, and Android 5.1: after Sign out and after the change of kind the
+    kept sign-in is gone, the folder is empty at once, only the new address is asked, with no login, and
+    nothing stops. On the TV the focus reaches Sign out, Edit, the switch and Save, and each acts. The
+    desktop and Samsung offer the switch only while adding. Listed, not fixed (older, small): an update of
+    an Xtream source that is already running writes its old lists back until the queued clean-up, with no
+    secret in them; the answer of a Sign in or Test can arrive after a save with another sign-in.
+  - The fourth list, the rest of the reading round (12-29). The equalizer or a visualization turned on or
+    off closed the audio device and opened it again (the test for "the output too" was true for a request
+    for the filters alone): the filters are made again and the device stays open. Run on Windows with the
+    sound written to a file: before, two restarts of the output and a file cut at each; after, none.
+    Cancelling every scan (the queue cleared, the media library stopped, the player closed) ran the
+    callbacks from inside a walk of the list with its lock released, so a scan that ended meanwhile was
+    freed under the walk: the cancelled ones go to a list of the function's own and their callbacks run
+    after the unlock. macOS: "Zoom 1:2" and "Reset subtitle text scale" both had Command+0; the zoom has no
+    default key there now, as "Zoom 1:4" (what happened already, without the refusal at each start). Linux:
+    "Next frame" listed "Browser Next", which is no key name. A `plugins.dat` with an option of no name is
+    taken as damaged and built again (it stopped the start). The image helpers: an image that could not be
+    encoded was reported as written, with an empty file (the scene filter renamed it over the last good
+    one); a converter leaked its input's palette; an export with one side given scaled by the padded size.
+    A crop with a forced aspect ratio (Video ▸ Aspect ratio and Video ▸ Crop, their two keys, the sides in
+    Video effects, or both options at start): the pixel shape was made from the cropped size, the new shape
+    made the crop by ratio again from the picture that was cropped already, and 1920x1080 with 4:3 and 16:9
+    went 810, 607, 455 ... down to one row (seen in the log of a Windows run; a crop window or borders could
+    end with a height of 0 and a division by it). Every crop is made from the rectangle the decoder gave,
+    which is kept; a forced aspect is the shape of the whole picture (what the window's size already
+    assumed) and a crop by ratio is measured in it; with "fill" the crop is measured in the decoder's pixels.
+    The same pair in either order gives the same picture now, a new scenario of the vout test sets them
+    (it fails on the code before: "1x600, not 600x600"), and a picture counts as a change of the crop only
+    when the decoder's rectangle changed (with a crop set, every picture did, and the display cropped again
+    each time). The window's size for a crop by borders was "right - left". The art fetcher takes no new
+    task while it closes (a search that was running queued its next step in an executor deleted next: an
+    assert on Linux), and the external scanner's pool fails what is queued when its last worker cannot
+    start the process again, as it did for the first start. The HTTP server copies a stream's data under
+    the stream's lock, answers a `HEAD` for a file with the file's size, and logs before it unlocks; Linux
+    reads the last word of the `flags` line of the CPU. The queue: a move of several items given out of
+    order moved the group's head back before it updated the indices still to regroup, so an item right
+    before the head kept its old index and the group was taken one item too far (past the end of the list;
+    the interfaces send sorted indices, so it needed the queue to change between the drag and the move);
+    and a sort by track, disc, date or rating compared the value where it meant "has a value", so a 0
+    against none was "less" whichever came first. Each has a case in the playlist test that fails on the
+    code before. Linux: a wait whose deadline is before 0 returns as timed out (the kernel refuses such a
+    time, and the wait took that for a case that cannot happen).
+    Where each one is: all of them are in the shared core, so Windows (x64, ARM64), Linux and macOS; Android
+    and Samsung do not use this code (Android's player library is VideoLAN's own build). Read and left as
+    they are: what only a failed allocation or a plugin written by hand can reach, what no code in the
+    tree calls, and what needs a decision of VideoLAN's (the window's size for a crop by ratio on a picture
+    with pixels that are not square, how a running scan is told to stop, the jitter kept over a frame
+    step).
   What stays as it is on the desktop: once the keystore has an address whole, the file has its host alone,
   so an entry lost later takes the port and the path along (the test pins that end); Sign Out keeps the user
   name in the form, which the two other apps forget.

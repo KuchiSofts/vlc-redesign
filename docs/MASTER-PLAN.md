@@ -484,10 +484,22 @@ What is being worked on, updated as it changes (2026-12-27):
     `--vout=glwin32` and software pictures: a 4:3 crop of 1920x1080 in a 640x480 window drew the test
     clip's square 134x178 with the bar outside the crop in view; now 178x178 and the bar hidden, the same
     with the crop set during play, with a crop window (the square 267x267), and with a forced 4:3 beside a
-    16:9 crop (134x178, as Direct3D 11 draws it). Known and left: the libplacebo display
-    (`--vout=libplacebo`, nobody's default) reads the picture's rectangle the same way and did not draw
-    into the test's window, so it is not changed; the macOS sample buffer display reads no crop from the
-    source either and was not captured.
+    16:9 crop (134x178, as Direct3D 11 draws it). From its review: a picture above the largest texture is
+    made smaller for the display while the source is not, so the source's rectangle is scaled to the
+    picture (without that, such a picture was drawn in a part of its place with no crop set at all); a 360
+    picture keeps its own rectangle, since a crop would go into the sphere or cube mapping; and the
+    importer's "matrix changed" flag, cleared at each update, is kept until the filters have drawn (two
+    updates before one draw lost the change: a display that draws from another thread, as the macOS layer
+    does). The display's own test did not compile after the first commit (a fifth caller) and has cases
+    now: a crop to each half, a source twice the picture's size, two updates before a draw; each fails on
+    the code it guards against. They run in the test container with Mesa's software renderer under Xvfb,
+    where VLC's EGL display module had to be opened without `EGL_KHR_display_reference` in the container's
+    copy (its Mesa does not list it) and the `gl` plugin built for the options the helper reads. Known and
+    left: the libplacebo display (`--vout=libplacebo`, nobody's default) and the DRM display read the
+    picture's rectangle the same way and were not captured, so they are not changed; the macOS sample
+    buffer display reads no crop from the source and was not captured; the VDPAU and DXVA2 interops keep
+    only the visible part of a picture, which is wrong for a decoder offset that is not 0, before and
+    after alike.
     Listed from the reviews, not fixed: the window's size for a crop by ratio ignores a forced pixel
     shape, and a crop window is taken as given (a giant one asks for a giant window); no test covers the
     format change itself, nor the STOPPED race (a rule "no two equal states in a row" in the player tests'

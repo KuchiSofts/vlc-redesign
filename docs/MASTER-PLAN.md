@@ -443,7 +443,29 @@ What is being worked on, updated as it changes (2026-12-27):
     1440x1080 before the invert filter and 1920x1080 after it, now 1440x1080 both times; with a forced
     4:3 the build before placed the picture as 1440x810 after the filter, the new one leaves it at
     1440x1080. (A first start right after a copy is slow here, and the filter then arrives before the
-    video: such a run proves nothing and is repeated.) A display that cannot open gives back its hold on
+    video: such a run proves nothing and is repeated.)
+    Those snapshots read the source, not what is drawn, so the same case was captured from the screen (the
+    video window's own pixels; a clip with a white square in the middle and a bar outside a 4:3 crop;
+    Direct3D 11 with hardware decoding, the default). The build before: after the filter the crop is gone
+    and the right quarter of the picture is green. With the core's fix alone: the whole picture squeezed
+    into the cropped place (the square 134x178) and the same green quarter. Two faults of the display,
+    both older: the rectangle it takes from the texture was uploaded only together with the quad's
+    position, when the place moved, so a crop that leaves the place as it was (the same crop over a new
+    format, or any crop change under "fill") was not drawn; and its staging planes took their visible size
+    from a source that holds the user's crop, while the copy starts at column 0, so the last columns were
+    never copied. A crop has its own operation in the display now, which uploads, and the staging planes
+    are the texture's size. After: the square is 178x178 before and after the filter, the bar outside the
+    crop stays hidden, nothing is green. With software pictures (`--dec-dev=none`; `--avcodec-hw=none`
+    turns nothing off in VLC 4) the filter changes no format and both builds keep the crop. From the
+    review of this round: the format change runs under the display's lock (it had the filter lock only), a
+    forced aspect that reduces to a pixel shape of 0 is taken as square (an assert on Linux, a division by
+    0 in the placement elsewhere), the window size's guard against 0 sits after the pixel shape's scaling,
+    a failed image write to a URL removes its empty file, the native macOS interface's key reader takes a
+    hotkey with no default, and the preparser's test cancels three requests at once and again from the
+    first callback (a use after free in 4 runs of 4 on the code before, under ASan). The player tests were
+    run on the STOPPED change: 16 pass before and after, and the same 4 stop before and after for modules
+    the test build does not have.
+    A display that cannot open gives back its hold on
     the video context. The copy of the window's settings (ours, from the window size fix) is made and
     written under the window's lock. The decoder releases the rest of a block on the two early exits of
     the packetizer loop. A network item announced under a parent that is not in the tree is refused (it
@@ -453,6 +475,23 @@ What is being worked on, updated as it changes (2026-12-27):
     place of a block when it falls on a 16-byte boundary (a case in the helpers' test fails on the code
     before). The text chunks of an AIFF go through `EnsureUTF8` (the Linux packages have asserts, and an
     old Mac Roman name stopped them). A `0` given where a tick is read from the argument list is a tick.
+    Known and left, VideoLAN's: the OpenGL display (the default on Linux) does not crop at all. It places
+    the picture by the cropped size and draws the whole texture into it, so Video ▸ Crop squeezes the
+    picture. Seen on the screen in the 0.9.9 Linux package and in this round's Windows build with
+    `--vout=glwin32` (the macOS and Android displays were not captured); it is the next fix, on its own
+    branch (the importer reads the rectangle from the picture and not from the display's source), and it
+    is open for this release. Listed from the reviews, not fixed: the window's size for a crop by ratio
+    ignores a forced pixel shape, and a crop window is taken as given (a giant one asks for a giant
+    window); no test covers the format change itself, nor the STOPPED race (a rule "no two equal states in
+    a row" in the player tests' end would); a display resized between the copy of its settings and its
+    start; the external scanner's pool runs its callbacks under its lock when the last worker cannot be
+    started again (as its own cancel does), fails what is queued with "not found" where the cause may
+    pass, and a cancel from another thread can return while callbacks are pending; a cover is checked
+    against the announced size only, so a server that announces too large a size loses its cover each
+    time; a refused `plugins.dat` leaks the plugins read before the refusal; the preparser does not free a
+    subtree delivered to a request that was interrupted; a network item refused for its missing parent
+    logs an error when the module removes it; and a stop that arrives in the STOPPED race now announces
+    nothing, where a build without asserts announced a second STOPPED.
     Known and left, ours in effect: with a Chromecast and a DLNA renderer chosen one after the other in
     one play, the demux filter of the first stays in the chain, disabled, until the input ends (no fault;
     the walk that would remove it is the risky part).

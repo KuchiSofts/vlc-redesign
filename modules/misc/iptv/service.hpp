@@ -230,6 +230,25 @@ qint64 retryDelaySecs(int failures, int refreshHours);
 int refreshHoursOf(const QString& kind, int refreshHours);
 bool refreshDue(qint64 now, qint64 playlistUpdated, qint64 lastAttempt, int failures, int refreshHours);
 
+// What a sign out leaves of an account's address: no login before the host
+// and no query or fragment, where one can be typed too
+// (get.php?username=...&password=...). The login ends at the last '@'
+// before the path; a password with a '/', a '?' or a '#' typed as it is, is
+// found by a ':' with no port after it (http://bob:pa/ss@host). Of
+// 'X:digits', a '/', '?' or '#', and an '@' further on, with no login before
+// X, nobody can say whether the digits are a port or the start of a
+// password (http://bob:12/34@host): the host alone stays, so no part of a
+// secret does. What it leaves is left as it is by a second sign out, and
+// holds no login (addressHoldsLogin). The Android and Samsung apps cut the
+// same (TvAccounts.signedOut, Core.signedOut): one table of addresses is
+// run by the three.
+QString signedOutAddress(const QString& address);
+// An address that holds a login, or what may be one: before the host, in
+// the doubtful shape, in a query (a login, a token or a code can be typed
+// there under any name), or named in its fragment. A fragment of another
+// kind (/web/#/home) is none.
+bool addressHoldsLogin(const QString& address);
+
 // The programmes of a list (sorted by start) on between from and to: the
 // ones that started before from and still run (a long one before shorter
 // ones too), then those starting before to; their indexes

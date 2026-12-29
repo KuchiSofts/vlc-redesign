@@ -54,7 +54,87 @@ QString hashOf(const QString& text)
         QCryptographicHash::hash(text.toUtf8(), QCryptographicHash::Sha1).toHex().left(16));
 }
 
-// A server's address without the login in it, as the file keeps it
+// How long the scheme of an address is, its "://" included; 0 with none
+qsizetype schemeEnd(QStringView url)
+{
+    qsizetype i = 0;
+    while (i < url.size() && ((url[i] >= u'a' && url[i] <= u'z') || (url[i] >= u'A' && url[i] <= u'Z')
+                              || (i > 0 && ((url[i] >= u'0' && url[i] <= u'9') || url[i] == u'+' || url[i] == u'.' || url[i] == u'-'))))
+        ++i;
+    return i > 0 && url.mid(i).startsWith(QLatin1String("://")) ? i + 3 : 0;
+}
+
+// Where the login before the host ends, in an address after its scheme: the
+// last '@' before the path, the query or the fragment (how every client
+// reads an address). With none there and an '@' further on, text after a
+// ':' that is no port can only be a password with a '/', a '?' or a '#'
+// typed as it is, and the login ends at the last '@' of the address. Digits
+// after the ':' are a port: that '@' belongs to the path or the query. -1
+// with no login.
+qsizetype loginEnd(QStringView rest)
+{
+    // an IPv6 host's colons are no port's
+    qsizetype from = 0;
+    if (rest.startsWith(u'['))
+    {
+        qsizetype i = 1;
+        while (i < rest.size() && rest[i] != u']' && rest[i] != u'@' && rest[i] != u'/' && rest[i] != u'?' && rest[i] != u'#')
+            ++i;
+        if (i < rest.size() && rest[i] == u']')
+            from = i;
+    }
+    qsizetype end = from;
+    while (end < rest.size() && rest[end] != u'/' && rest[end] != u'?' && rest[end] != u'#')
+        ++end;
+    const QStringView head = rest.mid(from, end - from);
+    const qsizetype at = head.lastIndexOf(u'@');
+    if (at >= 0)
+        return from + at;
+    const qsizetype colon = head.indexOf(u':');
+    const qsizetype last = rest.lastIndexOf(u'@');
+    if (colon < 0 || last < end)
+        return -1;
+    for (const QChar c : head.mid(colon + 1))
+        if (c < u'0' || c > u'9')
+            return last;
+    return -1;
+}
+
+// An address without the login typed inside it; its query and fragment stay.
+// (again while one is found: what stood behind a login can read as another,
+// http://bob:p@ss:w/rd@host, and what is left must hold none)
+QString noLogin(QString url)
+{
+    for (;;)
+    {
+        const qsizetype scheme = schemeEnd(url);
+        const qsizetype at = loginEnd(QStringView(url).mid(scheme));
+        if (at < 0)
+            return url;
+        url.remove(scheme, at + 1);
+    }
+}
+
+// Where the ':' of the doubtful digits is (signedOutAddress); -1 for an
+// address of another shape. (an IPv6 host in brackets holds no '?', '#' or
+// '@': http://[x?pw]:80/a@b is none)
+qsizetype doubt(const QString& url)
+{
+    static const QRegularExpression shape(QStringLiteral(R"(^(\[[^\]/?#@]*\]|[^/?#:@]+):\d*(?=[/?#]))"));
+    const qsizetype scheme = schemeEnd(url);
+    const QString rest = url.mid(scheme);
+    const QRegularExpressionMatch m = shape.match(rest);
+    if (!m.hasMatch() || rest.indexOf(u'@', m.capturedLength(0)) < 0 || noLogin(url) != url)
+        return -1;
+    return scheme + m.capturedLength(1);
+}
+
+// A server's address without the login in it, as the file kept it up to
+// 0.9.19: it found no login whose password holds a '/', and of one with a
+// '?' it kept the name and the start of the password
+// (http://bob:pa?ss@host as http://bob:pa). A file of those versions is
+// still matched with it against the keystore's address; what is written
+// today is signedOutAddress()
 QString withoutLogin(const QString& server)
 {
     static const QRegularExpression query(QStringLiteral("[?#]"));
@@ -68,6 +148,13 @@ QString withoutLogin(const QString& server)
 
 // Whose lists a source has: a playlist's address, or an account's server and
 // user name (another password is the same account still)
+// The file has `inFile` of an address the keystore has whole (`whole`): as
+// this version writes it, or as the versions up to 0.9.19 did
+bool fileFormOf(const QString& inFile, const QString& whole)
+{
+    return inFile == signedOutAddress(whole) || inFile == withoutLogin(whole);
+}
+
 QStringList accountOf(const SourceConfig& s)
 {
     return { s.kind, s.kind == QLatin1String("m3u") ? s.url : withoutLogin(xtream::normalizeServer(s.server)), s.username };
@@ -90,7 +177,7 @@ QByteArray secretsOf(const SourceConfig& s)
 
 bool hasSecrets(const SourceConfig& s)
 {
-    return !s.url.isEmpty() || !s.password.isEmpty() || !s.key.isEmpty() || !s.epg.isEmpty() || s.server != withoutLogin(s.server);
+    return !s.url.isEmpty() || !s.password.isEmpty() || !s.key.isEmpty() || !s.epg.isEmpty() || s.server != signedOutAddress(s.server);
 }
 
 // The guides the keystore has of a source, without those removed meanwhile
@@ -901,7 +988,7 @@ void Service::readSecrets(const QStringList& ids, bool again)
             continue;
         if (s->epg.isEmpty())
             s->epg = keptGuides(*s, kept.epg);
-        if (s->server == withoutLogin(kept.server))
+        if (fileFormOf(s->server, kept.server))
             s->server = kept.server;
         // (what an older version left in the file, whole now: from here on
         // its list is the one, also once its last guide is removed)
@@ -990,7 +1077,7 @@ void Service::storeSecrets(QStringList ids, IfRefused ifRefused, bool ask)
                     for (const QString& guide : keptGuides(*s, kept.epg))
                         if (!s->epg.contains(guide))
                             s->epg << guide;
-                    if (!s->loginGone && s->server == withoutLogin(kept.server))
+                    if (!s->loginGone && fileFormOf(s->server, kept.server))
                         s->server = kept.server;
                     // (a keystore that failed to look says "none" too: the
                     // mark then stays until the new ones are stored)
@@ -1095,7 +1182,7 @@ void Service::saveConfig()
             else if (!s.olderFile)
             {
                 o.remove(QLatin1String("epg"));
-                o.insert(QLatin1String("server"), withoutLogin(s.server));
+                o.insert(QLatin1String("server"), signedOutAddress(s.server));
             }
         }
         else
@@ -2449,6 +2536,44 @@ QString nextPvrSession(Host& host, const QString& base, const QString& password,
 
 } // namespace
 
+QString signedOutAddress(const QString& address)
+{
+    qsizetype d = doubt(address);
+    if (d >= 0)
+        return address.left(d);
+    static const QRegularExpression query(QStringLiteral("[?#]"));
+    const QString kept = noLogin(address);
+    const qsizetype cut = kept.indexOf(query);
+    const QString left = cut < 0 ? kept : kept.left(cut);
+    // (a path with an '@' behind a port would be the doubtful shape from
+    // here on: the path goes. The port stays, it is one for sure: the login
+    // stood before the host)
+    d = doubt(left);
+    if (d < 0)
+        return left;
+    qsizetype end = d + 1;
+    while (end < left.size() && left[end] >= u'0' && left[end] <= u'9')
+        ++end;
+    return left.left(end);
+}
+
+bool addressHoldsLogin(const QString& address)
+{
+    if (noLogin(address) != address || doubt(address) >= 0)
+        return true;
+    const qsizetype q = address.indexOf(u'?'), h = address.indexOf(u'#');
+    if (q >= 0 && (h < 0 || q < h))
+        return true;
+    if (h < 0)
+        return false;
+    static const QRegularExpression named(
+        QStringLiteral(R"((^|[;&,])[\w-]*(pass(word|wd|phrase)?|pwd|token|secret|api[-_]?key|key|salt|auth|sig(nature)?|user(name)?|login)=)"),
+        QRegularExpression::CaseInsensitiveOption);
+    QString read = QUrl::fromPercentEncoding(address.mid(h + 1).toUtf8());
+    read.replace(u'?', u'&').replace(u'#', u'&');
+    return named.match(read).hasMatch();
+}
+
 bool Service::mediaBrowserSession(const SourceConfig& cfg, QString* token, QString* userId, QString* error,
                                   bool* refused)
 {
@@ -3174,7 +3299,11 @@ QJsonObject Service::request(const QJsonObject& r)
         const SourceConfig* s = findSource(id);
         if (!s)
             return QJsonObject { { QStringLiteral("error"), QStringLiteral("no such source") } };
-        out.insert(QLatin1String("source"), sourceToJson(*s, true));
+        QJsonObject source = sourceToJson(*s, true);
+        // (a login typed inside the address is one to sign out of, also for
+        // a server that asks for no password)
+        source.insert(QLatin1String("holdsLogin"), addressHoldsLogin(s->server));
+        out.insert(QLatin1String("source"), source);
         // (all of them: what its page says of where they are kept)
         out.insert(QLatin1String("inKeystore"), s->inKeystore && !s->inFile && !s->olderFile);
         // (not read: the rest of it, for the user to type them again)
@@ -3249,7 +3378,7 @@ QJsonObject Service::request(const QJsonObject& r)
                         if (!s.epg.contains(guide))
                             s.epg << guide;
                 }
-                if (unread && s.server == withoutLogin(old->server))
+                if (unread && fileFormOf(s.server, old->server))
                     s.server = old->server;
                 s.id = old->id;
                 // a password or key left empty is the one kept
@@ -3405,7 +3534,7 @@ QJsonObject Service::request(const QJsonObject& r)
                 forgotten.password.clear();
                 forgotten.key.clear();
                 // (a login typed inside the address is a password too)
-                forgotten.server = withoutLogin(forgotten.server);
+                forgotten.server = signedOutAddress(forgotten.server);
                 guard.unlock();
                 const bool stored = m_host.storeSecret(id, secretsOf(forgotten)) == Host::Stored::Yes;
                 guard.lock();
@@ -3417,7 +3546,7 @@ QJsonObject Service::request(const QJsonObject& r)
             }
             s->password.clear();
             s->key.clear();
-            s->server = withoutLogin(s->server);
+            s->server = signedOutAddress(s->server);
             // (an entry of the keystore that was never read has that login
             // still: not taken back from it when it is read)
             s->loginGone = s->guidesUnread;

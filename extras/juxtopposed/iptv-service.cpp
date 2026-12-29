@@ -1487,6 +1487,104 @@ void testSignedOutForgotten(const QString& dir)
     CHECK(tv.channels().isEmpty());
 }
 
+// What a sign out leaves of an address, and which addresses hold a login: the
+// table the Android and the Samsung app run (TvAccountsTest.kt,
+// tests/player.test.js). What is left is left as it is by a second sign out,
+// and holds no login
+void testSignedOutAddress()
+{
+    const struct { const char* typed; const char* left; } outs[] = {
+        { "http://tv.example/get.php?username=bob&password=hunter22", "http://tv.example/get.php" }, { "http://bob:hunter22@tv.example:9981?token=abc", "http://tv.example:9981" },
+        { "http://tv.example:9981?x=1", "http://tv.example:9981" }, { "http://bob:hunter22@tv.example:9981?x@y", "http://tv.example:9981" },
+        { "http://tv.example:9981/path?mail=a@b", "http://tv.example" }, { "http://bob:pw?a=b@tv.example", "http://tv.example" },
+        { "http://bob:12/34@tv.example", "http://bob" }, { "bob:12/34@tv.example", "bob" },
+        { "http://tv.example:9981/live/bob@mail.example", "http://tv.example" }, { "http://host:?x@y", "http://host" },
+        { "http://tv.example:9981/web/#/home", "http://tv.example:9981/web/" }, { "http://bob:pa/ss@tv.example:9981/x", "http://tv.example:9981/x" },
+        { "http://bob:12?34@tv.example", "http://bob" }, { "http://bob:2024#Summer@tv.example", "http://bob" },
+        { "http://tv.example:9981?x@y", "http://tv.example" }, { "http://tv.example:9981#x@y", "http://tv.example" },
+        { "http://[::1]:8080?x@y", "http://[::1]" }, { "http://bob:12//34@tv.example", "http://bob" },
+        { "http://tv.example?x@y", "http://tv.example" }, { "http://h/a:80?x@y", "http://h/a:80" },
+        { "http://bob:pw@tv.example:9981/live/a@b", "http://tv.example:9981" }, { "http://bob:pw@tv.example/live/a@b", "http://tv.example/live/a@b" },
+        { "http://:80/x@y", "http://:80/x@y" }, { "http://bob:p@ss:w/rd@tv.example", "http://tv.example" },
+        { "http://[x?pw]:80/a@b", "http://[x" }, { "http://bob@mail.example:pa/ss@tv.example:8096", "http://tv.example:8096" },
+        { "http://bob@mail.example:pa?ss@tv.example", "http://tv.example" }, { "http://bob:pw@tv.example:9981:1/x@y", "http://y" },
+        { "http://tv.example:9981", "http://tv.example:9981" }, { "", "" } };
+    for (const auto& row : outs)
+    {
+        const QString left = iptv::signedOutAddress(QString::fromUtf8(row.typed));
+        if (left != QString::fromUtf8(row.left) || iptv::signedOutAddress(left) != left || iptv::addressHoldsLogin(left))
+            std::fprintf(stderr, "signed out: %s -> %s\n", row.typed, qPrintable(left));
+        CHECK(left == QString::fromUtf8(row.left));
+        CHECK(iptv::signedOutAddress(left) == left);
+        CHECK(!iptv::addressHoldsLogin(left));
+    }
+    CHECK(iptv::signedOutAddress(QString()).isEmpty() && !iptv::addressHoldsLogin(QString()));
+    const struct { const char* typed; bool holds; } logins[] = {
+        { "http://bob:pw@tv.example", true }, { "http://bob:12?34@tv.example", true }, { "http://bob:12/34@tv.example", true },
+        { "http://tv.example:9981?x@y", true }, { "http://bob:12//34@tv.example", true }, { "http://tv.example/get.php?username=bob&password=pw", true },
+        { "http://tv.example:9981?token=abc", true }, { "http://tv.example/#key=abc", true }, { "http://tv.example/x?a=1&pass%77ord=pw", true },
+        { "http://tv.example?pin=1234", true }, { "http://tv.example/x?sid=abc#/home", true }, { "http://tv.example:9981/path?page=2", true },
+        { "http://tv.example/#/x?token=abc", true }, { "http://tv.example/#a=%zz&token=abc", true }, { "http://192.0.2.4:8096/web/#/home", false },
+        { "http://192.0.2.4:8096/web/#/home?tab=2", false }, { "http://tv.example:9981", false }, { "http://tv.example/live/a@b", false },
+        { "http://:80/x@y", false }, { "http://[2001:db8::1]:8080/x", false }, { "", false } };
+    for (const auto& row : logins)
+    {
+        if (iptv::addressHoldsLogin(QString::fromUtf8(row.typed)) != row.holds)
+            std::fprintf(stderr, "holds a login: %s\n", row.typed);
+        CHECK(iptv::addressHoldsLogin(QString::fromUtf8(row.typed)) == row.holds);
+    }
+}
+
+// A file as 0.9.19 left it. Of an address whose password holds a '?' it kept
+// the name and the start of the password ("http://bob:pa" of
+// http://bob:pa?ss@tv.example), and an address with a port and an '@' in its
+// path whole; the keystore has both whole. They are still matched: each comes
+// back whole, the file is written without any of it, and that file is matched
+// again at the next start. Sign out leaves the host in the keystore too
+void testFileOf0919(const QString& dir)
+{
+    const QString path = dir + QStringLiteral("/data/sources.json");
+    CHECK(QDir().mkpath(dir + QStringLiteral("/data")) && writeFile(path, R"({"version":1,"sources":[
+        {"id":"s1","kind":"tvheadend","name":"One","server":"http://bob:pa","enabled":false,"keystore":true},
+        {"id":"s2","kind":"tvheadend","name":"Two","server":"http://tv.example:9981/live/a@b","enabled":false,"keystore":true}],
+        "options":{"catalogChecked":0}})"));
+    const auto file = [&]() {
+        QFile f(path);
+        CHECK(f.open(QIODevice::ReadOnly));
+        return f.readAll();
+    };
+    FakeHost host;
+    host.hasKeystore = true;
+    host.putSecret(QStringLiteral("s1"), R"({"url":"","password":"","key":"","server":"http://bob:pa?ss@tv.example"})");
+    host.putSecret(QStringLiteral("s2"), R"({"url":"","password":"","key":"","server":"http://tv.example:9981/live/a@b"})");
+    const auto sourceOf = [](Tv& tv, const char* id) {
+        return tv.ask({ { QStringLiteral("op"), QStringLiteral("getSource") }, { QStringLiteral("id"), QLatin1String(id) } })
+            .value(QLatin1String("source")).toObject();
+    };
+    const auto serverOf = [&](Tv& tv, const char* id) { return sourceOf(tv, id).value(QLatin1String("server")).toString(); };
+    {
+        Tv tv(host, dir);
+        CHECK(serverOf(tv, "s1") == QStringLiteral("http://bob:pa?ss@tv.example"));
+        CHECK(serverOf(tv, "s2") == QStringLiteral("http://tv.example:9981/live/a@b"));
+        CHECK(sourceOf(tv, "s1").value(QLatin1String("holdsLogin")).toBool() && sourceOf(tv, "s2").value(QLatin1String("holdsLogin")).toBool());
+        // (a change saved: the file as this version writes it)
+        tv.ask({ { QStringLiteral("op"), QStringLiteral("moveSource") }, { QStringLiteral("id"), QStringLiteral("s2") },
+                 { QStringLiteral("index"), 0 } });
+        CHECK(waitFor([&]() { return !file().contains("bob") && !file().contains("a@b") && file().count("\"http://tv.example\"") == 2; }));
+        CHECK(host.secretOf(QStringLiteral("s1")).value(QLatin1String("server")).toString() == QStringLiteral("http://bob:pa?ss@tv.example"));
+    }
+    Tv tv(host, dir);
+    CHECK(serverOf(tv, "s1") == QStringLiteral("http://bob:pa?ss@tv.example"));
+    CHECK(serverOf(tv, "s2") == QStringLiteral("http://tv.example:9981/live/a@b"));
+    CHECK(!tv.ask(opOf("signOut", "s1")).contains(QLatin1String("error")));
+    CHECK(!tv.ask(opOf("signOut", "s2")).contains(QLatin1String("error")));
+    CHECK(serverOf(tv, "s1") == QStringLiteral("http://tv.example") && serverOf(tv, "s2") == QStringLiteral("http://tv.example"));
+    CHECK(!sourceOf(tv, "s1").value(QLatin1String("holdsLogin")).toBool() && !sourceOf(tv, "s2").value(QLatin1String("holdsLogin")).toBool());
+    CHECK(host.secretOf(QStringLiteral("s1")).value(QLatin1String("server")).toString() == QStringLiteral("http://tv.example"));
+    CHECK(host.secretOf(QStringLiteral("s2")).value(QLatin1String("server")).toString() == QStringLiteral("http://tv.example"));
+    CHECK(!file().contains("bob") && !file().contains("a@b"));
+}
+
 // A source whose secrets went to the file (there was no keystore) moves to the
 // keystore there is now, once: one that refuses them is not asked at each start
 void testMovedOnce(const QString& dir)
@@ -2990,6 +3088,8 @@ int main(int argc, char** argv)
     testNewSourceSaved(root + QStringLiteral("/newsaved"));
     testNeverNowhere(root + QStringLiteral("/nowhere"));
     testSignedOutForgotten(root + QStringLiteral("/signedout"));
+    testSignedOutAddress();
+    testFileOf0919(root + QStringLiteral("/fileof0919"));
     testMovedOnce(root + QStringLiteral("/movedonce"));
     testBackAndForth(root + QStringLiteral("/backforth"));
     testLockedAsksNobody(root + QStringLiteral("/lockedasks"));

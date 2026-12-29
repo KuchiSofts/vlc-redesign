@@ -851,6 +851,19 @@ int vout_SetDisplayFormat(vout_display_t *vd, const video_format_t *fmt,
         osys->converter = NULL;
     }
 
+    /* The new format has the rectangle and the pixel shape the decoder gave:
+     * the crop and the aspect the user chose go over them again. (A video
+     * filter added during play showed the whole picture again.) */
+    if (osys->crop.mode != VOUT_CROP_NONE || !VLC_DAR_IS_FROM_SOURCE(osys->dar))
+    {
+        ret = vout_UpdateSourceCrop(vd);
+        if (ret != VLC_SUCCESS)
+        {
+            msg_Dbg(vd, "update format crop change failed");
+            return ret;
+        }
+    }
+
     bool place_changed = PlaceVideoInDisplay(osys);
     if (place_changed && vd->ops->video_place_changed != NULL)
     {
@@ -991,6 +1004,8 @@ vout_display_t *vout_display_New(vlc_object_t *parent,
     msg_Dbg(vd, "no %s modules matched with name %s", "vout display", module);
     free(mods);
     video_format_Clean(&osys->source);
+    if (osys->src_vctx != NULL)
+        vlc_video_context_Release(osys->src_vctx);
     vlc_object_delete(vd);
     return NULL;
 }

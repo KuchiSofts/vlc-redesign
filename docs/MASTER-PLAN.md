@@ -274,6 +274,33 @@ What is being worked on, updated as it changes (2026-12-27):
   3 second rule). Known and left: the zoom, the aspect ratio and the crop of the first video played after a
   start are not put back (there is no video output yet when the states are read), and a looping broadcast
   whose only input is missing starts again at once.
+  The fourth list (2026-12-29, items 145 to 164 of that reading: the Windows modules, the installer, the
+  updater, our tests). Judged by reading first, as before; then a Windows build was made of the branch and each
+  fix was run where the test PC allows, against a 0.9.19 copy. `--language=fr -I dummy file`: before, the
+  option after it was dropped and its value opened as a file; after, the file alone is opened. Recording
+  what an output device plays: before, "cannot get capture client"; after the first fix it opened with a time
+  some 58,000 years back at every packet (an unsigned difference, found by this run and fixed); then no clock
+  reset. A 320 by 200 part of the screen with the GDI capture: before, "cannot create bitmap" at every
+  picture (the bit count was the whole screen's pitch divided by the part's width, found by this run); after,
+  pictures, and the whole screen too. The Lua playlist scripts, which are listed by the rewound folder: 21
+  before and after. The interface starts and answers, and a video plays on Direct3D 11 with a text over it,
+  with no error of the output in the log. By reading only: the HDR10 values (no HDR screen), the Media
+  Foundation encoders (the hardware encoder of the test PC refuses its output type before and after), Setup's
+  request to close (it needs Setup run over a running copy), the registry readers, the list of sound devices.
+  Dropped after a try: a change to the cast menu's icon cache and to its fallback icon, because that menu
+  could not be looked at; both files are as before.
+  Live TV's Sign Out on the desktop got the rule of the two other apps: where a login ends, what is left of an
+  address, and which address holds a login are one table (32 and 22 rows) that the Android unit test, the
+  Samsung test and the service test run. Its review found that a save cut an address with a port and an `@`
+  in its path down to its host while the keystore did not have it whole (a source made by 0.9.15, whose
+  entry holds no address; a keystore locked at the first start; an entry that is missing): the port and the
+  path were then nowhere. The file now gets such an address back as it had it until the keystore has it
+  whole, and never more than it had; a new test with those three sources fails on the code before. The same
+  review found why the service test crashed now and then: one check walked from the start of one list to the
+  end of another. The desktop keeps a switched-off guide as a hash and writes an
+  account's guide to a file of its own, so the two faults the reviews found on Samsung (a switched-off guide's
+  link kept with its login, and the old address's guide links asked while the new one gave no answer) do not
+  exist there; both are fixed in the Samsung and the Android branch.
   Left to VideoLAN: "Next" pressed in shuffle while the player is stopped passes over one song per press (the
   player's notice and the playlist both step the shuffle; a fix changes who does, in three places), the
   cases that need memory to run out or a caller that does not exist, a decoder that reports a visible size

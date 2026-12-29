@@ -94,6 +94,16 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **VLC closes** after a step back by one frame, during an add-on search or download, and while a broadcast of
   the stream manager runs: each could wait for ever.
 - **A subtitle file you chose stays the first one:** those found beside the video are sorted after it.
+- **`--language=fr` on the command line opens the file after it** (Windows): the file was taken for the language
+  and never opened. A long language name (`zh_TW.UTF-8`) is no longer cut.
+- **What the PC plays can be recorded** (Windows, `wasapi://` with `--wasapi-loopback`): an output device was
+  refused, and its sound had no usable time.
+- **A part of the screen can be captured** (Windows, `screen://` with `--screen-width` and the like): no picture
+  came.
+- **Setup asks a running copy to close** before it ends it (Windows). It was always ended by force after three
+  seconds, with what it had not saved yet.
+- **An HDR screen gets the video's HDR10 values** (Windows): the call that passes them was refused for a wrong
+  size.
 - **A filter that gives two pictures for one** (a deinterlacer that doubles the rate): the second picture goes
   through the filters after it. It left without them, or went again through the filter before.
 - **Error messages stay readable when the system language is not installed** (Linux): after the first
@@ -146,7 +156,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   device's name in Settings, and error lines.
 - **Live TV: Sign Out forgets a login typed inside the server's address** (`http://name:password@host`; #427), in
   the source and in the keystore. It forgot the password and the key and left that one. A keystore that was
-  closed at that moment does not give the login back when it opens.
+  closed at that moment does not give the login back when it opens. A login whose password holds a `/`, a `?`
+  or a `#` goes whole (its name and the start of the password stayed in the sources' file), and so do a query
+  typed after the address (`get.php?username=…&password=…`) and digits that may be the start of a password. The
+  Sign Out button is also there for an account whose login is only in its address. The Android and the Samsung
+  app read an address by the same rule.
 - **A secret named in the last part of a web address stays out of the window's title** and of a subtitle search
   (`http://host/live/password=…`; #426), as it already did for an RTSP address. A login whose password holds a
   `?` or a `#` with a `=` behind it no longer shows its start there (`http://name:pw?a=b@host` was named
@@ -220,6 +234,12 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   table without the lock). Previous chapter is decided in one place, by the time that is played: the input reads
   ahead of it. New tests: previous chapter in VideoLAN's player title test (it fails on the code before) and one
   more case of the shuffle helper.
+- A fourth list from the same reading, the Windows parts: the list above, `vlc_rewinddir()` rewinds a folder (its
+  two cases stood the other way round), the Media Foundation encoders keep the bitrate asked for, nine smaller
+  faults of the Direct3D 11 output, the fonts' and the interface's registry readers see a failed reading, the
+  updater's helper closes the stage's folder on every way out, and two tests of ours that could not fail. Live
+  TV's Sign Out rule is one table of 32 addresses that the three apps run; a sources' file written by 0.9.19 is
+  still matched against the keystore (a new test, which fails without that).
 - The logo's color: Windows draws a thumbnail's small icon from `vlc.exe` unless the file type names one
   (`TypeOverlay`, written per user by `vlc-redesign-update.exe --icons`; the app runs it once per version, since an
   update inside the app runs no Setup). In the app, `BannerCone` takes the drawing (`svg`), the classic dialogs take

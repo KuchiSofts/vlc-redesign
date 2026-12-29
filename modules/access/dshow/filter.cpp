@@ -1116,7 +1116,7 @@ STDMETHODIMP CaptureEnumMediaTypes::Next( ULONG cMediaTypes,
          * this the first was passed over and one past the last was read) */
         ++max;
         offset = 1;
-        if( i_position == 0 )
+        if( i_position == 0 && cMediaTypes > 0 )
         {
             ppMediaTypes[copied] =
                 (AM_MEDIA_TYPE *)CoTaskMemAlloc(sizeof(AM_MEDIA_TYPE));
@@ -1155,7 +1155,8 @@ STDMETHODIMP CaptureEnumMediaTypes::Skip( ULONG cMediaTypes )
 #endif
 
     i_position += cMediaTypes;
-    return (i_position < max) ? S_OK : S_FALSE;
+    /* (all that was asked was passed over when it ends on the last one) */
+    return (i_position <= max) ? S_OK : S_FALSE;
 };
 STDMETHODIMP CaptureEnumMediaTypes::Reset()
 {

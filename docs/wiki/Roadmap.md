@@ -58,8 +58,7 @@ Updated as the work moves (last: 2026-12-28, 0.9.20 in progress; 0.9.19 publishe
   chapter, the speed kept for a video comes back with it, a cut WAV file plays, VLC closes where it could wait
   for ever, and small fixes beside them
 - ✅ VLC on Windows, the fourth list (2026-12-29): `--language=fr` opens the file after it, what the PC plays and
-  a part of the screen can be recorded, Setup asks a running copy to close, an HDR screen gets the HDR10 values;
-  on macOS the screen capture no longer grows in memory
+  a part of the screen can be recorded, Setup asks a running copy to close, an HDR screen gets the HDR10 values
 - ✅ The start page can be a folder or a playlist pinned to the sidebar (#415)
 - 📋 Android: casting to DLNA TVs, as the desktop does (#364: the phone and the tablet find Chromecast devices
   only, so a TV without Chromecast is not listed)

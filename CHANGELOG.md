@@ -104,7 +104,6 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   seconds, with what it had not saved yet.
 - **An HDR screen gets the video's HDR10 values** (Windows): the call that passes them was refused for a wrong
   size.
-- **Screen capture on macOS no longer grows in memory:** the cursor's picture was kept for every captured picture.
 - **The headphone mode on macOS is chosen by the sound device you picked,** not by the system's default one.
 - **A filter that gives two pictures for one** (a deinterlacer that doubles the rate): the second picture goes
   through the filters after it. It left without them, or went again through the filter before.
@@ -242,7 +241,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   updater's helper closes the stage's folder on every way out, and two tests of ours that could not fail. The
   macOS parts: a block of sound could be marked as silence by a value that was never set, the VideoToolbox
   decoder was set up for codecs it cannot decode, its encoder used a freed block when the data came in more
-  than one piece, and a leak in the digital output. More of Windows: the DirectShow capture lists a connected
+  than one piece, read a value never set for a sample with no attachments and sent a key picture's first block
+  out with no time, and a leak in the digital output. More of Windows: the DirectShow capture lists a connected
   pin's media types from the first one, the DMO loader no longer crashes when it loads a codec's library by
   name, the AMD filters let their context go at close, and a 12-bit 4:4:4 picture is marked as 12-bit for
   Direct3D 11 (its grays lost a tint of one step). The core: a shortcut's list with an empty place gives only

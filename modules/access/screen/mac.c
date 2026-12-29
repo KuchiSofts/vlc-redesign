@@ -255,8 +255,6 @@ block_t *screen_Capture(demux_t *p_demux)
 
     CGContextDrawImage(p_data->offscreen_context, p_data->offscreen_rect, image);
     CGContextDrawImage(p_data->offscreen_context, cursor_rect, cursor_image);
-    /* (made for every picture, and never let go) */
-    CGImageRelease(cursor_image);
 
     /* build block */
     p_block = block_Alloc(p_data->offscreen_bitmap_size);

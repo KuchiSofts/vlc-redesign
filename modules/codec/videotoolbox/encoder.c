@@ -143,6 +143,9 @@ static int PushBlockUnlocked(encoder_t *enc, CMSampleBufferRef sampleBuffer)
     /* Frames are considered to be IDR frames by default:
      * https://developer.apple.com/documentation/coremedia/kcmsampleattachmentkey_notsync */
     Boolean isIDR = TRUE;
+    /* (before the jump below: read after it, it was a value never set
+     * for a sample that brings no attachments) */
+    block_t *header = NULL;
 
     /* We need this attachments array to extract metadata. */
     if (attachments == NULL || CFArrayGetCount(attachments) == 0)
@@ -164,7 +167,6 @@ static int PushBlockUnlocked(encoder_t *enc, CMSampleBufferRef sampleBuffer)
         isIDR = !CFBooleanGetValue(isNotSync);
     }
 
-    block_t *header = NULL;
     if (isIDR && !sys->header)
     {
         CMFormatDescriptionRef description =
@@ -251,6 +253,12 @@ parse_block:
 
         if (header)
         {
+            /* (the gathered block takes its times and flags from the first
+             * of the chain: the picture's, not the unset ones of the
+             * parameter sets) */
+            header->i_pts = block->i_pts;
+            header->i_dts = block->i_dts;
+            header->i_flags = block->i_flags;
             header->p_next = block;
             block = block_ChainGather(header);
             assert(block != NULL);

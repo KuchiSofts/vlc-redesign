@@ -359,7 +359,7 @@ static void PictureRender (vout_display_t *vd, picture_t *pic,
             sys->place_changed = false;
         }
 
-        vout_display_opengl_Prepare (sys->vgl, pic, subpicture);
+        vout_display_opengl_Prepare (sys->vgl, pic, subpicture, vd->source);
         vout_display_opengl_Display(sys->vgl);
 
         sys->vt.Flush();

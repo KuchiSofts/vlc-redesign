@@ -466,6 +466,13 @@ vlc_gl_filters_InitFramebuffers(struct vlc_gl_filters *filters)
     return VLC_SUCCESS;
 }
 
+void
+vlc_gl_filters_SetSourceCrop(struct vlc_gl_filters *filters,
+                             const video_format_t *source)
+{
+    vlc_gl_importer_SetSourceCrop(filters->importer, source);
+}
+
 int
 vlc_gl_filters_UpdatePicture(struct vlc_gl_filters *filters,
                              picture_t *picture)

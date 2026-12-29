@@ -479,10 +479,13 @@ void vout_display_opengl_Viewport(vout_display_opengl_t *vgl, int x, int y,
 
 int vout_display_opengl_Prepare(vout_display_opengl_t *vgl,
                                 picture_t *picture,
-                                const vlc_render_subpicture *subpicture)
+                                const vlc_render_subpicture *subpicture,
+                                const video_format_t *source)
 {
     GL_ASSERT_NOERROR(&vgl->api.vt);
 
+    /* Given each time: a change of format makes the chain again. */
+    vlc_gl_filters_SetSourceCrop(vgl->filters, source);
     int ret = vlc_gl_filters_UpdatePicture(vgl->filters, picture);
     if (ret != VLC_SUCCESS)
         return ret;

@@ -339,7 +339,7 @@ static void PictureRender (vout_display_t *vd, picture_t *pic,
 
     if (vlc_gl_MakeCurrent(sys->gl) == VLC_SUCCESS)
     {
-        vout_display_opengl_Prepare (sys->vgl, pic, subpicture);
+        vout_display_opengl_Prepare (sys->vgl, pic, subpicture, vd->source);
         vlc_gl_ReleaseCurrent(sys->gl);
     }
 }

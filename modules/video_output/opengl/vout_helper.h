@@ -62,9 +62,14 @@ void vout_display_opengl_SetOutputSize(vout_display_opengl_t *vgl,
 void vout_display_opengl_Viewport(vout_display_opengl_t *vgl, int x, int y,
                                   unsigned width, unsigned height);
 
+/**
+ * \param source the source of the display: the rectangle to show is taken
+ * from it, since the crop the user chose is not in the picture
+ */
 int vout_display_opengl_Prepare(vout_display_opengl_t *vgl,
                                 picture_t *picture,
-                                const struct vlc_render_subpicture *subpicture);
+                                const struct vlc_render_subpicture *subpicture,
+                                const video_format_t *source);
 int vout_display_opengl_Display(vout_display_opengl_t *vgl);
 
 int vout_display_opengl_UpdateFormat(vout_display_opengl_t *vgl,

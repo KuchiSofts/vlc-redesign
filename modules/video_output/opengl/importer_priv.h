@@ -39,12 +39,17 @@ struct vlc_gl_importer {
 
     struct vlc_gl_picture pic;
 
-    struct {
+    struct vlc_gl_importer_rect {
         unsigned int i_x_offset;
         unsigned int i_y_offset;
         unsigned int i_visible_width;
         unsigned int i_visible_height;
     } last_source;
+
+    /* The rectangle to show when the owner gave one, in place of the one
+     * each picture carries (see vlc_gl_importer_SetSourceCrop()). */
+    struct vlc_gl_importer_rect crop;
+    bool crop_defined;
 
     /* All matrices below are stored in column-major order. */
 

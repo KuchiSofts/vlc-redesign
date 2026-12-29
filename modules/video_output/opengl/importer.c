@@ -251,6 +251,7 @@ vlc_gl_importer_New(struct vlc_gl_interop *interop)
 
     struct vlc_gl_format *glfmt = &importer->glfmt;
     struct vlc_gl_picture *pic = &importer->pic;
+    pic->mtx_has_changed = false;
 
     /* Formats with palette are not supported. This also allows to copy
      * video_format_t without possibility of failure. */
@@ -491,8 +492,9 @@ vlc_gl_importer_Update(struct vlc_gl_importer *importer, picture_t *picture)
         importer->pic_mtx_defined = true;
         pic->mtx_has_changed = true;
     }
-    else
-        pic->mtx_has_changed = false;
+    /* Kept until the picture is drawn (vlc_gl_filters_Draw() clears it): a
+     * display that draws from another thread can update twice before it
+     * draws once, and the change of the first update was lost. */
 
     return ret;
 }

@@ -64,7 +64,9 @@ void vout_display_opengl_Viewport(vout_display_opengl_t *vgl, int x, int y,
 
 /**
  * \param source the source of the display: the rectangle to show is taken
- * from it, since the crop the user chose is not in the picture
+ * from it, since the crop the user chose is not in the picture. It may be
+ * larger than the picture (one made smaller for the largest texture); a 360
+ * picture is shown whole.
  */
 int vout_display_opengl_Prepare(vout_display_opengl_t *vgl,
                                 picture_t *picture,

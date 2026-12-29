@@ -634,6 +634,10 @@ vlc_gl_filters_Draw(struct vlc_gl_filters *filters)
         }
     }
 
+    /* Every filter has seen the change of the picture's matrix */
+    if (importer != NULL)
+        importer->pic.mtx_has_changed = false;
+
     return VLC_SUCCESS;
 }
 

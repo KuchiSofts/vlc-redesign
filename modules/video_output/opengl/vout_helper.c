@@ -484,6 +484,31 @@ int vout_display_opengl_Prepare(vout_display_opengl_t *vgl,
 {
     GL_ASSERT_NOERROR(&vgl->api.vt);
 
+    /* The rectangle to show comes from the source of the display, which holds
+     * the user's crop. A 360 picture keeps its own: all of it goes on the
+     * sphere or the cube, and a crop shapes the viewport only.
+     * The source is in the grid of the decoder. So is the picture, unless it
+     * was made smaller to fit the largest texture (vout_display_opengl_New()
+     * changes the format of the display): the rectangle is scaled with it. */
+    const video_format_t *own = &picture->format;
+    video_format_t scaled;
+    if (vgl->projection != PROJECTION_MODE_RECTANGULAR
+     || source->i_width == 0 || source->i_height == 0)
+        source = own;
+    else if (source->i_width != own->i_width
+          || source->i_height != own->i_height)
+    {
+        scaled = *own;
+        scaled.i_x_offset = (uint64_t)source->i_x_offset
+                          * own->i_width / source->i_width;
+        scaled.i_y_offset = (uint64_t)source->i_y_offset
+                          * own->i_height / source->i_height;
+        scaled.i_visible_width = (uint64_t)source->i_visible_width
+                               * own->i_width / source->i_width;
+        scaled.i_visible_height = (uint64_t)source->i_visible_height
+                                * own->i_height / source->i_height;
+        source = &scaled;
+    }
     /* Given each time: a change of format makes the chain again. */
     vlc_gl_filters_SetSourceCrop(vgl->filters, source);
     int ret = vlc_gl_filters_UpdatePicture(vgl->filters, picture);

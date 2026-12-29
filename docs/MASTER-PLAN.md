@@ -347,6 +347,49 @@ What is being worked on, updated as it changes (2026-12-27):
     on the desktop: its kept lists are sealed with a key from the keystore, a server's stream link is asked
     for when the channel is opened, and a film list of tens of thousands is not read again for a password
     typed again (pinned by `testAnotherAccount`). A name typed again loses nothing anywhere.
+  - The second round on Android and Samsung (12-29). Android: every save of an account dropped the switch
+    of a guide its server gave (a rename turned a switched-off guide on again); what the server before gave
+    left the disk only in a job behind the update in progress, so the app closed before it showed the old
+    lists under the new address at the next start; an Xtream update on its way was not checked; a link typed
+    anew after a sign out that could not read the old one was cut at the next start; the name clean-up
+    rewrote a typed name that ends in the host; Sign out stopped the update of every source; a job that
+    still ran after the add-on was switched off could write an empty sources file. Samsung: Sign in pressed
+    again kept the answer of the press before, and a save asked the server before for its guide once more.
+    All fixed, each with a test that fails on the code before where a test can reach it.
+    On an Android 16 emulator with a made-up server: a rename keeps the switch and asks nothing; a save with
+    another password, and one with another server, user and password, each stopped at once: the source's
+    folder is empty at once and after the next start only the new server is asked, with the new login only;
+    Sign out while an update waits: the folder is gone at once and nothing comes back; turned on again: one
+    request without a login, "Sign-in refused"; an account 0.9.19 left with a login in its address: its name
+    is cleaned at the first start, Sign out is offered and cuts the login.
+  - Known and left (small, none keeps a login where it should not be): on Android an account's request that
+    is already waiting for its server when Sign out is pressed still answers a sign-in challenge, to that
+    same server, and its answer is dropped (an account's load cannot be cancelled); a refresh queued before
+    a save with another address can download the new lists twice; the programme data of a signed-out
+    account's guide stays in the cache while no other source has channels; an account 0.9.19 signed out
+    of with a login only inside its list's link needs Sign out pressed once more (it cannot be told from
+    an account that never had a password). On Samsung a Tvheadend with no login reads its channels again
+    once at the first start, and a Tvheadend typed in 0.9.19 with a login and no port gets the default port
+    at its next save, which is another address.
+  - The third round on the desktop (12-29). Sign Out removed the kept lists with the press but left the
+    account's channels in the list until its queued job ran, behind whatever the worker was doing (a list
+    with the login in its links stayed playable meanwhile): the list is built again with the press, and a
+    test holds the worker to prove it (it fails on the code before). The film list of an account signed out
+    of while it downloaded is not kept. `--language ""` in two arguments is no choice either, as
+    `--language=`. Listed, not fixed (older, small): an update of the account itself that is in progress puts
+    its state back until the queued job runs, seen only when the account is turned on again within that
+    time; the programme data of a signed-out account's guide stays in the guides' cache while it is the only
+    source (no login in it).
+  - #442, the app icon on a rounded tile (an idea, judged 12-29, not built). The cone alone is the logo as it
+    was designed, so the icon does not change for everyone. As a choice it harms nothing, but it is no
+    switch inside the app: what the reporter sees (GNOME's app grid) is the icon inside the package, which
+    the running program cannot change; the same for the Finder icon of a signed Mac app. And a new option
+    needs new text to translate, which the translation plan has no room for now. Where it stands in each
+    app: Windows (x64, ARM64) the cone alone, its icons are already written again for the logo's color, so a
+    tile could be drawn there; Linux the cone alone, a tile would be a second icon in the packages and a
+    line in the guide; macOS the cone alone, a second icon in the bundle; Android phone, tablet and TV the
+    launcher shapes the icon already; Samsung TV the launcher shows its own tile. Kept as an idea in the
+    roadmap; the look of the logo is the owner's to change.
   What stays as it is on the desktop: once the keystore has an address whole, the file has its host alone,
   so an entry lost later takes the port and the path along (the test pins that end); Sign Out keeps the user
   name in the form, which the two other apps forget.

@@ -163,8 +163,9 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   Sign Out button is also there for an account whose login is only in its address. The Android and the Samsung
   app read an address by the same rule. Signing out while the account was updating left its session in memory:
   turned on again and updated, it was signed in with no password until the program was closed. The same when
-  Sign Out came while a channel was being opened, and the kept lists now go at once, not only when the update
-  in progress has ended (a quit before that left them on the disk). A login typed inside the address while the
+  Sign Out came while a channel was being opened. The kept lists and the account's channels now go with the
+  press, not only when the update in progress has ended (a quit before that left the lists on the disk, and the
+  channels stayed in the list meanwhile). A login typed inside the address while the
   keystore was locked was written to the sources' file; it is refused now, as one written `user:password@host`
   already was.
 - **A secret named in the last part of a web address stays out of the window's title** and of a subtitle search

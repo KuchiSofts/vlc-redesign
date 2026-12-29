@@ -1765,10 +1765,13 @@ void testSignedOutSession(const QString& dir, const QString& fixtures)
     const QByteArray name = id.toLatin1();
     CHECK(waitFor([&]() { return signingIn.load(); }));
     CHECK(!tv.ask(opOf("signOut", name.constData())).contains(QLatin1String("error")));
+    // (the worker is held in the sign-in: Sign Out itself removed the lists)
+    CHECK(!QDir(tv.sourceDir(id)).exists());
     release = true;
     const auto idle = [&]() { return !tv.status(id).value(QLatin1String("busy")).toBool(); };
-    CHECK(waitFor([&]() { return idle() && tv.channels().isEmpty() && !QDir(tv.sourceDir(id)).exists(); }));
-    std::this_thread::sleep_for(std::chrono::milliseconds(300));
+    // (the update that was let go asks for the list once, with the session it
+    // was given: waited for, so that what comes after is not counted as its)
+    CHECK(waitFor([&]() { return lists == 1 && idle() && tv.channels().isEmpty() && !QDir(tv.sourceDir(id)).exists(); }));
     const int before = lists;
     // (turned on again and updated: it has no password to sign in with)
     tv.ask(opOf("enableSource", name.constData(), { { QStringLiteral("enabled"), true } }));
@@ -1856,6 +1859,52 @@ void testSignedOutWhilePlaying(const QString& dir, const QString& fixtures)
     CHECK(waitFor([&]() { return lists > before || refused > 0; }));
     CHECK(waitFor(idle));
     CHECK(lists == before && tv.channels().isEmpty() && logins == 3);
+}
+
+// Sign Out while the worker is busy: the account's channels leave the list
+// with the press, not when the job Sign Out posts gets its turn. (they stayed
+// listed, and a list with the login in its links stayed playable, for as long
+// as the update before it took)
+void testSignedOutChannelsAtOnce(const QString& dir, const QString& fixtures)
+{
+    FakeHost host;
+    host.hasKeystore = true;
+    std::atomic<bool> hold { false }, held { false }, release { false };
+    const QByteArray login = answerOf(fixtures, QStringLiteral("jellyfin-login"));
+    const QByteArray channels = answerOf(fixtures, QStringLiteral("jellyfin-channels"));
+    const QByteArray programs = answerOf(fixtures, QStringLiteral("jellyfin-programs"));
+    host.onCall = [&](const HttpCall& c) {
+        if (c.url.contains(QLatin1String("/AuthenticateByName")))
+            return HttpReply { 200, login, {} };
+        if (c.url.contains(QLatin1String("/LiveTv/Channels")))
+        {
+            if (hold)
+            {
+                held = true;
+                CHECK(waitFor([&]() { return release.load(); }));
+            }
+            return HttpReply { 200, channels, {} };
+        }
+        return c.url.contains(QLatin1String("/LiveTv/Programs")) ? HttpReply { 200, programs, {} } : HttpReply();
+    };
+    Tv tv(host, dir);
+    const QString id = tv.add({ { QStringLiteral("kind"), QStringLiteral("jellyfin") }, { QStringLiteral("server"), QStringLiteral("http://tv.example:8096") },
+                                { QStringLiteral("username"), QStringLiteral("bob") }, { QStringLiteral("password"), QStringLiteral("p4ss") } });
+    const QByteArray name = id.toLatin1();
+    const auto idle = [&]() { return !tv.status(id).value(QLatin1String("busy")).toBool(); };
+    CHECK(waitFor([&]() { return !tv.channels().isEmpty() && idle(); }));
+    // (the worker held in the server's answer: only Sign Out itself can empty
+    // the list and remove the lists)
+    hold = true;
+    tv.ask(opOf("refresh", name.constData()));
+    CHECK(waitFor([&]() { return held.load(); }));
+    CHECK(!tv.ask(opOf("signOut", name.constData())).contains(QLatin1String("error")));
+    CHECK(tv.channels().isEmpty() && !QDir(tv.sourceDir(id)).exists());
+    release = true;
+    // (and the update that was let go brings nothing back. Too early a look
+    // only proves less: it cannot fail on its own)
+    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    CHECK(tv.channels().isEmpty() && !QDir(tv.sourceDir(id)).exists());
 }
 
 // A source whose secrets went to the file (there was no keystore) moves to the
@@ -3369,6 +3418,7 @@ int main(int argc, char** argv)
     testRefusedStoreKeepsFile(root + QStringLiteral("/refusedstore"));
     testSignedOutWhilePlaying(root + QStringLiteral("/signedoutplay"), fixtures);
     testSignedOutSession(root + QStringLiteral("/signedoutsession"), fixtures);
+    testSignedOutChannelsAtOnce(root + QStringLiteral("/signedoutatonce"), fixtures);
     testMovedOnce(root + QStringLiteral("/movedonce"));
     testBackAndForth(root + QStringLiteral("/backforth"));
     testLockedAsksNobody(root + QStringLiteral("/lockedasks"));

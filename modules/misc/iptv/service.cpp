@@ -3619,6 +3619,11 @@ QJsonObject Service::request(const QJsonObject& r)
             m_sessions.remove(id);
         };
         forget();
+        // (and its channels leave the list now: they stayed listed, and a
+        // list with the login in its links stayed playable, until the queued
+        // job got its turn behind another source's guide)
+        rebuild();
+        changed("channels");
         post([this, forget]() {
             forget();
             loadGuides(false, {});
@@ -4054,10 +4059,11 @@ QJsonObject Service::vod(const QJsonObject& r)
         const bool some = !(series ? xtream::parseSeries(list, {}) : xtream::parseVodStreams(list, account, {})).isEmpty();
         std::lock_guard<std::mutex> libraryGuard(m_libraryLock);
         {
-            // (edited to another account meanwhile: these are not its own)
+            // (edited to another account, or signed out of, meanwhile:
+            // these are not its own)
             std::lock_guard<std::mutex> guard(m_lock);
             const SourceConfig* s = findSource(cfg.id);
-            if (!s || accountOf(*s) != accountOf(cfg))
+            if (!s || accountOf(*s) != accountOf(cfg) || s->password != cfg.password)
                 return QJsonObject { { QStringLiteral("error"), QStringLiteral("no such account") } };
         }
         if (some)

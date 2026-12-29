@@ -989,8 +989,12 @@ int WINAPI WinMain( HINSTANCE hInstance, HINSTANCE hPrevInstance,
         {
             if (i < argc - 1 && wcsncmp( wargv[i + 1], L"--", 2 ))
             {
-                free(lang);
-                lang = _wcsdup (wargv[++i]);
+                /* (an empty value is no choice, as below: taken, not used) */
+                if (wargv[++i][0] != L'\0')
+                {
+                    free(lang);
+                    lang = _wcsdup (wargv[i]);
+                }
             }
             continue;
         }

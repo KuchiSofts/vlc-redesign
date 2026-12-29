@@ -182,6 +182,15 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **A cover whose download was cut short is not kept as the cover.**
 - **An AIFF file whose name, author or note is old Mac text opens** (the Linux packages stopped on it; elsewhere
   the title could hold broken text).
+- **The telnet and command line interfaces survive a narrow `width`** (the next unknown command stopped them
+  for good), keep a number setting that was given no number, and `playlist` marks the item that plays.
+- **The web interface's `unset_renderer` command works** (it answered with an error page).
+- **VLSub**: a redirect keeps its line end and is followed five times at the most, a failed hash no longer
+  searches with the hash of the file before, and the translation files in its folder are found.
+- **macOS: a password saved by VLC 3 is offered again** (the keychain entry was read, then replaced by a copy
+  without its end mark).
+- **macOS: a camera picture taller than it is wide stays inside its block of memory**, and the microphone, the
+  notifications and the spoken subtitles no longer keep memory for every buffer, item or line.
 - **Smaller ones**: H.264 and HEVC data that ends right on a start code is read to its end (x86), a stop is
   announced once when the media was changed right before it, a network item whose folder is gone is not added,
   and three small leaks are closed.
@@ -284,6 +293,12 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   table without the lock). Previous chapter is decided in one place, by the time that is played: the input reads
   ahead of it. New tests: previous chapter in VideoLAN's player title test (it fails on the code before) and one
   more case of the shuffle helper.
+- A fifth list from the same reading, the Lua scripts and the Apple modules: the list above, and beside it the
+  volume's sign test, an album's name tidied before it is encoded (last.fm art), a reading loop that stopped at
+  the first line (icast), the first track of a Jamendo playlist, the language chosen for the app passed on
+  safely at a Mac's start, three unchecked results in the Mac's display, and leaks on failure paths. The Lua
+  ones were run on a Windows build before and after; the Apple ones are read and compiled by the macOS build
+  of CI, none was run. The four items about VideoLAN's own macOS interface are in no package of ours.
 - A fourth list from the same reading, the Windows parts: the list above, `vlc_rewinddir()` rewinds a folder (its
   two cases stood the other way round), the Media Foundation encoders keep the bitrate asked for, nine smaller
   faults of the Direct3D 11 output, the fonts' and the interface's registry readers see a failed reading, the

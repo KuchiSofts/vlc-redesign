@@ -335,6 +335,35 @@ What is being worked on, updated as it changes (2026-12-27):
   whether its answer is the caller's to release cannot be shown without a Mac, and a wrong release would
   crash at every captured picture), the cases that need memory to run out, a function nobody calls, and
   the gamma of sRGB video passed as 2 for 2.2 (a change of color that cannot be looked at here).
+  The fifth list (2026-12-29, items 165 to 170 of that reading). Four of the six are VideoLAN's own macOS
+  interface (`modules/gui/macosx`), which no package of ours has: the Mac app is built with
+  `--disable-macosx` and the build stops if that plugin exists. They were not gone through line by line.
+  The Lua scripts (item 169, 31 claims): 23 are fixed in 11 files, 4 were false, 4 are left (one is a
+  name, one loop is needed as it is, one retry is VideoLAN's to shape, one is the ending of a temporary
+  file's name). Run on a Windows
+  build before and after, with the telnet interface and the web interface, no window and no sound:
+  `playlist` marked no item and marks the one that plays; `set width abc` left the width as nothing and now
+  keeps 70; after `set width 5` the next unknown command stopped the interface for good (a loop with a
+  step of zero; it had to be killed) and now lists the choices and still answers `shutdown`;
+  `unset_renderer` answered with an error page and now with the status. By reading, with a syntax check and
+  a small self-check of the two text rewrites: VLSub (its window sits in the classic menu bar and was not
+  opened; no search was made, a search sends the file's name and hash to a service), last.fm art, icast,
+  Jamendo. Their review found three things the fixes had opened and they are closed: a failed hash kept the
+  hash of the file before, an album whose whole name is in brackets became an empty name, and a number
+  below zero changed from a step to a level in `common.volume`.
+  The Apple modules (item 166, 18 claims): 11 files fixed by reading, among them the camera's block sized
+  by the width (a frame taller than wide was copied past its end; sized by the rows now, a larger frame is
+  dropped with one warning), the keychain's third write of a secret (a VLC 3 entry lost its end mark and
+  was never offered), `putenv` of an array that was gone, leaks in the microphone capture, the
+  notifications and the speech module. Their review: sound, with one warning line added. Nothing was run:
+  the macOS build of CI is the only compiler these files have here. Not built in our app: the iOS sound
+  output, the minimal interface, skins2, the watchOS test. Listed, not done, each needs a Mac to try: the
+  OpenGL provider never releases its context and skips a release on two failure paths; the old OpenGL
+  display flushes twice on a forced redraw; a block of sound is kept when Core Media refuses it (whether
+  the system frees it then is not known here); the layer display deletes its renderer before the layer is
+  closed, never frees its own memory, and recomputes a place without the flip. Older small faults the two
+  reviews named in these files (unchecked results, a sort with two equal entries, a queued block that
+  outlives its module) are for a later round.
   Live TV's Sign Out on the desktop got the rule of the two other apps: where a login ends, what is left of an
   address, and which address holds a login are one table (36 and 22 rows) that the Android unit test, the
   Samsung test and the service test run. Its review found that a save cut an address with a port and an `@`

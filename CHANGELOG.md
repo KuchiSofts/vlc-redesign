@@ -166,6 +166,14 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   size. Linux: the last word of the CPU's feature line is read too.
 - **A scene-filter image that could not be encoded is no longer saved as an empty file over the last good one**; a
   snapshot or thumbnail with only one side given keeps the picture's shape exactly.
+- **A video effect turned on during play keeps the crop and the aspect ratio you chose** (the whole picture came
+  back until the next change).
+- **A cover whose download was cut short is not kept as the cover.**
+- **An AIFF file whose name, author or note is old Mac text opens** (the Linux packages stopped on it; elsewhere
+  the title could hold broken text).
+- **Smaller ones**: H.264 and HEVC data that ends right on a start code is read to its end (x86), a stop is
+  announced once when the media was changed right before it, a network item whose folder is gone is not added,
+  and three small leaks are closed.
 
 ### Security
 

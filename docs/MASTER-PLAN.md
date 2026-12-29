@@ -436,6 +436,26 @@ What is being worked on, updated as it changes (2026-12-27):
     against none was "less" whichever came first. Each has a case in the playlist test that fails on the
     code before. Linux: a wait whose deadline is before 0 returns as timed out (the kernel refuses such a
     time, and the wait took that for a case that cannot happen).
+    A video filter that changes the pixel format, added during play (Video effects, or the `video-filter`
+    variable), gave the display a new format, and with it the whole picture and the decoder's pixel shape:
+    the crop and the aspect the user chose were gone until the next change. They go over the new format
+    now. Run on Windows with VLC's own snapshots and the display's log: a 4:3 crop of 1920x1080 was
+    1440x1080 before the invert filter and 1920x1080 after it, now 1440x1080 both times; with a forced
+    4:3 the build before placed the picture as 1440x810 after the filter, the new one leaves it at
+    1440x1080. (A first start right after a copy is slow here, and the filter then arrives before the
+    video: such a run proves nothing and is repeated.) A display that cannot open gives back its hold on
+    the video context. The copy of the window's settings (ours, from the window size fix) is made and
+    written under the window's lock. The decoder releases the rest of a block on the two early exits of
+    the packetizer loop. A network item announced under a parent that is not in the tree is refused (it
+    was added to a NULL node), and a subtree whose item is gone is freed. A cover that came back empty,
+    or shorter than the size the server gave, is not saved. The player announces STOPPED once when the
+    media was changed before the first event of the one before. The SSE2 start code search tests the last
+    place of a block when it falls on a 16-byte boundary (a case in the helpers' test fails on the code
+    before). The text chunks of an AIFF go through `EnsureUTF8` (the Linux packages have asserts, and an
+    old Mac Roman name stopped them). A `0` given where a tick is read from the argument list is a tick.
+    Known and left, ours in effect: with a Chromecast and a DLNA renderer chosen one after the other in
+    one play, the demux filter of the first stays in the chain, disabled, until the input ends (no fault;
+    the walk that would remove it is the risky part).
     Where each one is: all of them are in the shared core, so Windows (x64, ARM64), Linux and macOS; Android
     and Samsung do not use this code (Android's player library is VideoLAN's own build). Read and left as
     they are: what only a failed allocation or a plugin written by hand can reach, what no code in the

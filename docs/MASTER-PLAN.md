@@ -307,6 +307,13 @@ What is being worked on, updated as it changes (2026-12-27):
   account's guide to a file of its own, so the two faults the reviews found on Samsung (a switched-off guide's
   link kept with its login, and the old address's guide links asked while the new one gave no answer) do not
   exist there; both are fixed in the Samsung and the Android branch.
+  Looked at in the running program on Windows: an account whose address ends in `?x=1` shows Sign Out in its
+  form, the press leaves `http://192.0.2.8:8089/` in the field and in the file, and the button is gone when
+  the form is opened again.
+  The DirectShow capture of that reading (item 147) got five fixes by reading, none run (it needs a capture
+  device): a connected pin listed its media types from the second one and read one past the last, Skip()
+  ended that list after one entry, QueryId() gave a constant where the caller frees the text, the TV tuner
+  was released twice, and the crossbar checked its argument the other way round.
   Left to VideoLAN: "Next" pressed in shuffle while the player is stopped passes over one song per press (the
   player's notice and the playlist both step the shuffle; a fix changes who does, in three places), the
   cases that need memory to run out or a caller that does not exist, a decoder that reports a visible size

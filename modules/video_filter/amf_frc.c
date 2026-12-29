@@ -221,8 +221,9 @@ static void D3D11CloseAMFFRC(filter_t *filter)
 {
     struct filter_sys_t *sys = filter->p_sys;
     sys->amf_frc->pVtbl->Release(sys->amf_frc);
-    /* (only the failed open let it go: the context and the library stayed) */
-    vlc_AMFReleaseContext(&sys->amf);
+    /* (the context and its library are not let go here, as the failed open
+     * does: a picture this filter made keeps a surface whose Release is code
+     * of that library, and a snapshot's copy of one can outlive the filter) */
     vlc_video_context_Release(filter->vctx_out);
 }
 

@@ -744,8 +744,14 @@ vlc_actions_get_keycodes(vlc_object_t *p_obj, const char *psz_key_name,
         (*pp_keycodes)[i] = vlc_str2keycode( key );
     }
     /* (two tabs in a row, or one at an end, name no key: the count is that
-     * of the keys read, the places after them were never written) */
+     * of the keys read, the places after them were never written. No key at
+     * all gives no list, as an empty value does: a caller may leave on 0) */
     free( psz_keys );
+    if( i == 0 )
+    {
+        free( *pp_keycodes );
+        *pp_keycodes = NULL;
+    }
     return i;
 }
 

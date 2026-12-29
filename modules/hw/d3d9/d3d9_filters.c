@@ -412,12 +412,6 @@ static int D3D9OpenAdjust(filter_t *filter)
     InitLevel(filter, &sys->Hue,        "hue",        0.0 );
     InitLevel(filter, &sys->Saturation, "saturation", 1.0 );
 
-    var_AddCallback( filter, "contrast",   AdjustCallback, sys );
-    var_AddCallback( filter, "brightness", AdjustCallback, sys );
-    var_AddCallback( filter, "hue",        AdjustCallback, sys );
-    var_AddCallback( filter, "saturation", AdjustCallback, sys );
-    var_AddCallback( filter, "gamma",      AdjustCallback, sys );
-
     hr = IDirectXVideoProcessorService_CreateVideoProcessor( processor,
                                                              processorGUID,
                                                              &dsc,
@@ -445,6 +439,14 @@ static int D3D9OpenAdjust(filter_t *filter)
         msg_Err(filter, "Failed to create the hardware surface. (hr=0x%lX)", hr);
         goto error;
     }
+
+    /* (after the last step that can fail: a failed open frees the state
+     * they are given) */
+    var_AddCallback( filter, "contrast",   AdjustCallback, sys );
+    var_AddCallback( filter, "brightness", AdjustCallback, sys );
+    var_AddCallback( filter, "hue",        AdjustCallback, sys );
+    var_AddCallback( filter, "saturation", AdjustCallback, sys );
+    var_AddCallback( filter, "gamma",      AdjustCallback, sys );
 
     CoTaskMemFree(processorGUIDs);
     IDirectXVideoProcessorService_Release(processor);

@@ -321,10 +321,19 @@ What is being worked on, updated as it changes (2026-12-27):
   bars, decoded in software (`--dec-dev=none`; the graphics card decodes it otherwise and that row of the
   format table is not used), shows white as 254, 254, 254 where it was 253, 254, 253, with no error line.
   By reading, compiled by the Windows build: the DMO loader's NULL object and the buffers it left behind,
-  the AMF context of the two AMD filters (this PC's video goes through the other graphics card), the
+  the AMF context of the AMD video enhancer (this PC's video goes through the other graphics card), the
   Direct3D 9 adjust filter's callbacks and its built-in shader, the offscreen OpenGL handle, two small
   leaks. Two faults of the core's shortcuts and the loudness meter's true peak (items 40 and 54) are one line
   each and were read, not run.
+  The review of those fixes took one back: the AMD frame-rate filter keeps its context at close, as it did.
+  A picture it made holds a surface whose release is code of AMD's library, and a snapshot's copy of such a
+  picture can outlive the filter: with the library unloaded that release would crash. The leak stays, as a
+  note for VideoLAN (the context needs a count of its own). The same review: a shortcut's value of tabs
+  alone gives no list (the macOS global keys left on a count of 0 and never freed it), the Direct3D 9 adjust
+  filter adds its callbacks after the last step that can fail, and the 12-bit row is also taken for 4:2:0
+  and 4:2:2 decoded in software. Those two were played before and after (`--dec-dev=none`): the log names
+  I444_12 where it named I444_16 with "unsupported YUV bitdepth 16", and the seven color bars are the same
+  within one step.
   Left to VideoLAN: "Next" pressed in shuffle while the player is stopped passes over one song per press (the
   player's notice and the playlist both step the shuffle; a fix changes who does, in three places), the
   cases that need memory to run out or a caller that does not exist, a decoder that reports a visible size

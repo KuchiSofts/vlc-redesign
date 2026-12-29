@@ -32,6 +32,8 @@
 #include <vlc_fs.h>
 #include <vlc_keystore.h>
 
+#include <sys/stat.h>
+
 #undef NDEBUG
 #include <assert.h>
 
@@ -296,6 +298,79 @@ test_module(const char *psz_module, bool b_test_all, bool b_persistent,
     libvlc_release(p_libvlc);
 }
 
+/* VLC Redesign: lines of the file that do not read. The logins around them
+ * are found, a search leaves the file as it is, and a login saved after that
+ * keeps the others (one such line emptied or removed the whole file) */
+static void
+test_file_damaged_lines(int argc, const char * const *argv,
+                        const char *psz_path)
+{
+    printf("\n== Testing the file keystore with lines that do not read ==\n\n");
+
+    static const char *const ppsz_servers[] = { "one.example", "two.example" };
+    const char *psz_secret = "libvlc test secret";
+    const char *ppsz_values[KEY_MAX];
+
+    libvlc_instance_t *p_libvlc = libvlc_new(argc, argv);
+    assert(p_libvlc != NULL);
+    vlc_keystore *p_keystore = vlc_keystore_create(p_libvlc->p_libvlc_int);
+    assert(p_keystore);
+
+    for (size_t i = 0; i < ARRAY_SIZE(ppsz_servers); ++i)
+    {
+        values_reinit(ppsz_values);
+        ppsz_values[KEY_PROTOCOL] = "http";
+        ppsz_values[KEY_SERVER] = ppsz_servers[i];
+        ks_store(p_keystore, ppsz_values, (const uint8_t *)psz_secret, -1);
+    }
+
+    /* the two lines as the keystore wrote them */
+    char psz_saved[1024];
+    FILE *p_file = fopen(psz_path, "rb");
+    assert(p_file != NULL);
+    size_t i_saved = fread(psz_saved, 1, sizeof(psz_saved) - 1, p_file);
+    fclose(p_file);
+    psz_saved[i_saved] = '\0';
+    char *psz_second = strchr(psz_saved, '\n');
+    assert(psz_second != NULL && psz_second[1] == '{');
+    *(psz_second++) = '\0';
+
+    /* a line that is no login before them, one cut short between them, one
+     * without its secret after them */
+    p_file = fopen(psz_path, "wb");
+    assert(p_file != NULL);
+    assert(fprintf(p_file, "not a login\n%s\n{protocol:aHR0cA==,server\n%s"
+                           "{protocol:aHR0cA==}\n", psz_saved, psz_second) > 0);
+    long i_size = ftell(p_file);
+    assert(fclose(p_file) == 0);
+
+    printf("testing that both logins are found, and the file left alone\n");
+    values_reinit(ppsz_values);
+    assert(ks_find(p_keystore, ppsz_values, psz_secret) == 2);
+    for (size_t i = 0; i < ARRAY_SIZE(ppsz_servers); ++i)
+    {
+        values_reinit(ppsz_values);
+        ppsz_values[KEY_SERVER] = ppsz_servers[i];
+        assert(ks_find(p_keystore, ppsz_values, psz_secret) == 1);
+    }
+    struct stat st;
+    assert(vlc_stat(psz_path, &st) == 0 && st.st_size == i_size);
+
+    printf("testing that a login saved now keeps the two\n");
+    values_reinit(ppsz_values);
+    ppsz_values[KEY_PROTOCOL] = "http";
+    ppsz_values[KEY_SERVER] = "three.example";
+    ks_store(p_keystore, ppsz_values, (const uint8_t *)psz_secret, -1);
+    values_reinit(ppsz_values);
+    assert(ks_find(p_keystore, ppsz_values, psz_secret) == 3);
+
+    assert(ks_remove(p_keystore, ppsz_values) == 3);
+    assert(ks_find(p_keystore, ppsz_values, psz_secret) == 0);
+
+    vlc_keystore_release(p_keystore);
+    libvlc_release(p_libvlc);
+}
+
 int
 main(int i_argc, char *ppsz_argv[])
 {
@@ -337,6 +412,10 @@ main(int i_argc, char *ppsz_argv[])
 
             test_module(psz_module, b_test_all, keystore_args[i].b_persistent,
                         i_vlc_argc, (const char * const *)ppsz_vlc_argv);
+            if (i_tmp_fd != -1)
+                test_file_damaged_lines(i_vlc_argc,
+                                        (const char * const *)ppsz_vlc_argv,
+                                        psz_tmp_path);
 
             if (i_tmp_fd != -1)
             {

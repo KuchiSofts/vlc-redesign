@@ -184,6 +184,7 @@ Popup {
             anchors.rightMargin: 14
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 61
+            textFormat: Text.PlainText
             text: capturePopup.errorText
             color: VLCStyle.redesign.accent
             elide: Text.ElideRight

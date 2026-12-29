@@ -117,6 +117,7 @@ Column {
     Text {
         visible: folderRows.count === 0
         width: root.width
+        textFormat: Text.PlainText
         text: root.available ? qsTr("No folder selected") : qsTr("Media library unavailable")
         color: root.c("#5F5F5F", "#6b6b6b")
         font.family: VLCStyle.redesign.fontFamily

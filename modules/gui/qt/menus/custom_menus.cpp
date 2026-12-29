@@ -41,6 +41,11 @@
 // Qt includes
 #include <QMenu>
 #include <QAction>
+#include <QCache>
+#include <QElapsedTimer>
+#include <QHash>
+#include <QImage>
+#include <QUrl>
 #include <QActionGroup>
 #include <QWidgetAction>
 #include <QVBoxLayout>
@@ -63,6 +68,9 @@ RendererMenu::RendererMenu( QMenu* parent, qt_intf_t* intf, PlayerController* pl
     action->setCheckable(true);
     action->setChecked(!m_renderManager->useRenderer());
     connect(action, &QAction::triggered, this, [this](bool checked){
+        /* (the macOS launch test picks the item in the bar at the top of the
+         * screen and looks for this line, ci/macos-smoke.sh) */
+        msg_Dbg( p_intf, "renderer menu: <Local> picked" );
         if (checked) {
             m_renderManager->disableRenderer();
         }
@@ -85,6 +93,18 @@ RendererMenu::RendererMenu( QMenu* parent, qt_intf_t* intf, PlayerController* pl
     //the <Local> node is part of the group
     actionGroup->addAction(action);
 
+#ifdef Q_OS_MACOS
+    /* VLC Redesign: (#364) a line of text on a Mac. This menu is also in the
+     * bar at the top of the screen, which is the system's own menu, and its
+     * reporter's list there took no click while the app stopped answering.
+     * The row below, a widget with a moving bar drawn inside that menu, is
+     * what the bar's list has and the others of the bar have not: the
+     * suspect, not seen on a Mac here */
+    m_statusAction = new QAction( this );
+    m_statusAction->setDisabled( true );
+    m_statusAction->setMenuRole( QAction::NoRole );
+    addAction( m_statusAction );
+#else
     QWidget *statusWidget = new QWidget();
     statusWidget->setLayout( new QVBoxLayout );
     m_statusLabel = new QLabel();
@@ -110,6 +130,7 @@ RendererMenu::RendererMenu( QMenu* parent, qt_intf_t* intf, PlayerController* pl
     qwa->setDisabled( true );
     addAction( qwa );
     m_statusAction = qwa;
+#endif
 
     // "Discover cast devices" of the settings: off, the search starts from
     // its own entry only
@@ -130,6 +151,18 @@ RendererMenu::RendererMenu( QMenu* parent, qt_intf_t* intf, PlayerController* pl
 RendererMenu::~RendererMenu()
 {}
 
+void RendererMenu::showStatus( const QString &text, bool busy )
+{
+#ifdef Q_OS_MACOS
+    Q_UNUSED( busy );
+    m_statusAction->setText( text );
+#else
+    m_statusLabel->setText( text );
+    m_statusProgressBar->setVisible( busy );
+#endif
+    m_statusAction->setVisible( true );
+}
+
 void RendererMenu::updateStatus()
 {
 
@@ -138,17 +171,13 @@ void RendererMenu::updateStatus()
     case RendererManager::RendererStatus::RUNNING:
     {
         int scanRemain = m_renderManager->getScanRemain();
-        m_statusLabel->setText( qtr("Scanning...").
-               append( QString(" (%1s)").arg( scanRemain ) ) );
-        m_statusProgressBar->setVisible( true );
-        m_statusAction->setVisible( true );
+        showStatus( qtr("Scanning...").
+               append( QString(" (%1s)").arg( scanRemain ) ), true );
         break;
     }
     case RendererManager::RendererStatus::FAILED:
     {
-        m_statusLabel->setText( "Failed (no discovery module available)" );
-        m_statusProgressBar->setVisible( false );
-        m_statusAction->setVisible( true );
+        showStatus( "Failed (no discovery module available)", false );
         break;
     }
     case RendererManager::RendererStatus::IDLE:
@@ -219,11 +248,54 @@ void ListMenuHelper::setIcon(QAction* action,  const QUrl& iconUrl)
         return;
     }
 
+    // An icon that came is kept, and one that did not come is not asked for
+    // again for a minute: a list is made again with its menu (the cast
+    // devices' with each Playback menu), and every time each device was
+    // asked for its picture, one that is switched off until the network
+    // gave up. Kept here, 256 pictures at most (Qt's own cache of pictures
+    // lets go of one that nothing shows, half a minute after the menu's rows
+    // are gone). A device's picture comes from the network and the reader
+    // fits its short side to the size asked for, so a thin one stays long:
+    // it is cut to 64 by 64, about 16 KB, before it is kept or shown.
+    static QCache<QUrl, QPixmap> icons(256);
+    if (const QPixmap *kept = icons.object(iconUrl))
+    {
+        action->setIcon(QIcon(*kept));
+        return;
+    }
+    // (a clock that only goes forward: the time of day can be set back)
+    static QElapsedTimer clock;
+    if (!clock.isValid())
+        clock.start();
+    static QHash<QUrl, qint64> failed;
+    const auto at = failed.constFind(iconUrl);
+    if (at != failed.constEnd() && clock.elapsed() - *at < 60 * 1000)
+    {
+        action->setIcon({});
+        return;
+    }
+
     QQuickImageResponse * loader = VLCAccessImageProvider::requestImageResponseUnWrapped(iconUrl, {64,64});
     loader->setParent(action);
-    connect(loader, &QQuickImageResponse::finished, action, [loader, action] {
+    connect(loader, &QQuickImageResponse::finished, action, [loader, action, iconUrl] {
         std::unique_ptr<QQuickTextureFactory> factory(loader->textureFactory());
-        action->setIcon(factory ? QIcon(QPixmap::fromImage(factory->image())) : QIcon());
+        QImage image = factory ? factory->image() : QImage();
+        if (image.width() > 64 || image.height() > 64)
+            image = image.copy(QRect((image.width() - 64) / 2, (image.height() - 64) / 2, 64, 64)
+                               .intersected(image.rect()));
+        const QPixmap pixmap = QPixmap::fromImage(image);
+        if (pixmap.isNull())
+        {
+            if (failed.size() >= 256)
+                failed.clear();
+            failed.insert(iconUrl, clock.elapsed());
+        }
+        else
+        {
+            failed.remove(iconUrl);
+            icons.insert(iconUrl, new QPixmap(pixmap));
+        }
+        action->setIcon(pixmap.isNull() ? QIcon() : QIcon(pixmap));
         loader->deleteLater();
     });
 }
@@ -247,6 +319,10 @@ void ListMenuHelper::onRowsInserted(const QModelIndex &, int first, int last)
         QString name = m_model->data(index, Qt::DisplayRole).toString();
 
         QAction * action = new QAction(name, this);
+        // (a row of a list is no "About" or "Settings". A precaution: Qt
+        // gives a role by name only one level under the Mac's menu bar, and
+        // no list is there today)
+        action->setMenuRole(QAction::NoRole);
 
         QVariant checked = m_model->data(index, Qt::CheckStateRole);
         if (checked.isValid() && checked.canConvert<bool>())

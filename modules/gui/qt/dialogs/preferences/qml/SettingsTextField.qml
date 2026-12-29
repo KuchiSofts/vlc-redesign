@@ -45,6 +45,7 @@ T.TextField {
         y: root.topPadding
         width: root.width - root.leftPadding - root.rightPadding
         visible: root.text.length === 0 && root.preeditText.length === 0
+        textFormat: Text.PlainText
         text: root.placeholderText
         color: root.placeholderTextColor
         font: root.font

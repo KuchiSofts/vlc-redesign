@@ -165,6 +165,13 @@ QtObject {
         return (obj?.length !== undefined) ?? false
     }
 
+    // A percent-encoded text, decoded; as it is when it does not decode (a
+    // name can hold bytes that are no UTF-8, and decodeURIComponent() throws
+    // on them: the binding that called it kept the value of the file before)
+    function decodedText(text : string) : string {
+        try { return decodeURIComponent(text) } catch (e) { return text }
+    }
+
     // Path to show for a file:// URL, with native separators
     // (file:///C:/a%20b -> C:\a b, file://host/share -> \\host\share on Windows).
     function localPathFromUrl(url : var) : string {

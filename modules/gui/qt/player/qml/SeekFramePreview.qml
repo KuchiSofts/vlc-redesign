@@ -111,6 +111,7 @@ Rectangle {
         y: root.padding * 2 + root.frameHeight
         height: VLCStyle.dp(17, VLCStyle.scale)
         verticalAlignment: Text.AlignVCenter
+        textFormat: Text.PlainText
         text: root.timeText
         color: VLCStyle.redesign.color(VLCStyle.redesign.textMuted, "#2e2e2e", root.darkTheme)
         font.family: VLCStyle.redesign.fontFamily

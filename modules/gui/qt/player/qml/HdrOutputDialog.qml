@@ -166,6 +166,7 @@ Controls.Popup {
         Text {
             width: parent.width
             visible: text.length > 0
+            textFormat: Text.PlainText
             text: output.message
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignLeft

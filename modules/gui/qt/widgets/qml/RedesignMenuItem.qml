@@ -128,6 +128,7 @@ T.MenuItem {
         Text {
             Layout.fillHeight: true
             visible: root.shortcutText !== "" && !root.subMenu
+            textFormat: Text.PlainText
             text: root.shortcutText
             color: VLCStyle.redesign.highContrast ? root._textColor
                    : VLCStyle.redesign.color(enabled ? "#6B6B6B" : VLCStyle.redesign.textDisabled)

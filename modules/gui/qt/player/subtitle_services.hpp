@@ -242,6 +242,16 @@ double archiveEntryScore(const QString &name, const QString &entry, const QStrin
 // A gzip file inflated: empty unless it is whole (its end and its CRC read)
 // and unpacks to at most limit bytes
 QByteArray gunzip(const QByteArray &data, qsizetype limit);
+// A subtitle without the ads a service adds as subtitles of their own
+// (blocks between empty lines; a text without a "-->" is left as it is)
+QString withoutAds(const QString &text);
+// Whether a download is a zip archive: it starts with a file of one, or ends
+// with the end of a central directory (an archive with no file in it is only
+// that; one that has other bytes before its first file starts with those)
+bool isZipArchive(const QByteArray &data);
+// The chosen languages with one entry for a language, the first: a service
+// asked by the language alone (Addic7ed) has one address for pt and pt-BR
+QStringList onePerLanguage(const QStringList &languages);
 // The files of a zip archive: { name, data }, through its central directory.
 // Only the subtitles are unpacked (the others have no data), at most 64 of
 // the first 1000 files, each up to 8 MiB and 16 MiB in all; a file has data

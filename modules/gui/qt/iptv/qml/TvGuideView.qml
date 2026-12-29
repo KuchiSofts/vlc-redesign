@@ -445,9 +445,10 @@ FocusScope {
                 for (let i = 0; i < kept; ++i) {
                     const cell = cellOf(wanted[at + i])
                     const old = shown.get(i)
-                    if (old.stop !== cell.stop || old.title !== cell.title || old.subtitle !== cell.subtitle
-                            || old.category !== cell.category || old.episode !== cell.episode
-                            || old.hasDescription !== cell.hasDescription || old.archived !== cell.archived)
+                    // (every word of the cell: its start was not in the list
+                    // compared here, and a show between two others that a
+                    // guide moved stayed drawn at its old time)
+                    if (Object.keys(cell).some(word => old[word] !== cell[word]))
                         shown.set(i, cell)
                 }
                 for (let i = 0; i < at; ++i)

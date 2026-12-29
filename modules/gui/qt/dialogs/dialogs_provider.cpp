@@ -158,8 +158,6 @@ DialogsProvider::DialogsProvider( qt_intf_t *_p_intf )
 
 DialogsProvider::~DialogsProvider()
 {
-    /* free parentless menus  */
-    VLCMenuBar::freeRendererMenu();
 }
 
 void DialogsProvider::quit()
@@ -1842,9 +1840,6 @@ void DialogsProvider::retranslate()
     for (std::unique_ptr<QMenu> *menu : { &popupMenu, &videoPopupMenu, &audioPopupMenu, &miscPopupMenu })
         if (*menu && !(*menu)->isVisible())
             menu->release()->deleteLater();
-    // (in the popup menu only)
-    if (!popupMenu && VLCMenuBar::rendererMenu && !VLCMenuBar::rendererMenu->isVisible())
-        VLCMenuBar::freeRendererMenu();
 }
 
 template<typename T>

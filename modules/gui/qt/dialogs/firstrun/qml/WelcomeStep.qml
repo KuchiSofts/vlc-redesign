@@ -125,6 +125,7 @@ Item {
             topPadding: Math.round(height / 2 + VLCStyle.redesign.centeredBaseline(font.pixelSize)) - folderMetrics.ascent
             elide: Text.ElideMiddle
             horizontalAlignment: Text.AlignLeft
+            textFormat: Text.PlainText
             text: root._hasFolder
                   ? (root.folderText || Helpers.localPathFromUrl(root.folderUrl)) : qsTr("No folder selected")
             color: VLCStyle.redesign.color("#c6c6c6", "#2e2e2e")

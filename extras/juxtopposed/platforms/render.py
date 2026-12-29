@@ -225,9 +225,7 @@ def replace_block(text, block, start='<!-- platforms:start -->', end='<!-- platf
     # the block carries its own markers
     block_start = block.find(start)
     inner = block[block_start:] if block_start >= 0 else start + block + end
-    # (in the line ends of the file: README.md is kept with CRLF)
-    if '\r\n' in text:
-        inner = inner.replace('\r\n', '\n').replace('\n', '\r\n')
+    # (the text has LF line ends here, see current(); a file is written so)
     return text[:a] + inner + text[b + len(end):]
 
 
@@ -368,12 +366,10 @@ def readme_links(text, data):
 def outputs(data):
     """{path: the text it should have}"""
     result = {}
-    with open(README, encoding='utf-8', newline='') as f:
-        result[README] = readme_links(replace_block(f.read(), readme_block(data)), data)
+    result[README] = readme_links(replace_block(current(README), readme_block(data)), data)
     result[SITE_JSON] = site_json(data)
-    if os.path.exists(SITE_INDEX):
-        with open(SITE_INDEX, encoding='utf-8', newline='') as f:
-            page = f.read()
+    page = current(SITE_INDEX)
+    if page is not None:
         page = replace_block(page, site_platforms_block(data))
         page = replace_block(page, site_download_block(data), '<!-- download:start -->', '<!-- download:end -->')
         result[SITE_INDEX] = page
@@ -381,9 +377,11 @@ def outputs(data):
 
 
 def current(path):
+    """the file's text with LF line ends: a checkout on Windows may hold CRLF,
+    which is no change"""
     try:
         with open(path, encoding='utf-8', newline='') as f:
-            return f.read()
+            return f.read().replace('\r\n', '\n')
     except FileNotFoundError:
         return None
 

@@ -251,7 +251,6 @@ file_save(vlc_keystore *p_keystore, FILE **pp_file, int i_fd, struct ks_list *p_
 static int
 file_read(vlc_keystore *p_keystore, FILE *p_file, int i_fd, struct ks_list *p_list)
 {
-    vlc_keystore_sys *p_sys = p_keystore->p_sys;
     char *psz_line = NULL;
     size_t i_line_len = 0;
     bool b_valid = false;
@@ -314,38 +313,27 @@ file_read(vlc_keystore *p_keystore, FILE *p_file, int i_fd, struct ks_list *p_li
         continue;
 
 bad:
-#ifndef _WIN32
-        goto end;
-#else
         /* VLC Redesign: (passed over: the logins after it are kept) */
         if (p_entry)
+        {
+            /* (and its place in the list, the last one, is free again) */
             vlc_keystore_release_entry(p_entry);
-#endif
+            p_list->i_count--;
+        }
     }
 
-#ifndef _WIN32
-    b_valid = true;
-#else
-    b_valid = !ferror(p_file);
-#endif
+    /* (a line too long for the memory ends the reading too, with no error
+     * on the file in some C libraries: at the end of the file only) */
+    b_valid = feof(p_file) && !ferror(p_file);
 
 end:
     free(psz_line);
-#ifndef _WIN32
-    if (!b_valid)
-    {
-        if (truncate0(i_fd))
-            vlc_unlink(p_sys->psz_file);
-    }
-#else
-    /* VLC Redesign: on Windows the file stays as it is. Emptied or removed
-     * here, one line that does not read took every login of the file with it.
-     * One that is not read to its end is not saved over (Store, Remove) */
-    (void) p_sys; (void) i_fd;
-    if (!b_valid)
-        return VLC_EGENERIC;
-#endif
-    return VLC_SUCCESS;
+    /* VLC Redesign: the file stays as it is, on every system. Emptied or
+     * removed here, one line that does not read took every login of the file
+     * with it, and a search was enough for that. One that is not read to its
+     * end is not saved over (Store, Remove) */
+    (void) p_keystore; (void) i_fd;
+    return b_valid ? VLC_SUCCESS : VLC_EGENERIC;
 }
 
 #if (!defined(HAVE_FLOCK) && defined (HAVE_FCNTL) && defined (F_SETLKW))

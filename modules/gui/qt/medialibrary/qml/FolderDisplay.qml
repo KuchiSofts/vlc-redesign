@@ -821,6 +821,7 @@ Widgets.PageExt {
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             visible: grid.count === 0
+            textFormat: Text.PlainText
             text: folderModel.searchPattern !== "" ? qsTr("No media matches the search")
                                                    : root._libraryRoots ? qsTr("The library has no folders yet")
                                                                         : qsTr("No media in this folder")

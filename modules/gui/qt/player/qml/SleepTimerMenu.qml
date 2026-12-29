@@ -186,6 +186,7 @@ Controls.Popup {
         Text {
             width: parent.width
             visible: root.timerController.error !== ""
+            textFormat: Text.PlainText
             text: root.timerController.error
             color: VLCStyle.redesign.color("#e57373", "#c62828")
             wrapMode: Text.WordWrap

@@ -39,6 +39,7 @@ Column {
                 id: profileLabel
                 width: profileButton.width - VLCStyle.dp(54, VLCStyle.scale)
                 height: parent.height
+                textFormat: Text.PlainText
                 text: qsTr("Profile (%1)").arg(root.profileModel.currentModel
                                             ? root.profileModel.currentModel.name : qsTr("None"))
                 elide: Text.ElideRight

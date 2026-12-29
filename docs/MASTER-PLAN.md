@@ -18,6 +18,23 @@ What is being worked on, updated as it changes (2026-12-27):
   does it belong in a plugin, behind an option that is off, or on for everyone; security comes first. (3) A
   version is published only when no issue, pull request, Discussion or task is open; `release-check.py` now also
   names a new message in an old or closed thread (`extras/juxtopposed/release/threads.py`).
+  #364, 2026-12-28: its reporter cast to the TV from the menu on the video; the same list in the Mac's menu bar
+  showed the TV, took no click, and the app stopped answering when the search's countdown ended. Not
+  reproduced (no Mac here), so three candidates are changed, the best fit first. (1) The end of the countdown
+  closes the searches, on a thread of their own since 0.8.0 (the UPnP one waits for the network), and the Mac's
+  Bonjour search lives on the run loop of the thread that opened it: it was stopped, and its lists emptied,
+  under its own callbacks. It is closed on its own thread again (`renderer_manager.cpp`). (2) The "Scanning..."
+  row was the one widget inside a menu of the system: a line of text on a Mac (`custom_menus.cpp`). (3) One
+  Renderer menu was shared by every Playback menu: each makes its own now (`menus.cpp`); the menu on the video
+  that worked was that same shared one, drawn by Qt, so this one is tidiness more than a cause. With them: a
+  device's picture is kept once fetched (each new menu asked every device again; 256 pictures at most, each
+  cut to 64 by 64 since the picture comes from the network; not in Qt's picture cache, which lets go of a
+  picture half a minute after the menu's rows are gone), and a list's rows have no menu role (a
+  precaution: Qt gives a role by name only to items one level under the Mac's menu bar, and no list is there).
+  The Mac launch test picks the bar's item and notes whether it acted, or that it got no answer in 20 seconds.
+  On the arm64 runner it acted (2026-12-28: "ok: Playback › Renderer › <Local> in the menu bar"); that run
+  has no cast device and does not wait for the countdown, so the freeze itself is still unproven.
+  Open until its reporter confirms; a sample of the frozen app would name the cause.
   Done in this round: the logo's color on every logo (#397: the thumbnail's small icon in Explorer, Welcome,
   About, the classic About, Media information, the video window of its own), and the crash at quit of #364's
   report from a Mac (what only the QML engine owned was freed after the media library: the compositors that
@@ -91,6 +108,14 @@ What is being worked on, updated as it changes (2026-12-27):
   side: the panel's label is the play queue's "File size" with a colon in place of VideoLAN's new "File
   Size:", which would be one more text in each language. Qt's size formatter takes the number as a double
   (read in Qt 6.12's source), so a file above 2 GiB is shown right.
+  Three more late on 2026-12-28, up to `129f3eec08` (read first, no conflict, no new text): the display is not
+  sent a projection it already has (`src/video_output/display.c`), the OpenGL output's restart flag starts
+  false, and a case in VideoLAN's video output test, which passes here with the merged files (core test
+  container, AddressSanitizer).
+  Five more on 2026-12-28, up to `8da99d8a88` (read first, no conflict, no new text): a podcast feed whose items
+  have a `<link>` and no enclosure plays its links (the links of a feed with enclosures stay web pages), a leak
+  on a feed cut short, and closing a Lua extension (the descriptor table destroyed under the command lock, the
+  player listener removed once), with a podcast test and a Lua test.
   Ten more the same day, up to `3f24066069` (read first, the same result; no new text): the OpenGL video
   output's chain of filters. The crop of a side-by-side or top-bottom 3D video moved from the renderer to the
   importer, a renderer put in behind a scaler takes the scaler's size (it took the source's), a filter is told
@@ -255,6 +280,76 @@ What is being worked on, updated as it changes (2026-12-27):
   larger than its picture, and a test of theirs that fails on a loaded machine. These fixes are desktop only
   for the same reason as the first list: the Android app carries VideoLAN's built core, which a fix here does
   not reach, and the Samsung app has its own shuffle, settings and filters.
+  Seven pull requests from one contributor the same day (#423 to #429). Each was saved as text and read line by
+  line, with a second reading for safety, before anything of it was built; none was merged as it came. Four
+  read clean (#423, #424, #427, #428) and three had a line that would have done harm: #425 made the plain-text
+  check pass over a `text:` whose expression starts on the next line, #426 dropped the rule that keeps a login
+  out of an item's name when its password holds a `?` (the name is the window's title) and hid named secrets in
+  the names of plain files too ("The Secret: ..." lost its end), and #429 pointed the release check at folder
+  names that exist nowhere, so two checks would have been passed over without a word. All seven were written
+  again here with tests of our own, those three without the harmful line. What was measured: the keystore test
+  and the name test fail on the code before and pass after (29 names: the code before gives 16 of them
+  differently, 15 wrong, two of those showing the start of a login, and one right, `monkey=1.mkv` in a web
+  address, which is `monkey=*` now: a limit the test pins); the Live TV service passes 3,007 checks, nine of them failing before; the wider plain-text
+  check reports 58 texts on the code before and none after; `render.py --check` on CRLF copies read "Out of date" before and "Up to date"
+  after.
+  Seen on the Linux packages of before and after (2026-12-28, both in one container image, the same steps):
+  #425, a folder named `<b>Bold<u>folder` is bold and underlined in the player's top bar before and as typed
+  after; #424, a double click on a card of Home's "New Music" row writes "unable to load view player" to the log
+  before, the first Back then shows Home again and the second leaves it, and after there is no such line and
+  the first Back leaves Home. The first looks at #424 showed no difference and proved nothing: they were
+  taken on "Continue Watching", which is another component (`VideoGridDisplay`, not `MediaView`) and never had
+  the fault, and the log was searched for an error that row cannot give. The lesson kept: a look starts with
+  the fault seen on the code before. The play button's call to the missing function runs only for a video in
+  a row of mixed media (Favorites); the video opens the player by itself, so that error changed nothing on
+  screen. The touch double tap was not tried (no touch screen in the container).
+  The same faults on the other apps, by reading their code: a playlist that starts with a byte-order mark is
+  read right on Android and on the Samsung TV already. Sign Out of a Live TV account left a login typed
+  inside the address on both, as the desktop did: fixed in each app's branch for its next version, with a test
+  (Android: 19 account tests pass; Samsung: its 32 test files). The Samsung app makes a name from an address
+  itself: a secret named in the last part stayed in it, and a login whose password holds a `?` showed its
+  start; fixed in the same branch. The Samsung app writes no outside text as HTML (its own icons and bars only). 📋 The Android app has one line of
+  VideoLAN's, the summary of a subtitle search, that reads the media's name as HTML (formatting only, nothing is
+  fetched). On Android an item's name and the saved logins belong to VideoLAN's built core.
+
+  Eleven more from the same contributor that evening (#430 to #440), handled the same way: saved as text, each
+  read line by line and by a second reader for safety (all eleven clean), none merged as it came, all written
+  again here. Each has a test that fails on the code before: the durations of the lists (5 checks: "0 sec" and
+  "00:00" from 59:59.5 to the hour, and a subtraction that added), a color's text (27 texts, 8 wrong before),
+  the theme editor (4), a redirect with a page over the limit (4 of the client's 233), a logo kept past its
+  month (5 of the Live TV service's about 3,030), a guide cell whose start moved, a name that does not decode
+  (the test also looks through every QML file for a bare `decodeURIComponent()` and names `TopBar.qml` before).
+  The subtitle services' test has 574 checks; the old ad remover and zip test were not reachable from it, so
+  those have no number before. #435 is not in. Its page (`TracksPageSubtitle.qml`, the Subtitle Speed box) is
+  VideoLAN's, and nothing in this interface opens it: the tracks button opens the redesign's own panel, and
+  the old menu's pages are only compiled in. The change was written, reviewed twice and pushed before
+  anyone tried to open the box; the first try showed that there is none. It was taken out again and the
+  file is VideoLAN's as before, with nothing to merge around later. The same rule as for #424: a fix starts
+  with its fault seen in the running program on the code before. Not tried in the running program when
+  this was written: the guide cell and the theme editor; both tests run the real code (the guide's own
+  functions read out of its QML file, the editor's `withProperty()`).
+  The second reading changed three of the versions written here: an ad is taken out only as a subtitle of its
+  own (a file whose line ends do not tell its subtitles apart was one block, and one ad emptied it), Addic7ed is
+  asked once for a language and gives what it has a minute after its search started (its answer comes after
+  the last language, and a search waits 90 s), and a block is added to a theme only when the later one sets
+  that same property. The reviews of these versions (four reviewers, each "approve with nits") changed more:
+  the minute counts from the start of the search and a request ends with it (it counted from the first
+  language, and a request could run 45 s past it); the subtitles are joined by empty lines also when no ad was
+  found, as before the round (a line of spaces between two subtitles is no end of the first for VLC's reader);
+  one subtitle is told by its line of times, since an ad's words may hold an arrow; Reset of the Subtitle
+  Speed sets the speed, not the box (out again with #435); the redirect's address is read from the header only for the page over the
+  limit; and the color fault of #440 was in a second place, WebVTT's own reader of `rgb()` in a style
+  (`modules/codec/webvtt/css_style.c`, VideoLAN's), fixed the same way with a test of 14 colors (8 wrong
+  before). Both new parts of the unit tests were also run with Ubuntu 24.04's own Qt (6.4), as the CI job has
+  it. The color test now says what a refused text gives the seven callers that do not ask: the parts read so
+  far, opaque (not black).
+  The same faults on the other apps, by reading their code: the two-language limit, the three-block floor of
+  the ad remover and the zip test by its first bytes were in the Android app and in the Samsung TV app too, and
+  are fixed in each app's branch with tests (Samsung: its 32 test files pass). An Android archive with other
+  bytes before its first file is refused with an error, not unpacked: its reader takes files in order. The
+  others are the desktop's own (its HTTP client with curl, its QML, its theme editor, the Live TV service's
+  logo cache). 📋 The color of #440 is in VideoLAN's core: the Android app's built core (3.7.8) reads
+  `rgb(256,0,0)` as before.
 
   Counted on 2026-12-28: the desktop's 550 features and options (259 features, 291 options of Settings)
   were looked for in the code of each app, one row each with the line that shows it (the tables are kept
@@ -630,7 +725,7 @@ What is being worked on, updated as it changes (2026-12-27):
   mouse and keys inside it only: qa\sandbox\d124.wsb): a Home card dragged into the empty queue is added, Space
   plays the queue, S stops, Ctrl+1 plays the media played last.
 - ✅ **0.9.10** (2026-12-18, an update release of the desktop apps; Android and the Samsung TV app stay at 0.9.8): fixes as the issues bring them; #282 and #326 wait for their reporters; discussion #300 (more view types in the library). VideoLAN's master merged up to `22f7f88e9f` (2026-12-17, 4 commits in two rounds, each read for safety: clean). The second round is three commits of build files (Qt's sources fetched from `official_releases` on the same host again, every download still checked against its SHA-512; VideoLAN's CI image tags and Raspberry Pi packaging, neither used by our builds; our Dockerfiles keep their pinned images). The first, `37bd9ab301`: their Qt code tests `QT_QUICK_PRIVATE` in the four places that still had an older name. Two of them (the X11 compositor's accessibility, `accessible_compat_attached.cpp`) had our own rename, dropped for their lines; `accessible_compat_attached.cpp` no longer tests the Qt version (6.8 is our minimum) and tests `QT_NO_ACCESSIBILITY`. In `compositor_common.cpp` the name tested (`QT5_DECLARATIVE_PRIVATE`) had not been defined since VideoLAN's Qt 6 port of 2024-01, so in no VLC Redesign build: the X11 compositor's offscreen window class (a `QQuickWindowPrivate` subclass that reports shown and hidden without showing its native window) was compiled out and is built now, on every system; only the Linux X11 compositor uses it. Reviewed (sound; `MainCtx.intfMainWindow` is the real window on every compositor, so the full screen, tray and window tests of the interface do not change). One reader of the offscreen window was ours: the idle scene's cat tested the attached `Window.visibility`, Hidden on X11 (always before the merge, and after it until the interface has been hidden and shown once) and never Minimized: the cat stood still there; it tests the main window's now. Looked at on X11 (the AppImage of the merge alone against 0.9.9, Xvfb with openbox, `--qt-compositor=x11`): start, full screen, the shortcut card in full screen, the bars with the mouse, minimize and restore, quit: the same window tree, pictures and warnings. The cat, 20 grabs 0.4 s apart: one picture on X11 in 0.9.9 and with the merge alone, also after minimize and restore; three pictures in 0.9.9 with `--qt-compositor=dummy` (qa `tools-341`: `x11look.sh`, `x11idle.sh`, `idlecount.py`). CI: a failed macOS job fails its run now (`continue-on-error` dated from 0.4.0; main's macOS jobs failed on 2026-12-17 on a runner that could not reach the GNU mirrors, and the run read green); on GitHub's runners `macos-build.sh` asks the three GNU servers up to four times, a minute apart, before the tools' build. The release notes pick the newest small update by number. Then VideoLAN up to `7cc2e5cdad` (54 commits, read for safety in two parts: clean): the EIA-608 caption decoder (cc.c, 42 commits; tx3g and T.140 encoders join every region), Windows audio channel order (wasapi, waveout, one table), and Enter/Escape shortcuts on the resume prompt, which named a close button our panel does not have: adapted (one button; not while a text field has the keyboard). #342 (@peteruithoven): a long name cut short had no tooltip in Folders (`FolderDisplay.qml`, the cards and the list rows), the other grids (`GridItem.qml`: the title, only the subtitle had one), Home's folders, the queue's folder headings and the player's library panel (`CompactLibrary.qml`, cut in the middle); all show the full name under the mouse now, only when it is cut short (no new text to translate). #345 (@fredinGit): next frame (E) on a video opened paused (Start paused) said "no video found": the input paused after its buffering, before the video decoder had a picture ("buffer deadlock prevented" in the log), and a paused decoder decodes nothing, so there was no video output to step. VideoLAN's core does the same. `vlc_input_decoder_ChangePause` now asks a video decoder paused before its first picture for that one picture (the quiet one-picture countdown a seek while paused already uses), so it is shown at once and E steps from it. VideoLAN up to `0e819a81d0` (2 commits, read: clean): a comma in `m4/dolt.m4`; their 100 % volume mark colour, our mark stays transparent (the design has none). Release tools (owed from the 12-17 reviews): `publish-release.py` requires one x64 and one ARM64 small update from the same version (it counted two in all, so two of one architecture passed, and the notes could mix the version of one with the size of the other); `linux-pkg-test.sh` takes the newest package by version (`sort -V | tail -n 1`; `ls | head -n 1` took the first by name).
-- 🟡 **0.9.20** (started 2026-12-25; VideoLAN's master merged up to `3f24066069`; its Explorer verb series `e1e59f4e20`, `2c4692f45f`, `2559a4607f` recorded with `git merge -s ours` and held back: to take it, cherry-pick the three onto a branch, resolve `bin/winvlc.c`, `bin/Makefile.am` and `bin/meson.build` against the update helper's code, then test the installer in the Sandbox: verbs registered, a selection of several files, the update from inside the app): the update system: an update from inside the app shows no Setup window, and VLC opens again where it was; Picture in Picture as a small window above other apps with its own key (#410, discussion #280). 0.9.19 was published 2026-12-25 14:33Z from pull request #408 (29 files in the signed list); the in-app update from 0.9.18 was checked.
+- 🟡 **0.9.20** (started 2026-12-25; VideoLAN's master merged up to `129f3eec08`; its Explorer verb series `e1e59f4e20`, `2c4692f45f`, `2559a4607f` recorded with `git merge -s ours` and held back: to take it, cherry-pick the three onto a branch, resolve `bin/winvlc.c`, `bin/Makefile.am` and `bin/meson.build` against the update helper's code, then test the installer in the Sandbox: verbs registered, a selection of several files, the update from inside the app): the update system: an update from inside the app shows no Setup window, and VLC opens again where it was; Picture in Picture as a small window above other apps with its own key (#410, discussion #280). 0.9.19 was published 2026-12-25 14:33Z from pull request #408 (29 files in the signed list); the in-app update from 0.9.18 was checked.
 - ✅ **0.9.19** (2026-12-25, a full release with Android 0.9.19 and the Samsung TV app 0.9.19; VideoLAN's master merged up to `e9e73be411`): Windows Setup: updates of a copy installed for everyone stay in its folder, no empty `portable` folder hides the settings, new installs go to Program Files (merged in pull request #403). The icon editor in Edit theme and the fixes of a check of every part of the app (settings, player, library, updates, Live TV, Linux and macOS) are joined and reviewed; clean Windows, a phone, a 2017 Samsung TV and Linux over the settings of 0.9.18 were tried. #404 (Hyprland, black in full screen) is Hyprland's own fault, fixed in its 0.57: it is in the guide. Next: small updates for Program Files copies. Decided 12-24: no release while anything users asked for is left (release-check.py --release, waiting.txt). So 0.9.19 also has #406 (`redesign/title-location`, off; local files only, an address can hold a login), the sizes of the library's cards and the details of a folder (discussion #300: `MainWindow/grid-size`, `MainWindow/folder-details`), the button that saves a downloaded subtitle (#399), and for Android the list of channels in the player and picture-in-picture (Discussion #381). 0.9.18 was published 2026-12-24 03:33Z from pull request #402 (27 files in the signed list); the in-app update from 0.9.17 was checked.
 - ✅ **0.9.18** (2026-12-24, an update release of the desktop apps; Android and the Samsung TV app stay at 0.9.17): #397, the color of the logo in the window: `--logo` in a theme and a row in the theme editor, a color of its own beside the accent (theme-logo.cpp); on Windows the shortcuts, the taskbar pin and the media files' icons follow (`logo-icons.c` in vlc-redesign-update.exe, per user; Setup runs it again after an update). #399: `qt-menubar` has a switch in Settings > Interface > Window. 0.9.17 was published 2026-12-23 16:34Z from pull request #396 (29 files in the signed list), with the Android app (its own pull request #39 and tag) and the Samsung TV app; the in-app update from 0.9.16 and the Radio page after it were checked.
 - ✅ **0.9.17** (2026-12-23, a full release with Android 0.9.17 and the Samsung TV app 0.9.17): no issue is open. Discussion #388: `qt-fs-edge-bars`, off: in fullscreen each bar shows near its own edge (PlayerView.qml `_edgeBar`); its text took the place of the long help of the legacy volume slider's colours in po/redesign (2,191 texts as before). Discussion #381: Radio, a page of its own under TV in every app (desktop: `RadioDisplay.qml`, the Radio Browser service's root; Android `TvFragment.radio()` and Samsung `livetv.js`: Live TV sources of the kind `RadioBrowser`, kept out of the TV page, its numbers and zapping). Android keeps the last page by its key, not by a resource id that moves with each build. 0.9.16 was published 2026-12-23 05:16Z from pull request #394 (29 files in the signed list), with the Android app (its own pull request #38 and tag) and the Samsung TV app. Checked after it: main green by job (macOS arm64 and x86_64 too); the published files' digests and signature; the update inside the app from the published 0.9.15 zip to 0.9.16. Its *What's new* card left out the Security part: fixed here. The Linux ARM64 test of the release stopped at its 30 minute limit while Fedora's mirror was silent (package 73 of 74), before anything of ours was installed; run again, 4.5 minutes. Pull requests #392 (`catchup-type`) and #393 (MicroDVD frame rate in any locale), by @Y-Harsha-Vardhan: read for safety, merged; with #392 a whole address marked `append` keeps working. A guide removed before the keystore was read is remembered by its hash (`epgGone`) and left out when the keystore opens (`iptv-service.cpp`). Looked at and left: a Keychain on macOS that refuses to be read, for Live TV does not use the Keychain there (`VlcHost::keystore`). A double click on a tile of Home plays a file and a link (published 0.9.16, looked at on screen).

@@ -563,6 +563,7 @@ T.Pane {
                     anchors.right: parent.right
                     anchors.rightMargin: VLCStyle.margin_normal
                     anchors.verticalCenter: parent.verticalCenter
+                    textFormat: Text.PlainText
                     // the folder's name
                     text: {
                         const parts = folderHeading.section.split(/[\\/]/).filter(part => part.length > 0)
@@ -690,6 +691,7 @@ T.Pane {
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
 
+                    textFormat: Text.PlainText
                     text: (listView.proxyModel &&
                            listView.model === listView.proxyModel &&
                            listView.count !== root.model.count) ? qsTr("No results")

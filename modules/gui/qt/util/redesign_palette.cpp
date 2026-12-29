@@ -1165,6 +1165,26 @@ QString withProperty(const QString &text, const QString &property, const QString
         start = end;
     }
 
+    // where a block sets the property (its last time, counted from the
+    // block's start): -1 when it does not
+    const QRegularExpression name(QStringLiteral("--%1\\s*:").arg(QRegularExpression::escape(property)),
+                                  QRegularExpression::CaseInsensitiveOption);
+    const auto setIn = [&plain, &name](qsizetype open, qsizetype close) {
+        const QString body = plain.mid(open + 1, close - open - 1);
+        qsizetype found = -1;
+        for (QRegularExpressionMatchIterator it = name.globalMatch(body); it.hasNext();)
+        {
+            const QRegularExpressionMatch m = it.next();
+            // (a property's own name, not the end of a longer one: --text-muted
+            // for --muted)
+            const qsizetype at = m.capturedStart();
+            if (at > 0 && (body.at(at - 1).isLetterOrNumber() || body.at(at - 1) == QLatin1Char('-')))
+                continue;
+            found = at;
+        }
+        return found;
+    };
+
     // the blocks of the scheme: a :root at the top (both schemes), or one in
     // an @media of the scheme, or a :root.dark / :root.light; the last one
     // wins, as in parse()
@@ -1211,6 +1231,14 @@ QString withProperty(const QString &text, const QString &property, const QString
                 blockOpen = i;
                 blockClose = close;
             }
+            // A block of both schemes that sets the property hides the
+            // scheme's blocks before it (the last one wins, parse()): an
+            // edit made in one of them changed nothing that is read. They
+            // are passed over, and the edit goes to a block of the scheme
+            // after this one, a new one at the end when there is none (this
+            // block stays as it is: the other scheme reads it too)
+            else if (root && of.isEmpty() && setIn(i, close) >= 0)
+                blockOpen = blockClose = -1;
             // (its declarations: no block inside)
             i = close;
             from = close + 1;
@@ -1234,19 +1262,7 @@ QString withProperty(const QString &text, const QString &property, const QString
     // the property where the block has it (its last time), else added at
     // the block's end
     const QString body = plain.mid(blockOpen + 1, blockClose - blockOpen - 1);
-    const QRegularExpression name(QStringLiteral("--%1\\s*:").arg(QRegularExpression::escape(property)),
-                                  QRegularExpression::CaseInsensitiveOption);
-    qsizetype found = -1;
-    for (QRegularExpressionMatchIterator it = name.globalMatch(body); it.hasNext();)
-    {
-        const QRegularExpressionMatch m = it.next();
-        // (a property's own name, not the end of a longer one: --text-muted
-        // for --muted)
-        const qsizetype at = m.capturedStart();
-        if (at > 0 && (body.at(at - 1).isLetterOrNumber() || body.at(at - 1) == QLatin1Char('-')))
-            continue;
-        found = at;
-    }
+    const qsizetype found = setIn(blockOpen, blockClose);
     if (found >= 0)
     {
         const qsizetype start = blockOpen + 1 + found;

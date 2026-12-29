@@ -29,7 +29,7 @@ Updated as the work moves (last: 2026-12-28, 0.9.20 in progress; 0.9.19 publishe
 - ✅ Updates inside the app (0.9.20): a small update downloads by itself with its progress on the card, a copy in
   Program Files takes small updates with one question from Windows and no installer, an update through the
   installer shows no wizard, and VLC opens again where you were
-- ✅ VideoLAN's master merged up to `3f24066069` (2026-12-28)
+- ✅ VideoLAN's master merged up to `129f3eec08` (2026-12-28)
 - ✅ At a faster or slower speed the sound is no longer late (discussion #413)
 - ✅ Linux with Hyprland before 0.57: a black picture in full screen (#404) is Hyprland's, fixed there in 0.57;
   the way round it for older ones is in the guide
@@ -39,12 +39,21 @@ Updated as the work moves (last: 2026-12-28, 0.9.20 in progress; 0.9.19 publishe
 - ✅ The color of the logo on every logo: the small icon on a video's thumbnail in Explorer, the Welcome and
   About windows, Media information and the video window of its own (#397)
 - ✅ A crash while closing after the Videos page was open, found in a crash report from a Mac (#364)
+- 🟡 macOS: casting from Playback › Renderer in the menu bar, as from the menu on the video (#364: the bar's list took no
+  click and the app stopped answering; three changes made, waiting for its reporter's Mac)
 - ✅ VLC's core read line by line (2026-12-28): the log leaves logins out in every system language (Linux, a
   Turkish or Azerbaijani system kept some), a text with a time format that gives nothing no longer stops VLC,
   a cookie with an empty path, the display's color profile on Windows, and small fixes beside them
 - ✅ VLC's core, the second list (2026-12-28): shuffle with Repeat all no longer ends VLC, the settings file is
   replaced in one step (Windows), random numbers that could be guessed (Linux, macOS), and small fixes beside
   them
+- ✅ Seven reports with patches from a contributor (#423 to #429), written again here with tests: saved logins
+  kept when a line of their file is damaged (Linux, macOS), names from outside drawn as plain text everywhere,
+  Sign Out of Live TV forgets a login typed inside the address, and small fixes beside them
+- ✅ Ten of eleven more from the same contributor (#430 to #440), written again here with tests: online subtitles
+  (Addic7ed in every chosen language, the ad of a short subtitle, odd zip downloads; on Android and the Samsung
+  TV app too), Live TV (a logo whose server is gone, a guide cell whose start moved),
+  durations just under an hour, a theme color edited for one scheme, and small fixes beside them
 - ✅ VLC's core, the third list (2026-12-28): stereo mode works, previous chapter goes to the start of the
   chapter, the speed kept for a video comes back with it, a cut WAV file plays, VLC closes where it could wait
   for ever, and small fixes beside them

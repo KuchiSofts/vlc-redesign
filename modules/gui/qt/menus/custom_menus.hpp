@@ -134,9 +134,12 @@ public:
 private slots:
     void updateStatus();
 
+private:
+    void showStatus( const QString &text, bool busy );
+
 protected:
-    QProgressBar* m_statusProgressBar;
-    QLabel* m_statusLabel;
+    QProgressBar* m_statusProgressBar = nullptr;
+    QLabel* m_statusLabel = nullptr;
 
     QAction *m_statusAction;
     QActionGroup *group;

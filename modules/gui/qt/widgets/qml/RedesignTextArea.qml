@@ -94,6 +94,7 @@ T.TextArea {
         y: root.topPadding
         width: root.width - root.leftPadding - root.rightPadding
         visible: root.length === 0 && root.preeditText === ""
+        textFormat: Text.PlainText
         text: root.placeholderText
         color: root.placeholderTextColor
         font: root.font

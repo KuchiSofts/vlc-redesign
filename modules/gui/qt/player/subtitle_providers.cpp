@@ -15,6 +15,7 @@
 #include "subtitle_cues_parser.hpp"
 
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QFileInfo>
 #include <QHash>
 #include <QJsonArray>
@@ -61,6 +62,12 @@ constexpr qsizetype maxPageBytes = 2 * 1024 * 1024;
 constexpr qsizetype maxUnpackedBytes = 16 * 1024 * 1024;
 // between two requests to the same service (they ask for one at a time)
 constexpr int requestGapMs = 600;
+// A service asked once for each chosen language, one request after the
+// other (Addic7ed), gives what it found when this has passed since its
+// search started, and asks for no more languages: its answer comes at the end
+// of them all, and a search waits 90 s for it (a slow server and many
+// languages lost the first one's too). A request ends with it.
+constexpr int languageChainBudgetMs = 60 * 1000;
 // The whole of a request to a service, however slowly it answers (each
 // step has its own timeout, but an answer a byte at a time would go on for
 // days): its search then ends without it
@@ -612,6 +619,8 @@ void searchAddic7ed(QObject *context, const Query &query, Done done)
     QByteArray address("https://api.gestdown.info/shows/search/");
     address += QUrl::toPercentEncoding(query.title);
     const QUrl url = QUrl::fromEncoded(address);
+    auto started = std::make_shared<QElapsedTimer>();
+    started->start();
     // the show of that name (read on the worker thread)
     const QString wanted = simplified(query.title);
     askParsed<Parsed>(context, QStringLiteral("addic7ed"), makeRequest(url), [wanted](const HttpResponse &reply) {
@@ -633,7 +642,7 @@ void searchAddic7ed(QObject *context, const Query &query, Done done)
                 }
             }
         });
-    }, [guard, query, done](const HttpResponse &reply, const Parsed &parsed) {
+    }, [guard, query, started, done](const HttpResponse &reply, const Parsed &parsed) {
         if (!guard)
             return;
         const QString name = QStringLiteral("Addic7ed");
@@ -657,20 +666,26 @@ void searchAddic7ed(QObject *context, const Query &query, Done done)
         }
         // the episode in each language, one after the other
         auto results = std::make_shared<QList<Result>>();
-        auto languages = std::make_shared<QStringList>(query.languages.mid(0, 2));
+        // (every chosen one, as the other services are asked: the third and
+        // the ones after it were left out)
+        auto languages = std::make_shared<QStringList>(onePerLanguage(query.languages));
         // the first language that failed (an answer that isn't one, an
         // error): the search's failure when none found anything
         auto firstFailure = std::make_shared<std::pair<QString, Problem>>();
         // (each request keeps the chain while it runs: no cycle)
         auto next = std::make_shared<std::function<void()>>();
         const std::weak_ptr<std::function<void()>> weak = next;
-        *next = [guard, query, showId, results, languages, firstFailure, weak, done]() {
+        *next = [guard, query, showId, results, languages, started, firstFailure, weak, done]() {
             if (!guard)
                 return;
-            if (languages->isEmpty())
+            const qint64 left = languageChainBudgetMs - started->elapsed();
+            if (languages->isEmpty() || left <= 0)
             {
                 if (results->isEmpty() && !firstFailure->first.isEmpty())
                     done({}, firstFailure->first, firstFailure->second);
+                else if (results->isEmpty() && !languages->isEmpty())
+                    // (out of time with languages not asked: no "nothing found")
+                    done({}, failure(QStringLiteral("Addic7ed"), HttpResponse()), Problem::Failed);
                 else
                     done(*results, {}, Problem::None);
                 return;
@@ -680,7 +695,9 @@ void searchAddic7ed(QObject *context, const Query &query, Done done)
             const QUrl url(QStringLiteral("https://api.gestdown.info/subtitles/get/%1/%2/%3/%4")
                                .arg(showId).arg(query.season).arg(query.episode)
                                .arg(language.section(QLatin1Char('-'), 0, 0)));
-            askParsed<Parsed>(guard, QStringLiteral("addic7ed"), makeRequest(url), [language](const HttpResponse &reply) {
+            HttpRequest request = makeRequest(url);
+            request.deadlineMs = int(std::min<qint64>(request.deadlineMs, left));
+            askParsed<Parsed>(guard, QStringLiteral("addic7ed"), request, [language](const HttpResponse &reply) {
                 if (!ok(reply))
                     return Parsed();
                 return readAnswer(reply, true, [&reply, &language](Parsed &parsed) {
@@ -1676,31 +1693,6 @@ QString decodeText(const QByteArray &data, const QString &encoding, const QStrin
     return decodePage(data, page);
 }
 
-// The ads a service adds as subtitles of their own (OpenSubtitles.org puts
-// one at the start), and the placeholder of the subtitles it keeps for its
-// paying members
-const QRegularExpression &adRe()
-{
-    static const QRegularExpression re(QStringLiteral(
-        R"(osdb\.link|(?:get|try)ray\.app|opensubtitles\.(?:org|com)|Advertise your product|become VIP member|api\.opensubtitles)"),
-        QRegularExpression::CaseInsensitiveOption);
-    return re;
-}
-
-QString withoutAds(const QString &text)
-{
-    // SubRip: blocks between empty lines
-    static const QRegularExpression blankRe(QStringLiteral(R"(\r?\n[ \t]*\r?\n)"));
-    const QStringList blocks = text.split(blankRe);
-    if (blocks.size() < 3 || !text.contains(QLatin1String("-->")))
-        return text;
-    QStringList kept;
-    for (const QString &block : blocks)
-        if (!adRe().match(block).hasMatch())
-            kept.append(block);
-    return kept.join(QStringLiteral("\n\n"));
-}
-
 QString extensionOf(const QString &text, const QString &name)
 {
     const QString start = text.left(512).trimmed();
@@ -2178,7 +2170,7 @@ QByteArray subtitleOf(const QByteArray &download, const Result &result, const QS
             return {};
         }
     }
-    else if (data.startsWith("PK\x03\x04"))
+    else if (isZipArchive(data))
     {
         // the subtitle of the archive: the one of the episode, named most
         // like the video, in UTF-8 rather than not when there are two

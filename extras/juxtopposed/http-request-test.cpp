@@ -287,6 +287,27 @@ static void testRedirects(const Servers &s)
     echo = echoOf(r);
     CHECK(r.status == 200 && echo.value(QLatin1String("port")).toInt() == s.first && !received(echo, "Authorization"));
 
+    // A redirect that comes with a page larger than the request's limit is
+    // followed all the same, by the same rules (the page ended the transfer
+    // at the limit, and the 302 itself was the answer). The limit is for the
+    // answer it leads to.
+    const QString page = QStringLiteral("&bytes=300000");
+    HttpRequest large = secretRequest(QUrl(redirectTo(s, s.first, "302", QStringLiteral("/echo")) + page));
+    large.maxBytes = 64 * 1024;
+    r = httpRequestSync(large);
+    echo = echoOf(r);
+    CHECK(r.error.isEmpty() && r.status == 200 && echo.value(QLatin1String("port")).toInt() == s.first);
+    CHECK(received(echo, "Authorization"));
+    large.url = QUrl(redirectTo(s, s.first, "302", s.url(s.second, "/echo", "127.0.0.2")) + page);
+    r = httpRequestSync(large);
+    echo = echoOf(r);
+    CHECK(r.error.isEmpty() && r.status == 200 && echo.value(QLatin1String("port")).toInt() == s.second);
+    for (const char *name : secrets)
+        CHECK(!received(echo, name));
+    large.url = QUrl(redirectTo(s, s.first, "302", QStringLiteral("/big?bytes=300000")) + page);
+    r = httpRequestSync(large);
+    CHECK(r.status == 200 && r.body.size() == large.maxBytes + 1);
+
     // the methods and bodies
     HttpRequest post;
     post.method = "POST";

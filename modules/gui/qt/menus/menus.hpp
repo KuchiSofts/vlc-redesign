@@ -71,9 +71,6 @@ public:
     static QMenu* MiscPopupMenu( qt_intf_t *, bool );
 
 
-    /* destructor for parentless Menus (kept in static variables) */
-    static void freeRendererMenu(){ delete rendererMenu; rendererMenu = NULL; }
-
     /* All main Menus */
     static void FileMenu( qt_intf_t *, QMenu * );
 
@@ -104,8 +101,6 @@ public:
     static void PopupMenuControlEntries( QMenu *menu, bool b = true );
 
     static void VolumeEntries( QMenu *current );
-
-    static RendererMenu *rendererMenu;
 };
 
 #endif

@@ -336,8 +336,13 @@ bool usesOwnGuides(const SourceConfig& s)
 }
 
 // A playlist naming this guide (the one of its server, written next to it)
-QByteArray m3uNamingGuide(const QByteArray& m3u, const QString& guideUrl)
+QByteArray m3uNamingGuide(QByteArray m3u, const QString& guideUrl)
 {
+    // (some servers start theirs with a byte-order mark: the header behind it
+    // was not seen, a second one went above it, and the first came out as a
+    // channel)
+    if (m3u.startsWith("\xEF\xBB\xBF"))
+        m3u.remove(0, 3);
     const qsizetype end = m3u.indexOf('\n');
     const QByteArray first = (end < 0 ? m3u : m3u.left(end)).trimmed();
     const QByteArray header = "#EXTM3U url-tvg=\"" + guideUrl.toUtf8() + "\"";
@@ -793,6 +798,7 @@ void Service::loadConfig()
         }
         else
             s.guidesUnread = v.toObject().value(QLatin1String("guidesUnread")).toBool();
+        s.loginGone = s.guidesUnread && v.toObject().value(QLatin1String("loginGone")).toBool();
         m_sources.append(s);
     }
     const QJsonObject options = root.value(QLatin1String("options")).toObject();
@@ -984,13 +990,14 @@ void Service::storeSecrets(QStringList ids, IfRefused ifRefused, bool ask)
                     for (const QString& guide : keptGuides(*s, kept.epg))
                         if (!s->epg.contains(guide))
                             s->epg << guide;
-                    if (s->server == withoutLogin(kept.server))
+                    if (!s->loginGone && s->server == withoutLogin(kept.server))
                         s->server = kept.server;
                     // (a keystore that failed to look says "none" too: the
                     // mark then stays until the new ones are stored)
                     if (answer == Host::Secrets::Read)
                     {
                         s->guidesUnread = false;
+                        s->loginGone = false;
                         s->epgGone.clear();
                     }
                 }
@@ -1040,6 +1047,7 @@ void Service::storeSecrets(QStringList ids, IfRefused ifRefused, bool ask)
             if (there)
             {
                 s->guidesUnread = false;
+                s->loginGone = false;
                 s->epgGone.clear();
             }
             if (there && stored.value(id) != secretsOf(*s))
@@ -1096,6 +1104,8 @@ void Service::saveConfig()
                 o.insert(QLatin1String("keystore"), false);
             if (s.guidesUnread)
                 o.insert(QLatin1String("guidesUnread"), true);
+            if (s.guidesUnread && s.loginGone)
+                o.insert(QLatin1String("loginGone"), true);
             o.insert(QLatin1String("url"), s.url);
             o.insert(QLatin1String("password"), s.password);
             o.insert(QLatin1String("key"), s.key);
@@ -3252,6 +3262,7 @@ QJsonObject Service::request(const QJsonObject& r)
                 }
                 s.olderFile = old->olderFile;
                 s.epgGone = old->epgGone;
+                s.loginGone = old->loginGone;
                 for (const QString& guide : std::as_const(old->epg))
                     if (!s.epg.contains(guide))
                         forgetGuide(s, guide);
@@ -3393,6 +3404,8 @@ QJsonObject Service::request(const QJsonObject& r)
                 SourceConfig forgotten = *s;
                 forgotten.password.clear();
                 forgotten.key.clear();
+                // (a login typed inside the address is a password too)
+                forgotten.server = withoutLogin(forgotten.server);
                 guard.unlock();
                 const bool stored = m_host.storeSecret(id, secretsOf(forgotten)) == Host::Stored::Yes;
                 guard.lock();
@@ -3404,6 +3417,10 @@ QJsonObject Service::request(const QJsonObject& r)
             }
             s->password.clear();
             s->key.clear();
+            s->server = withoutLogin(s->server);
+            // (an entry of the keystore that was never read has that login
+            // still: not taken back from it when it is read)
+            s->loginGone = s->guidesUnread;
             s->enabled = false;
             m_sessions.remove(id);
             saveConfig();
@@ -3924,25 +3941,28 @@ QJsonObject Service::logo(const QJsonObject& r)
     const QString path = m_cacheDir + QStringLiteral("/logos/") + hashOf(url);
     const qint64 age = ageOf(path);
     // a logo that could not be had is asked again an hour later, not at every
-    // row shown (a list scrolled asked the server again and again)
+    // row shown (a list scrolled asked the server again and again). The same
+    // for one kept for more than the month that could not be had again: it
+    // had no such hour, and each row shown waited for its server; the kept
+    // one is shown meanwhile
     const QString missing = path + QStringLiteral(".none");
-    if (age < 0)
-    {
-        const qint64 failed = ageOf(missing);
-        if (failed >= 0 && failed < 3600)
-            return QJsonObject { { QStringLiteral("error"), QStringLiteral("no logo") } };
-    }
-    if (age < 0 || age > 30 * 86400)
+    const qint64 failed = ageOf(missing);
+    const bool held = failed >= 0 && failed < 3600;
+    if (!held && (age < 0 || age > 30 * 86400))
     {
         QString error;
-        if (!m_host.download(url, path, &error, kLogoMaxBytes, kLogoIdleSecs) && age < 0)
+        if (m_host.download(url, path, &error, kLogoMaxBytes, kLogoIdleSecs))
+            QFile::remove(missing);
+        else
         {
             if (!m_quit)
                 writeAll(missing, QByteArray());
-            return QJsonObject { { QStringLiteral("error"), error } };
+            if (age < 0)
+                return QJsonObject { { QStringLiteral("error"), error } };
         }
-        QFile::remove(missing);
     }
+    else if (age < 0)
+        return QJsonObject { { QStringLiteral("error"), QStringLiteral("no logo") } };
     return QJsonObject { { QStringLiteral("path"), path } };
 }
 

@@ -572,6 +572,7 @@ T.Popup {
                 onClicked: requested(Math.max(-10000, value - 50))
             }
             Text {
+                textFormat: Text.PlainText
                 text: qsTr("%1 ms").arg(value)
                 color: VLCStyle.redesign.color(VLCStyle.redesign.textMuted, "#2e2e2e")
                 width: VLCStyle.dp(64, VLCStyle.scale)

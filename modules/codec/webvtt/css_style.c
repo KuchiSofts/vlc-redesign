@@ -27,6 +27,19 @@
 #include "css_parser.h"
 #include "css_style.h"
 
+/* VLC Redesign: a part of rgb() out of range is the nearest one in range.
+ * Shifted as it came, a 300 went into the part beside it, and a number below
+ * zero or past the type has no value once converted (so for the alpha) */
+static uint32_t ColorPart( float val )
+{
+    return val >= 255.f ? 255 : val > 0.f ? (uint32_t)val : 0;
+}
+
+static uint8_t AlphaPart( float val )
+{
+    return val >= 1.f ? STYLE_ALPHA_OPAQUE : val > 0.f ? (uint8_t)(val * STYLE_ALPHA_OPAQUE) : 0;
+}
+
 static void Color( vlc_css_term_t term,
                    uint32_t *color, uint8_t *alpha,
                    uint16_t *feat, int cflag, int aflag )
@@ -41,13 +54,13 @@ static void Color( vlc_css_term_t term,
             if( ( !strcmp( term.psz, "rgb" ) && term.function->i_count == 3 ) ||
                 ( !strcmp( term.psz, "rgba" ) && term.function->i_count == 4 ) )
             {
-                *color = (((uint32_t)term.function->seq[0].term.val) << 16) |
-                         (((uint32_t)term.function->seq[1].term.val) << 8) |
-                          ((uint32_t)term.function->seq[2].term.val);
+                *color = (ColorPart( term.function->seq[0].term.val ) << 16) |
+                         (ColorPart( term.function->seq[1].term.val ) << 8) |
+                          ColorPart( term.function->seq[2].term.val );
                 *feat |= cflag;
                 if( term.psz[3] != 0 ) /* rgba */
                 {
-                    *alpha = term.function->seq[3].term.val * STYLE_ALPHA_OPAQUE;
+                    *alpha = AlphaPart( term.function->seq[3].term.val );
                     *feat |= aflag;
                 }
             }

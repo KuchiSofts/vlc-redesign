@@ -232,7 +232,8 @@ static void FreeCVBuffer(picture_t *picture)
     }
 
     /* The CVPX buffer will be hold by the picture_t. */
-    cvpxpic_attach(picture, buffer->cvpx, _vctx_out, NULL);
+    if (cvpxpic_attach(picture, buffer->cvpx, _vctx_out, NULL) != VLC_SUCCESS)
+        return NULL; /* the picture is released */
 
 #if TARGET_OS_IPHONE
     cvret = CVOpenGLESTextureCacheCreateTextureFromImage(kCFAllocatorDefault,
@@ -482,6 +483,14 @@ static void FreeCVBuffer(picture_t *picture)
         goto error;
     }
 
+    picture_t *first = picture_pool_Wait(pool);
+    if (first == NULL)
+    {
+        picture_pool_Release(pool);
+        glDeleteFramebuffers(BUFFER_COUNT, fbos);
+        goto error;
+    }
+
     if (_currentPicture)
         picture_Release(_currentPicture);
     if (_pool)
@@ -492,7 +501,7 @@ static void FreeCVBuffer(picture_t *picture)
     _pool = pool;
     memcpy(_fbos, fbos, sizeof(_fbos));
 
-    _currentPicture = picture_pool_Wait(_pool);
+    _currentPicture = first;
     struct vlc_cvbuffer *buffer = _currentPicture->p_sys;
     assert(buffer != NULL);
     glBindFramebuffer(GL_FRAMEBUFFER, buffer->fbo);

@@ -29,7 +29,7 @@ Updated as the work moves (last: 2026-12-29, 0.9.20 in progress; 0.9.19 publishe
 - ✅ Updates inside the app (0.9.20): a small update downloads by itself with its progress on the card, a copy in
   Program Files takes small updates with one question from Windows and no installer, an update through the
   installer shows no wizard, and VLC opens again where you were
-- ✅ VideoLAN's master merged up to `738b7cca5e` (2026-12-29)
+- ✅ VideoLAN's master merged up to `9134f234bf` (2026-12-29)
 - ✅ At a faster or slower speed the sound is no longer late (discussion #413)
 - ✅ Linux with Hyprland before 0.57: a black picture in full screen (#404) is Hyprland's, fixed there in 0.57;
   the way round it for older ones is in the guide
@@ -73,8 +73,9 @@ Updated as the work moves (last: 2026-12-29, 0.9.20 in progress; 0.9.19 publishe
   discussion #413): a fix is written and in review
 - 💡 Save the part between A and B as a file without converting it (discussion #414): today **Record** does it
   while the part plays
-- 💡 The app icon on a rounded tile as a choice, for the app grid of GNOME and the Dock of macOS (#442): the cone
-  alone stays the icon, as it was designed
+- ✅ More of the app's icon in the theme editor (0.9.20, #442): the corners, a second color and a frame, and on
+  Linux (`.deb`, `.rpm`) the icon you make in the launcher and the dock; the cone alone stays the default, as it
+  was designed. Next: the Mac's icon in the Finder and the closed Dock
 - 🔨 The same features and options in every app: the desktop, the phone, the tablet and the TVs compared option by
   option, the gaps closed one by one (themes and the start page first), and what a device cannot do written down
 - 📋 macOS: with *Play video inside main window* off, the video's own window opened behind the main one on

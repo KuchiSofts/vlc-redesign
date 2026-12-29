@@ -333,7 +333,42 @@ QVariantMap ThemeEditorController::values(const QString &text, bool dark) const
     if (!theme.tile.shape.isEmpty())
         map.insert(QStringLiteral("logo-shape"), theme.tile.shape);
     map.insert(QStringLiteral("logo-size"), theme.tile.size);
+    map.insert(QStringLiteral("logo-radius"), theme.tile.radius);
+    if (theme.tile.gradient.isValid())
+        map.insert(QStringLiteral("logo-gradient"), hexOf(theme.tile.gradient));
+    map.insert(QStringLiteral("logo-gradient-angle"), theme.tile.angle);
+    if (theme.tile.border.isValid())
+        map.insert(QStringLiteral("logo-border"), hexOf(theme.tile.border));
+    map.insert(QStringLiteral("logo-border-width"), theme.tile.borderWidth);
     return map;
+}
+
+QString ThemeEditorController::iconTile(const QString &text) const
+{
+    // ("rrggbb-" and the tile, or less: no tile)
+    return RedesignPalette::iconLook(RedesignPalette::parse(text)).mid(7);
+}
+
+QString ThemeEditorController::designTile(const QVariantMap &design) const
+{
+    // (through the theme's own text: one reader, with its limits)
+    QString text = QStringLiteral(":root {");
+    static const QPair<const char *, const char *> names[] = {
+        { "logo", "logo" }, { "background", "logo-background" }, { "shape", "logo-shape" }, { "size", "logo-size" },
+        { "radius", "logo-radius" }, { "gradient", "logo-gradient" }, { "angle", "logo-gradient-angle" },
+        { "border", "logo-border" }, { "borderWidth", "logo-border-width" },
+    };
+    for (const auto &name : names)
+    {
+        const QVariant value = design.value(QLatin1String(name.first));
+        if (!value.isValid())
+            continue;
+        // (a value is one word: nothing of it ends the property or the block)
+        QString word = value.toString();
+        word.remove(QRegularExpression(QStringLiteral("[^#0-9A-Za-z.%-]")));
+        text += QStringLiteral(" --%1: %2;").arg(QLatin1String(name.second), word);
+    }
+    return RedesignPalette::iconLook(RedesignPalette::parse(text + QStringLiteral(" }"))).mid(7);
 }
 
 QStringList ThemeEditorController::roleNames() const

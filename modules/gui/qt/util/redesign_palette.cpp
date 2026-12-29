@@ -14,6 +14,8 @@
 
 #include <QByteArray>
 #include <QFile>
+#include <QLinearGradient>
+#include <QPainter>
 #include <QRegularExpression>
 #include <QSet>
 #include <QStringList>
@@ -839,10 +841,48 @@ Theme parse(const QString &text, QList<Issue> *issues)
                     issue(line, Issue::Syntax, value.left(40));
                 continue;
             }
+            const bool isRadius = name == QLatin1String("logo-radius");
+            const bool isAngle = name == QLatin1String("logo-gradient-angle");
+            if (isRadius || isAngle || name == QLatin1String("logo-border-width"))
+            {
+                // (with its unit or without: 30%, 135deg)
+                QString digits = value.toLower();
+                if (digits.endsWith(isAngle ? QLatin1String("deg") : QLatin1String("%")))
+                    digits.chop(isAngle ? 3 : 1);
+                bool number;
+                const int given = digits.trimmed().toInt(&number);
+                const int most = isRadius ? maxLogoRadius : isAngle ? 359 : maxLogoBorder;
+                if (!number || given < 0 || given > most)
+                    issue(line, Issue::Syntax, value.left(40));
+                else if (isRadius)
+                    theme.tile.radius = given;
+                else if (isAngle)
+                    theme.tile.angle = given;
+                else
+                    theme.tile.borderWidth = given;
+                continue;
+            }
+            // (taken back: one color again, the frame in the logo's color)
+            if ((name == QLatin1String("logo-gradient") || name == QLatin1String("logo-border"))
+                && value.compare(QLatin1String("none"), Qt::CaseInsensitive) == 0)
+            {
+                (name == QLatin1String("logo-gradient") ? theme.tile.gradient : theme.tile.border) = QColor();
+                continue;
+            }
             const QColor color = parseColor(value);
             if (!color.isValid())
             {
                 issue(line, Issue::NotAColor, value.left(40));
+                continue;
+            }
+            if (name == QLatin1String("logo-gradient"))
+            {
+                theme.tile.gradient = color;
+                continue;
+            }
+            if (name == QLatin1String("logo-border"))
+            {
+                theme.tile.border = color;
                 continue;
             }
             const bool dark = scheme.isEmpty() || scheme == QLatin1String("dark");
@@ -1123,14 +1163,165 @@ QString withElementProperty(const QString &text, const QString &selector, const 
     return source;
 }
 
-QString iconTile(const Theme &theme)
+QString iconTile(const Theme &theme, const QColor &logo)
 {
     const IconTile &tile = theme.tile;
     if (tile.background.alpha() == 0 || !tile.background.isValid() || tile.shape == QLatin1String("none"))
         return QString();
     const QChar shape = tile.shape.isEmpty() ? QLatin1Char('r') : tile.shape.at(0);
-    return QStringLiteral("%1-%2%3").arg(tile.background.name(QColor::HexRgb).mid(1), QString(shape),
-                                         QString::number(tile.size));
+    const auto hex = [](const QColor &color) { return color.name(QColor::HexRgb).mid(1); };
+    const auto digits = [](int value, int width) {
+        return QStringLiteral("%1").arg(value, width, 10, QLatin1Char('0'));
+    };
+    QString text = hex(tile.background) + QLatin1Char('-') + shape + digits(tile.size, 2);
+    if (shape == QLatin1Char('r') && tile.radius != defaultLogoRadius)
+        text += QStringLiteral("-q") + digits(tile.radius, 2);
+    if (tile.gradient.isValid() && tile.gradient.alpha() != 0 && tile.gradient.rgb() != tile.background.rgb())
+        text += QStringLiteral("-g") + hex(tile.gradient) + digits(tile.angle, 3);
+    if (tile.borderWidth > 0)
+    {
+        const QColor border = tile.border.isValid() && tile.border.alpha() != 0 ? tile.border
+                              : logo.isValid() ? logo : QColor(0xD3, 0x79, 0x18);
+        text += QStringLiteral("-f") + hex(border) + digits(tile.borderWidth, 2);
+    }
+    return text;
+}
+
+bool readTile(const QString &tile, TileLook &look)
+{
+    // (\z: the very end, where $ would also take a line end before it)
+    static const QRegularExpression form(QStringLiteral(
+        "^([0-9a-f]{6})-([crs])([0-9]{2})(?:-q([0-9]{2}))?(?:-g([0-9a-f]{6})([0-9]{3}))?(?:-f([0-9a-f]{6})([0-9]{2}))?\\z"));
+    const QRegularExpressionMatch match = form.match(tile);
+    if (!match.hasMatch())
+        return false;
+    const auto color = [&match](int group) { return QColor(QLatin1Char('#') + match.captured(group)); };
+    TileLook read;
+    read.background = color(1);
+    read.shape = match.captured(2).at(0);
+    read.size = match.captured(3).toInt();
+    if (read.size < minLogoSize || read.size > maxLogoSize)
+        return false;
+    if (!match.captured(4).isEmpty())
+    {
+        read.radius = match.captured(4).toInt();
+        if (read.shape != QLatin1Char('r') || read.radius > maxLogoRadius)
+            return false;
+    }
+    if (!match.captured(5).isEmpty())
+    {
+        read.gradient = color(5);
+        read.angle = match.captured(6).toInt();
+        if (read.angle > 359)
+            return false;
+    }
+    if (!match.captured(7).isEmpty())
+    {
+        read.border = color(7);
+        read.borderWidth = match.captured(8).toInt();
+        if (read.borderWidth < 1 || read.borderWidth > maxLogoBorder)
+            return false;
+    }
+    look = read;
+    return true;
+}
+
+QImage tileImage(const QImage &logo, const QSize &whole, const TileLook &look)
+{
+    QImage image(whole, QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::transparent);
+    QPainter painter(&image);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(Qt::NoPen);
+    const QRectF outer(QPointF(0, 0), QSizeF(whole));
+    const double side = whole.width();
+    const double radius = side * (look.shape == QLatin1Char('c') ? .5
+                                  : look.shape == QLatin1Char('r') ? look.radius / 100. : 0);
+    // (a frame is a pixel at least: thinner, the small sizes lose it)
+    const double frame = look.borderWidth ? qMax(1., side * look.borderWidth / 100.) : 0;
+    if (frame > 0)
+    {
+        painter.setBrush(look.border);
+        painter.drawRoundedRect(outer, radius, radius);
+    }
+    if (look.gradient.isValid())
+    {
+        // (as CSS draws linear-gradient: a line through the middle, as long
+        // as the corners need)
+        const double angle = qDegreesToRadians(double(look.angle));
+        const QPointF way(std::sin(angle), -std::cos(angle));
+        const double length = std::abs(way.x()) * whole.width() + std::abs(way.y()) * whole.height();
+        QLinearGradient gradient(outer.center() - way * length / 2, outer.center() + way * length / 2);
+        gradient.setColorAt(0, look.background);
+        gradient.setColorAt(1, look.gradient);
+        painter.setBrush(gradient);
+    }
+    else
+        painter.setBrush(look.background);
+    const double inner = qMax(0., radius - frame);
+    painter.drawRoundedRect(outer.adjusted(frame, frame, -frame, -frame), inner, inner);
+    if (!logo.isNull())
+        painter.drawImage((whole.width() - logo.width()) / 2, (whole.height() - logo.height()) / 2, logo);
+    painter.end();
+    return image;
+}
+
+QByteArray tileSvg(const QByteArray &logoSvg, const QString &look)
+{
+    static const QRegularExpression hex(QStringLiteral("^[0-9a-f]{6}\\z"));
+    TileLook tile;
+    const bool tiled = look.size() > 7 && look.at(6) == QLatin1Char('-') && readTile(look.mid(7), tile);
+    if (!hex.match(look.left(6)).hasMatch() || (look.size() != 6 && !tiled))
+        return QByteArray();
+    QByteArray logo = logoSvg;
+    logo.replace("#D37918", QByteArray("#").append(look.left(6).toLatin1()));
+    if (!tiled)
+        return logo;
+    // the logo's own drawing goes inside as it is: what is between its
+    // <svg ...> and </svg>, in the units of its view box
+    static const QRegularExpression box(QStringLiteral(
+        "viewBox=\"\\s*([-0-9.]+)[\\s,]+([-0-9.]+)[\\s,]+([0-9.]+)[\\s,]+([0-9.]+)\\s*\""));
+    const qsizetype open = logo.indexOf("<svg"), inside = open < 0 ? -1 : logo.indexOf('>', open);
+    // (its last </svg>, looked for forwards: QByteArray::lastIndexOf of
+    // Qt 6.4 reads outside a text that is shorter than what it looks for)
+    qsizetype close = -1;
+    for (qsizetype next = inside; next >= 0 && (next = logo.indexOf("</svg>", next + 1)) >= 0;)
+        close = next;
+    if (inside < 0 || close < inside)
+        return QByteArray();
+    const QString root = QString::fromUtf8(logo.mid(open, inside - open));
+    const QRegularExpressionMatch view = box.match(root);
+    const double wide = view.captured(3).toDouble(), high = view.captured(4).toDouble();
+    if (!view.hasMatch() || wide <= 0 || high <= 0)
+        return QByteArray();
+    const auto n = [](double value) { return QByteArray::number(qRound(value * 1000) / 1000.); };
+    const auto color = [](const QColor &c) { return c.name(QColor::HexRgb).toLatin1(); };
+    const double percent = logoPercent(tile), margin = (100 - percent) / 2.;
+    const double radius = tile.shape == QLatin1Char('c') ? 50 : tile.shape == QLatin1Char('r') ? tile.radius : 0;
+    const double frame = tile.borderWidth;
+    QByteArray svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\""
+                     " viewBox=\"0 0 100 100\">\n";
+    if (tile.gradient.isValid())
+    {
+        // (the line of tileImage, in these units)
+        const double angle = qDegreesToRadians(double(tile.angle));
+        const double x = std::sin(angle), y = -std::cos(angle), half = (std::abs(x) + std::abs(y)) * 50;
+        svg += "<defs><linearGradient id=\"background\" gradientUnits=\"userSpaceOnUse\" x1=\"" + n(50 - x * half)
+               + "\" y1=\"" + n(50 - y * half) + "\" x2=\"" + n(50 + x * half) + "\" y2=\"" + n(50 + y * half)
+               + "\"><stop offset=\"0\" stop-color=\"" + color(tile.background) + "\"/><stop offset=\"1\" stop-color=\""
+               + color(tile.gradient) + "\"/></linearGradient></defs>\n";
+    }
+    if (frame > 0)
+        svg += "<rect width=\"100\" height=\"100\" rx=\"" + n(radius) + "\" fill=\"" + color(tile.border) + "\"/>\n";
+    svg += "<rect x=\"" + n(frame) + "\" y=\"" + n(frame) + "\" width=\"" + n(100 - 2 * frame) + "\" height=\""
+           + n(100 - 2 * frame) + "\" rx=\"" + n(qMax(0., radius - frame)) + "\" fill=\""
+           + (tile.gradient.isValid() ? QByteArray("url(#background)") : color(tile.background)) + "\"/>\n";
+    const double kx = percent / wide, ky = percent / high;
+    svg += "<g transform=\"translate(" + n(margin - view.captured(1).toDouble() * kx) + ' '
+           + n(margin - view.captured(2).toDouble() * ky) + ") scale(" + n(kx) + ' ' + n(ky) + ")\""
+           + (root.contains(QLatin1String("fill=\"none\"")) ? QByteArray(" fill=\"none\"") : QByteArray()) + '>'
+           + logo.mid(inside + 1, close - inside - 1) + "</g>\n</svg>\n";
+    return svg;
 }
 
 QString iconLook(const Theme &theme)
@@ -1138,9 +1329,9 @@ QString iconLook(const Theme &theme)
     // (one icon for both schemes: the dark one's logo, the design's own)
     QColor logo = theme.dark.logo.isValid() ? theme.dark.logo : theme.light.logo;
     const QColor design(0xD3, 0x79, 0x18);
-    const QString tile = iconTile(theme);
     if (!logo.isValid())
         logo = design;
+    const QString tile = iconTile(theme, logo);
     if (tile.isEmpty() && logo.rgb() == design.rgb())
         return QString();
     const QString color = logo.name(QColor::HexRgb).mid(1);

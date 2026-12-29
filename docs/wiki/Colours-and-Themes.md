@@ -96,7 +96,7 @@ drawn in:
 |---|---|
 | Themes | 17 themes come with VLC (Midnight, Indigo, Neon, Paper…). Click one to start from it. |
 | Colors | Background, Panels, Hover, Fields, Lines, the texts, the accent and the logo, each with a colour picker and its hex value. The shades between them follow by themselves, and a badge tells when a text is hard to read on its background. |
-| Logo | The icon of the app: eight designs to start from, a background behind the logo with its colour, its shape (circle, rounded, square or none) and the size of the logo in it, shown at four sizes. New in 0.9.19. |
+| Logo | The icon of the app: twelve designs to start from, a background behind the logo with its colour, its shape (circle, rounded, square or none) and the size of the logo in it, shown at four sizes. New in 0.9.19. From 0.9.20 also **Radius** (the corners of the rounded shape), **Gradient** (a second colour the background runs to, with **Rotate** for its direction) and a frame (**Outline thickness**, and **Outline color**: the logo's colour until you choose one). The four sizes are drawn by the code that draws the real icon, so they show what you get. [Where the icon shows](#where-the-icon-you-make-shows) depends on the system. |
 | Pick | Click the pick button, then any element of VLC. Its properties open in the editor: colour, size, corners, opacity, font, its icon. *This element* changes that one element, *All alike* every element of its kind. |
 | Code | The theme is CSS, shown under the visual side and changed with it. Type in it and VLC follows. It completes element names, their properties and values, and the elements of the rule under the pointer light up in VLC, as in a browser's inspector. A line it cannot read is listed under the code, and the rest of the theme still applies. |
 
@@ -126,11 +126,26 @@ SideNavigationDelegate:hover Label { color: #ffffff; }       /* a row's label, t
 | `--background`, `--surface`, `--surface-hover`, `--field`, `--border`, `--text`, `--text-secondary`, `--text-muted`, `--text-disabled`, `--accent` | The colours of the interface, by what they are for. |
 | `--logo: #6366f1;` | The colour of the logo (new in 0.9.18): in the window, on the taskbar and in the tray, and from 0.9.20 on every logo in the app (Welcome, About, Media information, the video window of its own). On Windows also on the shortcuts and on the files VLC Redesign opens, with the small icon on a video's thumbnail from 0.9.20; an update keeps it. A theme without it keeps the orange one. If VLC Redesign is installed for everyone, Windows asks for an administrator to change the shared shortcuts. `vlc.exe` itself, in its folder, stays orange. |
 | `--logo-background: #191919;` `--logo-shape: rounded;` `--logo-size: 76%;` | The icon of the app, in the same places as the colour of the logo: a background behind it, `circle`, `rounded`, `square` or `none`, and the size of the logo in it, 40% to 85% (new in 0.9.19). The logo inside VLC's window has it too. |
+| `--logo-radius: 30%;` `--logo-gradient: #8a4fd0;` `--logo-gradient-angle: 135deg;` `--logo-border: #d37918;` `--logo-border-width: 4%;` | More of the icon (new in 0.9.20). The corners of the `rounded` shape, 0% to 50% of the side (22% when left out). A second colour the background runs to, and its direction in degrees as CSS counts them (180, downwards, when left out); `none` takes it away. A frame, 1% to 12% of the side (0%: none), in the logo's colour unless `--logo-border` names one. The logo stays inside the frame: with a frame, its size stops at 94% less twice the frame's width (70% under the widest frame). A theme made in 0.9.19 looks as it did. |
 | `--design-191919: #20232a;` | One single colour of the design, by its hex. |
 | `--glass: on;` | The side bar translucent. |
 | `Type { property: value; }` | A rule for the elements of that type. `A B`: a B inside an A. `A > B`: directly inside. `#name`: by its name. `:nth(2)`: the second of its type there (a list's rows are not counted). `:index(0)`: a row of a list. |
 | `Type:hover { property: value; }` | The rule holds while the element is in that state: `:hover` (the pointer on it), `:pressed`, `:focus` (it has the keyboard), `:checked`, `:selected` (a chosen row), `:disabled`. The state is read on the element it is written on, which must be one that reacts (a button, a row, a field). A rule with a state goes before one without. It cannot move an element (`x`, `y`: a list places its rows itself); and a value that ends its own state (a hover that makes the element smaller than the pointer's place) is let go until the state ends, so nothing flickers. |
 | Values | A number (`12`, `12px`, `90%`), `true` or `false`, a colour, a font's name, and for an icon `source: icon(play);` or a small PNG written in the theme. |
+
+### Where the icon you make shows
+
+The icon of a theme is drawn the same on every system. Which places show it differs, because each system keeps
+the icon of an app somewhere else.
+
+| System | VLC's own window | The system's own places |
+|---|---|---|
+| Windows (x64 and ARM64) | Title bar, taskbar, tray, every logo in the app | Shortcuts, the taskbar pin and the files VLC Redesign opens. For shortcuts shared by all users Windows asks for an administrator. |
+| Linux, installed from the `.deb` or the `.rpm` | Every logo in the app, the tray, and the window's icon where the desktop shows one | The launcher, the dock and the list of applications (new in 0.9.20). The icon is written to your own icon folder, `~/.local/share/icons/hicolor`, under the app's name, and taken away again when the theme goes back to the designer's icon. An icon of that name you put there yourself is left alone. The desktop shows it when it reads its icons again, at the latest after you sign in again. Removing the package while a look of yours is set leaves these files: go back to the designer's icon first, or delete the files named `org.kuchisofts.VLCRedesign` in that folder. |
+| Linux, AppImage | The same | Not changed. An AppImage has no entry of its own in the list of applications, and an entry made by another tool has that tool's icon. |
+| Linux, Flatpak | The same | Not changed. Flatpak shows the icon the package came with, and keeps the app out of your icon folder. |
+| macOS | Every logo in the app, and the Dock while VLC runs | The Finder, Launchpad and the Dock while VLC is closed keep the designer's icon: there the icon is a file inside the app, which a running app does not rewrite. |
+| Android and the Samsung TV app | They have no theme editor | The icon is part of the installed package. |
 
 ### Sharing a theme
 

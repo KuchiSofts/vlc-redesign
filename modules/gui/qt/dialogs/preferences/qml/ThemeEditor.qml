@@ -406,7 +406,9 @@ Window {
                 const properties = isRoot
                     ? ["accent", "logo"].concat(controller.roleNames()).map(role => ({ name: "--" + role, value: String(roleColor(role)) }))
                         .concat([{ name: "--logo-background", value: "#191919" }, { name: "--logo-shape", value: "rounded" },
-                                 { name: "--logo-size", value: "76%" }])
+                                 { name: "--logo-size", value: "76%" }, { name: "--logo-radius", value: "22%" },
+                                 { name: "--logo-gradient", value: "none" }, { name: "--logo-gradient-angle", value: "180deg" },
+                                 { name: "--logo-border", value: "none" }, { name: "--logo-border-width", value: "0%" }])
                         .concat([{ name: "--glass", value: "on" }, { name: "--design-", value: "" }])
                     : (styler ? styler.propertiesOf(context.selector) : [])
                 list = properties.filter(entry => entry.name.toLowerCase().includes(word))
@@ -471,6 +473,11 @@ Window {
             setIconLogo(value)
             return
         }
+        // (the icon's: one for both schemes)
+        if (role === "logo-gradient" || role === "logo-border") {
+            setIconPart(role, value)
+            return
+        }
         if (role !== "accent" && role !== "logo") {
             setText(controller.withProperty(text, role, value, scheme))
             return
@@ -485,6 +492,23 @@ Window {
     readonly property var logoShapes: ["none", "circle", "rounded", "square"]
     readonly property string logoShape: values["logo-background"] === undefined || iconBackground.a === 0 ? "none" : values["logo-shape"] ?? "rounded"
     readonly property int logoSize: values["logo-size"] ?? 76
+    readonly property int logoRadius: values["logo-radius"] ?? 22
+    readonly property int logoAngle: values["logo-gradient-angle"] ?? 180
+    readonly property int logoBorderWidth: values["logo-border-width"] ?? 0
+    // what is behind the logo as the icon is drawn (RedesignPalette::iconTile:
+    // "-g" in it is a second color, which one color twice is not)
+    readonly property string iconTile: controller.iconTile(text)
+    readonly property bool logoGradient: iconTile.includes("-g")
+    function setIconPart(property, value) {
+        setText(controller.withProperty(text, property, value, ""))
+    }
+    // a second color to start from: the background's own, towards black, or
+    // towards white where it is dark
+    function iconShade(color) {
+        const from = Qt.color(color)
+        const to = luminance(from) > 0.1 ? 0 : 1, by = to ? 0.3 : 0.45
+        return hexOf(Qt.rgba(from.r + (to - from.r) * by, from.g + (to - from.g) * by, from.b + (to - from.b) * by, 1))
+    }
     function setLogo(background, shape, size) {
         let theme = controller.withProperty(text, "logo-background", background, "")
         theme = controller.withProperty(theme, "logo-shape", shape, "")
@@ -502,7 +526,18 @@ Window {
         setText(theme)
     }
     function setLogoDesign(design) {
-        setLogo(design.background, design.shape, 76)
+        let theme = controller.withProperty(text, "logo-background", design.background, "")
+        theme = controller.withProperty(theme, "logo-shape", design.shape, "")
+        theme = controller.withProperty(theme, "logo-size", (design.size ?? 76) + "%", "")
+        // (a part the design leaves out: the usual one again, where the theme names it)
+        for (const [property, value, unit, usual] of [["logo-radius", design.radius, "%", 22],
+                                                      ["logo-gradient", design.gradient, "", "none"],
+                                                      ["logo-gradient-angle", design.angle, "deg", 180],
+                                                      ["logo-border", design.border, "", "none"],
+                                                      ["logo-border-width", design.borderWidth, "%", 0]])
+            if (value !== undefined || new RegExp("--" + property + "\\s*:", "i").test(theme))
+                theme = controller.withProperty(theme, property, (value ?? usual) + unit, "")
+        setText(theme)
         setIconLogo(design.logo)
     }
     readonly property var logoDesigns: [
@@ -513,28 +548,82 @@ Window {
         { logo: "#ffffff", background: "#4f6bd8", shape: "rounded" },
         { logo: "#ffffff", background: "#8a4fd0", shape: "circle" },
         { logo: "#191919", background: "#f2c230", shape: "rounded" },
-        { logo: "#4fe0a0", background: "#10231a", shape: "circle" }
+        { logo: "#4fe0a0", background: "#10231a", shape: "circle" },
+        // (with a second color, a frame, other corners)
+        { logo: "#ffffff", background: "#f2994a", shape: "rounded", gradient: "#c9461a" },
+        { logo: "#ffffff", background: "#5b7cfa", shape: "rounded", radius: 34, gradient: "#8a4fd0", angle: 135 },
+        { logo: "#d37918", background: "#191919", shape: "circle", borderWidth: 4 },
+        { logo: "#ffffff", background: "#191919", shape: "rounded", radius: 12, border: "#ffffff", borderWidth: 5 }
     ]
-    // the icon as Windows and the window show it (ImageHelper::loadLogoIcon)
-    component AppIcon: Item {
-        id: appIcon
+    // the icon as Windows and the window show it: drawn by the one who draws
+    // those (ImageHelper::logoOnTile), with what is behind the logo as
+    // ThemeEditorController gives it
+    component AppIcon: Image {
         property color logo
-        property color background
-        property string shape
-        property int logoSize: 76
+        property string tile
         height: width
-        Rectangle {
-            anchors.fill: parent
-            visible: appIcon.shape !== "none"
-            color: Qt.rgba(appIcon.background.r, appIcon.background.g, appIcon.background.b, 1)
-            radius: appIcon.shape === "circle" ? width / 2 : appIcon.shape === "rounded" ? width * 0.22 : 0
+        sourceSize: Qt.size(width, height)
+        // (the picture before stays until the next one is drawn: a slider
+        // names a new one at every step)
+        retainWhileLoading: true
+        source: SVGColorImage.colorize("qrc:///redesign/logo.svg").any({ "#D37918": logo }).tile(tile).uri()
+    }
+    // a number of the icon: its name and a slider (the names in one column)
+    FontMetrics {
+        id: iconLabelMetrics
+        font.family: VLCStyle.redesign.fontFamily
+        font.pixelSize: root.px(13)
+    }
+    readonly property real iconLabelWidth: Math.ceil(Math.max(
+        ...[qsTr("Size"), qsTr("Radius"), qsTr("Rotate"), qsTr("Outline thickness")].map(name => iconLabelMetrics.advanceWidth(name))))
+    component IconSlider: Item {
+        id: iconSlider
+        property alias name: iconSliderLabel.text
+        property alias from: iconSliderControl.from
+        property alias to: iconSliderControl.to
+        property int shown
+        // (the number beside the slider, written as the theme's text has it)
+        property string unit: "%"
+        signal moved(int value)
+        width: parent?.width ?? 0
+        height: root.px(24)
+        Text {
+            id: iconSliderLabel
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.max(implicitWidth, root.iconLabelWidth)
+            color: root.c("#eaeaea")
+            font.family: VLCStyle.redesign.fontFamily
+            font.pixelSize: root.px(13)
         }
-        Image {
-            anchors.centerIn: parent
-            width: appIcon.shape === "none" ? parent.width : parent.width * appIcon.logoSize / 100
-            height: width
-            sourceSize: Qt.size(width, height)
-            source: SVGColorImage.colorize("qrc:///redesign/logo.svg").any({ "#D37918": appIcon.logo }).uri()
+        SettingsSlider {
+            id: iconSliderControl
+            anchors.left: iconSliderLabel.right
+            anchors.leftMargin: root.px(12)
+            anchors.right: iconSliderValue.left
+            anchors.rightMargin: root.px(8)
+            anchors.verticalCenter: parent.verticalCenter
+            stepSize: 1
+            Accessible.name: iconSliderLabel.text
+            Binding on value {
+                value: iconSlider.shown
+                when: !iconSliderControl.pressed
+                restoreMode: Binding.RestoreNone
+            }
+            onMoved: iconSlider.moved(Math.round(value))
+        }
+        Text {
+            id: iconSliderValue
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            // (as wide as the widest of them, "359°": the sliders end in one line)
+            width: root.px(34)
+            horizontalAlignment: Text.AlignRight
+            textFormat: Text.PlainText
+            text: Math.round(iconSliderControl.value) + iconSlider.unit
+            color: root.c("#969696")
+            font.family: MainCtx.redesignMonoFontFamily
+            font.pixelSize: root.px(11)
         }
     }
 
@@ -650,7 +739,9 @@ Window {
         "accent": qsTr("Accent color"),
         "logo": qsTr("Logo"),
         "icon-logo": qsTr("Logo"),
-        "logo-background": qsTr("Background")
+        "logo-background": qsTr("Background"),
+        "logo-gradient": qsTr("Gradient"),
+        "logo-border": qsTr("Outline color")
     })
     // the contrast a text needs on the background (AA: 4.5 for text, 3 for
     // what is less read)
@@ -1678,9 +1769,7 @@ Window {
                             anchors.bottom: parent?.bottom
                             width: root.px(modelData)
                             logo: root.iconLogo
-                            background: root.iconBackground
-                            shape: root.logoShape
-                            logoSize: root.logoSize
+                            tile: root.iconTile
                         }
                     }
                 }
@@ -1708,8 +1797,7 @@ Window {
                                     anchors.centerIn: parent
                                     width: root.px(28)
                                     logo: designChip.modelData.logo
-                                    background: designChip.modelData.background
-                                    shape: designChip.modelData.shape
+                                    tile: controller.designTile(designChip.modelData)
                                 }
                             }
                         }
@@ -1768,35 +1856,82 @@ Window {
                         }
                     }
                 }
+                // (the rest is of what is behind the logo: none, none of it)
+                IconSlider {
+                    visible: root.logoShape !== "none"
+                    name: qsTr("Size")
+                    from: 40
+                    to: 85
+                    shown: root.logoSize
+                    onMoved: (value) => root.setLogo(root.roleColor("logo-background"), root.logoShape, value)
+                }
+                IconSlider {
+                    visible: root.logoShape === "rounded"
+                    name: qsTr("Radius")
+                    from: 0
+                    to: 50
+                    shown: root.logoRadius
+                    onMoved: (value) => root.setIconPart("logo-radius", value + "%")
+                }
+                // a second color the background runs to, and where to
                 Item {
                     width: parent.width
-                    height: root.px(24)
+                    height: gradientToggle.height
                     visible: root.logoShape !== "none"
                     Text {
-                        id: logoSizeLabel
+                        id: gradientLabel
                         anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
-                        text: qsTr("Size")
+                        text: qsTr("Gradient")
                         color: root.c("#eaeaea")
                         font.family: VLCStyle.redesign.fontFamily
                         font.pixelSize: root.px(13)
                     }
-                    SettingsSlider {
-                        id: logoSizeSlider
-                        anchors.left: logoSizeLabel.right
-                        anchors.leftMargin: root.px(12)
+                    ActionButton {
+                        anchors.right: gradientToggle.left
+                        anchors.rightMargin: root.px(8)
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: root.logoGradient
+                        text: qsTr("Color")
+                        onClicked: {
+                            picker.role = "logo-gradient"
+                            picker.openWith(root.qtColor(root.values["logo-gradient"]))
+                        }
+                    }
+                    SettingsToggle {
+                        id: gradientToggle
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        from: 40
-                        to: 85
-                        stepSize: 1
-                        Accessible.name: logoSizeLabel.text
-                        Binding on value {
-                            value: root.logoSize
-                            when: !logoSizeSlider.pressed
-                            restoreMode: Binding.RestoreNone
-                        }
-                        onMoved: root.setLogo(root.roleColor("logo-background"), root.logoShape, Math.round(value))
+                        on: root.logoGradient
+                        Accessible.name: gradientLabel.text
+                        onSwitched: (on) => root.setIconPart("logo-gradient", on ? root.iconShade(root.iconBackground) : "none")
+                    }
+                }
+                IconSlider {
+                    visible: root.logoShape !== "none" && root.logoGradient
+                    name: qsTr("Rotate")
+                    unit: "\u00b0"
+                    from: 0
+                    to: 359
+                    shown: root.logoAngle
+                    onMoved: (value) => root.setIconPart("logo-gradient-angle", value + "deg")
+                }
+                // a frame: as thick as asked (0: none), in the logo's color
+                // until it is given one
+                IconSlider {
+                    visible: root.logoShape !== "none"
+                    name: qsTr("Outline thickness")
+                    from: 0
+                    to: 12
+                    shown: root.logoBorderWidth
+                    onMoved: (value) => root.setIconPart("logo-border-width", value + "%")
+                }
+                ActionButton {
+                    visible: root.logoShape !== "none" && root.logoBorderWidth > 0
+                    text: qsTr("Outline color")
+                    onClicked: {
+                        picker.role = "logo-border"
+                        picker.openWith(root.qtColor(root.values["logo-border"] ?? root.hexOf(root.iconLogo)))
                     }
                 }
 

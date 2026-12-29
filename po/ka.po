@@ -20428,7 +20428,7 @@ msgstr ""
 #: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:288
 #: modules/video_filter/gradfun.c:48
 msgid "Radius"
-msgstr ""
+msgstr "რადიუსი"
 
 #: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:289
 #, fuzzy

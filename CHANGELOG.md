@@ -5,7 +5,7 @@ Changes of **VLC Redesign**, an unofficial VLC 4 build with the interface design
 For changes to VLC itself, see [NEWS](NEWS).
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each section groups changes by
-what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `738b7cca5e` (2026-12-29; its audio channel series of 2026-12-19 is held back, see 0.9.13, and its Explorer verb series of 2026-12-21, up to `2559a4607f`, see 0.9.20).
+what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `9134f234bf` (2026-12-29; its audio channel series of 2026-12-19 is held back, see 0.9.13, and its Explorer verb series of 2026-12-21, up to `2559a4607f`, see 0.9.20).
 
 **Contents:** [Unreleased](#unreleased) · [0.9.19](#0919--2026-12-25) · [0.9.18](#0918--2026-12-24) · [0.9.17](#0917--2026-12-23) · [0.9.16](#0916--2026-12-23) · [0.9.15](#0915--2026-12-21) · [0.9.14](#0914--2026-12-20) · [0.9.13](#0913--2026-12-19) · [0.9.12](#0912--2026-12-19) · [0.9.11](#0911--2026-12-18) · [0.9.10](#0910--2026-12-18) · [0.9.9](#099--2026-12-17) · [0.9.8](#098--2026-12-14) · [0.9.7](#097--2026-12-11) · [0.9.6](#096--2026-12-10) · [0.9.5](#095--2026-12-07) · [0.9.4](#094--2026-12-02) · [0.9.3](#093--2026-11-30) · [0.9.2](#092--2026-11-30) · [0.9.1](#091--2026-11-29) · [0.9.0](#090--2026-11-28) · [0.8.9](#089--2026-11-27) · [0.8.8](#088--2026-11-26) · [0.8.7](#087--2026-11-26) · [0.8.6](#086--2026-11-26) · [0.8.5](#085--2026-11-26) · [0.8.4](#084--2026-11-26) · [0.8.3](#083--2026-11-25) · [0.8.2](#082--2026-11-23) · [0.8.1](#081--2026-11-23) · [0.8.0](#080--2026-11-23) · [0.7.8](#078--2026-11-22) · [0.7.7](#077--2026-11-22) · [0.7.6](#076--2026-11-22) · [0.7.5](#075--2026-11-18) · [0.7.4](#074--2026-11-17) · [0.7.3](#073--2026-11-17) · [0.7.2](#072--2026-11-16) · [0.7.1](#071--2026-11-16) · [0.7.0](#070--2026-11-16) · [0.6.9](#069--2026-11-15) · [0.6.8](#068--2026-11-15) · [0.6.7](#067--2026-11-15) · [0.6.6](#066--2026-11-14) · [0.6.5](#065--2026-11-14) · [0.6.4](#064--2026-11-14) · [0.6.3](#063--2026-11-13) · [0.6.2](#062--2026-11-12) · [0.6.1](#061--2026-11-12) · [0.6.0](#060--2026-11-11) · [0.5.8](#058--2026-11-08) · [0.5.7](#057--2026-11-08) · [0.5.6](#056--2026-11-07) · [0.5.5](#055--2026-11-07) · [0.5.4](#054--2026-11-06) · [0.5.3](#053--2026-11-06) · [0.5.2](#052--2026-11-02) · [0.5.1](#051--2026-11-01) · [0.5.0](#050--2026-10-31) · [0.4.1](#041--2026-10-30) · [0.4.0](#040--2026-10-30) · [0.3.1](#031--2026-10-25) · [0.3.0](#030--2026-10-25) · [0.2.6](#026--2026-10-22) · [0.2.5](#025--2026-10-22) · [0.2.4](#024--2026-10-22) · [0.2.3](#023--2026-10-20) · [0.2.2](#022--2026-10-20) · [0.2.1](#021--2026-10-20) · [0.2.0](#020--2026-10-20) · [0.1.0](#010--2026-10-20) · [M3](#m3--dialogs-settings-and-playback-tools--2026-10-13) ·
 [M2](#m2--library-playlists-and-subtitles--2026-10-13) · [M1](#m1--first-native-shell-and-player--2026-10-12) ·
@@ -23,6 +23,15 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   brings the window back as it was. The key can be changed in Settings › Shortcuts.
 - **The start page can be a folder or a playlist you pinned** (#415, asked for by @georgp85): Settings › General ›
   Start page lists what is pinned to the sidebar after its pages. Unpinned later, the start page is Home again.
+- **More of the app's icon is yours** (#442, from an idea of @xmha97): the Logo part of the theme editor gains
+  **Radius** for the corners of the rounded shape, **Gradient** for a second color the background runs to, with
+  **Rotate** for its direction, and a frame around the icon (**Outline thickness** and **Outline color**). Four
+  more designs to start from. The sizes the editor shows are drawn by the code that draws the real icon. The
+  designer's icon stays the default, and a theme made in 0.9.19 looks as it did.
+- **On Linux the icon you make shows in the launcher and the dock** (the `.deb` and the `.rpm`): VLC Redesign
+  writes it to your own icon folder and takes it away when the theme goes back to the designer's icon. The
+  AppImage and the Flatpak keep the icon of their package.
+  [Where the icon shows on each system](https://github.com/KuchiSofts/vlc-redesign/wiki/Colours-and-Themes#where-the-icon-you-make-shows).
 
 ### Changed
 
@@ -214,6 +223,12 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Technical
 
+- The look of the icon (#442) is one short text, such as `ffffff-6366f1-r76-q30-g8a4fd0135-fd3791804`, with a
+  strict reader in the app (Qt) and one in the Windows helper (C), and a drawing in each. The `theme-logo` test
+  holds each pair together: 324 looks must read the same, number for number, and 13 looks at 6 sizes must draw
+  alike (mean difference 1.95 of 255). On Linux the icon files end with a line that says VLC Redesign wrote
+  them, so an icon of that name you put there yourself is never touched. No new text to translate: "Radius" was
+  empty in 17 of the 72 languages of VideoLAN's catalogue and is filled in.
 - The reports #423 to #429 came from [@Adolanium](https://github.com/Adolanium) with patches. Each was read for
   safety, then written again here with its own test: the keystore module's test with lines that do not read, the
   new `test_src_input_name_from_uri` (29 names, run by the Linux build), the Live TV service's Sign Out and
@@ -388,7 +403,9 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   when its preparser cannot be, 20-bit and 12-bit RTP audio has its surround channels in order, and the
   build declares the helper process only where its program is built. With it here: after a cancelled or
   failed request the helper is started again outside the pool's lock, and a closing pool kills a helper
-  that started late, with a test.
+  that started late, with a test. Then `9134f234bf` (1 more, read first, no conflict): three patches for the
+  libssh2 library, for RSA keys in the OpenSSH format where it is built with libgcrypt, with two fixes on its
+  error paths. A package has them once the prebuilt libraries it is built with do.
 - VideoLAN's Explorer verb series (`e1e59f4e20`, `2c4692f45f`, `2559a4607f`: files chosen in Explorer go to one
   `vlc.exe -Embedding` through a COM server that the installer registers) is recorded as merged and **held
   back**: `bin/winvlc.c`, the two build files beside it and the installer's files stay as they were. It changes

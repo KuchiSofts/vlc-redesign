@@ -117,6 +117,14 @@
 #ifdef Q_OS_MACOS
 #include "mac_integration.hpp"
 #endif
+#if defined(Q_OS_UNIX) && !defined(Q_OS_DARWIN) && !defined(Q_OS_ANDROID)
+// (the look of the logo in the icon folders of a desktop)
+#include <QBuffer>
+#include <QSaveFile>
+#include <QStandardPaths>
+#include <utility>
+#include <utime.h>
+#endif
 
 #include <QDesktopServices>
 #include <QDir>
@@ -3000,7 +3008,10 @@ void MainCtx::restorePalette()
 static bool updateSystemLogoIcons(const QString &wanted, bool asked, bool again)
 {
     const QString dir = QDir::toNativeSeparators(QCoreApplication::applicationDirPath());
-    wchar_t kept[32] = L"";
+    // (a look is 42 characters at the most, extras/juxtopposed/updater/
+    // logo-look.h: one that does not fit reads as none, and the helper would
+    // be started at every start)
+    wchar_t kept[64] = L"";
     DWORD size = sizeof(kept);
     if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\VLC Redesign\\Logo", qUtf16Printable(dir), RRF_RT_REG_SZ,
                      nullptr, kept, &size) != ERROR_SUCCESS)
@@ -3110,6 +3121,109 @@ static void shareLogoIcon(qt_intf_t *intf, const QString &look)
 }
 #endif
 
+#if defined(Q_OS_UNIX) && !defined(Q_OS_DARWIN) && !defined(Q_OS_ANDROID)
+// The launcher, the dock and the list of applications of a desktop draw the
+// icon the package's desktop entry names (Icon=<id>: extras/juxtopposed/
+// linux-packages.sh), which they look up in the icon folders: the user's own
+// before the system's. The look goes there under that name, in the sizes the
+// package has and as a vector, and is taken away again with the look.
+//  - only from the installed package's own copy (a .deb or an .rpm, which
+//    has the package-kind file beside its folders) and beside its desktop
+//    entry: a copy run from a folder has no entry, and one of that name can
+//    be another copy's, as the Flatpak's is on the host; inside Flatpak the
+//    user's folder is the sandbox's own, which no desktop reads;
+//  - never over a file of that name this did not write: the vector says at
+//    its end which look it was written for, and without that line the files
+//    are somebody's own. (Said by the file and not by the settings: settings
+//    taken away would leave the files as somebody's own for good.)
+static void writeDesktopLogoIcons(const QString &look)
+{
+    const QString id = QStringLiteral(VLC_REDESIGN_FLATPAK_ID);
+    const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    if (data.isEmpty() || qEnvironmentVariableIsSet("FLATPAK_ID") || qEnvironmentVariableIsSet("SNAP"))
+        return;
+    if (!QFile::exists(QCoreApplication::applicationDirPath() + QStringLiteral("/../package-kind")))
+        return;
+    const QString theme = data + QStringLiteral("/icons/hicolor");
+    QStringList files{ theme + QStringLiteral("/scalable/apps/") + id + QStringLiteral(".svg") };
+    static const int sides[] = { 16, 22, 24, 32, 48, 64, 128, 256, 512 };
+    for (const int side : sides)
+        // (in one call: one after the other would fill a "%2" of the folder's own name)
+        files << QStringLiteral("%1/%2x%2/apps/%3.png").arg(theme, QString::number(side), id);
+    const bool entry = !QStandardPaths::locate(QStandardPaths::ApplicationsLocation,
+                                               id + QStringLiteral(".desktop")).isEmpty();
+    const QString wanted = entry ? look : QString();
+    const QByteArray mark = "<!-- VLC Redesign wrote this icon for the look ";
+    QString written;
+    bool ours = false, all = true, any = false;
+    {
+        QFile vector(files.first());
+        const QByteArray text = vector.open(QIODevice::ReadOnly) ? vector.read(1 << 20) : QByteArray();
+        // (from the start: QByteArray::lastIndexOf of Qt 6.4 reads outside a
+        // text that is shorter than what it looks for)
+        const qsizetype at = text.indexOf(mark), end = at < 0 ? -1 : text.indexOf(" -->", at);
+        ours = at >= 0 && end > at;
+        if (ours)
+            written = QString::fromLatin1(text.mid(at + mark.size(), end - at - mark.size()));
+    }
+    for (const QString &file : std::as_const(files))
+    {
+        const bool there = QFile::exists(file);
+        all = all && there;
+        any = any || there;
+    }
+    if (any && !ours)
+        return; // (somebody's own icon)
+    if (wanted.isEmpty() ? !any : (wanted == written && all))
+        return;
+    // (the vector is what says the files are this one's, so it goes last and
+    // comes first: a run that stops half-way leaves a set the next start
+    // knows as its own and finishes)
+    if (wanted.isEmpty())
+        for (qsizetype i = files.size() - 1; i >= 0; --i)
+        {
+            const QString &file = files.at(i);
+            if (QFile::exists(file) && !QFile::remove(file))
+                break;
+            // (the folders made for it, when nothing else is in them)
+            QDir().rmdir(QFileInfo(file).path());
+            QDir().rmdir(QFileInfo(QFileInfo(file).path()).path());
+        }
+    else
+    {
+        // (whole or not at all: an icon half written is a broken picture in
+        // the launcher)
+        const auto save = [](const QString &file, const QByteArray &bytes) {
+            QSaveFile out(file);
+            return !bytes.isEmpty() && QDir().mkpath(QFileInfo(file).path())
+                   && out.open(QIODevice::WriteOnly) && out.write(bytes) == bytes.size() && out.commit();
+        };
+        // (first for no look, which a start reads as "not whole yet", and for
+        // the look once every size is there)
+        const QByteArray vector = ImageHelper::logoSvg(wanted);
+        const auto marked = [&vector, &mark](const QByteArray &name) {
+            QByteArray bytes = vector;
+            bytes += mark;
+            bytes += name;
+            bytes += " -->\n";
+            return bytes;
+        };
+        bool whole = !vector.isEmpty() && save(files.first(), marked(QByteArray()));
+        for (qsizetype i = 1; i < files.size() && whole; ++i)
+        {
+            QByteArray bytes;
+            QBuffer png(&bytes);
+            whole = png.open(QIODevice::WriteOnly) && ImageHelper::logoImage(wanted, sides[i - 1]).save(&png, "PNG")
+                    && save(files.at(i), bytes);
+        }
+        if (whole)
+            save(files.first(), marked(wanted.toLatin1()));
+    }
+    // (the desktops read a folder of icons again when its time changes)
+    ::utime(QFile::encodeName(theme).constData(), nullptr);
+}
+#endif
+
 void MainCtx::updateLogoIcon(const QString &choice, const QString &theme, bool asked)
 {
     const QString look = choice == RedesignPalette::customChoice()
@@ -3119,6 +3233,9 @@ void MainCtx::updateLogoIcon(const QString &choice, const QString &theme, bool a
     const bool again = getSettings()->value(helperKey).toString() != QLatin1String(VLC_REDESIGN_VERSION);
     if ((updateSystemLogoIcons(look, asked, again) || look.isEmpty()) && again)
         setSettingValue(helperKey, QStringLiteral(VLC_REDESIGN_VERSION));
+#elif defined(Q_OS_UNIX) && !defined(Q_OS_DARWIN) && !defined(Q_OS_ANDROID)
+    Q_UNUSED(asked);
+    writeDesktopLogoIcons(look);
 #else
     Q_UNUSED(asked);
 #endif

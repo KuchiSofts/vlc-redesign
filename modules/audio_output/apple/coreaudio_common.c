@@ -547,7 +547,8 @@ RenderCallback(void *p_data, AudioUnitRenderActionFlags *ioActionFlags,
     uint64_t i_host_time = (inTimeStamp->mFlags & kAudioTimeStampHostTimeValid)
                          ? inTimeStamp->mHostTime : 0;
 
-    bool is_silence;
+    /* (ca_Render() only ever sets it) */
+    bool is_silence = false;
     ca_Render(p_aout, i_host_time, ioData->mBuffers[0].mData,
               ioData->mBuffers[0].mDataByteSize, &is_silence);
     if (is_silence)

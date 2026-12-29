@@ -406,24 +406,19 @@ static bool
 AudioDeviceIsAHeadphone(audio_output_t *p_aout, AudioDeviceID i_dev_id)
 {
     VLC_UNUSED(p_aout);
-    UInt32 defaultSize = sizeof(AudioDeviceID);
 
-    const AudioObjectPropertyAddress defaultAddr = {
-        kAudioHardwarePropertyDefaultOutputDevice,
-        kAudioObjectPropertyScopeGlobal,
-        kAudioObjectPropertyElementMaster
-    };
-
-    AudioObjectGetPropertyData(kAudioObjectSystemObject, &defaultAddr, 0, NULL, &defaultSize, &i_dev_id);
-
+    /* (the device that was asked about: it was replaced here by the system's
+     * default one, so a device chosen in VLC was judged by another's port) */
     AudioObjectPropertyAddress property;
     property.mSelector = kAudioDevicePropertyDataSource;
     property.mScope = kAudioDevicePropertyScopeOutput;
     property.mElement = kAudioObjectPropertyElementMaster;
 
-    UInt32 data;
+    UInt32 data = 0;
     UInt32 size = sizeof(UInt32);
-    AudioObjectGetPropertyData(i_dev_id, &property, 0, NULL, &size, &data);
+    /* (a device without a data source, HDMI or USB, gives none) */
+    if (AudioObjectGetPropertyData(i_dev_id, &property, 0, NULL, &size, &data) != noErr)
+        return false;
 
     /*
      'hdpn' == headphone (kIOAudioOutputPortSubTypeHeadphones)

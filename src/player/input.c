@@ -284,7 +284,11 @@ vlc_player_input_HandleState(struct vlc_player_input *input,
             if (!player->input)
                 player->started = false;
 
-            send_event = !player->started && last_state != VLC_PLAYER_STATE_STOPPED;
+            /* (a media replaced before its first event stops without one:
+             * the player never left the stopped state, and says so once) */
+            send_event = !player->started
+                      && last_state != VLC_PLAYER_STATE_STOPPED
+                      && player->global_state != VLC_PLAYER_STATE_STOPPED;
             break;
         case VLC_PLAYER_STATE_STOPPING:
         {

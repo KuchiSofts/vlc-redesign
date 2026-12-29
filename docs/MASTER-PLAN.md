@@ -489,22 +489,36 @@ What is being worked on, updated as it changes (2026-12-27):
     `--vout=glwin32` and software pictures: a 4:3 crop of 1920x1080 in a 640x480 window drew the test
     clip's square 134x178 with the bar outside the crop in view; now 178x178 and the bar hidden, the same
     with the crop set during play, with a crop window (the square 267x267), and with a forced 4:3 beside a
-    16:9 crop (134x178, as Direct3D 11 draws it). From its review: a picture above the largest texture is
-    made smaller for the display while the source is not, so the source's rectangle is scaled to the
-    picture (without that, such a picture was drawn in a part of its place with no crop set at all); a 360
-    picture keeps its own rectangle, since a crop would go into the sphere or cube mapping; and the
-    importer's "matrix changed" flag, cleared at each update, is kept until the filters have drawn (two
-    updates before one draw lost the change: a display that draws from another thread, as the macOS layer
-    does). The display's own test did not compile after the first commit (a fifth caller) and has cases
-    now: a crop to each half, a source twice the picture's size, two updates before a draw; each fails on
-    the code it guards against. They run in the test container with Mesa's software renderer under Xvfb,
-    where VLC's EGL display module had to be opened without `EGL_KHR_display_reference` in the container's
-    copy (its Mesa does not list it) and the `gl` plugin built for the options the helper reads. Known and
-    left: the libplacebo display (`--vout=libplacebo`, nobody's default) and the DRM display read the
-    picture's rectangle the same way and were not captured, so they are not changed; the macOS sample
-    buffer display reads no crop from the source and was not captured; the VDPAU and DXVA2 interops keep
-    only the visible part of a picture, which is wrong for a decoder offset that is not 0, before and
-    after alike.
+    16:9 crop (134x178, as Direct3D 11 draws it). From its first review: a picture above the largest
+    texture is made smaller for the display while the source is not, so the source's rectangle is scaled
+    to the picture (without that, such a picture was drawn in a part of its place with no crop set at
+    all); a 360 video keeps its own rectangle, since a crop would go into the sphere or cube mapping; and
+    the importer's "matrix changed" flag, cleared at each update, is kept until the filters have drawn
+    (two updates before one draw lost the change: a display that draws from another thread, as the macOS
+    layer does). From the second review: the 360 test read the view the user asked for, while the renderer
+    draws by the picture's own projection and the core places by the source's, so a flat video with
+    `--projection-mode=1` was squeezed again (seen on the screen, the square 134x178) and a 360 video seen
+    flat was cut while its place stayed the whole window; the test is the core's own now, on the source's
+    projection, and a crop of a few pixels of a picture made smaller keeps a size of 1. The display's own
+    test did not compile after the first commit (a fifth caller) and has cases now: a crop to each half
+    and to the middle half, the same from top to bottom, a source larger than the picture by two factors,
+    two updates before a draw, a flat video with a 360 view asked for, a 360 video whose frame a crop must
+    not change, and the same seen flat; each fails on the variant it guards against (the picture's own
+    rectangle, no scaling, a wrong ratio, an offset not scaled, the flag cleared at each update, the old
+    360 test). They run in the test container with Mesa's software renderer under Xvfb and ASan, where
+    VLC's EGL display module had to be opened without `EGL_KHR_display_reference` in the container's copy
+    (its Mesa does not list it) and the `gl` plugin built for the options the helper reads: 20 runs of 20
+    with the test's time limit raised to 60 s (a run takes 7 to 9 s there, the limit is 10); with the 10 s
+    limit, 5 of 38 earlier runs hit it on a busy machine, and now and then the offscreen context does not
+    open at all, in VideoLAN's own cases as well. The `gl-upscaler=1` variant ran without its scaler there
+    (no libplacebo in the container). The CI does not build this test: listed. Known and left: the
+    libplacebo display (`--vout=libplacebo`, nobody's default) and the DRM display read the picture's
+    rectangle the same way and were not captured, so they are not changed; the macOS sample buffer display
+    reads no crop from the source and was not captured; hardware pictures on Linux (VA-API) go through the
+    same importer and were not captured; a picture made smaller can differ by one row from its own
+    rectangle (10000x7008 with 7000 visible at a limit of 8192: 5733 against 5734); the VDPAU and DXVA2
+    interops keep only the visible part of a picture, which is wrong for a decoder offset that is not 0,
+    before and after alike.
     Listed from the reviews, not fixed: the window's size for a crop by ratio ignores a forced pixel
     shape, and a crop window is taken as given (a giant one asks for a giant window); no test covers the
     format change itself, nor the STOPPED race (a rule "no two equal states in a row" in the player tests'

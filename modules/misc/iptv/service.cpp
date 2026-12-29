@@ -2561,20 +2561,23 @@ QString signedOutAddress(const QString& address)
     const QString kept = noLogin(address);
     const qsizetype cut = kept.indexOf(query);
     const QString left = cut < 0 ? kept : kept.left(cut);
-    // (a path with an '@' behind a port would be the doubtful shape from
-    // here on: the path goes. The port stays when the login that stood
-    // before the host had a password: the digits are a port for sure. After
-    // a name alone they can be the start of its password,
-    // http://bob@mail.example:2024/Summer@host: the host alone)
-    d = doubt(left);
+    // (an '@' behind a port, in the path, the query or the fragment, would
+    // be the doubtful shape from here on: all of it goes. The port stays
+    // when the login that stood before the host had a password: the digits
+    // are taken for a port. After a name alone they can be the start of its
+    // password, http://bob@mail.example:2024/Summer@host or
+    // ...:2024?Summer@host: the host alone. Not seen by this rule, nor by
+    // any reader of an address: a password with an '@' and then a '/', '?'
+    // or '#' in it)
+    d = doubt(kept);
     if (d < 0)
         return left;
     if (!QStringView(address).mid(schemeEnd(address), address.size() - kept.size()).contains(u':'))
-        return left.left(d);
+        return kept.left(d);
     qsizetype end = d + 1;
-    while (end < left.size() && left[end] >= u'0' && left[end] <= u'9')
+    while (end < kept.size() && kept[end] >= u'0' && kept[end] <= u'9')
         ++end;
-    return left.left(end);
+    return kept.left(end);
 }
 
 bool addressHoldsLogin(const QString& address)
@@ -3390,9 +3393,13 @@ QJsonObject Service::request(const QJsonObject& r)
                 // (an address that may hold a login, http://host:8089/x@y,
                 // is none typed here: with nothing else typed such a source
                 // is saved as any other, not refused for a keystore that has
-                // no entry of it)
+                // no entry of it. Only the address it had, or one that reads
+                // as a host with a port: a login typed inside another,
+                // http://bob:pa/ss@host, is a secret typed, and went to the
+                // file in clear)
                 if (s.secrets != Host::Secrets::Read && hasSecrets(s)
-                    && !(s.url.isEmpty() && s.password.isEmpty() && s.key.isEmpty() && s.epg.isEmpty() && s.server == withoutLogin(s.server)))
+                    && !(s.url.isEmpty() && s.password.isEmpty() && s.key.isEmpty() && s.epg.isEmpty() && s.server == withoutLogin(s.server)
+                         && (s.server == old->server || noLogin(s.server) == s.server)))
                 {
                     if (s.url.isEmpty() && s.password.isEmpty() && s.key.isEmpty())
                         return QJsonObject { { QStringLiteral("error"), keystoreClosed } };
@@ -3450,7 +3457,10 @@ QJsonObject Service::request(const QJsonObject& r)
                 another = accountOf(s) != accountOf(*old);
                 if (another)
                     s.autoChecked = 0; // its guide is looked for with the first refresh
-                store = typed || old->inFile || old->olderFile || !old->fileServer.isEmpty() || secretsOf(s) != secretsOf(*old);
+                // (not for an address the file still has whole, fileServer:
+                // a keystore that refuses took its guide links into the file
+                // at every save of the form)
+                store = typed || old->inFile || old->olderFile || secretsOf(s) != secretsOf(*old);
                 *old = s;
             }
             else
@@ -3591,12 +3601,15 @@ QJsonObject Service::request(const QJsonObject& r)
             saveConfig();
         }
         // (its lists too, after a refresh of it in progress: signing in reads
-        // them again)
+        // them again. And the session that refresh signed in to meanwhile:
+        // turned on again, the account was signed in with it, no password
+        // asked, until the program was closed)
         post([this, id]() {
             QDir(sourceDir(id)).removeRecursively();
             {
                 std::lock_guard<std::mutex> guard(m_lock);
                 m_state.remove(id);
+                m_sessions.remove(id);
             }
             loadGuides(false, {});
             rebuild();

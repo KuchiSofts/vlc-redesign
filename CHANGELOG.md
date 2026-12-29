@@ -161,7 +161,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   or a `#` goes whole (its name and the start of the password stayed in the sources' file), and so do a query
   typed after the address (`get.php?username=…&password=…`) and digits that may be the start of a password. The
   Sign Out button is also there for an account whose login is only in its address. The Android and the Samsung
-  app read an address by the same rule.
+  app read an address by the same rule. Signing out while the account was updating left its session in memory:
+  turned on again and updated, it was signed in with no password until the program was closed. A login typed
+  inside the address while the keystore was locked was written to the sources' file; it is refused now, as a
+  password is.
 - **A secret named in the last part of a web address stays out of the window's title** and of a subtitle search
   (`http://host/live/password=…`; #426), as it already did for an RTSP address. A login whose password holds a
   `?` or a `#` with a `=` behind it no longer shows its start there (`http://name:pw?a=b@host` was named
@@ -249,8 +252,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   through a 16-bit format the shaders do not know, with a warning in the log). The core: a shortcut's list
   with an empty place gives only the keys it names, and the loudness meter takes the true peak of every
   channel. Live
-  TV's Sign Out rule is one table of 32 addresses that the three apps run; a sources' file written by 0.9.19 is
-  still matched against the keystore (a new test, which fails without that).
+  TV's Sign Out rule is one table of 36 addresses that the three apps run; a sources' file written by 0.9.19 is
+  still matched against the keystore (a new test, which fails without that). The service test also signs out
+  while an update is signing in, types a login into an address while the keystore is locked, and renames a
+  source under a keystore that refuses to store.
 - The logo's color: Windows draws a thumbnail's small icon from `vlc.exe` unless the file type names one
   (`TypeOverlay`, written per user by `vlc-redesign-update.exe --icons`; the app runs it once per version, since an
   update inside the app runs no Setup). In the app, `BannerCone` takes the drawing (`svg`), the classic dialogs take

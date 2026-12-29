@@ -299,7 +299,7 @@ What is being worked on, updated as it changes (2026-12-27):
   crash at every captured picture), the cases that need memory to run out, a function nobody calls, and
   the gamma of sRGB video passed as 2 for 2.2 (a change of color that cannot be looked at here).
   Live TV's Sign Out on the desktop got the rule of the two other apps: where a login ends, what is left of an
-  address, and which address holds a login are one table (32 and 22 rows) that the Android unit test, the
+  address, and which address holds a login are one table (36 and 22 rows) that the Android unit test, the
   Samsung test and the service test run. Its review found that a save cut an address with a port and an `@`
   in its path down to its host while the keystore did not have it whole (a source made by 0.9.15, whose
   entry holds no address; a keystore locked at the first start; an entry that is missing): the port and the
@@ -309,7 +309,31 @@ What is being worked on, updated as it changes (2026-12-27):
   end of another. The desktop keeps a switched-off guide as a hash and writes an
   account's guide to a file of its own, so the two faults the reviews found on Samsung (a switched-off guide's
   link kept with its login, and the old address's guide links asked while the new one gave no answer) do not
-  exist there; both are fixed in the Samsung and the Android branch.
+  exist there.
+  The next reviews, one per app, found more, and each finding was then checked in the two other apps:
+  - Sign out while an update of the account is signing in. Desktop: the session that update got was kept in
+    memory, and the account turned on again and updated was signed in with no password until the program
+    was closed (fixed, a test holds the sign-in open across the sign out). Android: the guides left on the
+    update's list were still asked, and an account with no password signed itself in again.
+  - A save with another address, list or user. Samsung sent the old server's token to the new address with
+    the first request and showed the old channels until the new one answered; Android kept the old channels'
+    file. The desktop already dropped everything of the account before.
+  - A login typed inside the address while the keystore's entry cannot be read. Desktop only: it went to the
+    sources' file in clear (`http://bob:pa/ss@host`); refused now, as a password with nowhere to go is. A new
+    address that reads as a host with a port and an `@` in its path is still saved as typed: nothing tells
+    its digits from a port, and such a kind may have no password field.
+  - A keystore that refuses to store: a form saved with nothing typed took the keystore's guide links into
+    the file (desktop only, from the change that keeps the file's address; the store is no longer asked).
+  - `http://bob@mail.example:2024?Summer@host`: the `@` behind the port in a query or a fragment counts as
+    one in the path does, in the three apps (four more rows).
+  - The first start after 0.9.19 on Samsung and Android: its Sign out forgot the password alone, and the
+    channels and guide links the server had given stayed, a code inside. The desktop removed that folder
+    already.
+  - The name a form makes of an address whose password holds an `@`: Android put the end of the password in
+    it. The desktop and Samsung read the host after the login is cut.
+  What stays as it is on the desktop: once the keystore has an address whole, the file has its host alone,
+  so an entry lost later takes the port and the path along (the test pins that end); Sign Out keeps the user
+  name in the form, which the two other apps forget.
   Looked at in the running program on Windows: an account whose address ends in `?x=1` shows Sign Out in its
   form, the press leaves `http://192.0.2.8:8089/` in the field and in the file, and the button is gone when
   the form is opened again.

@@ -836,6 +836,7 @@ int vout_SetDisplayFormat(vout_display_t *vd, const video_format_t *fmt,
     assert(!fmt->p_palette);
     video_format_Clean(&osys->source);
     osys->source = *fmt;
+    VoutDisplaySetDecoded(osys, fmt);
     if (vctx)
         vlc_video_context_Hold(vctx);
     if (osys->src_vctx)

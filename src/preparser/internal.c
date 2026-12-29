@@ -901,6 +901,13 @@ static size_t preparser_Cancel( void *opaque, vlc_preparser_req *req )
     assert(opaque != NULL);
     struct preparser_sys *preparser = opaque;
 
+    /* The requests taken back from their executor. Their callbacks run once
+     * the lock is released, and not from inside the walk below: a request
+     * that ends while the lock is open leaves the list and is freed, and the
+     * walk would go on from it. */
+    struct vlc_list cancelled;
+    vlc_list_init(&cancelled);
+
     vlc_mutex_lock(&preparser->lock);
 
     struct vlc_preparser_req_owner *req_itr;
@@ -919,45 +926,49 @@ static size_t preparser_Cancel( void *opaque, vlc_preparser_req *req )
             if (canceled)
             {
                 vlc_list_remove(&req_itr->node);
-                vlc_mutex_unlock(&preparser->lock);
-                req_itr->preparse_status = -EINTR;
-                if (req_itr->options & (VLC_PREPARSER_TYPE_PARSE |
-                                        VLC_PREPARSER_TYPE_FETCHMETA_ALL))
-                {
-                    assert((req_itr->options & VLC_PREPARSER_TYPE_THUMBNAIL) == 0);
-                    req_itr->cbs.parser->on_ended(&req_itr->req, req_itr->preparse_status,
-                                                  req_itr->userdata);
-                }
-                else if (req_itr->options & VLC_PREPARSER_TYPE_THUMBNAIL)
-                {
-                    assert((req_itr->options & VLC_PREPARSER_TYPE_THUMBNAIL_TO_FILES) == 0);
-                    req_itr->cbs.thumbnailer->on_ended(&req_itr->req,
-                                                       req_itr->preparse_status, NULL,
-                                                       req_itr->userdata);
-                }
-                else
-                {
-                    assert(req_itr->options & VLC_PREPARSER_TYPE_THUMBNAIL_TO_FILES);
-                    req_itr->cbs.thumbnailer_to_files->on_ended(&req_itr->req,
-                                                                req_itr->preparse_status,
-                                                                NULL, 0,
-                                                                req_itr->userdata);
-                }
-                vlc_preparser_req_Release(&req_itr->req);
-
-                /* Small optimisation in the likely case where the user cancel
-                 * only one task */
-                if (req != NULL)
-                    return count;
-                vlc_mutex_lock(&preparser->lock);
+                vlc_list_append(&req_itr->node, &cancelled);
             }
             else
                 /* The task will be finished and destroyed after run() */
                 Interrupt(&req_itr->req);
+
+            /* Small optimisation in the likely case where the user cancel
+             * only one task */
+            if (req != NULL)
+                break;
         }
     }
 
     vlc_mutex_unlock(&preparser->lock);
+
+    vlc_list_foreach(req_itr, &cancelled, node)
+    {
+        vlc_list_remove(&req_itr->node);
+        req_itr->preparse_status = -EINTR;
+        if (req_itr->options & (VLC_PREPARSER_TYPE_PARSE |
+                                VLC_PREPARSER_TYPE_FETCHMETA_ALL))
+        {
+            assert((req_itr->options & VLC_PREPARSER_TYPE_THUMBNAIL) == 0);
+            req_itr->cbs.parser->on_ended(&req_itr->req, req_itr->preparse_status,
+                                          req_itr->userdata);
+        }
+        else if (req_itr->options & VLC_PREPARSER_TYPE_THUMBNAIL)
+        {
+            assert((req_itr->options & VLC_PREPARSER_TYPE_THUMBNAIL_TO_FILES) == 0);
+            req_itr->cbs.thumbnailer->on_ended(&req_itr->req,
+                                               req_itr->preparse_status, NULL,
+                                               req_itr->userdata);
+        }
+        else
+        {
+            assert(req_itr->options & VLC_PREPARSER_TYPE_THUMBNAIL_TO_FILES);
+            req_itr->cbs.thumbnailer_to_files->on_ended(&req_itr->req,
+                                                        req_itr->preparse_status,
+                                                        NULL, 0,
+                                                        req_itr->userdata);
+        }
+        vlc_preparser_req_Release(&req_itr->req);
+    }
 
     return count;
 }

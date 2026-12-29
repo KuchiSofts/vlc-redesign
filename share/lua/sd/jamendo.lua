@@ -118,8 +118,9 @@ function add_playlist( node_title, ids )
     end
 
     -- Add subitems under node for parsed tracks
-    for _, item in ipairs( subitems ) do
-        node:add_subitem( item )
+    -- (a playlist that is shorter or did not load leaves holes, where ipairs stops)
+    for position = 1, playlist_max_tracks do
+        if subitems[position] then node:add_subitem( subitems[position] ) end
     end
 end
 

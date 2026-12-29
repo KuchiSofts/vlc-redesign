@@ -35,6 +35,8 @@ function json_init()
     -- decode it and return the decoded data.
     json["parse_url"] = function(url)
         local stream = vlc.stream(url)
+        -- (no answer: an empty list, the other nodes are still filled)
+        if stream == nil then return {} end
         local string = ""
         local line   = ""
 
@@ -45,7 +47,7 @@ function json_init()
         until line == nil or #string > 8 * 1024 * 1024
 
         --print(string)
-        return json.decode(string)
+        return json.decode(string) or {}
     end
 end
 
@@ -94,7 +96,7 @@ function station_add(node, station)
     if station.language then
         item:set_language(station.language)
     end
-    if station.logo.medium then
+    if station.logo and station.logo.medium then
         item:set_arturl(config.base_url..station.logo.medium)
     end
 end
@@ -133,7 +135,7 @@ function main()
 
     vlc.msg.dbg("Fetching list of genre from API (/genres.json)")
     local result = json.parse_url(config.api_base_url.."/genres.json")
-    for genre, sub_genres in pairs(result.genres) do
+    for genre, sub_genres in pairs(result.genres or {}) do
         local node = roots.cats:add_subnode({title=genre})
         for _, sub_genre in ipairs(sub_genres) do
             local sub_node = node:add_subnode({title=sub_genre})

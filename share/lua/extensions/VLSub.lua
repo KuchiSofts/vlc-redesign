@@ -743,6 +743,8 @@ function check_config()
             lg,
             trsl_names[lg] or lg
           })
+          -- (known now: the list from the network does not add it again)
+          openSub.option.translations_avail[lg] = trsl_names[lg] or lg
         end
       end
     end
@@ -978,13 +980,15 @@ function get_available_translations()
     for lg, trsl in pairs(all_trsl) do
       if lg ~= openSub.option.intLang
       and not translations_avail[lg] then
-        translations_avail[lg] = trsl_names[lg] or ""
+        -- (a language without a name here is shown by its code)
+        local name = trsl_names[lg] or lg
+        translations_avail[lg] = name
         table.insert(openSub.conf.translations_avail, {
           lg,
-          trsl_names[lg]
+          name
         })
         input_table['intLang']:add_value(
-          trsl_names[lg],
+          name,
           #openSub.conf.translations_avail)
       end
     end
@@ -1810,9 +1814,11 @@ end
 
 function parse_url(url)
   local url_parsed = vlc.strings.url_parse(url)
-  return  url_parsed["host"],
-    url_parsed["path"],
-    url_parsed["option"]
+  local path = url_parsed["path"] or "/"
+  if url_parsed["option"] then
+    path = path.."?"..url_parsed["option"]
+  end
+  return url_parsed["host"], path
 end
 
             --[[ XML utils]]--

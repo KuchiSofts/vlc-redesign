@@ -260,6 +260,7 @@ struct vlc_DIR
     bool eol;
 
     char *entry;
+    bool root; /* a drive's own folder: ".." is listed first, by hand */
     union
     {
         DWORD drives;
@@ -278,6 +279,7 @@ vlc_DIR *vlc_opendir (const char *dirname)
     p_dir->eol = false;
     p_dir->fHandle = INVALID_HANDLE_VALUE;
     p_dir->wildcard = NULL;
+    p_dir->root = false;
 
 #if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP) || NTDDI_VERSION >= NTDDI_WIN10_RS3
     /* Special mode to list drive letters */
@@ -300,7 +302,8 @@ vlc_DIR *vlc_opendir (const char *dirname)
 #endif
 
     assert (dirname[0]); // dirname[1] is defined
-    p_dir->u.insert_dot_dot = !strcmp (dirname + 1, ":\\");
+    p_dir->root = !strcmp (dirname + 1, ":\\");
+    p_dir->u.insert_dot_dot = p_dir->root;
 
     char *wildcard;
     const size_t len = strlen(dirname);
@@ -422,17 +425,28 @@ const char *vlc_readdir (vlc_DIR *p_dir)
 
 void vlc_rewinddir( vlc_DIR *wdir )
 {
+    /* (the two cases stood the other way round: a folder got the drives'
+     * bits over its ".." mark and was read on from where it was, and the
+     * list of drives asked for a search with no pattern) */
     if (wdir->fHandle == INVALID_HANDLE_VALUE)
     {
-        FindClose(wdir->fHandle);
-        wdir->fHandle = FindFirstFileExW(wdir->wildcard, FindExInfoBasic,
-                                         &wdir->wdir, (FINDEX_SEARCH_OPS)0,
-                                         NULL, FIND_FIRST_EX_LARGE_FETCH);
-    }
-    else
-    {
         wdir->u.drives = GetLogicalDrives();
+        return;
     }
+    HANDLE again = FindFirstFileExW(wdir->wildcard, FindExInfoBasic,
+                                    &wdir->wdir, (FINDEX_SEARCH_OPS)0,
+                                    NULL, FIND_FIRST_EX_LARGE_FETCH);
+    if (again == INVALID_HANDLE_VALUE)
+    {
+        /* (gone meanwhile: nothing more to read; the handle stays the
+         * folder's, an invalid one would read it as the list of drives) */
+        wdir->eol = true;
+        return;
+    }
+    FindClose(wdir->fHandle);
+    wdir->fHandle = again;
+    wdir->eol = false;
+    wdir->u.insert_dot_dot = wdir->root;
 }
 
 #define FILETIME_UNIX_EPOCH_TICKS UINT64_C(116444736000000000)

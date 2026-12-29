@@ -143,7 +143,10 @@ struct Reader
         a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
         a.sin_port = htons(uint16_t(port));
         if (connect(s, reinterpret_cast<sockaddr*>(&a), sizeof a) != 0)
+        {
+            close(s);
             return "cannot be reached";
+        }
         fcntl(s, F_SETFL, fcntl(s, F_GETFL) | O_NONBLOCK);
         reading = true;
         *bytes = 0;

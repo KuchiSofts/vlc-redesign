@@ -982,10 +982,31 @@ int WINAPI WinMain( HINSTANCE hInstance, HINSTANCE hPrevInstance,
             crash_handling = FALSE;
             continue; /* don't give argument to libvlc */
         }
-        if (!wcsncmp(wargv[i], L"--language", 10) )
+        /* (the option alone, its value in the next argument: "--language=fr"
+         * matched this too, lost its "=fr", and took the file after it for
+         * the language) */
+        if (!wcscmp(wargv[i], L"--language"))
         {
             if (i < argc - 1 && wcsncmp( wargv[i + 1], L"--", 2 ))
-                lang = _wcsdup (wargv[++i]);
+            {
+                /* (an empty value is no choice, as below: taken, not used) */
+                if (wargv[++i][0] != L'\0')
+                {
+                    free(lang);
+                    lang = _wcsdup (wargv[i]);
+                }
+            }
+            continue;
+        }
+        if (!wcsncmp(wargv[i], L"--language=", 11))
+        {
+            /* (an empty value is no choice: the language of the profile,
+             * or one given before, stays) */
+            if (wargv[i][11] != L'\0')
+            {
+                free(lang);
+                lang = _wcsdup (wargv[i] + 11);
+            }
             continue;
         }
 
@@ -1055,8 +1076,9 @@ int WINAPI WinMain( HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
     if (lang && wcsncmp( lang, L"auto", 4 ) )
     {
-        char tmp[11];
-        snprintf(tmp, 11, "LANG=%ls", lang);
+        /* (a name longer than five letters was cut: sr@latin, zh_TW.UTF-8) */
+        char tmp[5 + 32];
+        snprintf(tmp, sizeof(tmp), "LANG=%ls", lang);
         putenv(tmp);
     }
     free(lang);

@@ -288,6 +288,10 @@ vlc_player_input_HandleState(struct vlc_player_input *input,
             break;
         case VLC_PLAYER_STATE_STOPPING:
         {
+            /* The last moment at which the tracks and the video output can
+             * be asked what the media library is to remember of them */
+            vlc_player_input_KeepMLStates(input);
+
             enum vlc_player_media_stopping_reason reason;
             /* The order matters. input->error is only set while the
                input->started flag is set, so an error or EOS that follows a
@@ -1314,6 +1318,7 @@ vlc_player_input_New(vlc_player_t *player, input_item_t *item)
         input->ml.states.current_audio_track =
         input->ml.states.current_subtitle_track = NULL;
     input->ml.restore = VLC_RESTOREPOINT_NONE;
+    memset(&input->ml.last, 0, sizeof (input->ml.last));
     input->ml.restore_states = false;
     input->ml.delay_restore = false;
     input->ml.pos = -1.f;
@@ -1391,6 +1396,8 @@ vlc_player_input_Delete(struct vlc_player_input *input)
     vlc_vector_destroy(&input->audio_track_vector);
     vlc_vector_destroy(&input->spu_track_vector);
 
+    vlc_ml_release(&input->ml.states); /* (one whose states were never saved) */
+    vlc_player_input_FreeKeptMLStates(input);
     input_Close(input->thread);
     free(input);
 }

@@ -54,6 +54,11 @@ Updated as the work moves (last: 2026-12-28, 0.9.20 in progress; 0.9.19 publishe
   (Addic7ed in every chosen language, the ad of a short subtitle, odd zip downloads; on Android and the Samsung
   TV app too), Live TV (a logo whose server is gone, a guide cell whose start moved),
   durations just under an hour, a theme color edited for one scheme, and small fixes beside them
+- ✅ VLC's core, the third list (2026-12-28): stereo mode works, previous chapter goes to the start of the
+  chapter, the speed kept for a video comes back with it, a cut WAV file plays, VLC closes where it could wait
+  for ever, and small fixes beside them
+- ✅ VLC on Windows, the fourth list (2026-12-29): `--language=fr` opens the file after it, what the PC plays and
+  a part of the screen can be recorded, Setup asks a running copy to close, an HDR screen gets the HDR10 values
 - ✅ The start page can be a folder or a playlist pinned to the sidebar (#415)
 - 📋 Android: casting to DLNA TVs, as the desktop does (#364: the phone and the tablet find Chromecast devices
   only, so a TV without Chromecast is not listed)
@@ -63,6 +68,8 @@ Updated as the work moves (last: 2026-12-28, 0.9.20 in progress; 0.9.19 publishe
   discussion #413): a fix is written and in review
 - 💡 Save the part between A and B as a file without converting it (discussion #414): today **Record** does it
   while the part plays
+- 💡 The app icon on a rounded tile as a choice, for the app grid of GNOME and the Dock of macOS (#442): the cone
+  alone stays the icon, as it was designed
 - 🔨 The same features and options in every app: the desktop, the phone, the tablet and the TVs compared option by
   option, the gaps closed one by one (themes and the start page first), and what a device cannot do written down
 - 📋 macOS: with *Play video inside main window* off, the video's own window opened behind the main one on

@@ -163,7 +163,8 @@ bool CompositorDCompositionAcrylicSurface::nativeEventFilter(const QByteArray &,
     }
     case WM_SETTINGCHANGE:
     {
-        if (!lstrcmpW(LPCWSTR(msg->lParam), L"ImmersiveColorSet"))
+        /* (sent with no name too) */
+        if (msg->lParam && !lstrcmpW(LPCWSTR(msg->lParam), L"ImmersiveColorSet"))
         {
             updateTransparencyState();
         }

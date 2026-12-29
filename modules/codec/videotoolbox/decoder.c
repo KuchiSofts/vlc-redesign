@@ -1695,7 +1695,9 @@ static CMVideoCodecType CodecPrecheck(decoder_t *p_dec)
 #ifndef NDEBUG
             msg_Err(p_dec, "'%4.4s' is not supported", (char *)&p_dec->fmt_in->i_codec);
 #endif
-            return -1;
+            /* (the caller asks for 0: -1 is a codec type like another, and
+             * a session was tried for every codec this one cannot decode) */
+            return 0;
     }
 
     vlc_assert_unreachable();

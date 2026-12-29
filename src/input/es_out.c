@@ -4210,8 +4210,9 @@ static int EsOutVaPrivControlLocked(es_out_sys_t *p_sys, input_source_t *source,
                 };
                 input_SendEventOutputState(p_sys->p_input, &event);
             }
-            *selected_es = NULL;
         }
+        /* (also when there is no track yet) */
+        *selected_es = NULL;
         return VLC_SUCCESS;
     }
     case ES_OUT_PRIV_START_ALL_ES:
@@ -4858,10 +4859,14 @@ static void EsOutUpdateInfo(es_out_sys_t *p_sys,
        }
        {
            static const char orient_names[][13] = {
-               N_("Top left"), N_("Left top"),
-               N_("Right bottom"), N_("Top right"),
-               N_("Bottom left"), N_("Bottom right"),
-               N_("Left bottom"), N_("Right top"),
+               [ORIENT_TOP_LEFT] = N_("Top left"),
+               [ORIENT_TOP_RIGHT] = N_("Top right"),
+               [ORIENT_BOTTOM_LEFT] = N_("Bottom left"),
+               [ORIENT_BOTTOM_RIGHT] = N_("Bottom right"),
+               [ORIENT_LEFT_TOP] = N_("Left top"),
+               [ORIENT_LEFT_BOTTOM] = N_("Left bottom"),
+               [ORIENT_RIGHT_TOP] = N_("Right top"),
+               [ORIENT_RIGHT_BOTTOM] = N_("Right bottom"),
            };
            info_category_AddInfo( p_cat, _("Orientation"), "%s",
                vlc_gettext(orient_names[fmt->video.orientation]) );

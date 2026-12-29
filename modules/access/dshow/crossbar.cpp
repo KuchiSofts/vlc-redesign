@@ -131,7 +131,7 @@ static HRESULT GetCrossbarIndexFromIPin( ComPtr<IAMCrossbar> & pXbar, LONG * Pin
     ULONG        n;
     BOOL         fOK = FALSE;
 
-    assert(!PinIndex);
+    assert(PinIndex);
 
     if( S_OK != pXbar->get_PinCounts(&cntOutPins, &cntInPins) )
         return E_FAIL;

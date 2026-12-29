@@ -339,6 +339,8 @@ vlc_player_UpdateTimerSeekState(vlc_player_t *player, vlc_tick_t time,
         assert(time != VLC_TICK_INVALID);
         if (source->point.length != VLC_TICK_INVALID && !source->point.live)
             player->timer.seek_position = time / (double) source->point.length;
+        else
+            player->timer.seek_position = -1; /* not the one of an older seek */
     }
     else
         player->timer.seek_position = position;

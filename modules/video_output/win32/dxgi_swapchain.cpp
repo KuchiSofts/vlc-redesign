@@ -389,8 +389,10 @@ void DXGI_LocalSwapchainSetMetadata( dxgi_swapchain *display, libvlc_video_metad
         if (memcmp(&display->hdr10, &hdr10, sizeof(hdr10)))
         {
             memcpy(&display->hdr10, &hdr10, sizeof(hdr10));
+            /* (the size of the data: the size of a pointer was given, the
+             * call was refused and the screen never got the HDR10 values) */
             dxgiswapChain4->SetHDRMetaData(DXGI_HDR_METADATA_TYPE_HDR10,
-                                            sizeof( &display->hdr10 ), &display->hdr10 );
+                                            sizeof( display->hdr10 ), &display->hdr10 );
         }
     }
 }

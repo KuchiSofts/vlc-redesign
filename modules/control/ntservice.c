@@ -207,6 +207,8 @@ static int NTServiceInstall( intf_thread_t *p_intf )
     DWORD read = GetModuleFileNameA( NULL, psz_pathtmp, ARRAY_SIZE(psz_pathtmp) );
     if ( read == 0 || read == ARRAY_SIZE(psz_pathtmp) )
     {
+        if( vlc_memstream_close( &path_stream ) == 0 )
+            free( path_stream.ptr );
         CloseServiceHandle( handle );
         return VLC_ENOMEM;
     }

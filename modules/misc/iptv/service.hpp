@@ -154,6 +154,12 @@ struct SourceConfig
     // of those the keystore may have (VLC taken back to it): what the file
     // lacks is the keystore's
     bool olderFile = false;
+    // (in memory) its address as the file has it, written back as it is until
+    // the keystore has it whole: it has no login before its host, and
+    // today's cut would take from it a port and a path that may be nowhere
+    // else (http://host:9981/live/a@b). Empty: the file gets the address
+    // without its login
+    QString fileServer;
     // its link was typed again while the keystore stayed locked: its guides
     // and its server's login are still there, and not known here (the file's
     // "guidesUnread")
@@ -229,6 +235,25 @@ qint64 retryDelaySecs(int failures, int refreshHours);
 // the next hours, it is read again at least every 3
 int refreshHoursOf(const QString& kind, int refreshHours);
 bool refreshDue(qint64 now, qint64 playlistUpdated, qint64 lastAttempt, int failures, int refreshHours);
+
+// What a sign out leaves of an account's address: no login before the host
+// and no query or fragment, where one can be typed too
+// (get.php?username=...&password=...). The login ends at the last '@'
+// before the path; a password with a '/', a '?' or a '#' typed as it is, is
+// found by a ':' with no port after it (http://bob:pa/ss@host). Of
+// 'X:digits', a '/', '?' or '#', and an '@' further on, with no login before
+// X, nobody can say whether the digits are a port or the start of a
+// password (http://bob:12/34@host): the host alone stays, so no part of a
+// secret does. What it leaves is left as it is by a second sign out, and
+// holds no login (addressHoldsLogin). The Android and Samsung apps cut the
+// same (TvAccounts.signedOut, Core.signedOut): one table of addresses is
+// run by the three.
+QString signedOutAddress(const QString& address);
+// An address that holds a login, or what may be one: before the host, in
+// the doubtful shape, in a query (a login, a token or a code can be typed
+// there under any name), or named in its fragment. A fragment of another
+// kind (/web/#/home) is none.
+bool addressHoldsLogin(const QString& address);
 
 // The programmes of a list (sorted by start) on between from and to: the
 // ones that started before from and still run (a long one before shorter

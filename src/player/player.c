@@ -1007,14 +1007,21 @@ vlc_player_SelectPrevChapter(vlc_player_t *player)
         return;
     size_t index = input->chapter_selected;
     vlc_tick_t time = vlc_player_ChapterTime(input, index);
-    /* same rule as the input thread */
-    if (time >= 0 && vlc_player_input_GetTime(input, true, vlc_tick_now())
-                     >= time + VLC_TICK_FROM_SEC(3))
+    vlc_tick_t next = vlc_player_ChapterTime(input, index + 1);
+    vlc_tick_t now = vlc_player_input_GetTime(input, true, vlc_tick_now());
+    /* Past the first 3 seconds of this chapter: back to its start, not to the
+     * one before. Judged here, with the time that is played (the input reads
+     * ahead of it), and only inside the chapter: some sources do not say
+     * which chapter is played. */
+    const bool restart = time >= 0 && now >= time + VLC_TICK_FROM_SEC(3)
+                      && (next < 0 || now < next);
+    if (restart)
         vlc_player_UpdateChapterSeekState(input, index);
     else if (index > 0)
         vlc_player_UpdateChapterSeekState(input, index - 1);
-    int ret = input_ControlPush(input->thread, INPUT_CONTROL_SET_SEEKPOINT_PREV,
-                                NULL);
+    int ret = input_ControlPushHelper(input->thread,
+                                      INPUT_CONTROL_SET_SEEKPOINT_PREV,
+                                      &(vlc_value_t) { .b_bool = restart });
     if (ret == VLC_SUCCESS)
         vlc_player_osd_Message(player, _("Previous chapter"));
 }
@@ -1687,7 +1694,8 @@ vlc_player_SetAtoBLoopTime(vlc_player_t *player, vlc_tick_t a_time, vlc_tick_t b
 int
 vlc_player_SetAtoBLoopPosition(vlc_player_t *player, double a_pos, double b_pos)
 {
-    if (a_pos < 0 || a_pos > 1.0 || b_pos < 0 || b_pos > 1.0)
+    /* (written so that a NaN is refused too) */
+    if (!(a_pos >= 0 && a_pos <= 1.0) || !(b_pos >= 0 && b_pos <= 1.0))
         return VLC_EINVAL;
 
     if (b_pos <= a_pos)

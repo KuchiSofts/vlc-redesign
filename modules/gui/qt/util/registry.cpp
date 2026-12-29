@@ -140,16 +140,21 @@ char * QVLCRegistry::ReadRegistry( const char *path, const char *valueName, cons
            {
                // free
                tempValue = ( char * )malloc( size1+1 ); // +1 für NullByte`?
-               if( RegQueryValueExA(  keyHandle, valueName, NULL, &valueType, (LPBYTE)tempValue, &size1 ) == ERROR_SUCCESS )
+               if( tempValue && RegQueryValueExA(  keyHandle, valueName, NULL, &valueType, (LPBYTE)tempValue, &size1 ) == ERROR_SUCCESS )
                {
+                  /* (a text is not always kept with its end) */
+                  tempValue[size1] = '\0';
                   tempValue2 = tempValue;
-               };
+               }
+               else
+                  free( tempValue );
            }
         }
         RegCloseKey( keyHandle );
     }
 
-    return tempValue == NULL ? strdup( default_value ) : tempValue2;
+    /* (the default too when the second reading failed: NULL was given) */
+    return tempValue2 == NULL ? strdup( default_value ) : tempValue2;
 }
 
 double QVLCRegistry::ReadRegistry( const char *path, const char *valueName, double default_value )

@@ -436,8 +436,10 @@ static int AddLinkedFonts( vlc_font_select_t *fs, const char *psz_family,
                            vlc_family_t *p_family )
 {
     HKEY fontLinkKey;
-    if (FAILED(RegOpenKeyEx( HKEY_LOCAL_MACHINE, FONT_LINKING_NT,
-                             0, KEY_READ, &fontLinkKey )))
+    /* (the registry answers 0 or an error's number, never a negative one:
+     * FAILED() saw no failure, and SUCCEEDED() no error) */
+    if (RegOpenKeyEx( HKEY_LOCAL_MACHINE, FONT_LINKING_NT,
+                      0, KEY_READ, &fontLinkKey ) != ERROR_SUCCESS)
         return VLC_EGENERIC;
 
     WCHAR *psz_buffer = ToWide( psz_family );
@@ -449,8 +451,8 @@ static int AddLinkedFonts( vlc_font_select_t *fs, const char *psz_family,
 
     DWORD linkedFontsBufferSize = 0;
     DWORD lpType;
-    if( FAILED(RegQueryValueExW( fontLinkKey, psz_buffer, 0, &lpType,
-                               NULL, &linkedFontsBufferSize )) )
+    if( RegQueryValueExW( fontLinkKey, psz_buffer, 0, &lpType,
+                          NULL, &linkedFontsBufferSize ) != ERROR_SUCCESS )
     {
         free( psz_buffer );
         RegCloseKey( fontLinkKey );
@@ -460,8 +462,8 @@ static int AddLinkedFonts( vlc_font_select_t *fs, const char *psz_family,
     WCHAR* linkedFonts = (WCHAR*) malloc(linkedFontsBufferSize);
 
     if ( linkedFonts &&
-         SUCCEEDED(RegQueryValueExW( fontLinkKey, psz_buffer, 0, &lpType,
-                                   (BYTE*)linkedFonts, &linkedFontsBufferSize ) )
+         RegQueryValueExW( fontLinkKey, psz_buffer, 0, &lpType,
+                           (BYTE*)linkedFonts, &linkedFontsBufferSize ) == ERROR_SUCCESS
         && lpType == REG_MULTI_SZ)
     {
         DWORD start = 0;

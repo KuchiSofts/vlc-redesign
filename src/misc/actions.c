@@ -183,7 +183,7 @@ static char *utf8_cp (uint_fast32_t cp, char *buf)
         cp >>= 6;
         buf[1] = 0x80 | (cp & 0x3F);
         cp >>= 6;
-        buf[0] = 0xE0 | cp;
+        buf[0] = 0xF0 | cp; /* (four bytes start with 11110: E0 starts three) */
     }
     else
         return NULL;
@@ -743,9 +743,16 @@ vlc_actions_get_keycodes(vlc_object_t *p_obj, const char *psz_key_name,
     {
         (*pp_keycodes)[i] = vlc_str2keycode( key );
     }
-    assert( i == i_nb_keycodes );
+    /* (two tabs in a row, or one at an end, name no key: the count is that
+     * of the keys read, the places after them were never written. No key at
+     * all gives no list, as an empty value does: a caller may leave on 0) */
     free( psz_keys );
-    return i_nb_keycodes;
+    if( i == 0 )
+    {
+        free( *pp_keycodes );
+        *pp_keycodes = NULL;
+    }
+    return i;
 }
 
 #undef vlc_actions_get_key_names

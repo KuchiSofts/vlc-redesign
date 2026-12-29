@@ -259,6 +259,13 @@ static void D3D9CloseAdjust(filter_t *filter)
 {
     filter_sys_t *sys = filter->p_sys;
 
+    /* (as the Direct3D 11 filter does: they hold the state freed below) */
+    var_DelCallback( filter, "contrast",   AdjustCallback, sys );
+    var_DelCallback( filter, "brightness", AdjustCallback, sys );
+    var_DelCallback( filter, "hue",        AdjustCallback, sys );
+    var_DelCallback( filter, "saturation", AdjustCallback, sys );
+    var_DelCallback( filter, "gamma",      AdjustCallback, sys );
+
     IDirect3DSurface9_Release( sys->hw_surface );
     IDirectXVideoProcessor_Release( sys->processor );
     vlc_video_context_Release(filter->vctx_out);
@@ -405,12 +412,6 @@ static int D3D9OpenAdjust(filter_t *filter)
     InitLevel(filter, &sys->Hue,        "hue",        0.0 );
     InitLevel(filter, &sys->Saturation, "saturation", 1.0 );
 
-    var_AddCallback( filter, "contrast",   AdjustCallback, sys );
-    var_AddCallback( filter, "brightness", AdjustCallback, sys );
-    var_AddCallback( filter, "hue",        AdjustCallback, sys );
-    var_AddCallback( filter, "saturation", AdjustCallback, sys );
-    var_AddCallback( filter, "gamma",      AdjustCallback, sys );
-
     hr = IDirectXVideoProcessorService_CreateVideoProcessor( processor,
                                                              processorGUID,
                                                              &dsc,
@@ -438,6 +439,14 @@ static int D3D9OpenAdjust(filter_t *filter)
         msg_Err(filter, "Failed to create the hardware surface. (hr=0x%lX)", hr);
         goto error;
     }
+
+    /* (after the last step that can fail: a failed open frees the state
+     * they are given) */
+    var_AddCallback( filter, "contrast",   AdjustCallback, sys );
+    var_AddCallback( filter, "brightness", AdjustCallback, sys );
+    var_AddCallback( filter, "hue",        AdjustCallback, sys );
+    var_AddCallback( filter, "saturation", AdjustCallback, sys );
+    var_AddCallback( filter, "gamma",      AdjustCallback, sys );
 
     CoTaskMemFree(processorGUIDs);
     IDirectXVideoProcessorService_Release(processor);

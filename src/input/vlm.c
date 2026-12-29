@@ -59,21 +59,12 @@ static void* Manage( void * );
 static void player_on_state_changed(vlc_player_t *player,
                                     enum vlc_player_state new_state, void *data)
 {
-    vlm_media_sys_t *p_media = data;
+    vlm_media_instance_sys_t *instance = data;
+    vlm_media_sys_t *p_media = instance->media;
     vlm_t *p_vlm = p_media->vlm;
     assert( p_vlm );
-    vlm_media_instance_sys_t *instance = NULL;
-    const char *psz_instance_name = NULL;
+    const char *psz_instance_name = instance->psz_name;
 
-    for( int i = 0; i < p_media->i_instance; i++ )
-    {
-        if( p_media->instance[i]->player == player )
-        {
-            instance = p_media->instance[i];
-            psz_instance_name = instance->psz_name;
-            break;
-        }
-    }
     enum vlm_state_e vlm_state;
     switch (new_state)
     {
@@ -91,13 +82,8 @@ static void player_on_state_changed(vlc_player_t *player,
             break;
         case VLC_PLAYER_STATE_STOPPING:
             vlm_state = vlc_player_GetError(player) ? VLM_ERROR_S : VLM_END_S;
-            if (instance != NULL)
-            {
-                vlc_mutex_lock(&p_vlm->lock);
-                instance->finished = true;
-                vlc_mutex_unlock(&p_vlm->lock);
-            }
-
+            /* (not under p_vlm->lock: who holds it takes the player's lock) */
+            atomic_store(&instance->finished, true);
             break;
         default:
             vlc_assert_unreachable();
@@ -214,6 +200,7 @@ void vlm_Delete( vlm_t *p_vlm )
     p_vlm->exiting = true;
     vlc_cond_signal( &p_vlm->wait_manage );
     vlc_mutex_unlock( &p_vlm->lock_manage );
+    vlc_mutex_unlock( &p_vlm->lock ); /* the thread takes it before it ends */
 
     libvlc_priv(vlc_object_instance(p_vlm))->p_vlm = NULL;
     vlc_mutex_unlock( &vlm_mutex );
@@ -245,7 +232,7 @@ static void* Manage( void* p_object )
     vlc_thread_set_name("vlc-vlm");
 
     vlm_t *vlm = (vlm_t*)p_object;
-    bool exiting;
+    bool exiting = false;
 
     do
     {
@@ -259,7 +246,7 @@ static void* Manage( void* p_object )
             {
                 vlm_media_instance_sys_t *p_instance = p_media->instance[j];
 
-                if (p_instance->finished)
+                if (atomic_load(&p_instance->finished))
                 {
                     int i_new_input_index;
 
@@ -268,7 +255,8 @@ static void* Manage( void* p_object )
                     if( p_media->cfg.broadcast.b_loop && i_new_input_index >= p_media->cfg.i_input )
                         i_new_input_index = 0;
 
-                    if( i_new_input_index >= p_media->cfg.i_input )
+                    /* (one that was disabled meanwhile does not start) */
+                    if( i_new_input_index >= p_media->cfg.i_input || !p_media->cfg.b_enabled )
                         vlm_ControlInternal( vlm, VLM_STOP_MEDIA_INSTANCE, p_media->cfg.id, p_instance->psz_name );
                     else
                         vlm_ControlInternal( vlm, VLM_START_MEDIA_BROADCAST_INSTANCE, p_media->cfg.id, p_instance->psz_name, i_new_input_index );
@@ -502,6 +490,8 @@ static vlm_media_instance_sys_t *vlm_MediaInstanceNew( vlm_media_sys_t *p_media,
         goto error;
 
     p_instance->i_index = 0;
+    p_instance->media = p_media;
+    atomic_init(&p_instance->finished, false);
 
     p_instance->player = vlc_player_New(VLC_OBJECT(p_media->vlm),
                                         VLC_PLAYER_LOCK_NORMAL);
@@ -513,7 +503,7 @@ static vlm_media_instance_sys_t *vlm_MediaInstanceNew( vlm_media_sys_t *p_media,
     };
     vlc_player_Lock(p_instance->player);
     p_instance->listener =
-        vlc_player_AddListener(p_instance->player, &cbs, p_media);
+        vlc_player_AddListener(p_instance->player, &cbs, p_instance);
     vlc_player_Unlock(p_instance->player);
 
     if (!p_instance->listener)
@@ -590,10 +580,12 @@ static int vlm_ControlMediaInstanceStart( vlm_t *p_vlm, int64_t id, const char *
     vlc_player_Lock(player);
     if (vlc_player_GetCurrentMedia(player))
     {
-        if( p_instance->i_index == i_input_index )
+        if( p_instance->i_index == i_input_index
+         && !atomic_load(&p_instance->finished) )
         {
             if (vlc_player_IsPaused(player))
                 vlc_player_Resume(player);
+            vlc_player_Unlock(player);
             return VLC_SUCCESS;
         }
 
@@ -615,10 +607,11 @@ static int vlm_ControlMediaInstanceStart( vlm_t *p_vlm, int64_t id, const char *
     else
         input_item_SetURI( p_instance->p_item, p_media->cfg.ppsz_input[p_instance->i_index] ) ;
 
+    /* (before the start: it may end before this returns) */
+    atomic_store(&p_instance->finished, false);
     vlc_player_SetCurrentMedia(player, p_instance->p_item);
     vlc_player_Start(player);
     vlc_player_Unlock(player);
-    p_instance->finished = false;
 
     vlm_SendEventMediaInstanceStarted( p_vlm, id, p_media->cfg.psz_name );
 

@@ -128,8 +128,9 @@ static int slave_strcmp( const void *a, const void *b )
     const input_item_slave_t *p_slave0 = *((const input_item_slave_t **) a);
     const input_item_slave_t *p_slave1 = *((const input_item_slave_t **) b);
 
+    /* The dropped ones last: "equal to all" is no order */
     if( p_slave0 == NULL || p_slave1 == NULL )
-        return 0;
+        return ( p_slave0 == NULL ) - ( p_slave1 == NULL );
 
     /* We can compare these uris since they come from the file system */
 #ifdef HAVE_STRCOLL
@@ -225,6 +226,7 @@ int subtitles_Detect( input_thread_t *p_this, char *psz_path, const char *psz_na
         return VLC_EGENERIC;
     input_item_slave_t **pp_slaves = *ppp_slaves;
     int i_slaves = *p_slaves;
+    const int i_first = i_slaves; /* those the caller came with keep their place */
     char **subdirs; /* list of subdirectories to look in */
 
     if( !psz_name_org )
@@ -420,8 +422,9 @@ int subtitles_Detect( input_thread_t *p_this, char *psz_path, const char *psz_na
     }
 
     /* Sort alphabetically */
-    if( i_slaves > 0 )
-        qsort( pp_slaves, i_slaves, sizeof (input_item_slave_t*), slave_strcmp );
+    if( i_slaves > i_first )
+        qsort( pp_slaves + i_first, i_slaves - i_first,
+               sizeof (input_item_slave_t*), slave_strcmp );
 
     *ppp_slaves = pp_slaves; /* in case of realloc */
     *p_slaves = i_slaves;

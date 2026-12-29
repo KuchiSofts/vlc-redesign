@@ -49,6 +49,7 @@ typedef struct
     POINT ptl;             /* Coordinates of the primary display's top left, when the origin
                             * is taken to be the top left of the entire virtual screen */
     size_t pitch;
+    int bits_per_pixel;
 
     int i_fragment_size;
     int i_fragment;
@@ -118,7 +119,7 @@ int screen_InitCaptureGDI( demux_t *p_demux )
     if( !p_data->hdc_dst )
     {
         msg_Err( p_demux, "cannot get compat device context" );
-        ReleaseDC( 0, p_data->hdc_src );
+        DeleteDC( p_data->hdc_src ); /* (made by CreateDC, as below) */
         free( p_data );
         return VLC_EGENERIC;
     }
@@ -143,7 +144,7 @@ int screen_InitCaptureGDI( demux_t *p_demux )
     default:
         msg_Err( p_demux, "unknown screen depth %i", i_bits_per_pixel );
         DeleteDC( p_data->hdc_dst );
-        ReleaseDC( 0, p_data->hdc_src );
+        DeleteDC( p_data->hdc_src );
         free( p_data );
         return VLC_EGENERIC;
     }
@@ -151,11 +152,13 @@ int screen_InitCaptureGDI( demux_t *p_demux )
     int screen_width  = GetSystemMetrics( SM_CXVIRTUALSCREEN );
     int screen_height = GetSystemMetrics( SM_CYVIRTUALSCREEN );
     es_format_Init( &p_sys->fmt, VIDEO_ES, i_chroma );
+    /* (the visible height was the screen's width) */
     video_format_Setup( &p_sys->fmt.video, i_chroma, screen_width, screen_height,
-                        screen_width, screen_width, 1, 1 );
+                        screen_width, screen_height, 1, 1 );
     p_sys->fmt.video.transfer         = TRANSFER_FUNC_SRGB;
     p_sys->fmt.video.color_range      = COLOR_RANGE_FULL;
 
+    p_data->bits_per_pixel = i_bits_per_pixel;
     p_data->pitch = ( ( ( screen_width * i_bits_per_pixel ) + 31 ) & ~31 ) >> 3;
 
     p_data->ptl.x = - GetSystemMetrics( SM_XVIRTUALSCREEN );
@@ -178,7 +181,7 @@ void screen_CloseCapture( void *opaque )
         SelectObject( p_data->hdc_dst, p_data->hgdi_backup );
 
     DeleteDC( p_data->hdc_dst );
-    ReleaseDC( 0, p_data->hdc_src );
+    DeleteDC( p_data->hdc_src );
 
 #ifdef SCREEN_MOUSE
     if( p_data->p_blend )
@@ -220,12 +223,16 @@ static block_t *CaptureBlockNew( demux_t *p_demux )
     if( p_data->bmi.bmiHeader.biSize == 0 )
     {
         int i_val;
+        /* (the size is the one that is captured by now: of a part of the
+         * screen, the whole screen's pitch gave a bit count no bitmap has,
+         * and no picture) */
+        p_data->pitch = ( ( ( p_sys->fmt.video.i_width * p_data->bits_per_pixel ) + 31 ) & ~31 ) >> 3;
         /* Create the bitmap info header */
         p_data->bmi.bmiHeader.biSize          = sizeof(BITMAPINFOHEADER);
         p_data->bmi.bmiHeader.biWidth         = p_sys->fmt.video.i_width;
         p_data->bmi.bmiHeader.biHeight        = - p_sys->fmt.video.i_height;
         p_data->bmi.bmiHeader.biPlanes        = 1;
-        p_data->bmi.bmiHeader.biBitCount      = p_data->pitch * 8 / p_sys->fmt.video.i_width;
+        p_data->bmi.bmiHeader.biBitCount      = p_data->bits_per_pixel;
         p_data->bmi.bmiHeader.biCompression   = BI_RGB;
         p_data->bmi.bmiHeader.biSizeImage     = 0;
         p_data->bmi.bmiHeader.biXPelsPerMeter = 0;

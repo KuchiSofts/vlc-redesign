@@ -530,7 +530,10 @@ ThumbnailerRun(void *userdata)
     input_thread_t* input =
             input_Create( preparser->owner, req_owner->item, &cfg );
     if (!input)
-        goto error;
+    {
+        req_owner->preparse_status = VLC_EGENERIC;
+        goto ended;
+    }
 
     assert(req_owner->thumb_arg.seek.speed == VLC_THUMBNAILER_SEEK_PRECISE
         || req_owner->thumb_arg.seek.speed == VLC_THUMBNAILER_SEEK_FAST);
@@ -561,7 +564,8 @@ ThumbnailerRun(void *userdata)
     if (ret != VLC_SUCCESS)
     {
         input_Close(input);
-        goto error;
+        req_owner->preparse_status = VLC_EGENERIC;
+        goto ended;
     }
 
     bool timeout = false;
@@ -576,6 +580,8 @@ ThumbnailerRun(void *userdata)
 
     if (timeout)
         req_owner->preparse_status = VLC_ETIMEOUT;
+
+ended: /* (one that could not start is told too, or its asker waits for ever) */
     if (atomic_load(&req_owner->interrupted))
         req_owner->preparse_status = -EINTR;
 
@@ -638,7 +644,6 @@ ThumbnailerRun(void *userdata)
         picture_Release(pic);
     }
 
-error:
     if (req_owner != NULL)
         vlc_preparser_req_Release(req);
 }

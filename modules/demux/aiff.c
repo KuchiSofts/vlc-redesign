@@ -308,7 +308,7 @@ static int Open( vlc_object_t *p_this )
     }
 
     p_sys->i_ssnd_start = i_ssnd_pos + 16 + i_ssnd_offset;
-    p_sys->i_ssnd_end   = p_sys->i_ssnd_start + i_ssnd_size;
+    p_sys->i_ssnd_end   = i_ssnd_pos + 8 + i_ssnd_size;
 
     p_sys->i_ssnd_fsize = fmt.audio.i_channels *
                           ((fmt.audio.i_bitspersample + 7) / 8);

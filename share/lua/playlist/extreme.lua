@@ -55,8 +55,8 @@ function parse()
             end
 
             -- Try to find image for thumbnail
-            if string.match( line, "<path>(*.)</path>" ) then
-                _,_,arturl = string.find( line, "<path>(*.)</path>" )
+            if string.match( line, "<path>(.*)</path>" ) then
+                _,_,arturl = string.find( line, "<path>(.*)</path>" )
             end
 
             -- Try to find out if its a freecaster streaming or just a link to some

@@ -425,8 +425,9 @@ randomizer_Add(struct randomizer *r, vlc_playlist_item_t *items[], size_t count)
 {
     if (!vlc_vector_insert_all(&r->items, r->history, items, count))
         return false;
-    /* the insertion shifted history (and possibly next) */
-    if (r->next > r->history)
+    /* the insertion shifted history (and next, when it is in the history: its
+     * first item too, unless next is where the drawn items end) */
+    if (r->next >= r->history && r->next != r->head)
         r->next += count;
     r->history += count;
     return true;
@@ -1320,6 +1321,48 @@ test_remove_next_in_history(void)
 }
 
 static void
+test_add_after_history_start_removed(void)
+{
+    /* Back to the first item of the history, which is then removed: "next" is
+     * where the history starts, above the drawn items. An item added now goes
+     * there, and what comes next is still the one that followed. */
+    struct randomizer randomizer;
+    randomizer_Init(&randomizer);
+    randomizer_SetLoop(&randomizer, true);
+
+    #define SIZE 7
+    vlc_playlist_item_t *items[SIZE];
+    ArrayInit(items, SIZE);
+
+    bool ok = randomizer_Add(&randomizer, items, 5);
+    assert(ok);
+    for (int i = 0; i < 6; ++i) /* a cycle, and one of the second */
+        randomizer_Next(&randomizer);
+    ok = randomizer_Add(&randomizer, &items[5], 1);
+    assert(ok);
+
+    vlc_playlist_item_t *current = NULL;
+    while (randomizer_HasPrev(&randomizer))
+        current = randomizer_Prev(&randomizer);
+    assert(current != NULL);
+    randomizer_Remove(&randomizer, &current, 1);
+    assert(randomizer.next == randomizer.history);
+    assert(randomizer.history > randomizer.head);
+
+    vlc_playlist_item_t *following = randomizer.items.data[randomizer.next];
+    ok = randomizer_Add(&randomizer, &items[6], 1);
+    assert(ok);
+    assert(randomizer_HasNext(&randomizer));
+    vlc_playlist_item_t *item = randomizer_Next(&randomizer);
+    assert(item == following);
+    assert(item != items[6]);
+
+    ArrayDestroy(items, SIZE);
+    randomizer_Destroy(&randomizer);
+    #undef SIZE
+}
+
+static void
 test_has_prev_next_empty(void)
 {
     struct randomizer randomizer;
@@ -1356,6 +1399,7 @@ int main(void)
     test_select_last_of_cycle();
     test_select_when_all_is_history();
     test_remove_next_in_history();
+    test_add_after_history_start_removed();
     test_has_prev_next_empty();
 }
 

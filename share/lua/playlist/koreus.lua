@@ -70,7 +70,7 @@ function parse()
         end
 
         vid_url_flv = string.match( line, '(http://embed%.koreus%.com/%d+/%d+/[%w-]*%.flv)' )
-        if vid_ulr_flv then
+        if vid_url_flv then
             path_url_flv = vid_url_flv
         end
 

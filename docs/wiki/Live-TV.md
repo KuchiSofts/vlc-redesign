@@ -55,7 +55,8 @@ refresh the source, or open **Edit** and enter them again.
 
 **Test** (or **Sign in**) answers *Signed in as …*, *Server found*, *Wrong user name or password* (*Key refused*)
 or *No answer, try again*. **Sign Out** (when you edit an account) forgets its password and key, and a login
-typed inside its address, and turns it off.
+typed inside its address, and turns it off. Its channels leave the list and its kept lists leave the disk with the
+press.
 A server that refuses the sign-in later says *Sign-in refused: check it* on its row in *Your Sources*.
 
 **Found on your network**: Jellyfin and Emby (they answer on UDP 7359), HDHomeRun tuners (UDP 65001, and the list

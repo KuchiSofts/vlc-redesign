@@ -176,7 +176,10 @@ mrl_FragmentSplit( struct mrl_info *mrli,
         char* decoded = strndup( payload, len );
 
         if( unlikely( !decoded ) || !vlc_uri_decode( decoded ) )
+        {
+            free( decoded );
             goto error;
+        }
 
         if( vlc_array_append( &mrli->identifiers, decoded ) )
         {
@@ -194,7 +197,10 @@ mrl_FragmentSplit( struct mrl_info *mrli,
         char* decoded = strndup( payload, len );
 
         if( unlikely( !decoded ) || !vlc_uri_decode( decoded ) )
+        {
+            free( decoded );
             goto error;
+        }
 
         if( vlc_array_append( &mrli->volumes, decoded ) )
         {

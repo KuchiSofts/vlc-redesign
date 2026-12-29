@@ -1086,6 +1086,13 @@ static void TsPushCmd( ts_thread_t *p_ts, ts_cmd_t *p_cmd )
         {
             TsStoragePack( p_ts->p_storage_w );
             p_ts->p_storage_w->p_next = p_storage;
+            /* All of the old one is read: only the new one gets commands */
+            if( TsStorageIsEmpty( p_ts->p_storage_r ) )
+            {
+                assert( p_ts->p_storage_r == p_ts->p_storage_w );
+                TsStorageDelete( p_ts->p_storage_r );
+                p_ts->p_storage_r = p_storage;
+            }
             p_ts->p_storage_w = p_storage;
         }
     }
@@ -1114,6 +1121,9 @@ static int TsPopCmdLocked( ts_thread_t *p_ts, ts_cmd_t *p_cmd, bool b_flush )
 
         TsStorageDelete( p_ts->p_storage_r );
         p_ts->p_storage_r = p_next;
+        /* (what is being written is flushed only while it is the one read) */
+        if( p_next == p_ts->p_storage_w )
+            fflush( p_next->p_filew );
     }
 
     return VLC_SUCCESS;
@@ -1157,7 +1167,8 @@ static int TsChangePause( ts_thread_t *p_ts, bool b_source_paused, bool b_paused
 
     if( !i_ret )
     {
-        if( !b_paused )
+        /* (resumed without a pause here: the source itself was paused) */
+        if( !b_paused && p_ts->b_paused )
         {
             assert( p_ts->i_pause_date > 0 );
 
@@ -1399,6 +1410,9 @@ static void TsStorageDelete( ts_storage_t *p_storage )
 
 static void TsStoragePack( ts_storage_t *p_storage )
 {
+    /* Nothing more is written to it: its reader must find all of it */
+    fflush( p_storage->p_filew );
+
     /* Try to release a bit of memory */
     if( (size_t)(p_storage->p_cmd_w - p_storage->p_cmd_buf) == p_storage->i_cmd_buf )
         return;

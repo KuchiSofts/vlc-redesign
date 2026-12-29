@@ -68,7 +68,9 @@ static void vout_control_ReleaseUnlocked(vout_control_t *ctrl)
 {
     assert(ctrl->is_held);
     ctrl->is_held = false;
-    vlc_cond_signal(&ctrl->wait_available);
+    /* All of them: the thread of the video waits here too, and the one woken
+     * may be a holder that has to go on waiting for it */
+    vlc_cond_broadcast(&ctrl->wait_available);
 }
 
 void vout_control_Release(vout_control_t *ctrl)

@@ -1103,8 +1103,12 @@ int AllocateTextures( vlc_object_t *obj, d3d11_device_t *d3d_dev,
 error:
     if (slicedTexture)
         slicedTexture->Release();
+    /* (none is left with the caller, which frees what it finds there) */
     for (unsigned j = 0; j < plane; j++)
+    {
         textures[j]->Release();
+        textures[j] = NULL;
+    }
     return VLC_EGENERIC;
 }
 

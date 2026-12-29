@@ -271,7 +271,7 @@ static int Control(demux_t *p_demux, int i_query, va_list args)
         {
             if(!p_sys->duration)
                 return VLC_EGENERIC;
-            *va_arg(args, double *) = MS_FROM_VLC_TICK(p_sys->pcr) / p_sys->duration;
+            *va_arg(args, double *) = (double)MS_FROM_VLC_TICK(p_sys->pcr) / p_sys->duration;
             return VLC_SUCCESS;
         }
         case DEMUX_SET_TIME:

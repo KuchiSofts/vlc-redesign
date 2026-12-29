@@ -732,9 +732,13 @@ loader:
         FreeLibrary( *p_hmsdmo_dll );
         return VLC_EGENERIC;
     }
+    /* (the object made above: it was asked through a pointer still NULL,
+     * and the answer looked for where it was not written yet) */
+    cObject = pv;
+    pv = NULL;
     i_err = IUnknown_QueryInterface( cObject, &IID_IMediaObject, &pv );
     IUnknown_Release( cObject );
-    if( i_err || !*pp_dmo )
+    if( i_err || !pv )
     {
         msg_Dbg( p_this, "QueryInterface failure" );
         FreeLibrary( *p_hmsdmo_dll );
@@ -877,9 +881,16 @@ static int DecBlock( decoder_t *p_dec, block_t **pp_block )
     {
         /* Get a new picture */
         if( decoder_UpdateVideoFormat( p_dec ) )
+        {
+            IMediaBuffer_Release( &p_out->intf );
             return -1;
+        }
         picture_t *p_pic = decoder_NewPicture( p_dec );
-        if( !p_pic ) return -1;
+        if( !p_pic )
+        {
+            IMediaBuffer_Release( &p_out->intf );
+            return -1;
+        }
 
         CopyPicture( p_pic, block_out.p_buffer );
 
@@ -1581,6 +1592,8 @@ static block_t *EncodeBlock( encoder_t *p_enc, void *p_data )
         }
 
         p_block_out->i_dts = p_block_out->i_pts = i_pts;
+        /* (it does not own the block: one was left behind for every block) */
+        IMediaBuffer_Release( &p_out->intf );
         block_ChainAppend( &p_chain, p_block_out );
     }
 }

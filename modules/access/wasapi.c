@@ -105,12 +105,14 @@ static EDataFlow GetDeviceFlow(IMMDevice *dev)
     void *pv;
 
     if (FAILED(IMMDevice_QueryInterface(dev, &IID_IMMEndpoint, &pv)))
-        return false;
+        return eAll; /* (unknown: "false" is eRender, an output device) */
 
     IMMEndpoint *ep = pv;
     EDataFlow flow;
 
-    if (SUCCEEDED(IMMEndpoint_GetDataFlow(ep, &flow)))
+    /* (unknown when the question fails: the answer was thrown away when it
+     * succeeded, so an output device was never captured as one) */
+    if (FAILED(IMMEndpoint_GetDataFlow(ep, &flow)))
         flow = eAll;
     IMMEndpoint_Release(ep);
     return flow;
@@ -357,7 +359,11 @@ static unsigned __stdcall Thread(void *data)
         if (hr != S_OK)
             continue;
 
-        pts = vlc_tick_now() - VLC_TICK_FROM_MSFTIME(get_qpc() - qpc);
+        /* (signed: the device's time of a packet can be ahead of ours, as it
+         * is for what an output device is about to play, and the unsigned
+         * difference then gave a time some 58,000 years back) */
+        pts = vlc_tick_now()
+            - VLC_TICK_FROM_MSFTIME(get_qpc() - (msftime_t)qpc);
 
         es_out_SetPCR(demux->out, pts);
 

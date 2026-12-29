@@ -141,6 +141,8 @@ static inline block_t *dv_extract_audio( block_t *p_frame_block )
     p_block = block_Alloc( 4 * i_samples );
     if( unlikely( p_block == NULL ) )
         return NULL;
+    /* (a frame does not always hold every sample it announces) */
+    memset( p_block->p_buffer, 0, p_block->i_buffer );
 
     /* for each DIF segment */
     p_frame = p_frame_block->p_buffer;

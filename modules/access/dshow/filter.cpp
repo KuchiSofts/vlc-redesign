@@ -491,7 +491,12 @@ STDMETHODIMP CapturePin::QueryId( LPWSTR * Id )
     msg_Dbg( p_input, "CapturePin::QueryId" );
 #endif
 
-    *Id = (LPWSTR)L"VLC Capture Pin";
+    /* (the caller frees it with CoTaskMemFree(): never a constant) */
+    static const WCHAR name[] = L"VLC Capture Pin";
+    *Id = (LPWSTR)CoTaskMemAlloc( sizeof(name) );
+    if( *Id == NULL )
+        return E_OUTOFMEMORY;
+    memcpy( *Id, name, sizeof(name) );
 
     return S_OK;
 }
@@ -1107,8 +1112,11 @@ STDMETHODIMP CaptureEnumMediaTypes::Next( ULONG cMediaTypes,
     copied = 0;
     if( cx_media_type.subtype != GUID_NULL )
     {
+        /* (the pin's own types come after it: one place further on. Without
+         * this the first was passed over and one past the last was read) */
         ++max;
-        if( i_position == 0 )
+        offset = 1;
+        if( i_position == 0 && cMediaTypes > 0 )
         {
             ppMediaTypes[copied] =
                 (AM_MEDIA_TYPE *)CoTaskMemAlloc(sizeof(AM_MEDIA_TYPE));
@@ -1140,14 +1148,15 @@ STDMETHODIMP CaptureEnumMediaTypes::Skip( ULONG cMediaTypes )
     ULONG max =  p_pin->media_type_count;
     if( cx_media_type.subtype != GUID_NULL )
     {
-        max = 1;
+        ++max;
     }
 #ifdef DEBUG_DSHOW_L1
     msg_Dbg( p_input, "CaptureEnumMediaTypes::Skip" );
 #endif
 
     i_position += cMediaTypes;
-    return (i_position < max) ? S_OK : S_FALSE;
+    /* (all that was asked was passed over when it ends on the last one) */
+    return (i_position <= max) ? S_OK : S_FALSE;
 };
 STDMETHODIMP CaptureEnumMediaTypes::Reset()
 {

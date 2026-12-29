@@ -31,6 +31,8 @@
 #include <vlc_common.h>
 
 #include <stdio.h>
+#include <limits.h>
+#include <math.h>
 #include <stdlib.h>                                                /* free() */
 #include <assert.h>
 
@@ -587,13 +589,24 @@ bool vout_ParseCrop(struct vout_crop *restrict cfg, const char *crop_str)
                       &cfg->border.right, &cfg->border.bottom) == 4) {
         cfg->mode = VOUT_CROP_BORDER;
     } else if (vlc_sscanf_c(crop_str, "%f:%f", &fnum, &fden) == 2) {
-        long num = lroundf(ldexp(fnum, 24/*-bit mantissa */));
-        long den = lroundf(ldexp(fden, 24));
-        long gcd = GCD(num, den);
+        /* (this refuses NaN too) */
+        if (!(fnum > 0.f && fnum < 65536.f && fden > 0.f && fden < 65536.f))
+            return false;
+
+        int64_t num = llround(ldexp(fnum, 24/*-bit mantissa */));
+        int64_t den = llround(ldexp(fden, 24));
+        if (num == 0 || den == 0)
+            return false;
+
+        int64_t gcd = GCD(num, den);
+        num /= gcd;
+        den /= gcd;
+        if (num > UINT_MAX || den > UINT_MAX)
+            return false;
 
         cfg->mode = VOUT_CROP_RATIO;
-        cfg->ratio.num = num / gcd;
-        cfg->ratio.den = den / gcd;
+        cfg->ratio.num = num;
+        cfg->ratio.den = den;
     } else if (*crop_str == '\0') {
         cfg->mode = VOUT_CROP_NONE;
     } else {

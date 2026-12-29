@@ -253,6 +253,170 @@ What is being worked on, updated as it changes (2026-12-27):
   Against the same library: two processes held at one clock time got the same 16 bytes before and different
   ones after; the write gave EAGAIN before and EPIPE after; three messages read "Permission denied", then
   twice "unavailable" before, three times "Permission denied" after.
+  The third list, the same day (items 55 to 135 of that reading: the player, the video and audio outputs, the
+  plain demuxers, the timeshift, the stream manager). Each item was first judged by reading (real, already
+  fixed, wrong, or needing memory to run out) and only the real ones were changed. Fixed, with how each was
+  checked: stereo mode (a file with a tone on the left only, played into a WAV file per mode: before, every
+  mode gave the same two channels; after, Left is the tone alone, Right is silence, Reverse swaps them, Mono
+  is both at half level; not in bit-exact mode and not on more channels mixed down to two), previous chapter
+  (the player decides with the time that is played and tells the input, which reads ahead of it by the
+  buffering; a new case in VideoLAN's player title test, 10 chapters of 10 seconds, fails on the code before),
+  the shuffle helper (an item added after the start of its history was removed: a new test that fails with
+  the old condition), a cut WAV (500,000 bytes of a 10 second file: refused before, 5.8 seconds played after),
+  the time after a jump in AU and raw audio (the same as in WAV after, another before). Read and built, not
+  run: the states restored from the media library (the test build has no media library; the speed goes to the
+  input that starts, a state back at its default has its row removed, the zoom and the crop are saved), the
+  stream manager, the timeshift, the add-ons manager, VOC, XA, STL, DV and AIFF. The core was built with the
+  address and undefined-behavior sanitizers after each group, and VideoLAN's 30 core tests pass. Each group
+  had its own review; what the reviews found is in the commits after them (a download that held the add-ons
+  thread at closing, two kinds of waiters on one condition, a user's subtitle file that must stay first, a
+  crop that could never be taken back, the saved speed given to the wrong input, the read-ahead in the
+  3 second rule). Known and left: the zoom, the aspect ratio and the crop of the first video played after a
+  start are not put back (there is no video output yet when the states are read), and a looping broadcast
+  whose only input is missing starts again at once.
+  The fourth list (2026-12-29, items 145 to 164 of that reading: the Windows modules, the installer, the
+  updater, our tests). Judged by reading first, as before; then a Windows build was made of the branch and each
+  fix was run where the test PC allows, against a 0.9.19 copy. `--language=fr -I dummy file`: before, the
+  option after it was dropped and its value opened as a file; after, the file alone is opened. Recording
+  what an output device plays: before, "cannot get capture client"; after the first fix it opened with a time
+  some 58,000 years back at every packet (an unsigned difference, found by this run and fixed); then no clock
+  reset. A 320 by 200 part of the screen with the GDI capture: before, "cannot create bitmap" at every
+  picture (the bit count was the whole screen's pitch divided by the part's width, found by this run); after,
+  pictures, and the whole screen too. The Lua playlist scripts, which are listed by the rewound folder: 21
+  before and after. The interface starts and answers, and a video plays on Direct3D 11 with a text over it,
+  with no error of the output in the log. By reading only: the HDR10 values (no HDR screen), the Media
+  Foundation encoders (the hardware encoder of the test PC refuses its output type before and after), Setup's
+  request to close (it needs Setup run over a running copy), the registry readers, the list of sound devices.
+  Dropped after a try: a change to the cast menu's icon cache and to its fallback icon, because that menu
+  could not be looked at; both files are as before.
+  The macOS modules of that reading (item 158) were read whole. Five faults are fixed by reading and are
+  compiled by the macOS build of CI; none was run, there is no Mac: the silence mark of a block of sound,
+  the device asked about for the headphone mode, the VideoToolbox decoder's answer for a codec it cannot
+  decode, the encoder's block of parameter sets (used after it was released, read unset after a jump, and
+  its times given to the picture), a leak in the digital output. Left to VideoLAN: the cursor's picture of
+  the screen capture, which is never released (the function that makes it is a private one of the system:
+  whether its answer is the caller's to release cannot be shown without a Mac, and a wrong release would
+  crash at every captured picture), the cases that need memory to run out, a function nobody calls, and
+  the gamma of sRGB video passed as 2 for 2.2 (a change of color that cannot be looked at here).
+  Live TV's Sign Out on the desktop got the rule of the two other apps: where a login ends, what is left of an
+  address, and which address holds a login are one table (36 and 22 rows) that the Android unit test, the
+  Samsung test and the service test run. Its review found that a save cut an address with a port and an `@`
+  in its path down to its host while the keystore did not have it whole (a source made by 0.9.15, whose
+  entry holds no address; a keystore locked at the first start; an entry that is missing): the port and the
+  path were then nowhere. The file now gets such an address back as it had it until the keystore has it
+  whole, and never more than it had; a new test with those three sources fails on the code before. The same
+  review found why the service test crashed now and then: one check walked from the start of one list to the
+  end of another. The desktop keeps a switched-off guide as a hash and writes an
+  account's guide to a file of its own, so the two faults the reviews found on Samsung (a switched-off guide's
+  link kept with its login, and the old address's guide links asked while the new one gave no answer) do not
+  exist there.
+  The next reviews, one per app, found more, and each finding was then checked in the two other apps:
+  - Sign out while an update of the account is signing in. Desktop: the session that update got was kept in
+    memory, and the account turned on again and updated was signed in with no password until the program
+    was closed (fixed, a test holds the sign-in open across the sign out). Android: the guides left on the
+    update's list were still asked, and an account with no password signed itself in again.
+  - A save with another address, list or user. Samsung sent the old server's token to the new address with
+    the first request and showed the old channels until the new one answered; Android kept the old channels'
+    file. The desktop already dropped everything of the account before.
+  - A login typed inside the address while the keystore's entry cannot be read. Desktop only: it went to the
+    sources' file in clear (`http://bob:pa/ss@host`); refused now, as a login the older rule found
+    (`user:password@host`) already was. A new
+    address that reads as a host with a port and an `@` in its path is still saved as typed: nothing tells
+    its digits from a port, and such a kind may have no password field.
+  - A keystore that refuses to store: a form saved with nothing typed took the keystore's guide links into
+    the file (desktop only, from the change that keeps the file's address; the store is no longer asked).
+  - `http://bob@mail.example:2024?Summer@host`: the `@` behind the port in a query or a fragment counts as
+    one in the path does, in the three apps (four more rows).
+  - The first start after 0.9.19 on Samsung and Android: its Sign out forgot the password alone, and the
+    channels and guide links the server had given stayed, a code inside. The desktop removed that folder
+    already.
+  - The name a form makes of an address whose password holds an `@`: Android put the end of the password in
+    it. The desktop and Samsung read the host after the login is cut.
+  - The next reviews (12-29): on the desktop a channel being opened signs in on the thread of its request,
+    so a Sign Out pressed meanwhile got that session back after its clean-up had run; a session is now kept
+    only for the account as it is when the server answers, and the kept lists go at once, not only when the
+    update in progress ends (a quit before that left them). On Samsung a Save with another address while an
+    update waited sent the name, password and token of the server before to the new address (the address
+    was set before the old server's things were forgotten); a token from Sign in inside the form went with
+    whatever address was typed after it; another API key, PIN or code is another sign-in; the first start's
+    clean-up skipped a playlist with a sign-in whose link has a query and dropped plain guide switches of
+    accounts that never had a login; guide switches were pruned at every start.
+  - When is an account "another one" (what its server gave is forgotten)? Another address, link or user name
+    in every app. Another password, PIN, API key or code too on Samsung and Android, where the kept lists
+    lie in the app's storage as they came, with what the account was signed in with inside their links. Not
+    on the desktop: its kept lists are sealed with a key from the keystore, a server's stream link is asked
+    for when the channel is opened, and a film list of tens of thousands is not read again for a password
+    typed again (pinned by `testAnotherAccount`). A name typed again loses nothing anywhere.
+  - The second round on Android and Samsung (12-29). Android: every save of an account dropped the switch
+    of a guide its server gave (a rename turned a switched-off guide on again); what the server before gave
+    left the disk only in a job behind the update in progress, so the app closed before it showed the old
+    lists under the new address at the next start; an Xtream update on its way was not checked; a link typed
+    anew after a sign out that could not read the old one was cut at the next start; the name clean-up
+    rewrote a typed name that ends in the host; Sign out stopped the update of every source; a job that
+    still ran after the add-on was switched off could write an empty sources file. Samsung: Sign in pressed
+    again kept the answer of the press before, and a save asked the server before for its guide once more.
+    All fixed, each with a test that fails on the code before where a test can reach it.
+    On an Android 16 emulator with a made-up server: a rename keeps the switch and asks nothing; a save with
+    another password, and one with another server, user and password, each stopped at once: the source's
+    folder is empty at once and after the next start only the new server is asked, with the new login only;
+    Sign out while an update waits: the folder is gone at once and nothing comes back; turned on again: one
+    request without a login, "Sign-in refused"; an account 0.9.19 left with a login in its address: its name
+    is cleaned at the first start, Sign out is offered and cuts the login.
+  - Known and left (small, none keeps a login where it should not be): on Android an account's request that
+    is already waiting for its server when Sign out is pressed still answers a sign-in challenge, to that
+    same server, and its answer is dropped (an account's load cannot be cancelled); a refresh queued before
+    a save with another address can download the new lists twice; the programme data of a signed-out
+    account's guide stays in the cache while no other source has channels; an account 0.9.19 signed out
+    of with a login only inside its list's link needs Sign out pressed once more (it cannot be told from
+    an account that never had a password). On Samsung a Tvheadend with no login reads its channels again
+    once at the first start, and a Tvheadend typed in 0.9.19 with a login and no port gets the default port
+    at its next save, which is another address.
+  - The third round on the desktop (12-29). Sign Out removed the kept lists with the press but left the
+    account's channels in the list until its queued job ran, behind whatever the worker was doing (a list
+    with the login in its links stayed playable meanwhile): the list is built again with the press, and a
+    test holds the worker to prove it (it fails on the code before). The film list of an account signed out
+    of while it downloaded is not kept. `--language ""` in two arguments is no choice either, as
+    `--language=`. Listed, not fixed (older, small): an update of the account itself that is in progress puts
+    its state back until the queued job runs, seen only when the account is turned on again within that
+    time; the programme data of a signed-out account's guide stays in the guides' cache while it is the only
+    source (no login in it).
+  - #442, the app icon on a rounded tile (an idea, judged 12-29, not built). The cone alone is the logo as it
+    was designed, so the icon does not change for everyone. As a choice it harms nothing, but it is no
+    switch inside the app: what the reporter sees (GNOME's app grid) is the icon inside the package, which
+    the running program cannot change; the same for the Finder icon of a signed Mac app. And a new option
+    needs new text to translate, which the translation plan has no room for now. Where it stands in each
+    app: Windows (x64, ARM64) the cone alone, its icons are already written again for the logo's color, so a
+    tile could be drawn there; Linux the cone alone, a tile would be a second icon in the packages and a
+    line in the guide; macOS the cone alone, a second icon in the bundle; Android phone, tablet and TV the
+    launcher shapes the icon already; Samsung TV the launcher shows its own tile. Kept as an idea in the
+    roadmap; the look of the logo is the owner's to change.
+  What stays as it is on the desktop: once the keystore has an address whole, the file has its host alone,
+  so an entry lost later takes the port and the path along (the test pins that end); Sign Out keeps the user
+  name in the form, which the two other apps forget.
+  Looked at in the running program on Windows: an account whose address ends in `?x=1` shows Sign Out in its
+  form, the press leaves `http://192.0.2.8:8089/` in the field and in the file, and the button is gone when
+  the form is opened again.
+  The DirectShow capture of that reading (item 147) got five fixes by reading, none run (it needs a capture
+  device): a connected pin listed its media types from the second one and read one past the last, Skip()
+  ended that list after one entry, QueryId() gave a constant where the caller frees the text, the TV tuner
+  was released twice, and the crossbar checked its argument the other way round.
+  The rest of the Windows modules of item 156 were read whole. Built and run: a 12-bit 4:4:4 clip of color
+  bars, decoded in software (`--dec-dev=none`; the graphics card decodes it otherwise and that row of the
+  format table is not used), shows white as 254, 254, 254 where it was 253, 254, 253, with no error line.
+  By reading, compiled by the Windows build: the DMO loader's NULL object and the buffers it left behind, the
+  Direct3D 9 adjust filter's callbacks and its built-in shader, the offscreen OpenGL handle, two small
+  leaks. Two faults of the core's shortcuts and the loudness meter's true peak (items 40 and 54) are one line
+  each and were read, not run.
+  The reviews of those fixes took one back: the two AMD filters (frame rate and enhancer) keep their context
+  at close, as they did. A picture the frame-rate filter made holds a surface whose release is code of AMD's
+  library, a picture of the enhancer holds a texture that library made, and such a picture can outlive the
+  filter: with the library unloaded its release could crash, and there is no AMD-driven screen here to try it
+  on. The leak stays, as a note for VideoLAN (the context needs a count of its own). The same review: a shortcut's value of tabs
+  alone gives no list (the macOS global keys left on a count of 0 and never freed it), the Direct3D 9 adjust
+  filter adds its callbacks after the last step that can fail, and the 12-bit row is also taken for 4:2:0
+  and 4:2:2 decoded in software. Those two were played before and after (`--dec-dev=none`): the log names
+  I444_12 where it named I444_16 with "unsupported YUV bitdepth 16", and the seven color bars are the same
+  within one step.
   Left to VideoLAN: "Next" pressed in shuffle while the player is stopped passes over one song per press (the
   player's notice and the playlist both step the shuffle; a fix changes who does, in three places), the
   cases that need memory to run out or a caller that does not exist, a decoder that reports a visible size

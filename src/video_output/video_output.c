@@ -2087,7 +2087,10 @@ static int vout_Start(vout_thread_sys_t *vout, vlc_video_context *vctx, const vo
 
     sys->private_pool = NULL;
 
+    vlc_mutex_lock(&sys->filter.lock);
+    free(sys->filter.configuration);
     sys->filter.configuration = NULL;
+    vlc_mutex_unlock(&sys->filter.lock);
     video_format_Copy(&sys->filter.src_fmt, &sys->original);
     sys->filter.src_vctx = vctx ? vlc_video_context_Hold(vctx) : NULL;
 
@@ -2282,6 +2285,9 @@ static void vout_ReleaseDisplay(vout_thread_sys_t *vout)
     cs = sys->filter.chain_static;
     sys->filter.chain_interactive = NULL;
     sys->filter.chain_static = NULL;
+    /* (the filters can be changed between two files too) */
+    free(sys->filter.configuration);
+    sys->filter.configuration = NULL;
     vlc_mutex_unlock(&sys->filter.lock);
     filter_chain_Delete(ci);
     filter_chain_Delete(cs);
@@ -2291,7 +2297,6 @@ static void vout_ReleaseDisplay(vout_thread_sys_t *vout)
         vlc_video_context_Release(sys->filter.src_vctx);
         sys->filter.src_vctx = NULL;
     }
-    free(sys->filter.configuration);
 
     assert(sys->private_pool == NULL);
 
@@ -2390,6 +2395,7 @@ void vout_Release(vout_thread_t *vout)
     picture_fifo_Delete(sys->decoder_fifo);
 
     free(sys->splitter_name);
+    free(sys->filter.configuration); /* (set after the last picture) */
     free(sys->display_cfg.icc_profile);
 
     if (sys->dec_device)

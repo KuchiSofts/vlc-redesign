@@ -254,6 +254,13 @@ static int Control( demux_t *p_demux, int i_query, va_list args )
 {
     demux_sys_t *p_sys  = p_demux->p_sys;
 
-    return demux_vaControlHelper( p_demux->s, 0, -1,
-                                  p_sys->fmt.i_bitrate, p_sys->i_seek_step, i_query, args );
+    int ret = demux_vaControlHelper( p_demux->s, 0, -1,
+                                     p_sys->fmt.i_bitrate, p_sys->i_seek_step, i_query, args );
+    /* What is read next has the time of the place it was moved to */
+    vlc_tick_t i_time;
+    if( ret == VLC_SUCCESS
+     && ( i_query == DEMUX_SET_TIME || i_query == DEMUX_SET_POSITION )
+     && demux_Control( p_demux, DEMUX_GET_TIME, &i_time ) == VLC_SUCCESS )
+        date_Set( &p_sys->pts, VLC_TICK_0 + i_time );
+    return ret;
 }

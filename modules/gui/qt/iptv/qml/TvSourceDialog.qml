@@ -87,6 +87,8 @@ Widgets.RedesignDialog {
     // the link page: "m3u", "xtream" or "epg"; the source edited ("": a new one)
     property string kind: "m3u"
     property string editing: ""
+    // the account edited has a login typed inside its address
+    property bool _holdsLogin: false
     property string _error: ""
     property bool _saving: false
     // whether VLC has a keystore (a Linux session may have none: a source's
@@ -121,6 +123,7 @@ Widgets.RedesignDialog {
 
     function _clear() {
         editing = ""
+        _holdsLogin = false
         _unread = false
         _error = ""
         nameField.text = ""
@@ -159,6 +162,7 @@ Widgets.RedesignDialog {
             if (root.editing !== id)
                 return
             root._editedKept = source.inKeystore === true
+            root._holdsLogin = source.holdsLogin === true
             root._unread = !!source.error
             nameField.text = source.name || ""
             // the password and key stay where they are: an empty field keeps them
@@ -842,7 +846,7 @@ Widgets.RedesignDialog {
             // an account edited: its password and key forgotten, the source off
             Widgets.RedesignButton {
                 objectName: "tvSourceSignOut"
-                visible: root.editing !== "" && (root._has("password") || root._has("key") || root._has("pin"))
+                visible: root.editing !== "" && (root._has("password") || root._has("key") || root._has("pin") || root._holdsLogin)
                 text: qsTr("Sign Out")
                 onClicked: Iptv.signOut(root.editing, (answer) => {
                     if (root._failed(answer))

@@ -82,6 +82,29 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   fails is written in the log.
 - **The last line of the settings file keeps its last character** when the file does not end with a line break
   (`network-caching=1234` was read as 123).
+- **Stereo mode works:** Mono, Left, Right and Reverse stereo left the sound as it was. On a sound with two
+  channels each now does what it says.
+- **Previous chapter goes to the start of the chapter** once its first 3 seconds have played, and to the chapter
+  before within them. A title without chapters no longer ends VLC.
+- **The speed kept for a video of the library comes back with that video,** and its zoom and crop are kept too.
+  One set back to its default is forgotten.
+- **A WAV file that was cut short plays** up to where it ends (it was refused). After a jump the time is right in
+  AU, XA and raw audio files, and the last subtitle of an EBU STL file is shown.
+- **A live stream paused for long goes on** when the pause passes into a new temporary file (timeshift).
+- **VLC closes** after a step back by one frame, during an add-on search or download, and while a broadcast of
+  the stream manager runs: each could wait for ever.
+- **A subtitle file you chose stays the first one:** those found beside the video are sorted after it.
+- **`--language=fr` on the command line opens the file after it** (Windows): the file was taken for the language
+  and never opened. A long language name (`zh_TW.UTF-8`) is no longer cut.
+- **What the PC plays can be recorded** (Windows, `wasapi://` with `--wasapi-loopback`): an output device was
+  refused, and its sound had no usable time.
+- **A part of the screen can be captured** (Windows, `screen://` with `--screen-width` and the like): no picture
+  came.
+- **Setup asks a running copy to close** before it ends it (Windows). It was always ended by force after three
+  seconds, with what it had not saved yet.
+- **An HDR screen gets the video's HDR10 values** (Windows): the call that passes them was refused for a wrong
+  size.
+- **The headphone mode on macOS is chosen by the sound device you picked,** not by the system's default one.
 - **A filter that gives two pictures for one** (a deinterlacer that doubles the rate): the second picture goes
   through the filters after it. It left without them, or went again through the filter before.
 - **Error messages stay readable when the system language is not installed** (Linux): after the first
@@ -134,7 +157,17 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   device's name in Settings, and error lines.
 - **Live TV: Sign Out forgets a login typed inside the server's address** (`http://name:password@host`; #427), in
   the source and in the keystore. It forgot the password and the key and left that one. A keystore that was
-  closed at that moment does not give the login back when it opens.
+  closed at that moment does not give the login back when it opens. A login whose password holds a `/`, a `?`
+  or a `#` goes whole (its name and the start of the password stayed in the sources' file), and so do a query
+  typed after the address (`get.php?username=…&password=…`) and digits that may be the start of a password. The
+  Sign Out button is also there for an account whose login is only in its address. The Android and the Samsung
+  app read an address by the same rule. Signing out while the account was updating left its session in memory:
+  turned on again and updated, it was signed in with no password until the program was closed. The same when
+  Sign Out came while a channel was being opened. The kept lists and the account's channels now go with the
+  press, not only when the update in progress has ended (a quit before that left the lists on the disk, and the
+  channels stayed in the list meanwhile). A login typed inside the address while the
+  keystore was locked was written to the sources' file; it is refused now, as one written `user:password@host`
+  already was.
 - **A secret named in the last part of a web address stays out of the window's title** and of a subtitle search
   (`http://host/live/password=…`; #426), as it already did for an RTSP address. A login whose password holds a
   `?` or a `#` with a `=` behind it no longer shows its start there (`http://name:pw?a=b@host` was named
@@ -197,6 +230,35 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   RCU reader and a waiting writer can no longer miss each other on ARM64. A write to a pipe closed at its
   other end says so on Linux (it said "try again", and two callers did, for ever). VideoLAN's own tests of
   the shuffle helper now run with the unit tests, with three new cases.
+- A third list from the same reading, fixed the same way: the list above, a custom crop whose ratio gives no
+  picture is refused, Fill Window and the positions of subtitles are computed in 64 bits, a window that waits
+  for the video thread keeps its wake-up, a video filter setting changed between two files is freed once, a
+  subtitle source gives its channel back, a plugin found on the first start has its options, one address gets one
+  announcement thread, a thumbnail whose input cannot start ends its request, HEVC reads the luma depth from its
+  own field, an A-B loop position that is not a number is refused, a timeshift keeps its place after a change of
+  speed while the source is paused, a VOC file's silence lasts its own length, DV audio and the end of an AIFF
+  file, and some leaks. The stream manager's player callback holds its own instance (it searched the media's
+  table without the lock). Previous chapter is decided in one place, by the time that is played: the input reads
+  ahead of it. New tests: previous chapter in VideoLAN's player title test (it fails on the code before) and one
+  more case of the shuffle helper.
+- A fourth list from the same reading, the Windows parts: the list above, `vlc_rewinddir()` rewinds a folder (its
+  two cases stood the other way round), the Media Foundation encoders keep the bitrate asked for, nine smaller
+  faults of the Direct3D 11 output, the fonts' and the interface's registry readers see a failed reading, the
+  updater's helper closes the stage's folder on every way out, and two tests of ours that could not fail. The
+  macOS parts: a block of sound could be marked as silence by a value that was never set, the VideoToolbox
+  decoder was set up for codecs it cannot decode, its encoder used a freed block when the data came in more
+  than one piece, read a value never set for a sample with no attachments and sent a key picture's first block
+  out with no time, and a leak in the digital output. More of Windows: the DirectShow capture lists a connected
+  pin's media types from the first one, the DMO loader no longer crashes when it loads a codec's library by
+  name, and a 12-bit picture is marked as 12-bit for
+  Direct3D 11 (the grays of 4:4:4 lost a tint of one step; 4:2:0 and 4:2:2 decoded in software were shown
+  through a 16-bit format the shaders do not know, with a warning in the log). The core: a shortcut's list
+  with an empty place gives only the keys it names, and the loudness meter takes the true peak of every
+  channel. Live
+  TV's Sign Out rule is one table of 36 addresses that the three apps run; a sources' file written by 0.9.19 is
+  still matched against the keystore (a new test, which fails without that). The service test also signs out
+  while an update is signing in, types a login into an address while the keystore is locked, and renames a
+  source under a keystore that refuses to store.
 - The logo's color: Windows draws a thumbnail's small icon from `vlc.exe` unless the file type names one
   (`TypeOverlay`, written per user by `vlc-redesign-update.exe --icons`; the app runs it once per version, since an
   update inside the app runs no Setup). In the app, `BannerCone` takes the drawing (`svg`), the classic dialogs take

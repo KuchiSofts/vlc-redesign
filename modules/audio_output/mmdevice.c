@@ -1601,7 +1601,7 @@ static int ReloadAudioDevices(char const *name, char ***values, char ***descs)
     }
 
     struct mm_list list = { .count = 0 };
-    void *it;
+    void *it = NULL; /* (none to let go of when it cannot be made) */
     hr = CoCreateInstance(&CLSID_MMDeviceEnumerator, NULL, CLSCTX_ALL,
                           &IID_IMMDeviceEnumerator, &it);
     if (FAILED(hr))
@@ -1629,7 +1629,8 @@ static int ReloadAudioDevices(char const *name, char ***values, char ***descs)
     DevicesEnum(it, Reload_DevicesEnum_Added, &list);
 
 error:
-    IMMDeviceEnumerator_Release((IMMDeviceEnumerator *)it);
+    if (it != NULL)
+        IMMDeviceEnumerator_Release((IMMDeviceEnumerator *)it);
     if (in_mta)
         CoUninitialize();
 

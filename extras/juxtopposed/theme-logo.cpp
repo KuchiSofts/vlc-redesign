@@ -53,6 +53,10 @@ int main()
     QList<Issue> schemes;
     CHECK(iconLook(parse(QStringLiteral(":root { --logo-background: #191919; } .dark { --logo-background: #ffffff; }"),
                          &schemes)) == QLatin1String("d37918-191919-r76") && schemes.size() == 1);
+    QList<Issue> parts;
+    CHECK(iconLook(parse(QStringLiteral(":root { --logo-background: #191919; } .dark { --logo-radius: 40%;"
+                                        " --logo-gradient: red; --logo-border-width: 4%; }"), &parts))
+          == QLatin1String("d37918-191919-r76") && parts.size() == 3);
     // (out of range or unknown: left out, and said)
     QList<Issue> issues;
     const Theme bad = parse(QStringLiteral(":root { --logo-background: #191919; --logo-size: 99%; --logo-shape: star; }"),
@@ -150,6 +154,11 @@ int main()
         CHECK(tileSvg(drawing, QString::fromLatin1(none)).isEmpty());
     CHECK(tileSvg("<svg><path/></svg>", QStringLiteral("ffffff-191919-c76")).isEmpty());
     CHECK(tileSvg("no drawing", QStringLiteral("ffffff-191919-c76")).isEmpty());
+    for (const char *cut : { "", "<", "<svg", "<svg>", "<svg viewBox=\"0 0 24 24\">", "<svg viewBox=\"0 0 0 24\"></svg>" })
+        CHECK(tileSvg(cut, QStringLiteral("ffffff-191919-c76")).isEmpty());
+    // (a drawing inside the drawing: all of it, to the last end)
+    CHECK(tileSvg("<svg viewBox=\"0 0 24 24\"><svg><a/></svg><b/></svg>", QStringLiteral("ffffff-191919-c76"))
+              .contains("><svg><a/></svg><b/></g>"));
 
     // Windows' own icons: the helper reads every text the app writes as the
     // app reads it, number for number

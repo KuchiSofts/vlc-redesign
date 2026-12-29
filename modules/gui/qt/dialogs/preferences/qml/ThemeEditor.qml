@@ -406,7 +406,9 @@ Window {
                 const properties = isRoot
                     ? ["accent", "logo"].concat(controller.roleNames()).map(role => ({ name: "--" + role, value: String(roleColor(role)) }))
                         .concat([{ name: "--logo-background", value: "#191919" }, { name: "--logo-shape", value: "rounded" },
-                                 { name: "--logo-size", value: "76%" }])
+                                 { name: "--logo-size", value: "76%" }, { name: "--logo-radius", value: "22%" },
+                                 { name: "--logo-gradient", value: "none" }, { name: "--logo-gradient-angle", value: "180deg" },
+                                 { name: "--logo-border", value: "none" }, { name: "--logo-border-width", value: "0%" }])
                         .concat([{ name: "--glass", value: "on" }, { name: "--design-", value: "" }])
                     : (styler ? styler.propertiesOf(context.selector) : [])
                 list = properties.filter(entry => entry.name.toLowerCase().includes(word))
@@ -570,7 +572,7 @@ Window {
         font.pixelSize: root.px(13)
     }
     readonly property real iconLabelWidth: Math.ceil(Math.max(
-        ...[qsTr("Size"), qsTr("Radius"), qsTr("Angle"), qsTr("Outline thickness")].map(name => iconLabelMetrics.advanceWidth(name))))
+        ...[qsTr("Size"), qsTr("Radius"), qsTr("Rotate"), qsTr("Outline thickness")].map(name => iconLabelMetrics.advanceWidth(name))))
     component IconSlider: Item {
         id: iconSlider
         property alias name: iconSliderLabel.text
@@ -1888,7 +1890,7 @@ Window {
                 }
                 IconSlider {
                     visible: root.logoShape !== "none" && root.logoGradient
-                    name: qsTr("Angle")
+                    name: qsTr("Rotate")
                     from: 0
                     to: 359
                     shown: root.logoAngle

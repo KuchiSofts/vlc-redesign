@@ -1282,7 +1282,11 @@ QByteArray tileSvg(const QByteArray &logoSvg, const QString &look)
     static const QRegularExpression box(QStringLiteral(
         "viewBox=\"\\s*([-0-9.]+)[\\s,]+([-0-9.]+)[\\s,]+([0-9.]+)[\\s,]+([0-9.]+)\\s*\""));
     const qsizetype open = logo.indexOf("<svg"), inside = open < 0 ? -1 : logo.indexOf('>', open);
-    const qsizetype close = logo.lastIndexOf("</svg>");
+    // (its last </svg>, looked for forwards: QByteArray::lastIndexOf of
+    // Qt 6.4 reads outside a text that is shorter than what it looks for)
+    qsizetype close = -1;
+    for (qsizetype next = inside; next >= 0 && (next = logo.indexOf("</svg>", next + 1)) >= 0;)
+        close = next;
     if (inside < 0 || close < inside)
         return QByteArray();
     const QString root = QString::fromUtf8(logo.mid(open, inside - open));

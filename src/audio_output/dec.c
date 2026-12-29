@@ -492,7 +492,9 @@ static int stream_CheckReady (vlc_aout_stream *stream)
 
         struct vlc_tracer *tracer = aout_stream_tracer(stream);
 
-        if (restart & AOUT_RESTART_OUTPUT)
+        /* (AOUT_RESTART_OUTPUT holds the filters' bit too: a request for the
+         * filters alone must not close the device and open it again) */
+        if ((restart & AOUT_RESTART_OUTPUT) == AOUT_RESTART_OUTPUT)
         {   /* Reinitializes the output */
             if (tracer != NULL)
                 vlc_tracer_TraceEvent(tracer, "RENDER", stream->str_id, "restart");

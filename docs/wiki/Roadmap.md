@@ -63,8 +63,8 @@ Updated as the work moves (last: 2026-12-29, 0.9.20 in progress; 0.9.19 publishe
   video effect turned on during play keeps both, the equalizer no longer cuts the sound when it is turned on or
   off, the queue's moves and sorts, and small fixes beside them
 - ✅ The start page can be a folder or a playlist pinned to the sidebar (#415)
-- 📋 Linux: Video ▸ Crop squeezes the picture where it should cut it (VideoLAN's OpenGL display does not crop;
-  found 2026-12-29, the next fix)
+- ✅ Linux: Video ▸ Crop cuts the picture (VideoLAN's OpenGL display squeezed it into the cropped size;
+  2026-12-29)
 - 📋 Android: casting to DLNA TVs, as the desktop does (#364: the phone and the tablet find Chromecast devices
   only, so a TV without Chromecast is not listed)
 - 🟡 Sound and picture apart at a higher speed (discussion #413): fixed as measured on Linux (the line

@@ -475,23 +475,31 @@ What is being worked on, updated as it changes (2026-12-27):
     place of a block when it falls on a 16-byte boundary (a case in the helpers' test fails on the code
     before). The text chunks of an AIFF go through `EnsureUTF8` (the Linux packages have asserts, and an
     old Mac Roman name stopped them). A `0` given where a tick is read from the argument list is a tick.
-    Known and left, VideoLAN's: the OpenGL display (the default on Linux) does not crop at all. It places
-    the picture by the cropped size and draws the whole texture into it, so Video ▸ Crop squeezes the
-    picture. Seen on the screen in the 0.9.9 Linux package and in this round's Windows build with
-    `--vout=glwin32` (the macOS and Android displays were not captured); it is the next fix, on its own
-    branch (the importer reads the rectangle from the picture and not from the display's source), and it
-    is open for this release. Listed from the reviews, not fixed: the window's size for a crop by ratio
-    ignores a forced pixel shape, and a crop window is taken as given (a giant one asks for a giant
-    window); no test covers the format change itself, nor the STOPPED race (a rule "no two equal states in
-    a row" in the player tests' end would); a display resized between the copy of its settings and its
-    start; the external scanner's pool runs its callbacks under its lock when the last worker cannot be
-    started again (as its own cancel does), fails what is queued with "not found" where the cause may
-    pass, and a cancel from another thread can return while callbacks are pending; a cover is checked
-    against the announced size only, so a server that announces too large a size loses its cover each
-    time; a refused `plugins.dat` leaks the plugins read before the refusal; the preparser does not free a
-    subtree delivered to a request that was interrupted; a network item refused for its missing parent
-    logs an error when the module removes it; and a stop that arrives in the STOPPED race now announces
-    nothing, where a build without asserts announced a second STOPPED.
+    The OpenGL display (the default on Linux) did not crop at all, VideoLAN's and older than this round:
+    it placed the picture by the cropped size and drew the whole texture into it, so Video ▸ Crop squeezed
+    the picture. Its importer took the rectangle to show from each picture, which carries what the decoder
+    gave, and the user's crop is in the display's source only. The four displays that draw through the
+    OpenGL helper (Linux and Android, Windows with `--vout=glwin32`, the two of macOS) give it their
+    source with each picture now. Seen on the screen in the 0.9.9 Linux package and on Windows with
+    `--vout=glwin32` and software pictures: a 4:3 crop of 1920x1080 in a 640x480 window drew the test
+    clip's square 134x178 with the bar outside the crop in view; now 178x178 and the bar hidden, the same
+    with the crop set during play, with a crop window (the square 267x267), and with a forced 4:3 beside a
+    16:9 crop (134x178, as Direct3D 11 draws it). Known and left: the libplacebo display
+    (`--vout=libplacebo`, nobody's default) reads the picture's rectangle the same way and did not draw
+    into the test's window, so it is not changed; the macOS sample buffer display reads no crop from the
+    source either and was not captured.
+    Listed from the reviews, not fixed: the window's size for a crop by ratio ignores a forced pixel
+    shape, and a crop window is taken as given (a giant one asks for a giant window); no test covers the
+    format change itself, nor the STOPPED race (a rule "no two equal states in a row" in the player tests'
+    end would); a display resized between the copy of its settings and its start; the external scanner's
+    pool runs its callbacks under its lock when the last worker cannot be started again (as its own cancel
+    does), fails what is queued with "not found" where the cause may pass, and a cancel from another
+    thread can return while callbacks are pending; a cover is checked against the announced size only, so
+    a server that announces too large a size loses its cover each time; a refused `plugins.dat` leaks the
+    plugins read before the refusal; the preparser does not free a subtree delivered to a request that was
+    interrupted; a network item refused for its missing parent logs an error when the module removes it;
+    and a stop that arrives in the STOPPED race now announces nothing, where a build without asserts
+    announced a second STOPPED.
     Known and left, ours in effect: with a Chromecast and a DLNA renderer chosen one after the other in
     one play, the demux filter of the first stays in the chain, disabled, until the input ends (no fault;
     the walk that would remove it is the risky part).

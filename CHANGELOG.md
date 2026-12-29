@@ -168,6 +168,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   snapshot or thumbnail with only one side given keeps the picture's shape exactly.
 - **A video effect turned on during play keeps the aspect ratio you chose, and on Windows the crop too** (the
   whole picture came back until the next change, with a green band on its right side when it was cropped).
+- **Linux: Video ▸ Crop cuts the picture** (the OpenGL display squeezed the whole picture into the cropped
+  size).
 - **A cover whose download was cut short is not kept as the cover.**
 - **An AIFF file whose name, author or note is old Mac text opens** (the Linux packages stopped on it; elsewhere
   the title could hold broken text).

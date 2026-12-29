@@ -330,6 +330,9 @@ static void RunDownloader(void *userdata)
     if( !source )
         goto out;
 
+    uint64_t size;
+    const bool sized = vlc_stream_GetSize( source, &size ) == VLC_SUCCESS;
+
     struct vlc_memstream output_stream;
     vlc_memstream_open( &output_stream );
 
@@ -352,6 +355,17 @@ static void RunDownloader(void *userdata)
 
     if( vlc_killed() )
     {
+        free( output_stream.ptr );
+        goto out;
+    }
+
+    /* Nothing, or less than the source announced: a read that fails ends the
+     * loop like the end of the file does, and a cover saved once is never
+     * fetched again */
+    if( output_stream.length == 0 ||
+        ( sized && output_stream.length < size ) )
+    {
+        msg_Dbg( fetcher->owner, "art download cut short, not kept" );
         free( output_stream.ptr );
         goto out;
     }

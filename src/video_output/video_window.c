@@ -326,12 +326,6 @@ void vout_display_SizeWindow(unsigned *restrict width,
             break;
     }
 
-    /* (a crop window of no size: the sizes below are divided by these) */
-    if (w == 0)
-        w = 1;
-    if (h == 0)
-        h = 1;
-
     *width = dp->width;
     *height = dp->height;
 
@@ -353,6 +347,13 @@ void vout_display_SizeWindow(unsigned *restrict width,
 
     if (dp->sar.num > 0 && dp->sar.den > 0)
         w = (w * dp->sar.den) / dp->sar.num;
+
+    /* (a crop window of no size, or a narrow one that the pixel shape rounds
+     * down to nothing: the sizes below are divided by these) */
+    if (w == 0)
+        w = 1;
+    if (h == 0)
+        h = 1;
 
     /* If width is forced, adjust height according to the aspect ratio */
     if (*width != 0) {

@@ -766,6 +766,9 @@ static int UpdateSourceSAR(vout_display_t *vd)
                     (uint64_t)osys->dar.num * osys->decoded.height,
                     (uint64_t)osys->dar.den * osys->decoded.width, 0);
     }
+    /* (a display of no size, or a ratio like 1:4294967295, reduces to 0) */
+    if (sar_num == 0 || sar_den == 0)
+        sar_num = sar_den = 1;
 
     return vout_SetSourceAspect(vd, sar_num, sar_den);
 }
@@ -856,12 +859,9 @@ int vout_SetDisplayFormat(vout_display_t *vd, const video_format_t *fmt,
      * filter added during play showed the whole picture again.) */
     if (osys->crop.mode != VOUT_CROP_NONE || !VLC_DAR_IS_FROM_SOURCE(osys->dar))
     {
-        ret = vout_UpdateSourceCrop(vd);
-        if (ret != VLC_SUCCESS)
-        {
+        /* (no return: the display has the new format already) */
+        if (vout_UpdateSourceCrop(vd) != VLC_SUCCESS)
             msg_Dbg(vd, "update format crop change failed");
-            return ret;
-        }
     }
 
     bool place_changed = PlaceVideoInDisplay(osys);

@@ -2194,8 +2194,9 @@ static void SeekFramePrevious(input_thread_t *input, vlc_tick_t pts,
         priv->prev_frame.end = pts == VLC_TICK_0;
         /* Either we reached start of file or the decoder asked to seek at the
          * same pts (should not happen, this is  invalid). */
+        /* (a vlc_tick_t is read from the argument list: not an int) */
         es_out_PrivControl(priv->p_es_out, ES_OUT_PRIV_RESET_PCR_FRAME_PREV,
-                           0);
+                           (vlc_tick_t)0);
         input_SendEvent(input, &(struct vlc_input_event) {
             .type = INPUT_EVENT_FRAME_PREVIOUS_STATUS,
             .frame_previous_status = priv->prev_frame.end ? -EAGAIN : -EINVAL,

@@ -1274,7 +1274,7 @@ QByteArray tileSvg(const QByteArray &logoSvg, const QString &look)
     if (!hex.match(look.left(6)).hasMatch() || (look.size() != 6 && !tiled))
         return QByteArray();
     QByteArray logo = logoSvg;
-    logo.replace("#D37918", '#' + look.left(6).toLatin1());
+    logo.replace("#D37918", QByteArray("#").append(look.left(6).toLatin1()));
     if (!tiled)
         return logo;
     // the logo's own drawing goes inside as it is: what is between its

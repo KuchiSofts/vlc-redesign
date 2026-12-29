@@ -23,6 +23,15 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   brings the window back as it was. The key can be changed in Settings › Shortcuts.
 - **The start page can be a folder or a playlist you pinned** (#415, asked for by @georgp85): Settings › General ›
   Start page lists what is pinned to the sidebar after its pages. Unpinned later, the start page is Home again.
+- **More of the app's icon is yours** (#442, from an idea of @xmha97): the Logo part of the theme editor gains
+  **Radius** for the corners of the rounded shape, **Gradient** for a second color the background runs to, with
+  **Rotate** for its direction, and a frame around the icon (**Outline thickness** and **Outline color**). Four
+  more designs to start from. The sizes the editor shows are drawn by the code that draws the real icon. The
+  designer's icon stays the default, and a theme made in 0.9.19 looks as it did.
+- **On Linux the icon you make shows in the launcher and the dock** (the `.deb` and the `.rpm`): VLC Redesign
+  writes it to your own icon folder and takes it away when the theme goes back to the designer's icon. The
+  AppImage and the Flatpak keep the icon of their package.
+  [Where the icon shows on each system](https://github.com/KuchiSofts/vlc-redesign/wiki/Colours-and-Themes#where-the-icon-you-make-shows).
 
 ### Changed
 
@@ -214,6 +223,12 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Technical
 
+- The look of the icon (#442) is one short text, such as `ffffff-6366f1-r76-q30-g8a4fd0135-fd3791804`, with a
+  strict reader in the app (Qt) and one in the Windows helper (C), and a drawing in each. The `theme-logo` test
+  holds each pair together: 324 looks must read the same, number for number, and 13 looks at 6 sizes must draw
+  alike (mean difference 1.95 of 255). On Linux the icon files end with a line that says VLC Redesign wrote
+  them, so an icon of that name you put there yourself is never touched. No new text to translate: "Radius" was
+  empty in 17 of the 72 languages of VideoLAN's catalogue and is filled in.
 - The reports #423 to #429 came from [@Adolanium](https://github.com/Adolanium) with patches. Each was read for
   safety, then written again here with its own test: the keystore module's test with lines that do not read, the
   new `test_src_input_name_from_uri` (29 names, run by the Linux build), the Live TV service's Sign Out and

@@ -123,7 +123,7 @@ static QImage logoImageOf(const QByteArray &svg, const QString &look, int side)
 {
     // ("rrggbb", or "rrggbb-" and what is behind the logo)
     const QString tile = look.mid(7);
-    const auto svgHandler = QScopedPointer<QImageIOHandler>(createSvgImageIOHandler());
+    const auto svgHandler = QScopedPointer<QImageIOHandler>(ImageHelper::createSvgImageIOHandler());
     QBuffer buffer;
     buffer.setData(svg);
     QImage image;

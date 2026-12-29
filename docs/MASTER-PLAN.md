@@ -412,16 +412,42 @@ What is being worked on, updated as it changes (2026-12-27):
     its state back until the queued job runs, seen only when the account is turned on again within that
     time; the programme data of a signed-out account's guide stays in the guides' cache while it is the only
     source (no login in it).
-  - #442, the app icon on a rounded tile (an idea, judged 12-29, not built). The cone alone is the logo as it
-    was designed, so the icon does not change for everyone. As a choice it harms nothing, but it is no
-    switch inside the app: what the reporter sees (GNOME's app grid) is the icon inside the package, which
-    the running program cannot change; the same for the Finder icon of a signed Mac app. And a new option
-    needs new text to translate, which the translation plan has no room for now. Where it stands in each
-    app: Windows (x64, ARM64) the cone alone, its icons are already written again for the logo's color, so a
-    tile could be drawn there; Linux the cone alone, a tile would be a second icon in the packages and a
-    line in the guide; macOS the cone alone, a second icon in the bundle; Android phone, tablet and TV the
-    launcher shapes the icon already; Samsung TV the launcher shows its own tile. Kept as an idea in the
-    roadmap; the look of the logo is the owner's to change.
+  - #442, the app icon on a tile: built 12-29, as the owner decided: the icon editor as it is, only smarter.
+    The cone alone stays the icon as it was designed; what grew is the choice. The Logo part of the theme
+    editor gains the corners of the rounded shape (Radius), a second color for the background (Gradient,
+    Rotate) and a frame (Outline thickness, Outline color), with four more designs. Five optional theme
+    properties (`--logo-radius`, `--logo-gradient`, `--logo-gradient-angle`, `--logo-border`,
+    `--logo-border-width`); left out, a 0.9.19 theme reads and draws as before. One look text, a strict
+    reader in Qt and one in C for the Windows helper, and a drawing in each: `theme-logo` holds both pairs
+    together (324 looks read alike; 13 looks at 6 sizes drawn alike, mean 1.95 and most 37 of 255; turned
+    the wrong way on purpose, the test fails). The editor's four sizes are drawn by the real drawing. No
+    new text to translate: every word is in VideoLAN's catalogue in our 72 languages ("Radius" was empty
+    in 17 of them and is filled in; "Angle" has 63, so the slider says Rotate).
+    Where it stands in each app:
+
+    | | The editor and the logos in the app | The system's own places | Checked |
+    |---|---|---|---|
+    | Windows x64 | yes | shortcuts, taskbar pin, file types (the update helper) | a build: the editor's screens; the helper's icon files beside the app's drawing, 16 to 256 px |
+    | Windows ARM64 | yes, the same code | the same helper | CI: the build and the helper's test |
+    | Linux `.deb`, `.rpm` | yes | the user's icon folder (new) | Docker: nine cases, GTK asked for the icon at every size, the pictures looked at |
+    | Linux AppImage, tarball | yes | not changed: no entry of their own in the list of applications | the case without an entry writes nothing |
+    | Linux Flatpak | yes | not changed: the package's permissions do not reach the user's icon folder | the case inside Flatpak writes nothing |
+    | macOS | yes, and the Dock while it runs (Qt gives the Dock the window's icon) | Finder, Launchpad and the closed Dock keep the designer's icon | CI build only, never looked at on a Mac |
+    | Android phone, tablet, TV | no theme editor | the launcher shapes the package's icon | nothing to change |
+    | Samsung TV | no theme editor | the TV shows its own tile | nothing to change |
+
+    The Linux files: `~/.local/share/icons/hicolor/scalable/apps/<id>.svg` and PNGs of nine sizes, written
+    only beside an installed `<id>.desktop`, each file whole or not at all, taken away with their empty
+    folders when the look is the designer's again. The SVG ends with a line that says VLC Redesign wrote it
+    and for which look: a file of that name without the line is the user's own, and nothing is touched.
+    Listed, not done: the Mac's icon at rest (a custom icon on the bundle adds a file to a signed app, so it
+    is tried in CI first: a broken seal can stop the app from opening); a running GNOME Shell's refresh was
+    not watched live (the folder's time stamp is set, as the icon theme rules ask); the helper's test
+    writes a made-up file type to the registry, so it runs in CI and not on this PC; "Logo" has 64 of the
+    72 languages (older); a Flatpak would need a permission for the icon folder.
+    Traps: Qt 6.4's `QByteArray::lastIndexOf` reads outside a text shorter than what it looks for (search
+    forwards); `QImage::pixel()` on a premultiplied image is the raw value; a pattern's `$` takes a line
+    end before the end (`\z`); the plugin builds with QT_USE_QSTRINGBUILDER, the unit test does not.
   - The third round on Android (12-29, in Android #43). The form of a link offered the M3U/Xtream switch
     while editing too, and a source saved as the other kind kept the server, the user and the password of the
     kind before, its lists, and a guide link asked with the old login. A save that changes the kind now

@@ -553,7 +553,7 @@ Window {
         { logo: "#ffffff", background: "#f2994a", shape: "rounded", gradient: "#c9461a" },
         { logo: "#ffffff", background: "#5b7cfa", shape: "rounded", radius: 34, gradient: "#8a4fd0", angle: 135 },
         { logo: "#d37918", background: "#191919", shape: "circle", borderWidth: 4 },
-        { logo: "#191919", background: "#ffffff", shape: "rounded", radius: 12, border: "#191919", borderWidth: 5 }
+        { logo: "#ffffff", background: "#191919", shape: "rounded", radius: 12, border: "#ffffff", borderWidth: 5 }
     ]
     // the icon as Windows and the window show it: drawn by the one who draws
     // those (ImageHelper::logoOnTile), with what is behind the logo as
@@ -579,6 +579,8 @@ Window {
         property alias from: iconSliderControl.from
         property alias to: iconSliderControl.to
         property int shown
+        // (the number beside the slider, written as the theme's text has it)
+        property string unit: "%"
         signal moved(int value)
         width: parent?.width ?? 0
         height: root.px(24)
@@ -595,7 +597,8 @@ Window {
             id: iconSliderControl
             anchors.left: iconSliderLabel.right
             anchors.leftMargin: root.px(12)
-            anchors.right: parent.right
+            anchors.right: iconSliderValue.left
+            anchors.rightMargin: root.px(8)
             anchors.verticalCenter: parent.verticalCenter
             stepSize: 1
             Accessible.name: iconSliderLabel.text
@@ -605,6 +608,18 @@ Window {
                 restoreMode: Binding.RestoreNone
             }
             onMoved: iconSlider.moved(Math.round(value))
+        }
+        Text {
+            id: iconSliderValue
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            // (as wide as the widest of them, "359°": the sliders end in one line)
+            width: root.px(34)
+            horizontalAlignment: Text.AlignRight
+            text: Math.round(iconSliderControl.value) + iconSlider.unit
+            color: root.c("#969696")
+            font.family: MainCtx.redesignMonoFontFamily
+            font.pixelSize: root.px(11)
         }
     }
 
@@ -1891,6 +1906,7 @@ Window {
                 IconSlider {
                     visible: root.logoShape !== "none" && root.logoGradient
                     name: qsTr("Rotate")
+                    unit: "\u00b0"
                     from: 0
                     to: 359
                     shown: root.logoAngle

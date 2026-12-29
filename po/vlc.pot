@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: vlc 4.0.0-dev\n"
 "Report-Msgid-Bugs-To: vlc-devel@videolan.org\n"
-"POT-Creation-Date: 2026-12-28 19:41+0000\n"
+"POT-Creation-Date: 2026-12-29 13:50+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -38,7 +38,7 @@ msgstr ""
 msgid "Interface"
 msgstr ""
 
-#: include/vlc_config_cat.h:39 src/input/es_out.c:4758 src/libvlc-module.c:622
+#: include/vlc_config_cat.h:39 src/input/es_out.c:4759 src/libvlc-module.c:622
 #: src/libvlc-module.c:1650 modules/access/imem.c:63
 #: modules/gui/macosx/library/VLCLibraryDataTypes.m:285
 #: modules/gui/macosx/library/VLCLibraryDataTypes.m:1562
@@ -64,7 +64,7 @@ msgstr ""
 msgid "Audio"
 msgstr ""
 
-#: include/vlc_config_cat.h:40 src/input/es_out.c:4828 src/libvlc-module.c:155
+#: include/vlc_config_cat.h:40 src/input/es_out.c:4829 src/libvlc-module.c:155
 #: src/libvlc-module.c:1710 modules/access/imem.c:63
 #: modules/gui/macosx/library/VLCLibraryDataTypes.m:289
 #: modules/gui/macosx/library/VLCLibraryDataTypes.m:1566
@@ -417,8 +417,8 @@ msgstr ""
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDropdown.qml:264
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDropdown.qml:265
 #: modules/gui/qt/dialogs/preferences/qml/SettingsExtensions.qml:173
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1055
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1176
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1056
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1178
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:633
 msgid "Search"
 msgstr ""
@@ -519,25 +519,25 @@ msgstr ""
 msgid "Audio mix mode"
 msgstr ""
 
-#: src/audio_output/output.c:489 src/libvlc-module.c:209
+#: src/audio_output/output.c:491 src/libvlc-module.c:209
 #: modules/access/v4l2/v4l2.c:267 modules/audio_output/alsa.c:1276
 msgid "Mono"
 msgstr ""
 
-#: src/audio_output/output.c:494 src/libvlc-module.c:208
+#: src/audio_output/output.c:496 src/libvlc-module.c:208
 msgid "Dolby Surround"
 msgstr ""
 
-#: src/audio_output/output.c:499 src/audio_output/output.c:615
+#: src/audio_output/output.c:501 src/audio_output/output.c:637
 #: src/libvlc-module.c:207 src/libvlc-module.c:218 src/libvlc-module.c:412
-#: src/video_output/vout_intf.c:167 modules/access/alsa.c:39
+#: src/video_output/vout_intf.c:169 modules/access/alsa.c:39
 #: modules/access/oss.c:59 modules/access/v4l2/v4l2.c:268
 #: modules/audio_output/alsa.c:1276 modules/codec/twolame.c:70
 msgid "Stereo"
 msgstr ""
 
-#: src/audio_output/output.c:509 src/input/es_out.c:4934
-#: src/input/es_out.c:4963 src/libvlc-module.c:208 src/libvlc-module.c:320
+#: src/audio_output/output.c:511 src/input/es_out.c:4939
+#: src/input/es_out.c:4968 src/libvlc-module.c:208 src/libvlc-module.c:320
 #: src/libvlc-module.c:428 src/libvlc-module.c:433
 #: modules/audio_filter/channel_mixer/mono.c:88
 #: modules/audio_filter/channel_mixer/remap.c:63 modules/codec/dvbsub.c:116
@@ -552,7 +552,7 @@ msgstr ""
 msgid "Left"
 msgstr ""
 
-#: src/audio_output/output.c:511 src/input/es_out.c:4963
+#: src/audio_output/output.c:513 src/input/es_out.c:4968
 #: src/libvlc-module.c:208 src/libvlc-module.c:320 src/libvlc-module.c:428
 #: src/libvlc-module.c:433 modules/audio_filter/channel_mixer/mono.c:88
 #: modules/audio_filter/channel_mixer/remap.c:63 modules/codec/dvbsub.c:116
@@ -566,29 +566,29 @@ msgstr ""
 msgid "Right"
 msgstr ""
 
-#: src/audio_output/output.c:515 src/libvlc-module.c:207
+#: src/audio_output/output.c:517 src/libvlc-module.c:207
 msgid "Reverse stereo"
 msgstr ""
 
-#: src/audio_output/output.c:614
+#: src/audio_output/output.c:636
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:298
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1616
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1703
 msgid "Original"
 msgstr ""
 
-#: src/audio_output/output.c:619 src/libvlc-module.c:218
+#: src/audio_output/output.c:641 src/libvlc-module.c:218
 msgid "Binaural"
 msgstr ""
 
-#: src/audio_output/output.c:631
+#: src/audio_output/output.c:653
 msgid "4.0"
 msgstr ""
 
-#: src/audio_output/output.c:640
+#: src/audio_output/output.c:662
 msgid "5.1"
 msgstr ""
 
-#: src/audio_output/output.c:649
+#: src/audio_output/output.c:671
 msgid "7.1"
 msgstr ""
 
@@ -760,57 +760,57 @@ msgstr ""
 msgid "Unknown error"
 msgstr ""
 
-#: src/input/decoder.c:2518
+#: src/input/decoder.c:2524
 msgid "No description for this codec"
 msgstr ""
 
-#: src/input/decoder.c:2520
+#: src/input/decoder.c:2526
 msgid "Codec not supported"
 msgstr ""
 
-#: src/input/decoder.c:2521
+#: src/input/decoder.c:2527
 #, c-format
 msgid "VLC could not decode the format \"%4.4s\" (%s)"
 msgstr ""
 
-#: src/input/decoder.c:2525
+#: src/input/decoder.c:2531
 msgid "Unidentified codec"
 msgstr ""
 
-#: src/input/decoder.c:2526
+#: src/input/decoder.c:2532
 msgid "VLC could not identify the audio or video codec"
 msgstr ""
 
-#: src/input/decoder.c:2534
+#: src/input/decoder.c:2540
 msgid "packetizer"
 msgstr ""
 
-#: src/input/decoder.c:2534
+#: src/input/decoder.c:2540
 msgid "decoder"
 msgstr ""
 
-#: src/input/decoder.c:2541 src/input/decoder.c:3029
+#: src/input/decoder.c:2547 src/input/decoder.c:3037
 #: modules/codec/avcodec/encoder.c:376 modules/codec/avcodec/encoder.c:930
 #: modules/stream_out/es.c:201 modules/stream_out/es.c:224
 msgid "Streaming / Transcoding failed"
 msgstr ""
 
-#: src/input/decoder.c:2542
+#: src/input/decoder.c:2548
 #, c-format
 msgid "VLC could not open the %s module."
 msgstr ""
 
-#: src/input/decoder.c:2702
+#: src/input/decoder.c:2710
 #, c-format
 msgid "Closed captions %u"
 msgstr ""
 
-#: src/input/decoder.c:2703
+#: src/input/decoder.c:2711
 #, c-format
 msgid "DTVCC Closed captions %u"
 msgstr ""
 
-#: src/input/decoder.c:3030
+#: src/input/decoder.c:3038
 msgid "VLC could not open the decoder module."
 msgstr ""
 
@@ -848,7 +848,7 @@ msgstr ""
 msgid "Yes"
 msgstr ""
 
-#: src/input/es_out.c:4735 src/input/meta.c:58
+#: src/input/es_out.c:4736 src/input/meta.c:58
 #: modules/gui/macosx/menus/VLCMainMenu.m:416
 #: modules/gui/macosx/menus/VLCMainMenu.m:417
 #: modules/gui/macosx/playqueue/VLCPlayQueueSortingMenuController.m:51
@@ -858,8 +858,8 @@ msgstr ""
 #: modules/gui/qt/dialogs/open/open_panels.cpp:565
 #: modules/gui/qt/dialogs/open/open_panels.cpp:578
 #: modules/gui/qt/dialogs/open/open_panels.cpp:595
-#: modules/gui/qt/medialibrary/qml/MediaView.qml:270
-#: modules/gui/qt/medialibrary/qml/MediaView.qml:296
+#: modules/gui/qt/medialibrary/qml/MediaView.qml:268
+#: modules/gui/qt/medialibrary/qml/MediaView.qml:294
 #: modules/gui/qt/medialibrary/qml/MusicAlbums.qml:221
 #: modules/gui/qt/medialibrary/qml/MusicAlbums.qml:236
 #: modules/gui/qt/medialibrary/qml/MusicAlbumsGridExpandDelegate.qml:383
@@ -881,38 +881,38 @@ msgstr ""
 msgid "Title"
 msgstr ""
 
-#: src/input/es_out.c:4740 modules/access/imem.c:66
+#: src/input/es_out.c:4741 modules/access/imem.c:66
 #: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:232
 #: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:243
 msgid "Codec"
 msgstr ""
 
-#: src/input/es_out.c:4744 src/input/meta.c:69 modules/access/imem.c:70
+#: src/input/es_out.c:4745 src/input/meta.c:69 modules/access/imem.c:70
 #: modules/gui/macosx/preferences/VLCInterfacePreferencesController.m:125
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1180
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1184
 #: modules/stream_out/setid.c:50
 msgid "Language"
 msgstr ""
 
-#: src/input/es_out.c:4747 src/input/meta.c:64
+#: src/input/es_out.c:4748 src/input/meta.c:64
 #: modules/gui/macosx/panels/VLCBookmarksWindowController.m:119
 #: modules/gui/qt/dialogs/epg/epg.cpp:54
 #: modules/gui/qt/medialibrary/mlbookmarkmodel.cpp:217
 msgid "Description"
 msgstr ""
 
-#: src/input/es_out.c:4752 modules/access_output/shout.c:92
+#: src/input/es_out.c:4753 modules/access_output/shout.c:92
 #: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:233
 #: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:244
 msgid "Bitrate"
 msgstr ""
 
-#: src/input/es_out.c:4752 src/input/es_out.c:4809
+#: src/input/es_out.c:4753 src/input/es_out.c:4810
 #, c-format
 msgid "%u kb/s"
 msgstr ""
 
-#: src/input/es_out.c:4758 src/input/es_out.c:4828 src/input/es_out.c:5047
+#: src/input/es_out.c:4759 src/input/es_out.c:4829 src/input/es_out.c:5052
 #: modules/gui/macosx/windows/addons/VLCAddonsWindowController.m:133
 #: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:255
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:77
@@ -921,72 +921,72 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-#: src/input/es_out.c:4761 modules/access/jack.c:66
+#: src/input/es_out.c:4762 modules/access/jack.c:66
 #: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:245
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:100
 msgid "Channels"
 msgstr ""
 
-#: src/input/es_out.c:4767
+#: src/input/es_out.c:4768
 msgid "Channel Layout"
 msgstr ""
 
-#: src/input/es_out.c:4771 modules/access/alsa.c:40 modules/access/imem.c:74
+#: src/input/es_out.c:4772 modules/access/alsa.c:40 modules/access/imem.c:74
 #: modules/audio_output/amem.c:62 modules/codec/fluidsynth.c:64
 msgid "Sample rate"
 msgstr ""
 
-#: src/input/es_out.c:4771 src/input/es_out.c:4798
+#: src/input/es_out.c:4772 src/input/es_out.c:4799
 #, c-format
 msgid "%u Hz"
 msgstr ""
 
-#: src/input/es_out.c:4778
+#: src/input/es_out.c:4779
 msgid "Bits per sample"
 msgstr ""
 
-#: src/input/es_out.c:4786 src/input/es_out.c:4855
+#: src/input/es_out.c:4787 src/input/es_out.c:4856
 msgid "Decoded format"
 msgstr ""
 
-#: src/input/es_out.c:4793
+#: src/input/es_out.c:4794
 msgid "Decoded channels"
 msgstr ""
 
-#: src/input/es_out.c:4798
+#: src/input/es_out.c:4799
 msgid "Decoded sample rate"
 msgstr ""
 
-#: src/input/es_out.c:4805
+#: src/input/es_out.c:4806
 msgid "Decoded bits per sample"
 msgstr ""
 
-#: src/input/es_out.c:4809
+#: src/input/es_out.c:4810
 msgid "Decoded Bitrate"
 msgstr ""
 
-#: src/input/es_out.c:4819
+#: src/input/es_out.c:4820
 msgid "Track replay gain"
 msgstr ""
 
-#: src/input/es_out.c:4821
+#: src/input/es_out.c:4822
 msgid "Album replay gain"
 msgstr ""
 
-#: src/input/es_out.c:4822
+#: src/input/es_out.c:4823
 #, c-format
 msgid "%.2f dB"
 msgstr ""
 
-#: src/input/es_out.c:4832
+#: src/input/es_out.c:4833
 msgid "Video resolution"
 msgstr ""
 
-#: src/input/es_out.c:4837
+#: src/input/es_out.c:4838
 msgid "Buffer dimensions"
 msgstr ""
 
-#: src/input/es_out.c:4844 src/input/es_out.c:4847 modules/access/imem.c:92
+#: src/input/es_out.c:4845 src/input/es_out.c:4848 modules/access/imem.c:92
 #: modules/access/rdp.c:65 modules/access/screen/screen.c:44
 #: modules/access/screen/wayland.c:464 modules/access/screen/xcb.c:39
 #: modules/access/shm.c:42 modules/access/timecode.c:34
@@ -997,44 +997,44 @@ msgstr ""
 msgid "Frame rate"
 msgstr ""
 
-#: src/input/es_out.c:4861
+#: src/input/es_out.c:4862
 msgid "Top left"
 msgstr ""
 
-#: src/input/es_out.c:4861
-msgid "Left top"
-msgstr ""
-
-#: src/input/es_out.c:4862
-msgid "Right bottom"
-msgstr ""
-
-#: src/input/es_out.c:4862
+#: src/input/es_out.c:4863
 msgid "Top right"
 msgstr ""
 
-#: src/input/es_out.c:4863
+#: src/input/es_out.c:4864
 msgid "Bottom left"
 msgstr ""
 
-#: src/input/es_out.c:4863
+#: src/input/es_out.c:4865
 msgid "Bottom right"
 msgstr ""
 
-#: src/input/es_out.c:4864
+#: src/input/es_out.c:4866
+msgid "Left top"
+msgstr ""
+
+#: src/input/es_out.c:4867
 msgid "Left bottom"
 msgstr ""
 
-#: src/input/es_out.c:4864
+#: src/input/es_out.c:4868
 msgid "Right top"
 msgstr ""
 
-#: src/input/es_out.c:4866
+#: src/input/es_out.c:4869
+msgid "Right bottom"
+msgstr ""
+
+#: src/input/es_out.c:4871
 msgid "Orientation"
 msgstr ""
 
-#: src/input/es_out.c:4872 src/input/es_out.c:4890 src/input/es_out.c:4908
-#: src/input/es_out.c:4921 src/input/es_out.c:4933
+#: src/input/es_out.c:4877 src/input/es_out.c:4895 src/input/es_out.c:4913
+#: src/input/es_out.c:4926 src/input/es_out.c:4938
 #: modules/access/dtv/access.c:83 modules/access/v4l2/v4l2.c:242
 #: modules/codec/qsv.c:163 modules/codec/qsv.c:169 modules/codec/qsv.c:178
 #: modules/codec/qsv.c:185 modules/codec/qsv.c:191
@@ -1042,48 +1042,48 @@ msgstr ""
 msgid "Undefined"
 msgstr ""
 
-#: src/input/es_out.c:4874
+#: src/input/es_out.c:4879
 msgid "ITU-R BT.601 (525 lines, 60 Hz)"
 msgstr ""
 
-#: src/input/es_out.c:4876
+#: src/input/es_out.c:4881
 msgid "ITU-R BT.601 (625 lines, 50 Hz)"
 msgstr ""
 
-#: src/input/es_out.c:4884
+#: src/input/es_out.c:4889
 msgid "Color primaries"
 msgstr ""
 
-#: src/input/es_out.c:4891 src/libvlc-module.c:396
+#: src/input/es_out.c:4896 src/libvlc-module.c:396
 #: modules/video_filter/deinterlace/deinterlace.h:57
 msgid "Linear"
 msgstr ""
 
-#: src/input/es_out.c:4898
+#: src/input/es_out.c:4903
 msgid "Hybrid Log-Gamma"
 msgstr ""
 
-#: src/input/es_out.c:4902
+#: src/input/es_out.c:4907
 msgid "Color transfer function"
 msgstr ""
 
-#: src/input/es_out.c:4915
+#: src/input/es_out.c:4920
 msgid "Color space"
 msgstr ""
 
-#: src/input/es_out.c:4922
+#: src/input/es_out.c:4927
 msgid "Full"
 msgstr ""
 
-#: src/input/es_out.c:4923
+#: src/input/es_out.c:4928
 msgid "Limited"
 msgstr ""
 
-#: src/input/es_out.c:4927
+#: src/input/es_out.c:4932
 msgid "Color Range"
 msgstr ""
 
-#: src/input/es_out.c:4935 src/libvlc-module.c:320 src/libvlc-module.c:428
+#: src/input/es_out.c:4940 src/libvlc-module.c:320 src/libvlc-module.c:428
 #: src/libvlc-module.c:433 modules/audio_filter/channel_mixer/mono.c:90
 #: modules/audio_filter/channel_mixer/remap.c:63 modules/codec/dvbsub.c:116
 #: modules/codec/subsdec.c:169 modules/codec/zvbi.c:92
@@ -1093,120 +1093,120 @@ msgstr ""
 msgid "Center"
 msgstr ""
 
-#: src/input/es_out.c:4936
+#: src/input/es_out.c:4941
 msgid "Top Left"
 msgstr ""
 
-#: src/input/es_out.c:4937
+#: src/input/es_out.c:4942
 msgid "Top Center"
 msgstr ""
 
-#: src/input/es_out.c:4938
+#: src/input/es_out.c:4943
 msgid "Bottom Left"
 msgstr ""
 
-#: src/input/es_out.c:4939
+#: src/input/es_out.c:4944
 msgid "Bottom Center"
 msgstr ""
 
-#: src/input/es_out.c:4943
+#: src/input/es_out.c:4948
 msgid "Chroma location"
 msgstr ""
 
-#: src/input/es_out.c:4949 modules/codec/x264.c:434
+#: src/input/es_out.c:4954 modules/codec/x264.c:434
 msgid "2D"
 msgstr ""
 
-#: src/input/es_out.c:4950
+#: src/input/es_out.c:4955
 msgid "Side-By-Side"
 msgstr ""
 
-#: src/input/es_out.c:4951
+#: src/input/es_out.c:4956
 msgid "Top-Bottom"
 msgstr ""
 
-#: src/input/es_out.c:4952
+#: src/input/es_out.c:4957
 msgid "Row Sequential"
 msgstr ""
 
-#: src/input/es_out.c:4953
+#: src/input/es_out.c:4958
 msgid "Column Sequential"
 msgstr ""
 
-#: src/input/es_out.c:4954
+#: src/input/es_out.c:4959
 msgid "Frame Sequential"
 msgstr ""
 
-#: src/input/es_out.c:4955
+#: src/input/es_out.c:4960
 msgid "Checkboard"
 msgstr ""
 
-#: src/input/es_out.c:4959
+#: src/input/es_out.c:4964
 #: modules/gui/macosx/windows/controlsbar/VLCAudioPopoverController.m:44
 msgid "Stereo Mode"
 msgstr ""
 
-#: src/input/es_out.c:4961
+#: src/input/es_out.c:4966
 msgid "First Stereo Eye"
 msgstr ""
 
-#: src/input/es_out.c:4971
+#: src/input/es_out.c:4976
 msgid "Equirectangular"
 msgstr ""
 
-#: src/input/es_out.c:4974
+#: src/input/es_out.c:4979
 msgid "Cubemap"
 msgstr ""
 
-#: src/input/es_out.c:4980
+#: src/input/es_out.c:4985
 msgid "Projection"
 msgstr ""
 
-#: src/input/es_out.c:4986
+#: src/input/es_out.c:4991
 msgctxt "ViewPoint"
 msgid "Yaw"
 msgstr ""
 
-#: src/input/es_out.c:4988
+#: src/input/es_out.c:4993
 msgctxt "ViewPoint"
 msgid "Pitch"
 msgstr ""
 
-#: src/input/es_out.c:4990
+#: src/input/es_out.c:4995
 msgctxt "ViewPoint"
 msgid "Roll"
 msgstr ""
 
-#: src/input/es_out.c:4993
+#: src/input/es_out.c:4998
 msgctxt "ViewPoint"
 msgid "Field of view"
 msgstr ""
 
-#: src/input/es_out.c:4998
+#: src/input/es_out.c:5003
 msgid "Max. mastering luminance"
 msgstr ""
 
-#: src/input/es_out.c:5003
+#: src/input/es_out.c:5008
 msgid "Min. mastering luminance"
 msgstr ""
 
-#: src/input/es_out.c:5011
+#: src/input/es_out.c:5016
 msgid "Mastering Primary R"
 msgstr ""
 
-#: src/input/es_out.c:5018
+#: src/input/es_out.c:5023
 msgid "Mastering Primary G"
 msgstr ""
 
-#: src/input/es_out.c:5025
+#: src/input/es_out.c:5030
 msgid "Mastering Primary B"
 msgstr ""
 
-#: src/input/es_out.c:5032
+#: src/input/es_out.c:5037
 msgid "Mastering White point"
 msgstr ""
 
-#: src/input/es_out.c:5047 modules/access/imem.c:63
+#: src/input/es_out.c:5052 modules/access/imem.c:63
 #: modules/gui/macosx/library/VLCLibraryDataTypes.m:216
 #: modules/gui/qt/menus/menus.cpp:884
 #: modules/gui/qt/player/qml/TracksListPage.qml:76
@@ -1521,7 +1521,7 @@ msgstr ""
 #: modules/gui/qt/maininterface/navigationmodel.cpp:279
 #: modules/gui/qt/maininterface/qml/SideNavigationPane.qml:47
 #: modules/gui/qt/maininterface/qml/SidebarItems.qml:35
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:236
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:238
 #: modules/gui/qt/network/standardpathmodel.cpp:151
 #: modules/gui/qt/player/qml/CompactLibrary.qml:104
 #: modules/gui/qt/player/qml/CompactLibrary.qml:264
@@ -1556,8 +1556,8 @@ msgid "Accessibility"
 msgstr ""
 
 #: src/libvlc-module.c:157
-#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:420
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:809
+#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:422
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:813
 msgid "Test"
 msgstr ""
 
@@ -1628,7 +1628,7 @@ msgstr ""
 
 #: src/libvlc-module.c:198 src/libvlc-module.c:395 src/libvlc-module.c:412
 #: src/libvlc-module.c:561 src/libvlc-module.c:620 src/libvlc-module.c:1215
-#: src/video_output/vout_intf.c:166 modules/audio_output/kai.c:110
+#: src/video_output/vout_intf.c:168 modules/audio_output/kai.c:110
 #: modules/codec/subsdec.c:169 modules/codec/x264.c:429
 #: modules/demux/adaptive/adaptive.cpp:121 modules/demux/mpeg/ts.c:134
 #: modules/gui/macosx/preferences/VLCInterfacePreferencesController.m:49
@@ -1666,7 +1666,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:194
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:238
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:260
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1011
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1015
 #: modules/gui/qt/menus/menus.cpp:940 modules/gui/qt/player/hdr_output.cpp:33
 #: modules/gui/qt/player/qml/SubtitleTracksPanel.qml:470
 #: modules/gui/qt/player/qml/controlbarcontrols/LibraryButton.qml:27
@@ -1685,7 +1685,7 @@ msgstr ""
 #: src/libvlc-module.c:206 src/libvlc-module.c:218 src/libvlc-module.c:433
 #: modules/codec/x264.c:434
 #: modules/gui/qt/dialogs/preferences/preferences_widgets.cpp:1793
-#: modules/gui/qt/dialogs/preferences/qml/ShortcutsCapturePopup.qml:200
+#: modules/gui/qt/dialogs/preferences/qml/ShortcutsCapturePopup.qml:201
 msgid "Unset"
 msgstr ""
 
@@ -1738,7 +1738,7 @@ msgid ""
 msgstr ""
 
 #: src/libvlc-module.c:259 src/libvlc-module.c:1263
-#: src/video_output/vout_intf.c:154 modules/access/dshow/dshow.cpp:2020
+#: src/video_output/vout_intf.c:156 modules/access/dshow/dshow.cpp:2020
 #: modules/access/dtv/access.c:115 modules/access/dtv/access.c:149
 #: modules/access/v4l2/v4l2.c:163 modules/audio_output/alsa.c:1285
 #: modules/codec/avcodec/avcodec.c:49 modules/codec/avcodec/avcodec.c:53
@@ -1752,9 +1752,9 @@ msgstr ""
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:267
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:579
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:1641
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1734
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1818
 #: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:231
-#: modules/gui/qt/dialogs/toolbar/qml/PersonalizationActions.qml:43
+#: modules/gui/qt/dialogs/toolbar/qml/PersonalizationActions.qml:44
 #: modules/gui/qt/iptv/qml/TvProgrammeDialog.qml:115
 #: modules/gui/qt/menus/qml/MainMenu.qml:126
 #: modules/gui/qt/player/qml/TracksMenu.qml:214
@@ -1961,7 +1961,7 @@ msgstr ""
 msgid "Change the 360 video projection mode."
 msgstr ""
 
-#: src/libvlc-module.c:344 src/video_output/vout_intf.c:316
+#: src/libvlc-module.c:344 src/video_output/vout_intf.c:318
 #: modules/gui/qt/util/csdmenu.cpp:117
 msgid "Always on top"
 msgstr ""
@@ -2094,15 +2094,15 @@ msgstr ""
 msgid "Set the Video Stereo 3D mode."
 msgstr ""
 
-#: src/libvlc-module.c:412 src/video_output/vout_intf.c:168
+#: src/libvlc-module.c:412 src/video_output/vout_intf.c:170
 msgid "Left Only"
 msgstr ""
 
-#: src/libvlc-module.c:412 src/video_output/vout_intf.c:169
+#: src/libvlc-module.c:412 src/video_output/vout_intf.c:171
 msgid "Right Only"
 msgstr ""
 
-#: src/libvlc-module.c:413 src/video_output/vout_intf.c:170
+#: src/libvlc-module.c:413 src/video_output/vout_intf.c:172
 msgid "Side-by-Side"
 msgstr ""
 
@@ -2362,12 +2362,12 @@ msgid "This controls how pause on mouse click is handled"
 msgstr ""
 
 #: src/libvlc-module.c:561 modules/access/rist.h:85
-#: modules/audio_output/mmdevice.c:1657
+#: modules/audio_output/mmdevice.c:1658
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:325
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:1445
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:385
 #: modules/gui/qt/player/qml/AudioVisualizationDialog.qml:23
-#: modules/gui/qt/player/qml/AudioVisualizationDialog.qml:144
+#: modules/gui/qt/player/qml/AudioVisualizationDialog.qml:145
 msgid "Disabled"
 msgstr ""
 
@@ -2471,8 +2471,8 @@ msgstr ""
 msgid "Monotonic"
 msgstr ""
 
-#: src/libvlc-module.c:628 src/video_output/vout_intf.c:119
-#: src/video_output/vout_intf.c:137 modules/access/dshow/dshow.cpp:90
+#: src/libvlc-module.c:628 src/video_output/vout_intf.c:121
+#: src/video_output/vout_intf.c:139 modules/access/dshow/dshow.cpp:90
 #: modules/access/dshow/dshow.cpp:97 modules/access/dshow/dshow.cpp:2018
 #: modules/audio_output/alsa.c:1153 modules/audio_output/mmdevice.c:1471
 #: modules/audio_output/mmdevice.c:1619 modules/audio_output/winstore.c:695
@@ -3866,7 +3866,7 @@ msgid ""
 "be ignored."
 msgstr ""
 
-#: src/libvlc-module.c:1377 src/video_output/vout_intf.c:327
+#: src/libvlc-module.c:1377 src/video_output/vout_intf.c:329
 #: modules/gui/macosx/menus/VLCMainMenu.m:439
 #: modules/gui/macosx/menus/VLCMainMenu.m:531
 #: modules/gui/macosx/windows/controlsbar/VLCMainVideoViewControlsBar.m:709
@@ -3960,7 +3960,7 @@ msgstr ""
 #: modules/gui/macosx/windows/controlsbar/VLCMainVideoViewControlsBar.m:707
 #: modules/gui/macosx/windows/controlsbar/VLCControlsBarCommon.m:175
 #: modules/gui/macosx/windows/controlsbar/VLCControlsBarCommon.m:260
-#: modules/gui/qt/dialogs/firstrun/qml/OnboardingDialog.qml:337
+#: modules/gui/qt/dialogs/firstrun/qml/OnboardingDialog.qml:338
 #: modules/gui/qt/dialogs/sout/sout.cpp:97
 #: modules/gui/qt/iptv/qml/TvPlayerOverlay.qml:689
 #: modules/gui/qt/medialibrary/qml/MusicAlbumSectionDelegate.qml:245
@@ -4089,7 +4089,7 @@ msgstr ""
 msgid "Select the hotkey to make a long forward jump."
 msgstr ""
 
-#: src/libvlc-module.c:1431 src/player/input.c:960
+#: src/libvlc-module.c:1431 src/player/input.c:968
 #: modules/gui/qt/player/qml/controlbarcontrols/FrameNextButton.qml:34
 msgid "Next frame"
 msgstr ""
@@ -4098,7 +4098,7 @@ msgstr ""
 msgid "Select the hotkey to go to the next video frame."
 msgstr ""
 
-#: src/libvlc-module.c:1434 src/player/input.c:976
+#: src/libvlc-module.c:1434 src/player/input.c:984
 #: modules/gui/qt/player/qml/controlbarcontrols/FramePrevButton.qml:34
 msgid "Previous frame"
 msgstr ""
@@ -4367,22 +4367,22 @@ msgstr ""
 msgid "Select the key to decrease the audio delay."
 msgstr ""
 
-#: src/libvlc-module.c:1500 src/video_output/vout_intf.c:108
+#: src/libvlc-module.c:1500 src/video_output/vout_intf.c:110
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:274
 msgid "1:4 Quarter"
 msgstr ""
 
-#: src/libvlc-module.c:1501 src/video_output/vout_intf.c:109
+#: src/libvlc-module.c:1501 src/video_output/vout_intf.c:111
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:274
 msgid "1:2 Half"
 msgstr ""
 
-#: src/libvlc-module.c:1502 src/video_output/vout_intf.c:110
+#: src/libvlc-module.c:1502 src/video_output/vout_intf.c:112
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:275
 msgid "1:1 Original"
 msgstr ""
 
-#: src/libvlc-module.c:1503 src/video_output/vout_intf.c:111
+#: src/libvlc-module.c:1503 src/video_output/vout_intf.c:113
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:275
 msgid "2:1 Double"
 msgstr ""
@@ -4653,7 +4653,7 @@ msgid "Toggle random play queue playback"
 msgstr ""
 
 #: src/libvlc-module.c:1577 src/libvlc-module.c:1578
-#: src/video_output/vout_intf.c:233 modules/gui/macosx/menus/VLCMainMenu.m:486
+#: src/video_output/vout_intf.c:235 modules/gui/macosx/menus/VLCMainMenu.m:486
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:199
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:83
 #: modules/gui/qt/player/qml/controlbarcontrols/ZoomWidget.qml:65
@@ -4748,7 +4748,7 @@ msgstr ""
 msgid "core program"
 msgstr ""
 
-#: src/libvlc-module.c:1769 src/video_output/vout_intf.c:331
+#: src/libvlc-module.c:1769 src/video_output/vout_intf.c:333
 #: modules/gui/macosx/menus/VLCMainMenu.m:441
 #: modules/gui/macosx/menus/VLCMainMenu.m:532
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:44
@@ -4857,7 +4857,7 @@ msgstr ""
 msgid "Performance options"
 msgstr ""
 
-#: src/libvlc-module.c:2282 src/libvlc-module.c:2842
+#: src/libvlc-module.c:2282 src/libvlc-module.c:2843
 #: modules/gui/macosx/panels/VLCBookmarksWindowController.m:105
 #: modules/gui/macosx/windows/controlsbar/VLCBookmarksPopoverController.m:72
 #: modules/gui/macosx/windows/controlsbar/VLCMainVideoViewControlsBar.m:141
@@ -4876,64 +4876,64 @@ msgstr ""
 msgid "Hot keys"
 msgstr ""
 
-#: src/libvlc-module.c:2832
+#: src/libvlc-module.c:2833
 msgid "Jump sizes"
 msgstr ""
 
-#: src/libvlc-module.c:2887
+#: src/libvlc-module.c:2888
 #: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:272
 #: modules/stream_out/transcode/transcode.c:217
 msgid "Miscellaneous"
 msgstr ""
 
-#: src/libvlc-module.c:2890
+#: src/libvlc-module.c:2891
 msgid "print help for VLC (can be combined with --help-verbose)"
 msgstr ""
 
-#: src/libvlc-module.c:2892
+#: src/libvlc-module.c:2893
 msgid ""
 "print help for VLC and all its modules (can be combined with --help-verbose)"
 msgstr ""
 
-#: src/libvlc-module.c:2895
+#: src/libvlc-module.c:2896
 msgid "print complete help (same as --longhelp --help-verbose)"
 msgstr ""
 
-#: src/libvlc-module.c:2897
+#: src/libvlc-module.c:2898
 msgid "ask for extra verbosity when displaying help"
 msgstr ""
 
-#: src/libvlc-module.c:2899
+#: src/libvlc-module.c:2900
 msgid "print a list of available modules"
 msgstr ""
 
-#: src/libvlc-module.c:2901
+#: src/libvlc-module.c:2902
 msgid "print a list of available modules with extra detail"
 msgstr ""
 
-#: src/libvlc-module.c:2903
+#: src/libvlc-module.c:2904
 msgid ""
 "print help on a specific module (can be combined with --help-verbose). "
 "Prefix the module name with = for strict matches."
 msgstr ""
 
-#: src/libvlc-module.c:2907
+#: src/libvlc-module.c:2908
 msgid "no configuration option will be loaded nor saved to config file"
 msgstr ""
 
-#: src/libvlc-module.c:2909
+#: src/libvlc-module.c:2910
 msgid "reset the current config to the default values"
 msgstr ""
 
-#: src/libvlc-module.c:2911
+#: src/libvlc-module.c:2912
 msgid "use alternate config file"
 msgstr ""
 
-#: src/libvlc-module.c:2913
+#: src/libvlc-module.c:2914
 msgid "resets the current plugins cache"
 msgstr ""
 
-#: src/libvlc-module.c:2915
+#: src/libvlc-module.c:2916
 msgid "print version information"
 msgstr ""
 
@@ -5467,19 +5467,19 @@ msgstr ""
 #: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:594
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignMessageDialog.qml:78
 #: modules/gui/qt/dialogs/dialogs_provider.cpp:564
-#: modules/gui/qt/dialogs/extended/qml/EffectsDialog.qml:331
-#: modules/gui/qt/dialogs/firstrun/qml/OnboardingDialog.qml:306
+#: modules/gui/qt/dialogs/extended/qml/EffectsDialog.qml:334
+#: modules/gui/qt/dialogs/firstrun/qml/OnboardingDialog.qml:307
 #: modules/gui/qt/dialogs/open/open_panels.cpp:1486
 #: modules/gui/qt/dialogs/preferences/preferences_widgets.cpp:1792
 #: modules/gui/qt/dialogs/preferences/preferences_widgets.cpp:1900
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2443
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2575
 #: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml:377
-#: modules/gui/qt/dialogs/preferences/qml/ShortcutsCapturePopup.qml:206
+#: modules/gui/qt/dialogs/preferences/qml/ShortcutsCapturePopup.qml:207
 #: modules/gui/qt/dialogs/preferences/qml/ShortcutsResetPopup.qml:74
 #: modules/gui/qt/dialogs/sout/profile_selector.cpp:467
 #: modules/gui/qt/dialogs/sout/sout.cpp:96
 #: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:440
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:121
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:122
 #: modules/gui/qt/medialibrary/qml/PlaylistMediaDisplay.qml:188
 #: modules/gui/qt/medialibrary/qml/PlaylistMediaList.qml:236
 #: modules/gui/qt/medialibrary/qml/MLContextMenu.qml:259
@@ -5695,64 +5695,64 @@ msgstr ""
 msgid "Next chapter"
 msgstr ""
 
-#: src/player/player.c:1019
+#: src/player/player.c:1026
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:58
 #: modules/gui/qt/player/qml/controlbarcontrols/ChapterPreviousButton.qml:32
 msgid "Previous chapter"
 msgstr ""
 
-#: src/player/player.c:1837
+#: src/player/player.c:1845
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:400
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:401
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSidebar.qml:33
 msgid "Recording"
 msgstr ""
 
-#: src/player/player.c:1837
+#: src/player/player.c:1845
 msgid "Recording done"
 msgstr ""
 
-#: src/player/player.c:1867
+#: src/player/player.c:1875
 #, c-format
 msgid "Audio delay %i ms"
 msgstr ""
 
-#: src/player/player.c:1869
+#: src/player/player.c:1877
 #, c-format
 msgid "Subtitle delay %i ms"
 msgstr ""
 
-#: src/player/player.c:1871
+#: src/player/player.c:1879
 #, c-format
 msgid "Video delay %i ms"
 msgstr ""
 
-#: src/player/player.c:1921
+#: src/player/player.c:1929
 #, c-format
 msgid "%s delay: %i ms"
 msgstr ""
 
-#: src/player/input.c:920
+#: src/player/input.c:928
 msgid "can't seek back"
 msgstr ""
 
-#: src/player/input.c:921
+#: src/player/input.c:929
 msgid "no video found"
 msgstr ""
 
-#: src/player/input.c:922
+#: src/player/input.c:930
 msgid "can't pause/seek/pace"
 msgstr ""
 
-#: src/player/input.c:923
+#: src/player/input.c:931
 msgid "invalid state"
 msgstr ""
 
-#: src/player/input.c:961
+#: src/player/input.c:969
 msgid "Next frame error"
 msgstr ""
 
-#: src/player/input.c:977
+#: src/player/input.c:985
 msgid "Previous frame error"
 msgstr ""
 
@@ -5838,7 +5838,7 @@ msgstr ""
 
 #: src/text/iso-639_def.h:65
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:184
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:254
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:256
 msgid "Arabic"
 msgstr ""
 
@@ -6128,7 +6128,7 @@ msgstr ""
 
 #: src/text/iso-639_def.h:138
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:185
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:253
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:255
 msgid "Chinese"
 msgstr ""
 
@@ -6280,7 +6280,7 @@ msgstr ""
 
 #: src/text/iso-639_def.h:180
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:189
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:249
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:251
 msgid "English"
 msgstr ""
 
@@ -6343,7 +6343,7 @@ msgstr ""
 
 #: src/text/iso-639_def.h:197
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:191
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:249
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:251
 msgid "French"
 msgstr ""
 
@@ -6409,7 +6409,7 @@ msgstr ""
 
 #: src/text/iso-639_def.h:215
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:192
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:250
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:252
 msgid "German"
 msgstr ""
 
@@ -6475,7 +6475,7 @@ msgstr ""
 
 #: src/text/iso-639_def.h:232 src/text/iso-639_def.h:575
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:194
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:255
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:257
 msgid "Hebrew"
 msgstr ""
 
@@ -6596,13 +6596,13 @@ msgstr ""
 
 #: src/text/iso-639_def.h:263
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:198
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:251
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:253
 msgid "Italian"
 msgstr ""
 
 #: src/text/iso-639_def.h:264
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:199
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:253
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:255
 msgid "Japanese"
 msgstr ""
 
@@ -6740,7 +6740,7 @@ msgstr ""
 
 #: src/text/iso-639_def.h:298
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:200
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:254
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:256
 msgid "Korean"
 msgstr ""
 
@@ -7246,7 +7246,7 @@ msgstr ""
 
 #: src/text/iso-639_def.h:425
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:205
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:251
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:253
 msgid "Portuguese"
 msgstr ""
 
@@ -7305,7 +7305,7 @@ msgstr ""
 
 #: src/text/iso-639_def.h:440
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:207
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:252
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:254
 msgid "Russian"
 msgstr ""
 
@@ -7830,31 +7830,31 @@ msgstr ""
 msgid "Original audio"
 msgstr ""
 
-#: src/video_output/vout_intf.c:146
+#: src/video_output/vout_intf.c:148
 msgid "Fill Window"
 msgstr ""
 
-#: src/video_output/vout_intf.c:155
+#: src/video_output/vout_intf.c:157
 msgid "Inside Window"
 msgstr ""
 
-#: src/video_output/vout_intf.c:156
+#: src/video_output/vout_intf.c:158
 msgid "Outside Window"
 msgstr ""
 
-#: src/video_output/vout_intf.c:157
+#: src/video_output/vout_intf.c:159
 msgid "Window Width"
 msgstr ""
 
-#: src/video_output/vout_intf.c:158
+#: src/video_output/vout_intf.c:160
 msgid "Window Height"
 msgstr ""
 
-#: src/video_output/vout_intf.c:242
+#: src/video_output/vout_intf.c:244
 msgid "video-stereo-output"
 msgstr ""
 
-#: src/video_output/vout_intf.c:260 modules/gui/macosx/menus/VLCMainMenu.m:446
+#: src/video_output/vout_intf.c:262 modules/gui/macosx/menus/VLCMainMenu.m:446
 #: modules/gui/macosx/menus/VLCMainMenu.m:447
 #: modules/gui/macosx/menus/VLCMainMenu.m:2048
 #: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:269
@@ -7865,7 +7865,7 @@ msgstr ""
 msgid "Crop"
 msgstr ""
 
-#: src/video_output/vout_intf.c:283 modules/access/decklink.cpp:108
+#: src/video_output/vout_intf.c:285 modules/access/decklink.cpp:108
 #: modules/access/linsys/linsys_hdsdi.c:79
 #: modules/access/linsys/linsys_sdi.c:75 modules/demux/rawvid.c:57
 #: modules/gui/macosx/menus/VLCMainMenu.m:444
@@ -7876,7 +7876,7 @@ msgstr ""
 msgid "Aspect ratio"
 msgstr ""
 
-#: src/video_output/vout_intf.c:303
+#: src/video_output/vout_intf.c:305
 msgid "Fit Mode"
 msgstr ""
 
@@ -7888,8 +7888,8 @@ msgstr ""
 msgid "It needs Windows 10 version 1809 or later."
 msgstr ""
 
-#: bin/winvlc.c:942 bin/winvlc.c:1046 bin/winvlc.c:1088
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:468
+#: bin/winvlc.c:942 bin/winvlc.c:1067 bin/winvlc.c:1110
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:471
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignFolderInfoDialog.qml:27
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignPluginsDialog.qml:30
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignStatisticsDialog.qml:26
@@ -7897,11 +7897,11 @@ msgstr ""
 #: modules/gui/qt/dialogs/dialogs_provider.cpp:566
 #: modules/gui/qt/dialogs/extended/qml/EffectsDialog.qml:151
 #: modules/gui/qt/dialogs/firstrun/qml/WhatsNewDialog.qml:39
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:930
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1017
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:343
 #: modules/gui/qt/iptv/qml/TvProgrammeDialog.qml:47
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:192
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:121
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:196
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:122
 #: modules/gui/qt/widgets/qml/CSDWindowButtonSet.qml:89
 #: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:191
 #: modules/gui/qt/medialibrary/qml/PlaylistPropertiesDialog.qml:32
@@ -7913,11 +7913,11 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: bin/winvlc.c:1086
+#: bin/winvlc.c:1108
 msgid "VLC Redesign could not start"
 msgstr ""
 
-#: bin/winvlc.c:1087
+#: bin/winvlc.c:1109
 msgid "Either the command line options were invalid or no plugins were found."
 msgstr ""
 
@@ -9437,7 +9437,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/sout/sout.cpp:74
 #: modules/gui/qt/dialogs/sout/sout.cpp:120
 #: modules/gui/qt/medialibrary/mlsubtitleassociations_targets.cpp:25
-#: modules/gui/qt/medialibrary/qml/PlaylistPropertiesDialog.qml:129
+#: modules/gui/qt/medialibrary/qml/PlaylistPropertiesDialog.qml:130
 #: share/lua/http/dialogs/create_stream.html:204
 #: share/lua/http/dialogs/stream_config_window.html:36
 #: share/lua/http/dialogs/stream_window.html:95
@@ -9462,7 +9462,7 @@ msgstr ""
 #: modules/access_output/http-put.c:131 modules/access_output/http.c:53
 #: modules/gui/macosx/panels/dialogs/VLCCoreDialogProvider.m:217
 #: modules/gui/macosx/preferences/VLCAudioPreferencesController.m:53
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:880
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:883
 #: modules/misc/audioscrobbler.c:117 modules/stream_out/rtp.c:165
 msgid "Username"
 msgstr ""
@@ -9481,14 +9481,14 @@ msgstr ""
 #: modules/gui/macosx/panels/dialogs/VLCCoreDialogProvider.m:218
 #: modules/gui/macosx/preferences/VLCAudioPreferencesController.m:52
 #: modules/gui/macosx/preferences/VLCInterfacePreferencesController.m:144
-#: modules/gui/qt/dialogs/dialogs/qml/Dialogs.qml:443
-#: modules/gui/qt/dialogs/dialogs/qml/Dialogs.qml:451
-#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:395
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:614
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:624
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:766
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:782
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:904
+#: modules/gui/qt/dialogs/dialogs/qml/Dialogs.qml:444
+#: modules/gui/qt/dialogs/dialogs/qml/Dialogs.qml:452
+#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:397
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:618
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:628
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:770
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:786
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:907
 #: modules/lua/vlc.c:57 modules/lua/vlc.c:86 modules/misc/audioscrobbler.c:119
 #: modules/stream_out/rtp.c:168
 msgid "Password"
@@ -9651,7 +9651,7 @@ msgid "Set the group of the elementary stream"
 msgstr ""
 
 #: modules/access/imem.c:56 modules/gui/qt/iptv/qml/TvProgrammeDialog.qml:107
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1196
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1200
 msgid "Category"
 msgstr ""
 
@@ -9751,7 +9751,8 @@ msgstr ""
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignFolderInfoDialog.qml:64
 #: modules/gui/qt/dialogs/extended/extended_panels.cpp:1378
 #: modules/gui/qt/dialogs/extended/qml/FilterPanel.qml:33
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1779
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:575
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1858
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:205
 msgid "Size"
 msgstr ""
@@ -11062,7 +11063,7 @@ msgid "Vivid"
 msgstr ""
 
 #: modules/access/v4l2/v4l2.c:169 modules/audio_output/apple/auhal.c:44
-#: modules/audio_output/mmdevice.c:1665 modules/audio_output/waveout.c:175
+#: modules/audio_output/mmdevice.c:1666 modules/audio_output/waveout.c:175
 msgid "Audio volume"
 msgstr ""
 
@@ -11128,8 +11129,8 @@ msgstr ""
 #: modules/gui/qt/dialogs/sout/convert.cpp:164
 #: modules/gui/qt/iptv/qml/TvGroupChips.qml:29
 #: modules/gui/qt/iptv/qml/TvLibraryView.qml:116
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1152
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1214
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1156
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1218
 #: modules/gui/qt/maininterface/navigationmodel.cpp:275
 #: modules/gui/qt/medialibrary/qml/VideoDisplay.qml:49
 msgid "All"
@@ -11319,19 +11320,19 @@ msgstr ""
 msgid "VNC client access"
 msgstr ""
 
-#: modules/access/wasapi.c:525
+#: modules/access/wasapi.c:531
 msgid "Loopback mode"
 msgstr ""
 
-#: modules/access/wasapi.c:526
+#: modules/access/wasapi.c:532
 msgid "Record an audio rendering endpoint."
 msgstr ""
 
-#: modules/access/wasapi.c:529
+#: modules/access/wasapi.c:535
 msgid "WASAPI"
 msgstr ""
 
-#: modules/access/wasapi.c:530
+#: modules/access/wasapi.c:536
 msgid "Windows Audio Session API input"
 msgstr ""
 
@@ -12509,7 +12510,7 @@ msgstr ""
 msgid "Dummy audio output"
 msgstr ""
 
-#: modules/audio_output/alsa.c:878 modules/audio_output/apple/auhal.c:1178
+#: modules/audio_output/alsa.c:878 modules/audio_output/apple/auhal.c:1173
 msgid "Audio output failed"
 msgstr ""
 
@@ -12595,26 +12596,26 @@ msgstr ""
 msgid "HAL AudioUnit output"
 msgstr ""
 
-#: modules/audio_output/apple/auhal.c:461
+#: modules/audio_output/apple/auhal.c:456
 msgid "System Sound Output Device"
 msgstr ""
 
-#: modules/audio_output/apple/auhal.c:555
+#: modules/audio_output/apple/auhal.c:550
 #, c-format
 msgid "%s (Encoded Output)"
 msgstr ""
 
-#: modules/audio_output/apple/auhal.c:1032
+#: modules/audio_output/apple/auhal.c:1027
 msgid "Audio device is not configured"
 msgstr ""
 
-#: modules/audio_output/apple/auhal.c:1033
+#: modules/audio_output/apple/auhal.c:1028
 msgid ""
 "You should configure your speaker layout with \"Audio Midi Setup\" in /"
 "Applications/Utilities. VLC will output Stereo only."
 msgstr ""
 
-#: modules/audio_output/apple/auhal.c:1179
+#: modules/audio_output/apple/auhal.c:1174
 msgid ""
 "The selected audio output device is exclusively in use by another program."
 msgstr ""
@@ -12712,48 +12713,48 @@ msgstr ""
 msgid "K Audio Interface audio output"
 msgstr ""
 
-#: modules/audio_output/mmdevice.c:1648
+#: modules/audio_output/mmdevice.c:1649
 msgid "HDMI/SPDIF audio passthrough"
 msgstr ""
 
-#: modules/audio_output/mmdevice.c:1650
+#: modules/audio_output/mmdevice.c:1651
 msgid ""
 "Change this value if you have issue with HD codecs when using a HDMI "
 "receiver."
 msgstr ""
 
-#: modules/audio_output/mmdevice.c:1658
+#: modules/audio_output/mmdevice.c:1659
 msgid "Enabled (AC3/DTS only)"
 msgstr ""
 
-#: modules/audio_output/mmdevice.c:1659
+#: modules/audio_output/mmdevice.c:1660
 msgid "Enabled"
 msgstr ""
 
-#: modules/audio_output/mmdevice.c:1662
+#: modules/audio_output/mmdevice.c:1663
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:676
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:677
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:220
 msgid "Output device"
 msgstr ""
 
-#: modules/audio_output/mmdevice.c:1663
+#: modules/audio_output/mmdevice.c:1664
 msgid "Select your audio output device"
 msgstr ""
 
-#: modules/audio_output/mmdevice.c:1666
+#: modules/audio_output/mmdevice.c:1667
 msgid "Audio volume in hundredths of decibels (dB)."
 msgstr ""
 
-#: modules/audio_output/mmdevice.c:1670
+#: modules/audio_output/mmdevice.c:1671
 msgid "Windows Multimedia Device output"
 msgstr ""
 
-#: modules/audio_output/mmdevice.c:1675
+#: modules/audio_output/mmdevice.c:1676
 msgid "Output back-end"
 msgstr ""
 
-#: modules/audio_output/mmdevice.c:1675
+#: modules/audio_output/mmdevice.c:1676
 msgid "Audio output back-end interface."
 msgstr ""
 
@@ -13461,11 +13462,11 @@ msgstr ""
 msgid "Dump decoder"
 msgstr ""
 
-#: modules/codec/dmo/dmo.c:1608
+#: modules/codec/dmo/dmo.c:1621
 msgid "DirectMedia Object decoder"
 msgstr ""
 
-#: modules/codec/dmo/dmo.c:1621 modules/codec/dmo/dmo.c:1627
+#: modules/codec/dmo/dmo.c:1634 modules/codec/dmo/dmo.c:1640
 msgid "DirectMedia Object encoder"
 msgstr ""
 
@@ -14828,11 +14829,11 @@ msgstr ""
 msgid "Ulead DV audio decoder"
 msgstr ""
 
-#: modules/codec/videotoolbox/decoder.c:3087
+#: modules/codec/videotoolbox/decoder.c:3089
 msgid "Use Hardware decoders only"
 msgstr ""
 
-#: modules/codec/videotoolbox/decoder.c:3115
+#: modules/codec/videotoolbox/decoder.c:3117
 msgid "VideoToolbox video decoder"
 msgstr ""
 
@@ -16398,7 +16399,7 @@ msgstr ""
 msgid "Unified adaptive streaming for DASH/HLS"
 msgstr ""
 
-#: modules/demux/aiff.c:53
+#: modules/demux/aiff.c:54
 msgid "AIFF demuxer"
 msgstr ""
 
@@ -17493,7 +17494,7 @@ msgstr ""
 msgid "VOC demuxer"
 msgstr ""
 
-#: modules/demux/wav.c:743
+#: modules/demux/wav.c:749
 msgid "WAV demuxer"
 msgstr ""
 
@@ -17590,7 +17591,7 @@ msgstr ""
 #: modules/gui/qt/dialogs/dialogs_provider.cpp:594
 #: modules/gui/qt/dialogs/native_dialogs.cpp:36
 #: modules/gui/qt/dialogs/open/open_panels.cpp:1485
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1191
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1278
 #: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml:385
 #: modules/gui/qt/medialibrary/mlartistmodel.cpp:153
 #: modules/gui/qt/widgets/native/redesign_message_box.cpp:308
@@ -17614,9 +17615,9 @@ msgstr ""
 
 #: modules/gui/macosx/library/VLCLibraryController.m:310
 #: modules/gui/qt/dialogs/bookmarks/bookmarks.cpp:52
-#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:460
+#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:461
 #: modules/gui/qt/dialogs/sout/profile_selector.cpp:464
-#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:561
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:562
 msgid "Create"
 msgstr ""
 
@@ -17632,10 +17633,10 @@ msgid "Please enter the new playlist name:"
 msgstr ""
 
 #: modules/gui/macosx/library/VLCLibraryController.m:319
-#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:414
-#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:460
+#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:415
+#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:461
 #: modules/gui/qt/dialogs/toolbar/qml/ProfilesMenu.qml:140
-#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:561
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:562
 #: modules/gui/qt/medialibrary/qml/MusicPlaylistsDisplay.qml:107
 #: modules/gui/qt/medialibrary/qml/VideoPlaylistsDisplay.qml:110
 #: modules/gui/qt/medialibrary/qml/MLPlaylistContextMenu.qml:86
@@ -17923,7 +17924,7 @@ msgstr ""
 #: modules/gui/qt/medialibrary/qml/VideoGroupDisplay.qml:40
 #: modules/gui/qt/medialibrary/qml/VideoAllSubDisplay.qml:84
 #: modules/gui/qt/medialibrary/qml/VideoListDisplay.qml:90
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:236
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:238
 #: modules/gui/qt/network/standardpathmodel.cpp:152
 #: modules/gui/qt/player/qml/CompactLibrary.qml:103
 #: modules/gui/qt/player/qml/CompactLibrary.qml:265
@@ -18048,10 +18049,10 @@ msgstr ""
 
 #: modules/gui/macosx/library/VLCLibrarySegment.m:805
 #: modules/gui/qt/dialogs/extended/qml/VideoOption.qml:347
-#: modules/gui/qt/dialogs/firstrun/qml/WelcomeStep.qml:170
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionRow.qml:539
+#: modules/gui/qt/dialogs/firstrun/qml/WelcomeStep.qml:171
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionRow.qml:541
 #: modules/gui/qt/dialogs/sout/convert.cpp:82
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:558
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:562
 #: modules/gui/qt/maininterface/navigationmodel.cpp:288
 #: modules/gui/qt/widgets/qml/EmptyLabelButton.qml:88
 msgid "Browse"
@@ -18089,7 +18090,7 @@ msgstr ""
 #: modules/gui/macosx/windows/controlsbar/VLCTitlesAndChaptersPopoverController.m:77
 #: modules/gui/qt/medialibrary/qml/HomePage.qml:43
 #: modules/gui/qt/medialibrary/qml/MediaView.qml:82
-#: modules/gui/qt/medialibrary/qml/MediaView.qml:283
+#: modules/gui/qt/medialibrary/qml/MediaView.qml:281
 #: modules/gui/qt/medialibrary/qml/MusicAlbums.qml:57
 #: modules/gui/qt/medialibrary/qml/MusicAlbums.qml:257
 #: modules/gui/qt/medialibrary/qml/MusicAlbumsGridExpandDelegate.qml:419
@@ -18335,7 +18336,7 @@ msgstr ""
 #: modules/gui/macosx/library/VLCLibraryWindowToolbarDelegate.m:336
 #: modules/gui/macosx/preferences/VLCHotkeyPreferencesController.m:52
 #: modules/gui/qt/dialogs/bookmarks/bookmarks.cpp:58
-#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:430
+#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:432
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPrivacyActions.qml:70
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPrivacyActions.qml:81
 #: modules/gui/qt/widgets/qml/SearchBox.qml:298
@@ -18755,8 +18756,8 @@ msgid "Save Play Queue to Library..."
 msgstr ""
 
 #: modules/gui/macosx/menus/VLCMainMenu.m:379
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:485
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:974
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:489
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:978
 msgid "Edit"
 msgstr ""
 
@@ -18766,21 +18767,21 @@ msgstr ""
 
 #: modules/gui/macosx/menus/VLCMainMenu.m:381
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignReportDialog.qml:31
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2432
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2564
 msgid "Copy"
 msgstr ""
 
 #: modules/gui/macosx/menus/VLCMainMenu.m:382
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2433
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2565
 msgid "Paste"
 msgstr ""
 
 #: modules/gui/macosx/menus/VLCMainMenu.m:383
 #: modules/gui/qt/dialogs/bookmarks/bookmarks.cpp:55
-#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:434
-#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:533
+#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:435
+#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:534
 #: modules/gui/qt/dialogs/toolbar/qml/ProfilesMenu.qml:162
-#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:627
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:628
 #: modules/gui/qt/dialogs/vlm/vlm.cpp:489
 #: modules/gui/qt/medialibrary/qml/MusicPlaylistsDisplay.qml:114
 #: modules/gui/qt/medialibrary/qml/PlaylistMediaList.qml:236
@@ -18804,7 +18805,7 @@ msgstr ""
 
 #: modules/gui/macosx/menus/VLCMainMenu.m:387
 #: modules/gui/qt/menus/menus.cpp:894 modules/gui/qt/menus/menus.cpp:914
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1153
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1155
 msgid "View"
 msgstr ""
 
@@ -19118,11 +19119,11 @@ msgstr ""
 #: modules/gui/macosx/windows/convertandsave/VLCOutput.m:415
 #: modules/gui/qt/dialogs/dialogs/qml/NetworkStreamDialog.qml:67
 #: modules/gui/qt/dialogs/dialogs_provider.cpp:558
-#: modules/gui/qt/dialogs/extended/qml/EffectsDialog.qml:357
+#: modules/gui/qt/dialogs/extended/qml/EffectsDialog.qml:360
 #: modules/gui/qt/dialogs/preferences/qml/ShortcutsDialog.qml:44
 #: modules/gui/qt/dialogs/sout/profile_selector.cpp:464
-#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:499
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:195
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:500
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:199
 #: modules/gui/qt/medialibrary/qml/PlaylistCreateDialog.qml:35
 #: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:97
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:1178
@@ -19132,7 +19133,7 @@ msgid "Save"
 msgstr ""
 
 #: modules/gui/macosx/menus/VLCMainMenu.m:1516
-#: modules/gui/qt/iptv/qml/TvGuideView.qml:617
+#: modules/gui/qt/iptv/qml/TvGuideView.qml:618
 msgid "Untitled"
 msgstr ""
 
@@ -19247,13 +19248,13 @@ msgstr ""
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:873
 #: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:403
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPicture.qml:86
-#: modules/gui/qt/player/qml/TracksMenu.qml:588
+#: modules/gui/qt/player/qml/TracksMenu.qml:589
 #: modules/gui/qt/player/qml/TracksPageAudio.qml:129
 #: modules/gui/qt/player/qml/TracksPageSubtitle.qml:146
 #: modules/gui/qt/player/qml/TracksPageSubtitle.qml:274
 #: modules/gui/qt/player/qml/TracksPageSubtitle.qml:388
 #: modules/gui/qt/player/qml/SubtitleSyncTimeline.qml:110
-#: modules/gui/qt/player/qml/SubtitleTracksPanel.qml:671
+#: modules/gui/qt/player/qml/SubtitleTracksPanel.qml:672
 msgid "Reset"
 msgstr ""
 
@@ -19406,12 +19407,12 @@ msgstr ""
 #: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:940
 #: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:398
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleLanguages.qml:327
-#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:322
-#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:324
+#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:323
+#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:325
 #: modules/gui/qt/dialogs/preferences/qml/SettingsExtensions.qml:225
 #: modules/gui/qt/dialogs/preferences/qml/SettingsLibraryFolders.qml:109
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:489
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1038
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:493
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1042
 #: modules/gui/qt/medialibrary/qml/PlaylistMediaDisplay.qml:108
 #: modules/gui/qt/medialibrary/qml/PlaylistMediaDisplay.qml:188
 #: modules/gui/qt/network/qml/ServicesManage.qml:142
@@ -19457,10 +19458,10 @@ msgstr ""
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignPluginsDialog.qml:72
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignPluginsDialog.qml:114
 #: modules/gui/qt/dialogs/plugins/plugins.cpp:130
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:531
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:538
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:740
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:756
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:535
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:542
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:744
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:760
 #: modules/gui/qt/medialibrary/mlbookmarkmodel.cpp:213
 #: modules/gui/qt/medialibrary/mlplaylistlistmodel.cpp:434
 #: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml:222
@@ -19470,7 +19471,7 @@ msgstr ""
 #: modules/gui/qt/medialibrary/qml/PlaylistMediaList.qml:373
 #: modules/gui/qt/medialibrary/qml/PlaylistMediaList.qml:386
 #: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:130
-#: modules/gui/qt/medialibrary/qml/PlaylistPropertiesDialog.qml:111
+#: modules/gui/qt/medialibrary/qml/PlaylistPropertiesDialog.qml:112
 #: modules/gui/qt/network/qml/BrowseDeviceView.qml:249
 #: modules/gui/qt/network/qml/BrowseDeviceView.qml:275
 #: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:283
@@ -19713,6 +19714,7 @@ msgstr ""
 #: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:347
 #: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:350
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:42
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1891
 #: modules/spu/marq.c:111 modules/spu/rss.c:149
 #: modules/video_filter/colorthres.c:54
 msgid "Color"
@@ -19736,6 +19738,8 @@ msgid "Banding removal"
 msgstr ""
 
 #: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:291
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:575
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1866
 #: modules/video_filter/gradfun.c:48
 msgid "Radius"
 msgstr ""
@@ -19803,7 +19807,7 @@ msgstr ""
 
 #: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:322
 #: modules/gui/qt/dialogs/toolbar/qml/ProfilesMenu.qml:150
-#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:561
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:562
 #: modules/video_splitter/clone.c:57
 msgid "Clone"
 msgstr ""
@@ -19834,6 +19838,8 @@ msgstr ""
 #: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:335
 #: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:338
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:41
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:739
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1881
 #: modules/video_filter/gradient.c:74 modules/video_filter/gradient.c:80
 msgid "Gradient"
 msgstr ""
@@ -19912,7 +19918,7 @@ msgid "Add text"
 msgstr ""
 
 #: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:363
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:646
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:731
 #: modules/logger/file.c:215 modules/spu/marq.c:91
 msgid "Text"
 msgstr ""
@@ -19922,11 +19928,11 @@ msgid "Add logo"
 msgstr ""
 
 #: modules/gui/macosx/panels/VLCVideoEffectsWindowController.m:385
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:651
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:652
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1666
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1698
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1757
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:736
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:737
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1753
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1783
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1841
 msgid "Logo"
 msgstr ""
 
@@ -19947,7 +19953,7 @@ msgstr ""
 #: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:222
 #: modules/gui/macosx/windows/convertandsave/VLCConvertAndSaveWindowController.m:251
 #: modules/gui/qt/dialogs/dialogs_provider.cpp:559
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2444
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2576
 msgid "Apply"
 msgstr ""
 
@@ -20348,6 +20354,8 @@ msgid "Force bold"
 msgstr ""
 
 #: modules/gui/macosx/preferences/VLCSubtitlesPreferencesController.m:55
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:740
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1927
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:294
 #: modules/text_renderer/freetype/freetype.c:84
 #: modules/video_filter/sam3.cpp:138
@@ -20355,6 +20363,8 @@ msgid "Outline color"
 msgstr ""
 
 #: modules/gui/macosx/preferences/VLCSubtitlesPreferencesController.m:56
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:575
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1919
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:293
 #: modules/text_renderer/freetype/freetype.c:85
 #: modules/video_filter/sam3.cpp:136
@@ -21143,10 +21153,10 @@ msgid "Chapters"
 msgstr ""
 
 #: modules/gui/macosx/windows/controlsbar/VLCMainVideoViewControlsBar.m:533
-#: modules/gui/qt/dialogs/firstrun/qml/OnboardingDialog.qml:327
+#: modules/gui/qt/dialogs/firstrun/qml/OnboardingDialog.qml:328
 #: modules/gui/qt/dialogs/sout/sout.cpp:95
 #: modules/gui/qt/iptv/qml/TvLibraryView.qml:215
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:208
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:212
 #: modules/gui/qt/network/qml/BrowseTreeDisplay.qml:401
 #: modules/gui/qt/player/qml/controlbarcontrols/BackButton.qml:30
 msgid "Back"
@@ -21312,7 +21322,7 @@ msgid "Jump forwards in current item"
 msgstr ""
 
 #: modules/gui/macosx/windows/controlsbar/VLCControlsBarCommon.m:152
-#: modules/gui/qt/player/qml/LibraryMiniPlayer.qml:139
+#: modules/gui/qt/player/qml/LibraryMiniPlayer.qml:142
 msgid "Playback position"
 msgstr ""
 
@@ -21744,26 +21754,26 @@ msgstr ""
 msgid "error popup"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/Dialogs.qml:242
+#: modules/gui/qt/dialogs/dialogs/qml/Dialogs.qml:243
 msgid "Show Details"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/Dialogs.qml:282
+#: modules/gui/qt/dialogs/dialogs/qml/Dialogs.qml:283
 #: modules/gui/qt/maininterface/qml/UpdatePane.qml:218
 msgid "Dismiss"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/Dialogs.qml:391
+#: modules/gui/qt/dialogs/dialogs/qml/Dialogs.qml:392
 msgid "Log in"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/Dialogs.qml:430
-#: modules/gui/qt/dialogs/dialogs/qml/Dialogs.qml:437
+#: modules/gui/qt/dialogs/dialogs/qml/Dialogs.qml:431
+#: modules/gui/qt/dialogs/dialogs/qml/Dialogs.qml:438
 msgid "User"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/Dialogs.qml:466
-#: modules/gui/qt/dialogs/dialogs/qml/Dialogs.qml:473
+#: modules/gui/qt/dialogs/dialogs/qml/Dialogs.qml:467
+#: modules/gui/qt/dialogs/dialogs/qml/Dialogs.qml:474
 msgid "Save password"
 msgstr ""
 
@@ -21792,11 +21802,11 @@ msgid "e.g., https://www.example.com/stream.avi"
 msgstr ""
 
 #: modules/gui/qt/dialogs/dialogs/qml/NetworkStreamDialog.qml:130
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:532
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:650
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:741
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:768
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:790
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:536
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:654
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:745
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:772
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:794
 msgid "(optional)"
 msgstr ""
 
@@ -21821,131 +21831,131 @@ msgstr ""
 msgid "About VLC"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:286
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:288
 msgid "Version %1 · based on VLC %2"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:310
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:100
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:313
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:101
 msgid "Checking for updates…"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:311
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:314
 msgid "You have the latest version"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:312
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:315
 msgid "Version %1 is available"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:314
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:317
 msgid "Downloading the update… %1%"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:315
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:318
 msgid "Preparing the update…"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:320
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:323
 msgid "Version %1 is ready: restart to finish"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:333
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:336
 msgid "What's new in %1"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:347
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:223
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:350
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:225
 msgid "Restart now"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:349
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:254
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:352
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:256
 msgid "Update now"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:349
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:252
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:352
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:254
 #: modules/gui/qt/maininterface/qml/UpdatePane.qml:184
 #: modules/gui/qt/network/standardpathmodel.cpp:153
 msgid "Download"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:350
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:353
 msgid "Check for updates"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:386
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:389
 msgid "Interface designed by <font color=\"%1\">Juxtopposed</font>"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:393
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:396
 msgid ""
 "Every screen comes from the \"VLC Redesign (Community)\" Figma file, "
 "licensed under CC BY 4.0. It was adapted to Qt and its icons were redrawn."
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:398
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:401
 msgid "YouTube channel"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:399
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:402
 msgid "The redesign video"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:400
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:403
 msgid "Figma file"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:401
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:404
 #: modules/gui/qt/dialogs/plugins/plugins.cpp:1171
 #: modules/gui/qt/dialogs/plugins/plugins.cpp:1281
 msgid "Website"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:402
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:405
 msgid "CC BY 4.0"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:412
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:415
 msgid "First implementation by"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:417
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:420
 msgid "Built on VLC media player by"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:418
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:421
 msgid "the VideoLAN team and contributors"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:426
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:429
 msgid "Also on: %1"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:433
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:436
 #: modules/gui/qt/menus/qml/MainMenu.qml:181 modules/gui/qt/qt.cpp:1971
 msgid "Suggest an idea"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:435
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:438
 #: modules/gui/qt/dialogs/dialogs/qml/RedesignReportDialog.qml:28
 #: modules/gui/qt/menus/qml/MainMenu.qml:186 modules/gui/qt/qt.cpp:1975
 msgid "Report a problem"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:446
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:449
 msgid ""
 "An unofficial build, not affiliated with or endorsed by VideoLAN or "
 "Juxtopposed. VLC, VLC media player and the cone logo are trademarks of "
 "VideoLAN. Free software under the GNU GPL v2 or later."
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:458
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:461
 msgid "Licenses & authors"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:462
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignAboutDialog.qml:465
 msgid "GitHub"
 msgstr ""
 
@@ -22070,12 +22080,12 @@ msgstr ""
 msgid "No plugin matches \"%1\""
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignPluginsDialog.qml:204
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignPluginsDialog.qml:205
 #: modules/gui/qt/dialogs/plugins/plugins.cpp:943
 msgid "Version %1"
 msgstr ""
 
-#: modules/gui/qt/dialogs/dialogs/qml/RedesignPluginsDialog.qml:248
+#: modules/gui/qt/dialogs/dialogs/qml/RedesignPluginsDialog.qml:249
 msgid ""
 "No extension is installed. Extensions are Lua scripts in the lua/extensions "
 "folder of VLC or of your profile."
@@ -22193,7 +22203,7 @@ msgid "No"
 msgstr ""
 
 #: modules/gui/qt/dialogs/dialogs_provider.cpp:558
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:244
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:246
 msgid "Retry"
 msgstr ""
 
@@ -22320,9 +22330,9 @@ msgstr ""
 
 #: modules/gui/qt/dialogs/epg/epg.cpp:86
 #: modules/gui/qt/dialogs/preferences/qml/SettingsTv.qml:54
-#: modules/gui/qt/iptv/qml/TvGuideView.qml:796
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:480
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:969
+#: modules/gui/qt/iptv/qml/TvGuideView.qml:797
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:484
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:973
 msgid "Update"
 msgstr ""
 
@@ -22683,62 +22693,62 @@ msgstr ""
 msgid "Effect preset: %1"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:259
+#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:260
 msgid "Effect presets"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:274
-#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:459
+#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:275
+#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:460
 msgid "New Preset"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:291
+#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:292
 msgid "Chosen preset"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:377
+#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:378
 #: modules/gui/qt/dialogs/toolbar/qml/ProfilesMenu.qml:115
 msgid "Actions of %1"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:425
+#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:426
 msgid "Update with current effects"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:459
+#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:460
 msgid "Rename Preset"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:502
+#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:503
 msgid "Preset Name"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:503
+#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:504
 msgid "The preset keeps its effects."
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:504
+#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:505
 msgid "The preset keeps the audio and video effects in use."
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:512
+#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:513
 msgid "e.g., Late Night Movies"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:513
+#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:514
 msgid "Preset name"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:532
+#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:533
 msgid "Delete Preset"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:559
-#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:643
+#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:560
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:644
 msgid "Delete %1?"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:560
+#: modules/gui/qt/dialogs/extended/qml/EffectPresetField.qml:561
 msgid "The effects in use stay as they are."
 msgstr ""
 
@@ -22815,15 +22825,15 @@ msgstr ""
 msgid "Effects"
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/qml/EffectsDialog.qml:246
+#: modules/gui/qt/dialogs/extended/qml/EffectsDialog.qml:247
 msgid "Play audio to preview and edit audio effects."
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/qml/EffectsDialog.qml:268
+#: modules/gui/qt/dialogs/extended/qml/EffectsDialog.qml:270
 msgid "Play video to preview and edit effects."
 msgstr ""
 
-#: modules/gui/qt/dialogs/extended/qml/EffectsDialog.qml:287
+#: modules/gui/qt/dialogs/extended/qml/EffectsDialog.qml:289
 msgid "Open synchronization"
 msgstr ""
 
@@ -22914,6 +22924,8 @@ msgid "Sepia Intensity"
 msgstr ""
 
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:48
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:575
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1908
 #: modules/video_filter/rotate.c:71
 msgid "Rotate"
 msgstr ""
@@ -22972,7 +22984,7 @@ msgstr ""
 
 #: modules/gui/qt/dialogs/extended/qml/VideoEffectsPanel.qml:81
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:274
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1806
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1937
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:470
 msgid "Colors"
 msgstr ""
@@ -23131,7 +23143,7 @@ msgid ""
 "Both stay in Settings: General for the updates, Subtitles for the subtitles."
 msgstr ""
 
-#: modules/gui/qt/dialogs/firstrun/qml/OnboardingDialog.qml:337
+#: modules/gui/qt/dialogs/firstrun/qml/OnboardingDialog.qml:338
 msgid "Finish"
 msgstr ""
 
@@ -23186,14 +23198,14 @@ msgstr ""
 
 #: modules/gui/qt/dialogs/firstrun/qml/ThemeStep.qml:92
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:55
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1075
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1162
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:471
 msgid "Light"
 msgstr ""
 
 #: modules/gui/qt/dialogs/firstrun/qml/ThemeStep.qml:93
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:54
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1075
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1162
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:471
 msgid "Dark"
 msgstr ""
@@ -23226,18 +23238,18 @@ msgstr ""
 msgid "Choose a Media Folder to get started with"
 msgstr ""
 
-#: modules/gui/qt/dialogs/firstrun/qml/WelcomeStep.qml:129
-#: modules/gui/qt/dialogs/preferences/qml/SettingsLibraryFolders.qml:120
+#: modules/gui/qt/dialogs/firstrun/qml/WelcomeStep.qml:130
+#: modules/gui/qt/dialogs/preferences/qml/SettingsLibraryFolders.qml:121
 msgid "No folder selected"
 msgstr ""
 
-#: modules/gui/qt/dialogs/firstrun/qml/WelcomeStep.qml:149
+#: modules/gui/qt/dialogs/firstrun/qml/WelcomeStep.qml:150
 #: modules/gui/qt/dialogs/preferences/qml/SettingsLibraryFolders.qml:111
 msgid "Remove the folder"
 msgstr ""
 
 #: modules/gui/qt/dialogs/firstrun/qml/WhatsNewDialog.qml:36
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:244
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:246
 msgid "What's new"
 msgstr ""
 
@@ -23292,8 +23304,8 @@ msgid "&Cancel"
 msgstr ""
 
 #: modules/gui/qt/dialogs/gototime/gototime.cpp:56
-#: modules/gui/qt/player/qml/ControlBar.qml:335
-#: modules/gui/qt/player/qml/ControlBar.qml:436
+#: modules/gui/qt/player/qml/ControlBar.qml:336
+#: modules/gui/qt/player/qml/ControlBar.qml:437
 msgid "Go to time"
 msgstr ""
 
@@ -23372,13 +23384,13 @@ msgid "Extra metadata and other information are shown in this panel.\n"
 msgstr ""
 
 #: modules/gui/qt/dialogs/mediainfo/info_panels.cpp:382
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1485
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1572
 msgid "Property"
 msgstr ""
 
 #: modules/gui/qt/dialogs/mediainfo/info_panels.cpp:383
 #: modules/gui/qt/dialogs/preferences/expert_model.cpp:305
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1496
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1583
 msgid "Value"
 msgstr ""
 
@@ -23794,7 +23806,7 @@ msgid "The previous audio device could not be restored."
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:188
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:252
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:254
 msgid "Dutch"
 msgstr ""
 
@@ -23803,7 +23815,7 @@ msgid "Greek"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/config_model.cpp:208
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:250
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:252
 msgid "Spanish"
 msgstr ""
 
@@ -24936,7 +24948,7 @@ msgid "Edit theme…"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:299
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1617
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1704
 msgid "Slate"
 msgstr ""
 
@@ -24952,17 +24964,17 @@ msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:345
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:477
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:650
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:735
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:469
 #: modules/gui/qt/qt.cpp:398
 msgid "Accent color"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsAppearance.qml:426
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:721
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1385
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:808
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1472
 #: modules/gui/qt/dialogs/preferences/qml/ColorPickerPopup.qml:19
-#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionRow.qml:635
+#: modules/gui/qt/dialogs/preferences/qml/SettingsOptionRow.qml:637
 msgid "Choose a color"
 msgstr ""
 
@@ -24983,12 +24995,12 @@ msgid "That element is gone. Pick it again."
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:149
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1384
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1471
 msgid "Choose a picture…"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:154
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:611
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:696
 msgid "The file could not be read."
 msgstr ""
 
@@ -25000,133 +25012,133 @@ msgstr ""
 msgid "The clipboard does not hold a theme."
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:606
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2430
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:691
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2562
 msgid "Import…"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:620
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2431
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:705
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2563
 msgid "Export…"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:626
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:711
 msgid "The file could not be saved."
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:641
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:653
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1734
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1764
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:726
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:738
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1818
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1848
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:298
 #: share/lua/http/dialogs/mosaic_window.html:133
 msgid "Background"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:642
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:727
 msgid "Panels"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:643
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:728
 msgid "Hover"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:644
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:729
 msgid "Fields"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:645
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:730
 msgid "Lines"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:647
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:732
 msgid "Secondary text"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:648
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:733
 msgid "Muted text"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:649
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:734
 msgid "Disabled text"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:745
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:894
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:832
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:981
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:470
 msgid "Theme editor"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1020
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1024
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1251
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1107
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1111
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1338
 msgid "Pick an element"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1050
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1052
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1137
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1139
 msgid "Move to the other side"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1301
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1388
 msgid "This element"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1302
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1389
 msgid "All alike"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1448
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1535
 #: modules/gui/qt/dialogs/preferences/qml/ShortcutsDialog.qml:348
 #: modules/gui/qt/player/qml/ControlRepeater.qml:287
 msgid "Remove %1"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1505
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1592
 #: modules/gui/qt/dialogs/preferences/qml/SettingsExtensions.qml:207
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1337
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1341
 #: modules/gui/qt/player/qml/TracksListPage.qml:99
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1371
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1373
 msgid "Add"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1520
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1607
 msgid "Themes"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1604
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1691
 msgid "Start from"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1654
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:1741
 msgid "From a color…"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2059
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2190
 msgid "Code"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2296
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2427
 msgid "Line %1"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2297
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2428
 msgid "Not a color"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2298
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2429
 msgid "Unknown property"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2299
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2430
 msgid "Not allowed in a theme"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2300
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2431
 msgid "Too large"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2301
+#: modules/gui/qt/dialogs/preferences/qml/ThemeEditor.qml:2432
 msgid "Cannot be read"
 msgstr ""
 
@@ -25162,7 +25174,7 @@ msgid "Languages to search"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleLanguages.qml:300
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:472
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:476
 #: modules/gui/qt/maininterface/qml/SidebarEditDialog.qml:243
 #: modules/gui/qt/medialibrary/qml/PlaylistMediaDisplay.qml:94
 msgid "Move up"
@@ -25197,29 +25209,29 @@ msgid "Key works"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:151
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:830
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:834
 msgid "Signed in as %1"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:152
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:833
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:837
 msgid "Key refused"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:153
 #: modules/gui/qt/iptv/iptv_addon.cpp:1010
 #: modules/gui/qt/iptv/iptv_addon.cpp:1011
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:833
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:837
 msgid "Wrong user name or password"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:154
-#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:364
+#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:366
 msgid "Busy: try again later"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:155
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:834
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:838
 msgid "No answer, try again"
 msgstr ""
 
@@ -25231,73 +25243,73 @@ msgstr ""
 msgid "Show"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:362
-#: modules/gui/qt/player/subtitle_providers.cpp:137
+#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:364
+#: modules/gui/qt/player/subtitle_providers.cpp:144
 msgid "Key refused: check it"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:363
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:449
-#: modules/gui/qt/player/subtitle_providers.cpp:139
+#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:365
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:453
+#: modules/gui/qt/player/subtitle_providers.cpp:146
 msgid "Sign-in refused: check it"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:366
+#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:368
 msgid "Asked only when %1 is one of your subtitle languages"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:393
+#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:395
 msgid "Your free key"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:394
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:575
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:583
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:762
+#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:396
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:579
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:587
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:766
 msgid "User name (optional)"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:394
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:612
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:619
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:762
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:774
+#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:396
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:616
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:623
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:766
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:778
 msgid "User name"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:395
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:577
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:589
+#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:397
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:581
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:593
 msgid "Password (optional)"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:396
+#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:398
 msgid "Email"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:420
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:809
+#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:422
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:813
 msgid "Sign in"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:430
+#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:432
 msgid "Sign out"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:440
+#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:442
 msgid "Create a free account"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:440
+#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:442
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:639
 msgid "Get a free key"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:471
+#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:474
 msgid "Add a service"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:501
+#: modules/gui/qt/dialogs/preferences/qml/SettingsSubtitleServices.qml:504
 msgid ""
 "To find subtitles, the services turned on get the video's title, its IMDb "
 "id, its file name and hash (made from a part of the file), and nothing else."
@@ -25308,17 +25320,17 @@ msgstr ""
 msgid "Current output device"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsAudioOutput.qml:80
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAudioOutput.qml:81
 msgid "No selectable device available"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsAudioOutput.qml:81
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAudioOutput.qml:82
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:220
 #: modules/keystore/keychain.m:52
 msgid "System default"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsAudioOutput.qml:164
+#: modules/gui/qt/dialogs/preferences/qml/SettingsAudioOutput.qml:165
 msgid ""
 "Device changes affect only the current audio output. Apply keeps this "
 "selection while it remains active."
@@ -25539,20 +25551,20 @@ msgstr ""
 msgid "Every setting of %1 goes back to its default."
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:942
+#: modules/gui/qt/dialogs/preferences/qml/SettingsDialog.qml:943
 msgid "Discard changes"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsDropdown.qml:342
 #: modules/gui/qt/widgets/qml/EmptyLabelButton.qml:82
 #: modules/gui/qt/medialibrary/qml/HomePage.qml:256
-#: modules/gui/qt/medialibrary/qml/MediaView.qml:375
+#: modules/gui/qt/medialibrary/qml/MediaView.qml:373
 #: modules/gui/qt/medialibrary/qml/MusicAlbums.qml:319
 #: modules/gui/qt/medialibrary/qml/MusicAllArtists.qml:301
 #: modules/gui/qt/medialibrary/qml/MusicGenres.qml:311
 #: modules/gui/qt/medialibrary/qml/MusicTracksDisplay.qml:134
 #: modules/gui/qt/medialibrary/qml/VideoAll.qml:259
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:695
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:697
 msgid "No results"
 msgstr ""
 
@@ -25745,7 +25757,7 @@ msgid "Rescan plugins"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsOptionList.qml:425
-#: modules/gui/qt/menus/custom_menus.cpp:169
+#: modules/gui/qt/menus/custom_menus.cpp:174
 msgid "Scanning..."
 msgstr ""
 
@@ -26066,8 +26078,8 @@ msgstr ""
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPresentation.qml:133
 #: modules/gui/qt/iptv/qml/TvDisplay.qml:82
 #: modules/gui/qt/iptv/qml/TvPlayerOverlay.qml:1002
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1215
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1303
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1219
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1307
 #: modules/gui/qt/player/qml/CompactLibrary.qml:897
 msgid "Guide"
 msgstr ""
@@ -26931,7 +26943,7 @@ msgid "Removes the recently played items of the media library."
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsPrivacyActions.qml:60
-#: modules/gui/qt/dialogs/preferences/qml/SettingsLibraryFolders.qml:120
+#: modules/gui/qt/dialogs/preferences/qml/SettingsLibraryFolders.qml:121
 msgid "Media library unavailable"
 msgstr ""
 
@@ -26969,7 +26981,7 @@ msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsSidebar.qml:23
 #: modules/gui/qt/medialibrary/mlsubtitleassociations_targets.cpp:27
-#: modules/gui/qt/medialibrary/qml/PlaylistPropertiesDialog.qml:117
+#: modules/gui/qt/medialibrary/qml/PlaylistPropertiesDialog.qml:118
 msgid "Media"
 msgstr ""
 
@@ -27004,14 +27016,14 @@ msgid "Sources"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsTv.qml:47
-#: modules/gui/qt/iptv/qml/TvGuideView.qml:796
+#: modules/gui/qt/iptv/qml/TvGuideView.qml:797
 msgid "Updating…"
 msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsTv.qml:49
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:424
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1301
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1022
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:428
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1305
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1023
 msgid "%1 channel"
 msgid_plural "%1 channels"
 msgstr[0] ""
@@ -27051,7 +27063,7 @@ msgstr ""
 
 #: modules/gui/qt/dialogs/preferences/qml/SettingsTv.qml:69
 #: modules/gui/qt/iptv/qml/TvDisplay.qml:212
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1711
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1713
 msgid "Browse the Catalog"
 msgstr ""
 
@@ -27077,7 +27089,7 @@ msgstr ""
 msgid "Or turn the mouse wheel while holding Ctrl, Alt or Shift"
 msgstr ""
 
-#: modules/gui/qt/dialogs/preferences/qml/ShortcutsCapturePopup.qml:211
+#: modules/gui/qt/dialogs/preferences/qml/ShortcutsCapturePopup.qml:212
 msgid "Replace"
 msgstr ""
 
@@ -27337,7 +27349,7 @@ msgstr ""
 
 #: modules/gui/qt/dialogs/toolbar/controlbar_profile_model.cpp:209
 #: modules/gui/qt/dialogs/toolbar/controlbar_profile_model.cpp:442
-#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:573
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:574
 msgid "Profile %1"
 msgstr ""
 
@@ -27403,12 +27415,12 @@ msgstr ""
 msgid "Could not apply profile settings; previous values restored."
 msgstr ""
 
-#: modules/gui/qt/dialogs/toolbar/qml/PersonalizationActions.qml:42
+#: modules/gui/qt/dialogs/toolbar/qml/PersonalizationActions.qml:43
 #: modules/gui/qt/menus/qml/MainMenu.qml:125
 msgid "Profile (%1)"
 msgstr ""
 
-#: modules/gui/qt/dialogs/toolbar/qml/PersonalizationActions.qml:93
+#: modules/gui/qt/dialogs/toolbar/qml/PersonalizationActions.qml:94
 msgid "Customize player"
 msgstr ""
 
@@ -27421,7 +27433,7 @@ msgstr ""
 msgid "Selected profile"
 msgstr ""
 
-#: modules/gui/qt/dialogs/toolbar/qml/ProfilesMenu.qml:243
+#: modules/gui/qt/dialogs/toolbar/qml/ProfilesMenu.qml:244
 msgid "New profile…"
 msgstr ""
 
@@ -27470,47 +27482,47 @@ msgid ""
 "the box to remove them from the player."
 msgstr ""
 
-#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:559
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:560
 msgid "Rename Profile"
 msgstr ""
 
-#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:560
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:561
 msgid "Clone Profile"
 msgstr ""
 
-#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:560
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:561
 msgid "New Profile"
 msgstr ""
 
-#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:594
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:595
 msgid "Profile Name"
 msgstr ""
 
-#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:595
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:596
 msgid "The profile keeps its layout and its settings."
 msgstr ""
 
-#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:596
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:597
 msgid "The copy starts with the layout and the settings of this profile."
 msgstr ""
 
-#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:597
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:598
 msgid "The new profile starts with the default layout and the settings in use."
 msgstr ""
 
-#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:605
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:606
 msgid "e.g., Late Night"
 msgstr ""
 
-#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:606
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:607
 msgid "Profile name"
 msgstr ""
 
-#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:626
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:627
 msgid "Delete Profile"
 msgstr ""
 
-#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:644
+#: modules/gui/qt/dialogs/toolbar/qml/ToolbarEditorDialog.qml:645
 msgid "Its layout and its settings go with it."
 msgstr ""
 
@@ -27642,7 +27654,7 @@ msgstr ""
 
 #: modules/gui/qt/iptv/iptv_addon.cpp:1013
 #: modules/gui/qt/iptv/qml/TvChannelRow.qml:136
-#: modules/gui/qt/iptv/qml/TvGuideView.qml:787
+#: modules/gui/qt/iptv/qml/TvGuideView.qml:788
 msgid "No guide"
 msgstr ""
 
@@ -27700,7 +27712,7 @@ msgid_plural "%1 h"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/gui/qt/iptv/iptv_addon.cpp:1461 modules/gui/qt/util/vlctick.cpp:88
+#: modules/gui/qt/iptv/iptv_addon.cpp:1461 modules/gui/qt/util/vlctick.cpp:96
 msgid "%1 h %2 min"
 msgstr ""
 
@@ -27749,7 +27761,7 @@ msgstr ""
 #: modules/gui/qt/iptv/qml/TvChannelRow.qml:225
 #: modules/gui/qt/iptv/qml/TvDisplay.qml:388
 #: modules/gui/qt/iptv/qml/TvPlayerOverlay.qml:755
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1307
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1311
 msgid "%1 d"
 msgid_plural "%1 d"
 msgstr[0] ""
@@ -27771,34 +27783,34 @@ msgid "Channels"
 msgstr ""
 
 #: modules/gui/qt/iptv/qml/TvDisplay.qml:83
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:438
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1216
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1310
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:442
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1220
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1314
 msgid "Films"
 msgstr ""
 
 #: modules/gui/qt/iptv/qml/TvDisplay.qml:84
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:439
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1311
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:443
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1315
 msgid "Series"
 msgstr ""
 
 #: modules/gui/qt/iptv/qml/TvDisplay.qml:186
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1680
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1682
 msgid "Watch TV in VLC"
 msgstr ""
 
 #: modules/gui/qt/iptv/qml/TvDisplay.qml:197
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1690
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1692
 msgid ""
 "Add the playlist link of your TV provider (M3U) or its Xtream Codes login, "
 "or a free channel list of the catalog. Its programme guide comes with it."
 msgstr ""
 
 #: modules/gui/qt/iptv/qml/TvDisplay.qml:207
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:279
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:499
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1705
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:283
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:503
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1707
 msgid "Add a Link"
 msgstr ""
 
@@ -27815,29 +27827,29 @@ msgid "%1 could not be loaded: %2"
 msgstr ""
 
 #: modules/gui/qt/iptv/qml/TvDisplay.qml:463
-#: modules/gui/qt/iptv/qml/TvGuideView.qml:805
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1648
+#: modules/gui/qt/iptv/qml/TvGuideView.qml:806
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1650
 msgid "No channel matches the search"
 msgstr ""
 
 #: modules/gui/qt/iptv/qml/TvDisplay.qml:464
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1649
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1651
 msgid "No favorite channel yet: right-click a channel to add it"
 msgstr ""
 
 #: modules/gui/qt/iptv/qml/TvDisplay.qml:465
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1650
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1652
 msgid "No channel watched yet"
 msgstr ""
 
 #: modules/gui/qt/iptv/qml/TvDisplay.qml:466
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1651
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1653
 msgid "Loading the channels…"
 msgstr ""
 
 #: modules/gui/qt/iptv/qml/TvDisplay.qml:467
 #: modules/gui/qt/iptv/qml/TvPlayerOverlay.qml:1039
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1652
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1654
 msgid "No channels"
 msgstr ""
 
@@ -27857,17 +27869,17 @@ msgstr ""
 
 #: modules/gui/qt/iptv/qml/TvGuideView.qml:224
 #: modules/gui/qt/iptv/qml/TvPlayerOverlay.qml:534
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:217
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:219
 msgid "Later"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvGuideView.qml:571
+#: modules/gui/qt/iptv/qml/TvGuideView.qml:572
 #: modules/gui/qt/iptv/qml/TvPlayerOverlay.qml:565
 msgid "No guide for this channel"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvGuideView.qml:618
-#: modules/gui/qt/iptv/qml/TvGuideView.qml:721
+#: modules/gui/qt/iptv/qml/TvGuideView.qml:619
+#: modules/gui/qt/iptv/qml/TvGuideView.qml:722
 #: modules/gui/qt/iptv/qml/TvPlayerOverlay.qml:776
 msgid "Reminder Set"
 msgstr ""
@@ -27976,7 +27988,7 @@ msgid "Channel"
 msgstr ""
 
 #: modules/gui/qt/iptv/qml/TvProgrammeDialog.qml:111
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1216
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1220
 msgid "Catch-up"
 msgstr ""
 
@@ -28013,387 +28025,387 @@ msgid ""
 "lineups of your account"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:148
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:151
 msgid "This source cannot be added: fill in the fields marked as needed."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:188
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:192
 msgid "TV Sources"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:196
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1058
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1337
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:200
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1062
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1341
 msgid "Add Guide"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:196
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:200
 msgid "Add Source"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:278
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:282
 msgid "Your Sources (%1)"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:280
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:284
 msgid "Accounts"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:281
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1217
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:285
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1221
 msgid "Guides"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:282
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1064
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:286
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1068
 msgid "Catalog"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:356
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:360
 msgid "Your TV sources"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:358
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:362
 msgid ""
 "The guides of the first sources come first when several name the same "
 "channel."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:359
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:363
 msgid "No source yet: add the link of your provider, or one of the catalog."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:422
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1013
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:426
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1017
 msgid "%1 programme"
 msgid_plural "%1 programmes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:429
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:433
 msgid "Guide %1"
 msgid_plural "Guide %1"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:430
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:434
 msgid "%1 channel has a programme guide"
 msgid_plural "%1 channels have a programme guide"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:436
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:440
 msgid "Catch-up %1 d"
 msgid_plural "Catch-up %1 d"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:446
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:985
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:450
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:989
 msgid "Updating the guide… %1 MB"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:448
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:452
 msgid "Updating the channels…"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:451
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:455
 msgid "Updated %1 at %2"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:476
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1032
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:480
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1036
 msgid "Turn Off"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:476
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1032
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:480
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1036
 msgid "Turn On"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:504
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:508
 msgid "Update All"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:522
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:526
 msgid "Playlist (M3U)"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:523
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:527
 msgid "Xtream Codes"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:524
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:528
 msgid "Guide (XMLTV)"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:537
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:541
 msgid "e.g., My TV"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:544
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:554
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:548
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:558
 msgid "Playlist link or file"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:545
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:549
 msgid ""
 "The M3U link your provider gave you; its guide is found in it when it names "
 "one."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:553
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:557
 msgid "e.g., https://example.com/playlist.m3u"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:560
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:564
 msgid "Choose a playlist"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:561
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:565
 msgid "Playlists (*.m3u *.m3u8)"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:578
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:615
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:767
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:582
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:619
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:771
 msgid "(empty: unchanged)"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:602
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:609
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:606
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:613
 msgid "Server"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:603
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:607
 msgid "The address of the provider's panel, with its port (http://host:8080)."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:608
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:612
 msgid "e.g., http://example.com:8080"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:634
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:638
 msgid "For the source"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:635
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:639
 msgid "Its channels are matched by their guide id, then by their name."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:636
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:640
 msgid "Add a source first."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:649
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:659
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:653
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:663
 msgid "Guide links"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:651
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:655
 msgid ""
 "XMLTV guides (.xml or .xml.gz), one per line; several are merged, the first "
 "first."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:658
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:662
 msgid "e.g., https://example.com/guide.xml.gz"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:662
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:666
 msgid ""
 "Links and passwords are kept in the keystore of VLC, never written to its "
 "log."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:677
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:681
 msgid "Found on your network"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:678
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:682
 msgid "Looking on your network…"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:680
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:684
 msgid "Nothing found on your network: type the server's address."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:692
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1337
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:696
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1341
 msgid "Added"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:704
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:708
 msgid "Look again"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:737
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:748
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:741
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:752
 msgid "Server address"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:747
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:888
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:751
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:892
 msgid "e.g., %1"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:766
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:782
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:770
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:786
 msgid "PIN"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:789
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:798
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:793
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:802
 msgid "API key"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:791
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:795
 msgid "Instead of a user: a key made in the server's dashboard."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:831
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:835
 msgid "Server found"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:846
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:850
 msgid "Sign Out"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:856
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:860
 msgid ""
 "Passwords and keys are kept in the keystore of VLC, never written to its log."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:869
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:873
 msgid "The guide of %1"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:870
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:874
 msgid ""
 "The id the guides give this channel. Yours comes first; leave it empty to "
 "use the one of its list or the one found for it."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:875
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:879
 msgid "Its list: %1"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:875
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:877
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:879
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:881
 msgid "none"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:876
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:880
 msgid "Found for it: %1"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:889
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:893
 msgid "Guide id"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:905
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:909
 msgid "The guides of your sources"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:906
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:910
 msgid ""
 "Each source's own guides and those you added; the channels are matched by "
 "their guide id, then by their name."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:946
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:950
 msgid "A guide for the channels of every source"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:947
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:951
 #: modules/gui/qt/iptv/qml/TvToast.qml:56
 msgid "Guide for %1 of %2 channels"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:964
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:968
 msgid "Find a Guide"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:986
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:990
 msgid "Found for you: %1 channel matched by its name or id"
 msgid_plural "Found for you: %1 channels matched by their name or id"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1015
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1019
 msgid "Added by you"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1016
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1020
 msgid "Found for you"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1017
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1021
 msgid "From the playlist"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1047
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1051
 msgid "No guide yet: add one, or one of the catalog's."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1176
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1177
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1180
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1181
 msgid "Search the catalog"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1188
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1192
 #: modules/meta_engine/ID3Genres.h:35
 msgid "Country"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1205
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1209
 msgid "A-Z"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1205
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1209
 msgid "Most channels"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1206
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1210
 msgid "For you"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1214
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1218
 msgid "Recommended"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1217
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1318
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1221
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1322
 msgid "Free"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1315
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1319
 msgid "Not answering"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1318
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1322
 msgid "Paid"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1366
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1370
 msgid "Loading the catalog…"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1367
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1371
 msgid "The catalog is empty in this version."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1368
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1372
 msgid "Nothing in the catalog matches"
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1383
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1387
 msgid ""
 "Only free, legal sources are listed. Suggestions are reviewed before they "
 "reach the catalog."
 msgstr ""
 
-#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1391
+#: modules/gui/qt/iptv/qml/TvSourceDialog.qml:1395
 msgid "Suggest a Service"
 msgstr ""
 
@@ -28415,20 +28427,20 @@ msgstr ""
 
 #. xgettext: The step of a jump in seconds shown in full screen
 #. * ("+10 s"); a minute and more are written 1:10
-#: modules/gui/qt/maininterface/mainctx.cpp:1479
+#: modules/gui/qt/maininterface/mainctx.cpp:1487
 #, no-c-format
 msgid "%1 s"
 msgstr ""
 
-#: modules/gui/qt/maininterface/mainctx.cpp:2093
+#: modules/gui/qt/maininterface/mainctx.cpp:2101
 msgid "Paste from clipboard"
 msgstr ""
 
-#: modules/gui/qt/maininterface/mainctx.cpp:2094
+#: modules/gui/qt/maininterface/mainctx.cpp:2102
 msgid "Do you want to enqueue the following URLs into the play queue?"
 msgstr ""
 
-#: modules/gui/qt/maininterface/mainctx.cpp:2095
+#: modules/gui/qt/maininterface/mainctx.cpp:2103
 #: modules/gui/qt/medialibrary/qml/MusicAlbumsGridExpandDelegate.qml:181
 #: modules/gui/qt/medialibrary/qml/VideoInfoExpandPanel.qml:153
 #: modules/gui/qt/medialibrary/qml/MusicAlbumSectionDelegate.qml:220
@@ -28442,7 +28454,7 @@ msgstr ""
 #. * right to left (Arabic, Hebrew, Persian, Urdu...), else "LTR". Choosing
 #. * the language lays the interface out in that direction (the user can
 #. * change it under the language).
-#: modules/gui/qt/maininterface/mainctx.cpp:2639
+#: modules/gui/qt/maininterface/mainctx.cpp:2647
 msgctxt "layout direction"
 msgid "LTR"
 msgstr ""
@@ -28528,60 +28540,60 @@ msgstr ""
 msgid "%1 MB"
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:101
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:102
 msgid "VLC Redesign %1 is up to date"
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:102
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:103
 msgid "VLC Redesign %1 is available"
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:104
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:105
 msgid "Downloading VLC Redesign %1… %2%"
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:106
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:107
 msgid "Preparing VLC Redesign %1…"
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:107
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:108
 msgid "VLC Redesign %1 is ready"
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:108
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:109
 msgid "Couldn't update"
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:155
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:157
 msgid "You have %1."
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:162
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:164
 msgid "Only what changed: keep watching, it's checked in the background."
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:163
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:170
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:165
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:172
 msgid "VLC Redesign will close, update and open again where you were."
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:169
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:171
 msgid ""
 "It takes a few seconds: restart now, or it's done when you close VLC "
 "Redesign."
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:210
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:237
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:212
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:239
 #: modules/notify/osx_notifications.m:307
 msgid "Skip"
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:251
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:253
 msgid "Release page"
 msgstr ""
 
-#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:253
+#: modules/gui/qt/maininterface/qml/RedesignUpdateBanner.qml:255
 msgid "Update now · %1"
 msgstr ""
 
@@ -28726,12 +28738,12 @@ msgid "OpenSubtitles returned an invalid login session."
 msgstr ""
 
 #: modules/gui/qt/medialibrary/mlopensubtitles.cpp:237
-#: modules/gui/qt/player/subtitle_providers.cpp:2032
+#: modules/gui/qt/player/subtitle_providers.cpp:2024
 msgid "OpenSubtitles download failed. Check your quota."
 msgstr ""
 
 #: modules/gui/qt/medialibrary/mlopensubtitles.cpp:247
-#: modules/gui/qt/player/subtitle_providers.cpp:2043
+#: modules/gui/qt/player/subtitle_providers.cpp:2035
 msgid "OpenSubtitles did not return a valid subtitle download link."
 msgstr ""
 
@@ -28824,12 +28836,12 @@ msgid ""
 msgstr ""
 
 #: modules/gui/qt/medialibrary/mlsubtitleassociations.cpp:420
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:607
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:610
 msgid "Choose the folder of the audio tracks"
 msgstr ""
 
 #: modules/gui/qt/medialibrary/mlsubtitleassociations.cpp:421
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:608
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:611
 msgid "Choose the folder of the subtitles"
 msgstr ""
 
@@ -29019,13 +29031,13 @@ msgstr ""
 msgid "Media view"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/MediaView.qml:202
+#: modules/gui/qt/medialibrary/qml/MediaView.qml:200
 #: modules/gui/qt/playlist/qml/PlaylistDelegate.qml:314
 #: modules/gui/qt/widgets/qml/TableColumns.qml:53
 msgid "Unknown Title"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/MediaView.qml:376
+#: modules/gui/qt/medialibrary/qml/MediaView.qml:374
 msgid ""
 "No media found\n"
 "Please try adding sources"
@@ -29423,15 +29435,15 @@ msgstr ""
 msgid "Pin to Sidebar"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:824
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:825
 msgid "No media matches the search"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:825
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:826
 msgid "The library has no folders yet"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:826
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:827
 msgid "No media in this folder"
 msgstr ""
 
@@ -29531,8 +29543,8 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: modules/gui/qt/medialibrary/qml/PlaylistPropertiesDialog.qml:49
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1023
-#: modules/gui/qt/player/qml/MiniPlayerQueue.qml:109
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1024
+#: modules/gui/qt/player/qml/MiniPlayerQueue.qml:110
 #: modules/gui/qt/playlist/qml/PlaylistPane.qml:205
 #: modules/gui/qt/playlist/qml/PlaylistPane.qml:229
 #: modules/gui/qt/widgets/qml/DragItem.qml:616
@@ -29542,7 +29554,7 @@ msgid_plural "%1 items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/gui/qt/medialibrary/qml/PlaylistPropertiesDialog.qml:123
+#: modules/gui/qt/medialibrary/qml/PlaylistPropertiesDialog.qml:124
 msgid "Length"
 msgstr ""
 
@@ -29574,162 +29586,162 @@ msgstr ""
 msgid "Nothing was linked: %1 failed."
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:584
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:586
 #: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:587
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:589
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:590
 msgid "From Computer"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:586
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:587
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:589
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:590
 msgid "From Link"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:586
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:589
 msgid "From OpenSubtitles"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:587
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:590
 msgid "From the Internet"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:656
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:659
 msgid "Direct HTTPS link to a subtitle file"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:671
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:674
 msgid "Title or episode"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:702
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:705
 msgid "%1, else %2"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:709
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:712
 msgid "Every subtitle service is off (Subtitles panel of the player)"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:873
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:876
 msgid "OpenSubtitles API key"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:960
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:963
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:964
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:967
 msgid ""
 "No key yet? It's free: sign up on opensubtitles.com, open API consumers, "
 "choose New consumer, name it (VLC Redesign) and copy its API key here, with "
 "your account's username and password."
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:961
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:965
 msgid "Open API consumers"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1040
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1044
 msgid "Waiting…"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1041
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1045
 #: modules/gui/qt/player/qml/SubtitleTracksPanel.qml:435
 msgid "Searching…"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1043
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1047
 #: modules/gui/qt/player/qml/SubtitleTracksPanel.qml:514
 msgid "For this file"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1044
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1048
 msgid "Best guess"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1045
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1049
 msgid "Not found"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1046
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1050
 msgid "No answer"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1047
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1051
 #: modules/gui/qt/player/qml/SubtitleTracksPanel.qml:269
 msgid "Downloading…"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1048
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1052
 msgid "Linked"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1147
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1151
 msgid "Don't download"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1151
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1155
 msgid "Subtitle for %1"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1174
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1178
 msgid "Downloading and linking the subtitles chosen…"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1176
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1180
 msgid "Searching the internet: %1 of %2 videos done…"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1177
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1181
 msgid "For the file: %1 · By title: %2 · Not found: %3"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1180
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1184
 msgid "No answer: %1"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1203
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1213
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1207
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1217
 msgid "Working on subtitles…"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1208
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1212
 msgid "Searching OpenSubtitles…"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1210
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1214
 msgid "Search OpenSubtitles to see the subtitle files."
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1213
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1217
 msgid "Working on audio tracks…"
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1216
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1220
 msgid "Enter a direct link to a subtitle file above."
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1217
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1221
 msgid "No audio file in this folder: choose another one above."
 msgstr ""
 
-#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1218
+#: modules/gui/qt/medialibrary/qml/SubtitleAssociationsDialog.qml:1222
 msgid "No subtitle file in this folder: choose another one above."
 msgstr ""
 
-#: modules/gui/qt/menus/custom_menus.cpp:60
+#: modules/gui/qt/menus/custom_menus.cpp:65
 msgid "&Renderer"
 msgstr ""
 
-#: modules/gui/qt/menus/custom_menus.cpp:62
+#: modules/gui/qt/menus/custom_menus.cpp:67
 msgid "<Local>"
 msgstr ""
 
-#: modules/gui/qt/menus/custom_menus.cpp:132
+#: modules/gui/qt/menus/custom_menus.cpp:137
 msgid "Search for cast devices"
 msgstr ""
 
-#: modules/gui/qt/menus/custom_menus.cpp:437
+#: modules/gui/qt/menus/custom_menus.cpp:489
 msgid "&Clear"
 msgstr ""
 
-#: modules/gui/qt/menus/custom_menus.cpp:445
+#: modules/gui/qt/menus/custom_menus.cpp:497
 #: modules/gui/qt/menus/qml_menu_wrapper.cpp:675
 msgid "&Manage"
 msgstr ""
@@ -30357,7 +30369,7 @@ msgid "Audio player"
 msgstr ""
 
 #: modules/gui/qt/player/player_controlbar_model.cpp:32
-#: modules/gui/qt/player/qml/LibraryMiniPlayer.qml:20
+#: modules/gui/qt/player/qml/LibraryMiniPlayer.qml:21
 #: modules/gui/qt/player/qml/MiniPlayer.qml:30
 msgid "Mini player"
 msgstr ""
@@ -30383,96 +30395,96 @@ msgstr ""
 msgid "The subtitle couldn't be saved."
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_providers.cpp:141
+#: modules/gui/qt/player/subtitle_providers.cpp:148
 msgid "%1 asks to wait a moment (too many searches)."
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_providers.cpp:143
+#: modules/gui/qt/player/subtitle_providers.cpp:150
 #: modules/gui/qt/player/subtitle_search.cpp:936
 msgid "%1 didn't answer."
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_providers.cpp:144
+#: modules/gui/qt/player/subtitle_providers.cpp:151
 msgid "%1 didn't answer (%2)."
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_providers.cpp:1730
+#: modules/gui/qt/player/subtitle_providers.cpp:1722
 msgid "All languages · movies and series · finds those made for your file"
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_providers.cpp:1732
+#: modules/gui/qt/player/subtitle_providers.cpp:1724
 msgid "With your own free key · all languages"
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_providers.cpp:1736
+#: modules/gui/qt/player/subtitle_providers.cpp:1728
 msgid "With your own free key · strong in Arabic, many languages"
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_providers.cpp:1739
+#: modules/gui/qt/player/subtitle_providers.cpp:1731
 msgid "With your own free key · the Subscene archive, many languages"
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_providers.cpp:1742
+#: modules/gui/qt/player/subtitle_providers.cpp:1734
 msgid "Hebrew · movies and series"
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_providers.cpp:1744
+#: modules/gui/qt/player/subtitle_providers.cpp:1736
 msgid "Series · many languages"
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_providers.cpp:1746
+#: modules/gui/qt/player/subtitle_providers.cpp:1738
 msgid "Movies · many languages"
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_providers.cpp:1750
+#: modules/gui/qt/player/subtitle_providers.cpp:1742
 msgid ""
 "With your free account · Croatian, Serbian, Bosnian, Slovenian, Macedonian"
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_providers.cpp:1754
+#: modules/gui/qt/player/subtitle_providers.cpp:1746
 msgid "With your free token · Chinese"
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_providers.cpp:1757
+#: modules/gui/qt/player/subtitle_providers.cpp:1749
 msgid "With your free key · anime, Japanese"
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_providers.cpp:1760
+#: modules/gui/qt/player/subtitle_providers.cpp:1752
 msgid "With your free key · series, French"
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_providers.cpp:1763
+#: modules/gui/qt/player/subtitle_providers.cpp:1755
 msgid "With your free key · Romanian"
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_providers.cpp:1766
+#: modules/gui/qt/player/subtitle_providers.cpp:1758
 msgid "With your free account · Polish · finds those made for your file"
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_providers.cpp:1769
+#: modules/gui/qt/player/subtitle_providers.cpp:1761
 msgid "With your free account · Portuguese (Brazil)"
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_providers.cpp:2168
+#: modules/gui/qt/player/subtitle_providers.cpp:2160
 msgid "This subtitle comes as a RAR archive, which can't be opened here."
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_providers.cpp:2177
-#: modules/gui/qt/player/subtitle_providers.cpp:2221
+#: modules/gui/qt/player/subtitle_providers.cpp:2169
+#: modules/gui/qt/player/subtitle_providers.cpp:2213
 #: modules/gui/qt/player/subtitle_search.cpp:1613
 msgid "The subtitle couldn't be unpacked."
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_providers.cpp:2222
+#: modules/gui/qt/player/subtitle_providers.cpp:2214
 msgid "The archive has no subtitle in it."
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_providers.cpp:2234
+#: modules/gui/qt/player/subtitle_providers.cpp:2226
 msgid ""
 "OpenSubtitles keeps this subtitle for its paying members. Choose another one."
 msgstr ""
 
-#: modules/gui/qt/player/subtitle_providers.cpp:2240
+#: modules/gui/qt/player/subtitle_providers.cpp:2232
 msgid "The subtitle is empty."
 msgstr ""
 
@@ -30701,59 +30713,59 @@ msgstr ""
 msgid "Subtitles off on the TV"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1348
+#: modules/gui/qt/player/qml/PlayerView.qml:1349
 msgid "Not playing on %1"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1350
-#: modules/gui/qt/player/qml/PlayerView.qml:1478
+#: modules/gui/qt/player/qml/PlayerView.qml:1351
+#: modules/gui/qt/player/qml/PlayerView.qml:1481
 msgid "Connecting to %1…"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1352
+#: modules/gui/qt/player/qml/PlayerView.qml:1353
 msgid "Playing on %1"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1353
+#: modules/gui/qt/player/qml/PlayerView.qml:1354
 msgid "The sound plays on %1"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1379
+#: modules/gui/qt/player/qml/PlayerView.qml:1380
 msgid "Pause, seek and change the subtitles here: the TV follows."
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1396
+#: modules/gui/qt/player/qml/PlayerView.qml:1398
 msgid ""
 "Windows Firewall doesn't let %1 connect to this computer to read the media."
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1408
+#: modules/gui/qt/player/qml/PlayerView.qml:1410
 msgid "Waiting for Windows…"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1409
+#: modules/gui/qt/player/qml/PlayerView.qml:1411
 msgid "Allow on public networks too"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1410
+#: modules/gui/qt/player/qml/PlayerView.qml:1412
 msgid "Allow on private networks"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1422
+#: modules/gui/qt/player/qml/PlayerView.qml:1424
 msgid "Try again"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1427
-#: modules/gui/qt/player/qml/PlayerView.qml:1437
+#: modules/gui/qt/player/qml/PlayerView.qml:1429
+#: modules/gui/qt/player/qml/PlayerView.qml:1439
 msgid "Play here"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1437
-#: modules/gui/qt/player/qml/PlayerView.qml:1488
+#: modules/gui/qt/player/qml/PlayerView.qml:1439
+#: modules/gui/qt/player/qml/PlayerView.qml:1491
 msgid "Stop casting"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerView.qml:1479
+#: modules/gui/qt/player/qml/PlayerView.qml:1482
 msgid "Also on %1"
 msgstr ""
 
@@ -30783,7 +30795,7 @@ msgstr ""
 msgid "Player topbar"
 msgstr ""
 
-#: modules/gui/qt/player/qml/TopBar.qml:440
+#: modules/gui/qt/player/qml/TopBar.qml:442
 msgid "Show %1 in the library"
 msgstr ""
 
@@ -30837,11 +30849,11 @@ msgstr ""
 msgid "Show Preferences"
 msgstr ""
 
-#: modules/gui/qt/player/qml/TracksMenu.qml:575
+#: modules/gui/qt/player/qml/TracksMenu.qml:576
 #: modules/gui/qt/player/qml/TracksPageAudio.qml:37
 #: modules/gui/qt/player/qml/TracksPageSubtitle.qml:37
 #: modules/gui/qt/player/qml/SubtitleSyncTimeline.qml:43
-#: modules/gui/qt/util/vlctick.cpp:71 modules/gui/qt/util/vlctick.cpp:108
+#: modules/gui/qt/util/vlctick.cpp:79 modules/gui/qt/util/vlctick.cpp:116
 msgid "%1 ms"
 msgstr ""
 
@@ -30938,7 +30950,7 @@ msgstr ""
 msgid "Volume %1%"
 msgstr ""
 
-#: modules/gui/qt/player/qml/AudioVisualizationDialog.qml:211
+#: modules/gui/qt/player/qml/AudioVisualizationDialog.qml:212
 msgid "Play audio to select a visualization."
 msgstr ""
 
@@ -30956,7 +30968,7 @@ msgid "Add network stream…"
 msgstr ""
 
 #: modules/gui/qt/player/qml/CompactLibrary.qml:946
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1371
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1373
 msgid "Create playlist"
 msgstr ""
 
@@ -30973,7 +30985,7 @@ msgstr ""
 msgid "Open in the library"
 msgstr ""
 
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1095
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1097
 #: modules/gui/qt/playlist/qml/PlaylistPane.qml:241
 #: modules/gui/qt/playlist/qml/QueueHeader.qml:71
 #: modules/gui/qt/widgets/qml/GridSortFilterControls.qml:42
@@ -30983,55 +30995,55 @@ msgstr ""
 msgid "Sort"
 msgstr ""
 
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1130
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1132
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:100
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:101
 msgid "Title A-Z"
 msgstr ""
 
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1134
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1136
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:100
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:101
 msgid "Title Z-A"
 msgstr ""
 
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1138
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1140
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:98
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:99
 msgid "Newest First"
 msgstr ""
 
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1143
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1145
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:98
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:99
 msgid "Oldest First"
 msgstr ""
 
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1162
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1164
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:564
 msgid "Grid View"
 msgstr ""
 
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1167
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1169
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:570
 msgid "List View"
 msgstr ""
 
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1281
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1283
 msgid "See all"
 msgstr ""
 
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1434
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1436
 msgid "Add Network Stream"
 msgstr ""
 
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1546
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1565
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1548
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1567
 msgid "The media library is not available."
 msgstr ""
 
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1547
-#: modules/gui/qt/player/qml/CompactLibrary.qml:1566
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1549
+#: modules/gui/qt/player/qml/CompactLibrary.qml:1568
 msgid "Nothing here yet."
 msgstr ""
 
@@ -31039,15 +31051,15 @@ msgstr ""
 msgid "Player controls"
 msgstr ""
 
-#: modules/gui/qt/player/qml/ControlBar.qml:437
+#: modules/gui/qt/player/qml/ControlBar.qml:438
 msgid "This time is not in the media"
 msgstr ""
 
-#: modules/gui/qt/player/qml/ControlBar.qml:585
+#: modules/gui/qt/player/qml/ControlBar.qml:586
 msgid "%1 (%2x)"
 msgstr ""
 
-#: modules/gui/qt/player/qml/ControlBar.qml:600
+#: modules/gui/qt/player/qml/ControlBar.qml:601
 msgid "Progress"
 msgstr ""
 
@@ -31063,11 +31075,11 @@ msgstr ""
 msgid "Hide player UI"
 msgstr ""
 
-#: modules/gui/qt/player/qml/LibraryMiniPlayer.qml:328
+#: modules/gui/qt/player/qml/LibraryMiniPlayer.qml:331
 msgid "Hide queue"
 msgstr ""
 
-#: modules/gui/qt/player/qml/LibraryMiniPlayer.qml:328
+#: modules/gui/qt/player/qml/LibraryMiniPlayer.qml:331
 msgid "Show queue"
 msgstr ""
 
@@ -31078,25 +31090,25 @@ msgstr ""
 msgid "Queue"
 msgstr ""
 
-#: modules/gui/qt/player/qml/MiniPlayerQueue.qml:104
+#: modules/gui/qt/player/qml/MiniPlayerQueue.qml:105
 msgid "Queue is empty"
 msgstr ""
 
-#: modules/gui/qt/player/qml/MiniPlayerQueue.qml:106
+#: modules/gui/qt/player/qml/MiniPlayerQueue.qml:107
 msgid "%1h %2m"
 msgstr ""
 
-#: modules/gui/qt/player/qml/MiniPlayerQueue.qml:108
+#: modules/gui/qt/player/qml/MiniPlayerQueue.qml:109
 #, no-c-format
 msgid "%1m"
 msgstr ""
 
-#: modules/gui/qt/player/qml/MiniPlayerQueue.qml:162
+#: modules/gui/qt/player/qml/MiniPlayerQueue.qml:163
 msgid "Remove selected item from queue"
 msgstr ""
 
-#: modules/gui/qt/player/qml/MiniPlayerQueue.qml:168
-#: modules/gui/qt/player/qml/MiniPlayerQueue.qml:170
+#: modules/gui/qt/player/qml/MiniPlayerQueue.qml:169
+#: modules/gui/qt/player/qml/MiniPlayerQueue.qml:171
 msgid "Add files to queue"
 msgstr ""
 
@@ -31174,31 +31186,31 @@ msgstr ""
 msgid "Pause playback"
 msgstr ""
 
-#: modules/gui/qt/player/qml/SleepTimerMenu.qml:201
+#: modules/gui/qt/player/qml/SleepTimerMenu.qml:202
 msgid "Cancel timer"
 msgstr ""
 
-#: modules/gui/qt/player/qml/SleepTimerMenu.qml:201
+#: modules/gui/qt/player/qml/SleepTimerMenu.qml:202
 msgid "Start timer"
 msgstr ""
 
-#: modules/gui/qt/player/qml/SubtitleSeriesPreset.qml:47
+#: modules/gui/qt/player/qml/SubtitleSeriesPreset.qml:48
 msgid "The saved series preset could not be read."
 msgstr ""
 
-#: modules/gui/qt/player/qml/SubtitleSeriesPreset.qml:48
+#: modules/gui/qt/player/qml/SubtitleSeriesPreset.qml:49
 msgid "A saved audio or subtitle track is unavailable in this episode."
 msgstr ""
 
-#: modules/gui/qt/player/qml/SubtitleSeriesPreset.qml:49
+#: modules/gui/qt/player/qml/SubtitleSeriesPreset.qml:50
 msgid "Series preset applied."
 msgstr ""
 
-#: modules/gui/qt/player/qml/SubtitleSeriesPreset.qml:50
+#: modules/gui/qt/player/qml/SubtitleSeriesPreset.qml:51
 msgid "Saved for episodes of %1."
 msgstr ""
 
-#: modules/gui/qt/player/qml/SubtitleSeriesPreset.qml:51
+#: modules/gui/qt/player/qml/SubtitleSeriesPreset.qml:52
 msgid "Series preset removed."
 msgstr ""
 
@@ -31378,11 +31390,11 @@ msgstr ""
 msgid "Larger subtitles"
 msgstr ""
 
-#: modules/gui/qt/player/qml/SubtitleTracksPanel.qml:849
+#: modules/gui/qt/player/qml/SubtitleTracksPanel.qml:850
 msgid "HI"
 msgstr ""
 
-#: modules/gui/qt/player/qml/SubtitleTracksPanel.qml:854
+#: modules/gui/qt/player/qml/SubtitleTracksPanel.qml:855
 msgid "For the hearing impaired"
 msgstr ""
 
@@ -31501,33 +31513,33 @@ msgid_plural "Show %1 hidden devices"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/gui/qt/player/qml/controlbarcontrols/CastButton.qml:228
+#: modules/gui/qt/player/qml/controlbarcontrols/CastButton.qml:229
 msgid "Looking for TVs and Chromecasts on your network…"
 msgstr ""
 
-#: modules/gui/qt/player/qml/controlbarcontrols/CastButton.qml:229
+#: modules/gui/qt/player/qml/controlbarcontrols/CastButton.qml:230
 msgid ""
 "No device found. Turn your TV or Chromecast on, on the same network as this "
 "computer."
 msgstr ""
 
-#: modules/gui/qt/player/qml/controlbarcontrols/CastButton.qml:251
+#: modules/gui/qt/player/qml/controlbarcontrols/CastButton.qml:252
 msgid "Show the video here too"
 msgstr ""
 
-#: modules/gui/qt/player/qml/controlbarcontrols/CastButton.qml:302
+#: modules/gui/qt/player/qml/controlbarcontrols/CastButton.qml:303
 msgid "With a Chromecast, the video plays only there."
 msgstr ""
 
-#: modules/gui/qt/player/qml/controlbarcontrols/CastButton.qml:313
+#: modules/gui/qt/player/qml/controlbarcontrols/CastButton.qml:314
 msgid "The subtitles shown go to the TV with the picture."
 msgstr ""
 
-#: modules/gui/qt/player/qml/controlbarcontrols/CastButton.qml:330
+#: modules/gui/qt/player/qml/controlbarcontrols/CastButton.qml:331
 msgid "Hide this device"
 msgstr ""
 
-#: modules/gui/qt/player/qml/controlbarcontrols/CastButton.qml:374
+#: modules/gui/qt/player/qml/controlbarcontrols/CastButton.qml:375
 msgid "playing here"
 msgstr ""
 
@@ -31604,15 +31616,15 @@ msgstr ""
 msgid "Add files to the queue"
 msgstr ""
 
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:696
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:698
 msgid "No content yet"
 msgstr ""
 
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:714
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:716
 msgid "Drag & Drop some content here!"
 msgstr ""
 
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:779
+#: modules/gui/qt/playlist/qml/PlaylistPane.qml:781
 msgid "Play queue"
 msgstr ""
 
@@ -32023,19 +32035,19 @@ msgstr ""
 msgid "Minimal View"
 msgstr ""
 
-#: modules/gui/qt/util/vlctick.cpp:100
+#: modules/gui/qt/util/vlctick.cpp:108
 msgid "%1 min %2 s"
 msgstr ""
 
-#: modules/gui/qt/util/vlctick.cpp:104
+#: modules/gui/qt/util/vlctick.cpp:112
 msgid "%1 sec"
 msgstr ""
 
-#: modules/gui/qt/util/vlctick.cpp:125
+#: modules/gui/qt/util/vlctick.cpp:133
 msgid "%1h%2"
 msgstr ""
 
-#: modules/gui/qt/util/vlctick.cpp:144
+#: modules/gui/qt/util/vlctick.cpp:152
 #, no-c-format
 msgid "%1ms"
 msgstr ""
@@ -32206,34 +32218,34 @@ msgid ""
 "page."
 msgstr ""
 
-#: modules/gui/qt/util/renderer_manager.cpp:914
+#: modules/gui/qt/util/renderer_manager.cpp:916
 msgid ""
 "%1 doesn't answer. Check that it's on, and on the same network as this "
 "computer."
 msgstr ""
 
-#: modules/gui/qt/util/renderer_manager.cpp:917
+#: modules/gui/qt/util/renderer_manager.cpp:919
 msgid ""
 "Windows Firewall doesn't let %1 connect to this computer to read the video."
 msgstr ""
 
-#: modules/gui/qt/util/renderer_manager.cpp:918
+#: modules/gui/qt/util/renderer_manager.cpp:920
 msgid "%1 couldn't read the video from this computer."
 msgstr ""
 
-#: modules/gui/qt/util/renderer_manager.cpp:920
+#: modules/gui/qt/util/renderer_manager.cpp:922
 msgid "%1 refused to play this video."
 msgstr ""
 
-#: modules/gui/qt/util/renderer_manager.cpp:922
+#: modules/gui/qt/util/renderer_manager.cpp:924
 msgid "%1 stopped playing."
 msgstr ""
 
-#: modules/gui/qt/util/renderer_manager.cpp:924
+#: modules/gui/qt/util/renderer_manager.cpp:926
 msgid "%1 is playing something else now."
 msgstr ""
 
-#: modules/gui/qt/util/renderer_manager.cpp:925
+#: modules/gui/qt/util/renderer_manager.cpp:927
 msgid "%1 couldn't play the video."
 msgstr ""
 
@@ -32351,7 +32363,7 @@ msgstr[1] ""
 msgid "List/Grid"
 msgstr ""
 
-#: modules/gui/qt/widgets/qml/LanguagePicker.qml:144
+#: modules/gui/qt/widgets/qml/LanguagePicker.qml:145
 msgid "Search a language"
 msgstr ""
 
@@ -32565,15 +32577,15 @@ msgstr ""
 msgid "Direct3D11"
 msgstr ""
 
-#: modules/hw/d3d9/d3d9_filters.c:476
+#: modules/hw/d3d9/d3d9_filters.c:485
 msgid "Direct3D9 adjust filter"
 msgstr ""
 
-#: modules/hw/d3d9/d3d9_filters.c:498
+#: modules/hw/d3d9/d3d9_filters.c:507
 msgid "Direct3D9 deinterlace filter"
 msgstr ""
 
-#: modules/hw/d3d9/d3d9_filters.c:508
+#: modules/hw/d3d9/d3d9_filters.c:517
 msgid "Direct3D9"
 msgstr ""
 

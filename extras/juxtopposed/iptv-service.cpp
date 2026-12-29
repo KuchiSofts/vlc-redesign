@@ -1508,6 +1508,7 @@ void testSignedOutAddress()
         { "http://:80/x@y", "http://:80/x@y" }, { "http://bob:p@ss:w/rd@tv.example", "http://tv.example" },
         { "http://[x?pw]:80/a@b", "http://[x" }, { "http://bob@mail.example:pa/ss@tv.example:8096", "http://tv.example:8096" },
         { "http://bob@mail.example:pa?ss@tv.example", "http://tv.example" }, { "http://bob:pw@tv.example:9981:1/x@y", "http://y" },
+        { "http://bob@mail.example:2024/Summer@tv.example:8096", "http://mail.example" }, { "http://bob@tv.example:9981/live/a@b", "http://tv.example" },
         { "http://tv.example:9981", "http://tv.example:9981" }, { "", "" } };
     for (const auto& row : outs)
     {
@@ -1524,9 +1525,10 @@ void testSignedOutAddress()
         { "http://tv.example:9981?x@y", true }, { "http://bob:12//34@tv.example", true }, { "http://tv.example/get.php?username=bob&password=pw", true },
         { "http://tv.example:9981?token=abc", true }, { "http://tv.example/#key=abc", true }, { "http://tv.example/x?a=1&pass%77ord=pw", true },
         { "http://tv.example?pin=1234", true }, { "http://tv.example/x?sid=abc#/home", true }, { "http://tv.example:9981/path?page=2", true },
-        { "http://tv.example/#/x?token=abc", true }, { "http://tv.example/#a=%zz&token=abc", true }, { "http://192.0.2.4:8096/web/#/home", false },
-        { "http://192.0.2.4:8096/web/#/home?tab=2", false }, { "http://tv.example:9981", false }, { "http://tv.example/live/a@b", false },
-        { "http://:80/x@y", false }, { "http://[2001:db8::1]:8080/x", false }, { "", false } };
+        { "http://tv.example/#/x?token=abc", true }, { "http://tv.example/#a=%zz&token=abc", true }, { "http://tv.example/#x=%z&token=abc", true },
+        { "http://192.0.2.4:8096/web/#/home", false }, { "http://192.0.2.4:8096/web/#/home?tab=2", false }, { "http://tv.example:9981", false },
+        { "http://tv.example/live/a@b", false }, { "http://:80/x@y", false }, { "http://[2001:db8::1]:8080/x", false },
+        { "", false } };
     for (const auto& row : logins)
     {
         if (iptv::addressHoldsLogin(QString::fromUtf8(row.typed)) != row.holds)
@@ -1545,7 +1547,7 @@ void testFileOf0919(const QString& dir)
 {
     const QString path = dir + QStringLiteral("/data/sources.json");
     CHECK(QDir().mkpath(dir + QStringLiteral("/data")) && writeFile(path, R"({"version":1,"sources":[
-        {"id":"s1","kind":"tvheadend","name":"One","server":"http://bob:pa","enabled":false,"keystore":true},
+        {"id":"s1","kind":"xtream","name":"One","server":"http://bob:pa","username":"u","enabled":false,"keystore":true},
         {"id":"s2","kind":"tvheadend","name":"Two","server":"http://tv.example:9981/live/a@b","enabled":false,"keystore":true}],
         "options":{"catalogChecked":0}})"));
     const auto file = [&]() {
@@ -1585,6 +1587,62 @@ void testFileOf0919(const QString& dir)
     CHECK(!file().contains("bob") && !file().contains("a@b"));
 }
 
+// An address with a port and an '@' in its path that the keystore does not
+// have whole is not cut by a save: its port and path are nowhere else. The
+// entry of a source made by 0.9.15 has no address in it; a keystore can be
+// locked at the first start; an entry can be missing
+void testAddressNotLost(const QString& dir)
+{
+    const QString path = dir + QStringLiteral("/data/sources.json");
+    CHECK(QDir().mkpath(dir + QStringLiteral("/data")) && writeFile(path, R"({"version":1,"sources":[
+        {"id":"a1","kind":"tvheadend","name":"A","server":"http://tv.example:9981/live/a@b","enabled":false,"keystore":true},
+        {"id":"b1","kind":"tvheadend","name":"B","server":"http://tv2.example:9981/live/a@b","enabled":false,"keystore":true},
+        {"id":"f1","kind":"channels","name":"F","server":"http://tv3.example:8089/x@y","enabled":false,"keystore":true}],
+        "options":{"catalogChecked":0}})"));
+    FakeHost host;
+    host.hasKeystore = true;
+    host.putSecret(QStringLiteral("a1"), R"({"url":"","password":"pw","key":""})");
+    host.putSecret(QStringLiteral("b1"), R"({"url":"","password":"","key":"","server":"http://bob:pw@tv2.example:9981/live/a@b"})");
+    const auto serverOf = [](Tv& tv, const char* id) {
+        return tv.ask(opOf("getSource", id)).value(QLatin1String("source")).toObject().value(QLatin1String("server")).toString();
+    };
+    // (a save: the source moved to another place, and the file has it there)
+    const auto saved = [&](Tv& tv, int index) {
+        tv.ask(opOf("moveSource", "f1", { { QStringLiteral("index"), index } }));
+        return waitFor([&]() {
+            const QByteArray file = fileOf(path);
+            return (file.indexOf("\"f1\"") < file.indexOf("\"a1\"")) == (index == 0);
+        });
+    };
+    {
+        // (locked at the first start: nothing of the three is cut)
+        host.locked = true;
+        Tv tv(host, dir);
+        CHECK(saved(tv, 0));
+        CHECK(fileOf(path).contains("http://tv.example:9981/live/a@b") && fileOf(path).contains("http://tv2.example:9981/live/a@b")
+              && fileOf(path).contains("http://tv3.example:8089/x@y"));
+    }
+    host.locked = false;
+    {
+        Tv tv(host, dir);
+        CHECK(serverOf(tv, "a1") == QStringLiteral("http://tv.example:9981/live/a@b"));
+        CHECK(serverOf(tv, "b1") == QStringLiteral("http://bob:pw@tv2.example:9981/live/a@b"));
+        CHECK(serverOf(tv, "f1") == QStringLiteral("http://tv3.example:8089/x@y"));
+        // (a source whose entry is missing is saved from its form with nothing typed again)
+        const QJsonObject answer = tv.ask(updateOf("f1", { { QStringLiteral("kind"), QStringLiteral("channels") }, { QStringLiteral("name"), QStringLiteral("F again") },
+                                                           { QStringLiteral("server"), QStringLiteral("http://tv3.example:8089/x@y") } }));
+        CHECK(!answer.contains(QLatin1String("error")));
+        CHECK(saved(tv, 2));
+        // (the keystore has the two whole now, and the file holds no login)
+        CHECK(waitFor([&]() { return host.secretOf(QStringLiteral("a1")).value(QLatin1String("server")).toString() == QStringLiteral("http://tv.example:9981/live/a@b"); }));
+        CHECK(!fileOf(path).contains("bob"));
+    }
+    Tv tv(host, dir);
+    CHECK(serverOf(tv, "a1") == QStringLiteral("http://tv.example:9981/live/a@b"));
+    CHECK(serverOf(tv, "b1") == QStringLiteral("http://bob:pw@tv2.example:9981/live/a@b"));
+    CHECK(serverOf(tv, "f1") == QStringLiteral("http://tv3.example:8089/x@y"));
+}
+
 // A source whose secrets went to the file (there was no keystore) moves to the
 // keystore there is now, once: one that refuses them is not asked at each start
 void testMovedOnce(const QString& dir)
@@ -1614,7 +1672,8 @@ void testMovedOnce(const QString& dir)
     start();
     CHECK(stores() == asked);
     // (one with nothing to keep is not asked for at all)
-    CHECK(std::none_of(host.secretCalls().cbegin(), host.secretCalls().cend(), [](const FakeHost::SecretCall& c) { return c.id == QLatin1String("h1"); }));
+    const auto calls = host.secretCalls();
+    CHECK(std::none_of(calls.cbegin(), calls.cend(), [](const FakeHost::SecretCall& c) { return c.id == QLatin1String("h1"); }));
     // as 0.9.15 left it, and a keystore: moved
     QByteArray old = fileOf(path);
     CHECK(writeFile(path, old.replace("\"keystore\": false,", "")));
@@ -3090,6 +3149,7 @@ int main(int argc, char** argv)
     testSignedOutForgotten(root + QStringLiteral("/signedout"));
     testSignedOutAddress();
     testFileOf0919(root + QStringLiteral("/fileof0919"));
+    testAddressNotLost(root + QStringLiteral("/addressnotlost"));
     testMovedOnce(root + QStringLiteral("/movedonce"));
     testBackAndForth(root + QStringLiteral("/backforth"));
     testLockedAsksNobody(root + QStringLiteral("/lockedasks"));

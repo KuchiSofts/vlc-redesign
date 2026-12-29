@@ -146,8 +146,15 @@ QString withoutLogin(const QString& server)
     return at < host ? s : s.remove(host, at + 1 - host);
 }
 
-// Whose lists a source has: a playlist's address, or an account's server and
-// user name (another password is the same account still)
+// An address with no login before its host that today's cut would change:
+// a port and an '@' in the path (http://host:9981/live/a@b), or a password
+// with a '/'. The versions up to 0.9.19 left it whole in the file, and what
+// the cut takes from it may be nowhere else: see SourceConfig::fileServer
+bool cutLosesAddress(const QString& server)
+{
+    return server == withoutLogin(server) && server != signedOutAddress(server);
+}
+
 // The file has `inFile` of an address the keystore has whole (`whole`): as
 // this version writes it, or as the versions up to 0.9.19 did
 bool fileFormOf(const QString& inFile, const QString& whole)
@@ -155,6 +162,8 @@ bool fileFormOf(const QString& inFile, const QString& whole)
     return inFile == signedOutAddress(whole) || inFile == withoutLogin(whole);
 }
 
+// Whose lists a source has: a playlist's address, or an account's server and
+// user name (another password is the same account still)
 QStringList accountOf(const SourceConfig& s)
 {
     return { s.kind, s.kind == QLatin1String("m3u") ? s.url : withoutLogin(xtream::normalizeServer(s.server)), s.username };
@@ -882,6 +891,8 @@ void Service::loadConfig()
             s.inFile = v.toObject().value(QLatin1String("inFile")).toBool();
             s.olderFile = !s.inFile && (!s.epg.isEmpty() || !s.epgGone.isEmpty() || s.server != withoutLogin(s.server)
                           || QJsonArray::fromStringList(s.epgOff) != v.toObject().value(QLatin1String("epgOff")).toArray());
+            if (!s.inFile && !s.olderFile && cutLosesAddress(s.server))
+                s.fileServer = s.server;
         }
         else
             s.guidesUnread = v.toObject().value(QLatin1String("guidesUnread")).toBool();
@@ -924,7 +935,8 @@ void Service::moveSecrets()
             return s.inKeystore && s.secrets == Host::Secrets::Locked;
         });
         for (const SourceConfig& s : std::as_const(m_sources))
-            if (s.inKeystore ? s.secrets == Host::Secrets::Read && (s.inFile || s.olderFile || needsKey(s)) : !locked && !s.refused && hasSecrets(s))
+            if (s.inKeystore ? s.secrets == Host::Secrets::Read && (s.inFile || s.olderFile || needsKey(s) || !s.fileServer.isEmpty())
+                             : !locked && !s.refused && hasSecrets(s))
             {
                 ids << s.id;
                 if (needsKey(s))
@@ -989,7 +1001,10 @@ void Service::readSecrets(const QStringList& ids, bool again)
         if (s->epg.isEmpty())
             s->epg = keptGuides(*s, kept.epg);
         if (fileFormOf(s->server, kept.server))
+        {
             s->server = kept.server;
+            s->fileServer.clear();
+        }
         // (what an older version left in the file, whole now: from here on
         // its list is the one, also once its last guide is removed)
         if (s->olderFile)
@@ -1146,6 +1161,7 @@ void Service::storeSecrets(QStringList ids, IfRefused ifRefused, bool ask)
             {
                 s->inKeystore = there;
                 s->inFile = s->olderFile = false;
+                s->fileServer.clear();
             }
             else if (ifRefused == IfRefused::GuidesInFile)
                 s->inFile = true;
@@ -1182,7 +1198,7 @@ void Service::saveConfig()
             else if (!s.olderFile)
             {
                 o.remove(QLatin1String("epg"));
-                o.insert(QLatin1String("server"), signedOutAddress(s.server));
+                o.insert(QLatin1String("server"), s.fileServer.isEmpty() ? signedOutAddress(s.server) : s.fileServer);
             }
         }
         else
@@ -2546,11 +2562,15 @@ QString signedOutAddress(const QString& address)
     const qsizetype cut = kept.indexOf(query);
     const QString left = cut < 0 ? kept : kept.left(cut);
     // (a path with an '@' behind a port would be the doubtful shape from
-    // here on: the path goes. The port stays, it is one for sure: the login
-    // stood before the host)
+    // here on: the path goes. The port stays when the login that stood
+    // before the host had a password: the digits are a port for sure. After
+    // a name alone they can be the start of its password,
+    // http://bob@mail.example:2024/Summer@host: the host alone)
     d = doubt(left);
     if (d < 0)
         return left;
+    if (!QStringView(address).mid(schemeEnd(address), address.size() - kept.size()).contains(u':'))
+        return left.left(d);
     qsizetype end = d + 1;
     while (end < left.size() && left[end] >= u'0' && left[end] <= u'9')
         ++end;
@@ -2569,7 +2589,13 @@ bool addressHoldsLogin(const QString& address)
     static const QRegularExpression named(
         QStringLiteral(R"((^|[;&,])[\w-]*(pass(word|wd|phrase)?|pwd|token|secret|api[-_]?key|key|salt|auth|sig(nature)?|user(name)?|login)=)"),
         QRegularExpression::CaseInsensitiveOption);
-    QString read = QUrl::fromPercentEncoding(address.mid(h + 1).toUtf8());
+    // (a '%' with no two hex digits behind it: the fragment as typed, as the
+    // two apps read it. Qt would take the two characters behind it away, a
+    // '&' among them)
+    static const QRegularExpression badEscape(QStringLiteral("%(?![0-9A-Fa-f]{2})"));
+    QString read = address.mid(h + 1);
+    if (!badEscape.match(read).hasMatch())
+        read = QUrl::fromPercentEncoding(read.toUtf8());
     read.replace(u'?', u'&').replace(u'#', u'&');
     return named.match(read).hasMatch();
 }
@@ -3361,7 +3387,12 @@ QJsonObject Service::request(const QJsonObject& r)
                 // or password typed again takes their place)
                 s.secrets = old->secrets;
                 s.guidesUnread = old->guidesUnread;
-                if (s.secrets != Host::Secrets::Read && hasSecrets(s))
+                // (an address that may hold a login, http://host:8089/x@y,
+                // is none typed here: with nothing else typed such a source
+                // is saved as any other, not refused for a keystore that has
+                // no entry of it)
+                if (s.secrets != Host::Secrets::Read && hasSecrets(s)
+                    && !(s.url.isEmpty() && s.password.isEmpty() && s.key.isEmpty() && s.epg.isEmpty() && s.server == withoutLogin(s.server)))
                 {
                     if (s.url.isEmpty() && s.password.isEmpty() && s.key.isEmpty())
                         return QJsonObject { { QStringLiteral("error"), keystoreClosed } };
@@ -3390,6 +3421,10 @@ QJsonObject Service::request(const QJsonObject& r)
                         s.key = old->key;
                 }
                 s.olderFile = old->olderFile;
+                // (its address as the file has it: while it is the same one,
+                // and of one typed while the keystore cannot take it whole)
+                s.fileServer = s.server == old->server ? old->fileServer
+                             : s.secrets != Host::Secrets::Read && cutLosesAddress(s.server) ? s.server : QString();
                 s.epgGone = old->epgGone;
                 s.loginGone = old->loginGone;
                 for (const QString& guide : std::as_const(old->epg))
@@ -3415,7 +3450,7 @@ QJsonObject Service::request(const QJsonObject& r)
                 another = accountOf(s) != accountOf(*old);
                 if (another)
                     s.autoChecked = 0; // its guide is looked for with the first refresh
-                store = typed || old->inFile || old->olderFile || secretsOf(s) != secretsOf(*old);
+                store = typed || old->inFile || old->olderFile || !old->fileServer.isEmpty() || secretsOf(s) != secretsOf(*old);
                 *old = s;
             }
             else
@@ -3547,6 +3582,7 @@ QJsonObject Service::request(const QJsonObject& r)
             s->password.clear();
             s->key.clear();
             s->server = signedOutAddress(s->server);
+            s->fileServer.clear();
             // (an entry of the keystore that was never read has that login
             // still: not taken back from it when it is read)
             s->loginGone = s->guidesUnread;

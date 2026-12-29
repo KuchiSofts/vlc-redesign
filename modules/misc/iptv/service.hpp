@@ -154,6 +154,12 @@ struct SourceConfig
     // of those the keystore may have (VLC taken back to it): what the file
     // lacks is the keystore's
     bool olderFile = false;
+    // (in memory) its address as the file has it, written back as it is until
+    // the keystore has it whole: it has no login before its host, and
+    // today's cut would take from it a port and a path that may be nowhere
+    // else (http://host:9981/live/a@b). Empty: the file gets the address
+    // without its login
+    QString fileServer;
     // its link was typed again while the keystore stayed locked: its guides
     // and its server's login are still there, and not known here (the file's
     // "guidesUnread")

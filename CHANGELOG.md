@@ -104,6 +104,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   seconds, with what it had not saved yet.
 - **An HDR screen gets the video's HDR10 values** (Windows): the call that passes them was refused for a wrong
   size.
+- **Screen capture on macOS no longer grows in memory:** the cursor's picture was kept for every captured picture.
+- **The headphone mode on macOS is chosen by the sound device you picked,** not by the system's default one.
 - **A filter that gives two pictures for one** (a deinterlacer that doubles the rate): the second picture goes
   through the filters after it. It left without them, or went again through the filter before.
 - **Error messages stay readable when the system language is not installed** (Linux): after the first
@@ -237,7 +239,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - A fourth list from the same reading, the Windows parts: the list above, `vlc_rewinddir()` rewinds a folder (its
   two cases stood the other way round), the Media Foundation encoders keep the bitrate asked for, nine smaller
   faults of the Direct3D 11 output, the fonts' and the interface's registry readers see a failed reading, the
-  updater's helper closes the stage's folder on every way out, and two tests of ours that could not fail. Live
+  updater's helper closes the stage's folder on every way out, and two tests of ours that could not fail. The
+  macOS parts: a block of sound could be marked as silence by a value that was never set, the VideoToolbox
+  decoder was set up for codecs it cannot decode, its encoder used a freed block when the data came in more
+  than one piece, and a leak in the digital output. Live
   TV's Sign Out rule is one table of 32 addresses that the three apps run; a sources' file written by 0.9.19 is
   still matched against the keystore (a new test, which fails without that).
 - The logo's color: Windows draws a thumbnail's small icon from `vlc.exe` unless the file type names one

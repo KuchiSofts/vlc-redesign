@@ -289,6 +289,12 @@ What is being worked on, updated as it changes (2026-12-27):
   request to close (it needs Setup run over a running copy), the registry readers, the list of sound devices.
   Dropped after a try: a change to the cast menu's icon cache and to its fallback icon, because that menu
   could not be looked at; both files are as before.
+  The macOS modules of that reading (item 158) were read whole. Six faults are fixed by reading and are
+  compiled by the macOS build of CI; none was run, there is no Mac: the silence mark of a block of sound,
+  the device asked about for the headphone mode, the cursor's picture of the screen capture, the
+  VideoToolbox decoder's answer for a codec it cannot decode, the encoder's block of parameter sets, a leak
+  in the digital output. Left to VideoLAN: the cases that need memory to run out, a function nobody calls,
+  and the gamma of sRGB video passed as 2 for 2.2 (a change of color that cannot be looked at here).
   Live TV's Sign Out on the desktop got the rule of the two other apps: where a login ends, what is left of an
   address, and which address holds a login are one table (32 and 22 rows) that the Android unit test, the
   Samsung test and the service test run. Its review found that a save cut an address with a port and an `@`

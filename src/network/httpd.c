@@ -378,7 +378,8 @@ httpd_FileCallBack(httpd_callback_sys_t *p_sys, httpd_client_t *cl,
     if (httpd_MsgGet(&cl->query, "Connection") != NULL)
         httpd_MsgAdd(answer, "Connection", "close");
 
-    httpd_MsgAdd(answer, "Content-Length", "%zu", answer->i_body);
+    /* (the size the file has: a HEAD has no body, and said 0) */
+    httpd_MsgAdd(answer, "Content-Length", "%zu", *pi_body);
 
     return VLC_SUCCESS;
 }

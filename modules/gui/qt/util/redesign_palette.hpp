@@ -9,6 +9,7 @@
 #pragma once
 
 #include <QColor>
+#include <QImage>
 #include <QHash>
 #include <QList>
 #include <QString>
@@ -89,17 +90,33 @@ struct ElementRule
     bool scoped = false;
 };
 
+constexpr int minLogoSize = 40;
+constexpr int maxLogoSize = 85;
+constexpr int defaultLogoRadius = 22;
+constexpr int maxLogoRadius = 50;
+constexpr int maxLogoBorder = 12;
+
 // The app's icon: a background behind the logo (--logo-background, a color;
 // --logo-shape: none, circle, rounded or square; --logo-size: the logo in
-// it, in percent). One for both schemes.
+// it, in percent). Also the corners of the rounded shape (--logo-radius, in
+// percent of the side), a second color the background runs to
+// (--logo-gradient, with --logo-gradient-angle in degrees as CSS counts
+// them: 180 runs down) and a frame (--logo-border, its color, with
+// --logo-border-width in percent of the side). One for both schemes.
 struct IconTile
 {
     QColor background;
     QString shape;
     int size = 76;
+    int radius = defaultLogoRadius;
+    // (not valid: one color)
+    QColor gradient;
+    int angle = 180;
+    // (not valid: the logo's color)
+    QColor border;
+    // (0: no frame)
+    int borderWidth = 0;
 };
-constexpr int minLogoSize = 40;
-constexpr int maxLogoSize = 85;
 
 struct Theme
 {
@@ -149,8 +166,43 @@ QColor apply(const QColor &color, const Scheme &scheme);
 // The app's icon of a theme as extras/juxtopposed/updater/logo-icons.c reads
 // it: "rrggbb", "rrggbb-rrggbb-r76", or nothing for the design's own
 QString iconLook(const Theme &theme);
-// what is behind its logo: "rrggbb-r76", or nothing
-QString iconTile(const Theme &theme);
+// what is behind its logo: "rrggbb-r76", or nothing. After it, in this order
+// and each only when it is not the usual: "-q30" (the corners), "-grrggbb135"
+// (the second color and the angle), "-frrggbb04" (the frame's color and width).
+// A frame with no color of its own takes the logo's: the one given, which is
+// the one the logo is drawn in (none: the design's).
+QString iconTile(const Theme &theme, const QColor &logo = QColor());
+
+// That text read back, for the one who draws it (ImageHelper::logoOnTile).
+// False: not such a text, and look is left as it was.
+struct TileLook
+{
+    QColor background;
+    // c, r or s
+    QChar shape;
+    int size = 76;
+    int radius = defaultLogoRadius;
+    QColor gradient;
+    int angle = 180;
+    QColor border;
+    int borderWidth = 0;
+};
+bool readTile(const QString &tile, TileLook &look);
+// The logo's side in percent of the icon's: what was asked, and inside a
+// frame with some air around it
+inline int logoPercent(const TileLook &look)
+{
+    return qMin(look.size, 94 - 2 * look.borderWidth);
+}
+// The icon of that look: the frame, the background inside it, and the logo
+// as it is given in the middle. extras/juxtopposed/updater/logo-look.h draws
+// the same for Windows' own icons: the two change together
+// (extras/juxtopposed/theme-logo.cpp holds one against the other).
+QImage tileImage(const QImage &logo, const QSize &whole, const TileLook &look);
+// The icon of a look (iconLook's text) as a vector, for the icon folders of a
+// desktop: logoSvg is the logo's own drawing, in the design's orange. Nothing:
+// not a look, or a drawing this cannot read.
+QByteArray tileSvg(const QByteArray &logoSvg, const QString &look);
 
 // A theme from its text: :root (both schemes), :root.dark / :root.light, or
 // @media (prefers-color-scheme: dark|light) { :root { } }; properties

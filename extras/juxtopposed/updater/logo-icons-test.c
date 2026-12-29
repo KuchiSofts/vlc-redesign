@@ -100,9 +100,16 @@ int wmain(int argc, wchar_t **argv)
     look_t look;
     CHECK(read_look(L"6366f1", &look) && !look.shape);
     CHECK(read_look(L"ffffff-6366f1-c50", &look) && look.shape == L'c' && look.size == 50
-          && look.back == RGB(0x63, 0x66, 0xf1));
+          && look.back == 0x6366f1 && look.radius == 22 && !look.gradient && !look.border);
+    /* the corners, a second color and a frame (theme-logo.cpp holds the
+     * reader against the text the app writes, on every system) */
+    CHECK(read_look(L"ffffff-6366f1-r60-q40-gff0000359-f19191912", &look) && look.radius == 40 && look.gradient
+          && look.to == 0xff0000 && look.angle == 359 && look.frame == 0x191919 && look.border == 12);
     static const wchar_t *const bad[] = { L"", L"6366F1", L"6366f", L"ffffff-6366f1-x50", L"ffffff-6366f1-c39",
-        L"ffffff-6366f1-c86", L"ffffff\\6366f1-c50", L"ffffff-..\\..\\-c50", L"ffffff-6366f1-c50 ", L"ffffff-6366f1-c5" };
+        L"ffffff-6366f1-c86", L"ffffff\\6366f1-c50", L"ffffff-..\\..\\-c50", L"ffffff-6366f1-c50 ", L"ffffff-6366f1-c5",
+        L"ffffff-6366f1-r50-q51", L"ffffff-6366f1-c50-q30", L"ffffff-6366f1-r50-gff0000360", L"ffffff-6366f1-r50-f19191900",
+        L"ffffff-6366f1-r50-f19191913", L"ffffff-6366f1-r50-f19191904-q30", L"ffffff-6366f1-r50-q30\\..",
+        L"ffffff-6366f1-r60-q40-gff0000359-f19191912-q40" };
     for (size_t i = 0; i < sizeof(bad) / sizeof(*bad); ++i)
         CHECK(!read_look(bad[i], &look));
     if (argc < 3)
@@ -123,6 +130,22 @@ int wmain(int argc, wchar_t **argv)
         for (uint32_t p = 0; p < w * w; ++p)
             logo += dib[40 + p * 4] > 0xf8;
         CHECK(logo > (int)(w * w / 12));
+    }
+    free(ico_file);
+    /* a frame around a second color: the frame's color at the edge, the two
+     * colors of the background inside it, above and below (the rows bottom up) */
+    CHECK(read_look(L"ffffff-000000-s40-gff0000180-f00ff0010", &look));
+    CHECK(make_ico(argv[1], argv[2], &look));
+    ico_file = read_all(argv[2], &size);
+    CHECK(ico_file != NULL);
+    for (int i = 0; ico_file && i < ico_file[4]; ++i) {
+        const uint8_t *dib = ico_file + rd32(ico_file + 6 + 16 * i + 12);
+        const uint32_t w = rd32(dib + 4), in = w / 5;
+        const uint8_t *edge = dib + 40 + (w * (w / 2) + 0) * 4;
+        const uint8_t *low = dib + 40 + (w * in + w / 2) * 4, *high = dib + 40 + (w * (w - 1 - in) + w / 2) * 4;
+        CHECK(edge[3] == 255 && edge[0] == 0 && edge[1] == 0xff && edge[2] == 0);
+        CHECK(low[3] == 255 && low[1] == 0 && low[2] > 0x90);    /* towards the second color, below */
+        CHECK(high[3] == 255 && high[1] == 0 && high[2] < 0x70); /* from the first one, above */
     }
     free(ico_file);
     odd_files(argv[2], &look);

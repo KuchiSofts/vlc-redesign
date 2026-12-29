@@ -35,6 +35,7 @@
 #include <QFile>
 #include <QThread>
 #include "imagehelper.hpp"
+#include "redesign_palette.hpp"
 
 
 QPixmap ImageHelper::loadSvgToPixmap( const QString &path, qint32 i_width, qint32 i_height )
@@ -90,42 +91,67 @@ QImage ImageHelper::loadSvgToImage(const QString &path, const QSize &size)
     return image;
 }
 
-// (a tile: "rrggbb-r76")
+// (a tile: RedesignPalette::iconTile. extras/juxtopposed/updater/logo-icons.c
+// draws the same for Windows' own icons: the two change together)
 QSize ImageHelper::logoSizeOnTile(const QSize &whole, const QString &tile)
 {
-    if (tile.size() != 10)
+    RedesignPalette::TileLook look;
+    if (!RedesignPalette::readTile(tile, look))
         return whole;
     // (whole pixels on every side: half a one would blur it)
-    const double margin = (100 - tile.mid(8).toInt()) / 200.;
+    const double margin = (100 - RedesignPalette::logoPercent(look)) / 200.;
     return whole - 2 * QSize(qRound(whole.width() * margin), qRound(whole.height() * margin));
 }
 
 QImage ImageHelper::logoOnTile(const QImage &logo, const QSize &whole, const QString &tile)
 {
-    if (tile.size() != 10 || logo.isNull())
+    RedesignPalette::TileLook look;
+    if (logo.isNull() || !RedesignPalette::readTile(tile, look))
         return logo;
-    QImage image(whole, QImage::Format_ARGB32_Premultiplied);
-    image.fill(Qt::transparent);
-    QPainter painter(&image);
-    painter.setRenderHint(QPainter::Antialiasing);
-    painter.setPen(Qt::NoPen);
-    painter.setBrush(QColor(QLatin1Char('#') + tile.left(6)));
-    const double radius = whole.width() * (tile.at(7) == QLatin1Char('c') ? .5 : tile.at(7) == QLatin1Char('r') ? .22 : 0);
-    painter.drawRoundedRect(QRectF(QPointF(0, 0), QSizeF(whole)), radius, radius);
-    painter.drawImage((whole.width() - logo.width()) / 2, (whole.height() - logo.height()) / 2, logo);
-    painter.end();
-    return image;
+    return RedesignPalette::tileImage(logo, whole, look);
+}
+
+// the logo's own drawing, in the design's orange
+static QByteArray logoDrawing()
+{
+    QFile file(QStringLiteral(":/logo/vlc.svg"));
+    return file.open(QFile::ReadOnly) ? file.readAll() : QByteArray();
+}
+
+// (the drawing already in the look's color)
+static QImage logoImageOf(const QByteArray &svg, const QString &look, int side)
+{
+    // ("rrggbb", or "rrggbb-" and what is behind the logo)
+    const QString tile = look.mid(7);
+    const auto svgHandler = QScopedPointer<QImageIOHandler>(createSvgImageIOHandler());
+    QBuffer buffer;
+    buffer.setData(svg);
+    QImage image;
+    if (!svgHandler || !buffer.open(QBuffer::ReadOnly))
+        return image;
+    svgHandler->setDevice(&buffer);
+    svgHandler->setOption(QImageIOHandler::ScaledSize, ImageHelper::logoSizeOnTile(QSize(side, side), tile));
+    if (!svgHandler->canRead() || !svgHandler->read(&image))
+        return QImage();
+    return ImageHelper::logoOnTile(image, QSize(side, side), tile);
+}
+
+QImage ImageHelper::logoImage(const QString &look, int side)
+{
+    return logoImageOf(logoDrawing().replace("#D37918", (QLatin1Char('#') + look.left(6)).toLatin1()), look, side);
+}
+
+QByteArray ImageHelper::logoSvg(const QString &look)
+{
+    return RedesignPalette::tileSvg(logoDrawing(), look);
 }
 
 QIcon ImageHelper::loadLogoIcon(const QString &look, bool large)
 {
     QIcon icon;
-    // ("rrggbb" or "rrggbb-rrggbb-r76")
-    const QString tile = look.mid(7);
-    QFile file(QStringLiteral(":/logo/vlc.svg"));
-    if (!file.open(QFile::ReadOnly))
+    const QByteArray svg = logoDrawing().replace("#D37918", (QLatin1Char('#') + look.left(6)).toLatin1());
+    if (svg.isEmpty())
         return icon;
-    const QByteArray svg = file.readAll().replace("#D37918", (QLatin1Char('#') + look.left(6)).toLatin1());
     // (512 for the dialogs only: the classic About shows the logo at 256 on a
     // screen scaled to 200 %. Not in the windows' icon: X11 is given every
     // size of it for each window)
@@ -133,17 +159,9 @@ QIcon ImageHelper::loadLogoIcon(const QString &look, bool large)
     {
         if (side == 512 && !large)
             break;
-        const auto svgHandler = QScopedPointer<QImageIOHandler>(createSvgImageIOHandler());
-        QBuffer buffer;
-        buffer.setData(svg);
-        if (!svgHandler || !buffer.open(QBuffer::ReadOnly))
-            break;
-        svgHandler->setDevice(&buffer);
-        svgHandler->setOption(QImageIOHandler::ScaledSize, logoSizeOnTile(QSize(side, side), tile));
-        QImage image;
-        if (!svgHandler->canRead() || !svgHandler->read(&image))
-            continue;
-        icon.addPixmap(QPixmap::fromImage(logoOnTile(image, QSize(side, side), tile)));
+        const QImage image = logoImageOf(svg, look, side);
+        if (!image.isNull())
+            icon.addPixmap(QPixmap::fromImage(image));
     }
     return icon;
 }

@@ -99,6 +99,12 @@ public:
     // "#rrggbbaa"), accent }
     // (a role it leaves out is not there)
     Q_INVOKABLE QVariantMap values(const QString &text, bool dark) const;
+    // What is behind the logo in the app's icon, as the one who draws it
+    // reads it (RedesignPalette::iconLook's tile): of a theme's text, and of a
+    // design to start from ({ logo, background, shape, size, radius,
+    // gradient, angle, border, borderWidth }, each one optional)
+    Q_INVOKABLE QString iconTile(const QString &text) const;
+    Q_INVOKABLE QString designTile(const QVariantMap &design) const;
     // The roles' names, in the editor's order
     Q_INVOKABLE QStringList roleNames() const;
     // The design's grey of a role in a scheme (for what the palette shown

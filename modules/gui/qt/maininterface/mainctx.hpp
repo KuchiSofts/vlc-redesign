@@ -469,7 +469,7 @@ public:
     bool paletteTinted() const { return !m_paletteTint.isNeutral() || !m_paletteScheme.isEmpty(); }
     QColor paletteLogo() const { return paletteDark() ? m_paletteScheme.dark.logo : m_paletteScheme.light.logo; }
     // what is behind it (RedesignPalette::iconTile)
-    QString paletteLogoTile() const { return RedesignPalette::iconTile(m_paletteScheme); }
+    QString paletteLogoTile() const { return RedesignPalette::iconTile(m_paletteScheme, paletteLogo()); }
     // the logo as the classic dialogs draw it: as the pages do, in the look
     // the theme gives it in the scheme shown, and never the icon a desktop
     // theme has for VLC (no interface: the design's)

@@ -41,6 +41,10 @@ public:
     /* the app's icon in this look (RedesignPalette::iconLook), at the sizes
      * the system asks for */
     static QIcon loadLogoIcon(const QString& look, bool large = false);
+    // one size of that icon, and the icon as a vector (the icon folders of a
+    // Linux desktop: MainCtx::updateLogoIcon)
+    static QImage logoImage(const QString& look, int side);
+    static QByteArray logoSvg(const QString& look);
 
     /* what is behind the logo in the app's icon (RedesignPalette::iconTile),
      * drawn as extras/juxtopposed/updater/logo-icons.c does: the size of the

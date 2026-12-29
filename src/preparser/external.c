@@ -643,16 +643,6 @@ preparser_pool_NewProcess(struct preparser_process_pool *pool)
     return process;
 }
 
-static int
-preparser_pool_SpawnProcess(struct preparser_process_thread *thread)
-{
-    assert(thread != NULL);
-    vlc_mutex_assert(&thread->owner->lock);
-
-    thread->process = preparser_pool_NewProcess(thread->owner);
-    return thread->process != NULL ? VLC_SUCCESS : VLC_EGENERIC;
-}
-
 /**
  * Process thread loop.
  * Take a task on the queue, then execute the task and delete it.
@@ -725,10 +715,19 @@ preparser_pool_Run(void *data)
          * stuck or not functioning correctly. In this case, the process is
          * stopped and deleted, and a new one is started, once. When that
          * fails the thread ends, and the last thread to end fails what is
-         * still queued (below). */
-        vlc_process_Terminate(thread->process, true);
+         * still queued (below).
+         * Not under the lock, like the first process: a canceled request
+         * comes here too, and Submit() and Cancel() are called with the
+         * playlist locked. */
+        struct vlc_process *failed = thread->process;
+        thread->process = NULL;
         thread->process_running = false;
-        if (preparser_pool_SpawnProcess(thread) != VLC_SUCCESS) {
+        vlc_mutex_unlock(&thread->owner->lock);
+        vlc_process_Terminate(failed, true);
+        process = preparser_pool_NewProcess(thread->owner);
+        vlc_mutex_lock(&thread->owner->lock);
+        thread->process = process;
+        if (process == NULL) {
             goto end;
         }
         thread->process_running = true;

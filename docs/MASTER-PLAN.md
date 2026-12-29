@@ -434,22 +434,40 @@ What is being worked on, updated as it changes (2026-12-27):
     |---|---|---|---|
     | Windows x64 | yes | shortcuts, taskbar pin, file types (the update helper) | a build: the editor's screens; the helper's icon files beside the app's drawing, 16 to 256 px |
     | Windows ARM64 | yes, the same code | the same helper | CI: the build and the helper's test |
-    | Linux `.deb`, `.rpm` | yes | the user's icon folder (new) | Docker: nine cases, GTK asked for the icon at every size, the pictures looked at |
-    | Linux AppImage, tarball | yes | not changed: no entry of their own in the list of applications | the case without an entry writes nothing |
+    | Linux `.deb`, `.rpm` | yes | the user's icon folder (new) | Docker: nine cases, then eleven after the review, GTK asked for the icon at every size, the pictures looked at |
+    | Linux AppImage, tarball | yes | not changed: no entry of their own in the list of applications | the cases without an entry and without `package-kind` write nothing |
     | Linux Flatpak | yes | not changed: the package's permissions do not reach the user's icon folder | the case inside Flatpak writes nothing |
     | macOS | yes, and the Dock while it runs (Qt gives the Dock the window's icon) | Finder, Launchpad and the closed Dock keep the designer's icon | CI build only, never looked at on a Mac |
     | Android phone, tablet, TV | no theme editor | the launcher shapes the package's icon | nothing to change |
     | Samsung TV | no theme editor | the TV shows its own tile | nothing to change |
 
     The Linux files: `~/.local/share/icons/hicolor/scalable/apps/<id>.svg` and PNGs of nine sizes, written
-    only beside an installed `<id>.desktop`, each file whole or not at all, taken away with their empty
-    folders when the look is the designer's again. The SVG ends with a line that says VLC Redesign wrote it
-    and for which look: a file of that name without the line is the user's own, and nothing is touched.
+    only by the package's own copy (the `package-kind` file beside its folders) and beside an installed
+    `<id>.desktop`, each file whole or not at all, taken away with their empty folders when the look is
+    the designer's again. The SVG ends with a line that says VLC Redesign wrote it and for which look: a
+    file of that name without the line is the user's own, and nothing is touched.
+    The review (12-29) and what it changed: the number beside a slider had no plain-text format, which
+    the lint of the unit tests refuses (would have failed CI); the SVG is now written first for no look
+    and again for the look once every size is there, and removed last, so a run that stops half-way
+    leaves a set the next start finishes (before: pictures without their SVG read as the user's own for
+    good, and look A's pictures passed for look B's); a copy run from a folder beside another copy's
+    desktop entry (the Flatpak's, exported to the host) wrote the icon that entry then showed; a data
+    folder with `%2` in its name sent the PNGs elsewhere (`arg()` called one after the other); a design
+    that leaves a part out now finds a property written in capitals too; the previews keep the last
+    picture while the next is drawn. Proof: eleven file cases in Docker (stopped writes and removals
+    included), the unit test now reads the designer's real drawing through `tileSvg` as XML to its end.
+    Listed from the review, not done: a folder of one size that can never be written means the set is
+    written again at every start; the Size slider moves without effect once the frame's limit is
+    reached (said in the wiki); the unit test's count of looks cannot fail, and its drawing comparison
+    uses an empty logo; no test of the `icon-` file name in the Windows helper's test; the Linux cases
+    are a scratch script and not part of `linux-pkg-test.sh`; a package removed while a look is set
+    leaves its files (said in the wiki).
     Listed, not done: the Mac's icon at rest (a custom icon on the bundle adds a file to a signed app, so it
     is tried in CI first: a broken seal can stop the app from opening); a running GNOME Shell's refresh was
     not watched live (the folder's time stamp is set, as the icon theme rules ask); the helper's test
     writes a made-up file type to the registry, so it runs in CI and not on this PC; "Logo" has 64 of the
-    72 languages (older); a Flatpak would need a permission for the icon folder.
+    72 languages (older); a Flatpak would need a permission for the icon folder; in the Mac's Dock a tile
+    fills the whole square, where other apps leave a margin around theirs (not looked at on a Mac).
     Traps: Qt 6.4's `QByteArray::lastIndexOf` reads outside a text shorter than what it looks for (search
     forwards); `QImage::pixel()` on a premultiplied image is the raw value; a pattern's `$` takes a line
     end before the end (`\z`); the plugin builds with QT_USE_QSTRINGBUILDER, the unit test does not.

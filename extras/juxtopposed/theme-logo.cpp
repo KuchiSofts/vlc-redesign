@@ -11,6 +11,9 @@
 // (Windows' own icons: read and drawn by the update helper, in C)
 #include "extras/juxtopposed/updater/logo-look.h"
 
+#include <QFile>
+#include <QXmlStreamReader>
+
 #include <cstdio>
 #include <cstdlib>
 #include <vector>
@@ -159,6 +162,19 @@ int main()
     // (a drawing inside the drawing: all of it, to the last end)
     CHECK(tileSvg("<svg viewBox=\"0 0 24 24\"><svg><a/></svg><b/></svg>", QStringLiteral("ffffff-191919-c76"))
               .contains("><svg><a/></svg><b/></g>"));
+    // (the designer's drawing as the packages have it, run from the tree's top
+    // folder: what comes out is read as a vector to its end, with the line a
+    // writer adds after it)
+    {
+        QFile file(QStringLiteral("share/icons/scalable/vlc.svg"));
+        CHECK(file.open(QIODevice::ReadOnly));
+        QXmlStreamReader reader(tileSvg(file.readAll(), QStringLiteral("ffffff-191919-r60-q40-gff0000090-f6366f110"))
+                                + "<!-- a line after the end -->\n");
+        int parts = 0;
+        while (!reader.atEnd())
+            parts += reader.readNext() == QXmlStreamReader::StartElement;
+        CHECK(!reader.hasError() && parts > 6);
+    }
 
     // Windows' own icons: the helper reads every text the app writes as the
     // app reads it, number for number

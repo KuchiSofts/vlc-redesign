@@ -3127,9 +3127,11 @@ static void shareLogoIcon(qt_intf_t *intf, const QString &look)
 // linux-packages.sh), which they look up in the icon folders: the user's own
 // before the system's. The look goes there under that name, in the sizes the
 // package has and as a vector, and is taken away again with the look.
-//  - only beside an installed desktop entry of that name (a .deb or an .rpm):
-//    a file run from its folder has none, and inside Flatpak the user's
-//    folder is the sandbox's own, which no desktop reads;
+//  - only from the installed package's own copy (a .deb or an .rpm, which
+//    has the package-kind file beside its folders) and beside its desktop
+//    entry: a copy run from a folder has no entry, and one of that name can
+//    be another copy's, as the Flatpak's is on the host; inside Flatpak the
+//    user's folder is the sandbox's own, which no desktop reads;
 //  - never over a file of that name this did not write: the vector says at
 //    its end which look it was written for, and without that line the files
 //    are somebody's own. (Said by the file and not by the settings: settings
@@ -3140,11 +3142,14 @@ static void writeDesktopLogoIcons(const QString &look)
     const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
     if (data.isEmpty() || qEnvironmentVariableIsSet("FLATPAK_ID") || qEnvironmentVariableIsSet("SNAP"))
         return;
+    if (!QFile::exists(QCoreApplication::applicationDirPath() + QStringLiteral("/../package-kind")))
+        return;
     const QString theme = data + QStringLiteral("/icons/hicolor");
     QStringList files{ theme + QStringLiteral("/scalable/apps/") + id + QStringLiteral(".svg") };
     static const int sides[] = { 16, 22, 24, 32, 48, 64, 128, 256, 512 };
     for (const int side : sides)
-        files << QStringLiteral("%1/%2x%2/apps/%3.png").arg(theme).arg(side).arg(id);
+        // (in one call: one after the other would fill a "%2" of the folder's own name)
+        files << QStringLiteral("%1/%2x%2/apps/%3.png").arg(theme, QString::number(side), id);
     const bool entry = !QStandardPaths::locate(QStandardPaths::ApplicationsLocation,
                                                id + QStringLiteral(".desktop")).isEmpty();
     const QString wanted = entry ? look : QString();
@@ -3171,40 +3176,49 @@ static void writeDesktopLogoIcons(const QString &look)
         return; // (somebody's own icon)
     if (wanted.isEmpty() ? !any : (wanted == written && all))
         return;
-    const auto remove = [&files]() {
-        for (const QString &file : std::as_const(files))
+    // (the vector is what says the files are this one's, so it goes last and
+    // comes first: a run that stops half-way leaves a set the next start
+    // knows as its own and finishes)
+    if (wanted.isEmpty())
+        for (qsizetype i = files.size() - 1; i >= 0; --i)
         {
-            QFile::remove(file);
+            const QString &file = files.at(i);
+            if (QFile::exists(file) && !QFile::remove(file))
+                break;
             // (the folders made for it, when nothing else is in them)
             QDir().rmdir(QFileInfo(file).path());
             QDir().rmdir(QFileInfo(QFileInfo(file).path()).path());
         }
-    };
-    bool whole = true;
-    if (wanted.isEmpty())
-        remove();
     else
-        for (qsizetype i = 0; i < files.size() && whole; ++i)
+    {
+        // (whole or not at all: an icon half written is a broken picture in
+        // the launcher)
+        const auto save = [](const QString &file, const QByteArray &bytes) {
+            QSaveFile out(file);
+            return !bytes.isEmpty() && QDir().mkpath(QFileInfo(file).path())
+                   && out.open(QIODevice::WriteOnly) && out.write(bytes) == bytes.size() && out.commit();
+        };
+        // (first for no look, which a start reads as "not whole yet", and for
+        // the look once every size is there)
+        const QByteArray vector = ImageHelper::logoSvg(wanted);
+        const auto marked = [&vector, &mark](const QByteArray &name) {
+            QByteArray bytes = vector;
+            bytes += mark;
+            bytes += name;
+            bytes += " -->\n";
+            return bytes;
+        };
+        bool whole = !vector.isEmpty() && save(files.first(), marked(QByteArray()));
+        for (qsizetype i = 1; i < files.size() && whole; ++i)
         {
             QByteArray bytes;
-            // (the vector first: from it on, the files are this one's)
-            if (i == 0)
-            {
-                bytes = ImageHelper::logoSvg(wanted);
-                if (!bytes.isEmpty())
-                    bytes += mark + wanted.toLatin1() + " -->\n";
-            }
-            else
-            {
-                QBuffer png(&bytes);
-                whole = png.open(QIODevice::WriteOnly) && ImageHelper::logoImage(wanted, sides[i - 1]).save(&png, "PNG");
-            }
-            // (whole or not at all: an icon half written is a broken picture
-            // in the launcher)
-            QSaveFile out(files.at(i));
-            whole = whole && !bytes.isEmpty() && QDir().mkpath(QFileInfo(files.at(i)).path())
-                    && out.open(QIODevice::WriteOnly) && out.write(bytes) == bytes.size() && out.commit();
+            QBuffer png(&bytes);
+            whole = png.open(QIODevice::WriteOnly) && ImageHelper::logoImage(wanted, sides[i - 1]).save(&png, "PNG")
+                    && save(files.at(i), bytes);
         }
+        if (whole)
+            save(files.first(), marked(wanted.toLatin1()));
+    }
     // (the desktops read a folder of icons again when its time changes)
     ::utime(QFile::encodeName(theme).constData(), nullptr);
 }

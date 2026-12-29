@@ -535,7 +535,7 @@ Window {
                                                       ["logo-gradient-angle", design.angle, "deg", 180],
                                                       ["logo-border", design.border, "", "none"],
                                                       ["logo-border-width", design.borderWidth, "%", 0]])
-            if (value !== undefined || new RegExp("--" + property + "\\s*:").test(theme))
+            if (value !== undefined || new RegExp("--" + property + "\\s*:", "i").test(theme))
                 theme = controller.withProperty(theme, property, (value ?? usual) + unit, "")
         setText(theme)
         setIconLogo(design.logo)
@@ -563,6 +563,9 @@ Window {
         property string tile
         height: width
         sourceSize: Qt.size(width, height)
+        // (the picture before stays until the next one is drawn: a slider
+        // names a new one at every step)
+        retainWhileLoading: true
         source: SVGColorImage.colorize("qrc:///redesign/logo.svg").any({ "#D37918": logo }).tile(tile).uri()
     }
     // a number of the icon: its name and a slider (the names in one column)
@@ -616,6 +619,7 @@ Window {
             // (as wide as the widest of them, "359°": the sliders end in one line)
             width: root.px(34)
             horizontalAlignment: Text.AlignRight
+            textFormat: Text.PlainText
             text: Math.round(iconSliderControl.value) + iconSlider.unit
             color: root.c("#969696")
             font.family: MainCtx.redesignMonoFontFamily

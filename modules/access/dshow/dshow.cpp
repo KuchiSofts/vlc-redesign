@@ -2220,7 +2220,7 @@ static void ConfigTuner( vlc_object_t *p_this, ComPtr<ICaptureGraphBuilder2> & p
     p_TV->put_CountryCode( i_country );
     p_TV->put_Channel( i_channel, AMTUNER_SUBCHAN_NO_TUNE,
                        AMTUNER_SUBCHAN_NO_TUNE );
-    p_TV->Release();
+    /* (the ComPtr lets it go: a Release() here released it twice) */
 }
 
 } // namespace

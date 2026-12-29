@@ -144,6 +144,7 @@ media_subtree_changed(vlc_preparser_req *req, input_item_node_t *node,
     if (!found) {
         /* the node probably failed to be allocated */
         vlc_media_tree_Unlock(tree);
+        input_item_node_Delete(node);
         return;
     }
 

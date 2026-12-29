@@ -69,7 +69,15 @@ services_discovery_item_added(services_discovery_t *sd,
 
     input_item_node_t *parent_node;
     if (parent)
-        vlc_media_tree_Find(tree, parent, &parent_node, NULL);
+    {
+        if (!vlc_media_tree_Find(tree, parent, &parent_node, NULL))
+        {
+            /* (its node is gone, or was never made: no place to add to) */
+            vlc_media_tree_Unlock(tree);
+            msg_Dbg(sd, "the parent of the added media is not in the tree");
+            return;
+        }
+    }
     else
         parent_node = &tree->root;
 

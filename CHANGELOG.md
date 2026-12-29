@@ -5,7 +5,7 @@ Changes of **VLC Redesign**, an unofficial VLC 4 build with the interface design
 For changes to VLC itself, see [NEWS](NEWS).
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each section groups changes by
-what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `59beceb335` (2026-12-29; its audio channel series of 2026-12-19 is held back, see 0.9.13, and its Explorer verb series of 2026-12-21, up to `2559a4607f`, see 0.9.20).
+what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `0299ae9af2` (2026-12-30; its audio channel series of 2026-12-19 is held back, see 0.9.13, and its Explorer verb series of 2026-12-21, up to `2559a4607f`, see 0.9.20).
 
 **Contents:** [Unreleased](#unreleased) · [0.9.20](#0920--2026-12-29) · [0.9.19](#0919--2026-12-25) · [0.9.18](#0918--2026-12-24) · [0.9.17](#0917--2026-12-23) · [0.9.16](#0916--2026-12-23) · [0.9.15](#0915--2026-12-21) · [0.9.14](#0914--2026-12-20) · [0.9.13](#0913--2026-12-19) · [0.9.12](#0912--2026-12-19) · [0.9.11](#0911--2026-12-18) · [0.9.10](#0910--2026-12-18) · [0.9.9](#099--2026-12-17) · [0.9.8](#098--2026-12-14) · [0.9.7](#097--2026-12-11) · [0.9.6](#096--2026-12-10) · [0.9.5](#095--2026-12-07) · [0.9.4](#094--2026-12-02) · [0.9.3](#093--2026-11-30) · [0.9.2](#092--2026-11-30) · [0.9.1](#091--2026-11-29) · [0.9.0](#090--2026-11-28) · [0.8.9](#089--2026-11-27) · [0.8.8](#088--2026-11-26) · [0.8.7](#087--2026-11-26) · [0.8.6](#086--2026-11-26) · [0.8.5](#085--2026-11-26) · [0.8.4](#084--2026-11-26) · [0.8.3](#083--2026-11-25) · [0.8.2](#082--2026-11-23) · [0.8.1](#081--2026-11-23) · [0.8.0](#080--2026-11-23) · [0.7.8](#078--2026-11-22) · [0.7.7](#077--2026-11-22) · [0.7.6](#076--2026-11-22) · [0.7.5](#075--2026-11-18) · [0.7.4](#074--2026-11-17) · [0.7.3](#073--2026-11-17) · [0.7.2](#072--2026-11-16) · [0.7.1](#071--2026-11-16) · [0.7.0](#070--2026-11-16) · [0.6.9](#069--2026-11-15) · [0.6.8](#068--2026-11-15) · [0.6.7](#067--2026-11-15) · [0.6.6](#066--2026-11-14) · [0.6.5](#065--2026-11-14) · [0.6.4](#064--2026-11-14) · [0.6.3](#063--2026-11-13) · [0.6.2](#062--2026-11-12) · [0.6.1](#061--2026-11-12) · [0.6.0](#060--2026-11-11) · [0.5.8](#058--2026-11-08) · [0.5.7](#057--2026-11-08) · [0.5.6](#056--2026-11-07) · [0.5.5](#055--2026-11-07) · [0.5.4](#054--2026-11-06) · [0.5.3](#053--2026-11-06) · [0.5.2](#052--2026-11-02) · [0.5.1](#051--2026-11-01) · [0.5.0](#050--2026-10-31) · [0.4.1](#041--2026-10-30) · [0.4.0](#040--2026-10-30) · [0.3.1](#031--2026-10-25) · [0.3.0](#030--2026-10-25) · [0.2.6](#026--2026-10-22) · [0.2.5](#025--2026-10-22) · [0.2.4](#024--2026-10-22) · [0.2.3](#023--2026-10-20) · [0.2.2](#022--2026-10-20) · [0.2.1](#021--2026-10-20) · [0.2.0](#020--2026-10-20) · [0.1.0](#010--2026-10-20) · [M3](#m3--dialogs-settings-and-playback-tools--2026-10-13) ·
 [M2](#m2--library-playlists-and-subtitles--2026-10-13) · [M1](#m1--first-native-shell-and-player--2026-10-12) ·
@@ -14,6 +14,32 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 ---
 
 ## [Unreleased]
+
+### Fixed
+
+- **MP4: sound and picture are together from the start of the file** (discussion #413): files whose tracks begin at
+  different points of their edit list played apart until the first jump, by up to 58 ms as measured. Now 0 to 3 ms,
+  from the start and after every jump. What a cut file keeps from before its cut is no longer shown at the start.
+- **Subtitle search (VLSub):** the update of the language list no longer stops at a language it has no name for, and
+  a language found on the disk is not listed twice.
+- **Jamendo and iCast:** a list that did not load, a shorter one or a station without a logo no longer hides the
+  songs and stations after it.
+- **macOS:** when there is no memory for a video filter's new pictures, the ones in use stay, and its OpenGL context
+  is given back at the end.
+
+**From VideoLAN**
+
+- macOS: closed captions inside H.264 and HEVC video show, and a blinking caption is drawn again.
+- `--video-x` and `--video-y` place the separate video window again on Windows and macOS.
+
+### Technical
+
+- MP4: every track's times carry one offset, the longest stretch any track has before its first edit, and
+  `DEMUX_GET_NORMAL_TIME` reports it. Fragmented files are read as before.
+- VLSub keeps the query of a web address in its requests and redirects.
+- VideoLAN's master merged up to `0299ae9af2` (10 commits, read before the merge): the lines above, the lengths of
+  MPEG-4 stream descriptors, and automake 1.19 in its tools.
+- Version 0.9.21 started.
 
 ## [0.9.20] · 2026-12-29
 

@@ -47,6 +47,20 @@ void
 vlc_gl_importer_SetStereoMode(struct vlc_gl_importer *importer,
                               vlc_stereoscopic_mode_t stereo_mode);
 
+/**
+ * Show this rectangle of the pictures, in place of the one each picture
+ * carries
+ *
+ * A picture carries the rectangle its decoder gave. The crop the user chose
+ * is in the source of the display only, so a display gives that source here.
+ *
+ * \param importer the importer
+ * \param source the format to take the visible rectangle from
+ */
+void
+vlc_gl_importer_SetSourceCrop(struct vlc_gl_importer *importer,
+                              const video_format_t *source);
+
 int
 vlc_gl_importer_Update(struct vlc_gl_importer *importer, picture_t *picture);
 

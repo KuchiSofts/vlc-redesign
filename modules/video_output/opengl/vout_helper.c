@@ -479,10 +479,42 @@ void vout_display_opengl_Viewport(vout_display_opengl_t *vgl, int x, int y,
 
 int vout_display_opengl_Prepare(vout_display_opengl_t *vgl,
                                 picture_t *picture,
-                                const vlc_render_subpicture *subpicture)
+                                const vlc_render_subpicture *subpicture,
+                                const video_format_t *source)
 {
     GL_ASSERT_NOERROR(&vgl->api.vt);
 
+    /* The rectangle to show comes from the source of the display, which holds
+     * the user's crop. A 360 video keeps its own, whatever view is drawn: the
+     * core places it without its crop (vout_display_PlacePicture()), so the
+     * test is the one the core makes, on the source's projection.
+     * The source is in the grid of the decoder. So is the picture, unless it
+     * was made smaller to fit the largest texture (vout_display_opengl_New()
+     * changes the format of the display): the rectangle is scaled with it. */
+    const video_format_t *own = &picture->format;
+    video_format_t scaled;
+    if (source->projection_mode != PROJECTION_MODE_RECTANGULAR
+     || source->i_width == 0 || source->i_height == 0)
+        source = own;
+    else if (source->i_width != own->i_width
+          || source->i_height != own->i_height)
+    {
+        scaled = *own;
+        scaled.i_x_offset = (uint64_t)source->i_x_offset
+                          * own->i_width / source->i_width;
+        scaled.i_y_offset = (uint64_t)source->i_y_offset
+                          * own->i_height / source->i_height;
+        scaled.i_visible_width = (uint64_t)source->i_visible_width
+                               * own->i_width / source->i_width;
+        scaled.i_visible_height = (uint64_t)source->i_visible_height
+                                * own->i_height / source->i_height;
+        /* A crop of a few pixels does not scale to nothing */
+        scaled.i_visible_width = __MAX(scaled.i_visible_width, 1);
+        scaled.i_visible_height = __MAX(scaled.i_visible_height, 1);
+        source = &scaled;
+    }
+    /* Given each time: a change of format makes the chain again. */
+    vlc_gl_filters_SetSourceCrop(vgl->filters, source);
     int ret = vlc_gl_filters_UpdatePicture(vgl->filters, picture);
     if (ret != VLC_SUCCESS)
         return ret;

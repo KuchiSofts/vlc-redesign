@@ -261,7 +261,7 @@ static void Prepare(vout_display_t *vd, picture_t *picture,
         vout_display_opengl_Viewport(sys->vgl, place.x, place.y, place.width, place.height);
         sys->place_changed = false;
     }
-    vout_display_opengl_Prepare (sys->vgl, picture, subpicture);
+    vout_display_opengl_Prepare (sys->vgl, picture, subpicture, vd->source);
     vlc_gl_ReleaseCurrent (sys->gl);
 }
 

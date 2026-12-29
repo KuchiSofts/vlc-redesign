@@ -247,9 +247,11 @@ vlc_gl_importer_New(struct vlc_gl_interop *interop)
 
     importer->mtx_transform_defined = false;
     importer->pic_mtx_defined = false;
+    importer->crop_defined = false;
 
     struct vlc_gl_format *glfmt = &importer->glfmt;
     struct vlc_gl_picture *pic = &importer->pic;
+    pic->mtx_has_changed = false;
 
     /* Formats with palette are not supported. This also allows to copy
      * video_format_t without possibility of failure. */
@@ -350,6 +352,17 @@ UpdatePictureMatrix(struct vlc_gl_importer *importer)
     MatrixMultiply(importer->pic.mtx, importer->mtx_stereo, in);
 }
 
+void
+vlc_gl_importer_SetSourceCrop(struct vlc_gl_importer *importer,
+                              const video_format_t *source)
+{
+    importer->crop.i_x_offset = source->i_x_offset;
+    importer->crop.i_y_offset = source->i_y_offset;
+    importer->crop.i_visible_width = source->i_visible_width;
+    importer->crop.i_visible_height = source->i_visible_height;
+    importer->crop_defined = true;
+}
+
 int
 vlc_gl_importer_Update(struct vlc_gl_importer *importer, picture_t *picture)
 {
@@ -357,7 +370,16 @@ vlc_gl_importer_Update(struct vlc_gl_importer *importer, picture_t *picture)
     struct vlc_gl_format *glfmt = &importer->glfmt;
     struct vlc_gl_picture *pic = &importer->pic;
 
-    const video_format_t *source = &picture->format;
+    /* The rectangle to show: the one that was given (a display's source,
+     * which holds the user's crop), or else the picture's own. */
+    const struct vlc_gl_importer_rect own = {
+        .i_x_offset = picture->format.i_x_offset,
+        .i_y_offset = picture->format.i_y_offset,
+        .i_visible_width = picture->format.i_visible_width,
+        .i_visible_height = picture->format.i_visible_height,
+    };
+    const struct vlc_gl_importer_rect *source =
+        importer->crop_defined ? &importer->crop : &own;
 
     bool mtx_changed = false;
 
@@ -470,8 +492,9 @@ vlc_gl_importer_Update(struct vlc_gl_importer *importer, picture_t *picture)
         importer->pic_mtx_defined = true;
         pic->mtx_has_changed = true;
     }
-    else
-        pic->mtx_has_changed = false;
+    /* Kept until the picture is drawn (vlc_gl_filters_Draw() clears it): a
+     * display that draws from another thread can update twice before it
+     * draws once, and the change of the first update was lost. */
 
     return ret;
 }

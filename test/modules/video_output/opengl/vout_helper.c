@@ -227,13 +227,14 @@ static vout_display_opengl_t *NewDisplay(struct output *out,
     return vgl;
 }
 
-/* Draw the picture and prepare to read the output */
-static void Draw(vout_display_opengl_t *vgl, const struct output *out,
-                 picture_t *picture)
+/* Draw the picture and prepare to read the output. The source is the one of
+ * the display, where the crop of the user is. */
+static void DrawSource(vout_display_opengl_t *vgl, const struct output *out,
+                       picture_t *picture, const video_format_t *source)
 {
     const opengl_vtable_t *vt = &out->api.vt;
 
-    int ret = vout_display_opengl_Prepare(vgl, picture, NULL);
+    int ret = vout_display_opengl_Prepare(vgl, picture, NULL, source);
     assert(ret == VLC_SUCCESS);
     ret = vout_display_opengl_Display(vgl);
     assert(ret == VLC_SUCCESS);
@@ -244,6 +245,188 @@ static void Draw(vout_display_opengl_t *vgl, const struct output *out,
     /* Disable pixel packing to use glReadPixels. */
     vt->BindBuffer(GL_PIXEL_PACK_BUFFER, 0);
     GL_ASSERT_NOERROR(vt);
+}
+
+static void Draw(vout_display_opengl_t *vgl, const struct output *out,
+                 picture_t *picture)
+{
+    DrawSource(vgl, out, picture, &picture->format);
+}
+
+/* The display shows the rectangle of its source, where the crop of the user
+ * is, and not the one of the picture, which is what the decoder gave. */
+static void CheckRows(const opengl_vtable_t *vt, enum color top,
+                      enum color bottom)
+{
+    /* The first line of the picture is line 0 of this framebuffer */
+    for (int x = WIDTH / 4; x < WIDTH; x += WIDTH / 2)
+    {
+        CheckPixel(vt, x, HEIGHT / 4, top);
+        CheckPixel(vt, x, HEIGHT - HEIGHT / 4, bottom);
+    }
+}
+
+static void test_crop(vlc_object_t *root, int upscaler)
+{
+    fprintf(stderr, "crop, gl-upscaler=%d\n", upscaler);
+    var_SetInteger(root, "gl-upscaler", upscaler);
+
+    struct output out;
+    OpenOutput(&out, root);
+    const opengl_vtable_t *vt = &out.api.vt;
+
+    video_format_t fmt;
+    video_format_Init(&fmt, VLC_CODEC_I420);
+    video_format_Setup(&fmt, VLC_CODEC_I420, WIDTH, HEIGHT, WIDTH, HEIGHT,
+                       1, 1);
+    picture_t *picture = NewPicture(&fmt);
+    vout_display_opengl_t *vgl = NewDisplay(&out, &fmt);
+
+    video_format_t source = picture->format;
+    DrawSource(vgl, &out, picture, &source);
+    CheckHalves(vt, RED, BLUE);
+
+    /* The left half of the picture, then the right one */
+    source.i_visible_width = WIDTH / 2;
+    DrawSource(vgl, &out, picture, &source);
+    CheckHalves(vt, RED, RED);
+
+    source.i_x_offset = WIDTH / 2;
+    DrawSource(vgl, &out, picture, &source);
+    CheckHalves(vt, BLUE, BLUE);
+
+    /* The middle half: the edge of the colours is in the middle only if the
+     * offset is right */
+    source.i_x_offset = WIDTH / 4;
+    DrawSource(vgl, &out, picture, &source);
+    CheckHalves(vt, RED, BLUE);
+
+    /* The whole picture again */
+    DrawSource(vgl, &out, picture, &picture->format);
+    CheckHalves(vt, RED, BLUE);
+
+    /* A crop given twice before one picture is drawn, as a display that
+     * draws from another thread can do: the change is not lost */
+    source = picture->format;
+    source.i_visible_width = WIDTH / 2;
+    int ret = vout_display_opengl_Prepare(vgl, picture, NULL, &source);
+    assert(ret == VLC_SUCCESS);
+    DrawSource(vgl, &out, picture, &source);
+    CheckHalves(vt, RED, RED);
+
+    /* A source twice the size of the picture, as when the picture was made
+     * smaller for the largest texture: the same rectangles, scaled */
+    source = picture->format;
+    source.i_width *= 2;
+    source.i_height *= 2;
+    source.i_visible_width *= 2;
+    source.i_visible_height *= 2;
+    DrawSource(vgl, &out, picture, &source);
+    CheckHalves(vt, RED, BLUE);
+
+    source.i_x_offset = WIDTH;
+    source.i_visible_width = WIDTH;
+    DrawSource(vgl, &out, picture, &source);
+    CheckHalves(vt, BLUE, BLUE);
+
+    source.i_x_offset = WIDTH / 2;
+    DrawSource(vgl, &out, picture, &source);
+    CheckHalves(vt, RED, BLUE);
+
+    /* A flat video keeps its crop when a 360 view is asked for: it is drawn
+     * flat, and the core placed it by its crop */
+    ret = vout_display_opengl_ChangeProjection(vgl,
+                                            PROJECTION_MODE_EQUIRECTANGULAR);
+    assert(ret == VLC_SUCCESS);
+    vout_display_opengl_SetOutputSize(vgl, WIDTH, HEIGHT);
+    source = picture->format;
+    source.i_visible_width = WIDTH / 2;
+    DrawSource(vgl, &out, picture, &source);
+    CheckHalves(vt, RED, RED);
+
+    vout_display_opengl_Delete(vgl);
+
+    /* The same from top to bottom, with a picture of two rows */
+    video_format_t rows_fmt = fmt;
+    rows_fmt.multiview_mode = MULTIVIEW_STEREO_TB; /* how NewPicture paints */
+    picture_t *rows = NewPicture(&rows_fmt);
+    rows->format.multiview_mode = MULTIVIEW_2D;
+    vgl = NewDisplay(&out, &fmt);
+
+    source = rows->format;
+    DrawSource(vgl, &out, rows, &source);
+    CheckRows(vt, RED, BLUE);
+
+    source.i_visible_height = HEIGHT / 2;
+    DrawSource(vgl, &out, rows, &source);
+    CheckRows(vt, RED, RED);
+
+    source.i_y_offset = HEIGHT / 2;
+    DrawSource(vgl, &out, rows, &source);
+    CheckRows(vt, BLUE, BLUE);
+
+    source.i_y_offset = HEIGHT / 4;
+    DrawSource(vgl, &out, rows, &source);
+    CheckRows(vt, RED, BLUE);
+
+    /* A larger source again, by another factor than the width's */
+    source = rows->format;
+    source.i_width *= 2;
+    source.i_height *= 4;
+    source.i_visible_width *= 2;
+    source.i_y_offset = HEIGHT;
+    source.i_visible_height = 2 * HEIGHT;
+    DrawSource(vgl, &out, rows, &source);
+    CheckRows(vt, RED, BLUE);
+
+    source.i_y_offset = 2 * HEIGHT;
+    DrawSource(vgl, &out, rows, &source);
+    CheckRows(vt, BLUE, BLUE);
+
+    vout_display_opengl_Delete(vgl);
+    picture_Release(rows);
+
+    /* A 360 video goes whole on its sphere: a crop changes no pixel */
+    fmt.projection_mode = PROJECTION_MODE_EQUIRECTANGULAR;
+    vgl = NewDisplay(&out, &fmt);
+    vout_display_opengl_SetOutputSize(vgl, WIDTH, HEIGHT);
+
+    static uint8_t whole[WIDTH * HEIGHT * 4], cropped[sizeof(whole)];
+    source = picture->format;
+    source.projection_mode = fmt.projection_mode;
+    DrawSource(vgl, &out, picture, &source);
+    vt->ReadPixels(0, 0, WIDTH, HEIGHT, GL_RGBA, GL_UNSIGNED_BYTE, whole);
+
+    /* Both colours are in the view, so a sphere of one half would differ */
+    unsigned red = 0, blue = 0;
+    for (size_t i = 0; i < sizeof(whole); i += 4)
+    {
+        red += whole[i] > 180 && whole[i + 2] < 80;
+        blue += whole[i + 2] > 180 && whole[i] < 80;
+    }
+    fprintf(stderr, "    360: %u red, %u blue of %u\n", red, blue,
+            WIDTH * HEIGHT);
+    assert(red > WIDTH * HEIGHT / 16);
+    assert(blue > WIDTH * HEIGHT / 16);
+
+    source.i_visible_width = WIDTH / 2;
+    DrawSource(vgl, &out, picture, &source);
+    vt->ReadPixels(0, 0, WIDTH, HEIGHT, GL_RGBA, GL_UNSIGNED_BYTE, cropped);
+    assert(memcmp(whole, cropped, sizeof(whole)) == 0);
+
+    /* Seen flat (the view the user can ask for), it fills the window as the
+     * core placed it: still no crop */
+    ret = vout_display_opengl_ChangeProjection(vgl,
+                                               PROJECTION_MODE_RECTANGULAR);
+    assert(ret == VLC_SUCCESS);
+    vout_display_opengl_SetOutputSize(vgl, WIDTH, HEIGHT);
+    DrawSource(vgl, &out, picture, &source);
+    CheckHalves(vt, RED, BLUE);
+
+    vout_display_opengl_Delete(vgl);
+    video_format_Clean(&fmt);
+    picture_Release(picture);
+    CloseOutput(&out);
 }
 
 static void test_display(vlc_object_t *root, const struct test_case *test,
@@ -423,6 +606,8 @@ int main(void)
         /* Without a usable libplacebo, the scaler is ignored */
         test_display(root, &tests[i], 1);
     }
+    test_crop(root, 0);
+    test_crop(root, 1);
 
     var_Destroy(root, "gl-upscaler");
 

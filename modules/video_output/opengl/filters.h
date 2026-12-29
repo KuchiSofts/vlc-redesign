@@ -98,6 +98,17 @@ vlc_gl_filters_UpdatePicture(struct vlc_gl_filters *filters,
                              picture_t *picture);
 
 /**
+ * Show this rectangle of the input pictures, in place of the one each
+ * picture carries (a display gives its source, which holds the user's crop)
+ *
+ * \param filters the filter chain
+ * \param source the format to take the visible rectangle from
+ */
+void
+vlc_gl_filters_SetSourceCrop(struct vlc_gl_filters *filters,
+                             const video_format_t *source);
+
+/**
  * Draw by executing all the filters
  *
  * \param filters the filter chain

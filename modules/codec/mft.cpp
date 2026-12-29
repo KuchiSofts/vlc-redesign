@@ -685,7 +685,8 @@ HRESULT mft_sys_t::SetOutputType(vlc_logger *logger,
 
     if (fmt_out.i_cat == VIDEO_ES && IsEncoder())
     {
-        if (fmt_out.i_bitrate != 0)
+        /* (when none was asked for: every bitrate asked for was replaced) */
+        if (fmt_out.i_bitrate == 0)
             fmt_out.i_bitrate = 1'000'000;
         output_media_type->SetUINT32(MF_MT_AVG_BITRATE, fmt_out.i_bitrate);
 
@@ -1896,7 +1897,7 @@ HRESULT mft_enc_video::ProcessOutput(vlc_logger *logger, block_t * & output)
 
             hr = output_media_buffer->Unlock();
 
-            if (output_sample.Get() == nullptr)
+            if (output_sample.Get() != nullptr)
                 /* Sample is not provided by the MFT: clear its content. */
                 output_media_buffer->SetCurrentLength(0);
 
@@ -2122,7 +2123,8 @@ static block_t * EncodeAudio(encoder_t *p_enc, block_t *p_aout_buffer)
         for (DWORD buf_index = 0; buf_index < output_count; buf_index++)
         {
             ComPtr<IMFMediaBuffer> output_media_buffer;
-            hr = output_sample->GetBufferByIndex(buf_index, &output_media_buffer);
+            /* (the sample of the answer: ours is absent when the MFT gives its own) */
+            hr = output_buffer.pSample->GetBufferByIndex(buf_index, &output_media_buffer);
             if (FAILED(hr))
             {
                 msg_Dbg(p_enc, "Failed to get output buffer %lu. (hr=0x%lX)", buf_index, hr);

@@ -492,6 +492,7 @@ static int ImageWriteUrl( image_handler_t *p_image, picture_t *p_pic,
     {
        errno = err;
        msg_Err( p_image->p_parent, "%s: %s", psz_url, vlc_strerror_c(errno) );
+       vlc_unlink( psz_url ); /* (an empty or cut file is not left behind) */
     }
 
     return err ? VLC_EGENERIC : VLC_SUCCESS;

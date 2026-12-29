@@ -1663,7 +1663,8 @@ void testAddressNotLost(const QString& dir)
 
 // A login typed inside the address while the keystore's entry of the source
 // cannot be read (missing, or locked) is a secret typed there: refused, as a
-// password with nowhere to go is, never written to the file. An address that
+// login the older rule found (user:password@host) already was, never written
+// to the file. An address that
 // reads as a host with a port (http://host:8090/x@y) is saved as typed:
 // nothing tells its digits from a port, and the form of such a kind has no
 // password field to type one in
@@ -1733,7 +1734,7 @@ void testSignedOutSession(const QString& dir, const QString& fixtures)
     FakeHost host;
     host.hasKeystore = true;
     std::atomic<bool> signingIn { false }, release { false };
-    std::atomic<int> logins { 0 }, lists { 0 };
+    std::atomic<int> logins { 0 }, refused { 0 }, lists { 0 };
     const QByteArray login = answerOf(fixtures, QStringLiteral("jellyfin-login"));
     const QByteArray channels = answerOf(fixtures, QStringLiteral("jellyfin-channels"));
     const QByteArray programs = answerOf(fixtures, QStringLiteral("jellyfin-programs"));
@@ -1742,7 +1743,10 @@ void testSignedOutSession(const QString& dir, const QString& fixtures)
         {
             // (the password it is signed out of is the only one let in)
             if (!c.body.contains("p4ss"))
+            {
+                ++refused;
                 return HttpReply { 401, {}, {} };
+            }
             ++logins;
             signingIn = true;
             CHECK(waitFor([&]() { return release.load(); }));
@@ -1769,9 +1773,89 @@ void testSignedOutSession(const QString& dir, const QString& fixtures)
     // (turned on again and updated: it has no password to sign in with)
     tv.ask(opOf("enableSource", name.constData(), { { QStringLiteral("enabled"), true } }));
     tv.ask(opOf("refresh", name.constData()));
-    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    // (the update has asked the server: for the list with a kept session, or
+    // to sign in with no password)
+    CHECK(waitFor([&]() { return lists > before || refused > 0; }));
     CHECK(waitFor(idle));
     CHECK(lists == before && tv.channels().isEmpty() && logins == 1);
+}
+
+// The same for a channel being opened: its sign-in runs on the thread of the
+// request, not on the worker, so the clean-up Sign Out posts cannot come after
+// it. The session that sign-in gets is not kept for an account that has since
+// been signed out of.
+void testSignedOutWhilePlaying(const QString& dir, const QString& fixtures)
+{
+    FakeHost host;
+    host.hasKeystore = true;
+    std::atomic<bool> hold { false }, signingIn { false }, release { false }, expired { false };
+    std::atomic<int> logins { 0 }, refused { 0 }, lists { 0 };
+    const QByteArray login = answerOf(fixtures, QStringLiteral("jellyfin-login"));
+    const QByteArray channels = answerOf(fixtures, QStringLiteral("jellyfin-channels"));
+    const QByteArray programs = answerOf(fixtures, QStringLiteral("jellyfin-programs"));
+    host.onCall = [&](const HttpCall& c) {
+        if (c.url.contains(QLatin1String("/AuthenticateByName")))
+        {
+            if (!c.body.contains("p4ss"))
+            {
+                ++refused;
+                return HttpReply { 401, {}, {} };
+            }
+            ++logins;
+            if (hold)
+            {
+                signingIn = true;
+                CHECK(waitFor([&]() { return release.load(); }));
+            }
+            return HttpReply { 200, login, {} };
+        }
+        if (c.url.contains(QLatin1String("PlaybackInfo")))
+            // (expired: its token ran out, refused once, then a new sign-in)
+            return expired.exchange(false) ? HttpReply { 401, {}, {} } : HttpReply { 200, QByteArray("{}"), {} };
+        if (c.url.contains(QLatin1String("/LiveTv/Channels")))
+        {
+            ++lists;
+            return HttpReply { 200, channels, {} };
+        }
+        return c.url.contains(QLatin1String("/LiveTv/Programs")) ? HttpReply { 200, programs, {} } : HttpReply();
+    };
+    Tv tv(host, dir);
+    const QString id = tv.add({ { QStringLiteral("kind"), QStringLiteral("jellyfin") }, { QStringLiteral("server"), QStringLiteral("http://tv.example:8096") },
+                                { QStringLiteral("username"), QStringLiteral("bob") }, { QStringLiteral("password"), QStringLiteral("p4ss") } });
+    const QByteArray name = id.toLatin1();
+    const auto idle = [&]() { return !tv.status(id).value(QLatin1String("busy")).toBool(); };
+    CHECK(waitFor([&]() { return !tv.channels().isEmpty() && idle(); }));
+    // (an account that did not change keeps its session: one sign-in for two updates)
+    tv.ask(opOf("refresh", name.constData()));
+    CHECK(waitFor([&]() { return lists >= 2 && idle(); }));
+    CHECK(logins == 1);
+    const QJsonValue key = tv.channels().at(0).toObject().value(QLatin1String("key"));
+    const auto play = [&]() { tv.ask({ { QStringLiteral("op"), QStringLiteral("play") }, { QStringLiteral("key"), key } }); };
+    // (a channel opened twice: with the session of the update, then with the
+    // one a channel signed in to itself when that had run out)
+    play();
+    play();
+    CHECK(logins == 1);
+    expired = true;
+    play();
+    play();
+    CHECK(logins == 2);
+    hold = true;
+    expired = true;
+    std::thread player(play);
+    CHECK(waitFor([&]() { return signingIn.load(); }));
+    CHECK(!tv.ask(opOf("signOut", name.constData())).contains(QLatin1String("error")));
+    // (the worker is free: what Sign Out posts has run before the sign-in ends)
+    CHECK(waitFor([&]() { return tv.channels().isEmpty() && !QDir(tv.sourceDir(id)).exists(); }));
+    release = true;
+    player.join();
+    hold = false;
+    const int before = lists;
+    tv.ask(opOf("enableSource", name.constData(), { { QStringLiteral("enabled"), true } }));
+    tv.ask(opOf("refresh", name.constData()));
+    CHECK(waitFor([&]() { return lists > before || refused > 0; }));
+    CHECK(waitFor(idle));
+    CHECK(lists == before && tv.channels().isEmpty() && logins == 3);
 }
 
 // A source whose secrets went to the file (there was no keystore) moves to the
@@ -3283,6 +3367,7 @@ int main(int argc, char** argv)
     testAddressNotLost(root + QStringLiteral("/addressnotlost"));
     testTypedLoginNotInFile(root + QStringLiteral("/typedlogin"));
     testRefusedStoreKeepsFile(root + QStringLiteral("/refusedstore"));
+    testSignedOutWhilePlaying(root + QStringLiteral("/signedoutplay"), fixtures);
     testSignedOutSession(root + QStringLiteral("/signedoutsession"), fixtures);
     testMovedOnce(root + QStringLiteral("/movedonce"));
     testBackAndForth(root + QStringLiteral("/backforth"));

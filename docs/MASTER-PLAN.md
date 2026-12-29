@@ -319,7 +319,8 @@ What is being worked on, updated as it changes (2026-12-27):
     the first request and showed the old channels until the new one answered; Android kept the old channels'
     file. The desktop already dropped everything of the account before.
   - A login typed inside the address while the keystore's entry cannot be read. Desktop only: it went to the
-    sources' file in clear (`http://bob:pa/ss@host`); refused now, as a password with nowhere to go is. A new
+    sources' file in clear (`http://bob:pa/ss@host`); refused now, as a login the older rule found
+    (`user:password@host`) already was. A new
     address that reads as a host with a port and an `@` in its path is still saved as typed: nothing tells
     its digits from a port, and such a kind may have no password field.
   - A keystore that refuses to store: a form saved with nothing typed took the keystore's guide links into
@@ -331,6 +332,21 @@ What is being worked on, updated as it changes (2026-12-27):
     already.
   - The name a form makes of an address whose password holds an `@`: Android put the end of the password in
     it. The desktop and Samsung read the host after the login is cut.
+  - The next reviews (12-29): on the desktop a channel being opened signs in on the thread of its request,
+    so a Sign Out pressed meanwhile got that session back after its clean-up had run; a session is now kept
+    only for the account as it is when the server answers, and the kept lists go at once, not only when the
+    update in progress ends (a quit before that left them). On Samsung a Save with another address while an
+    update waited sent the name, password and token of the server before to the new address (the address
+    was set before the old server's things were forgotten); a token from Sign in inside the form went with
+    whatever address was typed after it; another API key, PIN or code is another sign-in; the first start's
+    clean-up skipped a playlist with a sign-in whose link has a query and dropped plain guide switches of
+    accounts that never had a login; guide switches were pruned at every start.
+  - When is an account "another one" (what its server gave is forgotten)? Another address, link or user name
+    in every app. Another password, PIN, API key or code too on Samsung and Android, where the kept lists
+    lie in the app's storage as they came, with what the account was signed in with inside their links. Not
+    on the desktop: its kept lists are sealed with a key from the keystore, a server's stream link is asked
+    for when the channel is opened, and a film list of tens of thousands is not read again for a password
+    typed again (pinned by `testAnotherAccount`). A name typed again loses nothing anywhere.
   What stays as it is on the desktop: once the keystore has an address whole, the file has its host alone,
   so an entry lost later takes the port and the path along (the test pins that end); Sign Out keeps the user
   name in the form, which the two other apps forget.

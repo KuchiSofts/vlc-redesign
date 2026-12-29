@@ -162,9 +162,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   typed after the address (`get.php?username=…&password=…`) and digits that may be the start of a password. The
   Sign Out button is also there for an account whose login is only in its address. The Android and the Samsung
   app read an address by the same rule. Signing out while the account was updating left its session in memory:
-  turned on again and updated, it was signed in with no password until the program was closed. A login typed
-  inside the address while the keystore was locked was written to the sources' file; it is refused now, as a
-  password is.
+  turned on again and updated, it was signed in with no password until the program was closed. The same when
+  Sign Out came while a channel was being opened, and the kept lists now go at once, not only when the update
+  in progress has ended (a quit before that left them on the disk). A login typed inside the address while the
+  keystore was locked was written to the sources' file; it is refused now, as one written `user:password@host`
+  already was.
 - **A secret named in the last part of a web address stays out of the window's title** and of a subtitle search
   (`http://host/live/password=…`; #426), as it already did for an RTSP address. A login whose password holds a
   `?` or a `#` with a `=` behind it no longer shows its start there (`http://name:pw?a=b@host` was named

@@ -2652,8 +2652,14 @@ bool Service::mediaBrowserSession(const SourceConfig& cfg, QString* token, QStri
     }
     if (!cfg.id.isEmpty())
     {
+        // (kept for the account as it is now only: a channel being opened
+        // signs in on its request's thread, and a Sign Out or another login
+        // saved while the server answered would get the session back)
         std::lock_guard<std::mutex> guard(m_lock);
-        m_sessions.insert(cfg.id, { *token, *userId });
+        const SourceConfig* now = findSource(cfg.id);
+        if (now && now->server == cfg.server && now->username == cfg.username && now->password == cfg.password
+            && now->key == cfg.key)
+            m_sessions.insert(cfg.id, { *token, *userId });
     }
     return true;
 }
@@ -3600,17 +3606,21 @@ QJsonObject Service::request(const QJsonObject& r)
             m_sessions.remove(id);
             saveConfig();
         }
-        // (its lists too, after a refresh of it in progress: signing in reads
-        // them again. And the session that refresh signed in to meanwhile:
-        // turned on again, the account was signed in with it, no password
-        // asked, until the program was closed)
-        post([this, id]() {
+        // (its lists too. Now: a quit drops the queued job, and the lists
+        // would be shown again at the next start once the account is turned
+        // on. And after a refresh of it in progress, which writes them again
+        // and signs in to a session: turned on again, the account was signed
+        // in with it, no password asked, until the program was closed)
+        const auto forget = [this, id]() {
+            std::lock_guard<std::mutex> libraryGuard(m_libraryLock);
             QDir(sourceDir(id)).removeRecursively();
-            {
-                std::lock_guard<std::mutex> guard(m_lock);
-                m_state.remove(id);
-                m_sessions.remove(id);
-            }
+            std::lock_guard<std::mutex> guard(m_lock);
+            m_state.remove(id);
+            m_sessions.remove(id);
+        };
+        forget();
+        post([this, forget]() {
+            forget();
             loadGuides(false, {});
             rebuild();
             changed("channels");

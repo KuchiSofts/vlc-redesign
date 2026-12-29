@@ -281,6 +281,10 @@ static int vlc_cache_load_plugin_config(vlc_plugin_t *plugin, block_t *file)
 
         if (CONFIG_ITEM(item->i_type))
         {
+            /* (an option is sorted and found by its name: a damaged cache
+             * that gives one none is no cache) */
+            if (unlikely(item->psz_name == NULL))
+                return -1;
             plugin->conf.count++;
             if (item->i_type == CONFIG_ITEM_BOOL)
                 plugin->conf.booleans++;

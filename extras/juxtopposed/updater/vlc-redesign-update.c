@@ -1185,12 +1185,12 @@ static BOOL take_in(const wchar_t *version)
         return FALSE;
     }
     if (!load_list(version))
-        return FALSE;
+        goto refused;
     remove_tree(staged);
     const DWORD attributes = CreateDirectoryW(staged, NULL) ? GetFileAttributesW(staged) : INVALID_FILE_ATTRIBUTES;
     if (attributes == INVALID_FILE_ATTRIBUTES || (attributes & FILE_ATTRIBUTE_REPARSE_POINT)) {
         logf_(L"cannot write in %ls: not applied", staged);
-        return FALSE;
+        goto refused;
     }
     for (int i = 0; i < listed_count; ++i) {
         wchar_t copy[MAX_PATH], placed[MAX_PATH];
@@ -1198,7 +1198,7 @@ static BOOL take_in(const wchar_t *version)
         unsigned long long real = 0;
         HANDLE source = INVALID_HANDLE_VALUE;
         if (!join(copy, staged, listed[i].rel) || !join(placed, app, listed[i].rel))
-            return FALSE;
+            goto refused;
         absent = TRUE;
         if (user_files != INVALID_HANDLE_VALUE)
             source = open_names(user_files, listed[i].rel, FALSE, &real, &absent);
@@ -1208,7 +1208,7 @@ static BOOL take_in(const wchar_t *version)
             if (source == INVALID_HANDLE_VALUE || !sha_of_open(source, real, copy, listed[i].size, digest)
                 || memcmp(digest, listed[i].sha, 32)) {
                 logf_(L"%ls of the update is not the file of the release: not applied", listed[i].rel);
-                return FALSE;
+                goto refused;
             }
             ++taken;
         } else if (!exists(placed)) {
@@ -1216,17 +1216,22 @@ static BOOL take_in(const wchar_t *version)
              * nothing for it) */
             if (_wcsicmp(listed[i].rel, L"plugins\\misc\\libiptv_plugin.dll")) {
                 logf_(L"%ls is missing and the update has none: not applied", listed[i].rel);
-                return FALSE;
+                goto refused;
             }
         } else if (!sha_of_file(placed, NULL, listed[i].size, digest) || memcmp(digest, listed[i].sha, 32)) {
             logf_(L"%ls is not the file of the release and the update has none: not applied", listed[i].rel);
-            return FALSE;
+            goto refused;
         }
     }
     if (user_files != INVALID_HANDLE_VALUE)
         CloseHandle(user_files);
     logf_(L"%d files taken in; the %d others are in place as the release has them", taken, listed_count - taken);
     return TRUE;
+refused:
+    /* (the stage's folder is let go on every way out) */
+    if (user_files != INVALID_HANDLE_VALUE)
+        CloseHandle(user_files);
+    return FALSE;
 }
 
 /* What the user's removed.txt names: never a file of the release, nor the

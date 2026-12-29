@@ -255,7 +255,9 @@ int main(int argc, char** argv)
     filter.languages.clear();
     std::atomic<bool> cancel { true };
     filter.cancel = &cancel;
-    CHECK(!parseXmltv(xml, filter).error.isEmpty() || true);
+    // (the check ended in "|| true" and held nothing: a stopped reading says so and keeps no programme)
+    const Guide stopped = parseXmltv(xml, filter);
+    CHECK(stopped.error == "cancelled" && stopped.programmes.isEmpty());
 
     // Xtream Codes
     using namespace iptv::xtream;

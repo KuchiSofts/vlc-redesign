@@ -728,6 +728,8 @@ preparser_pool_Run(void *data)
         vlc_mutex_lock(&thread->owner->lock);
         thread->process = process;
         if (process == NULL) {
+            msg_Warn(thread->owner->parent,
+                     "cannot start the preparser process again");
             goto end;
         }
         thread->process_running = true;
@@ -969,7 +971,10 @@ preparser_pool_Delete(struct preparser_process_pool *pool)
     vlc_list_foreach(thread, &pool->threads, node) {
         vlc_join(thread->thread, NULL);
         if (thread->process != NULL) {
-            vlc_process_Terminate(thread->process, false);
+            /* Killed here too: a thread that was starting its process while
+             * the loop above ran had none to kill yet, and waiting for such
+             * a process to start and leave by itself delays the exit. */
+            vlc_process_Terminate(thread->process, true);
         }
         vlc_preparser_msg_serdes_Delete(thread->serdes);
         free(thread);

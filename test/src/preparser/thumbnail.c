@@ -315,6 +315,79 @@ static void test_cancel_all_thumbnails( libvlc_instance_t* p_vlc )
     assert( atomic_load( &ctx.ended ) == COUNT );
 }
 
+#if defined(HAVE_VLC_EXTERNAL_PREPARSER)
+static void thumbnailer_callback_any( vlc_preparser_req *req, int status,
+                                      picture_t* p_thumbnail, void *data )
+{
+    (void)req; (void)status; (void)p_thumbnail;
+    vlc_sem_post( data );
+}
+
+/* A request cancelled while the helper process runs it ends as interrupted,
+ * and the pool stops that helper and starts another without its lock. The
+ * next request is submitted while that happens and has to run, and the pool
+ * is deleted while it happens once more. */
+static void test_cancel_running_thumbnail( libvlc_instance_t* p_vlc )
+{
+    const struct vlc_preparser_cfg cfg = {
+        .types = VLC_PREPARSER_TYPE_THUMBNAIL,
+        .max_thumbnailer_threads = 1,
+        .timeout = VLC_TICK_INVALID,
+        .external_process = true,
+    };
+    vlc_preparser_t* p_thumbnailer = vlc_preparser_New(
+                VLC_OBJECT( p_vlc->p_libvlc_int ), &cfg );
+    assert( p_thumbnailer != NULL );
+
+    vlc_sem_t sem;
+    vlc_sem_init( &sem, 0 );
+
+    /* A quick one first: when it has ended, the helper is up */
+    static const struct vlc_thumbnailer_cbs any_cbs = {
+        .on_ended = thumbnailer_callback_any,
+    };
+    input_item_t *p_quick = input_item_New(
+        "mock://video_track_count=1;audio_track_count=0;length=1000000",
+        "mock item" );
+    assert( p_quick != NULL );
+    vlc_preparser_req *req =
+        vlc_preparser_req_NewThumbnail( p_thumbnailer, p_quick, NULL,
+                                        &any_cbs, &sem );
+    assert( req != NULL );
+    assert( vlc_preparser_Submit( p_thumbnailer, req ) == VLC_SUCCESS );
+    vlc_sem_wait( &sem );
+    vlc_preparser_req_Release( req );
+    input_item_Release( p_quick );
+
+    static const struct vlc_thumbnailer_cbs cancel_cbs = {
+        .on_ended = thumbnailer_callback_cancel,
+    };
+    const char* psz_mrl = "mock://video_track_count=0;audio_track_count=1;"
+                          "can_control_pace=false;"
+                          "length=20000000";
+    for( int i = 0; i < 2; i++ )
+    {
+        input_item_t *p_item = input_item_New( psz_mrl, "mock item" );
+        assert( p_item != NULL );
+        req = vlc_preparser_req_NewThumbnail( p_thumbnailer, p_item, NULL,
+                                              &cancel_cbs, &sem );
+        assert( req != NULL );
+        assert( vlc_preparser_Submit( p_thumbnailer, req ) == VLC_SUCCESS );
+
+        /* (the pool's thread has taken it by then) */
+        vlc_tick_wait( vlc_tick_now() + VLC_TICK_FROM_MS( 300 ) );
+        size_t count = vlc_preparser_Cancel( p_thumbnailer, req );
+        assert( count == 1 );
+        vlc_sem_wait( &sem );
+
+        vlc_preparser_req_Release( req );
+        input_item_Release( p_item );
+    }
+
+    vlc_preparser_Delete( p_thumbnailer );
+}
+#endif
+
 int main( void )
 {
     test_init();
@@ -335,6 +408,7 @@ int main( void )
     fprintf(stderr, "Run with external preparser...\n");
     test_thumbnails( vlc, true );
     test_cancel_thumbnail( vlc, true );
+    test_cancel_running_thumbnail( vlc );
 #endif
 
 

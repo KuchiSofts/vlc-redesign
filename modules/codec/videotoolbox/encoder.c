@@ -254,6 +254,9 @@ parse_block:
             header->p_next = block;
             block = block_ChainGather(header);
             assert(block != NULL);
+            /* (it is gone into that block: not used again when the data
+             * comes in more than one piece) */
+            header = NULL;
         }
         vlc_fifo_QueueUnlocked(sys->fifo, block);
     }

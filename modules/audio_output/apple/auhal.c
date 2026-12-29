@@ -1279,7 +1279,10 @@ StartSPDIF(audio_output_t * p_aout, audio_sample_format_t *fmt)
                                       kAudioStreamPropertyPhysicalFormat,
                                       kAudioObjectPropertyScopeGlobal);
                 if (ret != VLC_SUCCESS)
+                {
+                    free(p_format_list);
                     continue;
+                }
 
                 /*
                  * Only the first found format id is accepted. In case of

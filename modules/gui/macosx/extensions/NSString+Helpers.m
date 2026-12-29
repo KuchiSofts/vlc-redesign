@@ -645,6 +645,10 @@ unsigned int VLCModifiersToCocoa(char *theChar)
 {
     unsigned int new = 0;
 
+    /* (a key with no default, or one the user cleared) */
+    if (theChar == NULL)
+        return 0;
+
     if (strstr(theChar, "Command") != NULL)
         new |= NSEventModifierFlagCommand;
     if (strstr(theChar, "Alt") != NULL)

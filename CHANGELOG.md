@@ -42,7 +42,7 @@ files and network answers: updating is recommended.
 - **Jamendo and iCast:** a list that did not load, a shorter one or a station without a logo no longer hides the
   songs and stations after it.
 - **Music › Albums has its number of items, Sort, grid or list switch and search again** (seen on Linux; macOS is
-  built with the same Qt).
+  built with the same Qt). The full pages of Favorites, New Music and Listen Again get them too.
 - A genre's cover no longer closes the app when the library can't list the genre's albums.
 - **macOS:** when there is no memory for a video filter's new pictures, the ones in use stay, and its OpenGL context
   is given back at the end.

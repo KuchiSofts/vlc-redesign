@@ -30,10 +30,8 @@ Widgets.PageExt {
     title: qsTr("Albums")
 
     contentItem: MusicAlbums {
-        // The id makes Qt create the item at once. Without it Qt waits until
-        // the page asks for it, the item reads root.search while it is being
-        // made, and the page keeps the empty item it saw then: no count,
-        // Sort, grid or list switch and search
+        // (the id: without one Qt makes the item late, and the page keeps the
+        // empty item it had first: no count, Sort, view switch and search)
         id: albumsView
 
         focus: true

@@ -291,8 +291,8 @@ void ListCache<T>::moveRange(int first, int last, int to)
     if (unlikely(!m_cachedData))
         return;
 
-    //rows not loaded can't be moved here
-    const size_t loaded = m_cachedData->list.size();
+    //rows not loaded, or past the limit (no view has them), can't be moved here
+    const size_t loaded = std::min<size_t>(m_cachedData->list.size(), m_cachedData->queryCount);
     if (static_cast<size_t>(last) >= loaded || static_cast<size_t>(to) > loaded)
     {
         invalidate();

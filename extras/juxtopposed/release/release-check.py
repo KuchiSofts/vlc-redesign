@@ -201,7 +201,8 @@ r = subprocess.run(['git', '-C', ROOT, 'grep', '-l', 'QML_SINGLETON', '--', 'mod
 both = [path for path in r.stdout.splitlines()
         if any('QML_SINGLETON' in body and 'QML_UNCREATABLE(' in body
                for body in re.split(r'(?m)^(?:class|struct)\s', read(path)))]
-check(r.returncode == 0 and not both, 'QML: no singleton is marked uncreatable',
+# (1: no such class at all)
+check(r.returncode in (0, 1) and not both, 'QML: no singleton is marked uncreatable',
       'drop QML_UNCREATABLE: ' + ', '.join(both[:4]) if both else 'git grep failed: ' + r.stderr.strip()[:120])
 # the README's build badges show the builds of what is on main, its pushes:
 # a run started by hand (a test signing, a release waiting for its approval

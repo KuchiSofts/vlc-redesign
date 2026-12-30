@@ -472,7 +472,7 @@ def cmd_map(args):
         names = ALIASES.get(icon, [icon])
         ranked = candidates(symbols, png, names)
         if not ranked:
-            lossy = [n for n in LOSSY if label(symbols[n]["name"]) in names]
+            lossy = [n for n in LOSSY if n in symbols and label(symbols[n]["name"]) in names]
             why = (f"Figma's SVG export of {', '.join(lossy)} loses its detail (a boolean shape's stroke)"
                    if lossy else "no symbol of 42:356 has this name")
             states[key] = {"node": None, "why": why}
@@ -483,7 +483,7 @@ def cmd_map(args):
         entry = {"node": best[1], "symbol": s["name"], "match": round(best[0], 2)}
         entry.update(measure(s, png, best[2]))
         if entry["shape"] > NO_SYMBOL:
-            lossy = [n for n in LOSSY if label(symbols[n]["name"]) in names]
+            lossy = [n for n in LOSSY if n in symbols and label(symbols[n]["name"]) in names]
             why = (f"Figma's SVG export of {', '.join(sorted(lossy))} loses its detail (a boolean shape's stroke)"
                    if lossy else f"another drawing than the symbols of this name (closest {best[1]}: "
                                  f"shape {entry['shape']:.1f})")
@@ -511,7 +511,7 @@ def cmd_extract(args):
         elif not entry.get("node"):
             continue
         else:
-            size = load_png_size(ICONS / icon / f"{state}.png")
+            size = load_png_size(PNGS / icon / f"{state}.png")
             svg = symbol_svg(symbols[entry["node"]], entry["colours"], size=size,
                              offset=tuple(entry.get("offset", (0, 0))), clean=True)
         (ICONS / icon / f"{state}.svg").write_text(pretty(svg), "utf-8", newline="\n")
@@ -528,7 +528,7 @@ def cmd_compare(args):
     for icon, state, path, twice in png_files():
         key = f"{icon}/{state}"
         entry = data["states"].get(key, {})
-        svg_path = path.with_suffix(".svg")
+        svg_path = ICONS / icon / f"{state}.svg"
         if not svg_path.exists():
             rows.append((key, None, entry.get("why", "no SVG")))
             continue

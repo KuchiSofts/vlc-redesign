@@ -100,6 +100,8 @@ Widgets.PageLoader {
 
                 focus: true
 
+                dateCriteria: "date"
+
                 model: MLRecentVideoModel {
                     ml: MediaLib
 
@@ -154,6 +156,8 @@ Widgets.PageLoader {
                 gridCoverWidth: VLCStyle.dp(200, VLCStyle.scale)
                 gridCoverHeight: VLCStyle.dp(200, VLCStyle.scale)
 
+                dateCriteria: "insertion"
+
                 model: MLMediaModel {
                     favoriteOnly: true
 
@@ -187,6 +191,8 @@ Widgets.PageLoader {
                 id: newVideo
 
                 focus: true
+
+                dateCriteria: "insertion"
 
                 model: MLVideoModel {
                     ml: MediaLib
@@ -245,6 +251,8 @@ Widgets.PageLoader {
 
                 anchors.fill: parent
 
+                dateCriteria: "date"
+
                 model: MLRecentMediaModel {
                     ml: MediaLib
 
@@ -281,6 +289,8 @@ Widgets.PageLoader {
                 gridCoverWidth: VLCStyle.dp(200, VLCStyle.scale)
                 gridCoverHeight: VLCStyle.dp(200, VLCStyle.scale)
 
+                dateCriteria: "date"
+
                 model: MLRecentAudioModel {
                     ml: MediaLib
 
@@ -316,6 +326,8 @@ Widgets.PageLoader {
                 compactMargins: true
                 gridCoverWidth: VLCStyle.dp(200, VLCStyle.scale)
                 gridCoverHeight: VLCStyle.dp(200, VLCStyle.scale)
+
+                dateCriteria: "insertion"
 
                 model: MLAudioModel {
                     ml: MediaLib

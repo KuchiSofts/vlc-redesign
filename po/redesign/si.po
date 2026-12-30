@@ -6867,10 +6867,6 @@ msgstr "ප්‍රතිස්ථාපනය කරන්න"
 msgid "Maximize"
 msgstr "උපරිම කරන්න"
 
-#: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
-msgid "Exit Fullscreen"
-msgstr "පුන් තිරයෙන් ඉවත් වන්න"
-
 #: modules/gui/qt/widgets/qml/EmptyLabel.qml:55
 msgid "Empty view"
 msgstr "හිස් දසුන"
@@ -8396,10 +8392,6 @@ msgstr "VLC සැකසුම්"
 msgid "A-B Loop"
 msgstr "A-B ලූපය"
 
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:47
-msgid "Next Frame"
-msgstr "ඊළඟ රාමුව"
-
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:48
 msgid "Previous Frame"
 msgstr "පෙර රාමුව"
@@ -8811,6 +8803,18 @@ msgstr "මාතෘකාව Z-A"
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:81
 msgid "Newest First"
 msgstr "නවතම ඒවා මුලින්"
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Largest First"
+msgstr "විශාලතම ඒවා මුලින්"
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Smallest First"
+msgstr "කුඩාම ඒවා මුලින්"
+
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:132
+msgid "Created"
+msgstr "සෑදූ දිනය"
 
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1004
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:80
@@ -9236,10 +9240,6 @@ msgstr "රාමු අනුපාතය ලබා ගත නොහැක"
 #: modules/gui/qt/player/qml/controlbarcontrols/HDRButton.qml:10
 msgid "HDR output"
 msgstr "HDR ප්‍රතිදානය"
-
-#: modules/gui/qt/player/qml/controlbarcontrols/LoopButton.qml:29
-msgid "Repeat one"
-msgstr "එකක් පුනරාවර්තනය කරන්න"
 
 #: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:36
 msgid "change playback speed"

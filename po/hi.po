@@ -29880,10 +29880,6 @@ msgstr "VLC सेटिंग्स"
 msgid "A-B Loop"
 msgstr "A-B लूप"
 
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:47
-msgid "Next Frame"
-msgstr "अगला फ़्रेम"
-
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:48
 msgid "Previous Frame"
 msgstr "पिछला फ़्रेम"
@@ -30383,6 +30379,18 @@ msgstr "शीर्षक Z-A"
 msgid "Newest First"
 msgstr "नवीनतम पहले"
 
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Largest First"
+msgstr "सबसे बड़े पहले"
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Smallest First"
+msgstr "सबसे छोटे पहले"
+
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:132
+msgid "Created"
+msgstr "बनाया गया"
+
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1004
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:80
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:81
@@ -30832,17 +30840,9 @@ msgstr "फ़ोल्डर का नाम उपलब्ध नहीं"
 msgid "Frame rate unavailable"
 msgstr "फ़्रेम दर उपलब्ध नहीं"
 
-#: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
-msgid "Exit Fullscreen"
-msgstr "पूर्ण स्क्रीन से बाहर निकलें"
-
 #: modules/gui/qt/player/qml/controlbarcontrols/HDRButton.qml:10
 msgid "HDR output"
 msgstr "HDR आउटपुट"
-
-#: modules/gui/qt/player/qml/controlbarcontrols/LoopButton.qml:29
-msgid "Repeat one"
-msgstr "एक दोहराएँ"
 
 #: modules/gui/qt/player/qml/controlbarcontrols/NavigationBoxButton.qml:31
 msgid "Navigation Buttons"

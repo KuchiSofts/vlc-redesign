@@ -30583,10 +30583,6 @@ msgstr "Pengaturan VLC"
 msgid "A-B Loop"
 msgstr "Ulang A-B"
 
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:47
-msgid "Next Frame"
-msgstr "Bingkai Berikutnya"
-
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:48
 msgid "Previous Frame"
 msgstr "Bingkai Sebelumnya"
@@ -31088,6 +31084,18 @@ msgstr "Judul Z-A"
 msgid "Newest First"
 msgstr "Terbaru Dulu"
 
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Largest First"
+msgstr "Terbesar Dulu"
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Smallest First"
+msgstr "Terkecil Dulu"
+
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:132
+msgid "Created"
+msgstr "Dibuat"
+
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1004
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:80
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:81
@@ -31536,17 +31544,9 @@ msgstr "Nama folder tidak tersedia"
 msgid "Frame rate unavailable"
 msgstr "Laju bingkai tidak tersedia"
 
-#: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
-msgid "Exit Fullscreen"
-msgstr "Keluar dari Layar Penuh"
-
 #: modules/gui/qt/player/qml/controlbarcontrols/HDRButton.qml:10
 msgid "HDR output"
 msgstr "Output HDR"
-
-#: modules/gui/qt/player/qml/controlbarcontrols/LoopButton.qml:29
-msgid "Repeat one"
-msgstr "Ulangi satu"
 
 #: modules/gui/qt/player/qml/controlbarcontrols/NavigationBoxButton.qml:31
 msgid "Navigation Buttons"

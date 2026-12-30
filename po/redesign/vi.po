@@ -6936,10 +6936,6 @@ msgstr "Khôi phục"
 msgid "Maximize"
 msgstr "Phóng to"
 
-#: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
-msgid "Exit Fullscreen"
-msgstr "Thoát toàn màn hình"
-
 #: modules/gui/qt/widgets/qml/EmptyLabel.qml:55
 msgid "Empty view"
 msgstr "Chế độ xem trống"
@@ -8469,10 +8465,6 @@ msgstr "Thiết lập VLC"
 msgid "A-B Loop"
 msgstr "Lặp A-B"
 
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:47
-msgid "Next Frame"
-msgstr "Khung hình tiếp theo"
-
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:48
 msgid "Previous Frame"
 msgstr "Khung hình trước"
@@ -8886,6 +8878,18 @@ msgstr "Tiêu đề Z-A"
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:81
 msgid "Newest First"
 msgstr "Mới nhất trước"
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Largest First"
+msgstr "Lớn nhất trước"
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Smallest First"
+msgstr "Nhỏ nhất trước"
+
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:132
+msgid "Created"
+msgstr "Ngày tạo"
 
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1004
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:80
@@ -9313,10 +9317,6 @@ msgstr "Không có thông tin tốc độ khung hình"
 #: modules/gui/qt/player/qml/controlbarcontrols/HDRButton.qml:10
 msgid "HDR output"
 msgstr "Đầu ra HDR"
-
-#: modules/gui/qt/player/qml/controlbarcontrols/LoopButton.qml:29
-msgid "Repeat one"
-msgstr "Lặp lại một mục"
 
 #: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:36
 msgid "change playback speed"

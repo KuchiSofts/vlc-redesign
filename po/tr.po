@@ -30970,10 +30970,6 @@ msgstr "VLC Ayarları"
 msgid "A-B Loop"
 msgstr "A-B Çevrimi"
 
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:47
-msgid "Next Frame"
-msgstr "Sonraki Kare"
-
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:48
 msgid "Previous Frame"
 msgstr "Önceki Kare"
@@ -31477,6 +31473,18 @@ msgstr "Başlık Z-A"
 msgid "Newest First"
 msgstr "Önce En Yeni"
 
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Largest First"
+msgstr "Önce En Büyük"
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Smallest First"
+msgstr "Önce En Küçük"
+
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:132
+msgid "Created"
+msgstr "Oluşturulma"
+
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1004
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:80
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:81
@@ -31928,17 +31936,9 @@ msgstr "Klasör adı bilgisi yok"
 msgid "Frame rate unavailable"
 msgstr "Kare hızı bilgisi yok"
 
-#: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
-msgid "Exit Fullscreen"
-msgstr "Tam Ekrandan Çık"
-
 #: modules/gui/qt/player/qml/controlbarcontrols/HDRButton.qml:10
 msgid "HDR output"
 msgstr "HDR çıkışı"
-
-#: modules/gui/qt/player/qml/controlbarcontrols/LoopButton.qml:29
-msgid "Repeat one"
-msgstr "Biri yinelensin"
 
 #: modules/gui/qt/player/qml/controlbarcontrols/NavigationBoxButton.qml:31
 msgid "Navigation Buttons"

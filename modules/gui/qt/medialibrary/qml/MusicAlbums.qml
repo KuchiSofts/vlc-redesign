@@ -57,6 +57,7 @@ MainViewLoader {
         { text: qsTr("Duration"),    criteria: "duration" },
         { text: qsTr("Date"),        criteria: "release_year" },
         { text: qsTr("Artist"),      criteria: "main_artist" },
+        { text: qsTr("Added"),       criteria: "insertion" },
     ]
 
     grid: gridComponent

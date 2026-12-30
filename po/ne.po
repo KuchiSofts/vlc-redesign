@@ -30122,10 +30122,6 @@ msgstr "VLC सेटिङहरू"
 msgid "A-B Loop"
 msgstr "A-B लुप"
 
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:47
-msgid "Next Frame"
-msgstr "अर्को फ्रेम"
-
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:48
 msgid "Previous Frame"
 msgstr "अघिल्लो फ्रेम"
@@ -30625,6 +30621,18 @@ msgstr "शीर्षक Z-A"
 msgid "Newest First"
 msgstr "नयाँ पहिले"
 
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Largest First"
+msgstr "ठूलो पहिले"
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Smallest First"
+msgstr "सानो पहिले"
+
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:132
+msgid "Created"
+msgstr "सिर्जना गरिएको"
+
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1004
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:80
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:81
@@ -31074,17 +31082,9 @@ msgstr "फोल्डरको नाम उपलब्ध छैन"
 msgid "Frame rate unavailable"
 msgstr "फ्रेम दर उपलब्ध छैन"
 
-#: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
-msgid "Exit Fullscreen"
-msgstr "पूरापर्दाबाट निस्कनुहोस्"
-
 #: modules/gui/qt/player/qml/controlbarcontrols/HDRButton.qml:10
 msgid "HDR output"
 msgstr "HDR आउटपुट"
-
-#: modules/gui/qt/player/qml/controlbarcontrols/LoopButton.qml:29
-msgid "Repeat one"
-msgstr "एउटा दोहोर्याउनुहोस्"
 
 #: modules/gui/qt/player/qml/controlbarcontrols/NavigationBoxButton.qml:31
 msgid "Navigation Buttons"

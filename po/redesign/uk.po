@@ -6991,10 +6991,6 @@ msgstr "Відновити"
 msgid "Maximize"
 msgstr "Розгорнути"
 
-#: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
-msgid "Exit Fullscreen"
-msgstr "Вийти з повноекранного режиму"
-
 #: modules/gui/qt/widgets/qml/EmptyLabel.qml:55
 msgid "Empty view"
 msgstr "Порожній вигляд"
@@ -8539,10 +8535,6 @@ msgstr "Параметри VLC"
 msgid "A-B Loop"
 msgstr "Цикл A-B"
 
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:47
-msgid "Next Frame"
-msgstr "Наступний кадр"
-
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:48
 msgid "Previous Frame"
 msgstr "Попередній кадр"
@@ -8957,6 +8949,18 @@ msgstr "Назва Я-А"
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:81
 msgid "Newest First"
 msgstr "Спершу новіші"
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Largest First"
+msgstr "Спершу більші"
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Smallest First"
+msgstr "Спершу менші"
+
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:132
+msgid "Created"
+msgstr "Створено"
 
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1004
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:80
@@ -9385,10 +9389,6 @@ msgstr "Частота кадрів недоступна"
 #: modules/gui/qt/player/qml/controlbarcontrols/HDRButton.qml:10
 msgid "HDR output"
 msgstr "Виведення HDR"
-
-#: modules/gui/qt/player/qml/controlbarcontrols/LoopButton.qml:29
-msgid "Repeat one"
-msgstr "Повторювати один"
 
 #: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:36
 msgid "change playback speed"

@@ -125,6 +125,7 @@ private:
         // a song, by its suffix: played, it is not a media watched
         bool isAudio = false;
         qint64 modified;
+        qint64 created = 0; // 0: the disk does not say
         qint64 size = 0;
         double progress = 0.;
         unsigned playCount = 0;

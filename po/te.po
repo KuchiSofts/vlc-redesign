@@ -29802,10 +29802,6 @@ msgstr "VLC అమరికలు"
 msgid "A-B Loop"
 msgstr "A-B ఆవృతం"
 
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:47
-msgid "Next Frame"
-msgstr "తదుపరి ఫ్రేమ్"
-
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:48
 msgid "Previous Frame"
 msgstr "మునుపటి ఫ్రేమ్"
@@ -30306,6 +30302,18 @@ msgstr "శీర్షిక Z-A"
 msgid "Newest First"
 msgstr "కొత్తవి ముందుగా"
 
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Largest First"
+msgstr "పెద్దవి ముందుగా"
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Smallest First"
+msgstr "చిన్నవి ముందుగా"
+
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:132
+msgid "Created"
+msgstr "సృష్టించినది"
+
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1004
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:80
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:81
@@ -30755,17 +30763,9 @@ msgstr "సంచయం పేరు అందుబాటులో లేదు
 msgid "Frame rate unavailable"
 msgstr "ఫ్రేమ్ రేటు అందుబాటులో లేదు"
 
-#: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
-msgid "Exit Fullscreen"
-msgstr "పూర్తితెర నుండి నిష్క్రమించు"
-
 #: modules/gui/qt/player/qml/controlbarcontrols/HDRButton.qml:10
 msgid "HDR output"
 msgstr "HDR అవుట్‌పుట్"
-
-#: modules/gui/qt/player/qml/controlbarcontrols/LoopButton.qml:29
-msgid "Repeat one"
-msgstr "ఒకదాన్ని పునరావృతం చేయి"
 
 #: modules/gui/qt/player/qml/controlbarcontrols/NavigationBoxButton.qml:31
 msgid "Navigation Buttons"

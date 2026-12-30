@@ -97,6 +97,11 @@ T.ToolBar {
         "unwatched": [qsTr("Unwatched First"), qsTr("Watched First")],
         "insertion": [qsTr("Oldest First"), qsTr("Newest First")],
         "date": [qsTr("Oldest First"), qsTr("Newest First")],
+        "modified": [qsTr("Oldest First"), qsTr("Newest First")],
+        "created": [qsTr("Oldest First"), qsTr("Newest First")],
+        "release_year": [qsTr("Oldest First"), qsTr("Newest First")],
+        "size": [qsTr("Smallest First"), qsTr("Largest First")],
+        "file_size": [qsTr("Smallest First"), qsTr("Largest First")],
         "title": [qsTr("Title A-Z"), qsTr("Title Z-A")],
         "name": [qsTr("Title A-Z"), qsTr("Title Z-A")],
         "main_artist": [qsTr("Artist A-Z"), qsTr("Artist Z-A")],
@@ -107,24 +112,34 @@ T.ToolBar {
         "url": [qsTr("URI Ascending"), qsTr("URI Descending")],
         "disc_number": [qsTr("Disc Number Ascending"), qsTr("Disc Number Descending")]
     })
-    // "Newest First" before "Oldest First", as the design lists them
+    // The dates: "Newest First" before "Oldest First", as the design lists
+    // them, with the name of the date when the page gives one (a page has
+    // several: "Modified: Newest First")
+    readonly property var _dateCriteria: ["insertion", "date", "modified", "created", "release_year"]
     readonly property var _sortOptions: {
         const options = []
         const model = root.sort.model ?? []
         for (let i = 0; i < model.length; ++i) {
             const entry = model[i]
             const names = root._sortNames[entry.criteria]
-            const newestFirst = entry.criteria === "insertion" || entry.criteria === "date"
-            const orders = newestFirst ? [Qt.DescendingOrder, Qt.AscendingOrder]
+            const isDate = root._dateCriteria.includes(entry.criteria)
+            const orders = isDate ? [Qt.DescendingOrder, Qt.AscendingOrder]
                                        : [Qt.AscendingOrder, Qt.DescendingOrder]
             for (const order of orders) {
-                const text = names ? names[order === Qt.AscendingOrder ? 0 : 1]
+                const text = names ? (isDate && entry.text ? entry.text + ": " : "")
+                                     + names[order === Qt.AscendingOrder ? 0 : 1]
                                    : entry.text + (order === Qt.AscendingOrder ? " \u2191" : " \u2193")
                 options.push({ text: text, criteria: entry.criteria, order: order })
             }
         }
         return options
     }
+
+    // The criteria the page is sorted by: its default one (the first) without
+    // one, or with one it does not have (the size, then the videos by folder)
+    readonly property string _shownCriteria:
+        root._sortOptions.some(o => o.criteria === root.sort.criteria) ? root.sort.criteria
+                                                                       : root._sortOptions[0]?.criteria ?? ""
 
     // Figma "Sorting Options": 265 wide, padding 4, radius 10, #191919 95 %,
     // shadow 0 8 blur 15 #000000 46 %
@@ -138,11 +153,9 @@ T.ToolBar {
             delegate: Widgets.RedesignOptionItem {
                 required property var modelData
                 text: modelData.text
-                // no criteria: the page sorts by its default one (the first),
-                // still in the order kept (a page kept in descending order
-                // shows "Title Z-A")
-                checked: (root.sort.criteria === "" ? root._sortOptions[0]?.criteria ?? ""
-                                                     : root.sort.criteria) === modelData.criteria
+                // (in the order kept: a page kept in descending order shows
+                // "Title Z-A")
+                checked: root._shownCriteria === modelData.criteria
                          && root.sort.order === modelData.order
                 required property int index
                 onTriggered: {

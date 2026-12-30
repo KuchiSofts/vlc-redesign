@@ -10,21 +10,21 @@ Status: ✅ done · 🟡 waiting for the reporter · 🔨 in progress · 📋 to
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-30, 0.9.21 published, an update release of the desktop apps: sound and picture together from the start in MP4 files (discussion #413) and with an external sound file, and more checks against broken files and network answers; Android and the Samsung TV app stay at 0.9.20; 0.9.20 published, a full release with Android and the Samsung TV app: updates inside the app, Picture in Picture above other apps, casting to DLNA TVs from Android, more of the icon in the theme editor; 0.9.19 published, a full release with Android and the Samsung TV app: updates keep the settings and the folder, an icon of your own, many fixes; 0.9.18 published, an update release of the desktop apps: the color of the logo in a theme, on Windows also in the shortcuts and the icons of media files (#397), and a switch for the classic menu bar (#399); Android and the Samsung TV app stay at 0.9.17; 0.9.17 published, a full release: Radio, a page of its own in every app; 0.9.16 published, a full release with Android and the Samsung TV app: logins and tokens stay in the app; the Rust readers in every desktop package (Windows x64 and ARM64, macOS, Linux); VideoLAN's work up to 2026-12-22; 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-30, 0.9.22 published, a full release with Android and the Samsung TV app: more ways to sort in every app; 0.9.21 published, an update release of the desktop apps: sound and picture together from the start in MP4 files (discussion #413) and with an external sound file, and more checks against broken files and network answers; Android and the Samsung TV app stay at 0.9.20; 0.9.20 published, a full release with Android and the Samsung TV app: updates inside the app, Picture in Picture above other apps, casting to DLNA TVs from Android, more of the icon in the theme editor; 0.9.19 published, a full release with Android and the Samsung TV app: updates keep the settings and the folder, an icon of your own, many fixes; 0.9.18 published, an update release of the desktop apps: the color of the logo in a theme, on Windows also in the shortcuts and the icons of media files (#397), and a switch for the classic menu bar (#399); Android and the Samsung TV app stay at 0.9.17; 0.9.17 published, a full release: Radio, a page of its own in every app; 0.9.16 published, a full release with Android and the Samsung TV app: logins and tokens stay in the app; the Rust readers in every desktop package (Windows x64 and ARM64, macOS, Linux); VideoLAN's work up to 2026-12-22; 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
-| **Windows x64** | ✅ released 0.9.21 | ██████████ 100 % | — fixes as the issues bring them |
-| **Windows on ARM64** | ✅ released 0.9.21 | ██████████ 100 % | a run by hand on a real ARM64 PC |
-| **Linux** (x86_64, ARM64) | ✅ released 0.9.21 | ██████████ 100 % | the Flatpak on Flathub |
-| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.21 | ██████████ 100 % | tests on a Mac by hand |
-| **Android** (phones) | ✅ released 0.9.20 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
-| **Android** (tablets) | ✅ released 0.9.20 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
-| **Android TV** | ✅ released 0.9.20 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
-| **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.20 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
+| **Windows x64** | ✅ released 0.9.22 | ██████████ 100 % | — fixes as the issues bring them |
+| **Windows on ARM64** | ✅ released 0.9.22 | ██████████ 100 % | a run by hand on a real ARM64 PC |
+| **Linux** (x86_64, ARM64) | ✅ released 0.9.22 | ██████████ 100 % | the Flatpak on Flathub |
+| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.22 | ██████████ 100 % | tests on a Mac by hand |
+| **Android** (phones) | ✅ released 0.9.22 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
+| **Android** (tablets) | ✅ released 0.9.22 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
+| **Android TV** | ✅ released 0.9.22 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
+| **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.22 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
 | **iPhone, iPad** | 💡 later | ░░░░░░░░░░ 0 % | after Android |
 
-## Next: 0.9.22 and after
+## Next: 0.9.23 and after
 
 - ✅ Updates inside the app (0.9.20): a small update downloads by itself with its progress on the card, a copy in
   Program Files takes small updates with one question from Windows and no installer, an update through the
@@ -39,8 +39,8 @@ Updated as the work moves (last: 2026-12-30, 0.9.21 published, an update release
 - ✅ The color of the logo on every logo: the small icon on a video's thumbnail in Explorer, the Welcome and
   About windows, Media information and the video window of its own (#397)
 - ✅ A crash while closing after the Videos page was open, found in a crash report from a Mac (#364)
-- 🟡 macOS: casting from Playback › Renderer in the menu bar, as from the menu on the video (#364: the bar's list took no
-  click and the app stopped answering; three changes made, waiting for its reporter's Mac)
+- ✅ macOS: casting from Playback › Renderer in the menu bar, as from the menu on the video (#364: fixed in 0.9.20, its
+  reporter confirmed it on 2026-12-30)
 - ✅ VLC's core read line by line (2026-12-28): the log leaves logins out in every system language (Linux, a
   Turkish or Azerbaijani system kept some), a text with a time format that gives nothing no longer stops VLC,
   a cookie with an empty path, the display's color profile on Windows, and small fixes beside them

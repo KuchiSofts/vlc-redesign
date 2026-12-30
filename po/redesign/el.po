@@ -7088,10 +7088,6 @@ msgstr "Επαναφορά"
 msgid "Maximize"
 msgstr "Μεγιστοποίηση"
 
-#: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
-msgid "Exit Fullscreen"
-msgstr "Έξοδος από πλήρη οθόνη"
-
 #: modules/gui/qt/widgets/qml/EmptyLabel.qml:55
 msgid "Empty view"
 msgstr "Κενή προβολή"
@@ -8655,10 +8651,6 @@ msgstr "Ρυθμίσεις VLC"
 msgid "A-B Loop"
 msgstr "Βρόχος A-B"
 
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:47
-msgid "Next Frame"
-msgstr "Επόμενο καρέ"
-
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:48
 msgid "Previous Frame"
 msgstr "Προηγούμενο καρέ"
@@ -9074,6 +9066,18 @@ msgstr "Τίτλος Ω-Α"
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:81
 msgid "Newest First"
 msgstr "Πρώτα τα νεότερα"
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Largest First"
+msgstr "Πρώτα τα μεγαλύτερα"
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Smallest First"
+msgstr "Πρώτα τα μικρότερα"
+
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:132
+msgid "Created"
+msgstr "Δημιουργία"
 
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1004
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:80
@@ -9505,10 +9509,6 @@ msgstr "Ο ρυθμός καρέ δεν είναι διαθέσιμος"
 #: modules/gui/qt/player/qml/controlbarcontrols/HDRButton.qml:10
 msgid "HDR output"
 msgstr "Έξοδος HDR"
-
-#: modules/gui/qt/player/qml/controlbarcontrols/LoopButton.qml:29
-msgid "Repeat one"
-msgstr "Επανάληψη ενός"
 
 #: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:36
 msgid "change playback speed"

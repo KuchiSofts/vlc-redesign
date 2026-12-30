@@ -243,6 +243,12 @@ void LocalFolderModel::startListing()
     });
 }
 
+static qint64 createdOf(const QFileInfo& info)
+{
+    const QDateTime created = info.birthTime();
+    return created.isValid() ? created.toMSecsSinceEpoch() : 0;
+}
+
 QVector<LocalFolderModel::Entry> LocalFolderModel::listFolder(const QString& path)
 {
     QVector<Entry> entries;
@@ -263,6 +269,7 @@ QVector<LocalFolderModel::Entry> LocalFolderModel::listFolder(const QString& pat
         entry.isFolder = isFolder;
         entry.isAudio = !isFolder && audioSuffixes().contains(info.suffix().toLower());
         entry.modified = info.lastModified().toMSecsSinceEpoch();
+        entry.created = createdOf(info);
         entry.size = info.size();
         entries.push_back(std::move(entry));
     }
@@ -290,6 +297,7 @@ QVector<LocalFolderModel::Entry> LocalFolderModel::listRoots(const QStringList& 
         entry.url = coreUrl(filePath, mrl);
         entry.isFolder = true;
         entry.modified = info.lastModified().toMSecsSinceEpoch();
+        entry.created = createdOf(info);
         entries.push_back(std::move(entry));
     }
     return entries;

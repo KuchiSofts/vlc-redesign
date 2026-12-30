@@ -53,21 +53,25 @@ FocusScope {
 
     readonly property MLBaseModel _effectiveModel: MainCtx.gridView ? albumModel : trackModel
 
-    on_EffectiveModelChanged: root._effectiveModel.sortCriteria = root.sort.criteria
+    on_EffectiveModelChanged: root._applySortCriteria()
+
+    function _applySortCriteria() {
+        root._effectiveModel.sortCriteria = root.sort.criteria
+    }
 
     Connections {
         target: root.sort
 
         function onOrderChanged() {
-            root._effectiveModel.sortOrder = root.sort.order
+            // both: a write ends the binding of the model, and the other view would keep its old order
+            albumModel.sortOrder = root.sort.order
+            trackModel.sortOrder = root.sort.order
         }
 
         function onCriteriaChanged() {
             // FIXME: Criteria is set to empty for a brief period during initialization,
             //        call later prevents setting the criteria empty.
-            Qt.callLater(() => {
-                root._effectiveModel.sortCriteria = root.sort.criteria
-            })
+            Qt.callLater(root._applySortCriteria)
         }
     }
 

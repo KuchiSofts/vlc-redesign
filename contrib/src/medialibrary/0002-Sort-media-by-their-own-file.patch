@@ -1,0 +1,420 @@
+From: KuchiSofts <32385966+KuchiSofts@users.noreply.github.com>
+Subject: [PATCH] Sort media by their own file, and a genre's albums by date
+
+A media with a subtitle file or a sound track beside it has more than one
+file. By size or by modification date it was listed once for each of them,
+and as many media fell off the end of the list. Only the main file counts.
+
+The albums of a genre by insertion date or by play count made a request
+with two GROUP BY, which SQLite refuses with an exception.
+
+A media's track number was no order at all: it fell back to the title.
+The tracks of a genre knew four orders only, and fell back to their own.
+
+Groups had no order by size, and their date was the one of the group's row.
+Both come from the files of their media now.
+
+---
+ src/Album.cpp                     | 10 ++++--
+ src/Media.cpp                     | 49 ++++++++++------------------
+ src/MediaGroup.cpp                | 16 +++++++++-
+ test/unittest/GenreTests.cpp      | 50 +++++++++++++++++++++++++++++
+ test/unittest/MediaGroupTests.cpp | 67 +++++++++++++++++++++++----------------
+ test/unittest/MediaTests.cpp      | 25 +++++++++++++++
+ test/unittest/meson.build         |  5 ++-
+ 7 files changed, 159 insertions(+), 63 deletions(-)
+
+diff --git a/src/Album.cpp b/src/Album.cpp
+index d593fa9..9683d52 100644
+--- a/src/Album.cpp
++++ b/src/Album.cpp
+@@ -1049,7 +1049,10 @@ Query<IAlbum> Album::fromGenre( MediaLibraryPtr ml, int64_t genreId,
+     if ( cond.empty() == false )
+         req += " AND" + cond;
+ 
+-    std::string groupAndOrderBy = "GROUP BY m.album_id" + orderBy( params );
++    auto groupAndOrderBy = orderBy( params );
++    /* Some orders come with their own GROUP BY, and there can only be one */
++    if ( groupAndOrderBy.find( "GROUP BY" ) == std::string::npos )
++        groupAndOrderBy = "GROUP BY m.album_id" + groupAndOrderBy;
+     return make_query<Album, IAlbum>( ml, "alb.*", std::move( req ),
+                                       std::move( groupAndOrderBy ), genreId ).build();
+ }
+@@ -1069,7 +1072,10 @@ Query<IAlbum> Album::searchFromGenre( MediaLibraryPtr ml, const std::string& pat
+     if ( cond.empty() == false )
+         req += " AND" + cond;
+ 
+-    std::string groupAndOrderBy = "GROUP BY m.album_id" + orderBy( params );
++    auto groupAndOrderBy = orderBy( params );
++    /* Some orders come with their own GROUP BY, and there can only be one */
++    if ( groupAndOrderBy.find( "GROUP BY" ) == std::string::npos )
++        groupAndOrderBy = "GROUP BY m.album_id" + groupAndOrderBy;
+     return make_query<Album, IAlbum>( ml, "alb.*", std::move( req ),
+                                       std::move( groupAndOrderBy ),
+                                       sqlite::Tools::sanitizePattern( pattern ),
+diff --git a/src/Media.cpp b/src/Media.cpp
+index 156ebaf..38ba8c3 100644
+--- a/src/Media.cpp
++++ b/src/Media.cpp
+@@ -951,6 +951,7 @@ Query<IMedia> Media::fromAlbum( MediaLibraryPtr ml, int64_t albumId, const Query
+ 
+     std::string sort;
+     if ( params == nullptr || params->sort == SortingCriteria::Default ||
++         params->sort == SortingCriteria::TrackNumber ||
+          params->sort == SortingCriteria::TrackId )
+     {
+         const bool desc = params != nullptr ? params->desc : false;
+@@ -1483,7 +1484,11 @@ std::string Media::addRequestJoin( SortingCriteria sort )
+         req += " LEFT JOIN " + Artist::Table::Name + " art ON m.artist_id = art.id_artist ";
+     }
+     if ( file == true )
+-        req += " LEFT JOIN " + File::Table::Name + " f ON m.id_media = f.media_id ";
++        /* Only the file which is the media itself: its subtitles and sound
++         * tracks would each list it once more, at their own size and date */
++        req += " LEFT JOIN " + File::Table::Name + " f ON m.id_media = f.media_id"
++               " AND f.type IN (" + utils::enum_to_string( IFile::Type::Main ) +
++               ", " + utils::enum_to_string( IFile::Type::Disc ) + ") ";
+     if ( metadata == true )
+     {
+         req += " LEFT JOIN " + Metadata::Table::Name + " md ON m.id_media = md.id_media"
+@@ -1548,6 +1553,9 @@ std::string Media::sortRequest( SortingCriteria sort, bool desc )
+             req += "alb.title COLLATE UTF8_NATURAL, m.track_number, m.disc_number";
+         descAdded = true;
+         break;
++    case SortingCriteria::TrackNumber:
++        req += "m.track_number";
++        break;
+     case SortingCriteria::TrackNumberAlbumReleaseYear:
+         if ( desc == true )
+             req += "alb.release_year DESC, m.track_number, m.disc_number";
+@@ -3163,7 +3171,7 @@ Query<IMedia> Media::tracksFromGenre( MediaLibraryPtr ml, int64_t genreId,
+                                       const QueryParameters* params,
+                                       bool forcePublic )
+ {
+-    std::string req = "FROM " + Table::Name + " m"
++    std::string req = "FROM " + Table::Name + " m" + addRequestJoin( params ) +
+             " WHERE m.genre_id = ?1 AND m.is_present = 1";
+     if ( included == IGenre::TracksIncluded::WithThumbnailOnly )
+     {
+@@ -3173,36 +3181,13 @@ Query<IMedia> Media::tracksFromGenre( MediaLibraryPtr ml, int64_t genreId,
+ 
+     req += addRequestConditions( params, forcePublic );
+ 
+-    std::string orderBy = "ORDER BY ";
+-    auto sort = params != nullptr ? params->sort : SortingCriteria::Default;
+-    auto desc = params != nullptr ? params->desc : false;
+-    switch ( sort )
+-    {
+-    case SortingCriteria::Duration:
+-        orderBy += "m.duration";
+-        break;
+-    case SortingCriteria::InsertionDate:
+-        orderBy += "m.insertion_date";
+-        break;
+-    case SortingCriteria::ReleaseDate:
+-        orderBy += "m.release_date";
+-        break;
+-    case SortingCriteria::Alpha:
+-        orderBy += "m.title COLLATE UTF8_NATURAL";
+-        break;
+-    default:
+-        LOG_WARN( "Unsupported sorting criteria, falling back to SortingCriteria::Default" );
+-        /* fall-through */
+-    case SortingCriteria::Default:
+-        if ( desc == true )
+-            orderBy += "m.artist_id DESC, m.album_id DESC, m.disc_number DESC, m.track_number DESC, m.filename";
+-        else
+-            orderBy += "m.artist_id, m.album_id, m.disc_number, m.track_number, m.filename";
+-        break;
+-    }
+-
+-    if ( desc == true )
+-        orderBy += " DESC";
++    std::string orderBy;
++    if ( params != nullptr && params->sort != SortingCriteria::Default )
++        orderBy = sortRequest( params );
++    else if ( params != nullptr && params->desc == true )
++        orderBy = "ORDER BY m.artist_id DESC, m.album_id DESC, m.disc_number DESC, m.track_number DESC, m.filename DESC";
++    else
++        orderBy = "ORDER BY m.artist_id, m.album_id, m.disc_number, m.track_number, m.filename";
+     if ( included == IGenre::TracksIncluded::WithThumbnailOnly )
+         return make_query<Media, IMedia>( ml, "m.*", std::move( req ),
+                                           std::move( orderBy ), genreId,
+diff --git a/src/MediaGroup.cpp b/src/MediaGroup.cpp
+index 2126a96..10b84db 100644
+--- a/src/MediaGroup.cpp
++++ b/src/MediaGroup.cpp
+@@ -25,6 +25,7 @@
+ #endif
+ 
+ #include "MediaGroup.h"
++#include "File.h"
+ #include "Media.h"
+ #include "database/SqliteQuery.h"
+ #include "medialibrary/IMediaLibrary.h"
+@@ -1714,6 +1715,15 @@ std::string MediaGroup::commonPattern( const std::string& groupName,
+ 
+ std::string MediaGroup::orderBy(const QueryParameters* params)
+ {
++    const auto includeMissing = params != nullptr && params->includeMissing;
++    auto filesValue = [includeMissing]( const char* value ) {
++        return std::string{ "(SELECT " } + value + " FROM " + File::Table::Name + " f"
++               " INNER JOIN " + Media::Table::Name + " m ON f.media_id = m.id_media"
++               " WHERE m.group_id = mg.id_group AND f.type IN (" +
++               utils::enum_to_string( IFile::Type::Main ) + ", " +
++               utils::enum_to_string( IFile::Type::Disc ) + ")" +
++               ( includeMissing ? ")" : " AND m.is_present != 0)" );
++    };
+     std::string req = "ORDER BY ";
+     auto sort = params != nullptr ? params->sort : SortingCriteria::Alpha;
+     auto desc = params != nullptr ? params->desc : false;
+@@ -1734,8 +1744,12 @@ std::string MediaGroup::orderBy(const QueryParameters* params)
+         case SortingCriteria::InsertionDate:
+             req += "mg.creation_date";
+             break;
++        /* By the files of its media: the group's own date is the one of its row */
+         case SortingCriteria::LastModificationDate:
+-            req += "mg.last_modification_date";
++            req += filesValue( "MAX(f.last_modification_date)" );
++            break;
++        case SortingCriteria::FileSize:
++            req += filesValue( "SUM(f.size)" );
+             break;
+         default:
+             LOG_WARN( "Unsupported sorting criteria for media groups: ",
+diff --git a/test/unittest/GenreTests.cpp b/test/unittest/GenreTests.cpp
+index 7862a21..e593b1f 100644
+--- a/test/unittest/GenreTests.cpp
++++ b/test/unittest/GenreTests.cpp
+@@ -25,6 +25,7 @@
+ #endif
+ 
+ #include "UnitTests.h"
++#include "mocks/FileSystem.h"
+ 
+ #include "Genre.h"
+ #include "Album.h"
+@@ -160,6 +161,53 @@ static void ListAlbums( GenreTests* T )
+     }
+ }
+ 
++static void SortTracksByFile( GenreTests* T )
++{
++    auto album = T->ml->createAlbum( "album" );
++    for ( auto i = 1u; i <= 3; ++i )
++    {
++        auto file = std::make_shared<mock::NoopFile>( "track" + std::to_string( i ) + ".mp3" );
++        file->setSize( i == 2 ? 1 : 10 * i );
++        file->setLastModificationDate( i == 2 ? 1 : 10 * i );
++        auto media = std::static_pointer_cast<Media>( T->ml->addFile( file, IMedia::Type::Audio ) );
++        ASSERT_TRUE( album->addTrack( media, i, 1, 0, T->g.get() ) );
++    }
++    for ( auto sort : { SortingCriteria::FileSize, SortingCriteria::LastModificationDate } )
++    {
++        QueryParameters params { sort, false };
++        auto tracks = T->g->tracks( IGenre::TracksIncluded::All, &params )->all();
++        ASSERT_EQ( 3u, tracks.size() );
++        ASSERT_EQ( 2u, tracks[0]->trackNumber() );
++        ASSERT_EQ( 3u, tracks[2]->trackNumber() );
++        params.desc = true;
++        tracks = T->g->tracks( IGenre::TracksIncluded::All, &params )->all();
++        ASSERT_EQ( 3u, tracks[0]->trackNumber() );
++        ASSERT_EQ( 2u, tracks[2]->trackNumber() );
++    }
++}
++
++static void SortAlbums( GenreTests* T )
++{
++    std::vector<int64_t> ids;
++    for ( auto i = 1; i <= 2; ++i )
++    {
++        auto album = T->ml->createAlbum( "album" + std::to_string( i ) );
++        auto media = std::static_pointer_cast<Media>( T->ml->addMedia(
++                    "track" + std::to_string( i ) + ".mp3", IMedia::Type::Audio ) );
++        ASSERT_TRUE( album->addTrack( media, 1, 0, 0, T->g.get() ) );
++        ids.push_back( album->id() );
++    }
++    for ( auto sort : { SortingCriteria::InsertionDate, SortingCriteria::PlayCount } )
++    {
++        for ( auto desc : { false, true } )
++        {
++            QueryParameters params { sort, desc };
++            ASSERT_EQ( 2u, T->g->albums( &params )->all().size() );
++            ASSERT_EQ( 2u, T->g->searchAlbums( "album", &params )->all().size() );
++        }
++    }
++}
++
+ static void Search( GenreTests* T )
+ {
+     T->ml->createGenre( "something" );
+@@ -611,6 +659,8 @@ int main( int ac, char** av )
+     ADD_TEST( ListAlbumTracks );
+     ADD_TEST( ListArtists );
+     ADD_TEST( ListAlbums );
++    ADD_TEST( SortAlbums );
++    ADD_TEST( SortTracksByFile );
+     ADD_TEST( Search );
+     ADD_TEST( SearchAfterDelete );
+     ADD_TEST( SortTracks );
+diff --git a/test/unittest/MediaGroupTests.cpp b/test/unittest/MediaGroupTests.cpp
+index 3541b8d..baf1b4f 100644
+--- a/test/unittest/MediaGroupTests.cpp
++++ b/test/unittest/MediaGroupTests.cpp
+@@ -1227,35 +1227,48 @@ static void LastModificationDate( Tests* T )
+     ASSERT_NE( 0, mg->lastModificationDate() );
+ }
+ 
+-static void OrderByLastModificationDate( Tests* T )
++static void OrderByFiles( Tests* T )
+ {
+-    auto forceLastModificationDate = [T]( int64_t groupId, time_t t ) {
+-        const std::string req = "UPDATE " + MediaGroup::Table::Name +
+-                " SET last_modification_date = ? WHERE id_group = ?";
+-        return sqlite::Tools::executeUpdate( T->ml->getConn(), req, t, groupId );
++    /* The size and the date of the files, and not of what lies next to them */
++    auto add = [T]( const char* name, uint64_t size, time_t date ) {
++        auto file = std::make_shared<mock::NoopFile>( name );
++        file->setSize( size );
++        file->setLastModificationDate( date );
++        return std::static_pointer_cast<Media>( T->ml->addFile( file, IMedia::Type::Video ) );
+     };
+     auto mg1 = T->ml->createMediaGroup( "a" );
+-    auto m1 = T->ml->addMedia( "media.mkv", IMedia::Type::Video );
+-    auto res = mg1->add( *m1 );
+-    ASSERT_TRUE( res );
+-    forceLastModificationDate( mg1->id(), 999 );
+-    auto mg2 = T->ml->createMediaGroup( "z" );
+-    auto m2 = T->ml->addMedia( "media2.mkv", IMedia::Type::Video );
+-    res = mg2->add( *m2 );
+-    ASSERT_TRUE( res );
+-    forceLastModificationDate( mg2->id(), 111 );
+-
+-    QueryParameters params{ SortingCriteria::LastModificationDate, false };
+-    auto groups = T->ml->mediaGroups( IMedia::Type::Unknown, &params )->all();
+-    ASSERT_EQ( 2u, groups.size() );
+-    ASSERT_EQ( mg2->id(), groups[0]->id() );
+-    ASSERT_EQ( mg1->id(), groups[1]->id() );
+-
+-    params.desc = true;
+-    groups = T->ml->mediaGroups( IMedia::Type::Unknown, &params )->all();
+-    ASSERT_EQ( 2u, groups.size() );
+-    ASSERT_EQ( mg1->id(), groups[0]->id() );
+-    ASSERT_EQ( mg2->id(), groups[1]->id() );
++    auto m1 = add( "media1.mkv", 10, 300 );
++    ASSERT_TRUE( mg1->add( *m1 ) );
++    auto mg2 = T->ml->createMediaGroup( "b" );
++    ASSERT_TRUE( mg2->add( *add( "media2.mkv", 6, 100 ) ) );
++    ASSERT_TRUE( mg2->add( *add( "media3.mkv", 7, 200 ) ) );
++    auto subs = std::make_shared<mock::NoopFile>( "media1.srt" );
++    subs->setSize( 1000 );
++    subs->setLastModificationDate( 1 );
++    ASSERT_NE( nullptr, m1->addFile( *subs, m1->folderId(), false, IFile::Type::Subtitles ) );
++
++    auto check = [T]( SortingCriteria sort, bool desc, int64_t first, int64_t second ) {
++        QueryParameters params{ sort, desc };
++        auto groups = T->ml->mediaGroups( IMedia::Type::Video, &params )->all();
++        ASSERT_EQ( 2u, groups.size() );
++        ASSERT_EQ( first, groups[0]->id() );
++        ASSERT_EQ( second, groups[1]->id() );
++    };
++    check( SortingCriteria::FileSize, false, mg1->id(), mg2->id() );
++    check( SortingCriteria::FileSize, true, mg2->id(), mg1->id() );
++    check( SortingCriteria::LastModificationDate, false, mg2->id(), mg1->id() );
++    check( SortingCriteria::LastModificationDate, true, mg1->id(), mg2->id() );
++
++    /* What is on a drive which is away counts only when it is listed */
++    auto away = add( "media4.mkv", 1000, 1000 );
++    ASSERT_TRUE( mg1->add( *away ) );
++    check( SortingCriteria::FileSize, false, mg2->id(), mg1->id() );
++    ASSERT_TRUE( sqlite::Tools::executeUpdate( T->ml->getConn(), "UPDATE " + Media::Table::Name +
++                     " SET is_present = 0 WHERE id_media = ?", away->id() ) );
++    check( SortingCriteria::FileSize, false, mg1->id(), mg2->id() );
++    QueryParameters all{ SortingCriteria::FileSize, false };
++    all.includeMissing = true;
++    ASSERT_EQ( mg2->id(), T->ml->mediaGroups( IMedia::Type::Video, &all )->all()[0]->id() );
+ }
+ 
+ static void Destroy( Tests* T )
+@@ -1791,7 +1804,7 @@ int main( int ac, char** av )
+     ADD_TEST( CreationDate );
+     ADD_TEST( OrderByCreationDate );
+     ADD_TEST( LastModificationDate );
+-    ADD_TEST( OrderByLastModificationDate );
++    ADD_TEST( OrderByFiles );
+     ADD_TEST( Destroy );
+     ADD_TEST( RegroupAll );
+     ADD_TEST( MergeAutoCreated );
+diff --git a/test/unittest/MediaTests.cpp b/test/unittest/MediaTests.cpp
+index 2a74dc2..fcb25f0 100644
+--- a/test/unittest/MediaTests.cpp
++++ b/test/unittest/MediaTests.cpp
+@@ -891,6 +891,30 @@ static void SortByLastModifDate( Tests* T )
+     ASSERT_EQ( m1->id(), media[0]->id() );
+ }
+ 
++static void SortByFileWithSubtitles( Tests* T )
++{
++    auto file1 = std::make_shared<mock::NoopFile>( "media.mkv" );
++    file1->setLastModificationDate( 666 );
++    file1->setSize( 666 );
++    auto m1 = std::static_pointer_cast<Media>(
++                T->ml->addFile( file1, Media::Type::Video ) );
++    ASSERT_NON_NULL( m1->addExternalMrl( "file:///media.srt", IFile::Type::Subtitles ) );
++
++    auto file2 = std::make_shared<mock::NoopFile>( "media2.mkv" );
++    file2->setLastModificationDate( 111 );
++    file2->setSize( 111 );
++    auto m2 = T->ml->addFile( file2, Media::Type::Video );
++
++    for ( auto sort : { SortingCriteria::LastModificationDate, SortingCriteria::FileSize } )
++    {
++        QueryParameters params { sort, false };
++        auto media = T->ml->videoFiles( &params )->all();
++        ASSERT_EQ( 2u, media.size() );
++        ASSERT_EQ( m2->id(), media[0]->id() );
++        ASSERT_EQ( m1->id(), media[1]->id() );
++    }
++}
++
+ static void SortByLastPlayedDate( Tests* T )
+ {
+     auto file1 = std::make_shared<mock::NoopFile>( "media.mkv" );
+@@ -2131,6 +2155,7 @@ int main( int ac, char** av )
+     ADD_TEST( SortByReleaseDate );
+     ADD_TEST( SortByLastModifDate );
+     ADD_TEST( SortByFileSize );
++    ADD_TEST( SortByFileWithSubtitles );
+     ADD_TEST( SortByFilename );
+     ADD_TEST( SetType );
+     ADD_TEST( GetMetadata );
+diff --git a/test/unittest/meson.build b/test/unittest/meson.build
+index 6b74c19..eb9a205 100644
+--- a/test/unittest/meson.build
++++ b/test/unittest/meson.build
+@@ -481,6 +481,8 @@ genre_tests = [
+   'ListAlbumTracks',
+   'ListArtists',
+   'ListAlbums',
++  'SortAlbums',
++  'SortTracksByFile',
+   'Search',
+   'SearchAfterDelete',
+   'SortTracks',
+@@ -561,7 +563,7 @@ media_group_tests = [
+   'CreationDate',
+   'OrderByCreationDate',
+   'LastModificationDate',
+-  'OrderByLastModificationDate',
++  'OrderByFiles',
+   'Destroy',
+   'RegroupAll',
+   'MergeAutoCreated',
+@@ -639,6 +641,7 @@ media_tests = [
+   'SortByReleaseDate',
+   'SortByLastModifDate',
+   'SortByFileSize',
++  'SortByFileWithSubtitles',
+   'SortByFilename',
+   'SetType',
+   'GetMetadata',

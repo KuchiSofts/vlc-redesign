@@ -29977,10 +29977,6 @@ msgstr "VLC அமைப்புகள்"
 msgid "A-B Loop"
 msgstr "A-B சுழற்சி"
 
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:47
-msgid "Next Frame"
-msgstr "அடுத்த சட்டகம்"
-
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:48
 msgid "Previous Frame"
 msgstr "முந்தைய சட்டகம்"
@@ -30482,6 +30478,18 @@ msgstr "தலைப்பு Z-A"
 msgid "Newest First"
 msgstr "புதியவை முதலில்"
 
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Largest First"
+msgstr "பெரியவை முதலில்"
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Smallest First"
+msgstr "சிறியவை முதலில்"
+
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:132
+msgid "Created"
+msgstr "உருவாக்கியது"
+
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1004
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:80
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:81
@@ -30931,17 +30939,9 @@ msgstr "கோப்புறைப் பெயர் கிடைக்கவ�
 msgid "Frame rate unavailable"
 msgstr "சட்டக வீதம் கிடைக்கவில்லை"
 
-#: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
-msgid "Exit Fullscreen"
-msgstr "முழுத்திரையிலிருந்து வெளியேறு"
-
 #: modules/gui/qt/player/qml/controlbarcontrols/HDRButton.qml:10
 msgid "HDR output"
 msgstr "HDR வெளியீடு"
-
-#: modules/gui/qt/player/qml/controlbarcontrols/LoopButton.qml:29
-msgid "Repeat one"
-msgstr "ஒன்றை மீண்டும் இயக்கு"
 
 #: modules/gui/qt/player/qml/controlbarcontrols/NavigationBoxButton.qml:31
 msgid "Navigation Buttons"

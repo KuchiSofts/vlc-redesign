@@ -29826,10 +29826,6 @@ msgstr "ค่าตั้ง VLC"
 msgid "A-B Loop"
 msgstr "วนซ้ำ A-B"
 
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:47
-msgid "Next Frame"
-msgstr "เฟรมถัดไป"
-
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:48
 msgid "Previous Frame"
 msgstr "เฟรมก่อนหน้า"
@@ -30329,6 +30325,18 @@ msgstr "ชื่อเรื่อง Z-A"
 msgid "Newest First"
 msgstr "ใหม่สุดก่อน"
 
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Largest First"
+msgstr "ใหญ่สุดก่อน"
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Smallest First"
+msgstr "เล็กสุดก่อน"
+
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:132
+msgid "Created"
+msgstr "สร้างเมื่อ"
+
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1004
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:80
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:81
@@ -30777,17 +30785,9 @@ msgstr "ไม่มีข้อมูลชื่อโฟลเดอร์"
 msgid "Frame rate unavailable"
 msgstr "ไม่มีข้อมูลอัตราเฟรม"
 
-#: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
-msgid "Exit Fullscreen"
-msgstr "ออกจากเต็มจอ"
-
 #: modules/gui/qt/player/qml/controlbarcontrols/HDRButton.qml:10
 msgid "HDR output"
 msgstr "การแสดงผล HDR"
-
-#: modules/gui/qt/player/qml/controlbarcontrols/LoopButton.qml:29
-msgid "Repeat one"
-msgstr "เล่นซ้ำรายการเดียว"
 
 #: modules/gui/qt/player/qml/controlbarcontrols/NavigationBoxButton.qml:31
 msgid "Navigation Buttons"

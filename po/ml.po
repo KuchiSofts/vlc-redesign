@@ -30739,10 +30739,6 @@ msgstr "VLC സജ്ജീകരണങ്ങൾ"
 msgid "A-B Loop"
 msgstr "A-B ലൂപ്പ്"
 
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:47
-msgid "Next Frame"
-msgstr "അടുത്ത ഫ്രെയിം"
-
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:48
 msgid "Previous Frame"
 msgstr "മുമ്പത്തെ ഫ്രെയിം"
@@ -31244,6 +31240,18 @@ msgstr "തലക്കെട്ട് Z-A"
 msgid "Newest First"
 msgstr "ഏറ്റവും പുതിയത് ആദ്യം"
 
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Largest First"
+msgstr "ഏറ്റവും വലുത് ആദ്യം"
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Smallest First"
+msgstr "ഏറ്റവും ചെറുത് ആദ്യം"
+
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:132
+msgid "Created"
+msgstr "സൃഷ്ടിച്ചത്"
+
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1004
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:80
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:81
@@ -31693,17 +31701,9 @@ msgstr "ഫോൾഡർ പേര് ലഭ്യമല്ല"
 msgid "Frame rate unavailable"
 msgstr "ഫ്രെയിം റേറ്റ് ലഭ്യമല്ല"
 
-#: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
-msgid "Exit Fullscreen"
-msgstr "മുഴുവൻ സ്ക്രീനിൽ നിന്ന് പുറത്തുകടക്കുക"
-
 #: modules/gui/qt/player/qml/controlbarcontrols/HDRButton.qml:10
 msgid "HDR output"
 msgstr "HDR ഔട്ട്പുട്ട്"
-
-#: modules/gui/qt/player/qml/controlbarcontrols/LoopButton.qml:29
-msgid "Repeat one"
-msgstr "ഒന്ന് ആവർത്തിക്കുക"
 
 #: modules/gui/qt/player/qml/controlbarcontrols/NavigationBoxButton.qml:31
 msgid "Navigation Buttons"

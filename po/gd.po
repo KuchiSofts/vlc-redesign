@@ -30427,10 +30427,6 @@ msgstr "Roghainnean VLC"
 msgid "A-B Loop"
 msgstr "Lùb A-B"
 
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:47
-msgid "Next Frame"
-msgstr "An ath-fhrèam"
-
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:48
 msgid "Previous Frame"
 msgstr "Am frèam roimhe"
@@ -30933,6 +30929,18 @@ msgstr "Tiotal Z-A"
 msgid "Newest First"
 msgstr "As ùire an toiseach"
 
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Largest First"
+msgstr "As motha an toiseach"
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Smallest First"
+msgstr "As lugha an toiseach"
+
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:132
+msgid "Created"
+msgstr "Air a chruthachadh"
+
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1004
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:80
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:81
@@ -31392,17 +31400,9 @@ msgstr "Chan eil ainm a' phasgain ri fhaighinn"
 msgid "Frame rate unavailable"
 msgstr "Chan eil reat nam frèam ri fhaighinn"
 
-#: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
-msgid "Exit Fullscreen"
-msgstr "Fàg an làn-sgrìn"
-
 #: modules/gui/qt/player/qml/controlbarcontrols/HDRButton.qml:10
 msgid "HDR output"
 msgstr "Às-chur HDR"
-
-#: modules/gui/qt/player/qml/controlbarcontrols/LoopButton.qml:29
-msgid "Repeat one"
-msgstr "Ath-chluich aonan"
 
 #: modules/gui/qt/player/qml/controlbarcontrols/NavigationBoxButton.qml:31
 msgid "Navigation Buttons"

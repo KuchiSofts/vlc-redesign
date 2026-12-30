@@ -190,7 +190,7 @@ Row {
                 // lit as the bar's fullscreen button (RedesignIconButton)
                 iconColor: !root._fullscreen ? "transparent"
                            : VLCStyle.palette.isDark ? VLCStyle.redesign.accent : VLCStyle.redesign.accentDim
-                description: root._fullscreen ? qsTr("Exit Fullscreen") : qsTr("Fullscreen")
+                description: root._fullscreen ? qsTr("Exit fullscreen") : qsTr("Fullscreen")
                 onClicked: {
                     if (root._fullscreen)
                         MainCtx.exitFullscreen()

@@ -30394,10 +30394,6 @@ msgstr "VLC সেটিংস"
 msgid "A-B Loop"
 msgstr "A-B লুপ"
 
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:47
-msgid "Next Frame"
-msgstr "পরবর্তী ফ্রেম"
-
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:48
 msgid "Previous Frame"
 msgstr "পূর্ববর্তী ফ্রেম"
@@ -30898,6 +30894,18 @@ msgstr "শিরোনাম Z-A"
 msgid "Newest First"
 msgstr "নতুনগুলো আগে"
 
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Largest First"
+msgstr "বড়গুলো আগে"
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Smallest First"
+msgstr "ছোটগুলো আগে"
+
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:132
+msgid "Created"
+msgstr "তৈরি"
+
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1004
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:80
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:81
@@ -31347,17 +31355,9 @@ msgstr "ফোল্ডারের নাম উপলব্ধ নেই"
 msgid "Frame rate unavailable"
 msgstr "ফ্রেম রেট উপলব্ধ নেই"
 
-#: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
-msgid "Exit Fullscreen"
-msgstr "পূর্ণ স্ক্রিন থেকে বেরোন"
-
 #: modules/gui/qt/player/qml/controlbarcontrols/HDRButton.qml:10
 msgid "HDR output"
 msgstr "HDR আউটপুট"
-
-#: modules/gui/qt/player/qml/controlbarcontrols/LoopButton.qml:29
-msgid "Repeat one"
-msgstr "একটি পুনরাবৃত্তি"
 
 #: modules/gui/qt/player/qml/controlbarcontrols/NavigationBoxButton.qml:31
 msgid "Navigation Buttons"

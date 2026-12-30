@@ -126,9 +126,11 @@ Widgets.PageExt {
     // Figma "Sorting Options": "Unwatched First" by default
     sortModel: [
         { text: qsTr("Unwatched First"), criteria: "unwatched" },
-        { text: qsTr("Date"), criteria: "date" },
-        { text: qsTr("Name"), criteria: "name" }
-    ]
+        { text: qsTr("Name"), criteria: "name" },
+        { text: qsTr("Modified"), criteria: "date" },
+        { text: qsTr("Created"), criteria: "created" },
+        { text: qsTr("Size"), criteria: "size" }
+    ].filter(entry => entry.criteria !== "size" || !root._libraryRoots) // (folders only there: no sizes)
 
     // Figma "folder context menu" (2139:8935): of a folder of the page, or
     // of the page's folder (the more button of the header gives no data)

@@ -31,6 +31,8 @@ void sortRows(QVector<int>& rows, const QVector<Entry>& entries, const QString& 
     collator.setNumericMode(true);
     collator.setCaseSensitivity(Qt::CaseInsensitive);
     const bool byDate = criteria == QLatin1String("date");
+    const bool byCreated = criteria == QLatin1String("created");
+    const bool bySize = criteria == QLatin1String("size");
     const bool byWatched = criteria == QLatin1String("unwatched");
     const bool descending = sortOrder == Qt::DescendingOrder;
     // (A song is played again and again: played, it is not a media watched. With "Unwatched First", the
@@ -44,9 +46,20 @@ void sortRows(QVector<int>& rows, const QVector<Entry>& entries, const QString& 
             return a.isFolder;
         if (byWatched && played(a) != played(b))
             return descending ? played(a) : played(b);
-        const int order = byDate ? (a.modified < b.modified ? -1 : a.modified > b.modified)
-                                 : collator.compare(a.name, b.name);
-        return (descending && !byWatched) ? order > 0 : order < 0;
+        // A date the disk does not give goes last in both orders; a folder has no size to compare
+        if (byCreated && (a.created == 0) != (b.created == 0))
+            return b.created == 0;
+        const auto compare = [](qint64 x, qint64 y) { return x < y ? -1 : int(x > y); };
+        const int order = byDate ? compare(a.modified, b.modified)
+                        : byCreated ? compare(a.created, b.created)
+                        : bySize && !a.isFolder ? compare(a.size, b.size)
+                        : 0;
+        if (order != 0)
+            return descending ? order > 0 : order < 0;
+        // Equal ones by name, A to Z (the folders too, by size)
+        const int names = collator.compare(a.name, b.name);
+        const bool byName = !byDate && !byCreated && !bySize && !byWatched;
+        return (descending && byName) ? names > 0 : names < 0;
     });
 }
 }

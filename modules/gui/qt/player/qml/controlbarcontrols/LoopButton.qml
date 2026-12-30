@@ -31,7 +31,7 @@ RedesignIconButton {
     onClicked: MainPlaylistController.toggleRepeatMode()
     // what is on now, as the icon shows it
     description: MainPlaylistController.repeatMode === PlaylistController.PLAYBACK_REPEAT_CURRENT
-                 ? qsTr("Repeat one")
+                 ? qsTr("Repeat One")
                  : checked ? qsTr("Repeat all") : qsTr("Repeat")
     AccessibleCompat.id: "loopButton"
 }

@@ -22,7 +22,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ### Fixed
 
-- **Android:** a video opened after the TV was chosen starts there at once; it waited for Play.
+- **Android:** a video opened after the TV was chosen starts there at once, from where you left it. It waited for
+  Play, and began again from the start.
 - **Android:** a list of channels (.m3u) opened by its address while casting plays its items on the TV.
 
 ### Technical

@@ -10,7 +10,7 @@ Issues with a 👍 from many people move up this list.
 
 Status: ✅ done · 🟡 waiting for the reporter · 🔨 in progress · 📋 to do · 💡 idea
 
-**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-0922-and-after) ·
+**Contents:** [Where each program stands](#where-each-program-stands) · [Next](#next-0923-and-after) ·
 [Each platform](#each-platform) · [Released versions](#released-versions) · [Staying close to VLC](#staying-close-to-vlc)
 
 The full plan, with every Figma frame, its status and the design tokens, is the
@@ -18,26 +18,25 @@ The full plan, with every Figma frame, its status and the design tokens, is the
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-30, 0.9.21 published, an update release of the desktop apps: sound and picture together from the start in MP4 files (discussion #413) and with an external sound file, and more checks against broken files and network answers; Android and the Samsung TV app stay at 0.9.20; 0.9.20 published, a full release with Android and the Samsung TV app: updates inside the app, Picture in Picture above other apps, casting to DLNA TVs from Android, more of the icon in the theme editor; 0.9.19 published, a full release with Android and the Samsung TV app: updates keep the settings and the folder, an icon of your own, many fixes; 0.9.18 published, an update release of the desktop apps: the color of the logo in a theme, on Windows also in the shortcuts and the icons of media files (#397), and a switch for the classic menu bar (#399); Android and the Samsung TV app stay at 0.9.17; 0.9.17 published, a full release: Radio, a page of its own in every app; 0.9.16 published, a full release with Android and the Samsung TV app: logins and tokens stay in the app; the Rust readers in every desktop package (Windows x64 and ARM64, macOS, Linux); VideoLAN's work up to 2026-12-22; 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-30, 0.9.22 published, a full release with Android and the Samsung TV app: more ways to sort in every app; 0.9.21 published, an update release of the desktop apps: sound and picture together from the start in MP4 files (discussion #413) and with an external sound file, and more checks against broken files and network answers; Android and the Samsung TV app stay at 0.9.20; 0.9.20 published, a full release with Android and the Samsung TV app: updates inside the app, Picture in Picture above other apps, casting to DLNA TVs from Android, more of the icon in the theme editor; 0.9.19 published, a full release with Android and the Samsung TV app: updates keep the settings and the folder, an icon of your own, many fixes; 0.9.18 published, an update release of the desktop apps: the color of the logo in a theme, on Windows also in the shortcuts and the icons of media files (#397), and a switch for the classic menu bar (#399); Android and the Samsung TV app stay at 0.9.17; 0.9.17 published, a full release: Radio, a page of its own in every app; 0.9.16 published, a full release with Android and the Samsung TV app: logins and tokens stay in the app; the Rust readers in every desktop package (Windows x64 and ARM64, macOS, Linux); VideoLAN's work up to 2026-12-22; 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
-| **Windows x64** | ✅ released 0.9.21 | ██████████ 100 % | — fixes as the issues bring them |
-| **Windows on ARM64** | ✅ released 0.9.21 | ██████████ 100 % | a run by hand on a real ARM64 PC |
-| **Linux** (x86_64, ARM64) | ✅ released 0.9.21 | ██████████ 100 % | the Flatpak on Flathub |
-| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.21 | ██████████ 100 % | tests on a Mac by hand |
-| **Android** (phones) | ✅ released 0.9.20 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
-| **Android** (tablets) | ✅ released 0.9.20 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
-| **Android TV** | ✅ released 0.9.20 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
-| **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.20 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
+| **Windows x64** | ✅ released 0.9.22 | ██████████ 100 % | — fixes as the issues bring them |
+| **Windows on ARM64** | ✅ released 0.9.22 | ██████████ 100 % | a run by hand on a real ARM64 PC |
+| **Linux** (x86_64, ARM64) | ✅ released 0.9.22 | ██████████ 100 % | the Flatpak on Flathub |
+| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.22 | ██████████ 100 % | tests on a Mac by hand |
+| **Android** (phones) | ✅ released 0.9.22 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
+| **Android** (tablets) | ✅ released 0.9.22 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
+| **Android TV** | ✅ released 0.9.22 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
+| **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.22 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
 | **iPhone, iPad** | 💡 later | ░░░░░░░░░░ 0 % | after Android |
 
-## Next: 0.9.22 and after
+## Next: 0.9.23 and after
 
 - ✅ Updates inside the app (0.9.20): a small update downloads by itself with its progress on the card, a copy in
   Program Files takes small updates with one question from Windows and no installer, an update through the
   installer shows no wizard, and VLC opens again where you were
-- 🔨 More ways to sort in every app: name, dates and size, both ways (written and reviewed, being tested)
 - ✅ VideoLAN's master merged up to `59beceb335` (2026-12-29)
 - ✅ At a faster or slower speed the sound is no longer late (discussion #413; measured on Linux)
 - ✅ Linux with Hyprland before 0.57: a black picture in full screen (#404) is Hyprland's, fixed there in 0.57;
@@ -164,7 +163,7 @@ Android and Swift files made from them and a check on every pull request that th
 
 - ✅ Its own app (`org.kuchisofts.vlcredesign`, beside VLC): the design's Home, library, player and Customize
   Player, casting, effects, recording, subtitles in every script and right to left, Live TV, the tablet layout
-- ✅ An APK on the [release page](https://github.com/KuchiSofts/vlc-redesign/releases/tag/v0.9.20) (not on Google Play);
+- ✅ An APK on the [release page](https://github.com/KuchiSofts/vlc-redesign/releases/tag/v0.9.22) (not on Google Play);
   the app says when a new version is out
 - ✅ Android TV: every page in the design with the remote (0.5.3): the welcome, Settings, the video and music
   players, details, search, the folder and playlist pages, About
@@ -183,6 +182,16 @@ Android and Swift files made from them and a check on every pull request that th
 ## Released versions
 
 Newest first. Every change is in the [changelog](CHANGELOG.md).
+
+### 0.9.22 (2026-12-30)
+
+**A full release**: every package of every system, with Android 0.9.22 and the Samsung TV app 0.9.22:
+
+- ✅ More ways to sort in every app: by name, by the date of the last change and by size, both ways; folders on the
+  desktop and on Samsung TVs also by the date a file was made
+- ✅ A film with a subtitle file beside it is listed once in these orders
+- ✅ An artist's albums by release year come in the order you chose
+- ✅ Android: access given after the welcome starts the first scan, and on TV the library loads right after it
 
 ### 0.9.21 (2026-12-30)
 

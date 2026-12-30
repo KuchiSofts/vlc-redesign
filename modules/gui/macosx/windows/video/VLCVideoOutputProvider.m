@@ -407,6 +407,14 @@ static int WindowFloatOnTop(vlc_object_t *obj,
     [videoWindow makeKeyAndOrderFront: self];
 }
 
+- (vout_thread_t *)voutThreadForWindow:(vlc_window_t *)p_wnd
+{
+    vlc_object_t *obj = vlc_object_parent(p_wnd);
+    while (obj != NULL && strcmp(vlc_object_typename(obj), "video output") != 0)
+        obj = vlc_object_parent(obj);
+    return (vout_thread_t *)obj;
+}
+
 - (void)setupVideoOutputForVideoWindow:(VLCVideoWindowCommon *)videoWindow
                          withVlcWindow:(vlc_window_t *)p_wnd
 {
@@ -414,9 +422,11 @@ static int WindowFloatOnTop(vlc_object_t *obj,
 
     videoWindow.alphaValue = config_GetFloat("macosx-opaqueness");
     [_voutWindows setObject:videoWindow forKey:[NSValue valueWithPointer:p_wnd]];
-    vout_thread_t * const p_vout = (vout_thread_t *)vlc_object_parent(p_wnd);
-    var_AddCallback(p_vout, "video-on-top", WindowFloatOnTop, (__bridge void *)videoWindow);
-    voutView.voutThread = p_vout;
+    vout_thread_t * const p_vout = [self voutThreadForWindow:p_wnd];
+    if (p_vout) {
+        var_AddCallback(p_vout, "video-on-top", WindowFloatOnTop, (__bridge void *)videoWindow);
+        voutView.voutThread = p_vout;
+    }
     voutView.voutWindow = p_wnd;
     videoWindow.hasActiveVideo = YES;
     if (videoWindow.class == VLCLibraryWindow.class)
@@ -431,7 +441,8 @@ static int WindowFloatOnTop(vlc_object_t *obj,
     // TODO: find a cleaner way for "start in fullscreen"
     // Start in fs, because either prefs settings, or fullscreen button was pressed before
     /* detect the video-splitter and prevent starts in fullscreen if it is enabled */
-    char *psz_splitter = var_GetString(voutView.voutThread, "video-splitter");
+    vout_thread_t * const p_vout = [self voutThreadForWindow:p_wnd];
+    char *psz_splitter = p_vout ? var_GetString(p_vout, "video-splitter") : NULL;
     BOOL b_have_splitter = psz_splitter != NULL && strcmp(psz_splitter, "none");
     free(psz_splitter);
 
@@ -475,21 +486,18 @@ static int WindowFloatOnTop(vlc_object_t *obj,
         return;
     }
 
-    vlc_window_t * const p_wnd = (vlc_window_t *)key.pointerValue;
-    if (p_wnd) {
-        vout_thread_t * const p_vout = (vout_thread_t *)vlc_object_parent(p_wnd);
-        if (p_vout) {
-            var_DelCallback(p_vout, "video-on-top", WindowFloatOnTop, (__bridge void *)videoWindow);
-        } else {
-            msg_Warn(getIntf(),
-                     "Could not get p_vout to unregister WindowFloatOnTop callback for window %p",
-                     p_wnd);
-        }
+    VLCVoutView * const voutView = videoWindow.videoViewController.voutView;
+    vout_thread_t * const p_vout = voutView.voutThread;
+    if (p_vout) {
+        var_DelCallback(p_vout, "video-on-top", WindowFloatOnTop, (__bridge void *)videoWindow);
+        vout_Release(p_vout);
     } else {
-        msg_Warn(getIntf(), "Could not get p_wnd from key to unregister WindowFloatOnTop callback");
+        msg_Warn(getIntf(),
+                 "Could not get p_vout to unregister WindowFloatOnTop callback for window %p",
+                 key.pointerValue);
     }
 
-    [videoWindow.videoViewController.voutView releaseVoutThread];
+    [voutView releaseVoutThread];
 
     // set active video to no BEFORE closing the window and exiting fullscreen
     // (avoid stopping playback due to NSWindowWillCloseNotification, preserving fullscreen state)

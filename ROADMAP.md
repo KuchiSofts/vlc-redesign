@@ -191,6 +191,7 @@ Newest first. Every change is in the [changelog](CHANGELOG.md).
   desktop and on Samsung TVs also by the date a file was made
 - ✅ A film with a subtitle file beside it is listed once in these orders
 - ✅ An artist's albums by release year come in the order you chose
+- ✅ VideoLAN's master merged up to `c7262f316f` (2026-12-30): a video that changes its size is cropped right
 - ✅ Android: access given after the welcome starts the first scan, and on TV the library loads right after it
 
 ### 0.9.21 (2026-12-30)

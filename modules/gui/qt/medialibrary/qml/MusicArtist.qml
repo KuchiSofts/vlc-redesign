@@ -53,7 +53,15 @@ FocusScope {
 
     readonly property MLBaseModel _effectiveModel: MainCtx.gridView ? albumModel : trackModel
 
-    on_EffectiveModelChanged: root._effectiveModel.sortCriteria = root.sort.criteria
+    on_EffectiveModelChanged: root._applySortCriteria()
+
+    function _applySortCriteria() {
+        root._effectiveModel.sortCriteria = root.sort.criteria
+
+        // the list view: the albums above the songs follow the release year as well
+        if (root._effectiveModel !== albumModel)
+            albumModel.sortCriteria = (root.sort.criteria === "release_year") ? "release_year" : ""
+    }
 
     Connections {
         target: root.sort
@@ -65,9 +73,7 @@ FocusScope {
         function onCriteriaChanged() {
             // FIXME: Criteria is set to empty for a brief period during initialization,
             //        call later prevents setting the criteria empty.
-            Qt.callLater(() => {
-                root._effectiveModel.sortCriteria = root.sort.criteria
-            })
+            Qt.callLater(root._applySortCriteria)
         }
     }
 

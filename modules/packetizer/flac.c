@@ -75,6 +75,7 @@ typedef struct
      * Common properties
      */
     date_t pts;
+    vlc_tick_t i_frame_pts; /* of the block the frame begins in */
     struct flac_header_info headerinfo;
 
     size_t i_last_frame_size;
@@ -259,6 +260,7 @@ static void Flush(decoder_t *p_dec)
     p_sys->i_state = STATE_NOSYNC;
     p_sys->i_offset = 0;
     date_Set( &p_sys->pts, VLC_TICK_INVALID );
+    p_sys->i_frame_pts = VLC_TICK_INVALID;
     block_BytestreamEmpty(&p_sys->bytestream);
 }
 
@@ -357,6 +359,8 @@ static block_t *Packetize(decoder_t *p_dec, block_t **pp_block)
         }
 
         p_sys->headerinfo = headerinfo;
+        p_sys->i_frame_pts = p_sys->bytestream.p_block->i_pts;
+        p_sys->bytestream.p_block->i_pts = VLC_TICK_INVALID;
         p_sys->i_state = STATE_NEXT_SYNC;
         p_sys->i_offset = FLAC_FRAME_SIZE_MIN;
         p_sys->i_buf_offset = 0;
@@ -508,15 +512,12 @@ static block_t *Packetize(decoder_t *p_dec, block_t **pp_block)
         p_dec->fmt_out.audio.i_channels = stdc_count_ones(p_sys->headerinfo.channel_mask);
         p_dec->fmt_out.audio.i_physical_channels = p_sys->headerinfo.channel_mask;
 
-        if( p_sys->bytestream.p_block &&
-            p_sys->bytestream.p_block->i_pts > date_Get( &p_sys->pts ) &&
-            p_sys->bytestream.p_block->i_pts != VLC_TICK_INVALID )
+        if( p_sys->i_frame_pts > date_Get( &p_sys->pts ) &&
+            p_sys->i_frame_pts != VLC_TICK_INVALID )
         {
             date_Init( &p_sys->pts, p_sys->headerinfo.i_rate, 1 );
-            date_Set( &p_sys->pts, p_sys->bytestream.p_block->i_pts );
-            p_sys->bytestream.p_block->i_pts = VLC_TICK_INVALID;
+            date_Set( &p_sys->pts, p_sys->i_frame_pts );
         }
-
 
         out = block_heap_Alloc( p_sys->p_buf, p_sys->i_buf );
         if( out )
@@ -572,6 +573,7 @@ static int Open(vlc_object_t *p_this)
     p_sys->b_stream_info = false;
     p_sys->i_last_frame_size = FLAC_FRAME_SIZE_MIN;
     p_sys->headerinfo.i_pts  = VLC_TICK_INVALID;
+    p_sys->i_frame_pts   = VLC_TICK_INVALID;
     p_sys->i_buf_offset  = 0;
     p_sys->i_buf         = 0;
     p_sys->p_buf         = NULL;

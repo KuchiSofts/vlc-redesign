@@ -20,6 +20,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Android: Live TV channels, links and files of the network cast to DLNA TVs** (#364): the phone reads the stream
   and gives it to the TV, so your provider's address stays on the phone. Before, only files on the device could be cast.
 
+### Fixed
+
+- **Android:** a video opened after the TV was chosen starts there at once; it waited for Play.
+- **Android:** a list of channels (.m3u) opened by its address while casting plays its items on the TV.
+
 ### Technical
 
 - Our own helper scripts: eight small faults (the icon comparison looked in the wrong folder, a test server's answer

@@ -1151,7 +1151,10 @@ What is being worked on, updated as it changes (2026-12-27):
   at a time, HLS works on a TV that knows none. A paused channel is let go and Play begins it again; another place in
   a film of the network is another start of the stream. Run in a phone emulator against a software receiver: an HLS
   channel, a channel that wants its user agent, a change of channel, a film with a jump, radio, a broken address, a
-  stream that ends, Stop casting, the TV switched off. Not yet: a real TV.
+  stream that ends, Stop casting, the TV switched off; the end of a film and the next one of a list; channels in a
+  tablet emulator, with the TV chosen first (that opened paused since 0.9.20: fixed). Not yet: a real TV. Left: a TV
+  that drops the connection in a long pause gets the film from the last place chosen, and a user agent written in a
+  plain .m3u opened by its address is not used (casting or not).
 - ✅ **0.9.22** (2026-12-30, a full release with Android 0.9.22 and the Samsung TV app 0.9.22): more sort orders in every app, asked by the owner: name, date added, date
   changed, size, and the date made where a file gives it, each both ways. Desktop: the folder pages (all of them) and
   the library's videos, songs and groups (all but the date made: the library does not keep it). Samsung TV: folders

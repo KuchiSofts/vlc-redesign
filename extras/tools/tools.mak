@@ -262,7 +262,8 @@ automake: automake-$(AUTOMAKE_VERSION).tar.gz
 	$(MOVE)
 
 .buildautomake: automake .autoconf
-	(cd $<; ./bootstrap)
+	# (since 1.19 it runs only where it finds a .git; the patches need it to run)
+	(cd $<; mkdir -p .git && ./bootstrap)
 	cd $<; ./configure --prefix=$(PREFIX)
 	+$(MAKE) -C $<
 	+$(MAKE) -C $< install

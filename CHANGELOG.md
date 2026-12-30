@@ -28,6 +28,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   different points of their edit list played apart until the first jump, by up to 58 ms as measured. Now 0 to 3 ms,
   from the start and after every jump. What a cut file keeps from before its cut is no longer shown at the start.
 - **Web servers that ask for a Digest login** play again: the player connected again and again and never logged in.
+- **Automatic reconnection** to a web stream that ends at once is tried once a second, and no longer thousands of times.
 - **Subtitle search (VLSub):** the update of the language list no longer stops at a language it has no name for, and
   a language found on the disk is not listed twice.
 - **Jamendo and iCast:** a list that did not load, a shorter one or a station without a logo no longer hides the

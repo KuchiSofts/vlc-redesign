@@ -117,6 +117,7 @@ typedef struct
     uint64_t size;
 
     bool b_reconnect;
+    vlc_tick_t reconnect_date; /* no reconnection before it */
     bool b_has_size;
 } access_sys_t;
 
@@ -176,6 +177,7 @@ static int Open( vlc_object_t *p_this )
     p_sys->psz_proxy_passbuf = NULL;
     p_sys->psz_mime = NULL;
     p_sys->b_icecast = false;
+    p_sys->reconnect_date = 0;
     p_sys->b_digest = false;
     p_sys->b_login_sent = false;
     p_sys->psz_target = NULL;
@@ -450,6 +452,10 @@ static ssize_t Read( stream_t *p_access, void *p_buffer, size_t i_len )
         if( p_sys->b_reconnect )
         {
             msg_Dbg( p_access, "got disconnected, trying to reconnect" );
+            /* (at once after a stream that lasted, else once a second) */
+            if( vlc_mwait_i11e( p_sys->reconnect_date ) )
+                return 0;
+            p_sys->reconnect_date = vlc_tick_now() + VLC_TICK_FROM_SEC(1);
             int val = Connect( p_access );
             if( val == 0 && p_sys->i_code == 401 && CanLogin( p_sys ) )
             {

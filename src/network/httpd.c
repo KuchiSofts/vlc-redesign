@@ -1470,6 +1470,7 @@ static int httpd_ClientRecv(httpd_client_t *cl)
                 && (cl->p_buffer[cl->i_buffer - 1] == '\n'))
         {
             /* Request line is now complete */
+            cl->p_buffer[cl->i_buffer] = '\0'; /* (the spare byte) */
             const char *p = memchr(cl->p_buffer, ' ', cl->i_buffer);
             size_t len;
 

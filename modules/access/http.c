@@ -734,8 +734,9 @@ static int Connect( stream_t *p_access )
         return -1;
     }
 
-    /* (not the headers: a login is one of them) */
-    msg_Dbg( p_access, "sending request: GET %s", p_sys->psz_target );
+    /* (not the headers: a login is one of them; the log knows a request, and
+     * hides the login in its path, by the HTTP/ after it) */
+    msg_Dbg( p_access, "sending request: GET %s HTTP/1.0", p_sys->psz_target );
     val = vlc_tls_Write(p_sys->stream, stream.ptr, stream.length);
     free( stream.ptr );
 

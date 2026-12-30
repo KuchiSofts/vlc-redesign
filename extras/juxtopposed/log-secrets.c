@@ -147,6 +147,7 @@ static void Links(void)
     Check("path `h.example/user1/pass1/123.ts'", "path `h.example/*/*/123.ts'");
     Check(" (path: \\\\h:8080\\user1\\pass1\\123.ts)", " (path: \\\\h:8080\\*\\*\\123.ts)");
     Check("GET /series/user1/pass1/5.mp4 HTTP/1.1\r\n", "GET /series/*/*/5.mp4 HTTP/1.1\r\n");
+    Check("sending request: GET /live/user1/pass1/1.ts HTTP/1.0", "sending request: GET /live/*/*/1.ts HTTP/1.0");
     Check("Location: /hlsr/tok/user1/pass1/7/0/7_1.ts\r\n", "Location: /hlsr/*/*/*/*/*/7_1.ts\r\n");
     Check("http://h/timeshift/user1/pass1/60/2026-01-02:03-04/5.ts", "http://h/timeshift/*/*/*/*/5.ts");
     /* a private playlist link */

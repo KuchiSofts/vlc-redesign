@@ -150,7 +150,6 @@ vlc_ml_sorting_criteria_t MLVideoGroupsModel::nameToCriteria(QByteArray name) co
         { QByteArrayLiteral("date"),     VLC_ML_SORTING_INSERTIONDATE },
         // (the names of the videos' model: the page keeps its order when the grouping changes)
         { QByteArrayLiteral("insertion"), VLC_ML_SORTING_INSERTIONDATE },
-        { QByteArrayLiteral("modified"), VLC_ML_SORTING_LASTMODIFICATIONDATE },
     }.value(name, VLC_ML_SORTING_DEFAULT);
 }
 

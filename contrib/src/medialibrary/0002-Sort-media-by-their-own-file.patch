@@ -1,0 +1,72 @@
+From: KuchiSofts <32385966+KuchiSofts@users.noreply.github.com>
+Subject: [PATCH] Sort media by their own file, and a genre's albums by date
+
+A media with a subtitle file or a sound track beside it has more than one
+file. By size or by modification date it was listed once for each of them,
+and as many media fell off the end of the list. Only the main file counts.
+
+The albums of a genre by insertion date or by play count made a request
+with two GROUP BY, which SQLite refuses with an exception.
+
+A media's track number was no order at all: it fell back to the title.
+
+---
+ src/Album.cpp | 10 ++++++++--
+ src/Media.cpp |  9 ++++++++-
+ 2 files changed, 16 insertions(+), 3 deletions(-)
+
+diff --git a/src/Album.cpp b/src/Album.cpp
+index d593fa9..9683d52 100644
+--- a/src/Album.cpp
++++ b/src/Album.cpp
+@@ -1049,7 +1049,10 @@ Query<IAlbum> Album::fromGenre( MediaLibraryPtr ml, int64_t genreId,
+     if ( cond.empty() == false )
+         req += " AND" + cond;
+ 
+-    std::string groupAndOrderBy = "GROUP BY m.album_id" + orderBy( params );
++    auto groupAndOrderBy = orderBy( params );
++    /* Some orders come with their own GROUP BY, and there can only be one */
++    if ( groupAndOrderBy.find( "GROUP BY" ) == std::string::npos )
++        groupAndOrderBy = "GROUP BY m.album_id" + groupAndOrderBy;
+     return make_query<Album, IAlbum>( ml, "alb.*", std::move( req ),
+                                       std::move( groupAndOrderBy ), genreId ).build();
+ }
+@@ -1069,7 +1072,10 @@ Query<IAlbum> Album::searchFromGenre( MediaLibraryPtr ml, const std::string& pat
+     if ( cond.empty() == false )
+         req += " AND" + cond;
+ 
+-    std::string groupAndOrderBy = "GROUP BY m.album_id" + orderBy( params );
++    auto groupAndOrderBy = orderBy( params );
++    /* Some orders come with their own GROUP BY, and there can only be one */
++    if ( groupAndOrderBy.find( "GROUP BY" ) == std::string::npos )
++        groupAndOrderBy = "GROUP BY m.album_id" + groupAndOrderBy;
+     return make_query<Album, IAlbum>( ml, "alb.*", std::move( req ),
+                                       std::move( groupAndOrderBy ),
+                                       sqlite::Tools::sanitizePattern( pattern ),
+diff --git a/src/Media.cpp b/src/Media.cpp
+index 156ebaf..d76ff6d 100644
+--- a/src/Media.cpp
++++ b/src/Media.cpp
+@@ -1483,7 +1483,11 @@ std::string Media::addRequestJoin( SortingCriteria sort )
+         req += " LEFT JOIN " + Artist::Table::Name + " art ON m.artist_id = art.id_artist ";
+     }
+     if ( file == true )
+-        req += " LEFT JOIN " + File::Table::Name + " f ON m.id_media = f.media_id ";
++        /* Only the file which is the media itself: its subtitles and sound
++         * tracks would each list it once more, at their own size and date */
++        req += " LEFT JOIN " + File::Table::Name + " f ON m.id_media = f.media_id"
++               " AND f.type IN (" + utils::enum_to_string( IFile::Type::Main ) +
++               ", " + utils::enum_to_string( IFile::Type::Disc ) + ") ";
+     if ( metadata == true )
+     {
+         req += " LEFT JOIN " + Metadata::Table::Name + " md ON m.id_media = md.id_media"
+@@ -1548,6 +1552,9 @@ std::string Media::sortRequest( SortingCriteria sort, bool desc )
+             req += "alb.title COLLATE UTF8_NATURAL, m.track_number, m.disc_number";
+         descAdded = true;
+         break;
++    case SortingCriteria::TrackNumber:
++        req += "m.track_number";
++        break;
+     case SortingCriteria::TrackNumberAlbumReleaseYear:
+         if ( desc == true )
+             req += "alb.release_year DESC, m.track_number, m.disc_number";

@@ -37,6 +37,7 @@ Updated as the work moves (last: 2026-12-30, 0.9.21 published, an update release
 - ✅ Updates inside the app (0.9.20): a small update downloads by itself with its progress on the card, a copy in
   Program Files takes small updates with one question from Windows and no installer, an update through the
   installer shows no wizard, and VLC opens again where you were
+- 🔨 More ways to sort in every app: name, dates and size, both ways (written and reviewed, being tested)
 - ✅ VideoLAN's master merged up to `59beceb335` (2026-12-29)
 - ✅ At a faster or slower speed the sound is no longer late (discussion #413; measured on Linux)
 - ✅ Linux with Hyprland before 0.57: a black picture in full screen (#404) is Hyprland's, fixed there in 0.57;

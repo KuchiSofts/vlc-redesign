@@ -15,6 +15,18 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Added
+
+- **More ways to sort, in every app:** by name, by the date of the last change and by size, each both ways. The
+  desktop's folders and the Samsung TV app also sort by the date a file was made, where the drive tells it.
+  Videos and songs of the library sort by the date they were added too.
+
+### Fixed
+
+- A film with a subtitle file beside it is listed once when the library is sorted by size or by date.
+- The albums of a genre by the date they were added no longer stop the list with an error.
+- An album sorted by track number keeps its discs apart.
+
 ## [0.9.21] · 2026-12-30
 
 An update release of the desktop apps (Android and the Samsung TV app stay at 0.9.20). Sound and picture start together

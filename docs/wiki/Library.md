@@ -47,8 +47,8 @@ arrow (**›**) opens all of it. A section with nothing in it is not shown.
 | **New Videos** | The videos added to the library last. |
 | **New Music** | The songs added to the library last. |
 
-The header shows how many media the library has (*12 items*) and **Sort** (*Title A-Z*, *Title Z-A*, and the
-duration up or down) for the cards of the sections. An empty library shows **Open File** and **Open Disc** instead.
+The header shows how many media the library has (*12 items*) and **Sort** (title, duration, dates and
+size) for the cards of the sections. An empty library shows **Open File** and **Open Disc** instead.
 
 ## Videos
 
@@ -58,7 +58,8 @@ All the videos of the library, as cards or as a list.
 
 - **A card** shows the picture, the file name, and an accent line under the picture for how far you watched. A
   video played to the end at least once has its name dimmed.
-- **Sort**: *Title A-Z*, *Title Z-A*, and the duration up or down.
+- **Sort**: by title, duration, the date added, the date of the last change, or size, each both ways. Videos grouped
+  by name sort by the size and the newest date of their files together; grouped by folder, by name only.
 - **Group**, in the same menu after the orders: *Do not group videos*, *Group by name* or *Group by folder*.
 - The videos' **Playlists** are a tab of the page too.
 
@@ -72,7 +73,7 @@ All the videos of the library, as cards or as a list.
 |---|---|---|
 | **Artists** | The artists; one opens its albums and songs. | Title, number of tracks |
 | **Albums** | The albums; one opens its tracks. *Play as Album* plays one in order. | Title, duration, date, artist |
-| **Tracks** | Every song, as a table: title, album, artist, duration... | Title, album, artist, duration, track number, disc number |
+| **Tracks** | Every song, as a table: title, album, artist, duration... | Title, album, artist, duration, track number, date added, date of the last change, size |
 | **Genres** | The genres; one opens its albums and songs. | Title |
 | **Playlists** | The playlists of songs. | |
 
@@ -148,7 +149,9 @@ Home, Videos, Music's pages, Network, Playlists, Recent and the folders share on
 - The count of items (*42 items*).
 - **Sort**: the orders of the page, named as the design names them: *Title A-Z* / *Title Z-A*, *Newest First* /
   *Oldest First*, *Watched First* / *Unwatched First* (in a folder), *Album A-Z*, *Artist A-Z*, *Track Number
-  Ascending*, *Disc Number Ascending*, *URI Ascending*...; an order without a name of the design (the duration)
+  Ascending*, *URI Ascending*..., *Smallest First* / *Largest First*. A date says which one it is: *Modified: Newest
+  First*, *Added: Oldest First*. A folder of this computer sorts by name, *Modified*, *Created* and size; files
+  whose drive does not tell a date come last. An order without a name of the design (the duration)
   shows an arrow up or down. The library starts on **Title A-Z**; Home's sections keep the newest first. An order
   you pick stays.
 - **List/Grid**: *Grid View* or *List View*. In the grid, *Small*, *Medium* or *Large* cards; in a folder, *Details*:

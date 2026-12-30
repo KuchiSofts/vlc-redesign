@@ -57,17 +57,15 @@ FocusScope {
 
     function _applySortCriteria() {
         root._effectiveModel.sortCriteria = root.sort.criteria
-
-        // the list view: the albums above the songs follow the release year as well
-        if (root._effectiveModel !== albumModel)
-            albumModel.sortCriteria = (root.sort.criteria === "release_year") ? "release_year" : ""
     }
 
     Connections {
         target: root.sort
 
         function onOrderChanged() {
-            root._effectiveModel.sortOrder = root.sort.order
+            // both: a write ends the binding of the model, and the other view would keep its old order
+            albumModel.sortOrder = root.sort.order
+            trackModel.sortOrder = root.sort.order
         }
 
         function onCriteriaChanged() {

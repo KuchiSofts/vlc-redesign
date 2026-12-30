@@ -31,8 +31,8 @@ your videos, songs and folders, in every app.
 - A film with a subtitle file beside it is listed once when the library is sorted by size or by date.
 - The albums of a genre by the date they were added no longer stop the list with an error.
 - An album sorted by track number keeps its discs apart.
-- An artist's albums by release year come in the order you chose; they came the other way round. In the desktop's list
-  view the row of albums above the songs follows it too.
+- An artist's albums by release year come in the order you chose; they came the other way round. The
+  desktop's grid and list keep the same direction when you switch between them.
 - **Android:** access to your files given after the welcome starts the first scan by itself. It was not scanned
   before.
 - **Android TV:** the library loads right after the welcome of a new installation. The pages stayed on "Loading" until

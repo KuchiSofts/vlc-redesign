@@ -100,6 +100,8 @@ Widgets.PageLoader {
 
                 focus: true
 
+                dateCriteria: "date"
+
                 model: MLRecentVideoModel {
                     ml: MediaLib
 
@@ -144,7 +146,17 @@ Widgets.PageLoader {
             title: qsTr("Favorites")
 
             contentItem: MediaView {
+                // (the id: without one Qt makes the item late, and the page keeps the
+                // empty item it had first: no count, Sort, view switch and search)
+                id: favoritesView
+
+                // (Home's cards for the same media)
                 focus: true
+                compactMargins: true
+                gridCoverWidth: VLCStyle.dp(200, VLCStyle.scale)
+                gridCoverHeight: VLCStyle.dp(200, VLCStyle.scale)
+
+                dateCriteria: "insertion"
 
                 model: MLMediaModel {
                     favoriteOnly: true
@@ -179,6 +191,8 @@ Widgets.PageLoader {
                 id: newVideo
 
                 focus: true
+
+                dateCriteria: "insertion"
 
                 model: MLVideoModel {
                     ml: MediaLib
@@ -237,6 +251,8 @@ Widgets.PageLoader {
 
                 anchors.fill: parent
 
+                dateCriteria: "date"
+
                 model: MLRecentMediaModel {
                     ml: MediaLib
 
@@ -265,10 +281,15 @@ Widgets.PageLoader {
 
             title: qsTr("Listen Again")
 
-            MediaView {
-                focus: true
+            contentItem: MediaView {
+                id: listenAgainView // (see favoritesView)
 
-                anchors.fill: parent
+                focus: true
+                compactMargins: true
+                gridCoverWidth: VLCStyle.dp(200, VLCStyle.scale)
+                gridCoverHeight: VLCStyle.dp(200, VLCStyle.scale)
+
+                dateCriteria: "date"
 
                 model: MLRecentAudioModel {
                     ml: MediaLib
@@ -299,7 +320,14 @@ Widgets.PageLoader {
             title: qsTr("New Music")
 
             contentItem: MediaView {
+                id: newMusicView // (see favoritesView)
+
                 focus: true
+                compactMargins: true
+                gridCoverWidth: VLCStyle.dp(200, VLCStyle.scale)
+                gridCoverHeight: VLCStyle.dp(200, VLCStyle.scale)
+
+                dateCriteria: "insertion"
 
                 model: MLAudioModel {
                     ml: MediaLib

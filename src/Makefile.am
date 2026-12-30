@@ -733,6 +733,7 @@ test_cpp_list_SOURCES = test/list_cpp.cpp
 
 test_input_es_out_SOURCES = input/test/es_out.c \
 	input/es_out.c input/es_out.h \
+	input/es_out_source.c \
 	input/source.c input/source.h \
 	input/item.c input/item.h \
 	misc/log_secrets.c misc/log_secrets.h \

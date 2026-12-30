@@ -584,7 +584,8 @@ int demux_vaControlHelper( stream_t *s,
         case DEMUX_GET_LENGTH:
             if( i_bitrate > 0 && i_end > i_start )
             {
-                *va_arg( args, vlc_tick_t * ) = vlc_tick_from_samples((i_end - i_start) * 8, i_bitrate);
+                *va_arg( args, vlc_tick_t * ) =
+                    (vlc_tick_t)((double)(i_end - i_start) * 8 * CLOCK_FREQ / i_bitrate);
                 return VLC_SUCCESS;
             }
             return VLC_EGENERIC;
@@ -592,7 +593,8 @@ int demux_vaControlHelper( stream_t *s,
         case DEMUX_GET_TIME:
             if( i_bitrate > 0 && i_tell >= i_start )
             {
-                *va_arg( args, vlc_tick_t * ) = vlc_tick_from_samples((i_tell - i_start) * 8, i_bitrate);
+                *va_arg( args, vlc_tick_t * ) =
+                    (vlc_tick_t)((double)(i_tell - i_start) * 8 * CLOCK_FREQ / i_bitrate);
                 return VLC_SUCCESS;
             }
             return VLC_EGENERIC;
@@ -627,7 +629,9 @@ int demux_vaControlHelper( stream_t *s,
             i64 = va_arg( args, vlc_tick_t );
             if( i_bitrate > 0 && i64 >= 0 )
             {
-                int64_t i_block = samples_from_vlc_tick( i64, i_bitrate ) / (8 * i_align);
+                /* (the bitrate has 64 bits, the helper for samples takes 32) */
+                int64_t i_block = (int64_t)((double)i64 * i_bitrate / CLOCK_FREQ
+                                            / (8.0 * i_align));
                 if( vlc_stream_Seek( s, i_start + i_block * i_align ) )
                 {
                     return VLC_EGENERIC;

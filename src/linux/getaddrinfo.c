@@ -71,10 +71,14 @@ int vlc_getaddrinfo_i11e(const char *name, unsigned port,
     if (val)
         return val;
 
-    vlc_sem_wait_i11e(&done);
-
-    if (gai_cancel(&req) == EAI_CANCELED)
+    if (vlc_sem_wait_i11e(&done))
+    {   /* Interrupted. A request cancelled before it started sends no
+         * notification; one that is running, or done, does: it is waited
+         * for, as it uses the semaphore of this stack. */
+        if (gai_cancel(&req) == EAI_CANCELED)
+            return EAI_CANCELED;
         vlc_sem_wait(&done);
+    }
 
     while (gai_suspend(&(const struct gaicb *){ &req }, 1, NULL) == EAI_INTR);
 

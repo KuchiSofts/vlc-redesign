@@ -42,9 +42,12 @@ configured_bytes=
     && configured_bytes=--enable-redesign-bytes
 # With the translations (as the Windows build's -l): the interface
 # language chosen in the settings needs them; configured again when the
-# Rust readers are not as the tree was configured
-if [ ! -f Makefile ] || grep -q -- "--disable-nls" config.log || [ "$configured_bytes" != "$redesign_bytes" ]; then
-    /work/configure --enable-nls --disable-skins2 --disable-rust --enable-wayland $redesign_bytes \
+# Rust readers are not as the tree was configured. Without asserts
+# (--disable-debug), as the Windows and macOS packages are built: an assert
+# that fails stops the player where the other systems play on
+if [ ! -f Makefile ] || grep -q -- "--disable-nls" config.log || [ "$configured_bytes" != "$redesign_bytes" ] \
+    || ! ./config.status --config 2> /dev/null | grep -q -- --disable-debug; then
+    /work/configure --disable-debug --enable-nls --disable-skins2 --disable-rust --enable-wayland $redesign_bytes \
         --enable-qt --enable-medialibrary QMAKE6="$QTDIR/bin/qmake6" \
         CFLAGS='-O1 -g0' CXXFLAGS='-O1 -g0' > ../logs/configure.log 2>&1
 fi

@@ -10,21 +10,21 @@ Status: ✅ done · 🟡 waiting for the reporter · 🔨 in progress · 📋 to
 
 ## Where each program stands
 
-Updated as the work moves (last: 2026-12-29, 0.9.20 published, a full release with Android and the Samsung TV app: updates inside the app, Picture in Picture above other apps, casting to DLNA TVs from Android, more of the icon in the theme editor; 0.9.19 published, a full release with Android and the Samsung TV app: updates keep the settings and the folder, an icon of your own, many fixes; 0.9.18 published, an update release of the desktop apps: the color of the logo in a theme, on Windows also in the shortcuts and the icons of media files (#397), and a switch for the classic menu bar (#399); Android and the Samsung TV app stay at 0.9.17; 0.9.17 published, a full release: Radio, a page of its own in every app; 0.9.16 published, a full release with Android and the Samsung TV app: logins and tokens stay in the app; the Rust readers in every desktop package (Windows x64 and ARM64, macOS, Linux); VideoLAN's work up to 2026-12-22; 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
+Updated as the work moves (last: 2026-12-30, 0.9.21 published, an update release of the desktop apps: sound and picture together from the start in MP4 files (discussion #413) and with an external sound file, and more checks against broken files and network answers; Android and the Samsung TV app stay at 0.9.20; 0.9.20 published, a full release with Android and the Samsung TV app: updates inside the app, Picture in Picture above other apps, casting to DLNA TVs from Android, more of the icon in the theme editor; 0.9.19 published, a full release with Android and the Samsung TV app: updates keep the settings and the folder, an icon of your own, many fixes; 0.9.18 published, an update release of the desktop apps: the color of the logo in a theme, on Windows also in the shortcuts and the icons of media files (#397), and a switch for the classic menu bar (#399); Android and the Samsung TV app stay at 0.9.17; 0.9.17 published, a full release: Radio, a page of its own in every app; 0.9.16 published, a full release with Android and the Samsung TV app: logins and tokens stay in the app; the Rust readers in every desktop package (Windows x64 and ARM64, macOS, Linux); VideoLAN's work up to 2026-12-22; 0.9.15 published, an update release of the desktop apps: a time scale on the player's seek bar, as a setting (#371); Android and the Samsung TV app stay at 0.9.8).
 
 | Program | Status | Progress | What is left |
 |---|---|---|---|
-| **Windows x64** | ✅ released 0.9.20 | ██████████ 100 % | — fixes as the issues bring them |
-| **Windows on ARM64** | ✅ released 0.9.20 | ██████████ 100 % | a run by hand on a real ARM64 PC |
-| **Linux** (x86_64, ARM64) | ✅ released 0.9.20 | ██████████ 100 % | the Flatpak on Flathub |
-| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.20 | ██████████ 100 % | tests on a Mac by hand |
+| **Windows x64** | ✅ released 0.9.21 | ██████████ 100 % | — fixes as the issues bring them |
+| **Windows on ARM64** | ✅ released 0.9.21 | ██████████ 100 % | a run by hand on a real ARM64 PC |
+| **Linux** (x86_64, ARM64) | ✅ released 0.9.21 | ██████████ 100 % | the Flatpak on Flathub |
+| **macOS** (Apple Silicon, Intel) | ✅ released 0.9.21 | ██████████ 100 % | tests on a Mac by hand |
 | **Android** (phones) | ✅ released 0.9.20 | ██████████ 100 % | — tested on a real phone (Galaxy class) and emulators |
 | **Android** (tablets) | ✅ released 0.9.20 | ██████████ 100 % | — tested on a real tablet (Galaxy Tab class) and emulators |
 | **Android TV** | ✅ released 0.9.20 | ██████████ 100 % | — 1:1 with the Figma frames, lighter (no work in the background); tests on more TV boxes |
 | **Samsung TV** (*Juxto Media Player*) | ✅ released 0.9.20 | ██████████ 100 % | — tested on a 2017 Samsung TV; the Samsung store (later) |
 | **iPhone, iPad** | 💡 later | ░░░░░░░░░░ 0 % | after Android |
 
-## Next: 0.9.21 and after
+## Next: 0.9.22 and after
 
 - ✅ Updates inside the app (0.9.20): a small update downloads by itself with its progress on the card, a copy in
   Program Files takes small updates with one question from Windows and no installer, an update through the
@@ -71,8 +71,8 @@ Updated as the work moves (last: 2026-12-29, 0.9.20 published, a full release wi
 - ✅ Android: casting to DLNA TVs from the phone and the tablet (#364), tried from a phone with a Samsung TV: play from
   where the video was, pause, seek, stop. The TV plays the device's own files as they are.
 - 📋 Android, DLNA TVs: subtitles on the TV, and files it can't play converted
-- 📋 An MP4's sound and picture start apart until the first jump, by up to 56 ms, as in VLC 4 itself: a first fix
-  is written, and its review named more cases to cover
+- 📋 An external MP3 beside a video in sync too (it is about 0.07 s late), and an external TS played without choosing
+  its program
 - 💡 Save the part between A and B as a file without converting it (discussion #414): today **Record** does it
   while the part plays
 - ✅ More of the app's icon in the theme editor (0.9.20, #442): the corners, a second color and a frame, and on

@@ -5,15 +5,68 @@ Changes of **VLC Redesign**, an unofficial VLC 4 build with the interface design
 For changes to VLC itself, see [NEWS](NEWS).
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each section groups changes by
-what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `59beceb335` (2026-12-29; its audio channel series of 2026-12-19 is held back, see 0.9.13, and its Explorer verb series of 2026-12-21, up to `2559a4607f`, see 0.9.20).
+what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `0299ae9af2` (2026-12-30; its audio channel series of 2026-12-19 is held back, see 0.9.13, and its Explorer verb series of 2026-12-21, up to `2559a4607f`, see 0.9.20).
 
-**Contents:** [Unreleased](#unreleased) · [0.9.20](#0920--2026-12-29) · [0.9.19](#0919--2026-12-25) · [0.9.18](#0918--2026-12-24) · [0.9.17](#0917--2026-12-23) · [0.9.16](#0916--2026-12-23) · [0.9.15](#0915--2026-12-21) · [0.9.14](#0914--2026-12-20) · [0.9.13](#0913--2026-12-19) · [0.9.12](#0912--2026-12-19) · [0.9.11](#0911--2026-12-18) · [0.9.10](#0910--2026-12-18) · [0.9.9](#099--2026-12-17) · [0.9.8](#098--2026-12-14) · [0.9.7](#097--2026-12-11) · [0.9.6](#096--2026-12-10) · [0.9.5](#095--2026-12-07) · [0.9.4](#094--2026-12-02) · [0.9.3](#093--2026-11-30) · [0.9.2](#092--2026-11-30) · [0.9.1](#091--2026-11-29) · [0.9.0](#090--2026-11-28) · [0.8.9](#089--2026-11-27) · [0.8.8](#088--2026-11-26) · [0.8.7](#087--2026-11-26) · [0.8.6](#086--2026-11-26) · [0.8.5](#085--2026-11-26) · [0.8.4](#084--2026-11-26) · [0.8.3](#083--2026-11-25) · [0.8.2](#082--2026-11-23) · [0.8.1](#081--2026-11-23) · [0.8.0](#080--2026-11-23) · [0.7.8](#078--2026-11-22) · [0.7.7](#077--2026-11-22) · [0.7.6](#076--2026-11-22) · [0.7.5](#075--2026-11-18) · [0.7.4](#074--2026-11-17) · [0.7.3](#073--2026-11-17) · [0.7.2](#072--2026-11-16) · [0.7.1](#071--2026-11-16) · [0.7.0](#070--2026-11-16) · [0.6.9](#069--2026-11-15) · [0.6.8](#068--2026-11-15) · [0.6.7](#067--2026-11-15) · [0.6.6](#066--2026-11-14) · [0.6.5](#065--2026-11-14) · [0.6.4](#064--2026-11-14) · [0.6.3](#063--2026-11-13) · [0.6.2](#062--2026-11-12) · [0.6.1](#061--2026-11-12) · [0.6.0](#060--2026-11-11) · [0.5.8](#058--2026-11-08) · [0.5.7](#057--2026-11-08) · [0.5.6](#056--2026-11-07) · [0.5.5](#055--2026-11-07) · [0.5.4](#054--2026-11-06) · [0.5.3](#053--2026-11-06) · [0.5.2](#052--2026-11-02) · [0.5.1](#051--2026-11-01) · [0.5.0](#050--2026-10-31) · [0.4.1](#041--2026-10-30) · [0.4.0](#040--2026-10-30) · [0.3.1](#031--2026-10-25) · [0.3.0](#030--2026-10-25) · [0.2.6](#026--2026-10-22) · [0.2.5](#025--2026-10-22) · [0.2.4](#024--2026-10-22) · [0.2.3](#023--2026-10-20) · [0.2.2](#022--2026-10-20) · [0.2.1](#021--2026-10-20) · [0.2.0](#020--2026-10-20) · [0.1.0](#010--2026-10-20) · [M3](#m3--dialogs-settings-and-playback-tools--2026-10-13) ·
+**Contents:** [Unreleased](#unreleased) · [0.9.21](#0921--2026-12-30) · [0.9.20](#0920--2026-12-29) · [0.9.19](#0919--2026-12-25) · [0.9.18](#0918--2026-12-24) · [0.9.17](#0917--2026-12-23) · [0.9.16](#0916--2026-12-23) · [0.9.15](#0915--2026-12-21) · [0.9.14](#0914--2026-12-20) · [0.9.13](#0913--2026-12-19) · [0.9.12](#0912--2026-12-19) · [0.9.11](#0911--2026-12-18) · [0.9.10](#0910--2026-12-18) · [0.9.9](#099--2026-12-17) · [0.9.8](#098--2026-12-14) · [0.9.7](#097--2026-12-11) · [0.9.6](#096--2026-12-10) · [0.9.5](#095--2026-12-07) · [0.9.4](#094--2026-12-02) · [0.9.3](#093--2026-11-30) · [0.9.2](#092--2026-11-30) · [0.9.1](#091--2026-11-29) · [0.9.0](#090--2026-11-28) · [0.8.9](#089--2026-11-27) · [0.8.8](#088--2026-11-26) · [0.8.7](#087--2026-11-26) · [0.8.6](#086--2026-11-26) · [0.8.5](#085--2026-11-26) · [0.8.4](#084--2026-11-26) · [0.8.3](#083--2026-11-25) · [0.8.2](#082--2026-11-23) · [0.8.1](#081--2026-11-23) · [0.8.0](#080--2026-11-23) · [0.7.8](#078--2026-11-22) · [0.7.7](#077--2026-11-22) · [0.7.6](#076--2026-11-22) · [0.7.5](#075--2026-11-18) · [0.7.4](#074--2026-11-17) · [0.7.3](#073--2026-11-17) · [0.7.2](#072--2026-11-16) · [0.7.1](#071--2026-11-16) · [0.7.0](#070--2026-11-16) · [0.6.9](#069--2026-11-15) · [0.6.8](#068--2026-11-15) · [0.6.7](#067--2026-11-15) · [0.6.6](#066--2026-11-14) · [0.6.5](#065--2026-11-14) · [0.6.4](#064--2026-11-14) · [0.6.3](#063--2026-11-13) · [0.6.2](#062--2026-11-12) · [0.6.1](#061--2026-11-12) · [0.6.0](#060--2026-11-11) · [0.5.8](#058--2026-11-08) · [0.5.7](#057--2026-11-08) · [0.5.6](#056--2026-11-07) · [0.5.5](#055--2026-11-07) · [0.5.4](#054--2026-11-06) · [0.5.3](#053--2026-11-06) · [0.5.2](#052--2026-11-02) · [0.5.1](#051--2026-11-01) · [0.5.0](#050--2026-10-31) · [0.4.1](#041--2026-10-30) · [0.4.0](#040--2026-10-30) · [0.3.1](#031--2026-10-25) · [0.3.0](#030--2026-10-25) · [0.2.6](#026--2026-10-22) · [0.2.5](#025--2026-10-22) · [0.2.4](#024--2026-10-22) · [0.2.3](#023--2026-10-20) · [0.2.2](#022--2026-10-20) · [0.2.1](#021--2026-10-20) · [0.2.0](#020--2026-10-20) · [0.1.0](#010--2026-10-20) · [M3](#m3--dialogs-settings-and-playback-tools--2026-10-13) ·
 [M2](#m2--library-playlists-and-subtitles--2026-10-13) · [M1](#m1--first-native-shell-and-player--2026-10-12) ·
 [M0](#m0--baseline-and-build--2026-10-12) · [Differences from upstream VLC](#differences-from-upstream-vlc)
 
 ---
 
 ## [Unreleased]
+
+## [0.9.21] · 2026-12-30
+
+An update release of the desktop apps (Android and the Samsung TV app stay at 0.9.20). Sound and picture start together
+in MP4 files (discussion #413) and with an external sound file, and more checks make the player safer against broken
+files and network answers: updating is recommended.
+
+### Security
+
+- **Safer against broken files and network answers:** more checks in the network login, the built-in web server, the
+  WAV, raw video, NuppelVideo, Speex, raw audio and G.711 readers, the picture sizes, the subtitle search (VLSub) and
+  the installer.
+- A rejected web login no longer writes a value made from the password to the log.
+
+### Fixed
+
+- **MP4: sound and picture are together from the start of the file** (discussion #413): files whose tracks begin at
+  different points of their edit list played apart until the first jump, by up to 58 ms as measured. Now 0 to 3 ms,
+  from the start and after every jump. What a cut file keeps from before its cut is no longer shown at the start.
+- **An external sound file plays in sync** with its video, from the start and after every jump (MP4 and MKV with M4A,
+  WAV or FLAC, measured: 0 to 3 ms). It played up to 0.3 s apart, by another amount at each start, or stayed silent.
+- **Web servers that ask for a Digest login** play again: the player connected again and again and never logged in.
+- **Automatic reconnection** to a web stream that ends at once is tried once a second, and no longer thousands of times.
+- **Subtitle search (VLSub):** the update of the language list no longer stops at a language it has no name for, and
+  a language found on the disk is not listed twice.
+- **Jamendo and iCast:** a list that did not load, a shorter one or a station without a logo no longer hides the
+  songs and stations after it.
+- **Music › Albums has its number of items, Sort, grid or list switch and search again** (seen on Linux; macOS is
+  built with the same Qt). The full pages of Favorites, New Music and Listen Again get them too, with
+  Home's cards and margins (their covers touched the line under the header).
+- **Newest First and Oldest First in Sort** on the full pages of Home (Continue Watching, Favorites, New Videos,
+  Recent, Listen Again, New Music): their own order was shown as "Title Z-A" and could not be chosen again.
+- A genre's cover no longer closes the app when the library can't list the genre's albums.
+- **macOS:** when there is no memory for a video filter's new pictures, the ones in use stay, and its OpenGL context
+  is given back at the end.
+
+**From VideoLAN**
+
+- macOS: closed captions inside H.264 and HEVC video show, and a blinking caption is drawn again.
+- `--video-x` and `--video-y` place the separate video window again on Windows and macOS.
+
+### Technical
+
+- MP4: every track's times carry one offset, the longest stretch any track is read from before one of its edits, and
+  `DEMUX_GET_NORMAL_TIME` reports it. A track that starts with an empty edit is read from the edit after it, not from
+  its first sample. Fragmented files are read as before.
+- An external sound file: its blocks and its clock are moved to the main file's time from the first one, and what it
+  hides after a jump is its own lead-in only. A test of the output covers the clock.
+- The build tools' automake 1.19 builds from its package again (macOS builds).
+- VLSub keeps the query of a web address in its requests and redirects.
+- VideoLAN's master merged up to `0299ae9af2` (10 commits, read before the merge): the lines above, the lengths of
+  MPEG-4 stream descriptors, and automake 1.19 in its tools.
+- The Linux packages are built without asserts, as the Windows and macOS ones are.
 
 ## [0.9.20] · 2026-12-29
 

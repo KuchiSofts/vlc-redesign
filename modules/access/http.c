@@ -86,9 +86,13 @@ typedef struct
 
     /* From uri */
     vlc_url_t url;
+    char    *psz_target; /* of the request line, and of a Digest login */
     char    *psz_username;
     char    *psz_password;
     vlc_http_auth_t auth;
+    vlc_http_auth_t next_auth; /* the challenge the next connection answers */
+    bool b_digest; /* the server asked for Digest: no Basic login is sent */
+    bool b_login_sent; /* with the last request */
 
     /* Proxy */
     bool b_proxy;
@@ -113,6 +117,7 @@ typedef struct
     uint64_t size;
 
     bool b_reconnect;
+    vlc_tick_t reconnect_date; /* no reconnection before it */
     bool b_has_size;
 } access_sys_t;
 
@@ -129,6 +134,26 @@ static void Disconnect( stream_t * );
 static int AuthCheckReply( stream_t *p_access, const char *psz_header,
                            const vlc_url_t *p_url, vlc_http_auth_t *p_auth );
 
+/* After a 401: whether another connection has something to answer with, the
+ * login we have to a new challenge, or the login that was not sent */
+static bool CanLogin( access_sys_t *p_sys )
+{
+    const bool b_new_challenge = p_sys->auth.psz_nonce != NULL
+                              && p_sys->auth.i_nonce == 0;
+
+    p_sys->b_digest = p_sys->auth.psz_nonce != NULL;
+    if( p_sys->url.psz_username == NULL || p_sys->url.psz_password == NULL
+     || ( !b_new_challenge && p_sys->b_login_sent ) )
+        return false;
+
+    if( b_new_challenge )
+    {
+        p_sys->next_auth = p_sys->auth;
+        vlc_http_auth_Init( &p_sys->auth );
+    }
+    return true;
+}
+
 /*****************************************************************************
  * Open:
  *****************************************************************************/
@@ -137,8 +162,11 @@ static int Open( vlc_object_t *p_this )
     stream_t *p_access = (stream_t*)p_this;
     const char *psz_url = p_access->psz_url;
     char *psz;
+    int val;
     int ret = VLC_EGENERIC;
     vlc_credential credential;
+    char *psz_realm = NULL;
+    bool b_retried = false;
 
     access_sys_t *p_sys = vlc_obj_malloc( p_this, sizeof(*p_sys) );
     if( unlikely(p_sys == NULL) )
@@ -149,6 +177,11 @@ static int Open( vlc_object_t *p_this )
     p_sys->psz_proxy_passbuf = NULL;
     p_sys->psz_mime = NULL;
     p_sys->b_icecast = false;
+    p_sys->reconnect_date = 0;
+    p_sys->b_digest = false;
+    p_sys->b_login_sent = false;
+    p_sys->psz_target = NULL;
+    vlc_http_auth_Init( &p_sys->next_auth );
     p_sys->psz_location = NULL;
     p_sys->psz_username = NULL;
     p_sys->psz_password = NULL;
@@ -174,11 +207,9 @@ static int Open( vlc_object_t *p_this )
     vlc_credential_init( &credential, &p_sys->url );
 
     /* Check proxy */
-    msg_Dbg(p_access, "querying proxy for %s", psz_url);
     psz = vlc_getProxyUrl(psz_url);
     if( psz != NULL )
     {
-        msg_Dbg(p_access, "proxy: %s", psz);
         p_sys->b_proxy = true;
         vlc_UrlParse( &p_sys->proxy, psz );
         free( psz );
@@ -209,13 +240,39 @@ static int Open( vlc_object_t *p_this )
                  p_sys->proxy.i_port );
     }
 
+    const char *psz_path = p_sys->url.psz_path;
+    const char *psz_query = p_sys->url.psz_option;
+    if( psz_path == NULL || psz_path[0] == '\0' )
+        psz_path = "/";
+    if( p_sys->b_proxy )
+        val = asprintf( &p_sys->psz_target, "http://%s:%d%s%s%s",
+                        p_sys->url.psz_host, p_sys->url.i_port, psz_path,
+                        psz_query ? "?" : "", psz_query ? psz_query : "" );
+    else
+        val = asprintf( &p_sys->psz_target, "%s%s%s", psz_path,
+                        psz_query ? "?" : "", psz_query ? psz_query : "" );
+    if( val < 0 )
+    {
+        p_sys->psz_target = NULL;
+        goto error;
+    }
+
     p_sys->b_reconnect = var_InheritBool( p_access, "http-reconnect" );
 
     ret = vlc_credential_get( &credential, p_access, NULL, NULL, NULL, NULL );
     if( ret == 0 )
     {
-        p_sys->url.psz_username = (char *) credential.psz_username;
-        p_sys->url.psz_password = (char *) credential.psz_password;
+        p_sys->psz_username = strdup( credential.psz_username );
+        p_sys->psz_password = strdup( credential.psz_password );
+        if( !p_sys->psz_username || !p_sys->psz_password )
+        {
+            ret = VLC_ENOMEM;
+            goto error;
+        }
+        p_sys->url.psz_username = p_sys->psz_username;
+        p_sys->url.psz_password = p_sys->psz_password;
+        p_sys->b_digest = credential.psz_authtype != NULL
+                       && !strcmp( credential.psz_authtype, "Digest" );
     }
     else if( ret == -EINTR )
         goto error;
@@ -231,24 +288,29 @@ connect:
     {
         if( p_sys->auth.psz_realm == NULL )
         {
-            msg_Err( p_access, "authentication failed without realm" );
+            msg_Err( p_access, "authentication failed: no challenge that can be answered" );
             goto disconnect;
         }
-        /* FIXME ? */
-        if( p_sys->url.psz_username && p_sys->url.psz_password &&
-            p_sys->auth.psz_nonce && p_sys->auth.i_nonce == 0 )
+        if( !b_retried && CanLogin( p_sys ) )
         {
+            b_retried = true; /* (once for each login) */
+            if( p_sys->b_digest )
+                credential.psz_authtype = "Digest";
             Disconnect( p_access );
             goto connect;
         }
         free( p_sys->psz_username );
         free( p_sys->psz_password );
         p_sys->psz_username = p_sys->psz_password = NULL;
+        p_sys->url.psz_username = p_sys->url.psz_password = NULL;
 
         msg_Dbg( p_access, "authentication failed for realm %s",
                  p_sys->auth.psz_realm );
 
-        credential.psz_realm = p_sys->auth.psz_realm;
+        /* (a copy, for as long as the credential is used) */
+        free( psz_realm );
+        psz_realm = p_sys->auth.psz_realm ? strdup( p_sys->auth.psz_realm ) : NULL;
+        credential.psz_realm = psz_realm;
         credential.psz_authtype = p_sys->auth.psz_nonce  ? "Digest" : "Basic";
 
         if( vlc_credential_get( &credential, p_access, NULL, NULL,
@@ -263,6 +325,7 @@ connect:
             msg_Err( p_access, "retrying with user=%s", p_sys->psz_username );
             p_sys->url.psz_username = p_sys->psz_username;
             p_sys->url.psz_password = p_sys->psz_password;
+            b_retried = false;
             Disconnect( p_access );
             goto connect;
         }
@@ -290,6 +353,7 @@ connect:
     p_access->pf_seek = Seek;
 
     vlc_credential_clean( &credential );
+    free( psz_realm );
 
     return VLC_SUCCESS;
 
@@ -298,6 +362,7 @@ disconnect:
 
 error:
     vlc_credential_clean( &credential );
+    free( psz_realm );
     vlc_UrlClean( &p_sys->url );
     if( p_sys->b_proxy )
         vlc_UrlClean( &p_sys->proxy );
@@ -306,6 +371,7 @@ error:
     free( p_sys->psz_location );
     free( p_sys->psz_username );
     free( p_sys->psz_password );
+    free( p_sys->psz_target );
 
     return ret;
 }
@@ -331,6 +397,8 @@ static void Close( vlc_object_t *p_this )
 
     free( p_sys->psz_username );
     free( p_sys->psz_password );
+    free( p_sys->psz_target );
+    free( p_sys->psz_proxy_passbuf );
 
     Disconnect( p_access );
 }
@@ -384,10 +452,21 @@ static ssize_t Read( stream_t *p_access, void *p_buffer, size_t i_len )
         if( p_sys->b_reconnect )
         {
             msg_Dbg( p_access, "got disconnected, trying to reconnect" );
-            if( Connect( p_access ) )
-                msg_Dbg( p_access, "reconnection failed" );
-            else
+            /* (at once after a stream that lasted, else once a second) */
+            if( vlc_mwait_i11e( p_sys->reconnect_date ) )
+                return 0;
+            p_sys->reconnect_date = vlc_tick_now() + VLC_TICK_FROM_SEC(1);
+            int val = Connect( p_access );
+            if( val == 0 && p_sys->i_code == 401 && CanLogin( p_sys ) )
+            {
+                Disconnect( p_access );
+                val = Connect( p_access );
+            }
+            if( val == 0 && p_sys->i_code < 300 )
                 return -1;
+            msg_Dbg( p_access, "reconnection failed" );
+            if( val == 0 )
+                Disconnect( p_access );
         }
         return 0;
     }
@@ -574,7 +653,8 @@ static int Connect( stream_t *p_access )
     free( p_sys->psz_icy_name );
     free( p_sys->psz_icy_title );
 
-    vlc_http_auth_Init( &p_sys->auth );
+    p_sys->auth = p_sys->next_auth;
+    vlc_http_auth_Init( &p_sys->next_auth );
     vlc_http_auth_Init( &p_sys->proxy_auth );
     p_sys->psz_location = NULL;
     p_sys->psz_mime = NULL;
@@ -591,17 +671,7 @@ static int Connect( stream_t *p_access )
 
     vlc_memstream_open(&stream);
 
-    vlc_memstream_puts(&stream, "GET ");
-    if( p_sys->b_proxy )
-        vlc_memstream_printf( &stream, "http://%s:%d",
-                              p_sys->url.psz_host, p_sys->url.i_port );
-    if( p_sys->url.psz_path == NULL || p_sys->url.psz_path[0] == '\0' )
-        vlc_memstream_putc( &stream, '/' );
-    else
-        vlc_memstream_puts( &stream, p_sys->url.psz_path );
-    if( p_sys->url.psz_option != NULL )
-        vlc_memstream_printf( &stream, "?%s", p_sys->url.psz_option );
-    vlc_memstream_puts( &stream, " HTTP/1.0\r\n" );
+    vlc_memstream_printf( &stream, "GET %s HTTP/1.0\r\n", p_sys->psz_target );
 
     vlc_memstream_printf( &stream, "Host: %s", p_sys->url.psz_host );
     if( p_sys->url.i_port != 80 )
@@ -613,15 +683,20 @@ static int Connect( stream_t *p_access )
                           "VLC/"PACKAGE_VERSION" LibVLC/"PACKAGE_VERSION );
 
     /* Authentication */
-    if( p_sys->url.psz_username != NULL && p_sys->url.psz_password != NULL )
+    p_sys->b_login_sent = false;
+    if( p_sys->url.psz_username != NULL && p_sys->url.psz_password != NULL &&
+        ( !p_sys->b_digest || p_sys->auth.psz_nonce != NULL ) )
     {
         char *auth;
 
         auth = vlc_http_auth_FormatAuthorizationHeader( VLC_OBJECT(p_access),
-                            &p_sys->auth, "GET", p_sys->url.psz_path,
+                            &p_sys->auth, "GET", p_sys->psz_target,
                             p_sys->url.psz_username, p_sys->url.psz_password );
         if( auth != NULL )
-             vlc_memstream_printf( &stream, "Authorization: %s\r\n", auth );
+        {
+            vlc_memstream_printf( &stream, "Authorization: %s\r\n", auth );
+            p_sys->b_login_sent = true;
+        }
         free( auth );
     }
 
@@ -632,7 +707,7 @@ static int Connect( stream_t *p_access )
         char *auth;
 
         auth = vlc_http_auth_FormatAuthorizationHeader( VLC_OBJECT(p_access),
-                        &p_sys->proxy_auth, "GET", p_sys->url.psz_path,
+                        &p_sys->proxy_auth, "GET", p_sys->psz_target,
                         p_sys->proxy.psz_username, p_sys->proxy.psz_password );
         if( auth != NULL )
              vlc_memstream_printf( &stream, "Proxy-Authorization: %s\r\n",
@@ -659,7 +734,9 @@ static int Connect( stream_t *p_access )
         return -1;
     }
 
-    msg_Dbg( p_access, "sending request:\n%s", stream.ptr );
+    /* (not the headers: a login is one of them; the log knows a request, and
+     * hides the login in its path, by the HTTP/ after it) */
+    msg_Dbg( p_access, "sending request: GET %s HTTP/1.0", p_sys->psz_target );
     val = vlc_tls_Write(p_sys->stream, stream.ptr, stream.length);
     free( stream.ptr );
 
@@ -818,7 +895,7 @@ static int Connect( stream_t *p_access )
             p_sys->i_icy_meta = atoi( p );
             if( p_sys->i_icy_meta < 0 )
                 p_sys->i_icy_meta = 0;
-            if( p_sys->i_icy_meta > 1 )
+            if( p_sys->i_icy_meta > 0 )
             {
                 p_sys->i_icy_offset = p_sys->i_icy_meta;
                 p_sys->b_icecast = true;
@@ -923,11 +1000,13 @@ static void Disconnect( stream_t *p_access )
 static int AuthCheckReply( stream_t *p_access, const char *psz_header,
                            const vlc_url_t *p_url, vlc_http_auth_t *p_auth )
 {
+    const access_sys_t *p_sys = p_access->p_sys;
+
     return
         vlc_http_auth_ParseAuthenticationInfoHeader( VLC_OBJECT(p_access),
                                                      p_auth,
                                                      psz_header, "",
-                                                     p_url->psz_path,
+                                                     p_sys->psz_target,
                                                      p_url->psz_username,
                                                      p_url->psz_password );
 }

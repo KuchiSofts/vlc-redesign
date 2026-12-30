@@ -418,7 +418,7 @@ static int Demux( demux_t *p_demux )
         if( fh.i_compression >='0' && fh.i_compression <='3' )
         {
             /* for rtjpeg data, the header is also needed */
-            p_data = block_Realloc( p_data, NUV_FH_SIZE, fh.i_length );
+            p_data = block_Realloc( p_data, NUV_FH_SIZE, p_data->i_buffer );
             if( unlikely(!p_data) )
                 return VLC_DEMUXER_EGENERIC;
             memcpy( p_data->p_buffer, p_sys->fh_buffer, NUV_FH_SIZE );

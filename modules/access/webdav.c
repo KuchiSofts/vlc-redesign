@@ -544,6 +544,8 @@ static int Open(vlc_object_t *obj)
 
     struct vlc_http_msg *resp = NULL;
     int status = -1;
+    /* (the credential points at it until it is stored or dropped) */
+    char *realm = NULL;
 
     for (;;)
     {
@@ -553,13 +555,16 @@ static int Open(vlc_object_t *obj)
         if (resp == NULL)
         {
             vlc_credential_clean(&crd);
+            free(realm);
             goto clean;
         }
 
         if (status != 401)
             break;
 
-        char *realm = vlc_http_msg_get_basic_realm(resp);
+        crd.psz_realm = NULL;
+        free(realm);
+        realm = vlc_http_msg_get_basic_realm(resp);
         if (realm == NULL)
             break;
 
@@ -569,7 +574,6 @@ static int Open(vlc_object_t *obj)
                                     _("HTTP authentication"),
                                     _("Please enter a valid login name and "
                                       "a password for realm %s."), realm);
-        free(realm);
         if (ok != 0)
             break;
         user = crd.psz_username;
@@ -581,10 +585,13 @@ static int Open(vlc_object_t *obj)
         msg_Err(access, "PROPFIND failed (status %d)", status);
         vlc_http_msg_destroy(resp);
         vlc_credential_clean(&crd);
+        free(realm);
         goto clean;
     }
 
     vlc_credential_store(&crd, obj);
+    crd.psz_realm = NULL;
+    free(realm);
 
     /* Follow Location on redirects. */
     if (status == 301 || status == 302 || status == 303

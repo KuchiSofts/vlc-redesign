@@ -157,7 +157,7 @@ static subpicture_region_t * vout_OSDEpgSlider(int x, int y,
     int filled_part_width = ratio * width;
 
     for (int j = 0; j < height; j++) {
-        for (int i = 0; i < width; ) {
+        for (int i = 0; i < width; i++) {
             /* Slider border. */
             bool is_outline = j == 0 || j == height - 1 ||
                               i == 0 || i == width  - 1;
@@ -168,21 +168,7 @@ static subpicture_region_t * vout_OSDEpgSlider(int x, int y,
                              i < filled_part_width;
 
             uint8_t color = 2 * is_border + is_outline;
-            if(i >= 3 && i < width - 4)
-            {
-                if(filled_part_width > 4)
-                    memset(&picture->p->p_pixels[picture->p->i_pitch * j + i],
-                           color, filled_part_width - 4);
-                if(width > filled_part_width + 4)
-                    memset(&picture->p->p_pixels[picture->p->i_pitch * j + filled_part_width],
-                           color, width - filled_part_width - 4);
-                i = __MAX(i+1, filled_part_width - 1);
-            }
-            else
-            {
-                picture->p->p_pixels[picture->p->i_pitch * j + i] = color;
-                i++;
-            }
+            picture->p->p_pixels[picture->p->i_pitch * j + i] = color;
         }
     }
 

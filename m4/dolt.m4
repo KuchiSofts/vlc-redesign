@@ -156,6 +156,8 @@ for arg in "$[]@"; do
         --mode=compile) modeok=true ;;
         --tag=CC|--tag=CXX) tagok=true ;;
         --tag=ASM|--tag=YASM) tagok=true; passthrough=true;;
+        # automake 1.19 names these too, beside the tag of our LIBTOOLFLAGS
+        --tag=OBJC|--tag=OBJCXX) ;;
         --silent|--quiet) ;;
         *) args@<:@${#args[@]}@:>@="$arg" ;;
     esac

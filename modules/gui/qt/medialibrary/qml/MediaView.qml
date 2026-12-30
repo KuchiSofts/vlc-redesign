@@ -77,7 +77,13 @@ MainViewLoader {
 
     isSearchable: true
 
+    // The order by date the page starts with ("insertion", or "date" for the
+    // last played), first in its Sort menu ("Newest First"): without it the
+    // menu ticked the title, and there was no way back to it
+    property string dateCriteria: ""
+
     sortModel: [
+        ...(dateCriteria !== "" ? [{ text: "", criteria: dateCriteria }] : []),
         { text: qsTr("Alphabetic"), criteria: "title" },
         { text: qsTr("Duration"), criteria: "duration" }
     ]

@@ -67,6 +67,9 @@ struct vlc_cvbuffer {
     CVOpenGLESTextureRef texture;
 #else
     CVOpenGLTextureRef texture;
+    /* The picture may outlive the provider, and its texture needs the
+     * context to be deleted. */
+    CGLContextObj context;
 #endif
 };
 
@@ -165,6 +168,9 @@ static void FreeCVBuffer(picture_t *picture)
         CFRelease(buffer->texture);
     if (buffer->cvpx)
         CFRelease(buffer->cvpx);
+#if !TARGET_OS_IPHONE
+    CGLReleaseContext(buffer->context);
+#endif
     free(buffer);
 }
 
@@ -196,6 +202,9 @@ static void FreeCVBuffer(picture_t *picture)
         free(buffer);
         return NULL;
     }
+#if !TARGET_OS_IPHONE
+    buffer->context = CGLRetainContext(_context);
+#endif
 
     NSDictionary *cvpx_attr = @{
         (__bridge NSString*)kCVPixelBufferPixelFormatTypeKey: @(kCVPixelFormatType_32BGRA),
@@ -223,7 +232,8 @@ static void FreeCVBuffer(picture_t *picture)
     }
 
     /* The CVPX buffer will be hold by the picture_t. */
-    cvpxpic_attach(picture, buffer->cvpx, _vctx_out, NULL);
+    if (cvpxpic_attach(picture, buffer->cvpx, _vctx_out, NULL) != VLC_SUCCESS)
+        return NULL; /* the picture is released */
 
 #if TARGET_OS_IPHONE
     cvret = CVOpenGLESTextureCacheCreateTextureFromImage(kCFAllocatorDefault,
@@ -438,16 +448,10 @@ static void FreeCVBuffer(picture_t *picture)
 {
     [self makeCurrent];
 
-    if (_pool)
-    {
-        glDeleteFramebuffers(BUFFER_COUNT, _fbos);
-        picture_pool_Release(_pool);
-    }
-
-    if (_currentPicture)
-        picture_Release(_currentPicture);
-
+    /* The new buffers first: when there is no memory for them, the ones in
+     * use stay. */
     picture_t *pictures[BUFFER_COUNT];
+    GLuint fbos[BUFFER_COUNT];
 
     /* OpenGL context is now current, so we can use OpenGL functions.
      * Allocate the pictures and store the framebuffer for later deallocation
@@ -459,33 +463,58 @@ static void FreeCVBuffer(picture_t *picture)
         if (picture == NULL)
             break;
         struct vlc_cvbuffer *buffer = picture->p_sys;
-        _fbos[bufferCount] = buffer->fbo;
+        fbos[bufferCount] = buffer->fbo;
         pictures[bufferCount] = picture;
     }
     if (bufferCount != BUFFER_COUNT)
     {
         for (size_t i=0; i<bufferCount; ++i)
             picture_Release(pictures[i]);
-        glDeleteFramebuffers(bufferCount, _fbos);
-        return VLC_ENOMEM;
+        glDeleteFramebuffers(bufferCount, fbos);
+        goto error;
     }
 
-    _pool = picture_pool_New(BUFFER_COUNT, pictures);
-    if (_pool == nil)
+    picture_pool_t *pool = picture_pool_New(BUFFER_COUNT, pictures);
+    if (pool == NULL)
     {
         for (size_t i=0; i<BUFFER_COUNT; ++i)
             picture_Release(pictures[i]);
-        glDeleteFramebuffers(BUFFER_COUNT, _fbos);
-        return VLC_ENOMEM;
+        glDeleteFramebuffers(BUFFER_COUNT, fbos);
+        goto error;
     }
 
-    _currentPicture = picture_pool_Wait(_pool);
+    picture_t *first = picture_pool_Wait(pool);
+    if (first == NULL)
+    {
+        picture_pool_Release(pool);
+        glDeleteFramebuffers(BUFFER_COUNT, fbos);
+        goto error;
+    }
+
+    if (_currentPicture)
+        picture_Release(_currentPicture);
+    if (_pool)
+    {
+        glDeleteFramebuffers(BUFFER_COUNT, _fbos);
+        picture_pool_Release(_pool);
+    }
+    _pool = pool;
+    memcpy(_fbos, fbos, sizeof(_fbos));
+
+    _currentPicture = first;
     struct vlc_cvbuffer *buffer = _currentPicture->p_sys;
     assert(buffer != NULL);
     glBindFramebuffer(GL_FRAMEBUFFER, buffer->fbo);
 
     [self releaseCurrent];
     return VLC_SUCCESS;
+
+error:
+    if (_currentPicture)
+        glBindFramebuffer(GL_FRAMEBUFFER,
+                          ((struct vlc_cvbuffer *)_currentPicture->p_sys)->fbo);
+    [self releaseCurrent];
+    return VLC_ENOMEM;
 }
 
 - (void)dealloc
@@ -511,6 +540,11 @@ static void FreeCVBuffer(picture_t *picture)
 
     if (_vctx_out != nil)
         vlc_video_context_Release(_vctx_out);
+
+#if !TARGET_OS_IPHONE
+    if (_context != nil)
+        CGLReleaseContext(_context);
+#endif
 
     video_format_Clean(&_fmt_out);
 }

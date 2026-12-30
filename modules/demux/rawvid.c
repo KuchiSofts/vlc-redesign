@@ -29,6 +29,8 @@
 # include "config.h"
 #endif
 
+#include <limits.h>
+
 #include <vlc_common.h>
 #include <vlc_plugin.h>
 #include <vlc_demux.h>
@@ -355,15 +357,24 @@ valid:
                  (char*)&i_chroma );
         goto error;
     }
-    p_sys->frame_size = 0;
+    uint64_t frame_size = 0;
     for (unsigned i=0; i<dsc->plane_count; i++)
     {
-        unsigned pitch = ((i_width + (dsc->p[i].w.den - 1)) / dsc->p[i].w.den)
+        uint64_t pitch = (((uint64_t)i_width + (dsc->p[i].w.den - 1)) / dsc->p[i].w.den)
                           * dsc->p[i].w.num * dsc->pixel_size;
-        unsigned lines = ((i_height + (dsc->p[i].h.den - 1)) / dsc->p[i].h.den)
+        uint64_t lines = (((uint64_t)i_height + (dsc->p[i].h.den - 1)) / dsc->p[i].h.den)
                          * dsc->p[i].h.num;
-        p_sys->frame_size += pitch * lines;
+        if (pitch > INT_MAX || lines > INT_MAX)
+            frame_size = UINT64_MAX / 2;
+        else
+            frame_size += pitch * lines;
     }
+    if (frame_size == 0 || frame_size > INT_MAX)
+    {
+        msg_Err( p_demux, "invalid picture size" );
+        goto error;
+    }
+    p_sys->frame_size = frame_size;
     p_sys->p_es_video = es_out_Add( p_demux->out, &p_sys->fmt_video );
     if( unlikely(!p_sys->p_es_video) )
         goto error;

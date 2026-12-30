@@ -30,6 +30,10 @@ Widgets.PageExt {
     title: qsTr("Albums")
 
     contentItem: MusicAlbums {
+        // (the id: without one Qt makes the item late, and the page keeps the
+        // empty item it had first: no count, Sort, view switch and search)
+        id: albumsView
+
         focus: true
 
         searchPattern: root.search.pattern

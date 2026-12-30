@@ -82,8 +82,12 @@ ResizeFormatToGLMaxTexSize(video_format_t *fmt, unsigned int max_tex_size)
         unsigned int const  vis_h = fmt->i_visible_height;
         unsigned int const  nw_w = max_tex_size;
         unsigned int const  nw_vis_w = nw_w * vis_w / fmt->i_width;
+        unsigned int const  nw_h = nw_w * fmt->i_height / fmt->i_width;
 
-        fmt->i_height = nw_w * fmt->i_height / fmt->i_width;
+        /* The offsets are scaled as the sizes are */
+        fmt->i_x_offset = (uint64_t)nw_w * fmt->i_x_offset / fmt->i_width;
+        fmt->i_y_offset = (uint64_t)nw_h * fmt->i_y_offset / fmt->i_height;
+        fmt->i_height = nw_h;
         fmt->i_width = nw_w;
         fmt->i_visible_height = nw_vis_w * vis_h / vis_w;
         fmt->i_visible_width = nw_vis_w;
@@ -94,8 +98,11 @@ ResizeFormatToGLMaxTexSize(video_format_t *fmt, unsigned int max_tex_size)
         unsigned int const  vis_h = fmt->i_visible_height;
         unsigned int const  nw_h = max_tex_size;
         unsigned int const  nw_vis_h = nw_h * vis_h / fmt->i_height;
+        unsigned int const  nw_w = nw_h * fmt->i_width / fmt->i_height;
 
-        fmt->i_width = nw_h * fmt->i_width / fmt->i_height;
+        fmt->i_x_offset = (uint64_t)nw_w * fmt->i_x_offset / fmt->i_width;
+        fmt->i_y_offset = (uint64_t)nw_h * fmt->i_y_offset / fmt->i_height;
+        fmt->i_width = nw_w;
         fmt->i_height = nw_h;
         fmt->i_visible_width = nw_vis_h * vis_w / vis_h;
         fmt->i_visible_height = nw_vis_h;

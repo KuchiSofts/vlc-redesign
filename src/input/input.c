@@ -1801,7 +1801,7 @@ static int ControlPopEarly(input_thread_t *input, int *type,
             sys->i_control--;
             if (sys->i_control > i)
                 memmove(&sys->control[i], &sys->control[i+1],
-                        sizeof(*sys->control) * sys->i_control - i);
+                        sizeof(*sys->control) * (sys->i_control - i));
             vlc_mutex_unlock(&sys->lock_control);
             return VLC_SUCCESS;
         }
@@ -3063,6 +3063,7 @@ static input_source_t *InputSourceNew( const char *psz_mrl )
     }
 
     in->i_normal_time = VLC_TICK_0;
+    in->i_preroll_end = -1;
     in->reported_normal_time = VLC_TICK_INVALID;
 
     return in;
@@ -3925,6 +3926,9 @@ static int input_SlaveSourceAdd( input_thread_t *p_input,
     }
     else
         p_source->b_slave_sub = true;
+
+    /* Its normal time is known before its first blocks are sent */
+    InputSourceStatistics( p_source, NULL, p_source->p_slave_es_out );
 
     TAB_APPEND( priv->i_slave, priv->slave, p_source );
 

@@ -383,13 +383,15 @@ static int vlclua_httpd_redirect_delete( lua_State *L )
 static uint8_t *vlclua_todata( lua_State *L, int narg, size_t *pi_data )
 {
     const char *psz_data = lua_tolstring( L, narg, pi_data );
-    uint8_t *p_data = malloc( *pi_data );
+    /* (one more byte, zero: the server reads the start of it as text) */
+    uint8_t *p_data = malloc( *pi_data + 1 );
     if( !p_data )
     {
         luaL_error( L, "Error while allocating buffer." );
         return NULL; /* To please gcc even though luaL_error longjmp-ed out of here */
     }
     memcpy( p_data, psz_data, *pi_data );
+    p_data[*pi_data] = 0;
     return p_data;
 }
 

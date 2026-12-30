@@ -730,7 +730,6 @@ function check_config()
     -- in "%vlsub_directory%/locale"
     -- Add translation files to available translation list
     local file_list = list_dir(openSub.conf.localePath)
-    local translations_avail = openSub.conf.translations_avail
 
     if file_list then
       for i, file_name in ipairs(file_list) do
@@ -739,10 +738,8 @@ function check_config()
           "^(%w%w%w)%.xml$")
         if lg
         and not openSub.option.translations_avail[lg] then
-          table.insert(translations_avail, {
-            lg,
-            trsl_names[lg] or lg
-          })
+          -- (the list shown is made from this one below)
+          openSub.option.translations_avail[lg] = trsl_names[lg] or lg
         end
       end
     end
@@ -968,7 +965,7 @@ function get_available_translations()
 
     if translations_content == false then
         -- Translation list download error
-        setMessage(error_tag(lang["mess_error"] .. " (" .. status .. ")"))
+        setMessage(error_tag(lang["mess_error"] .. " (" .. tostring(status or lang["mess_no_response"]) .. ")"))
         return
     end
 
@@ -978,13 +975,15 @@ function get_available_translations()
     for lg, trsl in pairs(all_trsl) do
       if lg ~= openSub.option.intLang
       and not translations_avail[lg] then
-        translations_avail[lg] = trsl_names[lg] or ""
+        -- (a language without a name here is shown by its code)
+        local name = trsl_names[lg] or lg
+        translations_avail[lg] = name
         table.insert(openSub.conf.translations_avail, {
           lg,
-          trsl_names[lg]
+          name
         })
         input_table['intLang']:add_value(
-          trsl_names[lg],
+          name,
           #openSub.conf.translations_avail)
       end
     end
@@ -1532,12 +1531,17 @@ function download_subtitles()
   
     local message = ""
     local subfileName = openSub.file.name or ""
+    -- (the service's words become parts of file names: letters and digits
+    -- for the language and the format, and no separator in the file's name)
+    local subLanguage = string.gsub(tostring(item.SubLanguageID or ""), "[^%w]", "")
+    local subFormat = string.gsub(tostring(item.SubFormat or ""), "[^%w]", "")
+    local subArchive = string.gsub(tostring(item.SubFileName or "sub"), "[/\\:%*%?\"<>|\1-\31\127]", "_")
   
     if openSub.option.langExt then
-      subfileName = subfileName.."."..item.SubLanguageID
+      subfileName = subfileName.."."..subLanguage
     end
   
-    subfileName = subfileName.."."..item.SubFormat
+    subfileName = subfileName.."."..subFormat
     local tmp_dir = vlc.config.cachedir()
     -- create the cache directory if it doesn't already exist
     local separator = ""
@@ -1560,7 +1564,7 @@ function download_subtitles()
     local tmpFileName = dump_zip(
       item.ZipDownloadLink,
       tmp_dir,
-      item.SubFileName)
+      subArchive)
   
     if not tmpFileName then
       setError(lang["mess_save_fail"].." &nbsp;"..
@@ -1570,7 +1574,7 @@ function download_subtitles()
     end
     vlc.msg.dbg("[VLsub] tmpFileName: "..tmpFileName)
   
-    local subtitleMrl = find_subtitle_in_archive(tmpFileName, item.SubFormat)
+    local subtitleMrl = find_subtitle_in_archive(tmpFileName, subFormat)
   
     if not subtitleMrl then
       setMessage( lang['mess_not_load'] )
@@ -1589,7 +1593,7 @@ function download_subtitles()
         target =  openSub.conf.dirPath..slash..subfileName
         -- If the file still can't be written to, use tmp placeholder
         if not file_touch(target) then
-          target = openSub.conf.dirPath..slash.."vlcsub."..item.SubFormat
+          target = openSub.conf.dirPath..slash.."vlcsub."..subFormat
         end
         message = "<br>"..
           warn_tag(lang["mess_save_warn"].." &nbsp;"..
@@ -1780,7 +1784,9 @@ function http_req(host, port, request, redirects)
   if status == 301
   and header["Location"]
   and redirects < 5 then
-    local host, path = parse_url(trim(header["Location"]))
+    local new_host, path = parse_url(trim(header["Location"]))
+    -- (an address without a host is on the same one)
+    host = new_host or host
     -- (as functions: a "%" of the new address is no capture of the pattern)
     request = request
     :gsub("^([^%s]+ )([^%s]+)", function(method) return method..path end)
@@ -1810,9 +1816,11 @@ end
 
 function parse_url(url)
   local url_parsed = vlc.strings.url_parse(url)
-  return  url_parsed["host"],
-    url_parsed["path"],
-    url_parsed["option"]
+  local path = url_parsed["path"] or "/"
+  if url_parsed["option"] then
+    path = path.."?"..url_parsed["option"]
+  end
+  return url_parsed["host"], path
 end
 
             --[[ XML utils]]--

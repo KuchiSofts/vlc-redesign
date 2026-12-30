@@ -107,7 +107,10 @@ block_t *hxxx_AnnexB_to_xVC( block_t *p_block, uint8_t i_nal_length_size )
         uint32_t i_payload = p_block->i_buffer - p_list[0].prefix;
         block_t *p_newblock = block_Realloc( p_block, p_list[0].move, p_block->i_buffer );
         if( unlikely(!p_newblock) )
-            goto error;
+        {   /* (the block was released by the call) */
+            free( p_list );
+            return NULL;
+        }
         p_block = p_newblock;
         hxxx_WritePrefix( i_nal_length_size, p_block->p_buffer , i_payload );
         free( p_list );

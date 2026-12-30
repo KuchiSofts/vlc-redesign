@@ -631,6 +631,9 @@ Open(filter_t *filter, char const *psz_filter)
 
     struct ci_filters_ctx *ctx =
         vlc_video_context_GetCVPXPrivate(filter->vctx_in, CVPX_VIDEO_CONTEXT_CIFILTERS);
+    /* (the error path ends only a context made here: one of an earlier filter
+     * is still in use, and none at all can be there yet) */
+    bool own_ctx = false;
 
     if (ctx)
         filter->vctx_out = vlc_video_context_Hold(filter->vctx_in);
@@ -658,9 +661,16 @@ Open(filter_t *filter, char const *psz_filter)
                                                CVPX_VIDEO_CONTEXT_CIFILTERS);
         assert(ctx);
 
+        own_ctx = true;
         ctx->src_converter = ctx->dst_converter = NULL;
         ctx->fchain = NULL;
         ctx->cvpx_pool = nil;
+        ctx->ci_ctx = nil;
+#if !TARGET_OS_IPHONE
+        ctx->cgl_context = NULL;
+#else
+        ctx->eagl_context = nil;
+#endif
         ctx->cvpx_pool_fmt = filter->fmt_out.video;
 
         if (filter->fmt_in.video.i_chroma != VLC_CODEC_CVPX_NV12
@@ -720,10 +730,10 @@ Open(filter_t *filter, char const *psz_filter)
 
 error:
 #if !TARGET_OS_IPHONE
-    if (ctx->cgl_context)
+    if (own_ctx && ctx->cgl_context)
         CGLDestroyContext(ctx->cgl_context);
 #else
-    if (ctx->eagl_context)
+    if (own_ctx && ctx->eagl_context)
         [ctx->eagl_context release];
 #endif
 

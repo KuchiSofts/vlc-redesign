@@ -192,6 +192,7 @@ Newest first. Every change is in the [changelog](CHANGELOG.md).
   apart before, as in VLC 4 itself (discussion #413)
 - ✅ An external sound file (M4A, WAV, FLAC) in sync with its video, also after a jump
 - ✅ Web servers that ask for a Digest login play again
+- ✅ Music › Albums has its count, Sort, view switch and search again
 - ✅ Subtitle search, Jamendo and iCast: lists no longer stop at a missing entry
 - ✅ VideoLAN's master merged up to `0299ae9af2` (2026-12-30)
 

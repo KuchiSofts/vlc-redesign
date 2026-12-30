@@ -1151,7 +1151,11 @@ What is being worked on, updated as it changes (2026-12-27):
   start / after a jump back to 0): B-frames -58 / -52 and +2 / +1; no B-frames +23 / +28 and +2 / +1; cut with
   `-c copy` +8 / +15 and +2 / +3; a priming of 2112 samples +44 / +50 and +3 / +2; an empty edit and then one at 28.8 s
   +22 / +27 and +2 / +3; a fragmented file 2 to 10 in both. The review found chapters late by the offset and a long
-  wait at the start of a file with an empty first edit: both fixed. An external sound file is to be measured. The
+  wait at the start of a file with an empty first edit: both fixed. An external sound file is to be measured. Digest logins in
+  the old HTTP access: 12 cases against a small server that counts requests (before, about 11,000 in 12 s and no
+  login; now 3 and it plays; the login prompt, a stored login and a proxy were read, not run); a stream that ends at
+  once is reconnected once a second (31 requests in 14 s, about 7,000 before). macOS: automake 1.19 writes the tags
+  OBJC and OBJCXX, which our compile wrapper (`m4/dolt.m4`) gave to the compiler: it drops them now. The
   first try (`work/0.9.20-mp4-start`: early samples dated at the start and marked) was dropped for one offset that
   all tracks share. Android (VLC 3's core) and the Samsung TV app do not have the fault. Not measured on Windows and
   macOS. The Mac fix is read and compiled, not run: a failure for lack of memory cannot be made here.

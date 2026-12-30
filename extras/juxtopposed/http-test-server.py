@@ -77,6 +77,8 @@ class Handler(BaseHTTPRequestHandler):
                         start, end = int(first), min(int(last) if last else size - 1, size - 1)
                     else:
                         start = max(0, size - int(last))
+                    if start > end:
+                        return self.send(416, b"", [("Content-Range", "bytes */%d" % size)])
                     code = 206
                     extra.append(("Content-Range", "bytes %d-%d/%d" % (start, end, size)))
                 data = bytes(((7 * i + 3) & 255) for i in range(start, end + 1))
@@ -97,7 +99,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header("Content-Length", str(count))
                 self.end_headers()
                 self.wfile.flush()
-                for _ in range(count):
+                for _ in range(count if self.command != "HEAD" else 0):
                     time.sleep(int(q.get("ms", "100")) / 1000)
                     self.wfile.write(b"x")
                     self.wfile.flush()
@@ -105,6 +107,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_response(200)
                 self.send_header("Content-Length", "1000")
                 self.end_headers()
+                if self.command == "HEAD":
+                    return
                 self.wfile.write(b"x")
                 self.wfile.flush()
                 time.sleep(int(q.get("ms", "5000")) / 1000)

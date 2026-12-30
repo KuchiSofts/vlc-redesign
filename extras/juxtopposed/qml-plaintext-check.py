@@ -91,7 +91,7 @@ def blocks(src):
             elif src[i] == '}':
                 depth -= 1
             i += 1
-        yield (src.count('\n', 0, m.start()) + 1,) + own_lines(src[m.end():i - 1])
+        yield (src.count('\n', 0, m.start(2)) + 1,) + own_lines(src[m.end():i - 1])
 
 
 TEXT_ROOT = re.compile(r'^\s*(Text|T\.Label|Controls\.Label|Label|T\.TextArea|TextEdit)\s*\{', re.M)

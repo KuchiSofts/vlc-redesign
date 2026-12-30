@@ -45,6 +45,8 @@ def camel(parts):
     words = []
     for p in parts:
         words += re.sub(r"(?<=[a-z0-9])([A-Z])", r" \1", p).replace("-", " ").split()
+    if not words:
+        raise SystemExit(f"token {'/'.join(parts)!r}: no letter or digit in its name")
     text = words[0].lower() + "".join(w[:1].upper() + w[1:] for w in words[1:])
     return "_" + text if text[0].isdigit() else text
 

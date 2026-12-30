@@ -337,6 +337,8 @@ if __name__ == '__main__':
         files_list(sys.argv[2], sys.argv[3], sys.argv[4], platform)
     elif len(sys.argv) >= 5 and sys.argv[1] == 'deltas':
         keep = int(sys.argv[sys.argv.index('--keep') + 1]) if '--keep' in sys.argv else 1
+        if keep < 1:
+            sys.exit('--keep: 1 or more')
         platform = sys.argv[sys.argv.index('--platform') + 1] if '--platform' in sys.argv else 'win64'
         if platform not in ('win64', 'winarm64'):
             sys.exit(f'Unknown platform {platform} (win64 or winarm64)')

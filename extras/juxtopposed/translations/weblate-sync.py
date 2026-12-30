@@ -212,6 +212,8 @@ def import_(args):
 def stats(args):
     _, pot = redesign_keys(args.upstream)
     keys = [e.key for e in pot]
+    if not keys:
+        sys.exit('no texts: is --upstream right?')
     for lang in languages():
         done = coverage(lang, keys)[1]
         print('%-8s %5.1f%%  %d/%d' % (lang, done * 100.0 / len(keys), done, len(keys)))

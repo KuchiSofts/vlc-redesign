@@ -506,8 +506,9 @@ sed -e 's/^Exec=.*/Exec=vlc --started-from-file %U/' -e '/^TryExec=/d' \
     "$share/applications/$id.desktop" > "$fp/$id.desktop"
 cp "$share/metainfo/$id.metainfo.xml" "$fp/"
 cp "$share/icons/hicolor/scalable/apps/$id.svg" "$fp/"
-# medialibrary with the lock fix of the other builds (contrib/src/medialibrary)
+# medialibrary with the fixes of the other builds (contrib/src/medialibrary)
 cp "$src/contrib/src/medialibrary/0001-SWMRLock-wake-every-waiter-when-the-last-reader-leav.patch" "$fp/medialibrary-swmrlock.patch"
+cp "$src/contrib/src/medialibrary/0002-Sort-media-by-their-own-file.patch" "$fp/medialibrary-sort.patch"
 cat > "$fp/$id.yml" <<EOF
 # Flatpak manifest of VLC Redesign $version (made by linux-packages.sh).
 #   flatpak-builder --user --install-deps-from=flathub --repo=repo build $id.yml
@@ -606,6 +607,8 @@ modules:
         sha512: 1cb2ced30e8786cd17fe280e786e80126feb40f9d239493247bbb68120c1929a70290d615c383a5aab5324759ea854019e2eba4cc7e85ad9fb7681a0b11a9343
       - type: patch
         path: medialibrary-swmrlock.patch
+      - type: patch
+        path: medialibrary-sort.patch
 
   - name: vlc-redesign
     buildsystem: simple

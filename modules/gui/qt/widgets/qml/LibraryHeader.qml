@@ -136,7 +136,7 @@ T.ToolBar {
     }
 
     // The criteria the page is sorted by: its default one (the first) without
-    // one, or with one it does not have (the size, then the videos grouped)
+    // one, or with one it does not have (the size, then the videos by folder)
     readonly property string _shownCriteria:
         root._sortOptions.some(o => o.criteria === root.sort.criteria) ? root.sort.criteria
                                                                        : root._sortOptions[0]?.criteria ?? ""

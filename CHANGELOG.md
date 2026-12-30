@@ -27,6 +27,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **MP4: sound and picture are together from the start of the file** (discussion #413): files whose tracks begin at
   different points of their edit list played apart until the first jump, by up to 58 ms as measured. Now 0 to 3 ms,
   from the start and after every jump. What a cut file keeps from before its cut is no longer shown at the start.
+- **An external sound file plays in sync** with its video, from the start and after every jump (MP4 and MKV with M4A,
+  WAV or FLAC, measured: 0 to 3 ms). It played up to 0.3 s apart, by another amount at each start, or stayed silent.
 - **Web servers that ask for a Digest login** play again: the player connected again and again and never logged in.
 - **Automatic reconnection** to a web stream that ends at once is tried once a second, and no longer thousands of times.
 - **Subtitle search (VLSub):** the update of the language list no longer stops at a language it has no name for, and

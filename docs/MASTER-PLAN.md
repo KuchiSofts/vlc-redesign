@@ -1151,7 +1151,13 @@ What is being worked on, updated as it changes (2026-12-27):
   start / after a jump back to 0): B-frames -58 / -52 and +2 / +1; no B-frames +23 / +28 and +2 / +1; cut with
   `-c copy` +8 / +15 and +2 / +3; a priming of 2112 samples +44 / +50 and +3 / +2; an empty edit and then one at 28.8 s
   +22 / +27 and +2 / +3; a fragmented file 2 to 10 in both. The review found chapters late by the offset and a long
-  wait at the start of a file with an empty first edit: both fixed. An external sound file is to be measured. Digest logins in
+  wait at the start of a file with an empty first edit: both fixed. An external sound file
+  (`--input-slave`, three pairs; `rs.sh`): the clock references of both files went to one clock, each step back from
+  one to the other started it again (100 to 370 times in 22 s) and the difference was another one at each start
+  (0.9.20: M4A -123 ms, FLAC mostly silent); the main file alone drives it now: M4A 2 / 2, FLAC 1 / 2, WAV 2 / 0,
+  MKV with M4A 2 / 2. FLAC was one block (96 ms) late beside that: the reader sends whole frames and a second
+  packetizer dated each with the time of the next. Left: an external MP3 is 72 ms late from the start and up to 127
+  after a jump (its encoder delay is not taken off, the jump lands by bit rate). Digest logins in
   the old HTTP access: 12 cases against a small server that counts requests (before, about 11,000 in 12 s and no
   login; now 3 and it plays; the login prompt, a stored login and a proxy were read, not run); a stream that ends at
   once is reconnected once a second (31 requests in 14 s, about 7,000 before). macOS: automake 1.19 writes the tags

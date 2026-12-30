@@ -15,11 +15,19 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Security
+
+- **Safer against broken files and network answers:** more checks in the network login, the built-in web server, the
+  WAV, raw video, NuppelVideo, Speex, raw audio and G.711 readers, the picture sizes, the subtitle search (VLSub) and
+  the installer.
+- A rejected web login no longer writes a value made from the password to the log.
+
 ### Fixed
 
 - **MP4: sound and picture are together from the start of the file** (discussion #413): files whose tracks begin at
   different points of their edit list played apart until the first jump, by up to 58 ms as measured. Now 0 to 3 ms,
   from the start and after every jump. What a cut file keeps from before its cut is no longer shown at the start.
+- **Web servers that ask for a Digest login** play again: the player connected again and again and never logged in.
 - **Subtitle search (VLSub):** the update of the language list no longer stops at a language it has no name for, and
   a language found on the disk is not listed twice.
 - **Jamendo and iCast:** a list that did not load, a shorter one or a station without a logo no longer hides the
@@ -43,6 +51,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - VLSub keeps the query of a web address in its requests and redirects.
 - VideoLAN's master merged up to `0299ae9af2` (10 commits, read before the merge): the lines above, the lengths of
   MPEG-4 stream descriptors, and automake 1.19 in its tools.
+- The Linux packages are built without asserts, as the Windows and macOS ones are.
 - Version 0.9.21 started.
 
 ## [0.9.20] · 2026-12-29

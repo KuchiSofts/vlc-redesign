@@ -165,6 +165,9 @@ vlc_player_SendSmpteTimerSourceUpdates(vlc_player_t *player,
     {
         frame_rate = source->smpte.frame_rate;
         frame_rate_base = source->smpte.frame_rate_base;
+        /* (under one picture a second there is no frame count to show) */
+        if (frame_rate_base == 0 || frame_rate / frame_rate_base == 0)
+            return;
 
         /* Convert the ts to a frame number */
         framenum = round(point->ts * frame_rate
@@ -471,10 +474,10 @@ vlc_player_UpdateTimerSmpteSource(vlc_player_t *player, vlc_es_id_t *es_source,
      * while the clock was paused */
     if (source->es == es_source && source->es)
     {
-        if (frame_rate != 0 && (frame_rate != source->smpte.frame_rate
-         || frame_rate_base != source->smpte.frame_rate_base))
+        if (frame_rate != 0 && frame_rate_base != 0
+         && (frame_rate != source->smpte.frame_rate
+          || frame_rate_base != source->smpte.frame_rate_base))
         {
-            assert(frame_rate_base != 0);
             vlc_player_UpdateSmpteTimerFPS(player, source, frame_rate,
                                            frame_rate_base);
         }

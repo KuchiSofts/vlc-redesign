@@ -201,8 +201,17 @@ int decoder_UpdateVideoOutput( decoder_t *dec, vlc_video_context *vctx_out )
         }
     }
 
-    assert(!ckd_add(&v, dec->fmt_out.video.i_visible_width,  dec->fmt_out.video.i_x_offset) && v <= dec->fmt_out.video.i_width);
-    assert(!ckd_add(&v, dec->fmt_out.video.i_visible_height, dec->fmt_out.video.i_y_offset) && v <= dec->fmt_out.video.i_height);
+    /* The visible area has to fit the picture */
+    if( ckd_add(&v, dec->fmt_out.video.i_visible_width,  dec->fmt_out.video.i_x_offset) ||
+        v > dec->fmt_out.video.i_width ||
+        ckd_add(&v, dec->fmt_out.video.i_visible_height, dec->fmt_out.video.i_y_offset) ||
+        v > dec->fmt_out.video.i_height )
+    {
+        dec->fmt_out.video.i_visible_width  = dec->fmt_out.video.i_width;
+        dec->fmt_out.video.i_visible_height = dec->fmt_out.video.i_height;
+        dec->fmt_out.video.i_x_offset       = 0;
+        dec->fmt_out.video.i_y_offset       = 0;
+    }
 
     video_format_AdjustColorSpace( &dec->fmt_out.video );
 

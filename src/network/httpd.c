@@ -34,6 +34,7 @@
 #include <vlc_httpd.h>
 
 #include <assert.h>
+#include <limits.h>
 
 #include <vlc_list.h>
 #include <vlc_network.h>
@@ -63,12 +64,17 @@
 #   include <sys/socket.h>
 #endif
 
+/* The clients of one host at a time */
+#define HTTPD_MAX_CLIENTS 1024
+
 #if defined(_WIN32)
 /* We need HUGE buffer otherwise TCP throughput is very limited */
 #define HTTPD_CL_BUFSIZE 1000000
 #else
 #define HTTPD_CL_BUFSIZE 10000
 #endif
+/* The longest header a client may send (request line and header lines) */
+#define HTTPD_HEADER_MAX 65536
 
 static void httpd_ClientDestroy(httpd_client_t *cl);
 static void httpd_AppendData(httpd_stream_t *stream, uint8_t *p_data, int i_data);
@@ -480,18 +486,13 @@ httpd_HandlerCallBack(httpd_callback_sys_t *p_sys, httpd_client_t *cl,
         return VLC_SUCCESS;
     }
     if (query->i_type == HTTPD_MSG_HEAD) {
-        char *p = (char *)answer->p_body;
-
-        /* Looks for end of header (i.e. one empty line) */
-        while ((p = strchr(p, '\r')))
-            if (p[1] == '\n' && p[2] == '\r' && p[3] == '\n')
+        /* Looks for end of header (i.e. one empty line), within the body:
+         * a handler's answer is bytes with a length, not a string */
+        for (size_t i = 0; i + 4 <= (size_t)answer->i_body; i++)
+            if (!memcmp(&answer->p_body[i], "\r\n\r\n", 4)) {
+                answer->i_body = i + 4;
                 break;
-
-        if (p) {
-            p[4] = '\0';
-            answer->i_body = strlen((char*)answer->p_body) + 1;
-            answer->p_body = xrealloc(answer->p_body, answer->i_body);
-        }
+            }
     }
 
     if (strncmp((char *)answer->p_body, "HTTP/1.", 7)) {
@@ -501,10 +502,18 @@ httpd_HandlerCallBack(httpd_callback_sys_t *p_sys, httpd_client_t *cl,
 
         if (!strncmp((char *)answer->p_body, "Status: ", 8)) {
             /* Apache-style */
-            i_status = strtol((char *)&answer->p_body[8], &psz_headers, 0);
+            long status = strtol((char *)&answer->p_body[8], &psz_headers, 0);
             if (*psz_headers == '\r' || *psz_headers == '\n') psz_headers++;
             if (*psz_headers == '\n') psz_headers++;
-            i_headers = answer->i_body - (psz_headers - (char *)answer->p_body);
+            /* (within the answer) */
+            size_t used = psz_headers - (char *)answer->p_body;
+            if (used > (size_t)answer->i_body) {
+                used = answer->i_body;
+                psz_headers = (char *)answer->p_body + used;
+            }
+            /* (three digits, and a reason for them) */
+            i_status = (status >= 100 && status <= 599) ? (int)status : 500;
+            i_headers = answer->i_body - used;
         } else {
             i_status = 200;
             psz_headers = (char *)answer->p_body;
@@ -1338,7 +1347,8 @@ static httpd_client_t *httpd_ClientNew(vlc_tls_t *sock)
     cl->i_state = HTTPD_CLIENT_RECEIVING;
     cl->i_buffer_size = HTTPD_CL_BUFSIZE;
     cl->i_buffer = 0;
-    cl->p_buffer = xmalloc(cl->i_buffer_size);
+    // One more for the null byte that ends a header, as everywhere else
+    cl->p_buffer = xmalloc(cl->i_buffer_size + 1);
     cl->i_keyframe_wait_to_pass = -1;
     cl->b_stream_mode = false;
     cl->b_long_idle = false;
@@ -1433,6 +1443,11 @@ static int httpd_ClientRecv(httpd_client_t *cl)
         if ((size_t)cl->i_buffer >= cl->query.i_body)
             cl->i_state = HTTPD_CLIENT_RECEIVE_DONE;
     } else for (;;) { /* we are reading a header -> char by char */
+        if (cl->i_buffer >= HTTPD_HEADER_MAX) {
+            i_len = 0; /* no request has a header this long -> drop */
+            break;
+        }
+
         if (cl->i_buffer == cl->i_buffer_size) {
             // Allocate an extra byte for the termination null byte
             uint8_t *newbuf = realloc(cl->p_buffer, cl->i_buffer_size + 1025);
@@ -2096,6 +2111,17 @@ static void httpdLoop(httpd_host_t *host)
         /* we will wait 20ms (not too big) if HTTPD_CLIENT_WAITING */
         else if (delay != 0)
             delay = 20;
+
+        /* (a client that stays silent is closed when its time is over, not at
+         * the next event of some other socket) */
+        if (host->timeout_sec > 0 && delay != 0)
+        {
+            vlc_tick_t left = cl->i_timeout_date - now;
+            int ms = left <= 0 ? 1
+                   : (int)__MIN(MS_FROM_VLC_TICK(left) + 1, (int64_t)INT_MAX);
+            if (delay < 0 || ms < delay)
+                delay = ms;
+        }
     }
     vlc_mutex_unlock(&host->lock);
     vlc_restorecancel(canc);
@@ -2126,6 +2152,12 @@ static void httpdLoop(httpd_host_t *host)
         fd = vlc_accept (fd, NULL, NULL, true);
         if (fd == -1)
             continue;
+        /* (at most this many at a time) */
+        if (host->client_count >= HTTPD_MAX_CLIENTS)
+        {
+            vlc_close(fd);
+            continue;
+        }
         setsockopt (fd, SOL_SOCKET, SO_REUSEADDR,
                 &(int){ 1 }, sizeof(int));
 

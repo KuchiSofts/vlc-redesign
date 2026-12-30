@@ -1531,12 +1531,17 @@ function download_subtitles()
   
     local message = ""
     local subfileName = openSub.file.name or ""
+    -- (the service's words become parts of file names: letters and digits
+    -- for the language and the format, and no separator in the file's name)
+    local subLanguage = string.gsub(tostring(item.SubLanguageID or ""), "[^%w]", "")
+    local subFormat = string.gsub(tostring(item.SubFormat or ""), "[^%w]", "")
+    local subArchive = string.gsub(tostring(item.SubFileName or "sub"), "[/\\:%*%?\"<>|\1-\31\127]", "_")
   
     if openSub.option.langExt then
-      subfileName = subfileName.."."..item.SubLanguageID
+      subfileName = subfileName.."."..subLanguage
     end
   
-    subfileName = subfileName.."."..item.SubFormat
+    subfileName = subfileName.."."..subFormat
     local tmp_dir = vlc.config.cachedir()
     -- create the cache directory if it doesn't already exist
     local separator = ""
@@ -1559,7 +1564,7 @@ function download_subtitles()
     local tmpFileName = dump_zip(
       item.ZipDownloadLink,
       tmp_dir,
-      item.SubFileName)
+      subArchive)
   
     if not tmpFileName then
       setError(lang["mess_save_fail"].." &nbsp;"..
@@ -1569,7 +1574,7 @@ function download_subtitles()
     end
     vlc.msg.dbg("[VLsub] tmpFileName: "..tmpFileName)
   
-    local subtitleMrl = find_subtitle_in_archive(tmpFileName, item.SubFormat)
+    local subtitleMrl = find_subtitle_in_archive(tmpFileName, subFormat)
   
     if not subtitleMrl then
       setMessage( lang['mess_not_load'] )
@@ -1588,7 +1593,7 @@ function download_subtitles()
         target =  openSub.conf.dirPath..slash..subfileName
         -- If the file still can't be written to, use tmp placeholder
         if not file_touch(target) then
-          target = openSub.conf.dirPath..slash.."vlcsub."..item.SubFormat
+          target = openSub.conf.dirPath..slash.."vlcsub."..subFormat
         end
         message = "<br>"..
           warn_tag(lang["mess_save_warn"].." &nbsp;"..

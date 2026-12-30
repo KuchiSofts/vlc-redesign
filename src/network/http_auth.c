@@ -119,6 +119,10 @@ static char *AuthDigest( vlc_object_t *p_this, vlc_http_auth_t *p_auth,
                   "Mandatory 'realm' value not available" );
         return NULL;
     }
+    /* (all of these are hashed below) */
+    if ( p_auth->psz_nonce == NULL || p_auth->psz_cnonce == NULL
+      || psz_username == NULL || psz_password == NULL )
+        return NULL;
 
     /* H(A1) */
     if ( p_auth->psz_HA1 )
@@ -220,8 +224,13 @@ void vlc_http_auth_ParseWwwAuthenticateHeader(
                       sizeof( psz_basic_prefix ) - 1 ) == 0 )
     {
         /* 2 Basic Authentication Scheme */
+        if ( p_auth->psz_nonce )
+            return; /* a Digest one is answered */
+
         msg_Dbg( p_this, "Using Basic Authentication" );
         psz_header += sizeof( psz_basic_prefix ) - 1;
+        /* (what an earlier header set) */
+        free( p_auth->psz_realm );
         p_auth->psz_realm = AuthGetParam( psz_header, "realm" );
         if ( p_auth->psz_realm == NULL )
             msg_Warn( p_this, "Basic Authentication: "
@@ -238,12 +247,42 @@ void vlc_http_auth_ParseWwwAuthenticateHeader(
             return;
 
         psz_header += sizeof( psz_digest_prefix ) - 1;
+
+        /* The value comes with quotes or without, in any case. The names of
+         * the others are not answered: the next header may have one that is. */
+        char *psz_algorithm = AuthGetParam( psz_header, "algorithm" );
+        if ( psz_algorithm == NULL )
+            psz_algorithm = AuthGetParamNoQuotes( psz_header, "algorithm" );
+        if ( psz_algorithm != NULL )
+        {
+            const char *psz_known = NULL;
+            psz_algorithm[strcspn( psz_algorithm, " \t" )] = '\0';
+            if ( !strcasecmp( psz_algorithm, "MD5" ) )
+                psz_known = "MD5";
+            else if ( !strcasecmp( psz_algorithm, "MD5-sess" ) )
+                psz_known = "MD5-sess";
+            else
+                msg_Warn( p_this, "Digest Access Authentication: "
+                          "Unknown algorithm '%s'", psz_algorithm );
+            free( psz_algorithm );
+            if ( psz_known == NULL )
+                return;
+            psz_algorithm = strdup( psz_known );
+        }
+
+        /* (what an earlier header set) */
+        free( p_auth->psz_realm );
+        free( p_auth->psz_domain );
+        free( p_auth->psz_opaque );
+        free( p_auth->psz_stale );
+        free( p_auth->psz_algorithm );
+        free( p_auth->psz_qop );
         p_auth->psz_realm = AuthGetParam( psz_header, "realm" );
         p_auth->psz_domain = AuthGetParam( psz_header, "domain" );
         p_auth->psz_nonce = AuthGetParam( psz_header, "nonce" );
         p_auth->psz_opaque = AuthGetParam( psz_header, "opaque" );
         p_auth->psz_stale = AuthGetParamNoQuotes( psz_header, "stale" );
-        p_auth->psz_algorithm = AuthGetParamNoQuotes( psz_header, "algorithm" );
+        p_auth->psz_algorithm = psz_algorithm;
         p_auth->psz_qop = AuthGetParam( psz_header, "qop" );
         p_auth->i_nonce = 0;
 
@@ -272,7 +311,7 @@ void vlc_http_auth_ParseWwwAuthenticateHeader(
     {
         const char *psz_end = strchr( psz_header, ' ' );
         if ( psz_end )
-            msg_Warn( p_this, "Unknown authentication scheme: '%*s'",
+            msg_Warn( p_this, "Unknown authentication scheme: '%.*s'",
                       (int)(psz_end - psz_header), psz_header );
         else
             msg_Warn( p_this, "Unknown authentication scheme: '%s'",
@@ -301,7 +340,8 @@ int vlc_http_auth_ParseAuthenticationInfoHeader(
 
     if ( psz_cnonce )
     {
-        if ( strcmp( psz_cnonce, p_auth->psz_cnonce ) != 0 )
+        if ( p_auth->psz_cnonce == NULL ||
+             strcmp( psz_cnonce, p_auth->psz_cnonce ) != 0 )
         {
             msg_Err( p_this, "HTTP Digest Access Authentication: server "
                              "replied with a different client nonce value." );
@@ -336,11 +376,12 @@ int vlc_http_auth_ParseAuthenticationInfoHeader(
          */
         psz_digest = AuthDigest( p_this, p_auth, psz_method, psz_path,
                                  psz_username, psz_password );
-        if( psz_digest == NULL || strcmp( psz_digest, psz_rspauth ) != 0 )
+        if( psz_digest == NULL || psz_rspauth == NULL ||
+            strcmp( psz_digest, psz_rspauth ) != 0 )
         {
+            /* (the expected value is made from the password: not in a log) */
             msg_Err( p_this, "HTTP Digest Access Authentication: server "
-                             "replied with an invalid response digest "
-                             "(expected value: %s).", psz_digest );
+                             "replied with an invalid response digest." );
             i_err = VLC_EGENERIC;
             goto error;
         }
@@ -415,7 +456,7 @@ char *vlc_http_auth_FormatAuthorizationHeader(
             "%s%s%s" /* cnonce */
             "%s%s%s" /* opaque */
             "%s%s%s" /* message qop */
-            "%s=\"%08x\"", /* nonce count */
+            "%s=%08x", /* nonce count */
             /* Mandatory parameters */
             psz_username,
             p_auth->psz_realm,
@@ -423,18 +464,18 @@ char *vlc_http_auth_FormatAuthorizationHeader(
             psz_path ? psz_path : "/",
             psz_buffer,
             /* Optional parameters */
-            p_auth->psz_algorithm ? "algorithm=\"" : "",
+            p_auth->psz_algorithm ? "algorithm=" : "",
             p_auth->psz_algorithm ? p_auth->psz_algorithm : "",
-            p_auth->psz_algorithm ? "\", " : "",
+            p_auth->psz_algorithm ? ", " : "",
             p_auth->psz_cnonce ? "cnonce=\"" : "",
             p_auth->psz_cnonce ? p_auth->psz_cnonce : "",
             p_auth->psz_cnonce ? "\", " : "",
             p_auth->psz_opaque ? "opaque=\"" : "",
             p_auth->psz_opaque ? p_auth->psz_opaque : "",
             p_auth->psz_opaque ? "\", " : "",
-            p_auth->psz_qop ? "qop=\"" : "",
+            p_auth->psz_qop ? "qop=" : "",
             p_auth->psz_qop ? p_auth->psz_qop : "",
-            p_auth->psz_qop ? "\", " : "",
+            p_auth->psz_qop ? ", " : "",
             /* "uglyhack" will be parsed as an unhandled extension */
             p_auth->i_nonce ? "nc" : "uglyhack",
             p_auth->i_nonce
@@ -481,4 +522,6 @@ void vlc_http_auth_Deinit( vlc_http_auth_t *p_auth )
     free( p_auth->psz_qop );
     free( p_auth->psz_cnonce );
     free( p_auth->psz_HA1 );
+    /* (so it can be called again) */
+    memset( p_auth, 0, sizeof( *p_auth ) );
 }

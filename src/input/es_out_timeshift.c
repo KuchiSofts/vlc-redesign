@@ -390,6 +390,7 @@ static es_out_id_t *Add( es_out_t *p_out, input_source_t *in, const es_format_t 
     es_out_id_t *p_es = malloc( sizeof( *p_es ) );
     if( !p_es )
         return NULL;
+    p_es->p_es = NULL; /* until the command that adds it has run */
 
     vlc_mutex_lock( &p_sys->lock );
 

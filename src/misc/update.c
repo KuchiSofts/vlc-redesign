@@ -615,7 +615,7 @@ static void* update_DownloadReal( void *obj )
         goto end;
 
     while( !atomic_load( &p_udt->aborted ) &&
-           ( i_read = vlc_stream_Read( p_stream, p_buffer, 1 << 10 ) ) &&
+           ( i_read = vlc_stream_Read( p_stream, p_buffer, 1 << 10 ) ) > 0 &&
            !vlc_dialog_is_cancelled( p_udt, p_dialog_id ) )
     {
         if( fwrite( p_buffer, i_read, 1, p_file ) < 1 )

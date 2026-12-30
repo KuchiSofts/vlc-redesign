@@ -132,8 +132,10 @@ int picture_Setup( picture_t *p_picture, const video_format_t *restrict fmt )
 
     p_picture->i_nb_fields = 2;
 
+    /* (what is shown is never more than what the planes hold) */
     video_format_Setup( &p_picture->format, fmt->i_chroma, fmt->i_width, fmt->i_height,
-                        fmt->i_visible_width, fmt->i_visible_height,
+                        __MIN( fmt->i_visible_width, fmt->i_width ),
+                        __MIN( fmt->i_visible_height, fmt->i_height ),
                         fmt->i_sar_num, fmt->i_sar_den );
     if( fmt->i_x_offset < fmt->i_width &&
         fmt->i_y_offset < fmt->i_height &&
@@ -183,7 +185,7 @@ int picture_Setup( picture_t *p_picture, const video_format_t *restrict fmt )
             return VLC_EGENERIC;
 
         p->i_lines = mul_height;
-        p->i_visible_lines = (fmt->i_visible_height + (h->den - 1)) / h->den * h->num;
+        p->i_visible_lines = (p_picture->format.i_visible_height + (h->den - 1)) / h->den * h->num;
 
         unsigned mul_width;
         if (unlikely(ckd_mul(&mul_width, width, w->num)))
@@ -195,7 +197,7 @@ int picture_Setup( picture_t *p_picture, const video_format_t *restrict fmt )
             return VLC_EGENERIC;
 
         p->i_pitch = mul_width;
-        p->i_visible_pitch = (fmt->i_visible_width + (w->den - 1)) / w->den * w->num
+        p->i_visible_pitch = (p_picture->format.i_visible_width + (w->den - 1)) / w->den * w->num
                              * p_dsc->pixel_size;
         p->i_pixel_pitch = p_dsc->pixel_size;
 

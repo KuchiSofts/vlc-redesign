@@ -112,6 +112,8 @@ static subpicture_region_t *RenderText(filter_t *p_filter,
                 continue;
 
             NSString *stringToSpeech = [NSString stringWithUTF8String:s->psz_text];
+            if (stringToSpeech == nil)
+                continue; /* not UTF-8: nothing to say */
 
             if ([p_sys->lastString isEqualToString:stringToSpeech])
                 continue;

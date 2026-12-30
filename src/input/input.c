@@ -1801,7 +1801,7 @@ static int ControlPopEarly(input_thread_t *input, int *type,
             sys->i_control--;
             if (sys->i_control > i)
                 memmove(&sys->control[i], &sys->control[i+1],
-                        sizeof(*sys->control) * sys->i_control - i);
+                        sizeof(*sys->control) * (sys->i_control - i));
             vlc_mutex_unlock(&sys->lock_control);
             return VLC_SUCCESS;
         }

@@ -162,8 +162,7 @@ block_t *PacketizeXXC1( void *p_private, struct vlc_logger *logger,
             p_block->i_buffer = i_size;
             p_block->p_buffer = p;
             p_nal = block_Realloc( p_block, 4, i_size );
-            if( p_nal )
-                p_block = NULL;
+            p_block = NULL; /* (released by the call when it fails) */
         }
         else
         {

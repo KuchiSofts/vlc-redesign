@@ -230,7 +230,7 @@ int FIND_PROC_BY_NAME(const TCHAR *szProcessName, BOOL bTerminate)
       hProc = OpenProcess(PROCESS_QUERY_INFORMATION, FALSE, processIDs[i]);
       if (hProc != NULL)
       {
-        DWORD proclen = sizeof(szName);
+        DWORD proclen = sizeof(szName) / sizeof(szName[0]);
         BOOL got = QueryFullProcessImageName(hProc, PROCESS_NAME_NATIVE, szName, &proclen);
         CloseHandle(hProc);
         if (got != FALSE)

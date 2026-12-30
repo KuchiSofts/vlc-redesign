@@ -331,6 +331,15 @@ credential_find_keystore(vlc_credential *p_credential, vlc_keystore *p_keystore)
      * entry */
     if (p_credential->i_entries_count > 0)
     {
+        /* (the realm and the type too, when they came from an entry) */
+        for (unsigned int i = 0; i < p_credential->i_entries_count; ++i)
+        {
+            const vlc_keystore_entry *p_old = &p_credential->p_entries[i];
+            if (p_credential->psz_realm == p_old->ppsz_values[KEY_REALM])
+                p_credential->psz_realm = NULL;
+            if (p_credential->psz_authtype == p_old->ppsz_values[KEY_AUTHTYPE])
+                p_credential->psz_authtype = NULL;
+        }
         vlc_keystore_release_entries(p_credential->p_entries,
                                      p_credential->i_entries_count);
         p_credential->psz_username = NULL;
@@ -360,8 +369,12 @@ credential_find_keystore(vlc_credential *p_credential, vlc_keystore *p_keystore)
         {
             p_credential->psz_password = (const char *)p_entry->p_secret;
             p_credential->psz_username = p_entry->ppsz_values[KEY_USER];
-            p_credential->psz_realm = p_entry->ppsz_values[KEY_REALM];
-            p_credential->psz_authtype = p_entry->ppsz_values[KEY_AUTHTYPE];
+            /* (what the caller set stays the caller's: the entry's own is
+             * taken back when the entries are released) */
+            if (p_credential->psz_realm == NULL)
+                p_credential->psz_realm = p_entry->ppsz_values[KEY_REALM];
+            if (p_credential->psz_authtype == NULL)
+                p_credential->psz_authtype = p_entry->ppsz_values[KEY_AUTHTYPE];
             p_credential->b_from_keystore = true;
         }
     }

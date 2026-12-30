@@ -157,9 +157,14 @@ static int DecoderOpen( vlc_object_t *p_this )
             return VLC_EGENERIC;
     }
 
+    /* The mask must name as many channels as the stream has */
+    vlc_channel_mask mask = p_dec->fmt_in->audio.i_physical_channels;
+    if( (unsigned)vlc_popcount( mask ) != p_dec->fmt_in->audio.i_channels )
+        mask = 0;
+
     if( p_dec->fmt_in->audio.i_channels == 0 ||
         p_dec->fmt_in->audio.i_channels > AOUT_CHAN_MAX ||
-        ( p_dec->fmt_in->audio.i_physical_channels == 0 &&
+        ( mask == 0 &&
           p_dec->fmt_in->audio.i_channels >= ARRAY_SIZE(pi_channels_maps) ) )
     {
         msg_Err( p_dec, "bad channels count (1-%i): %i",
@@ -190,9 +195,8 @@ static int DecoderOpen( vlc_object_t *p_this )
     p_dec->fmt_out.i_codec = VLC_CODEC_S16N;
     p_dec->fmt_out.audio.i_format = VLC_CODEC_S16N;
     p_dec->fmt_out.audio.i_rate = p_dec->fmt_in->audio.i_rate;
-    if( p_dec->fmt_in->audio.i_physical_channels )
-        p_dec->fmt_out.audio.i_physical_channels =
-                                       p_dec->fmt_in->audio.i_physical_channels;
+    if( mask )
+        p_dec->fmt_out.audio.i_physical_channels = mask;
     else
         p_dec->fmt_out.audio.i_physical_channels =
                               pi_channels_maps[p_dec->fmt_in->audio.i_channels];

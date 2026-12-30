@@ -71,6 +71,7 @@ Updated as the work moves (last: 2026-12-29, 0.9.20 published, a full release wi
 - ✅ Android: casting to DLNA TVs from the phone and the tablet (#364), tried from a phone with a Samsung TV: play from
   where the video was, pause, seek, stop. The TV plays the device's own files as they are.
 - 📋 Android, DLNA TVs: subtitles on the TV, and files it can't play converted
+- ✅ More checks against broken files and network answers (0.9.21)
 - ✅ An MP4's sound and picture are together from the start of the file (0.9.21), measured on Linux at 0 to 3 ms;
   up to 58 ms apart before, as in VLC 4 itself (discussion #413).
 - 💡 Save the part between A and B as a file without converting it (discussion #414): today **Record** does it

@@ -438,7 +438,7 @@ static void Decoder_ChangeOutputPause( vlc_input_decoder_t *p_owner, bool paused
 
     decoder_t *p_dec = &p_owner->dec;
 
-    switch( p_dec->fmt_in->i_cat )
+    switch( p_owner->cat ) /* (fmt_in is emptied when a reload fails) */
     {
         case VIDEO_ES:
             msg_Dbg( p_dec, "%s video", paused ? "pausing" : "resuming" );
@@ -466,7 +466,7 @@ static void Decoder_ChangeOutputRate( vlc_input_decoder_t *p_owner, float rate )
     decoder_t *p_dec = &p_owner->dec;
 
     msg_Dbg( p_dec, "changing rate: %f", rate );
-    switch( p_dec->fmt_in->i_cat )
+    switch( p_owner->cat ) /* (fmt_in is emptied when a reload fails) */
     {
         case VIDEO_ES:
             if( p_owner->video.vout != NULL && p_owner->video.started )
@@ -497,7 +497,7 @@ static void Decoder_ChangeOutputDelay( vlc_input_decoder_t *p_owner, vlc_tick_t 
     decoder_t *p_dec = &p_owner->dec;
 
     msg_Dbg( p_dec, "changing delay: %"PRId64, delay );
-    switch( p_dec->fmt_in->i_cat )
+    switch( p_owner->cat ) /* (fmt_in is emptied when a reload fails) */
     {
         case VIDEO_ES:
             if( p_owner->video.vout != NULL && p_owner->video.started )
@@ -1325,11 +1325,11 @@ static void DecoderSendSubstream(vlc_input_decoder_t *p_owner)
         p_owner->cc.b_sout_created = true;
     }
 
-    if (!p_owner->cc.p_sout_input ||
-        sout_InputSendBuffer(p_owner->p_sout, p_owner->cc.p_sout_input, p_cc))
-    {
+    /* (what is sent is no longer ours, also when sending fails) */
+    if (!p_owner->cc.p_sout_input)
         block_Release(p_cc);
-    }
+    else
+        sout_InputSendBuffer(p_owner->p_sout, p_owner->cc.p_sout_input, p_cc);
 }
 
 /* This function process a frame for sout
@@ -2019,7 +2019,9 @@ static void DecoderThread_Flush( vlc_input_decoder_t *p_owner )
     if ( p_dec->pf_flush != NULL )
         p_dec->pf_flush( p_dec );
 
-    p_owner->error = false;
+    /* (no decoder after a reload that failed: nothing to try again) */
+    if( p_dec->p_module != NULL )
+        p_owner->error = false;
 }
 
 static void Decoder_VideoDrained(vlc_input_decoder_t *owner)

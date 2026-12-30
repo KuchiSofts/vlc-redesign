@@ -725,8 +725,14 @@ static int Open( vlc_object_t * p_this )
 
     if( p_sys->fmt.i_bitrate <= 0 )
     {
-        p_sys->fmt.i_bitrate = (int64_t)p_sys->i_frame_size *
+        const int64_t i_bitrate = (int64_t)p_sys->i_frame_size *
             p_sys->fmt.audio.i_rate * 8 / p_sys->i_frame_samples;
+        if( i_bitrate <= 0 || i_bitrate > UINT_MAX )
+        {
+            msg_Err( p_demux, "invalid bitrate" );
+            goto error;
+        }
+        p_sys->fmt.i_bitrate = i_bitrate;
     }
 
     p_sys->fmt.i_id = 0;

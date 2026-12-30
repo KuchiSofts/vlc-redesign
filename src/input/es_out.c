@@ -3325,7 +3325,8 @@ static int EsOutSend(es_out_t *out, es_out_id_t *es, block_t *p_block )
         {
             if( es->i_pts_level != VLC_TICK_INVALID )
                 i_date = es->i_pts_level;
-            else if( es->p_pgrm->i_last_pcr != VLC_TICK_INVALID )
+            else if( es->p_pgrm != NULL
+                  && es->p_pgrm->i_last_pcr != VLC_TICK_INVALID )
                 i_date = es->p_pgrm->i_last_pcr;
         }
 

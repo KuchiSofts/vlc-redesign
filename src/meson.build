@@ -544,6 +544,7 @@ vlc_tests += {
     'sources' : files(
         'input/test/es_out.c',
         'input/es_out.c',
+        'input/es_out_source.c',
         'input/es_out.h',
         'input/source.c',
         'input/source.h',

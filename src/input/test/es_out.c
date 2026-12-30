@@ -351,6 +351,7 @@ static input_source_t *InputSourceNew(void)
 
     vlc_atomic_rc_init( &in->rc );
     in->i_normal_time = VLC_TICK_0;
+    in->i_preroll_end = -1;
 
     return in;
 }
@@ -705,10 +706,49 @@ static void test_pcr_while_paused(vlc_tick_t pts_delay, vlc_tick_t last_pcr,
     can_pace_control = false;
 }
 
+/* A slave and the main file have times of their own: its PCR must not read as
+ * one that goes back, which flushes the decoders */
+static void test_slave_pcr(void)
+{
+    struct test_ctx ctx;
+    test_ctx_Init(&ctx, 1.f, VLC_TICK_FROM_SEC(1));
+    struct vlc_input_es_out *out = ctx.out;
+
+    const vlc_tick_t offset = VLC_TICK_FROM_SEC(2);
+    ctx.source->i_normal_time = VLC_TICK_0 + offset;
+    input_source_t *slave = InputSourceNew();
+    assert(slave != NULL);
+    struct vlc_input_es_out *slave_out = input_EsOutSourceNew(out, slave);
+    assert(slave_out != NULL);
+
+    es_out_id_t *video_track = AddVideoTrack(out);
+    SendBlock(out, video_track);
+
+    struct vlc_input_decoder_t *dec =
+        vlc_list_first_entry_or_null(&opened_decoders,
+                                     struct vlc_input_decoder_t, node);
+    assert(dec != NULL);
+
+    /* Both are at 10 s and still buffering */
+    const vlc_tick_t time = VLC_TICK_0 + VLC_TICK_FROM_SEC(10);
+    es_out_SetPCR(&out->out, time + offset);
+    const unsigned flush_count = dec->flush_count;
+    es_out_SetPCR(&slave_out->out, time);
+    es_out_SetPCR(&out->out, time + offset + VLC_TICK_FROM_MS(100));
+    es_out_SetPCR(&slave_out->out, time + VLC_TICK_FROM_MS(100));
+    assert(dec->flush_count == flush_count);
+
+    es_out_Del(&out->out, video_track);
+    vlc_input_es_out_Delete(slave_out);
+    input_source_Release(slave);
+    test_ctx_Destroy(&ctx);
+}
+
 int main(void)
 {
     test_playback();
     test_multiple_programs();
+    test_slave_pcr();
     test_preroll_rate(0.25f);
     test_preroll_rate(2.f);
 

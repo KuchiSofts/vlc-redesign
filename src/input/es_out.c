@@ -3757,6 +3757,13 @@ static int EsOutVaControlLocked(es_out_sys_t *p_sys, input_source_t *source,
             return VLC_EGENERIC;
         }
 
+        /* A slave's is in its own time, as its blocks are (see EsOutSend) */
+        if( source != p_sys->main_source )
+        {
+            i_pcr += p_sys->main_source->i_normal_time - source->i_normal_time;
+            i_pcr = __MAX( i_pcr, VLC_TICK_0 );
+        }
+
         p_pgrm->i_last_pcr = i_pcr;
 
         struct vlc_tracer *tracer = vlc_object_get_tracer( &p_sys->p_input->obj );

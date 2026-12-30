@@ -37,8 +37,9 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - MP4: every track's times carry one offset, the longest stretch any track is read from before one of its edits, and
   `DEMUX_GET_NORMAL_TIME` reports it. A track that starts with an empty edit is read from the edit after it, not from
   its first sample. Fragmented files are read as before.
-- An external sound file: its time base is known before its first blocks are sent, and what it hides after a jump is
-  its own lead-in only.
+- An external sound file: its blocks and its clock are moved to the main file's time from the first one, and what it
+  hides after a jump is its own lead-in only. A test of the output covers the clock.
+- The build tools' automake 1.19 builds from its package again (macOS builds).
 - VLSub keeps the query of a web address in its requests and redirects.
 - VideoLAN's master merged up to `0299ae9af2` (10 commits, read before the merge): the lines above, the lengths of
   MPEG-4 stream descriptors, and automake 1.19 in its tools.

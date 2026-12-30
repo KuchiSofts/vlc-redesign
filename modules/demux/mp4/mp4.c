@@ -2053,6 +2053,8 @@ static int Seek( demux_t *p_demux, vlc_tick_t i_date, bool b_accurate )
 
     if( b_accurate )
         es_out_Control( p_demux->out, ES_OUT_SET_NEXT_DISPLAY_TIME, VLC_TICK_0 + i_date + i_offset );
+    else if( i_start < i_offset ) /* what is before the edits is never shown */
+        es_out_Control( p_demux->out, ES_OUT_SET_NEXT_DISPLAY_TIME, VLC_TICK_0 + i_offset );
 
     return VLC_SUCCESS;
 }
@@ -4649,7 +4651,8 @@ static int MP4_TrackUpdateELST( mp4_track_t *tk, uint32_t i_movie_timescale,
         const MP4_Box_data_elst_entry_t *edit = &tk->BOXDATA(p_elst)->entries[tk->i_elst];
         vlc_tick_t i_end = MP4_rescale_mtime( edit->i_media_time, tk->i_timescale ) +
                            MP4_rescale_mtime( edit->i_segment_duration, i_movie_timescale );
-        if ( i_time < i_end || MP4_TrackSetNextELST( tk ) )
+        /* (an empty edit has no samples: on to the one after it) */
+        if ( ( edit->i_media_time >= 0 && i_time < i_end ) || MP4_TrackSetNextELST( tk ) )
             break;
     }
 

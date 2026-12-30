@@ -27,6 +27,12 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - The albums of a genre by the date they were added no longer stop the list with an error.
 - An album sorted by track number keeps its discs apart.
 
+### Technical
+
+- Media library: size and date orders read the main file only, a group counts the files that are present, and a
+  genre's tracks take every order (`contrib/src/medialibrary`, a patch with its tests).
+- Version 0.9.22 started.
+
 ## [0.9.21] · 2026-12-30
 
 An update release of the desktop apps (Android and the Samsung TV app stay at 0.9.20). Sound and picture start together

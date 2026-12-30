@@ -9,11 +9,12 @@ The albums of a genre by insertion date or by play count made a request
 with two GROUP BY, which SQLite refuses with an exception.
 
 A media's track number was no order at all: it fell back to the title.
+The tracks of a genre knew four orders only, and fell back to their own.
 
 ---
  src/Album.cpp | 10 ++++++++--
- src/Media.cpp |  9 ++++++++-
- 2 files changed, 16 insertions(+), 3 deletions(-)
+ src/Media.cpp | 48 ++++++++++++++++--------------------------------
+ 2 files changed, 24 insertions(+), 34 deletions(-)
 
 diff --git a/src/Album.cpp b/src/Album.cpp
 index d593fa9..9683d52 100644
@@ -44,7 +45,7 @@ index d593fa9..9683d52 100644
                                        std::move( groupAndOrderBy ),
                                        sqlite::Tools::sanitizePattern( pattern ),
 diff --git a/src/Media.cpp b/src/Media.cpp
-index 156ebaf..d76ff6d 100644
+index 156ebaf..a68ed37 100644
 --- a/src/Media.cpp
 +++ b/src/Media.cpp
 @@ -1483,7 +1483,11 @@ std::string Media::addRequestJoin( SortingCriteria sort )
@@ -70,3 +71,56 @@ index 156ebaf..d76ff6d 100644
      case SortingCriteria::TrackNumberAlbumReleaseYear:
          if ( desc == true )
              req += "alb.release_year DESC, m.track_number, m.disc_number";
+@@ -3163,7 +3170,7 @@ Query<IMedia> Media::tracksFromGenre( MediaLibraryPtr ml, int64_t genreId,
+                                       const QueryParameters* params,
+                                       bool forcePublic )
+ {
+-    std::string req = "FROM " + Table::Name + " m"
++    std::string req = "FROM " + Table::Name + " m" + addRequestJoin( params ) +
+             " WHERE m.genre_id = ?1 AND m.is_present = 1";
+     if ( included == IGenre::TracksIncluded::WithThumbnailOnly )
+     {
+@@ -3173,36 +3180,13 @@ Query<IMedia> Media::tracksFromGenre( MediaLibraryPtr ml, int64_t genreId,
+ 
+     req += addRequestConditions( params, forcePublic );
+ 
+-    std::string orderBy = "ORDER BY ";
+-    auto sort = params != nullptr ? params->sort : SortingCriteria::Default;
+-    auto desc = params != nullptr ? params->desc : false;
+-    switch ( sort )
+-    {
+-    case SortingCriteria::Duration:
+-        orderBy += "m.duration";
+-        break;
+-    case SortingCriteria::InsertionDate:
+-        orderBy += "m.insertion_date";
+-        break;
+-    case SortingCriteria::ReleaseDate:
+-        orderBy += "m.release_date";
+-        break;
+-    case SortingCriteria::Alpha:
+-        orderBy += "m.title COLLATE UTF8_NATURAL";
+-        break;
+-    default:
+-        LOG_WARN( "Unsupported sorting criteria, falling back to SortingCriteria::Default" );
+-        /* fall-through */
+-    case SortingCriteria::Default:
+-        if ( desc == true )
+-            orderBy += "m.artist_id DESC, m.album_id DESC, m.disc_number DESC, m.track_number DESC, m.filename";
+-        else
+-            orderBy += "m.artist_id, m.album_id, m.disc_number, m.track_number, m.filename";
+-        break;
+-    }
+-
+-    if ( desc == true )
+-        orderBy += " DESC";
++    std::string orderBy;
++    if ( params != nullptr && params->sort != SortingCriteria::Default )
++        orderBy = sortRequest( params );
++    else if ( params != nullptr && params->desc == true )
++        orderBy = "ORDER BY m.artist_id DESC, m.album_id DESC, m.disc_number DESC, m.track_number DESC, m.filename DESC";
++    else
++        orderBy = "ORDER BY m.artist_id, m.album_id, m.disc_number, m.track_number, m.filename";
+     if ( included == IGenre::TracksIncluded::WithThumbnailOnly )
+         return make_query<Media, IMedia>( ml, "m.*", std::move( req ),
+                                           std::move( orderBy ), genreId,

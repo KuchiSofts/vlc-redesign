@@ -30943,10 +30943,6 @@ msgstr "VLC iestatījumi"
 msgid "A-B Loop"
 msgstr "A-B cikls"
 
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:47
-msgid "Next Frame"
-msgstr "Nākamais kadrs"
-
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:48
 msgid "Previous Frame"
 msgstr "Iepriekšējais kadrs"
@@ -31448,6 +31444,18 @@ msgstr "Nosaukums Z-A"
 msgid "Newest First"
 msgstr "Vispirms jaunākie"
 
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Largest First"
+msgstr "Vispirms lielākie"
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Smallest First"
+msgstr "Vispirms mazākie"
+
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:132
+msgid "Created"
+msgstr "Izveidots"
+
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1004
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:80
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:81
@@ -31899,17 +31907,9 @@ msgstr "Mapes nosaukums nav pieejams"
 msgid "Frame rate unavailable"
 msgstr "Kadru nomaiņas ātrums nav pieejams"
 
-#: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
-msgid "Exit Fullscreen"
-msgstr "Iziet no pilnekrāna režīma"
-
 #: modules/gui/qt/player/qml/controlbarcontrols/HDRButton.qml:10
 msgid "HDR output"
 msgstr "HDR izvade"
-
-#: modules/gui/qt/player/qml/controlbarcontrols/LoopButton.qml:29
-msgid "Repeat one"
-msgstr "Atkārtot vienu"
 
 #: modules/gui/qt/player/qml/controlbarcontrols/NavigationBoxButton.qml:31
 msgid "Navigation Buttons"

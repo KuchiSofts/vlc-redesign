@@ -6963,10 +6963,6 @@ msgstr "Pulihkan"
 msgid "Maximize"
 msgstr "Maksimumkan"
 
-#: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
-msgid "Exit Fullscreen"
-msgstr "Keluar Skrin Penuh"
-
 #: modules/gui/qt/widgets/qml/EmptyLabel.qml:55
 msgid "Empty view"
 msgstr "Paparan kosong"
@@ -8493,10 +8489,6 @@ msgstr "Tetapan VLC"
 msgid "A-B Loop"
 msgstr "Gelung A-B"
 
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:47
-msgid "Next Frame"
-msgstr "Bingkai Seterusnya"
-
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:48
 msgid "Previous Frame"
 msgstr "Bingkai Sebelumnya"
@@ -8910,6 +8902,18 @@ msgstr "Tajuk Z-A"
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:81
 msgid "Newest First"
 msgstr "Terbaharu Dahulu"
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Largest First"
+msgstr "Terbesar Dahulu"
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Smallest First"
+msgstr "Terkecil Dahulu"
+
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:132
+msgid "Created"
+msgstr "Dicipta"
 
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1004
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:80
@@ -9335,10 +9339,6 @@ msgstr "Kadar bingkai tidak tersedia"
 #: modules/gui/qt/player/qml/controlbarcontrols/HDRButton.qml:10
 msgid "HDR output"
 msgstr "Output HDR"
-
-#: modules/gui/qt/player/qml/controlbarcontrols/LoopButton.qml:29
-msgid "Repeat one"
-msgstr "Ulang satu"
 
 #: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:36
 msgid "change playback speed"

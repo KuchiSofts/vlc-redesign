@@ -30956,10 +30956,6 @@ msgstr "Настройки VLC"
 msgid "A-B Loop"
 msgstr "Цикл А-Б"
 
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:47
-msgid "Next Frame"
-msgstr "Следующий кадр"
-
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:48
 msgid "Previous Frame"
 msgstr "Предыдущий кадр"
@@ -31463,6 +31459,18 @@ msgstr "Название Я-А"
 msgid "Newest First"
 msgstr "Сначала новые"
 
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Largest First"
+msgstr "Сначала большие"
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Smallest First"
+msgstr "Сначала маленькие"
+
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:132
+msgid "Created"
+msgstr "Создано"
+
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1004
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:80
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:81
@@ -31917,17 +31925,9 @@ msgstr "Имя папки недоступно"
 msgid "Frame rate unavailable"
 msgstr "Частота кадров недоступна"
 
-#: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
-msgid "Exit Fullscreen"
-msgstr "Выйти из полноэкранного режима"
-
 #: modules/gui/qt/player/qml/controlbarcontrols/HDRButton.qml:10
 msgid "HDR output"
 msgstr "Вывод HDR"
-
-#: modules/gui/qt/player/qml/controlbarcontrols/LoopButton.qml:29
-msgid "Repeat one"
-msgstr "Повторять один"
 
 #: modules/gui/qt/player/qml/controlbarcontrols/NavigationBoxButton.qml:31
 msgid "Navigation Buttons"

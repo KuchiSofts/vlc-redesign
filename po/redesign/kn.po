@@ -6937,10 +6937,6 @@ msgstr "ಮರುಸ್ಥಾಪಿಸಿ"
 msgid "Maximize"
 msgstr "ಗರಿಷ್ಠಗೊಳಿಸಿ"
 
-#: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
-msgid "Exit Fullscreen"
-msgstr "ಪೂರ್ಣತೆರೆಯಿಂದ ನಿರ್ಗಮಿಸಿ"
-
 #: modules/gui/qt/widgets/qml/EmptyLabel.qml:55
 msgid "Empty view"
 msgstr "ಖಾಲಿ ನೋಟ"
@@ -8465,10 +8461,6 @@ msgstr "VLC ಸಿದ್ಧತೆಗಳು"
 msgid "A-B Loop"
 msgstr "A-B ಸುತ್ತು"
 
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:47
-msgid "Next Frame"
-msgstr "ಮುಂದಿನ ಚೌಕಟ್ಟು"
-
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:48
 msgid "Previous Frame"
 msgstr "ಹಿಂದಿನ ಚೌಕಟ್ಟು"
@@ -8881,6 +8873,18 @@ msgstr "ಶೀರ್ಷಿಕೆ Z-A"
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:81
 msgid "Newest First"
 msgstr "ಹೊಸದು ಮೊದಲು"
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Largest First"
+msgstr "ದೊಡ್ಡದು ಮೊದಲು"
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Smallest First"
+msgstr "ಚಿಕ್ಕದು ಮೊದಲು"
+
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:132
+msgid "Created"
+msgstr "ರಚಿಸಲಾಗಿದೆ"
 
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1004
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:80
@@ -9305,10 +9309,6 @@ msgstr "ಚೌಕಟ್ಟು ದರ ಲಭ್ಯವಿಲ್ಲ"
 #: modules/gui/qt/player/qml/controlbarcontrols/HDRButton.qml:10
 msgid "HDR output"
 msgstr "HDR ಔಟ್‌ಪುಟ್"
-
-#: modules/gui/qt/player/qml/controlbarcontrols/LoopButton.qml:29
-msgid "Repeat one"
-msgstr "ಒಂದನ್ನು ಪುನರಾವರ್ತಿಸಿ"
 
 #: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:36
 msgid "change playback speed"

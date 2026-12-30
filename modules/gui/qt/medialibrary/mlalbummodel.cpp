@@ -51,6 +51,7 @@ vlc_ml_sorting_criteria_t MLAlbumModel::nameToCriteria(QByteArray name) const
         {QByteArrayLiteral("main_artist"), VLC_ML_SORTING_ARTIST},
         // {"nb_tracks"},
         {QByteArrayLiteral("duration"), VLC_ML_SORTING_DURATION},
+        {QByteArrayLiteral("insertion"), VLC_ML_SORTING_INSERTIONDATE},
     }.value(name, VLC_ML_SORTING_DEFAULT);
 }
 

@@ -13,6 +13,8 @@ struct Entry
     double progress = 0.;
     unsigned playCount = 0;
     bool isAudio = false;
+    qint64 created = 0;
+    qint64 size = 0;
 };
 
 bool checkRows(const char* label, const QVector<int>& rows, const QVector<int>& expected)
@@ -74,6 +76,24 @@ int main()
     QVector<int> order = LocalFolderOrder::matchingRows(songs, QString());
     LocalFolderOrder::sortRows(order, songs, QStringLiteral("unwatched"), Qt::AscendingOrder, locale);
     ok &= checkRows("played songs keep their place", order, { 4, 0, 1, 2, 3 });
+
+    // size and creation date, both ways: folders first, equal sizes by name, an unknown date last
+    const QVector<Entry> files = {
+        { QStringLiteral("b"), false, 0, 0., 0, false, 30, 5000000000 },
+        { QStringLiteral("a"), false, 0, 0., 0, false, 10, 7 },
+        { QStringLiteral("d"), false, 0, 0., 0, false, 0, 7 },
+        { QStringLiteral("z folder"), true, 0, 0., 0, false, 20, 4096 },
+        { QStringLiteral("c folder"), true, 0, 0., 0, false, 40, 0 },
+    };
+    const auto filesBy = [&](const char* criteria, Qt::SortOrder sortOrder) {
+        QVector<int> rows = LocalFolderOrder::matchingRows(files, QString());
+        LocalFolderOrder::sortRows(rows, files, QLatin1String(criteria), sortOrder, locale);
+        return rows;
+    };
+    ok &= checkRows("smallest first", filesBy("size", Qt::AscendingOrder), { 4, 3, 1, 2, 0 });
+    ok &= checkRows("largest first", filesBy("size", Qt::DescendingOrder), { 4, 3, 0, 1, 2 });
+    ok &= checkRows("created, oldest first", filesBy("created", Qt::AscendingOrder), { 3, 4, 1, 0, 2 });
+    ok &= checkRows("created, newest first", filesBy("created", Qt::DescendingOrder), { 4, 3, 0, 1, 2 });
 
     return ok ? 0 : 1;
 }

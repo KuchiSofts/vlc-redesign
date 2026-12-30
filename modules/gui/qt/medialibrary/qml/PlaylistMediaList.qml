@@ -114,7 +114,10 @@ MainViewLoader {
     emptyLabel: emptyLabel
 
     isSearchable: true
-    sortModel: [{ text: qsTr("Alphabetic"), criteria: "title" }]
+    sortModel: [
+        { text: qsTr("Alphabetic"), criteria: "title" },
+        { text: "", criteria: "insertion" }
+    ]
 
 
     model: MLPlaylistListModel {

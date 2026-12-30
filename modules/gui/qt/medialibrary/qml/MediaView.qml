@@ -85,7 +85,11 @@ MainViewLoader {
     sortModel: [
         ...(dateCriteria !== "" ? [{ text: "", criteria: dateCriteria }] : []),
         { text: qsTr("Alphabetic"), criteria: "title" },
-        { text: qsTr("Duration"), criteria: "duration" }
+        { text: qsTr("Duration"), criteria: "duration" },
+        // (the date the page starts with is above: once in the menu)
+        ...(dateCriteria !== "insertion" ? [{ text: qsTr("Added"), criteria: "insertion" }] : []),
+        { text: qsTr("Modified"), criteria: "modified" },
+        { text: qsTr("Size"), criteria: "file_size" }
     ]
 
     list: listComponent

@@ -86,7 +86,11 @@ Widgets.PageExt {
     libraryItemCount: videoAll.model?.count ?? -1
     hasGridListMode: videoAll.hasGridListMode
     isSearchable: videoAll.isSearchable
-    sortModel: videoAll.sortModel
+    // (the library sorts groups by no size, and folders by their name only)
+    sortModel: videoAll.sortModel.filter(entry => root._grouping === MainCtx.GROUPING_NONE
+                                                  || entry.criteria === "title"
+                                                  || (root._grouping === MainCtx.GROUPING_NAME
+                                                      && entry.criteria !== "file_size"))
     headerAction: Component {
         RowLayout {
             spacing: VLCStyle.dp(12, VLCStyle.scale)

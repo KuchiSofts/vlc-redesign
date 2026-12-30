@@ -44,7 +44,9 @@ Widgets.PageExt {
         { text: qsTr("Artist"),   criteria: "main_artist" },
         { text: qsTr("Duration"), criteria: "duration" },
         { text: qsTr("Track"),    criteria: "track_number" },
-        { text: qsTr("Disc"),     criteria: "disc_number" }
+        { text: qsTr("Added"),    criteria: "insertion" },
+        { text: qsTr("Modified"), criteria: "modified" },
+        { text: qsTr("Size"),     criteria: "file_size" }
     ]
 
     // Play all and Shuffle, as the Android app's Tracks (discussion #130): the

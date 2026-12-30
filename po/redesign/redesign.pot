@@ -6827,11 +6827,6 @@ msgstr ""
 msgid "Maximize"
 msgstr ""
 
-#: modules/gui/qt/widgets/qml/CSDWindowButtonSet.qml:191
-#: modules/gui/qt/player/qml/controlbarcontrols/FullscreenButton.qml:33
-msgid "Exit Fullscreen"
-msgstr ""
-
 #: modules/gui/qt/widgets/qml/EmptyLabel.qml:58
 msgid "Empty view"
 msgstr ""
@@ -8350,10 +8345,6 @@ msgstr ""
 msgid "A-B Loop"
 msgstr ""
 
-#: modules/gui/qt/player/qml/PlayerControlbarControls.qml:47
-msgid "Next Frame"
-msgstr ""
-
 #: modules/gui/qt/player/qml/PlayerControlbarControls.qml:48
 msgid "Previous Frame"
 msgstr ""
@@ -8756,6 +8747,18 @@ msgstr ""
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:97
 #: modules/gui/qt/widgets/qml/LibraryHeader.qml:98
 msgid "Newest First"
+msgstr ""
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Largest First"
+msgstr ""
+
+#: modules/gui/qt/widgets/qml/LibraryHeader.qml:105
+msgid "Smallest First"
+msgstr ""
+
+#: modules/gui/qt/medialibrary/qml/FolderDisplay.qml:132
+msgid "Created"
 msgstr ""
 
 #: modules/gui/qt/player/qml/CompactLibrary.qml:1132
@@ -9181,11 +9184,6 @@ msgstr ""
 
 #: modules/gui/qt/player/qml/controlbarcontrols/HDRButton.qml:10
 msgid "HDR output"
-msgstr ""
-
-#: modules/gui/qt/player/qml/controlbarcontrols/LoopButton.qml:34
-#: modules/gui/qt/playlist/qml/PlaylistPane.qml:300
-msgid "Repeat one"
 msgstr ""
 
 #: modules/gui/qt/player/qml/controlbarcontrols/PlaybackSpeedButton.qml:36

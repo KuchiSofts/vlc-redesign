@@ -30,7 +30,7 @@ RedesignIconButton {
     iconSource: "qrc:///redesign/icons/fullscreen/default.svg"
     checked: Player.fullscreen
     onClicked: Player.fullscreen = !Player.fullscreen
-    description: Player.fullscreen ? qsTr("Exit Fullscreen") : qsTr("Fullscreen")
+    description: Player.fullscreen ? qsTr("Exit fullscreen") : qsTr("Fullscreen")
 
     AccessibleCompat.id: "fullscreenButton"
 }

@@ -39,9 +39,14 @@ Widgets.PageExt {
     // (the property of PageExt: one declared again here hid it from the
     // sort of the page, and the header showed no Sort)
     sortModel: [
+        { text: "", criteria: "insertion" },
         { text: qsTr("Alphabetic"), criteria: "title" },
-        { text: qsTr("Duration"), criteria: "duration" }
+        { text: qsTr("Duration"), criteria: "duration" },
+        { text: qsTr("Modified"), criteria: "modified" },
+        { text: qsTr("Size"), criteria: "file_size" }
     ]
+    // (the media played: "Newest First" is the last played, their own order)
+    readonly property string _playedCriteria: sort.criteria === "insertion" ? "" : sort.criteria
 
     // Figma 6261:15078: the media of the library, counted in the header
     // (no count while the library has none: "0 items" stood over rows full
@@ -322,7 +327,7 @@ Widgets.PageExt {
                 model: MLRecentVideoModel {
                     ml: MediaLib
 
-                    sortCriteria: root.sort.criteria
+                    sortCriteria: root._playedCriteria
                     sortOrder: root.sort.order
                     searchPattern: root.search.pattern
 
@@ -416,7 +421,7 @@ Widgets.PageExt {
 
                     // the order of Continue Watching: the last played first
                     // (the model's own order was the first played first)
-                    sortCriteria: root.sort.criteria
+                    sortCriteria: root._playedCriteria
                     sortOrder: root.sort.order
                     searchPattern: root.search.pattern
 

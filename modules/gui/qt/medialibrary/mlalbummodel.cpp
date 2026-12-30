@@ -145,7 +145,14 @@ MLAlbumModel::Loader::load(vlc_medialibrary_t* ml, const vlc_ml_query_params_t* 
     if ( m_parent.id <= 0 )
         album_list.reset( vlc_ml_list_albums(ml, query) );
     else
-        album_list.reset( vlc_ml_list_albums_of(ml, query, m_parent.type, m_parent.id ) );
+    {
+        vlc_ml_query_params_t params = *query;
+        // the library lists an artist's albums the newest first when it isn't asked for "desc" (its search does not)
+        if ( m_parent.type == VLC_ML_PARENT_ARTIST && params.i_sort == VLC_ML_SORTING_RELEASEDATE
+             && params.psz_pattern == nullptr )
+            params.b_desc = !params.b_desc;
+        album_list.reset( vlc_ml_list_albums_of(ml, &params, m_parent.type, m_parent.id ) );
+    }
     if ( album_list == nullptr )
         return {};
     std::vector<std::unique_ptr<MLItem>> res;

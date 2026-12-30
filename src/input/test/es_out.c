@@ -744,11 +744,57 @@ static void test_slave_pcr(void)
     test_ctx_Destroy(&ctx);
 }
 
+/* The clock follows the main file alone: a slave read a little behind it, in
+ * turns, must not start the clock again */
+static void test_slave_clock(void)
+{
+    const vlc_tick_t pts_delay = VLC_TICK_FROM_MS(300);
+    can_pace_control = true;
+    mock_now = VLC_TICK_FROM_SEC(100);
+
+    struct test_ctx ctx;
+    test_ctx_Init(&ctx, 1.f, pts_delay);
+    struct vlc_input_es_out *out = ctx.out;
+    input_source_t *slave = InputSourceNew();
+    assert(slave != NULL);
+    struct vlc_input_es_out *slave_out = input_EsOutSourceNew(out, slave);
+    assert(slave_out != NULL);
+
+    es_out_id_t *video_track = AddVideoTrack(out);
+    SendBlock(out, video_track);
+    vlc_tick_t pcr = VLC_TICK_0;
+    for (; pcr <= VLC_TICK_0 + pts_delay; pcr += VLC_TICK_FROM_MS(100))
+        es_out_SetPCR(&out->out, pcr);
+
+    struct vlc_input_decoder_t *dec =
+        vlc_list_first_entry_or_null(&opened_decoders,
+                                     struct vlc_input_decoder_t, node);
+    assert(dec != NULL && dec->started);
+    assert(!es_out_GetBuffering(out));
+
+    for (int i = 0; i < 5; i++, pcr += VLC_TICK_FROM_MS(100))
+    {
+        mock_now += VLC_TICK_FROM_MS(60); /* read faster than played */
+        es_out_SetPCR(&out->out, pcr);
+        const vlc_tick_t wakeup = es_out_GetWakeup(out);
+        es_out_SetPCR(&slave_out->out, pcr - VLC_TICK_FROM_MS(50));
+        assert(es_out_GetWakeup(out) == wakeup);
+    }
+
+    es_out_Del(&out->out, video_track);
+    vlc_input_es_out_Delete(slave_out);
+    input_source_Release(slave);
+    test_ctx_Destroy(&ctx);
+    mock_now = VLC_TICK_INVALID;
+    can_pace_control = false;
+}
+
 int main(void)
 {
     test_playback();
     test_multiple_programs();
     test_slave_pcr();
+    test_slave_clock();
     test_preroll_rate(0.25f);
     test_preroll_rate(2.f);
 

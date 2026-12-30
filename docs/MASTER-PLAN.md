@@ -1156,8 +1156,11 @@ What is being worked on, updated as it changes (2026-12-27):
   one to the other started it again (100 to 370 times in 22 s) and the difference was another one at each start
   (0.9.20: M4A -123 ms, FLAC mostly silent); the main file alone drives it now: M4A 2 / 2, FLAC 1 / 2, WAV 2 / 0,
   MKV with M4A 2 / 2. FLAC was one block (96 ms) late beside that: the reader sends whole frames and a second
-  packetizer dated each with the time of the next. Left: an external MP3 is 72 ms late from the start and up to 127
-  after a jump (its encoder delay is not taken off, the jump lands by bit rate). Digest logins in
+  packetizer dated each with the time of the next (also in what is recorded or cast: the packetizer keeps the time of
+  the block a frame begins in now). Left: an external MP3 is 72 ms late from the start and up to 127
+  after a jump (its encoder delay is not taken off, the jump lands by bit rate). An external TS is silent until
+  its program is chosen, as in 0.9.20; a slave's clock reset clears the main file's preroll (an external WMA, precise
+  jumps). Digest logins in
   the old HTTP access: 12 cases against a small server that counts requests (before, about 11,000 in 12 s and no
   login; now 3 and it plays; the login prompt, a stored login and a proxy were read, not run); a stream that ends at
   once is reconnected once a second (31 requests in 14 s, about 7,000 before). macOS: automake 1.19 writes the tags

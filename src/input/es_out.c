@@ -3747,7 +3747,8 @@ static int EsOutVaControlLocked(es_out_sys_t *p_sys, input_source_t *source,
 
         /* A slave is read up to the time of the main file (see SlaveDemux),
          * whose references alone drive its clock: taken in turns, each step
-         * back from one to the other would start the clock again. */
+         * back from one to the other would start the clock again. (So a slave
+         * waits for a main file that sends none.) */
         if( p_pgrm->source != source )
             return VLC_SUCCESS;
 
@@ -3762,6 +3763,14 @@ static int EsOutVaControlLocked(es_out_sys_t *p_sys, input_source_t *source,
         {
             msg_Err( p_sys->p_input, "Invalid PCR value in ES_OUT_SET_(GROUP_)PCR !" );
             return VLC_EGENERIC;
+        }
+
+        /* A slave's program is in the slave's own time, as its blocks are
+         * (see EsOutSend) */
+        if( source != p_sys->main_source )
+        {
+            i_pcr += p_sys->main_source->i_normal_time - source->i_normal_time;
+            i_pcr = __MAX( i_pcr, VLC_TICK_0 );
         }
 
         p_pgrm->i_last_pcr = i_pcr;

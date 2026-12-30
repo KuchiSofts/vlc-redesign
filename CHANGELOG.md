@@ -15,6 +15,18 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Added
+
+- **Android: Live TV channels, links and files of the network cast to DLNA TVs** (#364): the phone reads the stream
+  and gives it to the TV, so your provider's address stays on the phone. Before, only files on the device could be cast.
+
+### Technical
+
+- Our own helper scripts: eight small faults (the icon comparison looked in the wrong folder, a test server's answer
+  to a range outside the file, a check that named the line before the right one, and others).
+- Lists: a move past the end of a shortened list asks for the list again.
+- Version 0.9.23 started.
+
 ## [0.9.22] · 2026-12-30
 
 A full release: every package of the desktop apps, Android 0.9.22 and the Samsung TV app 0.9.22. More ways to sort

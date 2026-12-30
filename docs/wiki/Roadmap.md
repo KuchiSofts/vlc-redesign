@@ -70,6 +70,7 @@ Updated as the work moves (last: 2026-12-30, 0.9.22 published, a full release wi
   2026-12-29)
 - ✅ Android: casting to DLNA TVs from the phone and the tablet (#364), tried from a phone with a Samsung TV: play from
   where the video was, pause, seek, stop. The TV plays the device's own files as they are.
+- 🔨 Android: Live TV channels, links and files of the network cast to DLNA TVs too (#364), for 0.9.23
 - 📋 Android, DLNA TVs: subtitles on the TV, and files it can't play converted
 - 📋 An external MP3 beside a video in sync too (it is about 0.07 s late), and an external TS played without choosing
   its program

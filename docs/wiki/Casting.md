@@ -36,13 +36,14 @@ The Android app casts to a **Chromecast**, and from 0.9.20 also to a **DLNA / UP
 player, or at the top of the library) and choose the TV. Pause, seek, the queue and the volume keys then work on the TV,
 and **Stop casting** brings the video back to where the TV was.
 
-A DLNA TV reads the file from the phone and plays it by itself, so for now:
+A DLNA TV gets everything from the phone and plays it by itself:
 
-- Only files on the device can be cast to it. A link, a network share or a Live TV channel stays on the phone; the
-  casting card says so.
-- The file is not converted: the TV has to know its format.
+- Files on the device, and from 0.9.23 also Live TV channels, links and files of a network share. The phone reads
+  those and passes them on, so your provider's address and sign-in are never given to the TV.
+- A paused channel stops on the TV; Play brings back what is on by then.
+- Nothing is converted: the TV has to know the format.
 - Subtitles are not shown on the TV, and it plays at normal speed.
-- The phone has to stay on the Wi-Fi network until the film ends.
+- The phone has to stay on the Wi-Fi network while the TV plays.
 
 The app on an Android TV has no Cast button: it is the TV.
 

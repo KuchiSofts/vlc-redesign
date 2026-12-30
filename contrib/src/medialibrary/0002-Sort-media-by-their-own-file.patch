@@ -11,10 +11,14 @@ with two GROUP BY, which SQLite refuses with an exception.
 A media's track number was no order at all: it fell back to the title.
 The tracks of a genre knew four orders only, and fell back to their own.
 
+Groups had no order by size, and their date was the one of the group's row.
+Both come from the files of their media now.
+
 ---
- src/Album.cpp | 10 ++++++++--
- src/Media.cpp | 48 ++++++++++++++++--------------------------------
- 2 files changed, 24 insertions(+), 34 deletions(-)
+ src/Album.cpp      | 10 ++++++++--
+ src/Media.cpp      | 48 ++++++++++++++++--------------------------------
+ src/MediaGroup.cpp | 14 +++++++++++++-
+ 3 files changed, 37 insertions(+), 35 deletions(-)
 
 diff --git a/src/Album.cpp b/src/Album.cpp
 index d593fa9..9683d52 100644
@@ -124,3 +128,43 @@ index 156ebaf..a68ed37 100644
      if ( included == IGenre::TracksIncluded::WithThumbnailOnly )
          return make_query<Media, IMedia>( ml, "m.*", std::move( req ),
                                            std::move( orderBy ), genreId,
+diff --git a/src/MediaGroup.cpp b/src/MediaGroup.cpp
+index 2126a96..76fa69f 100644
+--- a/src/MediaGroup.cpp
++++ b/src/MediaGroup.cpp
+@@ -25,6 +25,7 @@
+ #endif
+ 
+ #include "MediaGroup.h"
++#include "File.h"
+ #include "Media.h"
+ #include "database/SqliteQuery.h"
+ #include "medialibrary/IMediaLibrary.h"
+@@ -1714,6 +1715,13 @@ std::string MediaGroup::commonPattern( const std::string& groupName,
+ 
+ std::string MediaGroup::orderBy(const QueryParameters* params)
+ {
++    auto filesValue = []( const char* value ) {
++        return std::string{ "(SELECT " } + value + " FROM " + File::Table::Name + " f"
++               " INNER JOIN " + Media::Table::Name + " m ON f.media_id = m.id_media"
++               " WHERE m.group_id = mg.id_group AND f.type IN (" +
++               utils::enum_to_string( IFile::Type::Main ) + ", " +
++               utils::enum_to_string( IFile::Type::Disc ) + "))";
++    };
+     std::string req = "ORDER BY ";
+     auto sort = params != nullptr ? params->sort : SortingCriteria::Alpha;
+     auto desc = params != nullptr ? params->desc : false;
+@@ -1734,8 +1742,12 @@ std::string MediaGroup::orderBy(const QueryParameters* params)
+         case SortingCriteria::InsertionDate:
+             req += "mg.creation_date";
+             break;
++        /* By the files of its media: the group's own date is the one of its row */
+         case SortingCriteria::LastModificationDate:
+-            req += "mg.last_modification_date";
++            req += filesValue( "MAX(f.last_modification_date)" );
++            break;
++        case SortingCriteria::FileSize:
++            req += filesValue( "SUM(f.size)" );
+             break;
+         default:
+             LOG_WARN( "Unsupported sorting criteria for media groups: ",

@@ -43,6 +43,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   the menu again. A long press asks for it once.
 - Videos, grouped by folder: a folder that left the library leaves the page at once. Its row stayed until
   the page was loaded again.
+- Albums, Artists and Genres: one that left the library leaves the list at once, like a video does.
 - "Add Subtitles" and "Add Audio Tracks": a file unchecked by hand stays unchecked when another file is
   added. It was checked again, and saved with the rest.
 

@@ -1221,9 +1221,11 @@ What is being worked on, updated as it changes (2026-12-27):
   (`extras/juxtopposed/ml-folder-events.cpp`, on the CI: the three folder cases fail with the header as it was).
   "Add Subtitles": `match()` runs after every file added and took a file unchecked by hand for one not matched
   yet (`unchecked` in `Source`, cleared when the video changes; `extras/juxtopposed/subtitle-match.cpp`, on the
-  CI: four lines fail with the class as it was). Read in the same table and left: a removed album, artist or
-  genre is looked up by the type its row carries in VideoLAN's models too (`VLC_ML_PARENT_UNKNOWN` against
-  `VLC_ML_PARENT_ALBUM`), so the row waits for the next load; a thumbnail asked for at each read of a card
+  CI: four lines fail with the class as it was). A removed album, artist or genre was looked up as a media
+  (`VLC_ML_PARENT_UNKNOWN`) while its row's id says `VLC_ML_PARENT_ALBUM`, `_ARTIST` or `_GENRE`, and
+  `deleteItemInCache()` compares both, so the row stayed until the next load (VideoLAN's lines; the lists of
+  playlists and of groups already pass their own kind): by reading, not seen on a screen, like the folder's.
+  Read in the same table and left: a thumbnail asked for at each read of a card
   whose thumbnail failed (VideoLAN's line); a folder with a space reloads fine (the library decodes and encodes
   the address again).
 - ✅ **0.9.23** (2026-12-31, an update release of the desktop apps with Android 0.9.23; the Samsung TV app stays at 0.9.22): #364's second half on Android, channels and other network addresses to a DLNA

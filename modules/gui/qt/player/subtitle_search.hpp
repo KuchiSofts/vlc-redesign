@@ -18,6 +18,7 @@
 #include <QVariantMap>
 
 #include <functional>
+#include <vector>
 
 #include "qt.hpp"
 #include "player/subtitle_providers.hpp"
@@ -87,6 +88,8 @@ public:
     // its name read and its file hashed (on a worker thread), then next();
     // at once when done already
     void prepare(std::function<void()> next);
+    // being prepared: asked again meanwhile, prepare() waits with the first
+    bool preparing() const { return !m_prepareWaiting.empty() && m_prepareRevision == m_revision; }
     // identified, then its subtitles asked for (finished() at the end)
     void start();
     // the subtitles of a title the user chose, remembered for this file
@@ -222,6 +225,10 @@ private:
     // the media (setMedia, reset) and the title (useMatch): the answers of
     // before are dropped
     quint64 m_revision = 0;
+    // the ones prepare() keeps until the media has its key, and the revision
+    // they wait in (another one since: they are dropped with their answer)
+    std::vector<std::function<void()>> m_prepareWaiting;
+    quint64 m_prepareRevision = 0;
     // the search going on (its answers after another starts are dropped)
     quint64 m_searchRevision = 0;
     // the downloads of this media (not m_revision: choosing another title

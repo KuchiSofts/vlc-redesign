@@ -1230,6 +1230,11 @@ What is being worked on, updated as it changes (2026-12-27):
   `subs_charset.c` (ours) looked for a Hebrew presentation form by the bytes `EF AC` only, so a text with
   none before U+FB40 (`EF AD 80` to `8E`) kept them: the corpus has such a text now (`he-forms`, written as it
   is) and the test looks for a form left in, which its NFC comparison could not see (2 of 214 fail before).
+  `SubtitleFinder::prepareMedia()` set the media again for a search asked for while its file was still
+  hashed, which dropped the answer `onStarted()` waited for (the remembered subtitle, the one of the "Subs"
+  folder, the search by itself): `SubtitleSearch::prepare()` keeps the ones that ask meanwhile and answers
+  them with the first (`extras/juxtopposed/subtitle-prepare.cpp`, on the CI: one read of the file where there
+  were two). The finder's branch is read, not run: the press has to fall inside the read of the hash.
   Read in the same table and left: a thumbnail asked for at each read of a card
   whose thumbnail failed (VideoLAN's line); a folder with a space reloads fine (the library decodes and encodes
   the address again).

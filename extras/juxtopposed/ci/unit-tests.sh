@@ -149,6 +149,15 @@ g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC -I"$out" $(pkg-config --cflags Qt6Gu
     extras/juxtopposed/system-palette-observer.cpp $(pkg-config --libs Qt6Gui) -o "$out/system-palette-observer"
 "$out/system-palette-observer"
 
+echo "== subtitles: the file is hashed once, and a search asked for meanwhile waits for it"
+# (prepare() and the line that tells one is going on, cut out of the class as they stand there)
+sed -n '/^    bool preparing() const/p' modules/gui/qt/player/subtitle_search.hpp > "$out/subtitle-prepare-is.h"
+sed -n '/^void SubtitleSearch::prepare(std::function<void()> next)$/,/^}$/p' \
+    modules/gui/qt/player/subtitle_search.cpp > "$out/subtitle-prepare-code.h"
+g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC -I"$out" $(pkg-config --cflags Qt6Core) \
+    extras/juxtopposed/subtitle-prepare.cpp $(pkg-config --libs Qt6Core) -o "$out/subtitle-prepare"
+"$out/subtitle-prepare"
+
 echo "== Add subtitles: a file unchecked by hand stays unchecked"
 # (the two structs, the names and the two functions cut out of the class as they stand there)
 sed -n -e '/^    struct Destination {$/,/^    };$/p' -e '/^    struct Source {$/,/^    };$/p' \

@@ -785,15 +785,33 @@ void SubtitleSearch::prepare(std::function<void()> next)
         next();
         return;
     }
+    // the key is being read already (the hash of a file takes a moment):
+    // this one waits for it with the first
+    if (preparing())
+    {
+        m_prepareWaiting.push_back(std::move(next));
+        return;
+    }
+    m_prepareWaiting.clear();
+    m_prepareWaiting.push_back(std::move(next));
+    m_prepareRevision = m_revision;
     const quint64 revision = m_revision;
-    const auto finish = [this, revision, next](const QString &hash, qint64 size) {
+    const auto finish = [this, revision](const QString &hash, qint64 size) {
         if (revision != m_revision)
             return;
         m_media.hash = hash;
         m_media.size = size;
         m_media.key = !hash.isEmpty() ? hash + QLatin1Char(':') + QString::number(size)
                                       : m_url.toString();
-        next();
+        // (one of them may set another media: the rest waited for this one)
+        const auto waiting = std::move(m_prepareWaiting);
+        m_prepareWaiting.clear();
+        for (const auto &waiter : waiting)
+        {
+            if (revision != m_revision)
+                break;
+            waiter();
+        }
     };
     if (!m_media.path.isEmpty())
     {

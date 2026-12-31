@@ -67,7 +67,12 @@ T.ItemDelegate {
 
     hoverEnabled: true
 
-    Accessible.onPressAction: root.itemClicked()
+    // VLC Redesign: this row has no itemClicked(), so the press of a screen
+    // reader did nothing. It chooses the artist, as a click does
+    Accessible.onPressAction: {
+        root.view.selectionModel.updateSelection(Qt.NoModifier, root.view.currentIndex, root.index)
+        root.view.currentIndex = root.index
+    }
     // (the row draws its own name: the one an assistive tool reads)
     Accessible.name: root.model?.name ? root.model.name : qsTr("Unknown artist")
 

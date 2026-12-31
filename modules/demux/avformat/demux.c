@@ -81,6 +81,8 @@ typedef struct
     unsigned i_tracks;
 
     vlc_tick_t      i_pcr;
+    vlc_tick_t      i_first_ts;
+    bool            b_can_seek;
 
     unsigned    i_ssa_order;
 
@@ -437,6 +439,8 @@ int avformat_OpenDemux( vlc_object_t *p_this )
     /* get all options, open_input will consume its own options from the dict */
     AVDictionary *options = BuildAVOptions( p_demux );
 
+    p_sys->b_can_seek = b_can_seek;
+    p_sys->i_first_ts = VLC_TICK_INVALID;
     p_sys->ic->pb->seekable = b_can_seek ? AVIO_SEEKABLE_NORMAL : 0;
     error = avformat_open_input( &p_sys->ic, psz_url, p_sys->fmt, &options );
     if( error < 0 )
@@ -634,6 +638,11 @@ int avformat_OpenDemux( vlc_object_t *p_this )
         if( s->disposition & AV_DISPOSITION_DEFAULT )
             es_fmt.i_priority = ES_PRIORITY_SELECTABLE_MIN + 1000;
 
+        /* Multirate RealMedia files declare a track for each bitrate, even empty ones */
+        if( !strcmp( p_sys->fmt->name, "rm" ) &&
+            av_find_best_stream( p_sys->ic, cp->codec_type, -1, -1, NULL, 0 ) == (int)i )
+            es_fmt.i_priority = ES_PRIORITY_SELECTABLE_MIN + 1000;
+
         if( cp->codec_type != AVMEDIA_TYPE_ATTACHMENT &&
             cp->codec_type != AVMEDIA_TYPE_DATA )
         {
@@ -811,6 +820,77 @@ void avformat_CloseDemux( vlc_object_t *p_this )
     free( p_sys );
 }
 
+/* How far to read for the first packet of every track */
+#define START_READ_AHEAD VLC_TICK_FROM_SEC(5)
+
+/* Check if an audio or video track has not started yet, and still can */
+static bool IsWaitingForTrack( const demux_sys_t *p_sys )
+{
+    /* Do not delay the start of the live streams */
+    if( !p_sys->b_can_seek )
+        return false;
+
+    bool b_waiting = false;
+    vlc_tick_t i_ts_max = p_sys->i_first_ts;
+    for( unsigned i = 0; i < p_sys->i_tracks; i++ )
+    {
+        const struct avformat_track_s *p_track = &p_sys->tracks[i];
+        /* A subtitle can be far ahead of the other tracks */
+        if( p_track->p_es == NULL ||
+            ( p_track->es_format.i_cat != AUDIO_ES &&
+              p_track->es_format.i_cat != VIDEO_ES ) )
+            continue;
+
+        if( p_track->i_pcr == VLC_TICK_INVALID )
+            b_waiting = true;
+        else
+            i_ts_max = __MAX( i_ts_max, p_track->i_pcr );
+    }
+    return b_waiting && i_ts_max - p_sys->i_first_ts <= START_READ_AHEAD;
+}
+
+static void UpdatePCR( demux_t *p_demux, bool b_eof )
+{
+    demux_sys_t *p_sys = p_demux->p_sys;
+
+    vlc_tick_t i_ts_max = VLC_TICK_MIN;
+    for( unsigned i = 0; i < p_sys->i_tracks; i++ )
+    {
+        if( p_sys->tracks[i].p_es != NULL )
+            i_ts_max = __MAX( i_ts_max, p_sys->tracks[i].i_pcr );
+    }
+
+    vlc_tick_t i_ts_min = VLC_TICK_MAX;
+    for( unsigned i = 0; i < p_sys->i_tracks; i++ )
+    {
+        if( p_sys->tracks[i].p_es != NULL &&
+                p_sys->tracks[i].i_pcr != VLC_TICK_INVALID &&
+                p_sys->tracks[i].i_pcr + VLC_TICK_FROM_SEC(10)>= i_ts_max )
+            i_ts_min = __MIN( i_ts_min, p_sys->tracks[i].i_pcr );
+    }
+
+    if( likely(i_ts_min != VLC_TICK_MAX) )
+    {
+        if( p_sys->i_first_ts == VLC_TICK_INVALID )
+            p_sys->i_first_ts = i_ts_min;
+
+        /* Hold the PCR for the tracks that start later, at the first packet or at
+         * the target of the seek. With B-frames, the first DTS can be negative. */
+        if( !b_eof && IsWaitingForTrack( p_sys ) )
+        {
+            vlc_tick_t i_hold = __MAX( p_sys->i_first_ts, p_sys->i_pcr );
+            i_ts_min = __MIN( i_ts_min, __MAX( i_hold, VLC_TICK_0 ) );
+        }
+    }
+
+    if( i_ts_min >= p_sys->i_pcr && likely(i_ts_min != VLC_TICK_MAX) )
+    {
+        p_sys->i_pcr = i_ts_min;
+        es_out_SetPCR( p_demux->out, p_sys->i_pcr );
+        UpdateSeekPoint( p_demux, p_sys->i_pcr );
+    }
+}
+
 /*****************************************************************************
  * Demux:
  *****************************************************************************/
@@ -829,6 +909,8 @@ static int Demux( demux_t *p_demux )
         if( i_av_ret == AVERROR(EAGAIN) )
             return VLC_DEMUXER_SUCCESS;
 
+        /* The PCR can still be held for a track without packets */
+        UpdatePCR( p_demux, true );
         return VLC_DEMUXER_EOF;
     }
     if( pkt.stream_index < 0 || (unsigned) pkt.stream_index >= p_sys->i_tracks )
@@ -979,27 +1061,7 @@ static int Demux( demux_t *p_demux )
     if( p_frame->i_dts != VLC_TICK_INVALID && p_track->p_es != NULL )
         p_track->i_pcr = p_frame->i_dts;
 
-    vlc_tick_t i_ts_max = VLC_TICK_MIN;
-    for( unsigned i = 0; i < p_sys->i_tracks; i++ )
-    {
-        if( p_sys->tracks[i].p_es != NULL )
-            i_ts_max = __MAX( i_ts_max, p_sys->tracks[i].i_pcr );
-    }
-
-    vlc_tick_t i_ts_min = VLC_TICK_MAX;
-    for( unsigned i = 0; i < p_sys->i_tracks; i++ )
-    {
-        if( p_sys->tracks[i].p_es != NULL &&
-                p_sys->tracks[i].i_pcr != VLC_TICK_INVALID &&
-                p_sys->tracks[i].i_pcr + VLC_TICK_FROM_SEC(10)>= i_ts_max )
-            i_ts_min = __MIN( i_ts_min, p_sys->tracks[i].i_pcr );
-    }
-    if( i_ts_min >= p_sys->i_pcr && likely(i_ts_min != VLC_TICK_MAX) )
-    {
-        p_sys->i_pcr = i_ts_min;
-        es_out_SetPCR( p_demux->out, p_sys->i_pcr );
-        UpdateSeekPoint( p_demux, p_sys->i_pcr );
-    }
+    UpdatePCR( p_demux, false );
 
     if( p_track->p_es != NULL )
         es_out_Send( p_demux->out, p_track->p_es, p_frame );
@@ -1043,6 +1105,7 @@ static void ResetTime( demux_t *p_demux, int64_t i_time )
         t = FROM_AV_TS( i_time );
 
     p_sys->i_pcr = t;
+    p_sys->i_first_ts = VLC_TICK_INVALID;
     for( unsigned i = 0; i < p_sys->i_tracks; i++ )
         p_sys->tracks[i].i_pcr = VLC_TICK_INVALID;
 

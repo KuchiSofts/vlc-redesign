@@ -1248,6 +1248,12 @@ What is being worked on, updated as it changes (2026-12-27):
   Read in the same table and left: a thumbnail asked for at each read of a card
   whose thumbnail failed (VideoLAN's line); a folder with a space reloads fine (the library decodes and encodes
   the address again).
+  VideoLAN's master merged up to `ec32a7a4f2` (2026-12-31, 6 commits: the PCR of libavformat's demuxer held
+  until every sound and picture track has started, the RealMedia track that has packets, `av1_obu.c` in the
+  MediaCodec module of meson, the stop of a media that had not started, and their tests). Read line by line
+  before the merge and scanned for hidden text: plain demuxer and player logic, the tests build their small
+  files in memory. One conflict, `src/player/input.c`: their fix of the stop announced twice is ours of
+  0.9.20 (`5619a6b619`) with the stopping state added, so theirs was taken and ours dropped.
   Keyboard, read and true, left for a round of its own (each needs its keys tried on a screen): the queue card
   of the player stays open at Escape (seen on Linux with the pull request's build, after Ctrl+L, after a click
   in it and after six Tabs; its panes do not name the card as their `Navigation.parentItem`, so the card's

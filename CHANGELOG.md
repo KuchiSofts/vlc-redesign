@@ -35,6 +35,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   on the light page.
 - Live TV: a channel without a logo whose name begins with an emoji shows it. It showed half of the
   character, a box.
+- **Linux (X11):** no black frame around the window on a desktop that nothing composes, as Xfce with its
+  compositor turned off. The window asked for the margin of its shadow there too.
 
 ### Technical
 

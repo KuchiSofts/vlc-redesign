@@ -1189,7 +1189,12 @@ What is being worked on, updated as it changes (2026-12-27):
   `RetireProfile` after 99 set-aside profiles. Not true by the code: the text on the accent not following a new
   accent (`onAccent` is a binding on it). True, and waits for the next template of the translations (a changed
   `qsTr(` line asks for one): the equalizer's panel prints " dB" as it is, where the page of the settings
-  translates it.
+  translates it. On X11 the test whether anything composes the
+  desktop was skipped on the first screen (`compositor_x11_renderwindow.cpp`: the screen's number, 0, read as
+  "no screen"; the same line in VideoLAN's master), so the window asked for the 30 px margin of its shadow on
+  a desktop that cannot show it. Seen with the 0.9.23 AppImage under xfwm4 with its compositor off: nothing
+  owns `_NET_WM_CM_S0`, the window has `_GTK_FRAME_EXTENTS = 30, 30, 30, 30` and a black band of 30 px round it;
+  with the plain compositor of the interface (`--qt-compositor=dummy`) it has none.
 - ✅ **0.9.23** (2026-12-31, an update release of the desktop apps with Android 0.9.23; the Samsung TV app stays at 0.9.22): #364's second half on Android, channels and other network addresses to a DLNA
   TV. libvlc reads the address on the phone and writes sound and picture as they are into MPEG-TS, which the TV gets
   from the phone's one-media server: the address and its sign-in never reach the TV, one connection to the provider

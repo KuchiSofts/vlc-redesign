@@ -172,6 +172,12 @@ QtObject {
         try { return decodeURIComponent(text) } catch (e) { return text }
     }
 
+    // An address as a text to show: without the password of a sign-in that
+    // is in it ("ftp://user:secret@host/" as "ftp://user@host/")
+    function urlWithoutPassword(url : var) : string {
+        return (url?.toString() ?? "").replace(/^([a-z][a-z0-9+.-]*:\/\/[^\/?#@:]*):[^\/?#@]*@/i, "$1@")
+    }
+
     // Path to show for a file:// URL, with native separators
     // (file:///C:/a%20b -> C:\a b, file://host/share -> \\host\share on Windows).
     function localPathFromUrl(url : var) : string {

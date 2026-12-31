@@ -26,6 +26,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   every system now, in the color of its labels. It was light grey on the menu's grey, with a moving bar under it.
 - Playlists: rows that are apart, dragged onto the upper one of them, keep their order. The lower row was
   saved before the upper one.
+- An address with a sign-in in it (`ftp://name:password@...`) is shown without its password in the pages
+  of the network: in the cards, in the tables and in the second line of a narrow table.
 
 ### Technical
 

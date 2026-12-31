@@ -81,6 +81,9 @@ Item {
                 string += qsTr("%1 track", "%1 tracks", value).arg(value)
             } else if (criteria === "nb_videos") {
                 string += qsTr("%1 video", "%1 videos", value).arg(value)
+            } else if (criteria === "mrl") {
+                // (an address: without the password of a sign-in that is in it)
+                string += Helpers.urlWithoutPassword(value)
             } else {
                 string += value
             }

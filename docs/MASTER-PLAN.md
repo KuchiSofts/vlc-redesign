@@ -1199,7 +1199,9 @@ What is being worked on, updated as it changes (2026-12-27):
   "no screen"; the same line in VideoLAN's master), so the window asked for the 30 px margin of its shadow on
   a desktop that cannot show it. Seen with the 0.9.23 AppImage under xfwm4 with its compositor off: nothing
   owns `_NET_WM_CM_S0`, the window has `_GTK_FRAME_EXTENTS = 30, 30, 30, 30` and a black band of 30 px round it;
-  with the plain compositor of the interface (`--qt-compositor=dummy`) it has none. The provider of the
+  with the plain compositor of the interface (`--qt-compositor=dummy`) it has none. With the pull request's
+  build: compositor off, the window has no `_GTK_FRAME_EXTENTS` and no band (seen on the blue root); compositor
+  on, it has 30 on each side. The provider of the
   "System" palette where there is neither Windows' nor GTK's (`systempalettethemeprovider.cpp`, VideoLAN's)
   waited for the new palette in an `event()` of its own, which the application never sends to it: with the
   class as it stands in the file and Qt 6.4, none of 64 changes of the application's palette was heard, all 64

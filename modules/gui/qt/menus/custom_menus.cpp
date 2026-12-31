@@ -36,6 +36,7 @@
 
 // Menus includes
 #include "menus/menus.hpp"
+#include "menus/redesign_menu_style.hpp"
 #include "player/player_controller.hpp"
 
 // Qt includes
@@ -47,10 +48,6 @@
 #include <QImage>
 #include <QUrl>
 #include <QActionGroup>
-#include <QWidgetAction>
-#include <QVBoxLayout>
-#include <QLabel>
-#include <QProgressBar>
 #include <QMetaObject>
 #include <QMetaProperty>
 #include <QMetaMethod>
@@ -93,44 +90,19 @@ RendererMenu::RendererMenu( QMenu* parent, qt_intf_t* intf, PlayerController* pl
     //the <Local> node is part of the group
     actionGroup->addAction(action);
 
-#ifdef Q_OS_MACOS
-    /* VLC Redesign: (#364) a line of text on a Mac. This menu is also in the
-     * bar at the top of the screen, which is the system's own menu, and its
-     * reporter's list there took no click while the app stopped answering.
-     * The row below, a widget with a moving bar drawn inside that menu, is
-     * what the bar's list has and the others of the bar have not: the
-     * suspect, not seen on a Mac here */
+    /* VLC Redesign: a line of text, drawn by the menu as one of its rows.
+     * It was a widget with a moving bar. On a Mac this menu is also in the
+     * bar at the top of the screen, the system's own menu, and (#364) its
+     * reporter's list there took no click while the app stopped answering:
+     * that widget is what the bar's list had and the others of the bar had
+     * not, the suspect, not seen on a Mac here. Elsewhere the widget drew
+     * its text itself, in the system's grey for what is disabled, on the
+     * surface of the design's menu: hardly readable in the light theme */
     m_statusAction = new QAction( this );
     m_statusAction->setDisabled( true );
     m_statusAction->setMenuRole( QAction::NoRole );
+    m_statusAction->setProperty( RedesignMenuStyle::infoRowProperty, true );
     addAction( m_statusAction );
-#else
-    QWidget *statusWidget = new QWidget();
-    statusWidget->setLayout( new QVBoxLayout );
-    m_statusLabel = new QLabel();
-    statusWidget->layout()->addWidget( m_statusLabel );
-    m_statusProgressBar = new QProgressBar();
-    m_statusProgressBar->setMaximumHeight( 10 );
-    m_statusProgressBar->setStyleSheet( QString(R"RAW(
-        QProgressBar:horizontal {
-            border: none;
-            background: transparent;
-            padding: 1px;
-        }
-        QProgressBar::chunk:horizontal {
-            background: qlineargradient(x1: 0, y1: 0.5, x2: 1, y2: 0.5,
-                        stop: 0 white, stop: 0.4 orange, stop: 0.6 orange, stop: 1 white);
-        })RAW") );
-    m_statusProgressBar->setRange( 0, 0 );
-    m_statusProgressBar->setSizePolicy( QSizePolicy::MinimumExpanding, QSizePolicy::Maximum );
-    statusWidget->layout()->addWidget( m_statusProgressBar );
-
-    QWidgetAction *qwa = new QWidgetAction( this );
-    qwa->setDefaultWidget( statusWidget );
-    qwa->setDisabled( true );
-    addAction( qwa );
-    m_statusAction = qwa;
-#endif
 
     // "Discover cast devices" of the settings: off, the search starts from
     // its own entry only
@@ -151,15 +123,9 @@ RendererMenu::RendererMenu( QMenu* parent, qt_intf_t* intf, PlayerController* pl
 RendererMenu::~RendererMenu()
 {}
 
-void RendererMenu::showStatus( const QString &text, bool busy )
+void RendererMenu::showStatus( const QString &text )
 {
-#ifdef Q_OS_MACOS
-    Q_UNUSED( busy );
     m_statusAction->setText( text );
-#else
-    m_statusLabel->setText( text );
-    m_statusProgressBar->setVisible( busy );
-#endif
     m_statusAction->setVisible( true );
 }
 
@@ -172,12 +138,12 @@ void RendererMenu::updateStatus()
     {
         int scanRemain = m_renderManager->getScanRemain();
         showStatus( qtr("Scanning...").
-               append( QString(" (%1s)").arg( scanRemain ) ), true );
+               append( QString(" (%1s)").arg( scanRemain ) ) );
         break;
     }
     case RendererManager::RendererStatus::FAILED:
     {
-        showStatus( "Failed (no discovery module available)", false );
+        showStatus( "Failed (no discovery module available)" );
         break;
     }
     case RendererManager::RendererStatus::IDLE:

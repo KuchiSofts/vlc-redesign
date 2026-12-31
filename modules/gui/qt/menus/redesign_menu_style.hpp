@@ -68,6 +68,9 @@ public:
     static QColor windowBorder(bool dark);
     // Has the system draw it around the window (Windows 11)
     static void setWindowBorder(QWindow *window, bool dark);
+    // Property of an action that is a line to read and not one to choose
+    // (the search for cast devices): disabled, in the color of the labels
+    static const char infoRowProperty[];
 
     int pixelMetric(PixelMetric metric, const QStyleOption *option = nullptr,
                     const QWidget *widget = nullptr) const override;

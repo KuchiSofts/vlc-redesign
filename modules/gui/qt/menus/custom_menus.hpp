@@ -120,8 +120,6 @@ private:
 };
 
 class RendererManager;
-class QProgressBar;
-class QLabel;
 class PlayerController;
 class RendererMenu : public QMenu
 {
@@ -135,11 +133,9 @@ private slots:
     void updateStatus();
 
 private:
-    void showStatus( const QString &text, bool busy );
+    void showStatus( const QString &text );
 
 protected:
-    QProgressBar* m_statusProgressBar = nullptr;
-    QLabel* m_statusLabel = nullptr;
 
     QAction *m_statusAction;
     QActionGroup *group;

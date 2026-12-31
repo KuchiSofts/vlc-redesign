@@ -19,6 +19,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 - A Lua playlist script that gives an item a number key in its `meta` table no longer closes the player: the key is
   skipped, with a line in the log. The meta of an item marked `trusted` get the playlist's priority.
+- The search line of the Renderer menu ("Scanning...") can be read in the light theme: it is a row of the menu on
+  every system now, in the color of its labels. It was light grey on the menu's grey, with a moving bar under it.
 
 ### Technical
 

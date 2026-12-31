@@ -1158,7 +1158,10 @@ What is being worked on, updated as it changes (2026-12-27):
   before and none after, with Lua 5.2 and 5.4). Known limit, measured with the 0.9.23 AppImage: where the system's
   message locale is C, POSIX or C.UTF-8 (containers, a new WSL system) glibc gives no translation at all, so a
   language chosen in Settings mirrors the layout and the texts stay English; with a real locale in `LC_MESSAGES`
-  alone they follow the choice.
+  alone they follow the choice. The search line of the Renderer menu (Playback > Renderer) was a widget inside the
+  menu that drew its own text, in the system's grey for disabled texts: about 1.2 to 1 on the light theme's menu,
+  seen with the 0.9.23 AppImage. It is one disabled row on every system (it already was on a Mac, #364), and the
+  menu style draws a row marked as a line to read in the color of the labels.
 - ✅ **0.9.23** (2026-12-31, an update release of the desktop apps with Android 0.9.23; the Samsung TV app stays at 0.9.22): #364's second half on Android, channels and other network addresses to a DLNA
   TV. libvlc reads the address on the phone and writes sound and picture as they are into MPEG-TS, which the TV gets
   from the phone's one-media server: the address and its sign-in never reach the TV, one connection to the provider

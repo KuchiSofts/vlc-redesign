@@ -1194,7 +1194,13 @@ What is being worked on, updated as it changes (2026-12-27):
   "no screen"; the same line in VideoLAN's master), so the window asked for the 30 px margin of its shadow on
   a desktop that cannot show it. Seen with the 0.9.23 AppImage under xfwm4 with its compositor off: nothing
   owns `_NET_WM_CM_S0`, the window has `_GTK_FRAME_EXTENTS = 30, 30, 30, 30` and a black band of 30 px round it;
-  with the plain compositor of the interface (`--qt-compositor=dummy`) it has none.
+  with the plain compositor of the interface (`--qt-compositor=dummy`) it has none. The provider of the
+  "System" palette where there is neither Windows' nor GTK's (`systempalettethemeprovider.cpp`, VideoLAN's)
+  waited for the new palette in an `event()` of its own, which the application never sends to it: with the
+  class as it stands in the file and Qt 6.4, none of 64 changes of the application's palette was heard, all 64
+  as an event filter of the application, also when the provider is closed and opened again inside the call
+  (what `SystemPalette::updatePalette()` does where its connection is direct), with the address and undefined
+  behaviour checks on. Not seen on a Mac.
 - ✅ **0.9.23** (2026-12-31, an update release of the desktop apps with Android 0.9.23; the Samsung TV app stays at 0.9.22): #364's second half on Android, channels and other network addresses to a DLNA
   TV. libvlc reads the address on the phone and writes sound and picture as they are into MPEG-TS, which the TV gets
   from the phone's one-media server: the address and its sign-in never reach the TV, one connection to the provider

@@ -37,6 +37,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   character, a box.
 - **Linux (X11):** no black frame around the window on a desktop that nothing composes, as Xfce with its
   compositor turned off. The window asked for the margin of its shadow there too.
+- Theme "System" on a Mac, and on a Linux desktop that is not a GTK one, follows a change between light and
+  dark while VLC is open. It kept the colors of its start until the next one.
 
 ### Technical
 

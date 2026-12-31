@@ -31,8 +31,9 @@ Updated as the work moves (last: 2026-12-31, 0.9.23 published, an update release
   dragged in a playlist, a network address shown without its password, the theme editor's "Pick an
   element" on Linux, no black frame round the window on a Linux desktop that nothing composes, the System
   theme following light and dark while the program is open, lists of the library that drop what was removed,
-  and three fixes of subtitles (Hebrew with vowel points, a search in the first moment of a video, "Add
-  Subtitles")
+  three fixes of subtitles (Hebrew with vowel points, a search in the first moment of a video, "Add
+  Subtitles"), and three of an artist's page (a clicked column keeps its sort, the arrow keys from an album
+  heading, the press of a screen reader)
 - ✅ Updates inside the app (0.9.20): a small update downloads by itself with its progress on the card, a copy in
   Program Files takes small updates with one question from Windows and no installer, an update through the
   installer shows no wizard, and VLC opens again where you were

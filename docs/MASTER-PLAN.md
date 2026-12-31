@@ -1255,7 +1255,9 @@ What is being worked on, updated as it changes (2026-12-27):
   Down and Page Up of a list do nothing when the row ten further is not built yet (a short window; VideoLAN's
   `ListViewExt.qml`); the buttons of `LibraryHeader.qml` take Tab and no arrow key; the automatic scroll of a
   drag held at the end of a list goes about 20 dp past it (VideoLAN's `ViewDragAutoScrollHandler.qml` adds an
-  inline header and footer to an extent that holds them).
+  inline header and footer to an extent that holds them). The GTK theme provider of the Linux packages
+  (VideoLAN's `gtkthemeprovider.cpp`) listens to no signal of GTK, so the System scheme takes a new desktop
+  theme at the next start only: left until it can be tried on a desktop with a settings daemon.
   #364 (channels cast from the phone and the tablet, 0.9.23): its reporter wrote on 2026-12-31 that all is
   done; closed, and off `waiting.txt`.
 - ✅ **0.9.23** (2026-12-31, an update release of the desktop apps with Android 0.9.23; the Samsung TV app stays at 0.9.22): #364's second half on Android, channels and other network addresses to a DLNA

@@ -1145,6 +1145,150 @@ What is being worked on, updated as it changes (2026-12-27):
   mouse and keys inside it only: qa\sandbox\d124.wsb): a Home card dragged into the empty queue is added, Space
   plays the queue, S stops, Ctrl+1 plays the media played last.
 - ✅ **0.9.10** (2026-12-18, an update release of the desktop apps; Android and the Samsung TV app stay at 0.9.8): fixes as the issues bring them; #282 and #326 wait for their reporters; discussion #300 (more view types in the library). VideoLAN's master merged up to `22f7f88e9f` (2026-12-17, 4 commits in two rounds, each read for safety: clean). The second round is three commits of build files (Qt's sources fetched from `official_releases` on the same host again, every download still checked against its SHA-512; VideoLAN's CI image tags and Raspberry Pi packaging, neither used by our builds; our Dockerfiles keep their pinned images). The first, `37bd9ab301`: their Qt code tests `QT_QUICK_PRIVATE` in the four places that still had an older name. Two of them (the X11 compositor's accessibility, `accessible_compat_attached.cpp`) had our own rename, dropped for their lines; `accessible_compat_attached.cpp` no longer tests the Qt version (6.8 is our minimum) and tests `QT_NO_ACCESSIBILITY`. In `compositor_common.cpp` the name tested (`QT5_DECLARATIVE_PRIVATE`) had not been defined since VideoLAN's Qt 6 port of 2024-01, so in no VLC Redesign build: the X11 compositor's offscreen window class (a `QQuickWindowPrivate` subclass that reports shown and hidden without showing its native window) was compiled out and is built now, on every system; only the Linux X11 compositor uses it. Reviewed (sound; `MainCtx.intfMainWindow` is the real window on every compositor, so the full screen, tray and window tests of the interface do not change). One reader of the offscreen window was ours: the idle scene's cat tested the attached `Window.visibility`, Hidden on X11 (always before the merge, and after it until the interface has been hidden and shown once) and never Minimized: the cat stood still there; it tests the main window's now. Looked at on X11 (the AppImage of the merge alone against 0.9.9, Xvfb with openbox, `--qt-compositor=x11`): start, full screen, the shortcut card in full screen, the bars with the mouse, minimize and restore, quit: the same window tree, pictures and warnings. The cat, 20 grabs 0.4 s apart: one picture on X11 in 0.9.9 and with the merge alone, also after minimize and restore; three pictures in 0.9.9 with `--qt-compositor=dummy` (qa `tools-341`: `x11look.sh`, `x11idle.sh`, `idlecount.py`). CI: a failed macOS job fails its run now (`continue-on-error` dated from 0.4.0; main's macOS jobs failed on 2026-12-17 on a runner that could not reach the GNU mirrors, and the run read green); on GitHub's runners `macos-build.sh` asks the three GNU servers up to four times, a minute apart, before the tools' build. The release notes pick the newest small update by number. Then VideoLAN up to `7cc2e5cdad` (54 commits, read for safety in two parts: clean): the EIA-608 caption decoder (cc.c, 42 commits; tx3g and T.140 encoders join every region), Windows audio channel order (wasapi, waveout, one table), and Enter/Escape shortcuts on the resume prompt, which named a close button our panel does not have: adapted (one button; not while a text field has the keyboard). #342 (@peteruithoven): a long name cut short had no tooltip in Folders (`FolderDisplay.qml`, the cards and the list rows), the other grids (`GridItem.qml`: the title, only the subtitle had one), Home's folders, the queue's folder headings and the player's library panel (`CompactLibrary.qml`, cut in the middle); all show the full name under the mouse now, only when it is cut short (no new text to translate). #345 (@fredinGit): next frame (E) on a video opened paused (Start paused) said "no video found": the input paused after its buffering, before the video decoder had a picture ("buffer deadlock prevented" in the log), and a paused decoder decodes nothing, so there was no video output to step. VideoLAN's core does the same. `vlc_input_decoder_ChangePause` now asks a video decoder paused before its first picture for that one picture (the quiet one-picture countdown a seek while paused already uses), so it is shown at once and E steps from it. VideoLAN up to `0e819a81d0` (2 commits, read: clean): a comma in `m4/dolt.m4`; their 100 % volume mark colour, our mark stays transparent (the design has none). Release tools (owed from the 12-17 reviews): `publish-release.py` requires one x64 and one ARM64 small update from the same version (it counted two in all, so two of one architecture passed, and the notes could mix the version of one with the size of the other); `linux-pkg-test.sh` takes the newest package by version (`sort -V | tail -n 1`; `ls | head -n 1` took the first by name).
+- 🔨 **0.9.24** (started 2026-12-31): what users report next. From the lists above, by weight: casting from Android
+  (the same address opened again after "stopped playing", a TV that says no time with a low-bitrate film, a real
+  tablet and other TV brands), an external MP3 beside a video in sync, a table header click against the Sort menu,
+  the release script reading the APK's languages itself, and the translation export. Run after this release
+  it took 42 of VLC's own texts for ours ("Stereo mix", "WebDAV input", "Win32 window"...): texts of files this
+  fork changed in its December fixes that VideoLAN's committed catalog does not have. With them Weblate would
+  hold 163,009 strings of the 160,000 its plan allows, so the export was undone: none until it tells them apart.
+  Done: a Lua playlist script whose item has a number key in `meta` closed the player ("invalid key to 'next'",
+  raised outside any protected call; seen with the 0.9.23 AppImage), and the meta of a `trusted` item never got the
+  playlist's priority (`modules/lua/vlc.c`; a test of the function as it stands in the file fails 5 of 13 cases
+  before and none after, with Lua 5.2 and 5.4; the test runs on the CI as `extras/juxtopposed/lua-item-meta.c`).
+  Left in the Lua module, there before and for local scripts only: the result of a playlist script is still
+  walked after its protected call has returned (`stream_filter.c`), so any other Lua error in an item (a table
+  whose `__index` raises) ends the program; through `vlc.playlist.add()` such an error leaves the playlist's lock
+  taken; and `luaL_check*()` is called outside a protected call for an extension's `capabilities` and menu and
+  for a services discovery's `capabilities`. Known limit, measured with the 0.9.23 AppImage on glibc 2.39: where the system's
+  message locale is C, POSIX or C.UTF-8 (containers, a new WSL system) glibc gives no translation at all, so a
+  language chosen in Settings mirrors the layout and the texts stay English; with a real locale in `LC_MESSAGES`
+  alone they follow the choice. The search line of the Renderer menu (Playback > Renderer) was a widget inside the
+  menu that drew its own text, in the system's grey for disabled texts: about 1.2 to 1 on the light theme's menu,
+  seen with the 0.9.23 AppImage. It is one disabled row on every system (it already was on a Mac, #364), and the
+  menu style draws a row marked as a line to read in the color of the labels (seen with the pull request's
+  AppImage in the light and the dark theme: the text at 46 on the light menu's 171, where it was 190).
+  Direct3D 11's gamut conversion
+  (`d3d_shaders.c`) multiplied the matrix it was writing into: `MultMat43()` writes each row before the next reads
+  the right operand, so green and blue came from the new red row. For BT.2020 to BT.709 the green row's Cr term was
+  -1.01 where -0.83 is right; with the function as it stands in the file against a plain product, before and
+  after. On a screen, 0.9.23 on Windows with four patches tagged BT.2020 on a standard display: green is 10 of
+  255 off in the three coloured patches (48 where 58 is right, 172 for 162, 198 for 189), red, blue and the grey
+  patch are right, and the same patches tagged BT.709 are shown as they are. The build of the pull request, same
+  clips, same screen: 59, 163 and 190, within 1 of the right values, and the BT.709 clip is unchanged.
+  From the other session's tables (item 184), each claim read again in the code: a playlist's `move()` sent the
+  ranges under the range that touches the target to before that range's last row (`highTo = it->second`): with
+  the lines as they stand in the model, every selection and target of lists up to 7 rows, 504 of 1,757 moves ended
+  in the wrong order, none with `+ 1` (`extras/juxtopposed/playlist-move.cpp`, on the CI). The network pages
+  printed `model.mrl` whole: `Helpers.urlWithoutPassword()` for the four places that show it; the role itself
+  keeps the password, a drag needs it. The theme editor's picker took `RedesignWindowBorder` (z 100, as large as
+  the window, `color` set) wherever the pointer was in a window that is not maximized on Linux: `frameOnly`, taken
+  on its line only (`theme-picker-test.mjs`; seen on Linux: over Videos in the side bar the picker marks "Side
+  navigation delegate", where 0.9.23 marks the whole window as "Redesign window border").
+  `SettingsSubtitleLanguages.c()` took one argument and was given two since #266, so the light value was
+  dropped (seen: the heading can be read in the light theme now). Read, true, left: `ListCache::queryCount()` during
+  `partialUpdate()` (a selection lost when a list is loaded again with fewer rows), `VLCVarChoiceModel::
+  resetObject()` with no object (the Zoom box of the bar stays enabled, the aspect ratio's text stays),
+  `ThreadRunner::tryTake()` erasing a queue's entry, `QVLCVariable::value_modified()` not forwarding to the
+  interface's thread, `ColorSchemeModel::setCurrentIndex()` comparing before it corrects, and the installer's
+  `RetireProfile` after 99 set-aside profiles. Not true by the code: the text on the accent not following a new
+  accent (`onAccent` is a binding on it). True, and waits for the next template of the translations (a changed
+  `qsTr(` line asks for one): the equalizer's panel prints " dB" as it is, where the page of the settings
+  translates it. On X11 the test whether anything composes the
+  desktop was skipped on the first screen (`compositor_x11_renderwindow.cpp`: the screen's number, 0, read as
+  "no screen"; the same line in VideoLAN's master), so the window asked for the 30 px margin of its shadow on
+  a desktop that cannot show it. Seen with the 0.9.23 AppImage under xfwm4 with its compositor off: nothing
+  owns `_NET_WM_CM_S0`, the window has `_GTK_FRAME_EXTENTS = 30, 30, 30, 30` and a black band of 30 px round it;
+  with the plain compositor of the interface (`--qt-compositor=dummy`) it has none. With the pull request's
+  build: compositor off, the window has no `_GTK_FRAME_EXTENTS` and no band (seen on the blue root); compositor
+  on, it has 30 on each side. The time over the seek bar (`PointingTooltip.qml`, VideoLAN's: a window of its
+  own everywhere but on Wayland; the bookmarks, the volume and every slider use the same one) had a black
+  square behind it on that kind of desktop: a window cannot be see-through where nothing composes, so its
+  round corners and the room beside its arrow were black. Seen with the AppImage on Xvfb over a purple cover,
+  a black rectangle of 40 x 34 round the bubble; under xfwm4 with its compositor on the bubble is see-through,
+  and on Windows too (the real screen read back under the three compositors of the interface: the four
+  corners of the bubble's window carry what is behind it). Windows with Qt's software renderer
+  (`QT_QUICK_BACKEND=software`, or the last resort of the start when neither Direct3D 11 nor WARP works) has
+  the square too, seen on the real screen (four corners 0, 0, 0): that renderer draws through a backing
+  store, which Windows blends per pixel only for a window with the frameless hint, and a popup's window has
+  none; Linux with a compositor and the same renderer is see-through. `MainCtx::hasSeeThroughWindows()` asks
+  Qt's X11 plugin (`compositingenabled`: the owner of `_NET_WM_CM_Sn`, followed through XFixes), and on
+  Windows the renderer of the interface's window; where the answer is no the bubble is an item of the
+  window, as on Wayland. It is asked when the bubble is made and after each closing. With the build of
+  `5e6eca6013` on Xvfb: no compositor, the bubble is inside the window and no pixel round it is black (405
+  before); xfwm4's compositor on, it is a window of its own and see-through. Direct3D 11 on WARP is
+  see-through too (the real screen). The other tool tips are items of the window already and the menu of the right click has
+  square corners there: nothing else was black. Android and the Samsung TV draw their seek preview inside
+  their one surface (a view with a round background, a `div`). Not seen on a Mac. The provider of the
+  "System" palette where there is neither Windows' nor GTK's (`systempalettethemeprovider.cpp`, VideoLAN's)
+  waited for the new palette in an `event()` of its own, which the application never sends to it: with the
+  class as it stands in the file and Qt 6.4, none of 64 changes of the application's palette was heard, all 64
+  as an event filter of the application, also when the provider is closed and opened again inside the call
+  (what `SystemPalette::updatePalette()` does where its connection is direct), with the address and undefined
+  behaviour checks on. Not seen on a Mac. `DelegateTouchTapHandler` (VideoLAN's) set `pendingContextMenu` at a
+  long press and cleared it only when the press was canceled (`touch-menu-test.mjs`, on the CI). Read in the
+  same tables and left: the pages `TracksPageSubtitle`, `TracksPageAudio` and `TracksListPage` are shown by
+  nothing here; `NavigableRow._applyFocus()` names a variable it has not, and nobody sets `indexFocus`;
+  `PlaylistController::setRandom()` does not save the option, and the screens call `toggleRandom()`;
+  `m_stats` is read only after it was set. True and cosmetic, VideoLAN's lines: the seek bar compares its
+  state with `fsm.fsmHeld`, an id read as a property, and the blurred backdrop is moved by a maximized
+  window's frame in full screen too (`visibility() & QWindow::Maximized`). Not true by a run: the lyrics
+  following the song again after a step of the wheel (0.9.23 on Linux and on Windows, a song with an `.lrc`:
+  the wheel turns "Sync lyrics to playback" off and the page stays). Not run yet: the gap before a control of
+  the bar after one was put before it (`repeater.itemAt(index - 1)` tells no change), a right click on a
+  selection in a row of cards. `MLEvent` (VideoLAN's) copied the id of every kind of event but a folder's, so
+  `MLVideoFoldersModel` looked for a removed folder by whatever the memory held and kept its row
+  (`extras/juxtopposed/ml-folder-events.cpp`, on the CI: the three folder cases fail with the header as it was).
+  "Add Subtitles": `match()` runs after every file added and took a file unchecked by hand for one not matched
+  yet (`unchecked` in `Source`, cleared when the video changes; `extras/juxtopposed/subtitle-match.cpp`, on the
+  CI: four lines fail with the class as it was). A removed album, artist or genre was looked up as a media
+  (`VLC_ML_PARENT_UNKNOWN`) while its row's id says `VLC_ML_PARENT_ALBUM`, `_ARTIST` or `_GENRE`, and
+  `deleteItemInCache()` compares both, so the row stayed until the next load (VideoLAN's lines; the lists of
+  playlists and of groups already pass their own kind): by reading, not seen on a screen, like the folder's.
+  `MLVideoGroupsModel::Loader::load()` read `list->i_nb_items` of a list that is null when the group is gone
+  (`listGroup()` returns an error for a group it does not find): a check, by reading.
+  `subs_charset.c` (ours) looked for a Hebrew presentation form by the bytes `EF AC` only, so a text with
+  none before U+FB40 (`EF AD 80` to `8E`) kept them: the corpus has such a text now (`he-forms`, written as it
+  is) and the test looks for a form left in, which its NFC comparison could not see (2 of 214 fail before).
+  `SubtitleFinder::prepareMedia()` set the media again for a search asked for while its file was still
+  hashed, which dropped the answer `onStarted()` waited for (the remembered subtitle, the one of the "Subs"
+  folder, the search by itself): `SubtitleSearch::prepare()` keeps the ones that ask meanwhile and answers
+  them with the first (`extras/juxtopposed/subtitle-prepare.cpp`, on the CI: one read of the file where there
+  were two). The finder's branch is read, not run: the press has to fall inside the read of the hash.
+  `MusicArtist.qml` (VideoLAN's lines): a column clicked while the album headings are on turns them off, and
+  turning them off put back the sort remembered from before them, over the click: the remembered one is
+  dropped first. Seen on Linux (six tagged songs, one artist, two albums): sorted by title, the headings
+  turned on again, a click on Duration; before, the table is sorted by title again; with the build of
+  `5fa7d3dfa9`, by duration. `MusicArtistDelegate.qml` (VideoLAN's line): the press of
+  an assistive tool called `root.itemClicked()`, which the row does not have; it does what a click does. By
+  reading: no screen reader was run. The Up and Down of an album heading asked `tableView_id.listView` for the
+  row beside it, which the table does not have since it is the list itself (VideoLAN's lines). Seen on
+  Linux from the Play of an album heading: before, Down and Up leave the focus on it (the log names
+  `PlayButton` for both keys); with the build of `5fa7d3dfa9`, Down goes to the album's first song.
+  Left there: `changeSection()` reads the same and no button calls it; `_onNavigationCancel()` names the
+  table outside of its component after the half that does the work (an error line in the log).
+  Read in the same table and left: a thumbnail asked for at each read of a card
+  whose thumbnail failed (VideoLAN's line); a folder with a space reloads fine (the library decodes and encodes
+  the address again).
+  VideoLAN's master merged up to `ec32a7a4f2` (2026-12-31, 6 commits: the PCR of libavformat's demuxer held
+  until every sound and picture track has started, the RealMedia track that has packets, `av1_obu.c` in the
+  MediaCodec module of meson, the stop of a media that had not started, and their tests). Read line by line
+  before the merge and scanned for hidden text: plain demuxer and player logic, the tests build their small
+  files in memory. One conflict, `src/player/input.c`: their fix of the stop announced twice is ours of
+  0.9.20 (`5619a6b619`) with the stopping state added, so theirs was taken and ours dropped.
+  Keyboard, read and true, left for a round of its own (each needs its keys tried on a screen): the queue card
+  of the player stays open at Escape (seen on Linux with the pull request's build, after Ctrl+L, after a click
+  in it and after six Tabs; its panes do not name the card as their `Navigation.parentItem`, so the card's
+  `cancelAction` and arrows are never reached, and without a visual focus the key is a hotkey first); Page
+  Down and Page Up of a list do nothing when the row ten further is not built yet (a short window; VideoLAN's
+  `ListViewExt.qml`); Up from the first song of an artist's album goes to the buttons of the page, past the
+  album heading (seen on Linux); the buttons of `LibraryHeader.qml` take Tab and no arrow key; the automatic scroll of a
+  drag held at the end of a list goes about 20 dp past it (VideoLAN's `ViewDragAutoScrollHandler.qml` adds an
+  inline header and footer to an extent that holds them). The GTK theme provider of the Linux packages
+  (VideoLAN's `gtkthemeprovider.cpp`) listens to no signal of GTK, so the System scheme takes a new desktop
+  theme at the next start only: left until it can be tried on a desktop with a settings daemon.
+  #364 (channels cast from the phone and the tablet, 0.9.23): its reporter wrote on 2026-12-31 that all is
+  done; closed, and off `waiting.txt`.
 - ✅ **0.9.23** (2026-12-31, an update release of the desktop apps with Android 0.9.23; the Samsung TV app stays at 0.9.22): #364's second half on Android, channels and other network addresses to a DLNA
   TV. libvlc reads the address on the phone and writes sound and picture as they are into MPEG-TS, which the TV gets
   from the phone's one-media server: the address and its sign-in never reach the TV, one connection to the provider

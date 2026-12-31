@@ -62,7 +62,8 @@ Widgets.TableRowDelegate {
 
             if (i) string += " • "
 
-            string += value
+            // (an address: without the password of a sign-in that is in it)
+            string += criteria === "mrl" ? Helpers.urlWithoutPassword(value) : value
         }
 
         return string

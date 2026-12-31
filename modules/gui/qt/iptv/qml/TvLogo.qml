@@ -45,10 +45,11 @@ Rectangle {
     Text {
         anchors.centerIn: parent
         visible: !image.hasLogo
-        // "Channel 12 HD" -> "C1", "BBC One" -> "BO"
+        // "Channel 12 HD" -> "C1", "BBC One" -> "BO" (whole characters:
+        // charAt() gives half of one outside the basic plane, an emoji)
         textFormat: Text.PlainText
         text: root.name.replace(/^[A-Za-z]{2,3}\s*[:|]\s+/, "").split(/\s+/).filter(w => w.length > 0)
-                  .slice(0, 2).map(w => w.charAt(0).toUpperCase()).join("")
+                  .slice(0, 2).map(w => String.fromCodePoint(w.codePointAt(0)).toUpperCase()).join("")
         color: VLCStyle.redesign.color("#6B6B6B", undefined, root._dark)
         font.family: VLCStyle.redesign.fontFamily
         font.pixelSize: Math.round(root.height * 0.34)

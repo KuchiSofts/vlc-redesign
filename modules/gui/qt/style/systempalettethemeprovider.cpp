@@ -46,18 +46,22 @@ public:
     {
         vlc_assert(obj);
         updatePalette();
+        // VLC Redesign: a new palette is told to the application, not to
+        // this object. As an event() of its own it never came, and the
+        // scheme "System" kept the colours of the start until the next one
+        qApp->installEventFilter(this);
     }
 
-    bool event(QEvent *event) override
+    bool eventFilter(QObject *watched, QEvent *event) override
     {
-        if (event->type() == QEvent::ApplicationPaletteChange)
+        if (watched == qApp && event->type() == QEvent::ApplicationPaletteChange)
         {
             updatePalette();
             if (m_obj->paletteUpdated)
                 m_obj->paletteUpdated(m_obj, m_obj->paletteUpdatedData);
         }
 
-        return QObject::event(event);
+        return false;
     }
 
 public:

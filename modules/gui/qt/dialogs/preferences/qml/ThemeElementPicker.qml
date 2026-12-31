@@ -64,8 +64,10 @@ MouseArea {
                 continue
             if (MainCtx.paletteProtected(child))
                 return root
-            // (what draws nothing, a mouse area, an empty item: what is under it)
-            const found = _deepest(child, p.x, p.y) ?? (_draws(child) ? child : null)
+            // (what draws nothing there, a mouse area, an empty item, the
+            // inside of a window's frame: what is under it)
+            const found = _deepest(child, p.x, p.y)
+                          ?? (_draws(child) && !_hollowAt(child, p.x, p.y) ? child : null)
             if (found)
                 return found
         }
@@ -75,6 +77,15 @@ MouseArea {
     // over a whole page, has neither, and is looked through)
     function _draws(item) {
         return item.color !== undefined || item.sourceSize !== undefined || item.font !== undefined
+    }
+    // (the frame of a window, RedesignWindowBorder, is a box as large as the
+    // window with a line around it and nothing inside. Over the main window,
+    // where the system draws no frame, it was all that could be picked.)
+    function _hollowAt(item, x, y) {
+        if (item.frameOnly !== true)
+            return false
+        const line = item.border.width
+        return x >= line && y >= line && x < item.width - line && y < item.height - line
     }
     // a box drawn in a color (a Rectangle: its border and radius)
     function _isBox(item) {

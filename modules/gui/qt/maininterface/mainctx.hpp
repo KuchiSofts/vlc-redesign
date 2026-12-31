@@ -753,6 +753,12 @@ public:
     Q_INVOKABLE virtual bool platformHandlesShadowsWithCSD() const { return false; };
 #endif
 
+    // Whether a popup's own window can be see-through. Not on an X11 desktop
+    // that nothing composes, and not on Windows with Qt's software renderer:
+    // what such a window leaves empty is black there (the round corners of a
+    // tool tip, the room beside its arrow)
+    Q_INVOKABLE bool hasSeeThroughWindows() const;
+
     QMargins windowButtonsInset() const { return m_windowButtonsInset; }
     int windowButtonsInsetLeft() const { return m_windowButtonsInset.left(); }
     int windowButtonsInsetRight() const { return m_windowButtonsInset.right(); }

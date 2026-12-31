@@ -107,6 +107,9 @@
 #include <QOperatingSystemVersion>
 
 #include <QStyleHints>
+#ifdef QT_GUI_PRIVATE
+#include <QtGui/qpa/qplatformnativeinterface.h>
+#endif
 
 #if defined(_WIN32) || defined(Q_OS_MACOS)
 #include <QFileInfo>
@@ -2213,6 +2216,34 @@ void MainCtx::setAcrylicActive(bool newAcrylicActive)
 
     m_acrylicActive = newAcrylicActive;
     emit acrylicActiveChanged();
+}
+
+bool MainCtx::hasSeeThroughWindows() const
+{
+#ifdef _WIN32
+    // Qt's software renderer (QT_QUICK_BACKEND=software, or the last resort
+    // of the start) draws through a backing store, and Windows blends that
+    // one per pixel only for a window with the frameless hint, which a
+    // popup's window has not.
+    if (const QQuickWindow *const quickWindow = p_intf->p_compositor ? p_intf->p_compositor->quickWindow() : nullptr)
+    {
+        if (quickWindow->rendererInterface()->graphicsApi() == QSGRendererInterface::Software)
+            return false;
+    }
+#endif
+#ifdef QT_GUI_PRIVATE
+    // Qt's X11 plugin knows who owns _NET_WM_CM_Sn, and follows a change.
+    // Every other system composes its windows always.
+    if (QGuiApplication::platformName() == QLatin1String("xcb"))
+    {
+        QPlatformNativeInterface *native = QGuiApplication::platformNativeInterface();
+        const QWindow *window = intfMainWindow();
+        QScreen *screen = (window && window->screen()) ? window->screen() : QGuiApplication::primaryScreen();
+        if (native && screen)
+            return native->nativeResourceForScreen(QByteArrayLiteral("compositingenabled"), screen) != nullptr;
+    }
+#endif
+    return true;
 }
 
 bool MainCtx::preferHotkeys() const

@@ -9,11 +9,16 @@
 # addresses and answers, fixtures/subtitle-services), and the encoding
 # detection of text subtitles (the corpus); what a shortcut shows in
 # full screen (the kinds of the actions, the jumps added up, their texts);
-# the headlines "What's new" makes of a changelog, folder breadcrumbs, and the
-# waveform analysis queue with a stand-in for the decoder.
+# the headlines "What's new" makes of a changelog, folder breadcrumbs, the
+# waveform analysis queue with a stand-in for the decoder, the custom meta
+# of an item a Lua script gives, the rows of a playlist dragged elsewhere, an
+# address shown without its password, what the theme editor's picker takes, the
+# menu of a long press, the observer of the System palette, the ids of the
+# media library's events, the files of "Add Subtitles" and the key of a media
+# for its subtitles.
 # Run by .github/workflows/tests.yml; on Linux, from the root of the tree,
 # with g++, Qt 6 Base and Declarative development files, zlib, libgcrypt,
-# Python 3 and Node.js:
+# Lua 5.4's development files, Python 3 and Node.js:
 #   sh extras/juxtopposed/ci/unit-tests.sh
 set -eu
 out=${OUT:-build-tests}
@@ -61,6 +66,21 @@ echo "== shuffle: VideoLAN's own tests of the helper, with the last item of a la
 gcc -std=gnu11 -O1 $san -DTEST_RANDOMIZER -D__LIBVLC__ -Iinclude -Isrc/playlist \
     src/playlist/randomizer.c extras/juxtopposed/randomizer-rand.c -o "$out/randomizer"
 "$out/randomizer"
+
+echo "== the custom meta of an item a Lua script gives (VideoLAN's reader, as it stands in modules/lua/vlc.c)"
+# (its two functions cut out of the file: the rest of it needs the whole of
+# libvlccore. Without Lua's development files, a local run, it is left out;
+# on the CI they must be there)
+if pkg-config --exists lua5.4 2>/dev/null; then
+    sed -n -e '/^static bool file_is_playlist/,/^}/p' -e '/^#undef vlclua_read_custom_meta_data/,/^}/p' \
+        modules/lua/vlc.c > "$out/lua-item-meta-fns.c"
+    gcc -std=gnu11 -O1 -Wall -Wextra $san -I"$out" $(pkg-config --cflags lua5.4) \
+        extras/juxtopposed/lua-item-meta.c -o "$out/lua-item-meta" $(pkg-config --libs lua5.4)
+    "$out/lua-item-meta"
+elif [ -n "${CI:-}" ]; then
+    echo "Lua 5.4's development files are missing: the reader of an item's meta would go untested" >&2
+    exit 1
+fi
 
 echo "== the profile, copied once from the one shared with the distribution's VLC (Linux)"
 gcc -std=gnu11 -D_GNU_SOURCE -O1 -Wall -Wextra $san -Iinclude extras/juxtopposed/profile-copy.c -o "$out/profile-copy"
@@ -124,6 +144,41 @@ g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC -I. $(pkg-config --cflags Qt6Gui) \
     extras/juxtopposed/file-open-spy.cpp $(pkg-config --libs Qt6Gui) -o "$out/file-open-spy"
 "$out/file-open-spy"
 
+echo "== the System theme hears a new palette of the application"
+# (the observer cut out of the provider as it stands there: the rest of the file is a VLC module)
+sed -n '/^class SystemePaletteObserver/,/^};/p' modules/gui/qt/style/systempalettethemeprovider.cpp \
+    > "$out/system-palette-observer.h"
+g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC -I"$out" $(pkg-config --cflags Qt6Gui) \
+    extras/juxtopposed/system-palette-observer.cpp $(pkg-config --libs Qt6Gui) -o "$out/system-palette-observer"
+"$out/system-palette-observer"
+
+echo "== subtitles: the file is hashed once, and a search asked for meanwhile waits for it"
+# (prepare() and the line that tells one is going on, cut out of the class as they stand there)
+sed -n '/^    bool preparing() const/p' modules/gui/qt/player/subtitle_search.hpp > "$out/subtitle-prepare-is.h"
+sed -n '/^void SubtitleSearch::prepare(std::function<void()> next)$/,/^}$/p' \
+    modules/gui/qt/player/subtitle_search.cpp > "$out/subtitle-prepare-code.h"
+g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC -I"$out" $(pkg-config --cflags Qt6Core) \
+    extras/juxtopposed/subtitle-prepare.cpp $(pkg-config --libs Qt6Core) -o "$out/subtitle-prepare"
+"$out/subtitle-prepare"
+
+echo "== Add subtitles: a file unchecked by hand stays unchecked"
+# (the two structs, the names and the two functions cut out of the class as they stand there)
+sed -n -e '/^    struct Destination {$/,/^    };$/p' -e '/^    struct Source {$/,/^    };$/p' \
+    modules/gui/qt/medialibrary/mlsubtitleassociations.hpp > "$out/subtitle-match-structs.h"
+sed -n -e '/^QString baseName(const QUrl& url)$/,/^}$/p' -e '/^QString baseName(const QString& filename)$/,/^}$/p' \
+    modules/gui/qt/medialibrary/mlsubtitleassociations.cpp > "$out/subtitle-match-names.h"
+sed -n -e '/^void MLSubtitleAssociations::match()$/,/^}$/p' \
+    -e '/^void MLSubtitleAssociations::assign(int sourceIndex, int destinationIndex)$/,/^}$/p' \
+    modules/gui/qt/medialibrary/mlsubtitleassociations.cpp > "$out/subtitle-match-code.h"
+g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC -I"$out" $(pkg-config --cflags Qt6Core) \
+    extras/juxtopposed/subtitle-match.cpp $(pkg-config --libs Qt6Core) -o "$out/subtitle-match"
+"$out/subtitle-match"
+
+echo "== a media library event carries the id of a folder too"
+g++ -std=c++17 -O1 -Wall -Wextra $san -Drestrict=__restrict__ -I. -Iinclude \
+    extras/juxtopposed/ml-folder-events.cpp -o "$out/ml-folder-events"
+"$out/ml-folder-events"
+
 echo "== the media library's task runner (VideoLAN's test: tasks, queues, cancels, objects destroyed while they wait)"
 moc=$(pkg-config --variable=libexecdir Qt6Core 2>/dev/null)/moc
 [ -x "$moc" ] || moc=/usr/lib/qt6/libexec/moc
@@ -175,6 +230,16 @@ g++ -std=c++17 -O1 -Wall -Wextra $san -I. extras/juxtopposed/cover-track.cpp -o 
 echo "== Playlists: rows shown and real positions (media whose file is missing)"
 g++ -std=c++17 -O1 -Wall -Wextra $san -I. extras/juxtopposed/playlist-rows.cpp -o "$out/playlist-rows"
 "$out/playlist-rows"
+
+echo "== Playlists: rows dragged to another place end up together, in the order they had"
+# (the struct of the ranges and the lines that split the chosen rows, cut out
+# of the model as they stand there: the rest of it needs the media library)
+sed -n '/^    struct HighLowRanges {/,/^    };/p' modules/gui/qt/medialibrary/mlplaylistmodel.hpp \
+    > "$out/playlist-move-ranges.h"
+sed -n '/^    HighLowRanges highLowRanges;/,/^    highLowRanges.highRangeIt = 0;/p' \
+    modules/gui/qt/medialibrary/mlplaylistmodel.cpp > "$out/playlist-move-split.h"
+g++ -std=c++17 -O1 -Wall -Wextra $san -I"$out" extras/juxtopposed/playlist-move.cpp -o "$out/playlist-move"
+"$out/playlist-move"
 
 echo "== Live TV: searches after channel numbers change"
 g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC -I. $(pkg-config --cflags Qt6Core) \
@@ -280,6 +345,12 @@ python3 extras/juxtopposed/subtitle-charset-test.py --cc "gcc $san"
 
 echo "== folder breadcrumbs (network shares, drive roots, encoded paths)"
 node extras/juxtopposed/folder-breadcrumbs-test.js
+echo "== an address is shown without the password of a sign-in that is in it"
+node extras/juxtopposed/address-text-test.js
+echo "== the theme editor's picker takes what is under the frame of a window"
+node extras/juxtopposed/theme-picker-test.mjs
+echo "== a long press on a card asks for its menu once"
+node extras/juxtopposed/touch-menu-test.mjs
 echo "== grid cards prefetched on a frame budget"
 node extras/juxtopposed/expand-grid-prefetch-test.js
 

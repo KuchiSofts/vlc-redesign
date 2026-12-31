@@ -18,6 +18,7 @@
 import QtQuick
 import QtQuick.Templates as T
 
+import VLC.MainInterface
 import VLC.Style
 
 // NOTE: Attached pointing tool tip must be used if the popup type is `Popup.Window`.
@@ -36,8 +37,18 @@ ToolTipExt {
     x: _x
     y: _pos.y - (implicitHeight + arrowArea.implicitHeight + VLCStyle.dp(7.5, VLCStyle.scale))
 
-    popupType: Qt.platform.pluginName.startsWith("wayland") ? T.Popup.Item
-                                                            : T.Popup.Window
+    // VLC Redesign: a window of its own only where it can be see-through.
+    // On an X11 desktop that nothing composes, and on Windows with Qt's
+    // software renderer, the corners and the room beside the arrow were
+    // black: a black square behind the time over the cover of a song. Asked
+    // again after each closing, for a compositor that is started or stopped
+    // while VLC runs.
+    popupType: (Qt.platform.pluginName.startsWith("wayland") || !_seeThroughWindow) ? T.Popup.Item
+                                                                                    : T.Popup.Window
+
+    property bool _seeThroughWindow: MainCtx.hasSeeThroughWindows()
+
+    onClosed: _seeThroughWindow = MainCtx.hasSeeThroughWindows()
 
     readonly property real _x: _pos.x - (width / 2)
     property point pos

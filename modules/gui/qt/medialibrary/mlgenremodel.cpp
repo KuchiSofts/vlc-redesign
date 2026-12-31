@@ -111,7 +111,9 @@ void MLGenreModel::onVlcMlEvent(const MLEvent &event)
         }
         case VLC_ML_EVENT_GENRE_DELETED:
         {
-            MLItemId itemId(event.deletion.i_entity_id, VLC_ML_PARENT_UNKNOWN);
+            // VLC Redesign: the id of a row carries its kind, and with the
+            // kind of a media no row was a genre's: it stayed in the list
+            MLItemId itemId(event.deletion.i_entity_id, VLC_ML_PARENT_GENRE);
             deleteItemInCache(itemId);
             return;
         }

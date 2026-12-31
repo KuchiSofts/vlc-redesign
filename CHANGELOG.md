@@ -5,7 +5,7 @@ Changes of **VLC Redesign**, an unofficial VLC 4 build with the interface design
 For changes to VLC itself, see [NEWS](NEWS).
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each section groups changes by
-what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `f39ad75cbc` (2026-12-30; its audio channel series of 2026-12-19 is held back, see 0.9.13, and its Explorer verb series of 2026-12-21, up to `2559a4607f`, see 0.9.20).
+what you see first, with the technical details after. Based on VLC `4.0.0-dev`, merged up to `ec32a7a4f2` (2026-12-31; its audio channel series of 2026-12-19 is held back, see 0.9.13, and its Explorer verb series of 2026-12-21, up to `2559a4607f`, see 0.9.20).
 
 **Contents:** [Unreleased](#unreleased) · [0.9.23](#0923--2026-12-31) · [0.9.22](#0922--2026-12-30) · [0.9.21](#0921--2026-12-30) · [0.9.20](#0920--2026-12-29) · [0.9.19](#0919--2026-12-25) · [0.9.18](#0918--2026-12-24) · [0.9.17](#0917--2026-12-23) · [0.9.16](#0916--2026-12-23) · [0.9.15](#0915--2026-12-21) · [0.9.14](#0914--2026-12-20) · [0.9.13](#0913--2026-12-19) · [0.9.12](#0912--2026-12-19) · [0.9.11](#0911--2026-12-18) · [0.9.10](#0910--2026-12-18) · [0.9.9](#099--2026-12-17) · [0.9.8](#098--2026-12-14) · [0.9.7](#097--2026-12-11) · [0.9.6](#096--2026-12-10) · [0.9.5](#095--2026-12-07) · [0.9.4](#094--2026-12-02) · [0.9.3](#093--2026-11-30) · [0.9.2](#092--2026-11-30) · [0.9.1](#091--2026-11-29) · [0.9.0](#090--2026-11-28) · [0.8.9](#089--2026-11-27) · [0.8.8](#088--2026-11-26) · [0.8.7](#087--2026-11-26) · [0.8.6](#086--2026-11-26) · [0.8.5](#085--2026-11-26) · [0.8.4](#084--2026-11-26) · [0.8.3](#083--2026-11-25) · [0.8.2](#082--2026-11-23) · [0.8.1](#081--2026-11-23) · [0.8.0](#080--2026-11-23) · [0.7.8](#078--2026-11-22) · [0.7.7](#077--2026-11-22) · [0.7.6](#076--2026-11-22) · [0.7.5](#075--2026-11-18) · [0.7.4](#074--2026-11-17) · [0.7.3](#073--2026-11-17) · [0.7.2](#072--2026-11-16) · [0.7.1](#071--2026-11-16) · [0.7.0](#070--2026-11-16) · [0.6.9](#069--2026-11-15) · [0.6.8](#068--2026-11-15) · [0.6.7](#067--2026-11-15) · [0.6.6](#066--2026-11-14) · [0.6.5](#065--2026-11-14) · [0.6.4](#064--2026-11-14) · [0.6.3](#063--2026-11-13) · [0.6.2](#062--2026-11-12) · [0.6.1](#061--2026-11-12) · [0.6.0](#060--2026-11-11) · [0.5.8](#058--2026-11-08) · [0.5.7](#057--2026-11-08) · [0.5.6](#056--2026-11-07) · [0.5.5](#055--2026-11-07) · [0.5.4](#054--2026-11-06) · [0.5.3](#053--2026-11-06) · [0.5.2](#052--2026-11-02) · [0.5.1](#051--2026-11-01) · [0.5.0](#050--2026-10-31) · [0.4.1](#041--2026-10-30) · [0.4.0](#040--2026-10-30) · [0.3.1](#031--2026-10-25) · [0.3.0](#030--2026-10-25) · [0.2.6](#026--2026-10-22) · [0.2.5](#025--2026-10-22) · [0.2.4](#024--2026-10-22) · [0.2.3](#023--2026-10-20) · [0.2.2](#022--2026-10-20) · [0.2.1](#021--2026-10-20) · [0.2.0](#020--2026-10-20) · [0.1.0](#010--2026-10-20) · [M3](#m3--dialogs-settings-and-playback-tools--2026-10-13) ·
 [M2](#m2--library-playlists-and-subtitles--2026-10-13) · [M1](#m1--first-native-shell-and-player--2026-10-12) ·
@@ -14,6 +14,58 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 ---
 
 ## [Unreleased]
+
+### Fixed
+
+- **Windows:** wide-gamut video (BT.2020, as most HDR films are) on a standard display, and standard video on an
+  HDR display, get the right green and blue. The conversion between the two gamuts mixed in the red it had just made.
+- A Lua playlist script that gives an item a number key in its `meta` table no longer closes the player: the key is
+  skipped, with a line in the log. The custom `meta` of an item marked `trusted` now has the playlist's priority:
+  the file's own tags of the same name no longer replace it.
+- The search line of the Renderer menu ("Scanning...") can be read in the light theme: it is a row of the menu on
+  every system now, in the color of its labels. It was light grey on the menu's grey, with a moving bar under it.
+- Playlists: rows that are apart, dragged onto the upper one of them, keep their order. The lower row was
+  saved before the upper one.
+- An address with a sign-in in it (`ftp://name:password@...`) is shown without its password in the pages
+  of the network: in the cards, in the tables and in the second line of a narrow table.
+- Theme editor, "Pick an element": on Linux, and on a Mac with the interface's own title bar, it takes the
+  control under the pointer. In a window that is not maximized it took the window's border, wherever
+  the pointer was.
+- Settings, Subtitles: the heading "Languages to search" can be read in the light theme. It was light grey
+  on the light page.
+- Live TV: a channel without a logo whose name begins with an emoji shows it. It showed half of the
+  character, a box.
+- **Linux (X11):** no black frame around the window on a desktop that nothing composes, as Xfce with its
+  compositor turned off. The window asked for the margin of its shadow there too.
+- No black square behind the time over the seek bar, or behind the number over a slider: on such a Linux
+  desktop, and on Windows when the interface is drawn without the graphics card (Qt's software renderer).
+  The bubble is drawn inside the window there.
+- Theme "System" on a Mac, and on a Linux desktop that is not a GTK one, follows a change between light and
+  dark while VLC is open. It kept the colors of its start until the next one.
+- Touch screens: after a long press on a card had opened its menu, every short tap on that card opened
+  the menu again. A long press asks for it once.
+- Videos, grouped by folder: a folder that left the library leaves the page at once. Its row stayed until
+  the page was loaded again.
+- Keyboard: Up and Down on an album heading of an artist's songs go to the song above and below it.
+- Screen readers: pressing an artist in the list of artists chooses it. The press did nothing.
+- An artist's songs with album headings: a click on a column sorts by that column. It put back the sort from
+  before the headings.
+- Subtitles: a search asked for in the first moment of a video no longer loses the subtitle remembered for it,
+  or the one in its "Subs" folder.
+- Hebrew subtitles with vowel points: a text whose only joined letters are the last ones of their table (pe with
+  its dagesh, vav with its holam) has them taken apart into the letter and its point like every other.
+- Videos: no crash when a group of one video goes while the page loads (during a scan of the library).
+- Albums, Artists and Genres: one that left the library leaves the list at once, like a video does.
+- "Add Subtitles" and "Add Audio Tracks": a file unchecked by hand stays unchecked when another file is
+  added. It was checked again, and saved with the rest.
+
+### Technical
+
+- Version 0.9.24 started.
+- VideoLAN's master merged up to `ec32a7a4f2` (6 commits, read before the merge): a file read through
+  libavformat waits for the first packet of each sound and picture track before its clock starts, a RealMedia
+  file with several bitrates plays the track that has packets, the AV1 reader in the MediaCodec build, and
+  VideoLAN's fix of a stop announced twice, which takes the place of ours of 0.9.20.
 
 ## [0.9.23] · 2026-12-31
 

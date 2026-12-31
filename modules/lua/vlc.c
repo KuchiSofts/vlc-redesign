@@ -319,6 +319,12 @@ void vlclua_read_meta_data( vlc_object_t *p_this, lua_State *L,
 void vlclua_read_custom_meta_data( vlc_object_t *p_this, lua_State *L,
                                      input_item_t *p_input )
 {
+    /* The item's "trusted", read while the item is on top of the stack: in
+     * the loop below the value of one meta is, "trusted" was looked up in
+     * that, and no meta of a trusted item had the playlist's priority */
+    const vlc_meta_priority_t priority = file_is_playlist( L )? VLC_META_PRIORITY_PLAYLIST:
+                                                                VLC_META_PRIORITY_BASIC;
+
     /* Lock the input item and create the meta table if needed */
     vlc_mutex_lock( &p_input->lock );
 
@@ -335,7 +341,11 @@ void vlclua_read_custom_meta_data( vlc_object_t *p_this, lua_State *L,
         while( lua_next( L, -2 ) )
         {
             /* ... item meta key value */
-            if( !lua_isstring( L, -2 ) || !lua_isstring( L, -1 ) )
+            /* A key that is a string already: lua_tostring() turns a number
+             * key into a string in place, and the next lua_next() then
+             * raises an error, with the item's lock held, and for the
+             * result of a playlist script outside any protected call */
+            if( lua_type( L, -2 ) != LUA_TSTRING || !lua_isstring( L, -1 ) )
             {
                 msg_Err( p_this, "'meta' keys and values must be strings");
                 lua_pop( L, 1 ); /* pop "value" */
@@ -344,8 +354,6 @@ void vlclua_read_custom_meta_data( vlc_object_t *p_this, lua_State *L,
             const char *psz_key = lua_tostring( L, -2 );
             const char *psz_value = lua_tostring( L, -1 );
 
-            vlc_meta_priority_t priority = file_is_playlist( L )? VLC_META_PRIORITY_PLAYLIST:
-                                                                  VLC_META_PRIORITY_BASIC;
             vlc_meta_SetExtraWithPriority( p_input->p_meta, psz_key, psz_value, priority );
 
             lua_pop( L, 1 ); /* pop "value" */

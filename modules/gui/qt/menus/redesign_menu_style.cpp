@@ -28,6 +28,7 @@
 #include "util/redesign_icon_provider.hpp"
 #include "util/redesign_accent.hpp"
 
+#include <QAction>
 #include <QApplication>
 #include <QEvent>
 #include <QFile>
@@ -138,6 +139,8 @@ QPointer<MainCtx> s_ctx;
 const char styledProperty[] = "_vlc_redesignMenuStyle";
 
 } // anonymous namespace
+
+const char RedesignMenuStyle::infoRowProperty[] = "_vlc_redesignInfoRow";
 
 RedesignMenuStyle::RedesignMenuStyle(MainCtx *ctx)
     : QProxyStyle()
@@ -514,6 +517,10 @@ void RedesignMenuStyle::drawControl(ControlElement element, const QStyleOption *
 
     const bool enabled = item->state & State_Enabled;
     const bool selected = enabled && (item->state & State_Selected);
+    // a line to read (infoRowProperty): the color of a label, not the faint
+    // one of what cannot be chosen now
+    const QAction *action = enabled ? nullptr : static_cast<const QMenu *>(widget)->actionAt(rect.center());
+    const bool info = action && action->property(infoRowProperty).toBool();
     const bool contrast = contrastSource(m_ctx) != nullptr;
     const bool checked = item->checkType != QStyleOptionMenuItem::NotCheckable && item->checked;
     painter->setRenderHint(QPainter::Antialiasing);
@@ -584,7 +591,7 @@ void RedesignMenuStyle::drawControl(ControlElement element, const QStyleOption *
     }
     drawFigmaText(painter, visualRect(dir, rect, textRect), visualAlignment(dir, Qt::AlignLeft),
                   metrics.elidedText(withoutMnemonic(label), Qt::ElideRight, textRect.width()), item->font,
-                  !enabled ? colors.disabled : selected ? colors.textHover : colors.text);
+                  !enabled && !info ? colors.disabled : selected ? colors.textHover : colors.text);
 
     if (subMenu)
     {

@@ -244,7 +244,9 @@ void MLArtistModel::onVlcMlEvent(const MLEvent &event)
         }
         case VLC_ML_EVENT_ARTIST_DELETED:
         {
-            MLItemId itemId(event.deletion.i_entity_id, VLC_ML_PARENT_UNKNOWN);
+            // VLC Redesign: the id of a row carries its kind, and with the
+            // kind of a media no row was an artist's: it stayed in the list
+            MLItemId itemId(event.deletion.i_entity_id, VLC_ML_PARENT_ARTIST);
             deleteItemInCache(itemId);
             return;
         }

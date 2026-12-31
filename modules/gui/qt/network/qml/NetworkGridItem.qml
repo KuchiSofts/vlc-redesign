@@ -71,7 +71,8 @@ Widgets.GridItem {
         // make sure subtitle is never empty otherwise it causes alignment issues
         const defaultTxt = "--"
 
-        const mrl = model.mrl?.toString() || ""
+        // (without the password of a sign-in that is in the address)
+        const mrl = Helpers.urlWithoutPassword(model.mrl)
         const type = model.type
 
         if ((type === NetworkMediaModel.TYPE_NODE

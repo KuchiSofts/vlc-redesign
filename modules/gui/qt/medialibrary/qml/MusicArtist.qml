@@ -194,6 +194,10 @@ FocusScope {
                         function onCriteriaChanged() {
                             if (MainCtx.albumSections &&
                                 root.sort.criteria !== "album_title") {
+                                // VLC Redesign: the sort chosen now stays. Turning
+                                // the headings off put back the one from before
+                                // them, over the column that was just clicked
+                                artistBanner._oldSortCriteria = ""
                                 MainCtx.albumSections = false
                             }
                         }
@@ -736,8 +740,10 @@ FocusScope {
                     nextSectionButtonEnabled: tableView_id._lastSectionInstance && (tableView_id._lastSectionInstance !== this)
 
                     Navigation.parentItem: tableView_id
+                    // VLC Redesign: the table is the list itself and has no
+                    // "listView": Up and Down on a heading did nothing
                     Navigation.upAction: function() {
-                        let item = tableView_id.listView.itemAt(0, y - 1)
+                        let item = tableView_id.itemAt(0, y - 1)
                         if (item) {
                             item.forceActiveFocus(Qt.BacktabFocusReason)
                             tableView_id.currentIndex = item.index
@@ -745,7 +751,7 @@ FocusScope {
                         }
                     }
                     Navigation.downAction: function() {
-                        let item = tableView_id.listView.itemAt(0, y + height + 1)
+                        let item = tableView_id.itemAt(0, y + height + 1)
                         if (item) {
                             item.forceActiveFocus(Qt.TabFocusReason)
                             tableView_id.currentIndex = item.index

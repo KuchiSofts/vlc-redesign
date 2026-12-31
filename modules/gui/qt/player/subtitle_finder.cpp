@@ -808,6 +808,20 @@ void SubtitleFinder::prepareMedia(std::function<void()> next)
         next();
         return;
     }
+    // this media is being prepared already (the hash of its file is read):
+    // wait with the one that asked first. Set again, the media dropped that
+    // one's answer, which is what onStarted() does when it comes: a search
+    // asked for in that moment lost the subtitle remembered for the video
+    // and the one of its folder
+    if (m_search->preparing() && m_search->url() == url)
+    {
+        const quint64 revision = m_revision;
+        m_search->prepare([this, revision, next]() {
+            if (revision == m_revision)
+                next();
+        });
+        return;
+    }
     double fps = 0;
     // a stream's own title (and its year), for an address that names no
     // film ("500.mp4"): the player's name joins the artist to it

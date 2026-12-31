@@ -52,6 +52,9 @@ TapHandler {
 
     function invokeContextMenu(point : point) : bool {
         if (root.delegate && root?.pendingContextMenu) {
+            // VLC Redesign: asked for once. Left set, every short tap on
+            // the same card after a long press asked for the menu again
+            root.pendingContextMenu = false
             root.contextMenuRequested(root.delegate.index, point)
         }
     }

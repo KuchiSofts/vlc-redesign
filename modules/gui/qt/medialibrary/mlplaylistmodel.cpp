@@ -229,8 +229,11 @@ void MLPlaylistModel::moveImpl(int64_t playlistId, HighLowRanges&& ranges)
         else
         {
             //range is overlapping destination, it doesn't need to be moved
+            // VLC Redesign: the ranges under it go after its last row. They
+            // went before that row: of two rows that are apart, dropped on
+            // the upper one, the lower was saved first
             highLowRanges.lowTo = it->first;
-            highLowRanges.highTo = it->second;
+            highLowRanges.highTo = it->second + 1;
         }
         ++it;
     }

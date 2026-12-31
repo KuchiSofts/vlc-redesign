@@ -97,7 +97,10 @@ T.Control {
 
                 horizontalAlignment: defaultDelId.colModel.hCenterText ? Text.AlignHCenter : Text.AlignLeft
 
-                text: defaultDelId.rowModel[defaultDelId.colModel.criteria] ?? ""
+                // (an address: without the password of a sign-in that is in it)
+                text: defaultDelId.colModel.criteria === "mrl"
+                      ? Helpers.urlWithoutPassword(defaultDelId.rowModel[defaultDelId.colModel.criteria])
+                      : (defaultDelId.rowModel[defaultDelId.colModel.criteria] ?? "")
 
                 color: defaultDelId.selected
                     ? defaultDelId.Theme.fg.highlight

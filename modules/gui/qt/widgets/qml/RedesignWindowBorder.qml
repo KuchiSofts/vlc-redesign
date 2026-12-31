@@ -20,6 +20,9 @@ import VLC.Style
 Rectangle {
     // the theme of the card (a card always dark keeps a dark frame)
     property bool darkTheme: VLCStyle.palette.isDark
+    // a line around and nothing inside: the theme editor's picker takes it
+    // on its line only, and what is under it elsewhere (ThemeElementPicker)
+    readonly property bool frameOnly: true
 
     anchors.fill: parent
     radius: (parent && parent.radius !== undefined) ? parent.radius : 0

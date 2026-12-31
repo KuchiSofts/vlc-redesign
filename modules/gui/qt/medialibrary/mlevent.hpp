@@ -85,6 +85,12 @@ struct MLEvent
             case VLC_ML_EVENT_GENRE_ADDED:
                 creation.i_entity_id = event->creation.p_genre->i_id;
                 break;
+            // VLC Redesign: the events of a folder had no case here, so
+            // their id was whatever the memory held: the folders of the
+            // Videos page looked for a removed folder by it and kept the row
+            case VLC_ML_EVENT_FOLDER_ADDED:
+                creation.i_entity_id = event->creation.p_folder->i_id;
+                break;
             case VLC_ML_EVENT_BOOKMARKS_ADDED:
                 creation.i_entity_id = event->creation.p_bookmark->i_media_id;
                 break;
@@ -95,6 +101,7 @@ struct MLEvent
             case VLC_ML_EVENT_PLAYLIST_UPDATED:
             case VLC_ML_EVENT_GENRE_UPDATED:
             case VLC_ML_EVENT_BOOKMARKS_UPDATED:
+            case VLC_ML_EVENT_FOLDER_UPDATED:
                 modification.i_entity_id = event->modification.i_entity_id;
                 break;
             case VLC_ML_EVENT_MEDIA_DELETED:
@@ -104,6 +111,7 @@ struct MLEvent
             case VLC_ML_EVENT_PLAYLIST_DELETED:
             case VLC_ML_EVENT_GENRE_DELETED:
             case VLC_ML_EVENT_BOOKMARKS_DELETED:
+            case VLC_ML_EVENT_FOLDER_DELETED:
                 deletion.i_entity_id = event->deletion.i_entity_id;
                 break;
             case VLC_ML_EVENT_BACKGROUND_IDLE_CHANGED:

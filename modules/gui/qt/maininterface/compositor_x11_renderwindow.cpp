@@ -400,11 +400,13 @@ bool CompositorX11RenderWindow::init()
     if (!native)
         return true;
 
-    if (const int screen = reinterpret_cast<intptr_t>(native->nativeResourceForIntegration(QByteArrayLiteral("x11screen"))))
-    {
-        if (!wmScreenHasCompositor(qtConn, screen))
-            return true;
-    }
+    // VLC Redesign: the resource is the number of the screen itself, and the
+    // first screen is 0. Read as "no screen", it skipped this check there:
+    // on a desktop that nothing composes the window got the margin of its
+    // shadow all the same, drawn in black
+    const int screen = reinterpret_cast<intptr_t>(native->nativeResourceForIntegration(QByteArrayLiteral("x11screen")));
+    if (!wmScreenHasCompositor(qtConn, screen))
+        return true;
 
     //_GTK_FRAME_EXTENTS should be available at least on Gnome/KDE/FXCE/Enlightement
     const xcb_window_t rootWindow = reinterpret_cast<intptr_t>(native->nativeResourceForIntegration(QByteArrayLiteral("rootwindow")));

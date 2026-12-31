@@ -1238,6 +1238,8 @@ What is being worked on, updated as it changes (2026-12-27):
   Read in the same table and left: a thumbnail asked for at each read of a card
   whose thumbnail failed (VideoLAN's line); a folder with a space reloads fine (the library decodes and encodes
   the address again).
+  #364 (channels cast from the phone and the tablet, 0.9.23): its reporter wrote on 2026-12-31 that all is
+  done; closed, and off `waiting.txt`.
 - ✅ **0.9.23** (2026-12-31, an update release of the desktop apps with Android 0.9.23; the Samsung TV app stays at 0.9.22): #364's second half on Android, channels and other network addresses to a DLNA
   TV. libvlc reads the address on the phone and writes sound and picture as they are into MPEG-TS, which the TV gets
   from the phone's one-media server: the address and its sign-in never reach the TV, one connection to the provider

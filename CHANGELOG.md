@@ -43,6 +43,7 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   the menu again. A long press asks for it once.
 - Videos, grouped by folder: a folder that left the library leaves the page at once. Its row stayed until
   the page was loaded again.
+- Keyboard: Up and Down on an album heading of an artist's songs go to the song above and below it.
 - Screen readers: pressing an artist in the list of artists chooses it. The press did nothing.
 - An artist's songs with album headings: a click on a column sorts by that column. It put back the sort from
   before the headings.

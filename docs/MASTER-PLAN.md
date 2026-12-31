@@ -1239,7 +1239,10 @@ What is being worked on, updated as it changes (2026-12-27):
   turning them off put back the sort remembered from before them, over the click: the remembered one is
   dropped first. By reading, not seen on a screen. `MusicArtistDelegate.qml` (VideoLAN's line): the press of
   an assistive tool called `root.itemClicked()`, which the row does not have; it does what a click does. By
-  reading: no screen reader was run.
+  reading: no screen reader was run. The Up and Down of an album heading asked `tableView_id.listView` for the
+  row beside it, which the table does not have since it is the list itself (VideoLAN's lines): by reading.
+  Left there: `changeSection()` reads the same and no button calls it; `_onNavigationCancel()` names the
+  table outside of its component after the half that does the work (an error line in the log).
   Read in the same table and left: a thumbnail asked for at each read of a card
   whose thumbnail failed (VideoLAN's line); a folder with a space reloads fine (the library decodes and encodes
   the address again).

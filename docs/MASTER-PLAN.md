@@ -1166,13 +1166,16 @@ What is being worked on, updated as it changes (2026-12-27):
   alone they follow the choice. The search line of the Renderer menu (Playback > Renderer) was a widget inside the
   menu that drew its own text, in the system's grey for disabled texts: about 1.2 to 1 on the light theme's menu,
   seen with the 0.9.23 AppImage. It is one disabled row on every system (it already was on a Mac, #364), and the
-  menu style draws a row marked as a line to read in the color of the labels. Direct3D 11's gamut conversion
+  menu style draws a row marked as a line to read in the color of the labels (seen with the pull request's
+  AppImage in the light and the dark theme: the text at 46 on the light menu's 171, where it was 190).
+  Direct3D 11's gamut conversion
   (`d3d_shaders.c`) multiplied the matrix it was writing into: `MultMat43()` writes each row before the next reads
   the right operand, so green and blue came from the new red row. For BT.2020 to BT.709 the green row's Cr term was
   -1.01 where -0.83 is right; with the function as it stands in the file against a plain product, before and
   after. On a screen, 0.9.23 on Windows with four patches tagged BT.2020 on a standard display: green is 10 of
   255 off in the three coloured patches (48 where 58 is right, 172 for 162, 198 for 189), red, blue and the grey
-  patch are right, and the same patches tagged BT.709 are shown as they are; the fixed build is not measured yet.
+  patch are right, and the same patches tagged BT.709 are shown as they are. The build of the pull request, same
+  clips, same screen: 59, 163 and 190, within 1 of the right values, and the BT.709 clip is unchanged.
   From the other session's tables (item 184), each claim read again in the code: a playlist's `move()` sent the
   ranges under the range that touches the target to before that range's last row (`highTo = it->second`): with
   the lines as they stand in the model, every selection and target of lists up to 7 rows, 504 of 1,757 moves ended
@@ -1180,8 +1183,10 @@ What is being worked on, updated as it changes (2026-12-27):
   printed `model.mrl` whole: `Helpers.urlWithoutPassword()` for the four places that show it; the role itself
   keeps the password, a drag needs it. The theme editor's picker took `RedesignWindowBorder` (z 100, as large as
   the window, `color` set) wherever the pointer was in a window that is not maximized on Linux: `frameOnly`, taken
-  on its line only (`theme-picker-test.mjs`). `SettingsSubtitleLanguages.c()` took one argument and was given two
-  since #266, so the light value was dropped. Read, true, left: `ListCache::queryCount()` during
+  on its line only (`theme-picker-test.mjs`; seen on Linux: over Videos in the side bar the picker marks "Side
+  navigation delegate", where 0.9.23 marks the whole window as "Redesign window border").
+  `SettingsSubtitleLanguages.c()` took one argument and was given two since #266, so the light value was
+  dropped (seen: the heading can be read in the light theme now). Read, true, left: `ListCache::queryCount()` during
   `partialUpdate()` (a selection lost when a list is loaded again with fewer rows), `VLCVarChoiceModel::
   resetObject()` with no object (the Zoom box of the bar stays enabled, the aspect ratio's text stays),
   `ThreadRunner::tryTake()` erasing a queue's entry, `QVLCVariable::value_modified()` not forwarding to the

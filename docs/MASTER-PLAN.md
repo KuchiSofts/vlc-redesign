@@ -1170,7 +1170,26 @@ What is being worked on, updated as it changes (2026-12-27):
   (`d3d_shaders.c`) multiplied the matrix it was writing into: `MultMat43()` writes each row before the next reads
   the right operand, so green and blue came from the new red row. For BT.2020 to BT.709 the green row's Cr term was
   -1.01 where -0.83 is right; with the function as it stands in the file against a plain product, before and
-  after. Not measured on a screen yet.
+  after. On a screen, 0.9.23 on Windows with four patches tagged BT.2020 on a standard display: green is 10 of
+  255 off in the three coloured patches (48 where 58 is right, 172 for 162, 198 for 189), red, blue and the grey
+  patch are right, and the same patches tagged BT.709 are shown as they are; the fixed build is not measured yet.
+  From the other session's tables (item 184), each claim read again in the code: a playlist's `move()` sent the
+  ranges under the range that touches the target to before that range's last row (`highTo = it->second`): with
+  the lines as they stand in the model, every selection and target of lists up to 7 rows, 504 of 1,757 moves ended
+  in the wrong order, none with `+ 1` (`extras/juxtopposed/playlist-move.cpp`, on the CI). The network pages
+  printed `model.mrl` whole: `Helpers.urlWithoutPassword()` for the four places that show it; the role itself
+  keeps the password, a drag needs it. The theme editor's picker took `RedesignWindowBorder` (z 100, as large as
+  the window, `color` set) wherever the pointer was in a window that is not maximized on Linux: `frameOnly`, taken
+  on its line only (`theme-picker-test.mjs`). `SettingsSubtitleLanguages.c()` took one argument and was given two
+  since #266, so the light value was dropped. Read, true, left: `ListCache::queryCount()` during
+  `partialUpdate()` (a selection lost when a list is loaded again with fewer rows), `VLCVarChoiceModel::
+  resetObject()` with no object (the Zoom box of the bar stays enabled, the aspect ratio's text stays),
+  `ThreadRunner::tryTake()` erasing a queue's entry, `QVLCVariable::value_modified()` not forwarding to the
+  interface's thread, `ColorSchemeModel::setCurrentIndex()` comparing before it corrects, and the installer's
+  `RetireProfile` after 99 set-aside profiles. Not true by the code: the text on the accent not following a new
+  accent (`onAccent` is a binding on it). True, and waits for the next template of the translations (a changed
+  `qsTr(` line asks for one): the equalizer's panel prints " dB" as it is, where the page of the settings
+  translates it.
 - ✅ **0.9.23** (2026-12-31, an update release of the desktop apps with Android 0.9.23; the Samsung TV app stays at 0.9.22): #364's second half on Android, channels and other network addresses to a DLNA
   TV. libvlc reads the address on the phone and writes sound and picture as they are into MPEG-TS, which the TV gets
   from the phone's one-media server: the address and its sign-in never reach the TV, one connection to the provider

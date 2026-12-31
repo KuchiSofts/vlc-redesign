@@ -31,6 +31,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - Theme editor, "Pick an element": on Linux, and on a Mac with the interface's own title bar, it takes the
   control under the pointer. In a window that is not maximized it took the window's border, wherever
   the pointer was.
+- Settings, Subtitles: the heading "Languages to search" can be read in the light theme. It was light grey
+  on the light page.
+- Live TV: a channel without a logo whose name begins with an emoji shows it. It showed half of the
+  character, a box.
 
 ### Technical
 

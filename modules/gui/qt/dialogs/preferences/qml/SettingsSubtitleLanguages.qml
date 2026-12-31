@@ -130,7 +130,7 @@ SettingsSectionTitle {
             searchRows = searchRows.concat([{ code: code, on: true }])
     }
 
-    function c(value) { return VLCStyle.redesign.color(value) }
+    function c(dark, light) { return VLCStyle.redesign.color(dark, light) }
     readonly property real controlWidth: Math.min(px(320), width * 0.46)
 
     component Label: Text {

@@ -28,6 +28,9 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   saved before the upper one.
 - An address with a sign-in in it (`ftp://name:password@...`) is shown without its password in the pages
   of the network: in the cards, in the tables and in the second line of a narrow table.
+- Theme editor, "Pick an element": on Linux, and on a Mac with the interface's own title bar, it takes the
+  control under the pointer. In a window that is not maximized it took the window's border, wherever
+  the pointer was.
 
 ### Technical
 

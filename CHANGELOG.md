@@ -41,6 +41,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   dark while VLC is open. It kept the colors of its start until the next one.
 - Touch screens: after a long press on a card had opened its menu, every short tap on that card opened
   the menu again. A long press asks for it once.
+- Videos, grouped by folder: a folder that left the library leaves the page at once. Its row stayed until
+  the page was loaded again.
 
 ### Technical
 

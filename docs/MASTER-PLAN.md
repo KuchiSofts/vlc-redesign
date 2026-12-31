@@ -1216,7 +1216,9 @@ What is being worked on, updated as it changes (2026-12-27):
   following the song again after a step of the wheel (0.9.23 on Linux and on Windows, a song with an `.lrc`:
   the wheel turns "Sync lyrics to playback" off and the page stays). Not run yet: the gap before a control of
   the bar after one was put before it (`repeater.itemAt(index - 1)` tells no change), a right click on a
-  selection in a row of cards.
+  selection in a row of cards. `MLEvent` (VideoLAN's) copied the id of every kind of event but a folder's, so
+  `MLVideoFoldersModel` looked for a removed folder by whatever the memory held and kept its row
+  (`extras/juxtopposed/ml-folder-events.cpp`, on the CI: the three folder cases fail with the header as it was).
 - ✅ **0.9.23** (2026-12-31, an update release of the desktop apps with Android 0.9.23; the Samsung TV app stays at 0.9.22): #364's second half on Android, channels and other network addresses to a DLNA
   TV. libvlc reads the address on the phone and writes sound and picture as they are into MPEG-TS, which the TV gets
   from the phone's one-media server: the address and its sign-in never reach the TV, one connection to the provider

@@ -1214,7 +1214,10 @@ What is being worked on, updated as it changes (2026-12-27):
   none; Linux with a compositor and the same renderer is see-through. `MainCtx::hasSeeThroughWindows()` asks
   Qt's X11 plugin (`compositingenabled`: the owner of `_NET_WM_CM_Sn`, followed through XFixes), and on
   Windows the renderer of the interface's window; where the answer is no the bubble is an item of the
-  window, as on Wayland. It is asked when the bubble is made and after each closing. The other tool tips are items of the window already and the menu of the right click has
+  window, as on Wayland. It is asked when the bubble is made and after each closing. With the build of
+  `5e6eca6013` on Xvfb: no compositor, the bubble is inside the window and no pixel round it is black (405
+  before); xfwm4's compositor on, it is a window of its own and see-through. Direct3D 11 on WARP is
+  see-through too (the real screen). The other tool tips are items of the window already and the menu of the right click has
   square corners there: nothing else was black. Android and the Samsung TV draw their seek preview inside
   their one surface (a view with a round background, a `div`). Not seen on a Mac. The provider of the
   "System" palette where there is neither Windows' nor GTK's (`systempalettethemeprovider.cpp`, VideoLAN's)
@@ -1254,10 +1257,14 @@ What is being worked on, updated as it changes (2026-12-27):
   were two). The finder's branch is read, not run: the press has to fall inside the read of the hash.
   `MusicArtist.qml` (VideoLAN's lines): a column clicked while the album headings are on turns them off, and
   turning them off put back the sort remembered from before them, over the click: the remembered one is
-  dropped first. By reading, not seen on a screen. `MusicArtistDelegate.qml` (VideoLAN's line): the press of
+  dropped first. Seen on Linux (six tagged songs, one artist, two albums): sorted by title, the headings
+  turned on again, a click on Duration; before, the table is sorted by title again; with the build of
+  `5fa7d3dfa9`, by duration. `MusicArtistDelegate.qml` (VideoLAN's line): the press of
   an assistive tool called `root.itemClicked()`, which the row does not have; it does what a click does. By
   reading: no screen reader was run. The Up and Down of an album heading asked `tableView_id.listView` for the
-  row beside it, which the table does not have since it is the list itself (VideoLAN's lines): by reading.
+  row beside it, which the table does not have since it is the list itself (VideoLAN's lines). Seen on
+  Linux from the Play of an album heading: before, Down and Up leave the focus on it (the log names
+  `PlayButton` for both keys); with the build of `5fa7d3dfa9`, Down goes to the album's first song.
   Left there: `changeSection()` reads the same and no button calls it; `_onNavigationCancel()` names the
   table outside of its component after the half that does the work (an error line in the log).
   Read in the same table and left: a thumbnail asked for at each read of a card
@@ -1274,7 +1281,8 @@ What is being worked on, updated as it changes (2026-12-27):
   in it and after six Tabs; its panes do not name the card as their `Navigation.parentItem`, so the card's
   `cancelAction` and arrows are never reached, and without a visual focus the key is a hotkey first); Page
   Down and Page Up of a list do nothing when the row ten further is not built yet (a short window; VideoLAN's
-  `ListViewExt.qml`); the buttons of `LibraryHeader.qml` take Tab and no arrow key; the automatic scroll of a
+  `ListViewExt.qml`); Up from the first song of an artist's album goes to the buttons of the page, past the
+  album heading (seen on Linux); the buttons of `LibraryHeader.qml` take Tab and no arrow key; the automatic scroll of a
   drag held at the end of a list goes about 20 dp past it (VideoLAN's `ViewDragAutoScrollHandler.qml` adds an
   inline header and footer to an extent that holds them). The GTK theme provider of the Linux packages
   (VideoLAN's `gtkthemeprovider.cpp`) listens to no signal of GTK, so the System scheme takes a new desktop

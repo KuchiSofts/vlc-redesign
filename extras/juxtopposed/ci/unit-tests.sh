@@ -12,7 +12,10 @@
 # the headlines "What's new" makes of a changelog, folder breadcrumbs, the
 # waveform analysis queue with a stand-in for the decoder, the custom meta
 # of an item a Lua script gives, the rows of a playlist dragged elsewhere, an
-# address shown without its password, and what the theme editor's picker takes.
+# address shown without its password, what the theme editor's picker takes, the
+# menu of a long press, the observer of the System palette, the ids of the
+# media library's events, the files of "Add Subtitles" and the key of a media
+# for its subtitles.
 # Run by .github/workflows/tests.yml; on Linux, from the root of the tree,
 # with g++, Qt 6 Base and Declarative development files, zlib, libgcrypt,
 # Lua 5.4's development files, Python 3 and Node.js:

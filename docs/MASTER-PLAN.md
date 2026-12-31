@@ -1152,6 +1152,13 @@ What is being worked on, updated as it changes (2026-12-27):
   it took 42 of VLC's own texts for ours ("Stereo mix", "WebDAV input", "Win32 window"...): texts of files this
   fork changed in its December fixes that VideoLAN's committed catalog does not have. With them Weblate would
   hold 163,009 strings of the 160,000 its plan allows, so the export was undone: none until it tells them apart.
+  Done: a Lua playlist script whose item has a number key in `meta` closed the player ("invalid key to 'next'",
+  raised outside any protected call; seen with the 0.9.23 AppImage), and the meta of a `trusted` item never got the
+  playlist's priority (`modules/lua/vlc.c`; a test of the function as it stands in the file fails 5 of 13 cases
+  before and none after, with Lua 5.2 and 5.4). Known limit, measured with the 0.9.23 AppImage: where the system's
+  message locale is C, POSIX or C.UTF-8 (containers, a new WSL system) glibc gives no translation at all, so a
+  language chosen in Settings mirrors the layout and the texts stay English; with a real locale in `LC_MESSAGES`
+  alone they follow the choice.
 - ✅ **0.9.23** (2026-12-31, an update release of the desktop apps with Android 0.9.23; the Samsung TV app stays at 0.9.22): #364's second half on Android, channels and other network addresses to a DLNA
   TV. libvlc reads the address on the phone and writes sound and picture as they are into MPEG-TS, which the TV gets
   from the phone's one-media server: the address and its sign-in never reach the TV, one connection to the provider

@@ -15,6 +15,11 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Fixed
+
+- A Lua playlist script that gives an item a number key in its `meta` table no longer closes the player: the key is
+  skipped, with a line in the log. The meta of an item marked `trusted` get the playlist's priority.
+
 ### Technical
 
 - Version 0.9.24 started.

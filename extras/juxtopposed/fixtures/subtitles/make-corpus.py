@@ -20,6 +20,10 @@ TEXT = {
            ['זה המשפט השני: 3 תפוחים ו-12 אגסים!'],
            ['״ציטוט״ — וגם (סוגריים), נקודה.'],
            ['הסרט Matrix יצא ב-1999, והוא עדיין מצוין.']],
+    # written with the forms themselves, and only ones from U+FB40 on (pe
+    # with its dagesh, vav with its holam): they are taken apart too
+    'he-forms': [['של\ufb4bם, א\ufb44שר לב\ufb4bא?'],
+                 ['זה המשפט השני: 3 תפוחים ו-12 אגסים!']],
     'he-plain': [['שלום, מה שלומך היום?', 'בראשית ברא אלוהים.'],
                  ['זה המשפט השני: 3 תפוחים ו-12 אגסים!'],
                  ['הסרט Matrix יצא ב-1999, והוא עדיין מצוין.']],
@@ -90,6 +94,7 @@ CASES = [
 ]
 UNICODE = [
     ('he-utf8', 'he', 'utf-8', 'he'), ('he-utf8bom', 'he', 'utf-8-sig', 'he'),
+    ('he-forms-utf8', 'he-forms', 'utf-8', 'he'),
     ('ar-utf16le', 'ar', 'utf-16-le-bom', 'ar'), ('ja-utf16be', 'ja', 'utf-16-be-bom', 'ja'),
     ('ru-utf32le', 'ru', 'utf-32-le-bom', 'ru'), ('zh-utf16le-nobom', 'zh', 'utf-16-le', 'zh'),
     ('th-utf8', 'th', 'utf-8', 'th'), ('vi-utf8', 'vi', 'utf-8', 'vi'),
@@ -163,7 +168,9 @@ def render(fmt, cues, nl):
 
 
 def write(name, text_key, enc, lang, fmt, nl, first=False):
-    cues = [[unicodedata.normalize('NFC', l) for l in cue] for cue in TEXT[text_key]]
+    # ('he-forms' as it is written: NFC would take its forms apart here already)
+    cues = [[l if text_key == 'he-forms' else unicodedata.normalize('NFC', l) for l in cue]
+            for cue in TEXT[text_key]]
     if first:
         cues = [cues[0][:1]]
     content = render(fmt, cues, nl)

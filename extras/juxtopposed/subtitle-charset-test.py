@@ -67,6 +67,11 @@ def main():
         elif '�' in got:
             failures += 1
             print('FAIL %-34s U+FFFD' % f)
+        # (NFC above takes a Hebrew presentation form apart on both sides: look for one left in)
+        elif any('\ufb1d' <= c <= '\ufb4e' and unicodedata.decomposition(c)
+                 and not unicodedata.decomposition(c).startswith('<') for c in got):
+            failures += 1
+            print('FAIL %-34s a Hebrew presentation form is left in' % f)
     print('%d/%d files decoded right' % (len(files) - failures, len(files)))
     if res.stderr.strip():
         print(res.stderr.strip())

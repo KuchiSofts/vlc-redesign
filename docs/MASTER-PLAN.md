@@ -1227,6 +1227,9 @@ What is being worked on, updated as it changes (2026-12-27):
   playlists and of groups already pass their own kind): by reading, not seen on a screen, like the folder's.
   `MLVideoGroupsModel::Loader::load()` read `list->i_nb_items` of a list that is null when the group is gone
   (`listGroup()` returns an error for a group it does not find): a check, by reading.
+  `subs_charset.c` (ours) looked for a Hebrew presentation form by the bytes `EF AC` only, so a text with
+  none before U+FB40 (`EF AD 80` to `8E`) kept them: the corpus has such a text now (`he-forms`, written as it
+  is) and the test looks for a form left in, which its NFC comparison could not see (2 of 214 fail before).
   Read in the same table and left: a thumbnail asked for at each read of a card
   whose thumbnail failed (VideoLAN's line); a folder with a space reloads fine (the library decodes and encodes
   the address again).

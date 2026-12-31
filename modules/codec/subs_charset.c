@@ -155,7 +155,8 @@ static char *convert(const void *buf, size_t size, const char *charset,
     char *w = out;
     bool hebrew = false;
     for (const unsigned char *p = r; p + 2 < end; p++)
-        if (p[0] == 0xEF && p[1] == 0xAC && p[2] >= 0x9D) /* U+FB1D.. */
+        if (p[0] == 0xEF && ((p[1] == 0xAC && p[2] >= 0x9D)    /* U+FB1D.. */
+                          || (p[1] == 0xAD && p[2] <= 0x8E)))  /* ..U+FB4E */
         {
             hebrew = true;
             break;

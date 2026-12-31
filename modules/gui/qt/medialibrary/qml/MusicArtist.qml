@@ -194,6 +194,10 @@ FocusScope {
                         function onCriteriaChanged() {
                             if (MainCtx.albumSections &&
                                 root.sort.criteria !== "album_title") {
+                                // VLC Redesign: the sort chosen now stays. Turning
+                                // the headings off put back the one from before
+                                // them, over the column that was just clicked
+                                artistBanner._oldSortCriteria = ""
                                 MainCtx.albumSections = false
                             }
                         }

@@ -1235,6 +1235,9 @@ What is being worked on, updated as it changes (2026-12-27):
   folder, the search by itself): `SubtitleSearch::prepare()` keeps the ones that ask meanwhile and answers
   them with the first (`extras/juxtopposed/subtitle-prepare.cpp`, on the CI: one read of the file where there
   were two). The finder's branch is read, not run: the press has to fall inside the read of the hash.
+  `MusicArtist.qml` (VideoLAN's lines): a column clicked while the album headings are on turns them off, and
+  turning them off put back the sort remembered from before them, over the click: the remembered one is
+  dropped first. By reading, not seen on a screen.
   Read in the same table and left: a thumbnail asked for at each read of a card
   whose thumbnail failed (VideoLAN's line); a folder with a space reloads fine (the library decodes and encodes
   the address again).

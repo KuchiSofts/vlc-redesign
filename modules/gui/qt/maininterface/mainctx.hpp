@@ -753,6 +753,11 @@ public:
     Q_INVOKABLE virtual bool platformHandlesShadowsWithCSD() const { return false; };
 #endif
 
+    // Whether a window of its own can be see-through. Not on an X11 desktop
+    // that nothing composes: what such a window leaves empty is black there
+    // (the round corners of a tool tip, the room beside its arrow)
+    Q_INVOKABLE bool desktopIsComposed() const;
+
     QMargins windowButtonsInset() const { return m_windowButtonsInset; }
     int windowButtonsInsetLeft() const { return m_windowButtonsInset.left(); }
     int windowButtonsInsetRight() const { return m_windowButtonsInset.right(); }

@@ -39,6 +39,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   compositor turned off. The window asked for the margin of its shadow there too.
 - Theme "System" on a Mac, and on a Linux desktop that is not a GTK one, follows a change between light and
   dark while VLC is open. It kept the colors of its start until the next one.
+- Touch screens: after a long press on a card had opened its menu, every short tap on that card opened
+  the menu again. A long press asks for it once.
 
 ### Technical
 

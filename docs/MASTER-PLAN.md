@@ -1200,7 +1200,18 @@ What is being worked on, updated as it changes (2026-12-27):
   class as it stands in the file and Qt 6.4, none of 64 changes of the application's palette was heard, all 64
   as an event filter of the application, also when the provider is closed and opened again inside the call
   (what `SystemPalette::updatePalette()` does where its connection is direct), with the address and undefined
-  behaviour checks on. Not seen on a Mac.
+  behaviour checks on. Not seen on a Mac. `DelegateTouchTapHandler` (VideoLAN's) set `pendingContextMenu` at a
+  long press and cleared it only when the press was canceled (`touch-menu-test.mjs`, on the CI). Read in the
+  same tables and left: the pages `TracksPageSubtitle`, `TracksPageAudio` and `TracksListPage` are shown by
+  nothing here; `NavigableRow._applyFocus()` names a variable it has not, and nobody sets `indexFocus`;
+  `PlaylistController::setRandom()` does not save the option, and the screens call `toggleRandom()`;
+  `m_stats` is read only after it was set. True and cosmetic, VideoLAN's lines: the seek bar compares its
+  state with `fsm.fsmHeld`, an id read as a property, and the blurred backdrop is moved by a maximized
+  window's frame in full screen too (`visibility() & QWindow::Maximized`). Not true by a run: the lyrics
+  following the song again after a step of the wheel (0.9.23 on Linux and on Windows, a song with an `.lrc`:
+  the wheel turns "Sync lyrics to playback" off and the page stays). Not run yet: the gap before a control of
+  the bar after one was put before it (`repeater.itemAt(index - 1)` tells no change), a right click on a
+  selection in a row of cards.
 - ✅ **0.9.23** (2026-12-31, an update release of the desktop apps with Android 0.9.23; the Samsung TV app stays at 0.9.22): #364's second half on Android, channels and other network addresses to a DLNA
   TV. libvlc reads the address on the phone and writes sound and picture as they are into MPEG-TS, which the TV gets
   from the phone's one-media server: the address and its sign-in never reach the TV, one connection to the provider

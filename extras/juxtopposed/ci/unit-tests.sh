@@ -311,6 +311,8 @@ echo "== an address is shown without the password of a sign-in that is in it"
 node extras/juxtopposed/address-text-test.js
 echo "== the theme editor's picker takes what is under the frame of a window"
 node extras/juxtopposed/theme-picker-test.mjs
+echo "== a long press on a card asks for its menu once"
+node extras/juxtopposed/touch-menu-test.mjs
 echo "== grid cards prefetched on a frame budget"
 node extras/juxtopposed/expand-grid-prefetch-test.js
 

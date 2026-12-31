@@ -10,8 +10,9 @@
 # detection of text subtitles (the corpus); what a shortcut shows in
 # full screen (the kinds of the actions, the jumps added up, their texts);
 # the headlines "What's new" makes of a changelog, folder breadcrumbs, the
-# waveform analysis queue with a stand-in for the decoder, and the custom meta
-# of an item a Lua script gives.
+# waveform analysis queue with a stand-in for the decoder, the custom meta
+# of an item a Lua script gives, the rows of a playlist dragged elsewhere, an
+# address shown without its password, and what the theme editor's picker takes.
 # Run by .github/workflows/tests.yml; on Linux, from the root of the tree,
 # with g++, Qt 6 Base and Declarative development files, zlib, libgcrypt,
 # Lua 5.4's development files, Python 3 and Node.js:
@@ -191,6 +192,16 @@ g++ -std=c++17 -O1 -Wall -Wextra $san -I. extras/juxtopposed/cover-track.cpp -o 
 echo "== Playlists: rows shown and real positions (media whose file is missing)"
 g++ -std=c++17 -O1 -Wall -Wextra $san -I. extras/juxtopposed/playlist-rows.cpp -o "$out/playlist-rows"
 "$out/playlist-rows"
+
+echo "== Playlists: rows dragged to another place end up together, in the order they had"
+# (the struct of the ranges and the lines that split the chosen rows, cut out
+# of the model as they stand there: the rest of it needs the media library)
+sed -n '/^    struct HighLowRanges {/,/^    };/p' modules/gui/qt/medialibrary/mlplaylistmodel.hpp \
+    > "$out/playlist-move-ranges.h"
+sed -n '/^    HighLowRanges highLowRanges;/,/^    highLowRanges.highRangeIt = 0;/p' \
+    modules/gui/qt/medialibrary/mlplaylistmodel.cpp > "$out/playlist-move-split.h"
+g++ -std=c++17 -O1 -Wall -Wextra $san -I"$out" extras/juxtopposed/playlist-move.cpp -o "$out/playlist-move"
+"$out/playlist-move"
 
 echo "== Live TV: searches after channel numbers change"
 g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC -I. $(pkg-config --cflags Qt6Core) \

@@ -24,6 +24,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   the file's own tags of the same name no longer replace it.
 - The search line of the Renderer menu ("Scanning...") can be read in the light theme: it is a row of the menu on
   every system now, in the color of its labels. It was light grey on the menu's grey, with a moving bar under it.
+- Playlists: rows that are apart, dragged onto the upper one of them, keep their order. The lower row was
+  saved before the upper one.
 
 ### Technical
 

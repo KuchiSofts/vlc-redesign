@@ -595,7 +595,13 @@ void D3D_SetupQuad(vlc_object_t *o, const video_format_t *fmt, d3d_quad_t *quad,
     {
         FLOAT Primaries[4*3];
         GetPrimariesTransform(Primaries, fmt->primaries, displayFormat->primaries);
-        MultMat43(quad->shaderConstants->Colorspace, Primaries, quad->shaderConstants->Colorspace);
+        /* VLC Redesign: from a copy. MultMat43() writes each row of its
+         * result before the next row reads the right operand, and that
+         * operand was the result itself: green and blue were made from
+         * the red row just written */
+        FLOAT Colorspace[4*3];
+        memcpy(Colorspace, quad->shaderConstants->Colorspace, sizeof(Colorspace));
+        MultMat43(quad->shaderConstants->Colorspace, Primaries, Colorspace);
     }
 }
 

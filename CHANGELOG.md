@@ -15,6 +15,10 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 
 ## [Unreleased]
 
+### Technical
+
+- Version 0.9.24 started.
+
 ## [0.9.23] · 2026-12-31
 
 An update release of the desktop apps, with Android 0.9.23: Live TV channels and other network addresses cast from

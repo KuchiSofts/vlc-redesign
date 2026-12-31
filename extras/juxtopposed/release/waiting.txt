@@ -5,3 +5,4 @@
 vlc-redesign 404 2026-12-24T17:16:02Z Hyprland's own fault, fixed in its 0.57: asked to confirm after updating
 vlc-redesign 387 2026-12-22T06:45:35Z OCR: asked which text it should read, and in which language
 vlc-redesign 388 2026-12-23T17:20:34Z released in 0.9.17; the last message is a thank-you
+vlc-redesign 364 2026-12-30T17:17:13Z channels cast from Android released in 0.9.23: asked how it goes with their TV

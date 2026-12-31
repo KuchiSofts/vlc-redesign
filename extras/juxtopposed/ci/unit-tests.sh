@@ -141,6 +141,14 @@ g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC -I. $(pkg-config --cflags Qt6Gui) \
     extras/juxtopposed/file-open-spy.cpp $(pkg-config --libs Qt6Gui) -o "$out/file-open-spy"
 "$out/file-open-spy"
 
+echo "== the System theme hears a new palette of the application"
+# (the observer cut out of the provider as it stands there: the rest of the file is a VLC module)
+sed -n '/^class SystemePaletteObserver/,/^};/p' modules/gui/qt/style/systempalettethemeprovider.cpp \
+    > "$out/system-palette-observer.h"
+g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC -I"$out" $(pkg-config --cflags Qt6Gui) \
+    extras/juxtopposed/system-palette-observer.cpp $(pkg-config --libs Qt6Gui) -o "$out/system-palette-observer"
+"$out/system-palette-observer"
+
 echo "== the media library's task runner (VideoLAN's test: tasks, queues, cancels, objects destroyed while they wait)"
 moc=$(pkg-config --variable=libexecdir Qt6Core 2>/dev/null)/moc
 [ -x "$moc" ] || moc=/usr/lib/qt6/libexec/moc

@@ -2218,8 +2218,19 @@ void MainCtx::setAcrylicActive(bool newAcrylicActive)
     emit acrylicActiveChanged();
 }
 
-bool MainCtx::desktopIsComposed() const
+bool MainCtx::hasSeeThroughWindows() const
 {
+#ifdef _WIN32
+    // Qt's software renderer (QT_QUICK_BACKEND=software, or the last resort
+    // of the start) draws through a backing store, and Windows blends that
+    // one per pixel only for a window with the frameless hint, which a
+    // popup's window has not.
+    if (const QQuickWindow *const quickWindow = p_intf->p_compositor ? p_intf->p_compositor->quickWindow() : nullptr)
+    {
+        if (quickWindow->rendererInterface()->graphicsApi() == QSGRendererInterface::Software)
+            return false;
+    }
+#endif
 #ifdef QT_GUI_PRIVATE
     // Qt's X11 plugin knows who owns _NET_WM_CM_Sn, and follows a change.
     // Every other system composes its windows always.

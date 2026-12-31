@@ -1207,10 +1207,14 @@ What is being worked on, updated as it changes (2026-12-27):
   round corners and the room beside its arrow were black. Seen with the AppImage on Xvfb over a purple cover,
   a black rectangle of 40 x 34 round the bubble; under xfwm4 with its compositor on the bubble is see-through,
   and on Windows too (the real screen read back under the three compositors of the interface: the four
-  corners of the bubble's window carry what is behind it). `MainCtx::desktopIsComposed()` asks Qt's X11
-  plugin (`compositingenabled`: the owner of `_NET_WM_CM_Sn`, followed through XFixes) and where the answer
-  is no the bubble is an item of the window, as on Wayland; it is asked when the bubble is made and after
-  each closing. The other tool tips are items of the window already and the menu of the right click has
+  corners of the bubble's window carry what is behind it). Windows with Qt's software renderer
+  (`QT_QUICK_BACKEND=software`, or the last resort of the start when neither Direct3D 11 nor WARP works) has
+  the square too, seen on the real screen (four corners 0, 0, 0): that renderer draws through a backing
+  store, which Windows blends per pixel only for a window with the frameless hint, and a popup's window has
+  none; Linux with a compositor and the same renderer is see-through. `MainCtx::hasSeeThroughWindows()` asks
+  Qt's X11 plugin (`compositingenabled`: the owner of `_NET_WM_CM_Sn`, followed through XFixes), and on
+  Windows the renderer of the interface's window; where the answer is no the bubble is an item of the
+  window, as on Wayland. It is asked when the bubble is made and after each closing. The other tool tips are items of the window already and the menu of the right click has
   square corners there: nothing else was black. Android and the Samsung TV draw their seek preview inside
   their one surface (a view with a round background, a `div`). Not seen on a Mac. The provider of the
   "System" palette where there is neither Windows' nor GTK's (`systempalettethemeprovider.cpp`, VideoLAN's)

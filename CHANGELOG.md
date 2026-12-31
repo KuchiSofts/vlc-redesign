@@ -37,8 +37,9 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
   character, a box.
 - **Linux (X11):** no black frame around the window on a desktop that nothing composes, as Xfce with its
   compositor turned off. The window asked for the margin of its shadow there too.
-- **Linux (X11):** no black square behind the time over the seek bar, or behind the number over a slider, on
-  such a desktop. The bubble is drawn inside the window there.
+- No black square behind the time over the seek bar, or behind the number over a slider: on such a Linux
+  desktop, and on Windows when the interface is drawn without the graphics card (Qt's software renderer).
+  The bubble is drawn inside the window there.
 - Theme "System" on a Mac, and on a Linux desktop that is not a GTK one, follows a change between light and
   dark while VLC is open. It kept the colors of its start until the next one.
 - Touch screens: after a long press on a card had opened its menu, every short tap on that card opened

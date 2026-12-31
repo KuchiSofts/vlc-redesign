@@ -9,11 +9,12 @@
 # addresses and answers, fixtures/subtitle-services), and the encoding
 # detection of text subtitles (the corpus); what a shortcut shows in
 # full screen (the kinds of the actions, the jumps added up, their texts);
-# the headlines "What's new" makes of a changelog, folder breadcrumbs, and the
-# waveform analysis queue with a stand-in for the decoder.
+# the headlines "What's new" makes of a changelog, folder breadcrumbs, the
+# waveform analysis queue with a stand-in for the decoder, and the custom meta
+# of an item a Lua script gives.
 # Run by .github/workflows/tests.yml; on Linux, from the root of the tree,
 # with g++, Qt 6 Base and Declarative development files, zlib, libgcrypt,
-# Python 3 and Node.js:
+# Lua 5.4's development files, Python 3 and Node.js:
 #   sh extras/juxtopposed/ci/unit-tests.sh
 set -eu
 out=${OUT:-build-tests}
@@ -61,6 +62,21 @@ echo "== shuffle: VideoLAN's own tests of the helper, with the last item of a la
 gcc -std=gnu11 -O1 $san -DTEST_RANDOMIZER -D__LIBVLC__ -Iinclude -Isrc/playlist \
     src/playlist/randomizer.c extras/juxtopposed/randomizer-rand.c -o "$out/randomizer"
 "$out/randomizer"
+
+echo "== the custom meta of an item a Lua script gives (VideoLAN's reader, as it stands in modules/lua/vlc.c)"
+# (its two functions cut out of the file: the rest of it needs the whole of
+# libvlccore. Without Lua's development files, a local run, it is left out;
+# on the CI they must be there)
+if pkg-config --exists lua5.4 2>/dev/null; then
+    sed -n -e '/^static bool file_is_playlist/,/^}/p' -e '/^#undef vlclua_read_custom_meta_data/,/^}/p' \
+        modules/lua/vlc.c > "$out/lua-item-meta-fns.c"
+    gcc -std=gnu11 -O1 -Wall -Wextra $san -I"$out" $(pkg-config --cflags lua5.4) \
+        extras/juxtopposed/lua-item-meta.c -o "$out/lua-item-meta" $(pkg-config --libs lua5.4)
+    "$out/lua-item-meta"
+elif [ -n "${CI:-}" ]; then
+    echo "Lua 5.4's development files are missing: the reader of an item's meta would go untested" >&2
+    exit 1
+fi
 
 echo "== the profile, copied once from the one shared with the distribution's VLC (Linux)"
 gcc -std=gnu11 -D_GNU_SOURCE -O1 -Wall -Wextra $san -Iinclude extras/juxtopposed/profile-copy.c -o "$out/profile-copy"

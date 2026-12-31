@@ -20,7 +20,8 @@ what you see first, with the technical details after. Based on VLC `4.0.0-dev`, 
 - **Windows:** wide-gamut video (BT.2020, as most HDR films are) on a standard display, and standard video on an
   HDR display, get the right green and blue. The conversion between the two gamuts mixed in the red it had just made.
 - A Lua playlist script that gives an item a number key in its `meta` table no longer closes the player: the key is
-  skipped, with a line in the log. The meta of an item marked `trusted` get the playlist's priority.
+  skipped, with a line in the log. The custom `meta` of an item marked `trusted` now has the playlist's priority:
+  the file's own tags of the same name no longer replace it.
 - The search line of the Renderer menu ("Scanning...") can be read in the light theme: it is a row of the menu on
   every system now, in the color of its labels. It was light grey on the menu's grey, with a moving bar under it.
 

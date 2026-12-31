@@ -1155,7 +1155,12 @@ What is being worked on, updated as it changes (2026-12-27):
   Done: a Lua playlist script whose item has a number key in `meta` closed the player ("invalid key to 'next'",
   raised outside any protected call; seen with the 0.9.23 AppImage), and the meta of a `trusted` item never got the
   playlist's priority (`modules/lua/vlc.c`; a test of the function as it stands in the file fails 5 of 13 cases
-  before and none after, with Lua 5.2 and 5.4). Known limit, measured with the 0.9.23 AppImage: where the system's
+  before and none after, with Lua 5.2 and 5.4; the test runs on the CI as `extras/juxtopposed/lua-item-meta.c`).
+  Left in the Lua module, there before and for local scripts only: the result of a playlist script is still
+  walked after its protected call has returned (`stream_filter.c`), so any other Lua error in an item (a table
+  whose `__index` raises) ends the program; through `vlc.playlist.add()` such an error leaves the playlist's lock
+  taken; and `luaL_check*()` is called outside a protected call for an extension's `capabilities` and menu and
+  for a services discovery's `capabilities`. Known limit, measured with the 0.9.23 AppImage on glibc 2.39: where the system's
   message locale is C, POSIX or C.UTF-8 (containers, a new WSL system) glibc gives no translation at all, so a
   language chosen in Settings mirrors the layout and the texts stay English; with a real locale in `LC_MESSAGES`
   alone they follow the choice. The search line of the Renderer menu (Playback > Renderer) was a widget inside the

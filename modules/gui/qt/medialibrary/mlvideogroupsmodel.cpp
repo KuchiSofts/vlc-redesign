@@ -242,7 +242,9 @@ MLVideoGroupsModel::Loader::load(vlc_medialibrary_t* ml,
                                                                             &query, group.i_id));
 
             // NOTE: Do we really need to check 'i_nb_items' here ?
-            if (list->i_nb_items == 1)
+            // VLC Redesign: no list at all when the group went since it was
+            // listed (a scan makes and removes groups while the page loads)
+            if (list && list->i_nb_items == 1)
             {
                 result.emplace_back(std::make_unique<MLVideo>(&(list->p_items[0])));
 

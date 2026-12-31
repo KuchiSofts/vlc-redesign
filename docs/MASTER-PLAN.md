@@ -1225,6 +1225,8 @@ What is being worked on, updated as it changes (2026-12-27):
   (`VLC_ML_PARENT_UNKNOWN`) while its row's id says `VLC_ML_PARENT_ALBUM`, `_ARTIST` or `_GENRE`, and
   `deleteItemInCache()` compares both, so the row stayed until the next load (VideoLAN's lines; the lists of
   playlists and of groups already pass their own kind): by reading, not seen on a screen, like the folder's.
+  `MLVideoGroupsModel::Loader::load()` read `list->i_nb_items` of a list that is null when the group is gone
+  (`listGroup()` returns an error for a group it does not find): a check, by reading.
   Read in the same table and left: a thumbnail asked for at each read of a card
   whose thumbnail failed (VideoLAN's line); a folder with a space reloads fine (the library decodes and encodes
   the address again).

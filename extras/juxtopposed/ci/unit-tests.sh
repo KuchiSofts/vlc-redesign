@@ -149,6 +149,19 @@ g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC -I"$out" $(pkg-config --cflags Qt6Gu
     extras/juxtopposed/system-palette-observer.cpp $(pkg-config --libs Qt6Gui) -o "$out/system-palette-observer"
 "$out/system-palette-observer"
 
+echo "== Add subtitles: a file unchecked by hand stays unchecked"
+# (the two structs, the names and the two functions cut out of the class as they stand there)
+sed -n -e '/^    struct Destination {$/,/^    };$/p' -e '/^    struct Source {$/,/^    };$/p' \
+    modules/gui/qt/medialibrary/mlsubtitleassociations.hpp > "$out/subtitle-match-structs.h"
+sed -n -e '/^QString baseName(const QUrl& url)$/,/^}$/p' -e '/^QString baseName(const QString& filename)$/,/^}$/p' \
+    modules/gui/qt/medialibrary/mlsubtitleassociations.cpp > "$out/subtitle-match-names.h"
+sed -n -e '/^void MLSubtitleAssociations::match()$/,/^}$/p' \
+    -e '/^void MLSubtitleAssociations::assign(int sourceIndex, int destinationIndex)$/,/^}$/p' \
+    modules/gui/qt/medialibrary/mlsubtitleassociations.cpp > "$out/subtitle-match-code.h"
+g++ -std=c++17 -O1 -Wall -Wextra $san -fPIC -I"$out" $(pkg-config --cflags Qt6Core) \
+    extras/juxtopposed/subtitle-match.cpp $(pkg-config --libs Qt6Core) -o "$out/subtitle-match"
+"$out/subtitle-match"
+
 echo "== a media library event carries the id of a folder too"
 g++ -std=c++17 -O1 -Wall -Wextra $san -Drestrict=__restrict__ -I. -Iinclude \
     extras/juxtopposed/ml-folder-events.cpp -o "$out/ml-folder-events"

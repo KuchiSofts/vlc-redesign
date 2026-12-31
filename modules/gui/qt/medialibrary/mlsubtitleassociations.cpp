@@ -139,7 +139,10 @@ void MLSubtitleAssociations::loadTarget(const MLItemId& target)
     m_destinations.clear();
     m_error.clear();
     for (auto& source : m_sources)
+    {
         source.destination = -1;
+        source.unchecked = false;
+    }
     m_busy = true;
     emit changed();
     const quint64 revision = m_revision;
@@ -258,7 +261,10 @@ void MLSubtitleAssociations::loadUrlTarget(const QUrl& target)
     m_destinations.clear();
     m_error.clear();
     for (auto& source : m_sources)
+    {
         source.destination = -1;
+        source.unchecked = false;
+    }
     const QUrl url = fileUrl(target);
     if (url.isEmpty() || !QFileInfo(url.toLocalFile()).isFile())
     {
@@ -435,7 +441,8 @@ void MLSubtitleAssociations::match()
 
     for (auto& source : m_sources)
     {
-        if (source.destination >= 0)
+        // (a file unchecked by hand was checked again by the next file added)
+        if (source.destination >= 0 || source.unchecked)
             continue;
         source.issue.clear();
         const auto matches = destinationsByName.value(baseName(source.label));
@@ -465,6 +472,7 @@ void MLSubtitleAssociations::assign(int sourceIndex, int destinationIndex)
         destinationIndex < -1 || destinationIndex >= m_destinations.size())
         return;
     m_sources[sourceIndex].destination = destinationIndex;
+    m_sources[sourceIndex].unchecked = destinationIndex < 0;
     m_sources[sourceIndex].issue.clear();
     m_error.clear();
     emit changed();

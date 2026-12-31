@@ -1219,6 +1219,13 @@ What is being worked on, updated as it changes (2026-12-27):
   selection in a row of cards. `MLEvent` (VideoLAN's) copied the id of every kind of event but a folder's, so
   `MLVideoFoldersModel` looked for a removed folder by whatever the memory held and kept its row
   (`extras/juxtopposed/ml-folder-events.cpp`, on the CI: the three folder cases fail with the header as it was).
+  "Add Subtitles": `match()` runs after every file added and took a file unchecked by hand for one not matched
+  yet (`unchecked` in `Source`, cleared when the video changes; `extras/juxtopposed/subtitle-match.cpp`, on the
+  CI: four lines fail with the class as it was). Read in the same table and left: a removed album, artist or
+  genre is looked up by the type its row carries in VideoLAN's models too (`VLC_ML_PARENT_UNKNOWN` against
+  `VLC_ML_PARENT_ALBUM`), so the row waits for the next load; a thumbnail asked for at each read of a card
+  whose thumbnail failed (VideoLAN's line); a folder with a space reloads fine (the library decodes and encodes
+  the address again).
 - ✅ **0.9.23** (2026-12-31, an update release of the desktop apps with Android 0.9.23; the Samsung TV app stays at 0.9.22): #364's second half on Android, channels and other network addresses to a DLNA
   TV. libvlc reads the address on the phone and writes sound and picture as they are into MPEG-TS, which the TV gets
   from the phone's one-media server: the address and its sign-in never reach the TV, one connection to the provider

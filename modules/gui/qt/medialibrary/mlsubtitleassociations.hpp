@@ -96,6 +96,8 @@ private:
         QString label;
         // found in the folder (checked only when its name is the media's)
         bool scanned = false;
+        // unchecked by hand: the next matching leaves it so
+        bool unchecked = false;
     };
     struct Target {
         MLItemId id;

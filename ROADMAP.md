@@ -34,6 +34,10 @@ Updated as the work moves (last: 2026-12-31, 0.9.23 published, an update release
 
 ## Next: 0.9.24 and after
 
+- 🔨 0.9.24, in a pull request: the right green and blue for wide-gamut video on Windows, a Lua playlist
+  script that closed the player, the search line of the Renderer menu in the light theme, the order of rows
+  dragged in a playlist, a network address shown without its password, and the theme editor's "Pick an
+  element" on Linux
 - ✅ Updates inside the app (0.9.20): a small update downloads by itself with its progress on the card, a copy in
   Program Files takes small updates with one question from Windows and no installer, an update through the
   installer shows no wizard, and VLC opens again where you were
